@@ -68,11 +68,11 @@ public static class Gates
     // ---------------- Kennungen ----------------
 
     public static bool Is(ushort id) => WoodVariants.Oak(id) is var oak // Falltüren gibt es in jedem Holz
-        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak));
+        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak) || MoreWoods.IsGate(oak));
 
     public static bool IsHatch(ushort id) => WoodVariants.Oak(id) is var oak && (oak >= BlockIds.WoodHatch && oak < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(oak));
 
-    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd;
+    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd || MoreWoods.IsGate(id);
 
     public static bool IsLift(ushort id) => id >= BlockIds.Portcullis && id < BlockIds.GatesEnd;
 
@@ -83,6 +83,7 @@ public static class Gates
     public static ushort ItemOf(ushort id) => !Is(id) ? id
         : WoodVariants.Of(id) > 0 ? WoodVariants.Like(id, ItemOf(WoodVariants.Oak(id)))
         : Content.JoineryIds.IsBarHatch(id) ? Content.JoineryIds.BarHatch
+        : MoreWoods.IsGate(id) ? MoreWoods.Gate(MoreWoods.AgeOf(id))
         : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
         : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
         : id >= BlockIds.RollGate ? BlockIds.RollGate
@@ -217,11 +218,12 @@ public static class Gates
     /// <summary>Die Falltüren und Tore ab <see cref="BlockIds.GatesFrom"/>, dahinter die übrigen Zauntore ab <see cref="BlockIds.FenceGateRight"/>.</summary>
     private static GateBox[][] Build(Func<ushort, GateBox[]> of) =>
         [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight))
-            .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Select(i => of((ushort)i))];
+            .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Concat(MoreWoods.GateIds).Select(i => of((ushort)i))];
 
     private static int Index(ushort id)
     {
         id = WoodVariants.Oak(id); // jedes Holz hat dieselben Kästen
+        if (MoreWoods.IsGate(id)) return BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + HatchStates + MoreWoods.GateIndex(id);
         return Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
             : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
     }

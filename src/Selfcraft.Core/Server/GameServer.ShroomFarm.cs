@@ -230,7 +230,7 @@ public sealed partial class GameServer
                 return true;
             }
             if (pot.Id != (sneak ? ItemIds.SpawnCrock : ItemIds.SpawnCrockGrown)) return false;
-            c.Slots[aimed] = new ItemStack(ItemIds.Crock, 1);
+            c.Slots[aimed] = Clays.Like(pot, new ItemStack(ItemIds.Crock, 1));
             foreach (var part in sneak ? SpawnItems.Emptied(pot) : [SpawnItems.TakeOut(pot)]) GiveOrDrop(s, part, pos.Center);
             EmitSound(Sound.Strew, pos.Center);
             UpdateViewers(c);

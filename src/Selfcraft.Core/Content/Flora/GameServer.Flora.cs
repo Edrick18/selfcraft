@@ -34,7 +34,7 @@ public sealed partial class GameServer
     }
 
     private static double FloraHours(ushort block) =>
-        block == FloraIds.SaguaroTop ? SaguaroBloomHours : block == FloraIds.SaguaroBloom ? SaguaroRipeHours : PapyrusHours;
+        block == FloraIds.SaguaroTop ? SaguaroBloomHours : block == FloraIds.SaguaroBloom ? SaguaroRipeHours : block == BlockIds.TuleCut ? TuleHours : PapyrusHours;
 
     /// <summary>Zufallstakt: was nachwächst, bekommt seinen Zeitgeber (auch aus der Weltentstehung), eine Ranke ohne Halt fällt.</summary>
     private void FloraTick(BlockPos pos, ushort id)
@@ -48,7 +48,7 @@ public sealed partial class GameServer
 
     private void FloraTimerDone(BlockPos pos, ushort block, double temp)
     {
-        if (temp < FloraGrowTemperature)
+        if (temp < (block == BlockIds.TuleCut ? TuleTemperature : FloraGrowTemperature))
         {
             StartBlockTimer(pos, block, 12);
             return;
@@ -59,6 +59,7 @@ public sealed partial class GameServer
             FloraIds.SaguaroBloom => FloraIds.SaguaroRipe,
             FloraIds.PapyrusCut => FloraIds.Papyrus,
             FloraIds.PapyrusCutInWater => FloraIds.PapyrusInWater,
+            BlockIds.TuleCut => BlockIds.Tule,
             _ => block,
         };
         SetPlant(pos, next);

@@ -38,11 +38,15 @@ public static partial class TextureAtlas
     /// Korallenfels: Krusten in runden Flecken, die aneinander stoßen, dazwischen schmale Schatten, darauf kleine Kelche und Löcher. Alle drei Kacheln malen mit
     /// denselben Farben, nur in anderen Anteilen (<paramref name="rose"/>, <paramref name="ochre"/>, der Rest violett): So gehen die Blöcke ineinander über.
     /// </summary>
-    private static Texel ReefTexel(int k, int x, int y, double rose, double ochre)
+    private static Texel ReefTexel(int k, int x, int y, double rose, double ochre) => ReefCrusts(k, x, y, (pick, kind) =>
+        pick < rose ? kind < 0.6 ? (150, 104, 94) : (154, 90, 86) : pick < rose + ochre ? kind < 0.6 ? (152, 128, 88) : (134, 120, 82) : kind < 0.6 ? (124, 102, 122) : (110, 108, 126));
+
+    /// <summary>Die Zeichnung dazu; <paramref name="toneOf"/> wählt die Farbe eines Flecks aus zwei Würfen.</summary>
+    private static Texel ReefCrusts(int k, int x, int y, System.Func<double, double, Rgb3> toneOf)
     {
         var (d1, d2, id, _, _) = Cells(6600 + k, x + 3 * (Soft(6601 + k, x, y, 8) - 0.5), y + 3 * (Soft(6602 + k, x, y, 8) - 0.5), 8);
         double pick = Hashing.Unit(6603 + k, id, 0, 0), kind = Hashing.Unit(6607 + k, id, 1, 0), seam = d2 - d1, v = (Cloud(6604 + k, x, y, 8) - 0.5) * 44 + WaterGrit(k, x, y, 12);
-        Rgb3 tone = pick < rose ? kind < 0.6 ? (150, 104, 94) : (154, 90, 86) : pick < rose + ochre ? kind < 0.6 ? (152, 128, 88) : (134, 120, 82) : kind < 0.6 ? (124, 102, 122) : (110, 108, 126);
+        var tone = toneOf(pick, kind);
         if (seam < 0.8) return WaterTone(tone, v - 20);
         // Kelche in einem verschobenen Raster, nur auf einem Teil der Flecken
         int cx = (x + (y / 4 & 1) * 2) / 4, cy = y / 4, px = (x + (y / 4 & 1) * 2) % 4, py = y % 4;

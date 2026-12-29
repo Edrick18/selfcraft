@@ -20,6 +20,11 @@ public static class ThrownItems
     public static ushort StrawDummy => (ushort)(First + 6);
     public static ushort StoneAnchor => (ushort)(First + 7);
     public static ushort Ratlines => (ushort)(First + 8);
+
+    /// <summary>Steinanker aus einem Block des Gesteins <paramref name="rock"/>; jedes Gestein hat sein eigenes Rezept.</summary>
+    public static Recipe AnchorRecipe(int number, ushort rock) =>
+        new(number, new ItemStack(StoneAnchor, 1), [ItemIds.Rope, ItemIds.Rope, rock, ItemIds.Rope, ItemIds.Firewood, ItemIds.Rope], ToolKind.Hammer)
+        { More = [ToolKind.Chisel], Shape = "T##/T##/_##", Amounts = [3, 3, 1, 3, 2, 3] };
     /// <summary>Primitiver Pfeil (Vintage Story: arrow-crude) und Knochenpfeil (arrow-bone); geschossen wie andere Pfeile (<see cref="Hunting.Projectiles"/>).</summary>
     public static ushort CrudeArrow => (ushort)(First + 9);
     public static ushort BoneArrow => (ushort)(First + 10);

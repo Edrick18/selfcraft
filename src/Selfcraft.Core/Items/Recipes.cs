@@ -73,7 +73,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
         int n = Inputs.Length + Tools.Length;
         if (Shape is null)
         {
-            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails or Recipes.AnyBerry) && !Ores.IsSharedChunk(i)))
+            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (BlockIds.OilLamp or Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails or Recipes.AnyBerry) && !Ores.IsSharedChunk(i)))
                 throw new InvalidOperationException($"Rezept {Id}: Mengen und Erdsorten nur mit Form");
             return Enumerable.Range(0, n).ToArray();
         }
@@ -118,6 +118,8 @@ public static class Recipes
         .. SleepRecipes(),
         .. BigGateRecipes.All(), // große Holztore (Recipes.BigGates.cs)
         .. LampRecipes(),
+        .. LanternItems.Recipes(), // Laternen aus allen Metallen: Rezeptnummern 43024–43125
+        .. Gratings.Recipes(), // Schamotteroste: Rezeptnummern 43126–43128
         .. HolderRecipes(),
         .. StoveRecipes(),
         .. ArmorRecipes(),
@@ -141,6 +143,8 @@ public static class Recipes
         .. ShapeItems.Recipes(), // Treppen und Halbblöcke: Rezeptnummern 2000–2199, Schornsteine 2900–3027
         .. RoofingItems.Recipes(), // Dächer: Rezeptnummern 2200–2249
         .. BuildItems.Recipes(), // Baublöcke: Rezeptnummern 36300–36999
+        .. MoreBlocks.Recipes(), // Weitere Baustoffe aus Stein, Erde und Holz: Rezeptnummern 40000–40999
+        .. NatureItems.Recipes(), // Natur: Rezeptnummern 42000–42999
         .. MasonryItems.Recipes(), // Baustoffe: Rezeptnummern 2250–2299
         .. DyeItems.Recipes(), // Farben: Rezeptnummern 2300–2349
         .. DecorItems.Recipes(), // Schmuck: Rezeptnummern 2350–2399
@@ -928,7 +932,7 @@ public static class Recipes
     private static ushort[] Logs => [.. Trees.All.Select(t => t.Log), .. LaidLogs.PeeledItems];
 
     /// <summary>Ohne Form zählt jeder Stamm als <see cref="AnyLog"/> (Erdsorten brauchen eine Form).</summary>
-    private static ushort Canonical(ushort id) => Trees.IsLog(id) || LaidLogs.IsPeeled(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : Boards.Is(id) ? AnyBoard : Nails.Is(id) ? AnyNails : id == ItemIds.CastIronGear ? AnyGear
+    private static ushort Canonical(ushort id) => Clays.Of(id) > 0 ? Clays.Base(id) : MoreSands.IsSand(id) ? BlockIds.Sand : MoreSands.IsCleanGravel(id) ? BlockIds.Gravel : Trees.IsLog(id) || LaidLogs.IsPeeled(id) ? AnyLog : Trees.IsPlanks(id) ? AnyPlanks : Boards.Is(id) ? AnyBoard : Nails.Is(id) ? AnyNails : id == ItemIds.CastIronGear ? AnyGear
         : id == ItemIds.RedClayBall ? AnyClay : BerryItems.IsBerry(id) ? AnyBerry : id == Content.Chemistry.ChemistryItems.Pelt ? ItemIds.Hide : Ores.MainChunk(id);
 
     /// <summary>Vintage-Treue 8, Teil 5: Platzhalter „Ton“, der blaue Tonklumpen steht auch für den roten.</summary>
@@ -956,11 +960,12 @@ public static class Recipes
     public static string CostOf(ushort output) => All_.First(r => r.Output.Id == output).InputText;
 
     /// <summary>Steht die Zutat für eine Auswahl?</summary>
-    public static bool IsGroup(ushort want) => want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || want == AnyBerry || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
+    public static bool IsGroup(ushort want) => want is BlockIds.Sand or BlockIds.Gravel or BlockIds.OilLamp || want == AnySoil || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || want == AnyBerry || want == NatureItems.AnyPiece || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
 
     /// <summary>Passt der Gegenstand zur Zutat?</summary>
     public static bool Accepts(ushort want, ushort have) =>
         want == have
+        || Clays.Of(have) > 0 && Clays.Base(have) == want // die Öllampe in jeder Tonfarbe
         || want == AnySoil && Soil.IsDirt(have) && Soil.Tier(have) != Soil.MadeTier // Pflanzerde ist zu schade dafür
         || want == PoorSoil && Soil.IsDirt(have) && Soil.Tier(have) is 1 or 2
         || want == AnyLog && Logs.Contains(have)
@@ -970,7 +975,10 @@ public static class Recipes
         || want == AnyNails && Nails.Is(have)
         || want == AnyClay && have == ItemIds.RedClayBall
         || want == AnyRockWall && (BlockRegistry.IsRock(have) || Content.StoneWalls.IsWall(have))
+        || want == BlockIds.Sand && MoreSands.IsSand(have) // Sand und Kies jedes Gesteins
+        || want == BlockIds.Gravel && MoreSands.IsCleanGravel(have)
         || want == AnyBerry && BerryItems.IsBerry(have)
+        || want == NatureItems.AnyPiece && NatureItems.IsPiece(have)
         || want == ItemIds.Hide && have == Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: ein Pelz taugt wie ein Rohfell und verdirbt nicht
         || Bowyer.Accepts(want, have)
         || AsBronze(have) == want
@@ -979,14 +987,18 @@ public static class Recipes
     /// <summary>Alle Gegenstände, die als diese Zutat gelten; <paramref name="exact"/>: nur sie selbst (<see cref="Recipe.Exact"/>).</summary>
     public static IEnumerable<ushort> Variants(ushort want, bool exact = false) =>
         exact ? [want]
+        : want == BlockIds.OilLamp ? Clays.Kin(want)
         : want == AnyLog ? Logs
         : want == AnyGear ? [ItemIds.Gear, ItemIds.CastIronGear]
         : want == AnyPlanks ? Trees.AllPlanks
         : want == AnyBoard ? Boards.All
         : want == AnyNails ? [.. Nails.All, .. Content.ProtectionItems.ExtraNails]
         : want == AnyClay ? [ItemIds.ClayBall, ItemIds.RedClayBall]
-        : want == AnyRockWall ? [BlockIds.DryStoneWall, .. Rocks.All, .. Content.StoneWalls.Walls]
+        : want == AnyRockWall ? [BlockIds.DryStoneWall, .. Rocks.All, .. MoreRocks.All, Content.OreIds.ObsidianRock, .. Content.StoneWalls.Walls]
+        : want == BlockIds.Sand ? MoreSands.Sands
+        : want == BlockIds.Gravel ? MoreSands.Gravels
         : want == AnyBerry ? BerryItems.Berries
+        : want == NatureItems.AnyPiece ? NatureItems.Pieces
         : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
         : Bowyer.IsGroup(want) ? [want, Bowyer.Other(want)]
@@ -994,7 +1006,7 @@ public static class Recipes
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == AnySoil ? "Erde (beliebig)" : want == AnyRockWall ? "Trockenmauer, Bruchstein oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
+        want == AnySoil ? "Erde (beliebig)" : want == BlockIds.Sand ? "Sand (beliebig)" : want == BlockIds.Gravel ? "Kies (beliebig)" : want == AnyRockWall ? "Trockenmauer, Bruchstein oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == NatureItems.AnyPiece ? "Korallenstück (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
     public static int CountFor(Inventory inv, ushort want, bool exact = false) => Variants(want, exact).Sum(inv.CountOf);

@@ -14,7 +14,7 @@ public static class WildsDetailTests
     /// <summary>So weit darf eine Form von ihrem Ursprung reichen; so viel Rand kennt jeder Chunk um sich herum.</summary>
     private const int Reach = Trees.MaxReach;
 
-    private static TerrainGenerator Gen(long seed = 4711, double temperature = 10) => new(seed) { MeanTemperature = (_, _) => temperature };
+    private static TerrainGenerator Gen(long seed = 4711, double temperature = 10) => new(seed) { MeanTemperature = (_, _) => temperature, StoneBeds = false }; // über Linsen aus Schieferton sind Findlinge aus diesem
 
     /// <summary>Fertige Chunks eines Ausschnitts, erst beim Hineinschauen erzeugt.</summary>
     private sealed class Land(TerrainGenerator gen)
@@ -167,8 +167,9 @@ public static class WildsDetailTests
             {
                 int h = gen.FinishedGroundAt(x, z).Height; // an einem Ausweg aus einer Grube liegt derselbe Boden versetzt
                 ushort real = land[x, h, z], expected = gen.TopAt(x, z);
+                if (MoreSands.IsSand(real)) real = BlockIds.Sand; // TopAt rechnet mit gewöhnlichem Sand, die Sorte kommt zuletzt
                 // Ton, Torf, Kies unter Wänden, offenes Steinsalz in der Wüste, Höhlen, Erz im Fels, Bauwerke und Holz (ein Baum am Hang ragt in den Boden) kommen erst danach
-                if (real == expected || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Peat or BlockIds.SparsePeat or BlockIds.Gravel or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;
+                if (real == expected || MoreSands.IsGravel(real) || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Peat or BlockIds.SparsePeat or MoreEarth.MuddyGravel or MoreEarth.FireClay or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;
                 if (BlockRegistry.Get(real).Material is BlockMaterial.Wood or BlockMaterial.Leaves) continue;
                 if (gen.IsCaveMouth(x, z) || BlockRegistry.IsRock(real) && gen.EntrancesNear(x, z, 24).Count > 0) continue; // Höhleneingang und sein Felssaum
                 if (BlockRegistry.IsRock(expected) && BlockRegistry.Get(real).Material == BlockMaterial.Stone || gen.Structures.PlansNear(x, z, 3).Count > 0) continue;
@@ -373,6 +374,15 @@ public static class WildsDetailTests
                                 Assert.True(m.Uvs[(v + k) * 2 + 1] == m.Uvs[v * 2 + 1], $"Gestein {rock}: Schichten stehen senkrecht");
                     foreach (float layer in m.Layers)
                     {
+                        if (rock >= Rocks.Count) // Gesteine der Erze, Schieferton, Schlackegestein: je Gestein drei Bilder hintereinander
+                        {
+                            int seen = (int)layer, own = rock - Rocks.Count;
+                            bool Among(int start) => seen >= start && seen < start + MoreRocks.Looks;
+                            bool green = Among(MoreRocks.MossTile(own, true)) || Among(MoreRocks.MossTile(own, false));
+                            Assert.True(green || Among(MoreRocks.WeatheredTile(own, 0)), $"Gestein {rock}: Kachel {seen}");
+                            if (green) moss++;
+                            continue;
+                        }
                         int tile = (int)layer, n = rock < Rocks.Grouped ? 6 : Selfcraft.Core.Content.StoneRocks.Count, // Travertin und Tuff: eigene Kacheln
                             first = rock < Rocks.Old ? BlockRegistry.TileMossSide0 : rock < Rocks.Grouped ? BlockRegistry.TileRockMoss0 : Selfcraft.Core.Content.StoneRocks.Tile(Selfcraft.Core.Content.StoneRocks.TileMoss0), off = tile - first;
                         Assert.True(off >= 0 && off < 3 * n * BlockRegistry.MossVariants && off % n == rock % n, $"Gestein {rock}: Kachel {tile}");

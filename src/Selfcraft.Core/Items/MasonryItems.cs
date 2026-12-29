@@ -62,7 +62,7 @@ public static class MasonryItems
         {
             string name = BlockRegistry.Get(Masonry.Rocks[rock]).Name;
             return Masonry.IsPolished(id)
-                ? $"Ein Block {name}, mit Hammer und Meißel geschliffen: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln"
+                ? $"{(Masonry.Rocks[rock] == Content.OreIds.BauxiteRock ? "Zwei Bauxit" : "Ein Block " + name)}, mit Hammer und Meißel geschliffen: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln"
                 : $"Zwei polierte Halbblöcke {name} und ein Mörtel, mit Hammer und Meißel{(rock == 0 ? $"; oder {ChunksPerAshlar} Steinbrocken und ein Mörtel für einen Block" : "")}. Behauene Quader für Sockel, Mauern und Türme. Lässt sich meißeln";
         }
         if (Masonry.PlasterOf(id) is { } dye)

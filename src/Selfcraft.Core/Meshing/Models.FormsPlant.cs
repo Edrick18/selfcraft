@@ -45,6 +45,7 @@ public static partial class Models
             Minerals.LooseMalachite, Minerals.LooseLimonite, Minerals.LooseLignite, Minerals.LooseZinc, Minerals.LooseBismuth, Minerals.LooseMagnetite,
             Minerals.LoosePyrite, Minerals.LooseCerussite]);
         ids.AddRange(Rocks.All.Skip(1).Select(Rocks.LooseOf));
+        ids.AddRange(Enumerable.Range(0, MoreRocks.Count).Select(MoreRocks.Loose));
         ids.AddRange(TreeSeedItems.Ids);
         ids.AddRange(BerryItems.Cuttings);
         foreach (var kind in TreeSeeds.Kinds) ids.AddRange(((ushort[])[TreeSeeds.SaplingOf(kind), TreeSeeds.SeedlingOf(kind)]).Where(id => id != 0));

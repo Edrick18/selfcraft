@@ -7,7 +7,7 @@ public enum AuctionAction : byte { Place, Buy, Cancel, Collect }
 
 /// <summary>Ein Angebot, wie das Fenster es zeigt; <c>Mine</c>: vom Empfänger selbst.</summary>
 public readonly record struct AuctionEntry(int Id, string Seller, ushort Item, int Count, int Data, int Extra, int Price, int Cut, int DaysLeft,
-    AuctionState State, bool Mine);
+    AuctionState State, bool Mine, byte Hue = 0);
 
 /// <summary>Spiel → Server: im Auktionshaus handeln, beim Händler dieses Lagers. <c>Id</c>: das Angebot; <c>Slot</c>, <c>Price</c>: nur beim Anbieten.</summary>
 public sealed record AuctionActionMsg(int CellX, int CellZ, AuctionAction Action, int Id = 0, int Slot = 0, int Price = 0) : ContentMsg
@@ -56,6 +56,7 @@ public sealed record AuctionViewMsg(int Fee, int CutPercent, bool Shut, AuctionR
             w.Write(e.DaysLeft);
             w.Write((byte)e.State);
             w.Write(e.Mine);
+            w.Write(e.Hue);
         }
     }
 
@@ -69,7 +70,7 @@ public sealed record AuctionViewMsg(int Fee, int CutPercent, bool Shut, AuctionR
         var entries = new AuctionEntry[count];
         for (int i = 0; i < count; i++)
             entries[i] = new AuctionEntry(r.ReadInt32(), r.ReadString(), r.ReadUInt16(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(),
-                r.ReadInt32(), (AuctionState)r.ReadByte(), r.ReadBoolean());
+                r.ReadInt32(), (AuctionState)r.ReadByte(), r.ReadBoolean(), r.ReadByte());
         return new AuctionViewMsg(fee, cut, shut, result, entries);
     }
 }

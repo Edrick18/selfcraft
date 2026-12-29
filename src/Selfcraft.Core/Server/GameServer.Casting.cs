@@ -51,7 +51,7 @@ public sealed partial class GameServer
             double next = Heat.Approach(c.ChargeTemperature, c.Temperature, dt, Heat.ChargeTau);
             c.ChargeTemperature = next;
             bool phase = Casting.IsLiquid(metal, t) != Casting.IsLiquid(metal, next);
-            crucible = Casting.Molten(metal, units, next);
+            crucible = Clays.Like(crucible, Casting.Molten(metal, units, next));
             return phase;
         }
 
@@ -86,7 +86,7 @@ public sealed partial class GameServer
         // Nur was mitgeschmolzen ist, verschwindet; anderes (Zutaten, die in einem Spielstand noch darunter liegen) bleibt
         for (int i = Casting.ContentFirst; i < Casting.ContentFirst + Casting.ContentSlots; i++)
             if (Casting.CanMelt(c.Slots[i].Id)) c.Slots[i] = ItemStack.Empty;
-        crucible = Casting.Molten(charge.Metal!.Value, charge.Units, c.ChargeTemperature);
+        crucible = Clays.Like(crucible, Casting.Molten(charge.Metal!.Value, charge.Units, c.ChargeTemperature));
         return true;
     }
 
@@ -282,7 +282,7 @@ public sealed partial class GameServer
             c.Setting2 = filled + pour;
             EmitSound(Sound.MetalPour, c.Pos.Center);
             int left = units - pour;
-            s.Inventory.SetSlot(s.Inventory.Selected, left > 0 ? Casting.Molten(m, left, t) : new ItemStack(ItemIds.Crucible, 1));
+            s.Inventory.SetSlot(s.Inventory.Selected, Clays.Like(s.Inventory.SelectedStack, left > 0 ? Casting.Molten(m, left, t) : new ItemStack(ItemIds.Crucible, 1)));
             SendInventory(s);
             UpdateMoldBlock(c);
             if (c.Setting2 < need) Say($"In der Form ({shapeName}): {c.Setting2} von {need} Einheiten {Metals.Name(m)}.");

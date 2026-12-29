@@ -61,7 +61,7 @@ public static class IceCream
         int at = s.Extra + (ice ? -step : step);
         if (at <= 0) return s.Extra == 0 ? s : s with { Extra = 0 };
         if (at < Whole) return s with { Extra = at };
-        return new ItemStack((ushort)((ice ? ItemIds.IceMix0 : ItemIds.IceCream0) + SortOf(s.Id)), s.Count); // geschmolzene Masse ist so frisch wie neu gerührte
+        return Clays.Like(s, new ItemStack((ushort)((ice ? ItemIds.IceMix0 : ItemIds.IceCream0) + SortOf(s.Id)), s.Count)); // geschmolzene Masse ist so frisch wie neu gerührte
     }
 
     /// <summary>Anteil in Hundertsteln, wie ihn der Name zeigt.</summary>

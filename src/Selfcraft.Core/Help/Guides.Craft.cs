@@ -186,11 +186,12 @@ public static partial class Lexicon
             P.Heading("Woher der Ton kommt"),
             P.List(
                 "Blauer Ton liegt am Ufer und unter dem Meeresspiegel, roter Ton in Flecken unter der Grasnarbe (nicht in Wüste und Kälte). Ein Block gibt 4 bis 5 Klumpen, beide formt man gleich.",
-                "Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl."),
+                "Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl; fertig liegt er als Feuertonerde in hellen Nestern in Sand und Kies aus Bauxit. Auch Geschirr und Gussformen lassen sich daraus formen.",
+                "Der Ton entscheidet über die Farbe der gebrannten Ware, im Bienenkorbofen auch die Klappen (siehe Bienenkorbofen)."),
             P.Recipes(ItemIds.FireClay),
             P.Text("Bogenholz schnitzt du auf dieselbe Weise, aber mit einem Messer in der Hand (siehe Bogenbau)."),
             P.Text("Geformtes ist noch roh: Es muss in der Brenngrube gebrannt werden. Geklopfte Köpfe legst du im Raster über einen Stock."),
-            P.See("guide:brenngrube", "guide:bogenbau", "guide:herstellen", "guide:werkzeuge", "guide:tiegel", "guide:bauen", "guide:licht", "guide:erze"),
+            P.See("guide:brenngrube", "guide:bienenkorbofen", "guide:bogenbau", "guide:herstellen", "guide:werkzeuge", "guide:tiegel", "guide:bauen", "guide:licht", "guide:erze"),
         ],
         [
             ItemIds.Flint, ItemIds.StoneChunk, ItemIds.ClayBall, ItemIds.RedClayBall, ItemIds.FireClay, BlockIds.Clay, BlockIds.RedClay,
@@ -267,7 +268,7 @@ public static partial class Lexicon
                 "Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.",
                 "Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.",
                 "Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte)."),
-            P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor),
+            P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor, Content.FurnishIds.WindowDoor),
             P.Heading("Große Holztore"),
             P.Text("Ein großes Tor ist ein einziger Flügel über mehrere Blöcke, mit Brettern und Nägeln in jedem Holz gebaut: hohe Tür (1 × 3) und Tore mit 2 × 2, 2 × 3 und 2 × 4 Blöcken."),
             P.List(
@@ -299,7 +300,7 @@ public static partial class Lexicon
             BlockIds.BrickWall, BlockIds.FireBrickWall, BlockIds.SlagBrick,
             .. Variants(BlockIds.CrudeDoor, Doors.States), .. Variants(BlockIds.WoodDoor, Doors.States), .. Variants(BlockIds.IronDoor, Doors.States),
             .. Enumerable.Range(0, BigGates.Woods).SelectMany(w => Enumerable.Range(0, BigGates.Sizes).Select(k => BigGates.Item(w, (GateSize)k))), // große Holztore
-            .. Variants(Content.JoineryIds.BarDoor, Doors.States), .. Variants(Content.JoineryIds.BarHatch, Gates.HatchStates),
+            .. Variants(Content.JoineryIds.BarDoor, Doors.States), .. Variants(Content.FurnishIds.WindowDoor, Doors.States), .. Variants(Content.JoineryIds.BarHatch, Gates.HatchStates),
             .. Variants(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom),
             .. Variants(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom), .. Variants(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight),
         ]);

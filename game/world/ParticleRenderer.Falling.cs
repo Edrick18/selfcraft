@@ -22,7 +22,7 @@ public partial class ParticleRenderer
     public void OnSandLoosened(BlockPos at, ushort id, (byte Sky, byte Block) light, Vec3d viewer)
     {
         if (!SandPuff(at, viewer)) return;
-        bool gravel = id == BlockIds.Gravel;
+        bool gravel = MoreSands.IsGravel(id);
         for (int i = 0; i < (gravel ? 7 : 12); i++)
         {
             var (x, z, outX, outZ) = Rim();
@@ -47,7 +47,7 @@ public partial class ParticleRenderer
     public void OnSandLanded(BlockPos at, ushort id, (byte Sky, byte Block) light, Vec3d viewer)
     {
         if (!SandPuff(at, viewer)) return;
-        bool gravel = id == BlockIds.Gravel, wet = BlockRegistry.IsLiquid(_client.World.GetBlock(at.Offset(0, 1, 0)));
+        bool gravel = MoreSands.IsGravel(id), wet = BlockRegistry.IsLiquid(_client.World.GetBlock(at.Offset(0, 1, 0)));
         for (int i = 0; i < (gravel ? 10 : 8); i++)
         {
             var (x, z, outX, outZ) = Rim();

@@ -19,13 +19,14 @@ public sealed class Auction
     public int Count { get; set; }
     public int Data { get; set; }
     public int Extra { get; set; }
+    public byte Hue { get; set; }
     public int Price { get; set; }
     /// <summary>Was beim Verkauf abgeht, schon ausgerechnet: Es gilt der Anteil vom Tag des Anbietens.</summary>
     public int Cut { get; set; }
     public double EndsDay { get; set; }
     public AuctionState State { get; set; }
 
-    public ItemStack Stack() => new(Item, Count, Data, Extra);
+    public ItemStack Stack() => new(Item, Count, Data, Extra) { Hue = Hue };
 }
 
 public sealed class AuctionHouse
@@ -60,7 +61,7 @@ public sealed class AuctionHouse
         TradeRules.PayCoins(inv, Fee);
         Auctions.Add(new Auction
         {
-            Id = NextId++, Seller = seller, Item = stack.Id, Count = stack.Count, Data = stack.Data, Extra = stack.Extra,
+            Id = NextId++, Seller = seller, Item = stack.Id, Count = stack.Count, Data = stack.Data, Extra = stack.Extra, Hue = stack.Hue,
             Price = price, Cut = CutOf(price, CutPercent), EndsDay = day + RunDays,
         });
         return AuctionResult.Listed;
@@ -105,7 +106,7 @@ public sealed class AuctionHouse
     {
         Auctions.RemoveAll(a => a.State != AuctionState.Sold && !ItemRegistry.Known(a.Item));
         foreach (var a in Auctions)
-            if (!ItemRegistry.Known(a.Item)) (a.Item, a.Count, a.Data, a.Extra) = (TradeIds.Coin, 1, 0, 0);
+            if (!ItemRegistry.Known(a.Item)) (a.Item, a.Count, a.Data, a.Extra, a.Hue) = (TradeIds.Coin, 1, 0, 0, 0);
     }
 
     /// <summary>Was abgelaufen ist, wartet beim Anbieter. True, wenn sich etwas geändert hat.</summary>

@@ -34,6 +34,7 @@ public static partial class TextureAtlas
         if (World.Glazing.IsVeinTile(tile)) return World.Glazing.VeinVariant(tile, variant); // Moderne: Quarzgang
         if (World.Larder.IsRockSaltTile(tile)) return World.Larder.RockSaltVariant(variant); // Vorrat: Steinsalz
         if (StoneWalls.Variant(tile, variant) is { } wall) return wall; // Paket Masonry: Mauern je Gestein
+        if (MoreBlocks.Variant(tile, variant) is { } more) return more; // weitere Baustoffe
         if (World.Masonry.Variant(tile, variant) is { } dressed) return dressed; // Baustoffe: Quader, polierter Stein
         if (World.Rocks.Variant(tile, variant) is { } rock) return rock; // Gestein: die neuen, roh und bearbeitet
         if (World.Earthen.Variant(tile, variant) is { } earth) return earth; // Bauen mit Erde
@@ -62,6 +63,7 @@ public static partial class TextureAtlas
         if (System.Array.IndexOf(VariedTiles, tile) >= 0) return 2;
         if (World.Larder.RockSaltTurns(tile) is { } turns) return turns; // Vorrat: Steinsalz
         if (StoneWalls.Turns(tile) is { } set) return set; // Paket Masonry
+        if (MoreBlocks.Turns(tile) is { } more) return more; // weitere Baustoffe
         if (World.Masonry.Turns(tile) is { } laid) return laid; // Baustoffe
         if (World.Rocks.Turns(tile) is { } bedded) return bedded; // Gestein: die neuen
         if (World.Earthen.Turns(tile) is { } rammed) return rammed; // Bauen mit Erde
@@ -87,7 +89,11 @@ public static partial class TextureAtlas
         if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood); // Möbel in anderen Hölzern
         if (World.BigGates.IsIconTile(b)) return ModelIconPixel(b, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
+        if (FurnishPack.OwnTexel(b, x, y) is { } furnish) return furnish; // Möbel und Metall
+        if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
+        if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
+        if (WareTexel(b, x, y) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
         if (Styled(b, x, y) is { } styled) return styled; // Vintage-Ton: neu gezeichnete Blöcke (TextureAtlas.Style.cs)
         if (ArmorTexel(b, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs)
         if (HealingTexel(b, x, y) is { } healing) return healing; // Heilmittel (TextureAtlas.Healing*.cs), ganz hinten

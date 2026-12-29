@@ -39,12 +39,13 @@ public static class MasonryTests
         for (int i = 0; i < Masonry.Rocks.Length; i++)
         {
             ushort rock = Masonry.Rocks[i];
+            if (rock == Selfcraft.Core.Content.OreIds.BauxiteRock) continue; // gibt Bauxit: MoreRocksTests
             Assert.True(BlockDrops.RockOf(rock) == rock && BlockDrops.Roll(rock, ItemRegistry.Tool(pick), new Random(4)) is [{ Id: ItemIds.StoneChunk }], $"{BlockRegistry.Get(rock).Name}: behält beim Abbauen seine Art");
             ushort Slab(int r) => Shapes.Slab(Array.FindIndex(Shapes.Materials, m => m.Block == Masonry.Polished(r)));
-            Assert.True(Crafted(Slab(i), Slab(i), hammer, 0, ItemIds.Mortar, chisel)?.Output == S(Masonry.Ashlar(i), 2), "Quader aus genau diesem Gestein");
+            if (i < Masonry.Ashlars) Assert.True(Crafted(Slab(i), Slab(i), hammer, 0, ItemIds.Mortar, chisel)?.Output == S(Masonry.Ashlar(i), 2), "Quader aus genau diesem Gestein");
             Assert.True(Crafted(hammer, 0, 0, chisel, 0, 0, rock)?.Output == S(Masonry.Polished(i), 1), "polierter Stein aus genau diesem Gestein");
             Assert.True(Crafted(Slab(i), Slab((i + 1) % Masonry.Rocks.Length), hammer, 0, ItemIds.Mortar, chisel) is null, "Gestein nicht gemischt");
-            Assert.True(Masonry.RockOf(Masonry.Ashlar(i)) == i && Masonry.RockOf((ushort)(Masonry.Polished(i) + 1)) == i && !Masonry.IsPolished(Masonry.Ashlar(i)) && Masonry.IsPolished(Masonry.Polished(i)), "Gestein zur Kennung");
+            if (i < Masonry.Ashlars) Assert.True(Masonry.RockOf(Masonry.Ashlar(i)) == i && Masonry.RockOf((ushort)(Masonry.Polished(i) + 1)) == i && !Masonry.IsPolished(Masonry.Ashlar(i)) && Masonry.IsPolished(Masonry.Polished(i)), "Gestein zur Kennung");
         }
         ushort chunk = ItemIds.StoneChunk;
         var rough = Recipes.Get(2262)!;
@@ -74,7 +75,7 @@ public static class MasonryTests
     [Test]
     public static void AshlarJointsMeetInEveryVariant()
     {
-        for (int i = 0; i < Masonry.Rocks.Length; i++)
+        for (int i = 0; i < Masonry.Ashlars; i++)
         {
             int tile = Masonry.AshlarTile(i);
             Assert.Equal(4, TextureAtlas.Orientation(tile), "Quader werden nicht gedreht und nicht gespiegelt");
@@ -83,21 +84,21 @@ public static class MasonryTests
             for (int v = 0; v < 3; v++)
             {
                 int t = TextureAtlas.VariantTile(tile, v);
-                Assert.True(seen.Add(t) && t < (i >= Rocks.Grouped ? Selfcraft.Core.Content.StoneRocks.Tile(Selfcraft.Core.Content.StoneRocks.TileMoss0)
+                Assert.True(seen.Add(t) && t < (i >= Rocks.Count ? BlockRegistry.TileCount : i >= Rocks.Grouped ? Selfcraft.Core.Content.StoneRocks.Tile(Selfcraft.Core.Content.StoneRocks.TileMoss0)
                     : Modern.Tile(i < Rocks.Old ? ModernGroup.Masonry : ModernGroup.Rocks, Modern.GroupTiles)), "eigene Kachel in der Gruppe");
                 // die untere Lage: der Stein über der Blockgrenze ist überall derselbe
                 edges.Add(string.Join(";", Enumerable.Range(16, 15).Select(y => $"{TextureAtlas.PixelHi(t, 0, y)}{TextureAtlas.PixelHi(t, 31, y)}")));
             }
             Assert.Equal(1, edges.Count, "der Stein auf der Blockgrenze ist in jeder Abwandlung derselbe");
             int slab = Masonry.PolishedTile(i);
-            Assert.True(TextureAtlas.Orientation(slab) == (Masonry.Rocks[i] is BlockIds.Sandstone or BlockIds.Slate or Rocks.Gneiss or Rocks.Claystone or Selfcraft.Core.Content.StoneRocks.Travertine ? 1 : 2) && Enumerable.Range(0, 3).Select(v => TextureAtlas.VariantTile(slab, v)).Distinct().Count() == 3, "polierter Stein: drei Platten, Bänder bleiben waagerecht");
+            Assert.True(TextureAtlas.Orientation(slab) == (Masonry.Rocks[i] is BlockIds.Sandstone or BlockIds.Slate or Rocks.Gneiss or Rocks.Claystone or Selfcraft.Core.Content.StoneRocks.Travertine or Selfcraft.Core.Content.OreIds.Phyllite or MoreRocks.Shale ? 1 : 2) && Enumerable.Range(0, 3).Select(v => TextureAtlas.VariantTile(slab, v)).Distinct().Count() == 3, "polierter Stein: drei Platten, Bänder bleiben waagerecht");
         }
         Assert.True(TextureAtlas.Orientation(Masonry.TileOf(Masonry.TilePlaster0)) == 2 && TextureAtlas.Orientation(Masonry.TileOf(Masonry.TileTimber)) == 0, "Putz darf man drehen, Balken nicht");
         // jede Mauer hat die Farbe ihres Gesteins (Mittel der Kachel, auf 26 genau)
         for (int i = 0; i < Masonry.Rocks.Length; i++)
         {
             var rock = TextureAtlas.AverageColor(BlockRegistry.Get(Masonry.Rocks[i]).TileSide);
-            foreach (int k in new[] { Masonry.AshlarTile(i), Masonry.PolishedTile(i) })
+            foreach (int k in new[] { Masonry.AshlarTile(i < Masonry.Ashlars ? i : 0), Masonry.PolishedTile(i) }.Skip(i < Masonry.Ashlars ? 0 : 1))
             {
                 var c = TextureAtlas.AverageColor(k);
                 Assert.True(Math.Abs(c.R - rock.R) < 26 && Math.Abs(c.G - rock.G) < 26 && Math.Abs(c.B - rock.B) < 26, $"{BlockRegistry.Get(Masonry.Rocks[i]).Name}, Kachel {k}: {c} statt {rock}");

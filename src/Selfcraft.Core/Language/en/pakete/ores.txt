@@ -25,8 +25,13 @@ Aus 20 Pentlanditbrocken im Tiegel gegossen.
 	Cast in the crucible from 20 pieces of pentlandite.
 Aus Bauxitgestein, das dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland liegt. Für Schamottesteine.
 	From bauxite rock just below the surface in limestone, claystone and sandstone country. Used for refractory bricks.
+# {0} open
+Aus blauem Ton geformt, im Bienenkorbofen mit so vielen offenen Ofenklappen fertig geworden: {0}.
+	Shaped from blue clay and finished in the beehive kiln with this many hatches open: {0}.
 Aus dem Bienenkorbofen. Welcher Farbton entsteht, hängt am Ton und daran, wie viele Klappen beim Fertigwerden offen stehen.
 	From the beehive kiln. The shade depends on the clay and on how many hatches stand open when it finishes.
+Aus Feuerton geformt und in der Brenngrube gebrannt.
+	Shaped from fire clay and fired in the pit kiln.
 Aus Feuerton, Quarz und Bauxit (ab Stufe 2 Olivin, Stufe 3 auch Ilmenit) im Herstellraster; in der Brenngrube gebrannt.
 	Fire clay, quartz and bauxite (olivine from tier 2, ilmenite too for tier 3) in the crafting grid; fired in a pit kiln.
 Aus grünen Körnern in Peridotit. Für Schamottesteine der zweiten und dritten Stufe.
@@ -37,8 +42,15 @@ Aus Obsidianfels oder lose an der Oberfläche über Basalt. Lässt sich wie Feue
 	From obsidian rock or loose on the surface above basalt. Knaps like flint and lasts a little longer.
 Aus Phyllit, Schiefer und Marmor. Bisher ohne Verwendung.
 	From phyllite, slate and marble. No use yet.
+Aus rotem Ton geformt und in der Brenngrube gebrannt.
+	Shaped from red clay and fired in the pit kiln.
+# {0} open
+Aus rotem Ton geformt, im Bienenkorbofen mit so vielen offenen Ofenklappen fertig geworden: {0}.
+	Shaped from red clay and finished in the beehive kiln with this many hatches open: {0}.
 Aus sechs Feuerziegeln und Mörtel. Sechs Roste bilden den Boden des Zementationsofens, darunter liegt die Kohle.
 	From six fire bricks and mortar. Six gratings form the floor of the cementation furnace, the coal lies below.
+Aus sechs Steinen einer Stufe und Mörtel werden drei Schamotteroste. Sie gelten in Zementations- und Bienenkorbofen wie Feuerziegelroste; im Zementationsofen hält die Kohle damit 5, 10 oder 15 % länger.
+	Six bricks of one tier and mortar make three refractory brick gratings. They count like fire brick gratings in the cementation furnace and the beehive kiln; in the cementation furnace the coal lasts 5, 10 or 15 % longer with them.
 Aus Sylvin kocht man im Kochtopf Pottasche.
 	Sylvite is boiled into potash in the cooking pot.
 Aus Ton geformt; in der Brenngrube gebrannt wird daraus die Gussform.
@@ -182,8 +194,6 @@ Loser Obsidian
 	Loose Obsidian
 Mehrere Metalle im Tiegel werden nur dann zu etwas, wenn die Anteile stimmen. Geschmolzen wird erst, wenn das heißeste Metall darin flüssig ist.
 	Several metals in a crucible only become something when the shares are right. Nothing melts until the hottest metal in it is liquid.
-Meteoreisen
-	Meteoric Iron
 # {0} OreMetals.MeteorPerIngot, {1} Smithing.MaxBlooms
 Meteoreisen kommt nicht in den Tiegel, sondern in den Rennofen mit Kamin: je Barren {0} Brocken und ein Stück Holzkohle, höchstens {1} je Brand.
 	Meteoric iron does not go into the crucible but into a bloomery with a chimney: {0} chunks and one piece of charcoal per ingot, at most {1} per firing.
@@ -199,8 +209,6 @@ Mit Hammer und Meißel aus drei Blöcken Andesit, Granit, Basalt oder Peridotit.
 	From three blocks of andesite, granite, basalt or peridotite with hammer and chisel. Two side by side are the heart of the cementation furnace.
 Mit Hammer und Meißel aus einem Block Andesit, Granit, Basalt oder Peridotit und Kalk. Deckt den Steinsarg im Zementationsofen zu.
 	From one block of andesite, granite, basalt or peridotite and lime with hammer and chisel. Covers the stone coffin in the cementation furnace.
-Molybdochalkos
-	=
 Molybdochalkos: 2 Kupfer und 18 Blei.
 	Molybdochalkos: 2 copper and 18 lead.
 Molybdochalkos|8–12 % Kupfer, 88–92 % Blei
@@ -220,8 +228,6 @@ Ofentür
 	Kiln door
 Offene Ofenklappe
 	Open kiln hatch
-Olivin
-	Olivine
 Olivin, Ilmenit und Bauxit gehören in Schamottesteine.
 	Olivine, ilmenite and bauxite go into refractory bricks.
 Olivingestein

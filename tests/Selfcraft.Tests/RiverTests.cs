@@ -197,6 +197,7 @@ public static class RiverTests
                     int cy = g.Height >> 5;
                     if (!column.TryGetValue(cy, out var chunk)) column[cy] = chunk = gen.Generate(new ChunkPos(cx, cy, cz));
                     ushort id = chunk.Get(x, g.Height & 31, z);
+                    id = MoreEarth.IsDirtyGravel(id) || MoreSands.IsGravel(id) ? BlockIds.Gravel : MoreSands.IsSand(id) ? BlockIds.Sand : id; // jede Sorte
                     if (id == BlockIds.Sand) Assert.True(g.Water <= Sea, $"{seed}: Sand im Bach bei ({X}, {Z})");
                     bed[z * S + x] = id;
                 }

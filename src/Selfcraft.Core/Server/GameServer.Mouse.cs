@@ -174,7 +174,7 @@ public sealed partial class GameServer
         }
         else if (OpenNet(s) is { } net)
         {
-            got = TakeFrom(net, there.Id, there.Data, 1, there.Extra);
+            got = TakeFrom(net, there.Id, there.Data, 1, there.Extra, there.Hue);
             SendTerminal(s, force: true);
         }
         else

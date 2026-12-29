@@ -21,6 +21,12 @@ public sealed class LightRegion
 {
     public const int MaxLight = 15;
 
+    /// <summary>
+    /// So hell darf eine Quelle sein. Eine Stufe über <see cref="MaxLight"/> macht ihre Nachbarn so hell wie sie selbst: Ihr Licht reicht einen Block
+    /// weiter, bis in 15 Blöcke Abstand, und damit genau noch in den <see cref="Margin"/>.
+    /// </summary>
+    public const int MaxEmission = MaxLight + 1;
+
     /// <summary>Rand, den ein Ausschnitt um den Bereich braucht, dessen Licht stimmen soll.</summary>
     public const int Margin = MaxLight;
 
@@ -247,6 +253,7 @@ public sealed class LightRegion
     {
         AddParts(BlockIds.ShapesFrom, (ushort)(BlockIds.BuiltEnd - 1));
         AddParts(BlockIds.Shapes2From, (ushort)(BlockIds.Shapes2End - 1)); // zweiter Formenbereich
+        AddParts(BlockIds.Roofs2From, (ushort)(BlockIds.Roofs2End - 1)); // zweiter Dachbereich
     }
 
     private void AddParts(ushort first, ushort last)
@@ -352,6 +359,7 @@ public sealed class LightRegion
     {
         var queue = _queue ??= new Queue<int>(8192);
         Queue<int>? glowers = null, electric = null;
+        List<int>? strong = null;
         for (int i = 0; i < Blocks.Length; i++)
         {
             int e = BlockRegistry.Emission(Blocks[i]);
@@ -363,9 +371,11 @@ public sealed class LightRegion
                 continue;
             }
             Block[i] = (byte)e;
+            if (e > MaxLight) (strong ??= []).Add(i);
             queue.Enqueue(i);
         }
         if (queue.Count > 0) Spread(Block, queue, skyRule: false);
+        foreach (int i in strong ?? []) Block[i] = MaxLight; // die Quelle selbst zeigt höchstens volles Licht
         if (electric is not null) Steady = AddTone(electric); // zuerst: beides ist warm, das kühle Licht misst sich an der Summe
         if (glowers is not null) Cool = AddTone(glowers);
     }

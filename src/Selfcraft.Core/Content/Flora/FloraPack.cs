@@ -123,11 +123,12 @@ public sealed partial class FloraPack : ContentPack
     [
         FloraIds.TallFern, FloraIds.Rafflesia, FloraIds.RafflesiaBrown, .. Enumerable.Range(0, FloraIds.CrotonColours).Select(FloraIds.Croton), FloraIds.SilverTorch,
         FloraIds.CowSkull, .. AllShells(), FloraIds.WildVine, FloraIds.Papyrus, FloraIds.GlacierIce, FloraIds.PackedGlacierIce,
+        .. NatureStacks(),
     ];
 
     public override string? Source(ushort id)
     {
-        if (!FloraIds.Is(id)) return null;
+        if (!FloraIds.Is(id)) return NatureItems.Help(id);
         if (FloraIds.IsCroton(id)) return "Im Unterholz feucht-heißer Wälder (25 bis 40 °C im Jahresmittel), in Flecken einer Farbe";
         if (FloraIds.IsShell(id))
         {
@@ -157,11 +158,11 @@ public sealed partial class FloraPack : ContentPack
         FloraIds.IsShell(id) ? "Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen"
         : id == FloraIds.WildVine ? "Drei nebeneinander geben ein Seil; an Wände hängen"
         : id == FloraIds.Papyrus ? "Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach"
-        : null;
+        : NatureItems.UsesOf(id);
 
-    public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants()];
+    public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants(), FloraPages.Nature()];
 
-    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => FloraIds.Is(id) ? Models.Flora(id, 0) : null;
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => FloraIds.Is(id) ? Models.Flora(id, 0) : Nature.Is(id) ? Models.NatureForm(id, 0) : null;
 
     public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UseFlora(player, pos, block);
 }

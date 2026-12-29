@@ -20,7 +20,8 @@ public static class PickBlock
         if (Clutter.Is(block)) yield return Clutter.ItemOf(block); // Ruinen-Zierat: in der Hand ist er immer wiederhergestellt
         if (ItemRegistry.Exists(block)) yield return block;
         if (Farming.CropOf(block) is { } crop) yield return crop.Seed;
-        ushort known = World.WoodVariants.Like(block, Lexicon.ItemFor(World.WoodVariants.Oak(block))); // derselbe Gegenstand im Holz des Blocks
+        if (Lanterns.Has(block) && Lamps.Of(block)!.First is var lantern && lantern != block) yield return lantern; // vor der eisernen, bei der sie im Lexikon steht
+        ushort known = Clays.Like(block, World.WoodVariants.Like(block, Lexicon.ItemFor(Clays.Base(World.WoodVariants.Oak(block))))); // derselbe Gegenstand im Holz des Blocks
         if (known != 0 && known != block) yield return known;
     }
 

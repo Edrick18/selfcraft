@@ -267,11 +267,17 @@ public static partial class PowerNet
             ushort id = w.GetBlock(p.X, p.Y, p.Z);
             for (int d = 0; d < 6; d++)
             {
-                if (!HasPort(id, d)) continue;
+                if (!HasPort(id, d) && !IsSpur(id)) continue;
                 var q = Step(p, d);
                 if (result.ContainsKey(q) || !inNet.Contains(q)) continue;
                 ushort qid = w.GetBlock(q.X, q.Y, q.Z);
-                if (!HasPort(qid, Opposite(d))) continue;
+                if (Meshes(id, d, qid)) // Zahn in Zahn drehen Stirnräder gegeneinander
+                {
+                    result[q] = -result[p];
+                    queue.Enqueue(q);
+                    continue;
+                }
+                if (!Links(id, d, qid)) continue;
                 int here = result[p] * PortSign(id, d);
                 result[q] = -here * PortSign(qid, Opposite(d));
                 queue.Enqueue(q);

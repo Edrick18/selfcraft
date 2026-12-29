@@ -38,7 +38,7 @@ public sealed partial class GameServer
     /// </summary>
     private BlockPos? SurfaceOver(BlockPos pos, ushort item)
     {
-        if (!Waterlife.IsAfloat(item) || !BlockRegistry.IsStillWater(_world.GetBlock(pos))) return null;
+        if (!Waterlife.IsAfloat(item) && !Nature.Swims(item) || !BlockRegistry.IsStillWater(_world.GetBlock(pos))) return null;
         for (int k = 0; k < MostWaterOver; k++, pos = pos.Offset(0, 1, 0))
             if (_world.GetBlock(pos) == BlockIds.Air) return pos;
         return null;

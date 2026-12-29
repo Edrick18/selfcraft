@@ -60,7 +60,7 @@ public static class GroundPiles
     private static bool IsBulky(ushort item) => item is ItemIds.Plow or ItemIds.TrawlNet or ItemIds.Propeller or ItemIds.Hide or ItemIds.SoakedHide or ItemIds.ScrapedHide or ItemIds.TannedHide or ItemIds.Compost || IsStave(item);
 
     /// <summary>Lampen und Kerzen aus dem Rucksack: Sie stehen zu viert und brennen dabei.</summary>
-    public static bool IsLamp(ushort item) => item == BlockIds.OilLamp || Lamps.Of(item) is { Floor: true, Tall: false } k && item == k.First;
+    public static bool IsLamp(ushort item) => Clays.Base(item) == BlockIds.OilLamp || Lamps.Of(item) is { Floor: true, Tall: false } k && item == k.First;
 
     /// <summary>In wie vielen der vier Viertel es liegen darf und wie viele je Viertel; (0, 0): lässt sich nicht hinlegen.</summary>
     public static (int Spots, int PerSpot) Layout(ushort item) =>

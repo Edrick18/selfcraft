@@ -49,6 +49,7 @@ public static partial class Models
         Items.Metal.Bronze => new(4.1f, 2.8f, 16),
         Items.Metal.Iron => new(3.8f, 2.6f, 17),
         Items.Metal.Steel => new(3.6f, 2.1f, 17),
+        Items.Metal.Brass => new(4f, 2.5f, 16),
         _ => new(3.4f, 2.3f, 21), // der alte: der Ring hängt schief, die Fackel lehnt weiter
     };
 
@@ -228,6 +229,7 @@ public static partial class Models
             case Items.Metal.Bronze: BronzeHolder(list, TorchHolders.TileOf(kind)); break;
             case Items.Metal.Iron: IronHolder(list, pose, TorchHolders.TileOf(kind)); break;
             case Items.Metal.Steel: SteelHolder(list, pose, StSteel, TorchHolders.TileOf(kind)); break;
+            case Items.Metal.Brass: BrassHolder(list, pose, TorchHolders.TileOf(kind)); break;
             default: OldHolder(list, pose, TorchHolders.TileOf(kind)); break;
         }
         if (state != HolderState.Empty) TorchParts(list, pose, TorchHolders.TorchIn(id));

@@ -77,8 +77,7 @@ public sealed class ThrownPack : ContentPack
             { More = [ToolItems.ShearsKind], Shape = "T_/#_/#T" };
         }
         for (int i = 0; i < Rocks.All.Length; i++) // jedes Gestein gibt den Steinanker
-            yield return new Recipe(FirstRecipe + 10 + i, new ItemStack(ThrownItems.StoneAnchor, 1), [rope, rope, Rocks.All[i], rope, ItemIds.Firewood, rope], ToolKind.Hammer)
-            { More = [ToolKind.Chisel], Shape = "T##/T##/_##", Amounts = [3, 3, 1, 3, 2, 3] };
+            yield return ThrownItems.AnchorRecipe(FirstRecipe + 10 + i, Rocks.All[i]);
     }
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>

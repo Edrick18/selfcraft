@@ -22,6 +22,9 @@ public sealed partial class JoineryPack : ContentPack
     /// <summary>Nummer einer eigenen Kachel; die Blockliste darf sie schon beim Bauen nehmen.</summary>
     private static int Tile(int index) => BlockRegistry.TileContent0 + ContentPacks.TileOffset(ContentId.Joinery) + index;
 
+    /// <summary>Kachel der alten (0) oder uralten (1) Bretter, für den Zaun aus ihnen.</summary>
+    internal static int OldPlanksTile(int age) => Tile(TileAged + age);
+
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => TextureAtlas.JoineryTexel(index, x, y);
 
     // ---------------- Inhalte ----------------

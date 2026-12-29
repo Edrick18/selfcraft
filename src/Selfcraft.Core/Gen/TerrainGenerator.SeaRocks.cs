@@ -257,7 +257,7 @@ public sealed partial class TerrainGenerator
         // Kolonien: in verschobenen Würfeln von drei Blöcken herrscht eine Art vor
         double own = Hashing.Unit(Seed + 9562, x, y, z), pick = own < 0.3 ? own / 0.3
             : Hashing.Unit(Seed + 9563, FloorDiv(x + (int)(own * 3), 3), FloorDiv(y + (int)(own * 7) % 3, 3), FloorDiv(z + (int)(own * 13) % 3, 3));
-        if (kind == SeaRock.Reef) return pick < 0.66 ? BlockIds.WallCoral : pick < 0.86 ? BlockIds.SoftCoral : BlockIds.AlgaeTurf;
+        if (kind == SeaRock.Reef) return pick < 0.38 ? BlockIds.WallCoral : pick < 0.52 ? BlockIds.SoftCoral : pick < 0.58 ? BlockIds.AlgaeTurf : GrowthOf((pick - 0.58) / 0.42);
         return depth <= 5 ? pick < 0.45 ? BlockIds.Barnacles : pick < 0.8 ? BlockIds.AlgaeTurf : BlockIds.SoftCoral : pick < 0.62 ? BlockIds.SoftCoral : depth <= 16 ? pick < 0.72 ? BlockIds.Barnacles : BlockIds.AlgaeTurf : (ushort)0;
     }
 
@@ -265,7 +265,8 @@ public sealed partial class TerrainGenerator
     private ushort ReefRockAt(int x, int y, int z)
     {
         double n = _detail.Noise((x + 0.6 * y) / 7.0, 383.7 + y / 9.0, (z - 0.45 * y) / 7.0) + (Hashing.Unit(Seed + 9564, x, y, z) - 0.5) * 0.12;
-        return (ushort)(BlockIds.ReefRock + (n < -0.1 ? 0 : n < 0.14 ? 1 : 2));
+        int colour = n < -0.1 ? 0 : n < 0.14 ? 1 : 2;
+        return Items.NatureItems.RockOf(_detail.Noise(x / 13.0, 389.1 + y / 13.0, z / 13.0) > 0.06 ? colour + Waterlife.ReefRocks : colour);
     }
 
     /// <summary>Was auf dem obersten Fels einer Säule wächst.</summary>

@@ -414,6 +414,7 @@ public sealed partial class GameServer
         else if (UseConstruct(s, pos, id)) { } // Konstruktionsblock: das Kabel mit leerer Hand herausnehmen
         else if (UseHolder(s, pos, id)) { } // Fackelhalter (vor allem anderen: mit anderen Dingen in der Hand geschieht dort nichts)
         else if (UseChandelier(s, pos, id)) { } // Radleuchter: Kerzen einstecken
+        else if (!sneak && LineLantern(s, pos, id)) { } // Laterne mit Silber, Gold oder Elektrum auslegen
         else if (UseQuench(s, pos, id)) { } // Heißes in Wasser tauchen (GameServer.Quench.cs), nur mit einem heißen Stück in der Hand
         else if (UseModern(s, pos, id, sneak)) { } // Moderne (GameServer.Modern.cs)
         else if (UseIceVessel(s, pos, id, sneak)) { } // Fass und Eimer mit Eis (GameServer.IceVessels.cs)

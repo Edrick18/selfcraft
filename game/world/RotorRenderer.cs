@@ -350,9 +350,20 @@ public partial class RotorRenderer : Node3D
                     r.Speed = Draft.IsScoop(r.Id) && Draft.ScoopCheck(_world, p, r.Id, out _) == ScoopTrouble.Blocked ? 0 : speed;
                     r.Turn = turning[p];
                 }
+            MeshSpurs(net);
         }
         if (HandTurning is { } hand && _spinners.TryGetValue(hand, out var mill)) mill.Speed = MathF.Max(mill.Speed, PowerNet.HandSpin);
         UpdateLanes();
+    }
+
+    /// <summary>Stirnräder greifen nur ineinander, wenn alle im Netz denselben Winkel haben: Ein später gesetztes übernimmt ihn von denen, die schon laufen.</summary>
+    private void MeshSpurs(IReadOnlyCollection<BlockPos> net)
+    {
+        float angle = 0;
+        foreach (var p in net)
+            if (_spinners.TryGetValue(p, out var r) && PowerNet.IsSpur(r.Id)) angle = MathF.Max(angle, r.Angle);
+        foreach (var p in net)
+            if (_spinners.TryGetValue(p, out var r) && PowerNet.IsSpur(r.Id)) r.Angle = angle;
     }
 
     /// <summary>
@@ -446,7 +457,7 @@ public partial class RotorRenderer : Node3D
         {
             var (x, y, z) = PowerNet.Dirs[part.Dir];
             // Jeder Teil dreht um den Pfeil seines Anschlusses, in der Richtung, die das Netz an dieser Seite vorgibt
-            node.Transform = new Transform3D(new Basis(new Vector3(x, y, z), r.Angle * r.Turn * PowerNet.PortSign(r.Id, part.Dir)), origin);
+            node.Transform = new Transform3D(new Basis(new Vector3(x, y, z), r.Angle * r.Turn * PowerNet.PortSign(r.Id, part.Dir) + (PowerNet.IsSpur(r.Id) ? PowerNet.SpurPhase(pos) : 0)), origin);
         }
         foreach (var (node, part) in r.Driven)
         {

@@ -202,6 +202,10 @@ public static partial class Lexicon
     private static ushort Canonical(ushort id)
     {
         if (WoodVariants.Of(id) > 0) return Canonical(WoodVariants.Oak(id)); // eine Seite für alle Hölzer
+        if (Clays.Of(id) > 0) return Canonical(Clays.Base(id)); // und eine für alle Tonfarben
+        if (Lanterns.Has(id)) return Lanterns.Items.First(); // und eine für alle Laternen
+        if (MoreSands.IsSand(id)) return BlockIds.Sand; // Sand und Kies: eine Seite für alle Gesteine
+        if (MoreSands.IsCleanGravel(id)) return BlockIds.Gravel;
         if (!ItemRegistry.IsBlockId(id))
         {
             if (CrystalOres.KindOf(id) is var (crystal, _)) return CrystalOres.Of(crystal, OreGrade.Medium);
@@ -223,6 +227,7 @@ public static partial class Lexicon
 
         if (Soil.IsGrass(id) || Soil.IsFarmland(id)) return Soil.Dirt(Soil.Tier(id));
         if (Anvils.Is(id)) return Anvils.Base(id);
+        if (Content.FurnishIds.Is(id)) return Content.FurnishIds.ItemOf(id); // Paket Furnish
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);
@@ -231,6 +236,7 @@ public static partial class Lexicon
         if (Minerals.VariantOf(id) is not OreVariant.Common and var variant) return Minerals.Block(variant, OreGrade.Medium); // Malachit, Limonit, Magnetit: eine Seite je Gestalt
         if (Rocks.IsWorldOnly(id)) return BlockRegistry.Get(id).Drop; // Findling: sein Gestein; Geröll und lose Steine: Steinbrocken
         if (Content.TrophyIds.IsLaidHay(id)) return Content.TrophyIds.Hay; // Paket Deko
+        if (Nature.ItemOf(id) is var natural && natural != id) return natural;
         if (Modern.Is(id)) return Modern.ItemOf(id);
         if (Built.Is(id)) return ItemCatalog.EntryOf(id);
         if (ArmorStands.Is(id)) return BlockIds.ArmorStand;
@@ -268,7 +274,7 @@ public static partial class Lexicon
             BlockIds.SkepFull => BlockIds.SkepBees,
             BlockIds.WildHive => ItemIds.Honeycomb,
             BlockIds.Vine => ItemIds.VineStrand,
-            BlockIds.ResinLog or BlockIds.ResinLogPicked => ItemIds.Resin,
+            _ when WildStuffs.IsResinLog(id) => ItemIds.Resin,
             BlockIds.CattailCut or BlockIds.CattailCutInWater => ItemIds.CattailRoot,
             BlockIds.GrapeVineRipe => BlockIds.GrapeVine,
             _ when Content.Forage.ForageIds.IsMound(id) => Content.Forage.ForageIds.Termites,
@@ -282,12 +288,13 @@ public static partial class Lexicon
             BlockIds.LooseIron => ItemIds.IronOreChunk,
             BlockIds.Clay => ItemIds.ClayBall,
             BlockIds.RedClay => ItemIds.RedClayBall,
+            MoreEarth.FireClay => ItemIds.FireClay,
             BlockIds.Peat or BlockIds.SparsePeat => ItemIds.PeatPiece,
             BlockIds.TreeSeedling or BlockIds.Sapling => ItemIds.OakSeed,
             _ when TreeSeeds.IsSeedling(id) || TreeSeeds.IsSapling(id) => TreeSeeds.SeedOf(TreeSeeds.KindOf(id)!.Value),
-            BlockIds.BranchyLeaves => BlockIds.Leaves,
+            _ when Nature.IsBranchy(id) => Nature.PlainLeaves(id),
             BlockIds.GreenBamboo or BlockIds.BrownBamboo => ItemIds.BambooStakes,
-            BlockIds.MedCypressLog => ItemIds.Firewood,
+            BlockIds.MedCypressLog => MoreWoods.ThinCypress,
             BlockIds.Smelter or BlockIds.SmelterLit or BlockIds.CastingMold or BlockIds.CastingMoldHot => ItemIds.Crucible,
             BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked => BlockIds.WattleDaub,
             BlockIds.BloomeryLit => BlockIds.Bloomery,

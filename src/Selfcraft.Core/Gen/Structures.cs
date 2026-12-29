@@ -218,6 +218,7 @@ public sealed class StructureContext
     public void Set(int x, int y, int z, ushort id)
     {
         var (wx, wz) = World(x, z);
+        if (id is BlockIds.Vessel or Decor.FlowerPot or Decor.FlowerBowl) id = Clays.Found(id, Hashing.Unit(_plan.Seed + 46512, _plan.X + x, y, _plan.Z + z)); // alte Töpferware in vielen Farben und Mustern, gleich in jeder Drehung
         _sink(wx, _plan.GroundY + y, wz, id);
     }
 

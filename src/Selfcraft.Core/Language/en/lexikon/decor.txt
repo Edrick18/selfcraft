@@ -52,6 +52,8 @@ drei
 	Three
 Bretter und Erde; mehrere nebeneinander werden zu einem Kasten
 	Planks and soil; several side by side become one long box
+Topf und Schale gibt es in neun weiteren Tonfarben, je nach Ton und Brand, und mit Glasur. Glasierte verkauft der Handwerkshändler, manche liegen in alten Truhen.
+	Pot and bowl come in nine more clay colors, depending on clay and firing, and with a glaze. The artisan trader sells glazed ones, and some lie in old chests.
 Bepflanzen
 	Planting
 Mit der Pflanze in der Hand Rechtsklick auf das Gefäß. Ein Eichensamen steht gleich als junge Eiche da.

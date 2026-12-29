@@ -6,8 +6,6 @@ Am Boden zeigt ihr Gesicht zu dem, der sie aufstellt.
 	On the ground its face turns to whoever sets it down.
 Am fertigen Segelboot mit der Figur in der Hand anklicken.
 	On a finished sailing boat, click it with the figure in hand.
-Amethyst
-	=
 Amethystkristalle in Höhlen abschlagen; sie wachsen nur tief unter dem Meeresspiegel
 	Knock off amethyst crystals in caves; they only grow deep below sea level
 An der Halterung hängt schon etwas.
@@ -240,8 +238,6 @@ Blauer Fliesenblock
 	Blue tile block
 Blauer Lehmputzblock
 	Blue daub block
-Blauer Ton brennt blau, roter Erdorange, Feuerton hell.
-	Blue clay fires blue, red clay earthy orange, fire clay pale.
 Blauer Ton und Feuerton geben oft dieselbe Farbe. Roter Ton mit Andesit, Kreide, Kalkstein oder Granit gibt Goldbraun.
 	Blue clay and fire clay often give the same colour. Red clay with andesite, chalk, limestone or granite gives golden brown.
 Blaues Glas
@@ -300,6 +296,9 @@ Eichelamulett
 	Acorn amulet
 Eimer mit Färbebad in Rosa
 	Bucket of pink dye bath
+# {0} MoreTiles.PerRock
+Ein Block Travertin gibt unter der Säge {0} Fliesen. Verlegt werden sie wie die aus Ton.
+	One block of travertine gives {0} tiles under the saw. They are laid like the clay ones.
 Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, einen Speer, einen Bogen, einen Schild oder einen ausgestopften Fisch.
 	A board on the wall with leather on it, square, diamond or shield shaped. Antlers, an axe, a sword, a club, a spear, a bow, a shield or a stuffed fish hang on it.
 Ein Bücherregal zeigt, was darin steht: Jedes Buch hat den Rücken in der Farbe seines Einbands. Das Schriftrollenregal ist ein schräges Gitter für Pergamente, Schatzkarten und Gleiterpläne.
@@ -440,6 +439,8 @@ Händleramulett
 	Merchant amulet
 Händlerarmband
 	Merchant bracelet
+Im Bienenkorbofen bestimmen die offenen Klappen die Farbe. Blauer Ton: keine offen gibt cremefarbene Fliesen, eine graue, zwei oder drei schwarze. Roter Ton: keine offen gibt hellbraune, eine orange, zwei rote, drei braune.
+	In the beehive kiln the open hatches decide the color. Blue clay: none open gives cream tiles, one gray, two or three black. Red clay: none open gives tan, one orange, two red, three brown.
 Im Charakterfenster liegen unter „Zubehör“ die Felder für Hals und Handgelenk.
 	In the character window, the neck and wrist slots are under "Accessories".
 # {0} GlazeIds.LitersPerLeather
@@ -480,10 +481,14 @@ Im Rennofen geben {0} Stück {1} Glasblöcke; {2} Stück und {3} Stöcke geben Q
 # {0} GlazeIds.TilesPerPit
 In der Brenngrube brennen bis zu {0} rohe Fliesen auf einmal.
 	A pit kiln fires up to {0} raw tiles at once.
+In der Brenngrube brennt blauer Ton blau, roter Erdorange, Feuerton hell.
+	In the pit kiln blue clay fires blue, red clay earthy orange, fire clay pale.
 Jagdbeute und Waffen, die man nicht mehr braucht, schmücken die Wand.
 	Hunting spoils and weapons no longer needed decorate the wall.
 Keramikfliesen
 	Ceramic tiles
+Korallenarmband
+	Coral bracelet
 Kupferarmband
 	Copper bracelet
 Kupferblock
@@ -533,8 +538,6 @@ Orange|Bauxit mit Ton
 	Orange|Bauxite with clay
 Perlenkette
 	Pearl necklace
-Rauchquarz
-	Smoky quartz
 Rauchquarzkristalle
 	Smoky quartz crystals
 # {0} TerrainGenerator.CrystalDepth
@@ -566,6 +569,8 @@ Rohe Feuertonfliese
 	Raw fire clay tile
 Rohe Fliese
 	Raw tile
+Rohe Fliesen aus rotem Ton im Bienenkorbofen brennen, zwei Klappen offen, oder beim Handwerkshändler kaufen
+	Fire raw red clay tiles in the beehive kiln with two hatches open, or buy them from the artisan trader
 # {0} GlazeIds.TilesPerPit
 Rohe Fliesen in der Brenngrube brennen, bis zu {0} in einer Grube
 	Fire raw tiles in a pit kiln, up to {0} per pit
@@ -581,8 +586,6 @@ Rosa Leinen
 	Pink linen
 Rosa und gefärbtes Leder
 	Pink and dyed leather
-Rosenquarz
-	Rose quartz
 # {0} TerrainGenerator.CrystalDepth
 Rosenquarz und Rauchquarz wachsen als leuchtende Kristallgruppen in Höhlen, ab {0} Blöcken Tiefe und nur in seltenen Nestern. Sie stehen am Boden oder hängen von der Decke.
 	Rose quartz and smoky quartz grow as glowing crystal clusters in caves, from {0} blocks deep and only in rare nests. They stand on the floor or hang from the ceiling.
@@ -597,8 +600,8 @@ Rote Fliese mit Kreis
 	Red tile with circle
 Rote Fliese mit Mitte
 	Red tile with center
-Rote Fliesen mit und ohne Muster gibt es nur beim Handwerkshändler.
-	Red tiles, plain or patterned, are only sold by the artisan trader.
+Rote Fliesen mit Mitte oder Kreis gibt es nur beim Handwerkshändler.
+	Red tiles with a center or a circle are only sold by the artisan trader.
 Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Dachziegel wählen und Schicht für Schicht formen.
 	Hold a red clay ball, right click on solid ground, choose the raw roof tile template and form it layer by layer.
 Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen.
@@ -625,8 +628,6 @@ Schmuck
 	Jewelry
 Schmuck anlegen
 	Putting it on
-Schmuck für das Handgelenk.
-	Jewelry for the wrist.
 Schmuck für den Hals.
 	Jewelry for the neck.
 Schmuck für den Kopf.
@@ -733,15 +734,12 @@ Zypressenamulett
 # {0} name
 {0} (klein)
 	{0} (small)
-# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
-{0} gleiche Fliesen um einen Mörtel geben im Herstellraster {1} Blöcke
-	{0} matching tiles around one mortar make {1} blocks in the crafting grid
-# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
-{0} gleiche Fliesen um einen Mörtel geben {1} Fliesenblöcke.
-	{0} matching tiles around one mortar make {1} tile blocks.
-# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
-{0} gleiche um einen Mörtel geben {1} Fliesenblöcke
-	{0} of a kind around one mortar make {1} tile blocks
+# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles, {2} MoreTiles.TilesPerSlabs, {3} MoreTiles.SlabsMade
+{0} gleiche Fliesen um einen Mörtel geben {1} Fliesenblöcke, {2} und ein Mörtel {3} Halbblöcke.
+	{0} matching tiles around one mortar make {1} tile blocks, {2} and one mortar make {3} slabs.
+# {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles, {2} MoreTiles.TilesPerSlabs, {3} MoreTiles.SlabsMade
+{0} gleiche um einen Mörtel geben {1} Fliesenblöcke, {2} und ein Mörtel {3} Halbblöcke
+	{0} of a kind around one mortar make {1} tile blocks, {2} and one mortar make {3} slabs
 # {0} GlazeIds.QuartzPerGlass, {1} GlazeIds.SticksPerGlass, {2} GlazeIds.QuartzPerMelt, {3} GlazeIds.GlassPerMelt
 {0} Quarz und {1} Stöcke geben im Herstellraster einen Block Quarzglas. Im Rennofen geben {2} Quarz einer Sorte {3} Blöcke: aus Quarz gewöhnliche Glasblöcke, aus Rosenquarz oder Rauchquarz farbige. Glas lässt das Tageslicht durch und schließt einen Raum ab, ein Gewächshaus darf daraus sein.
 	{0} quartz and {1} sticks give one block of quartz glass in the crafting grid. In the bloomery, {2} quartz of one kind give {3} blocks: plain glass blocks from quartz, tinted ones from rose quartz or smoky quartz. Glass lets daylight through and seals a room; a greenhouse may be built from it.
@@ -751,9 +749,3 @@ Zypressenamulett
 # {0} Dyes.Adjective(GlazeIds.LeatherDyes[k])
 {0}es Leder
 	{0} leather
-# {0} kiln, {1} open
-{0}Offene Ofenklappen beim Fertigwerden: {1}.
-	{0}Kiln hatches open when done: {1}.
-# {0} kiln
-{0}Wie viele Klappen offen stehen, ist gleich.
-	{0}It does not matter how many hatches are open.

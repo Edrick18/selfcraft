@@ -29,7 +29,7 @@ public static class WildStuffs
     /// <summary>So viele Spielstunden dauert es, bis es wieder da ist, 0 = wächst nicht nach.</summary>
     public static double RegrowHours(ushort id) => id switch
     {
-        BlockIds.ResinLogPicked => ResinHours,
+        BlockIds.ResinLogPicked or MoreWoods.AcaciaResinPicked => ResinHours,
         BlockIds.CattailCut or BlockIds.CattailCutInWater => CattailHours,
         _ => 0,
     };
@@ -56,16 +56,22 @@ public static class WildStuffs
     /// <summary>Abgesammeltes Harz ist nach so vielen Spielstunden wieder da.</summary>
     public const double ResinHours = 168;
 
-    public static bool IsResinLog(ushort id) => id is BlockIds.ResinLog or BlockIds.ResinLogPicked;
+    public static bool IsResinLog(ushort id) => id is BlockIds.ResinLog or BlockIds.ResinLogPicked or MoreWoods.AcaciaResin or MoreWoods.AcaciaResinPicked;
+
+    /// <summary>Stamm, von dem man jetzt Harz nehmen kann.</summary>
+    public static bool HasResin(ushort id) => id is BlockIds.ResinLog or MoreWoods.AcaciaResin;
+
+    /// <summary>Derselbe Stamm mit abgesammeltem (oder wieder nachgewachsenem) Harz.</summary>
+    public static ushort WithResin(ushort id, bool full) => (ushort)((id is BlockIds.ResinLog or BlockIds.ResinLogPicked ? BlockIds.ResinLog : MoreWoods.AcaciaResin) + (full ? 0 : 1));
 
     /// <summary>
-    /// Der gewachsene Stamm an dieser Stelle der Welt: Manche Kiefer trägt Harz. Hängt nur an der Stelle, kein anderer Zufall der Weltentstehung verschiebt sich.
+    /// Der gewachsene Stamm an dieser Stelle der Welt: Manche Kiefer und Akazie trägt Harz. Hängt nur an der Stelle, kein anderer Zufall der Weltentstehung verschiebt sich.
     /// </summary>
     public static ushort GrownLog(long seed, int x, int y, int z, ushort log) =>
-        log == BlockIds.PineLog && Hashing.Unit(seed + 0x4a72, x, y, z) < ResinShare ? BlockIds.ResinLog : log;
+        log is BlockIds.PineLog or BlockIds.AcaciaLog && Hashing.Unit(seed + 0x4a72, x, y, z) < ResinShare ? log == BlockIds.PineLog ? BlockIds.ResinLog : MoreWoods.AcaciaResin : log;
 
     /// <summary>Der gewöhnliche Stamm dahinter: Harz ändert nichts daran, zu welchem Baum er gehört.</summary>
-    public static ushort PlainLog(ushort id) => IsResinLog(id) ? BlockIds.PineLog : id;
+    public static ushort PlainLog(ushort id) => !IsResinLog(id) ? id : id is BlockIds.ResinLog or BlockIds.ResinLogPicked ? BlockIds.PineLog : BlockIds.AcaciaLog;
 
     /// <summary>
     /// Kachel des Harzes auf Seite <paramref name="f"/> (0 oben, 1 unten, dann die vier Seiten), 0 keine. Es sitzt auf zwei gegenüberliegenden Seiten, damit man
@@ -73,7 +79,7 @@ public static class WildStuffs
     /// </summary>
     public static int ResinCover(ushort id, int f, int x, int y, int z) =>
         f < 2 || !IsResinLog(id) || (f < 4) != (Hashing.Unit(0x4a73, x, y, z) < 0.5) ? 0
-            : StuffParts.Tile(id == BlockIds.ResinLog ? StuffParts.ResinBark : StuffParts.ResinScar);
+            : StuffParts.Tile(HasResin(id) ? StuffParts.ResinBark : StuffParts.ResinScar);
 }
 
 public static partial class BlockRegistry

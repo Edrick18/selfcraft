@@ -162,10 +162,10 @@ public static class GlazeTests
                 {
                     ushort id = a.Get(lx, ly, lz);
                     if (id == b.Get(lx, ly, lz)) continue;
-                    if (!GlazeIds.IsCrystal(id))
+                    if (!GlazeIds.IsCrystal(id) && !MoreCrystals.Is(id))
                     {
                         // Das Gestein, an dem eine Gruppe sitzt, bleibt wie bei den Quarzkristallen Gestein (dort also kein Erz, Salz oder Gang)
-                        bool carries = ly < 31 && GlazeIds.IsCrystal(a.Get(lx, ly + 1, lz)) || ly > 0 && GlazeIds.IsCrystal(a.Get(lx, ly - 1, lz));
+                        bool carries = ly < 31 && BlockIds.IsCrystal(a.Get(lx, ly + 1, lz)) || ly > 0 && BlockIds.IsCrystal(a.Get(lx, ly - 1, lz));
                         Assert.True(carries && BlockRegistry.IsRock(id), $"sonst ändert sich nichts ({BlockRegistry.Get(id).Name} statt {BlockRegistry.Get(b.Get(lx, ly, lz)).Name})");
                         continue;
                     }

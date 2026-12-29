@@ -62,7 +62,7 @@ public static class GlazeIds
 
     // ---------------- Regeln ----------------
 
-    public static bool IsTileItem(ushort id) => id is >= RawTileBlue and <= TileCircle;
+    public static bool IsTileItem(ushort id) => id is >= RawTileBlue and <= TileCircle || MoreTiles.IsItem(id);
     public static bool IsRawTile(ushort id) => id is >= RawTileBlue and <= RawTileFire;
     public static bool IsGlass(ushort id) => id is >= QuartzGlass and <= SmokyGlass or >= GreenGlass and <= BrownGlass;
     public static bool IsCrystal(ushort id) => id is >= RoseCrystal and <= SmokyCrystalHanging;

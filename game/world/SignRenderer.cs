@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Math;
+using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
 using Selfcraft.Game.Ui;
 
@@ -64,7 +66,8 @@ public partial class SignRenderer : Node3D
         string[] lines = text.Split('\n');
         float wide = lines.Max(t => _font.GetStringSize(t, HorizontalAlignment.Left, -1, Pixels).X), high = lines.Length * (_font.GetHeight(Pixels) - 6);
         // höchstens so groß, dass zwei Zeilen Platz hätten: Ein kurzes Wort soll nicht über das ganze Brett brüllen
-        l.PixelSize = MathF.Min(Signs.TextWide / 16 / (wide + Halo), Signs.TextHigh / 16 / MathF.Max(high, 1.7f * _font.GetHeight(Pixels)));
+        var room = RoomOn(_client.World.GetBlock(pos));
+        l.PixelSize = MathF.Min(room.Wide / 16 / (wide + Halo), room.High / 16 / MathF.Max(high, 1.7f * _font.GetHeight(Pixels)));
         Place(pos, l);
     }
 
@@ -85,16 +88,29 @@ public partial class SignRenderer : Node3D
     private void Place(BlockPos pos, Label3D l)
     {
         ushort block = _client.World.IsLoaded(pos.X, pos.Y, pos.Z) ? _client.World.GetBlock(pos) : BlockIds.Air;
-        l.Visible = Shelves.IsSign(block);
+        l.Visible = Signs.IsWritable(block);
         if (!l.Visible) return;
+        var (ink, scorch) = Look(block);
         bool post = Signs.OnPost(block);
-        float y = post ? (Signs.PostLow + Signs.PostHigh) / 2 : (Signs.WallLow + Signs.WallHigh) / 2, z = (post ? Signs.PostFront : Signs.WallFront) + 0.16f;
-        var turn = new Basis(Vector3.Up, Mathf.DegToRad(Signs.Yaw(block)));
+        float y = post ? (Signs.PostLow + Signs.PostHigh) / 2 : (Signs.WallLow + Signs.WallHigh) / 2, z = (post ? Signs.PostFront : Signs.WallFront) + 0.16f, yaw = 0;
+        if (FurnishIds.IsWritten(block)) // Paket Furnish: Schildertruhe, Metalltafel
+            (y, z, yaw) = (FurnishIds.IsLabelChest(block) ? 5.1f : 8, (FurnishIds.IsLabelChest(block) ? Models.LabelFront : Models.PlaqueFront) + 0.1f, -90 * FurnishIds.Facing(block));
+        else yaw = Signs.Yaw(block);
+        var turn = new Basis(Vector3.Up, Mathf.DegToRad(yaw));
         l.Transform = new Transform3D(turn, _renderer.ToLocal(pos) + new Vector3(0.5f, y / 16, 0.5f) + turn * new Vector3(0, 0, z / 16 - 0.5f));
         var (sky, lamp) = LightSpots.Of(_client.World).At(pos.X, pos.Y, pos.Z);
         static float Curve(float v) => 0.025f + 0.975f * MathF.Pow(Math.Clamp(v, 0, 1), 1.35f);
         float light = MathF.Max(Curve(sky / 15f * Daylight), Curve(lamp / 15f) * 0.95f);
-        l.Modulate = new Color(Ink.R * light, Ink.G * light, Ink.B * light);
-        l.OutlineModulate = new Color(Scorch.R * light, Scorch.G * light, Scorch.B * light, Scorch.A);
+        l.Modulate = new Color(ink.R * light, ink.G * light, ink.B * light);
+        l.OutlineModulate = new Color(scorch.R * light, scorch.G * light, scorch.B * light, scorch.A);
     }
+
+    /// <summary>Farbe der Schrift und ihres Saums: auf Papier schwarze Tinte, in Metall eine dunkle Gravur mit hellem Grat.</summary>
+    private static (Color Ink, Color Rim) Look(ushort block) =>
+        FurnishIds.IsLabelChest(block) ? (new Color(0.1f, 0.09f, 0.1f), new Color(0.1f, 0.09f, 0.1f, 0.12f))
+        : FurnishIds.IsPlaque(block) ? (new Color(0.07f, 0.06f, 0.06f), new Color(1, 0.98f, 0.92f, 0.28f)) : (Ink, Scorch);
+
+    /// <summary>Wie viel Platz die Schrift hat, in Pixeln.</summary>
+    private static (float Wide, float High) RoomOn(ushort block) =>
+        FurnishIds.IsLabelChest(block) ? (9.6f, 4.4f) : FurnishIds.IsPlaque(block) ? (11, 6.4f) : (Signs.TextWide, Signs.TextHigh);
 }

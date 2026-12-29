@@ -127,13 +127,13 @@ public static class SaplingTests
                 var w = Meadow(Foot);
                 var tree = Trees.Planted(w, Foot, Roll(i), kind: kind);
                 Assert.True(tree is not null, $"{kind} {i}: auf freier Wiese wächst er immer");
-                Assert.True(tree!.All(b => b.Id == def.Log || b.Id == def.Leaves || kind == TreeKind.Oak && b.Id == BlockIds.BranchyLeaves), $"{kind} {i}: ganz aus seinem Holz und Laub");
+                Assert.True(tree!.All(b => b.Id == def.Log || b.Id == def.Leaves || b.Id == Nature.Branchy(kind)), $"{kind} {i}: ganz aus seinem Holz und Laub");
                 var cells = Grow(w, tree!);
                 IsWhole(w, cells, Foot, $"{kind} {i}", kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo ? 3 : 5); // Bambus hat nur ein paar Büschel
                 Assert.True(Trees.Find(w, Foot).ToHashSet().SetEquals(cells), $"{kind} {i}: ein Schnitt am Boden fällt den ganzen Baum");
                 int top = cells.Max(p => p.Y) - Foot.Y + 1;
                 (low, high) = (System.Math.Min(low, top), System.Math.Max(high, top));
-                seeds += tree!.Sum(b => b.Id == def.Leaves ? kind == TreeKind.Oak ? 0.02 : TreeSeeds.PerLeaf(kind) : b.Id == BlockIds.BranchyLeaves ? 0.05 : 0) / n;
+                seeds += tree!.Sum(b => b.Id == def.Leaves ? kind == TreeKind.Oak ? 0.02 : TreeSeeds.PerLeaf(kind) : b.Id == Nature.Branchy(kind) ? NatureItems.BranchySeed(kind) : 0) / n;
             }
             Console.WriteLine($"        {Trees.Name(kind)}: {low} bis {high} hoch, im Mittel {seeds:0.0} Samen je gepflanztem Baum");
             Assert.True(seeds is > 1.1 and < 7, $"{kind}: im Mittel {seeds:0.00} Samen je Baum");

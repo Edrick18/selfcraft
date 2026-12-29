@@ -257,6 +257,7 @@ public sealed partial class TerrainGenerator
             < 0.13 => BlockIds.DryStoneWall,
             < 0.24 => Content.StoneWalls.Cracked(rock),
             < 0.4 => Content.StoneWalls.Aged(rock),
+            > 0.985 when System.Array.IndexOf(MoreEarth.SkullRocks, rock) is var skull and >= 0 => MoreEarth.Skull(skull), // Schädel in der Wand
             _ => Masonry.Ashlar(rock),
         };
         b.Shell((wx, wy, wz, floor, _) => floor && Hashing.Unit(Seed, wx, WallSalt + wy, wz) is var h and >= 0.08
@@ -289,6 +290,7 @@ public sealed partial class TerrainGenerator
         var (entrance, shaft) = FindShaft(rooms[0], y, b, Wall);
         BlockPos? device = null;
         foreach (var m in rooms) Furnish(b, m, y, epoch, rng, entrance, versetzer, ref device);
+        Columns(b, deep[1], y);
 
         return new ExploreSite
         {
@@ -296,6 +298,18 @@ public sealed partial class TerrainGenerator
             Rooms = [.. rooms.Select(m => new SiteRoom(m.Kind, m.X - m.HalfX, m.Z - m.HalfZ, m.X + m.HalfX, m.Z + m.HalfZ, m.Height))],
             Shaft = shaft, Entrance = entrance, Device = device,
         };
+    }
+
+    /// <summary>Vier geschnitzte Säulen aus Akazie tragen die Decke der Kammer, manche Stücke verziert (Vintage Story: carvedlog, nur in unterirdischen Schatzruinen).</summary>
+    private void Columns(SiteBuilder b, Module m, int y)
+    {
+        foreach (var (dx, dz) in new[] { (-2, -2), (2, -2), (-2, 2), (2, 2) })
+        {
+            int x = m.X + dx, z = m.Z + dz;
+            if (Enumerable.Range(0, m.Height).Any(k => b.Get(x, y + k, z) != BlockIds.Air)) continue;
+            for (int k = 0; k < m.Height; k++)
+                b.Set(x, y + k, z, MoreWoods.Column(k == 0 ? MoreWoods.Foot : k == m.Height - 1 ? MoreWoods.Head : MoreWoods.Shaft, Hashing.Unit(Seed + 993, x, y + k, z) < 0.4));
+        }
     }
 
     /// <summary>
@@ -394,7 +408,7 @@ public sealed partial class TerrainGenerator
         {
             for (int i = 0; i < count; i++) Put(ExploreIds.Jar(kind));
         }
-        JarKind Mixed() => rng.Next(4) switch { 0 => JarKind.Craft, 1 => JarKind.Ore, _ => JarKind.Supply };
+        JarKind Mixed() => rng.Next(7) switch { 0 => JarKind.Craft, 1 => JarKind.Ore, 2 => JarKind.Tool, 3 => JarKind.Farm, _ => JarKind.Supply };
 
         switch (m.Kind)
         {
@@ -406,11 +420,12 @@ public sealed partial class TerrainGenerator
                 break;
             case SiteRoomKind.Workshop:
                 Put(RuinChests.Id(epoch, false));
-                Jars(JarKind.Craft, 1 + rng.Next(2));
+                Jars(JarKind.Craft, 1);
+                Jars(JarKind.Tool, 1 + rng.Next(2));
                 break;
             case SiteRoomKind.Quarters:
                 Jars(JarKind.Supply, 1);
-                Jars(JarKind.Craft, rng.Next(2));
+                Jars(rng.Next(2) == 0 ? JarKind.Craft : JarKind.Farm, 1);
                 Put(BlockIds.LooseSticks);
                 Put(BlockIds.LooseSticks);
                 break;
@@ -485,7 +500,7 @@ public sealed partial class TerrainGenerator
         int jars = 2 + rng.Next(3);
         for (int i = 0; i < jars; i++)
         {
-            var kind = rng.Next(10) switch { 0 => JarKind.Treasure, < 4 => JarKind.Craft, < 6 => JarKind.Ore, _ => JarKind.Supply };
+            var kind = rng.Next(12) switch { 0 => JarKind.Treasure, < 3 => JarKind.Craft, < 5 => JarKind.Ore, 5 or 6 => JarKind.Tool, 7 or 8 => JarKind.Farm, _ => JarKind.Supply };
             b.Set(corners[i].X, floor, corners[i].Z, ExploreIds.Jar(kind));
         }
         if (jars < 4 && rng.NextDouble() < 0.35) b.Set(corners[jars].X, floor, corners[jars].Z, RuinChests.Id(ExploreEpoch(x, z), false));
@@ -513,7 +528,7 @@ public sealed partial class TerrainGenerator
                 if (o.Y + ly >= top || chunk.Get(lx, ly, lz) != BlockIds.Air) continue;
                 ushort below = chunk.Get(lx, ly - 1, lz);
                 if (!BlockRegistry.IsSolid(below) || BlockRegistry.Get(below).Material != BlockMaterial.Stone || InSite(o.X + lx, o.Y + ly, o.Z + lz)) continue;
-                var kind = rng.Next(5) switch { 0 => JarKind.Craft, < 3 => JarKind.Ore, _ => JarKind.Supply };
+                var kind = rng.Next(8) switch { 0 => JarKind.Craft, < 3 => JarKind.Ore, 3 => JarKind.Tool, 4 => JarKind.Farm, _ => JarKind.Supply };
                 chunk.Set(lx, ly, lz, ExploreIds.Jar(kind));
                 if (lx + 1 < S && rng.Next(3) == 0 && chunk.Get(lx + 1, ly, lz) == BlockIds.Air && BlockRegistry.IsSolid(chunk.Get(lx + 1, ly - 1, lz)))
                     chunk.Set(lx + 1, ly, lz, ExploreIds.Jar(JarKind.Supply));

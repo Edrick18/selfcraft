@@ -814,8 +814,8 @@ public static class ItemRegistry
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
 
-    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599).</summary>
-    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs()];
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899).</summary>
+    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
     {
@@ -896,9 +896,10 @@ public static class ItemRegistry
 
     /// <summary>Name mit Zustand, etwa „Feuersteinbeil (41/60)“ oder „Beeren (+80 Sättigung, Obst, noch 2 Tage frisch)“.</summary>
     /// <param name="nowMinutes">Spielzeit in Minuten seit Weltbeginn, für die Frische; null = ohne Frische.</param>
-    public static string Describe(ItemStack s, double? nowMinutes = null)
+    public static string Describe(ItemStack s, double? nowMinutes = null) => s.IsEmpty || !Exists(s.Id) ? "" : Clays.Named(s, DescribePlain(s, nowMinutes)); // Töpferware mit ihrer Tonfarbe
+
+    private static string DescribePlain(ItemStack s, double? nowMinutes)
     {
-        if (s.IsEmpty || !Exists(s.Id)) return "";
         if (Stowage.Describe(s, nowMinutes) is { } kept) return kept; // Paket Chests: Inhalt des Krugs, Schild der Kiste
         if (WaterCans.Describe(s) is { } can) return can; // Paket Water: was noch in der Gießkanne ist
         if (Bowyer.Describe(s, nowMinutes) is { } traits) return traits; // Holzart und Sehne vorn

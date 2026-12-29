@@ -25,8 +25,8 @@ public static class WreckTests
         return got;
     }
 
-    /// <summary>Was in einem Bauwerk stehen darf, obwohl es sonst unter die Regel fiele (Vorgabe): Vorratsgefäß, Futtertrog, Feuerstelle, Lehmmauer (die rissige macht nur das Wetter), Kohle, alte Truhe.</summary>
-    private static bool Stays(ushort id) => MachineFacings.Base(id) == BlockIds.Trough || id is BlockIds.Vessel or BlockIds.Campfire or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || RuinChests.Is(id);
+    /// <summary>Was in einem Bauwerk stehen darf, obwohl es sonst unter die Regel fiele (Vorgabe): Vorratsgefäß, Futtertrog, Feuerstelle, Lehmmauer (die rissige macht nur das Wetter), Kohle, alte Truhe, Schatztruhe.</summary>
+    private static bool Stays(ushort id) => MachineFacings.Base(id) == BlockIds.Trough || Clays.Base(id) == BlockIds.Vessel || id is BlockIds.Campfire or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || RuinChests.Is(id) || Selfcraft.Core.Content.FurnishIds.IsTreasure(id);
 
     /// <summary>Was man von der leeren Hand aus ganz ohne Metall bekommt: Steinzeit und einfache Töpferei.</summary>
     private static readonly Lazy<Reach> StoneAge = new(() => new Reach(id => id is ItemIds.Crucible or ItemIds.Bloom || Metals.IngotMetal(id) is not null));
@@ -35,6 +35,8 @@ public static class WreckTests
     private static bool Harmless(ushort item) =>
         StoneAge.Value.Has(item) || Trees.IsPlanks(item) || Boards.Is(item) || item is BlockIds.BrickWall or ItemIds.Coal || TorchHolders.Is(item)
         || Selfcraft.Core.Content.JoineryIds.IsOldPlanks(item) // Paket Joinery: alte Bretter sind Bretter
+        || MoreBlocks.Is(item) // Baustoffe alter Ruinen: Bretter, schmutziger Kies, Knochenerde, Schädelbruchstein, Säulen
+        || Enumerable.Range(0, Selfcraft.Core.Content.StoneWalls.Worked).Any(r => item == Selfcraft.Core.Content.StoneWalls.Aged(r) || item == Selfcraft.Core.Content.StoneWalls.Cracked(r) || item == Selfcraft.Core.Content.StoneWalls.AgedPolished(r)) // alte Quader und Platten
         || Corroded.Is(item); // verrostete Metallblöcke: reiner Schmuck, aus ihnen wird nie wieder Metall
 
     /// <summary>Warum der Block nicht in eine Ruine gehört, oder null.</summary>

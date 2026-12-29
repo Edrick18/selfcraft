@@ -58,7 +58,7 @@ public sealed partial class GameServer
             if (IsRadioBoard(id) && Electrics.IsOn(id)) radios.Add(p);
             switch (ContainerRules.KindOf(id))
             {
-                case ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Crate when ContainerAt(p) is { } c: net.Chests.Add(c); break;
+                case ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Crate or ContainerKind.TreasureChest when ContainerAt(p) is { } c: net.Chests.Add(c); break;
                 case ContainerKind.Freezer or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest when ContainerAt(p) is { } c && !net.Chests.Contains(c): net.Chests.Add(c); break; // zwei Hälften sind ein Behälter
                 case ContainerKind.CellDrive when Electrics.IsOn(id) && ContainerAt(p) is { } c: AddCells(net, c); break;
                 case ContainerKind.Crafter: net.Crafters.Add(p); break;
@@ -147,14 +147,14 @@ public sealed partial class GameServer
     }
 
     /// <summary>Bis zu <paramref name="count"/> Stück aus dem Lager nehmen (bei Werkzeugen nur mit genau dieser Abnutzung).</summary>
-    private ItemStack TakeFrom(StorageNet net, ushort id, int data, int count, int? extra = null)
+    private ItemStack TakeFrom(StorageNet net, ushort id, int data, int count, int? extra = null, byte? hue = null)
     {
         int? match = Farming.Blends(id) ? null : data;
         var taken = ItemStack.Empty;
         foreach (var c in net.Chests)
         {
             if (count <= 0) break;
-            var part = c.Take(id, count, match, extra);
+            var part = c.Take(id, count, match, extra, hue ?? (taken.IsEmpty ? null : taken.Hue));
             if (part.IsEmpty) continue;
             taken = taken.IsEmpty ? part : taken.WithCount(taken.Count + part.Count) with { Data = Farming.MergedData(taken, part) };
             count -= part.Count;
@@ -198,17 +198,17 @@ public sealed partial class GameServer
 
     private TerminalMsg TerminalState(BlockPos pos, StorageNet net)
     {
-        var totals = new Dictionary<(ushort, int, int), long>();
+        var totals = new Dictionary<(ushort, int, int, byte), long>();
         foreach (var c in net.Chests)
         for (int i = 0; i < c.Slots.Length; i++)
         {
             var st = c.Slots[i];
             if (st.IsEmpty || i == Icebox.IceSlot(c.Kind)) continue; // was im Eisfach kühlt, ist kein Vorrat
-            var key = (st.Id, Farming.Blends(st.Id) ? 0 : st.Data, st.Extra); // verschiedene Gerichte sind verschiedene Sorten
+            var key = (st.Id, Farming.Blends(st.Id) ? 0 : st.Data, st.Extra, st.Hue); // verschiedene Gerichte sind verschiedene Sorten
             totals[key] = totals.GetValueOrDefault(key) + st.Count;
         }
-        var entries = totals.Select(kv => new TerminalEntry(kv.Key.Item1, kv.Key.Item2, kv.Value, _lastStored.GetValueOrDefault(kv.Key.Item1), kv.Key.Item3))
-            .OrderBy(e => e.ItemId).ThenBy(e => e.Data).ThenBy(e => e.Extra).ToArray();
+        var entries = totals.Select(kv => new TerminalEntry(kv.Key.Item1, kv.Key.Item2, kv.Value, _lastStored.GetValueOrDefault(kv.Key.Item1), kv.Key.Item3, kv.Key.Item4))
+            .OrderBy(e => e.ItemId).ThenBy(e => e.Data).ThenBy(e => e.Extra).ThenBy(e => e.Hue).ToArray();
         ushort[] pins = _pins.TryGetValue(pos, out var list) ? list.ToArray() : [];
         return new TerminalMsg(pos, (byte)System.Math.Max(1, BlockRegistry.TerminalTier(_world.GetBlock(pos))), entries, pins, net.Chests.Count - net.Cells.Count);
     }
@@ -235,20 +235,20 @@ public sealed partial class GameServer
                 case 2: // Umschalt: ins Inventar, so viel passt (ein Stapel)
                 {
                     // Nur so viel nehmen, wie ins Inventar passt: einen Rest nähme vielleicht keine Truhe mehr zurück
-                    var kind = new ItemStack(m.ItemId, 1, m.Data, m.Extra);
+                    var kind = new ItemStack(m.ItemId, 1, m.Data, m.Extra) { Hue = m.Hue };
                     int room = s.Inventory.RoomFor(kind, max);
-                    s.Inventory.AddFromStore(TakeFrom(net, m.ItemId, m.Data, System.Math.Min(max, room), m.Extra));
+                    s.Inventory.AddFromStore(TakeFrom(net, m.ItemId, m.Data, System.Math.Min(max, room), m.Extra, m.Hue));
                     break;
                 }
                 case 1: // halber Stapel
                 {
                     long have = CountIn(net, m.ItemId);
                     int n = (int)System.Math.Max(1, (System.Math.Min(have, max) + 1) / 2);
-                    s.Cursor = TakeFrom(net, m.ItemId, m.Data, n, m.Extra);
+                    s.Cursor = TakeFrom(net, m.ItemId, m.Data, n, m.Extra, m.Hue);
                     break;
                 }
                 default:
-                    s.Cursor = TakeFrom(net, m.ItemId, m.Data, max, m.Extra);
+                    s.Cursor = TakeFrom(net, m.ItemId, m.Data, max, m.Extra, m.Hue);
                     break;
             }
         }

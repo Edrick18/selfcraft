@@ -155,7 +155,7 @@ public sealed partial class DecoPack
             LexiconPart.Show(blankets),
             LexiconPart.Recipes(blankets));
 
-        ushort[] jewels = [.. Enumerable.Range(0, DecoJewels.Count).Select(DecoJewels.Of)];
+        ushort[] jewels = [.. Enumerable.Range(0, DecoJewels.Count).Select(DecoJewels.Of), NatureItems.Bracelet];
         yield return new LexiconPage("guide:schmuck", Lexicon.Craft, "Schmuck",
             LexiconPart.Text("Schmuck ist reine Zierde: Er wärmt nicht, schützt nicht und nutzt sich nicht ab. Armbänder und Amulette aus Samen bindest du selbst, "
                 + "Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne."),

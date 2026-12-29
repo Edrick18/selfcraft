@@ -118,7 +118,7 @@ public static class TreeSeedTests
         Assert.Eventually(() => rig.Block(spot) == BlockIds.KapokLog, rig.Pump, "ein Kapokbaum", timeoutMs: 8000);
         rig.Settled(BlockIds.KapokLog);
         var tree = Trees.Find(rig.Client.World, spot);
-        Assert.True(tree.Count > 12 && tree.All(p => rig.Block(p) is BlockIds.KapokLog or BlockIds.KapokLeaves), $"ganz aus Kapok ({tree.Count} Blöcke)");
+        Assert.True(tree.Count > 12 && tree.All(p => rig.Block(p) is BlockIds.KapokLog or BlockIds.KapokLeaves || rig.Block(p) == Nature.Branchy(TreeKind.Kapok)), $"ganz aus Kapok ({tree.Count} Blöcke)");
     }
 
     /// <summary>Samen stecken, keimen, wachsen, fällen: am Server, mit Birke, Walnuss und Bambus.</summary>
@@ -173,7 +173,7 @@ public static class TreeSeedTests
         Assert.Eventually(() => rig.Block(birch) == BlockIds.BirchLog, rig.Pump, "eine Birke", timeoutMs: 8000);
         rig.Settled(BlockIds.BirchLog);
         var tree = Trees.Find(rig.Client.World, birch);
-        Assert.True(tree.Count > 12 && tree.All(p => rig.Block(p) is BlockIds.BirchLog or BlockIds.BirchLeaves), $"ganz aus Birke ({tree.Count} Blöcke)");
+        Assert.True(tree.Count > 12 && tree.All(p => rig.Block(p) is BlockIds.BirchLog or BlockIds.BirchLeaves || rig.Block(p) == Nature.Branchy(TreeKind.Birch)), $"ganz aus Birke ({tree.Count} Blöcke)");
         rig.Hold(ItemIds.FlintAxe, 1);
         rig.Client.RequestBreak(birch);
         Assert.Eventually(() => tree.All(p => rig.Block(p) == BlockIds.Air), rig.Pump, "gefällt", timeoutMs: 8000);

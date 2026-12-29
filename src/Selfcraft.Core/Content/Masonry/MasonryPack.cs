@@ -41,10 +41,11 @@ public sealed partial class MasonryPack : ContentPack
             yield return Full(StoneWalls.Diamond(i), StoneWalls.DiamondNames[i].Key, StoneWalls.DiamondNames[i].Name, 2.6f, StoneWalls.DiamondTile(i));
         for (int r = 0; r < StoneWalls.Worked; r++)
         {
-            yield return Full(StoneWalls.Cracked(r), "cracked_ashlar_" + names[r].Key, "Rissige Quadermauer aus " + names[r].Of, 2.6f, StoneWalls.CrackedTile(r));
-            yield return Full(StoneWalls.Aged(r), "aged_ashlar_" + names[r].Key, "Verwitterte Quadermauer aus " + names[r].Of, 2.6f, StoneWalls.AgedTile(r));
-            yield return Full(StoneWalls.AgedPolished(r), "aged_polished_" + names[r].Key,
-                (names[r].Key == "conglomerate" ? "Verwittertes poliertes " : "Verwitterter polierter ") + names[r].Name, 2.6f, StoneWalls.AgedPolishedTile(r));
+            int k = StoneWalls.KindOf(r);
+            yield return Full(StoneWalls.Cracked(r), "cracked_ashlar_" + names[k].Key, "Rissige Quadermauer aus " + names[k].Of, 2.6f, StoneWalls.CrackedTile(r));
+            yield return Full(StoneWalls.Aged(r), "aged_ashlar_" + names[k].Key, "Verwitterte Quadermauer aus " + names[k].Of, 2.6f, StoneWalls.AgedTile(r));
+            yield return Full(StoneWalls.AgedPolished(r), "aged_polished_" + names[k].Key,
+                (names[k].Key == "conglomerate" ? "Verwittertes poliertes " : "Verwitterter polierter ") + names[k].Name, 2.6f, StoneWalls.AgedPolishedTile(r));
         }
     }
 

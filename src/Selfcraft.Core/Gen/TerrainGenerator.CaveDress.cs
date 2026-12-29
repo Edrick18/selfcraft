@@ -297,6 +297,9 @@ public sealed partial class TerrainGenerator
     public const int CrystalDepth = 12;
     public const double CrystalNestShare = 0.1, CrystalInNest = 0.3, CrystalElsewhere = 0.004, AmethystNestShare = 0.3;
 
+    /// <summary>Wurf für die Form eines Kristalls in einem Nest (<see cref="MoreCrystals.Grown"/>).</summary>
+    private double CrystalForm(int x, int y, int z) => Hashing.Unit(Seed + 338, x, y, z);
+
     /// <summary>
     /// Grafik-Plan, Teil 33 (Vintage Story: Quarzkristalle in Höhlen): auf Höhlenboden über Fels stehen, unter Felsdecken hängen
     /// Kristallgruppen, in Nestern dicht, sonst vereinzelt; tief unter dem Meer sind manche Nester aus Amethyst.
@@ -315,6 +318,6 @@ public sealed partial class TerrainGenerator
         }
         bool amethyst = nest && y < Sea - 16 && Hashing.Unit(Seed + 333, nx, ny, nz) < AmethystNestShare;
         bool hang = ceiling && (!floor || Hashing.Unit(Seed + 334, x, y, z) < 0.5);
-        chunk.Set(lx, ly, lz, amethyst ? hang ? BlockIds.AmethystHanging : BlockIds.Amethyst : hang ? BlockIds.QuartzHanging : BlockIds.Quartz);
+        chunk.Set(lx, ly, lz, MoreCrystals.Grown(amethyst ? hang ? BlockIds.AmethystHanging : BlockIds.Amethyst : hang ? BlockIds.QuartzHanging : BlockIds.Quartz, hang, nest ? CrystalForm(x, y, z) : 1));
     }
 }

@@ -496,7 +496,7 @@ public static partial class Cooking
 
     /// <summary>Derselbe Topf mit so vielen Portionen; ohne eine einzige bleibt das leere Gefäß.</summary>
     private static ItemStack WithServings(ItemStack pot, int servings) =>
-        servings <= 0 ? new ItemStack(IsCrockMeal(pot.Id) ? ItemIds.Crock : ItemIds.CookingPot, 1) : pot with { Data = (pot.Data & ~7) | servings };
+        servings <= 0 ? Clays.Like(pot, new ItemStack(IsCrockMeal(pot.Id) ? ItemIds.Crock : ItemIds.CookingPot, 1)) : pot with { Data = (pot.Data & ~7) | servings };
 
     // ---------------- Was eine Portion bringt ----------------
 

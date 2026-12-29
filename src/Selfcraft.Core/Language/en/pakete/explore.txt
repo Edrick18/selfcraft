@@ -12,6 +12,10 @@ Am Grund der Fallgruben
 	At the bottom of pit traps
 Auf der Schulter getragen; im Fallen die Sprungtaste drücken
 	Worn on the shoulder; press jump while falling
+Bauernkrug
+	Farming jar
+Bauernkrug: Korb, Fasern, Federn und Saat vom Hof.
+	Farming jar: basket, fibres, feathers and seeds from the farm.
 Bauplan Gleitschirm
 	Glider blueprint
 Bei mäßigem Sinken gibt es keinen Fallschaden; wer im Sturzflug aufschlägt, verletzt sich trotzdem. Den Bauplan gibt es in den Krügen und beim Schatzsucher.
@@ -37,6 +41,8 @@ Eine alte Schatzkarte nennt die nächste Anlage, die noch keine Karte genannt ha
 	An old treasure map names the nearest buried site no map has named yet and marks it on your map.
 Erzkrug
 	Ore jar
+Erzkrug: Erz und Kohle.
+	Ore jar: ore and coal.
 Fallen
 	Traps
 Geladen
@@ -61,6 +67,8 @@ Manche Platten im Boden sind morsch und brechen unter den Füßen ein. Darunter 
 	Some slabs in the floor are rotten and give way underfoot. Below are a pit and rusty spikes. A ladder on the wall leads back up.
 Maschinenkrug
 	Machine jar
+Maschinenkrug: Teile alter Maschinen.
+	Machine jar: parts of old machines.
 Morsche Steinplatte
 	Rotten stone slab
 Nicht geladen
@@ -79,12 +87,14 @@ Schatzkarten
 	Treasure maps
 Schmuckkrug
 	Treasure jar
+Schmuckkrug: Münzen und Kostbares.
+	Treasure jar: coins and valuables.
 Tief unter dem Boden liegen alte gemauerte Anlagen: Lagerräume, Werkstätten, eine Kammer und ein Maschinenraum. Manche haben oben noch die Reste eines Eingangs mit Leiter. Dazwischen gibt es kleine Gewölbe, und in Höhlen stehen hier und da Krüge. Je weiter vom Start, desto besser der Inhalt.
 	Deep underground lie old walled sites: storerooms, workshops, a vault and a machine room. Some still have the remains of an entrance with a ladder above. Between them are small cellars, and here and there jars stand in caves. The farther from the start, the better the contents.
 Unter der Erde
 	Underground
-Unter der Erde; zerbrechen gibt den Inhalt frei
-	Underground; breaking it releases the contents
+Unter der Erde, manche auch beim Schatzsucher; zerbrechen gibt den Inhalt frei
+	Underground, some also from the treasure hunter; break it to get what is inside
 Verschüttete Anlage
 	Buried site
 Verschüttete Anlagen
@@ -97,8 +107,16 @@ Versetzer ohne Spulen
 	Relocator without coils
 Vorratskrug
 	Supply jar
+Vorratskrug: Saat und Vorräte.
+	Supply jar: seeds and supplies.
 Werkkrug
 	Craft jar
+Werkkrug: Rohstoffe für das Handwerk.
+	Craft jar: raw materials for crafting.
+Werkzeugkrug
+	Tool jar
+Werkzeugkrug: ein Werkzeug aus Feuerstein, weiter draußen selten eins aus Kupfer.
+	Tool jar: a flint tool, further out rarely a copper one.
 Zerstörter Versetzer
 	Ruined relocator
 Zum Bauen eines Gleitschirms; der Plan bleibt erhalten

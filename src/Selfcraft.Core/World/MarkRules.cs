@@ -104,14 +104,16 @@ public static class MarkRules
         if (id is Content.FloraIds.Rafflesia or Content.FloraIds.RafflesiaBrown) return Own(Content.FloraIds.Rafflesia, MarkIcon.Flower, "Rot");
         if (id is Content.FloraIds.Papyrus or Content.FloraIds.PapyrusInWater or Content.FloraIds.PapyrusCut or Content.FloraIds.PapyrusCutInWater)
             return Own(Content.FloraIds.Papyrus, MarkIcon.Reed, "Grün");
+        if (Nature.IsTule(id) || id == BlockIds.TuleRoot) return Own(BlockIds.Tule, MarkIcon.Reed, "Grün"); // gibt Dachstroh
         // Paket Orchard: ein Obstbaum heißt wie sein Baum
         if (Content.Orchard.FruitTrees.IsPart(id)) return Look(Content.Orchard.FruitTrees.Of(Content.Orchard.FruitTrees.KindOf(id)).Tree, MarkIcon.Tree);
+        if (MoreCrystals.Is(id)) return Own(MoreCrystals.ItemOf(id), MarkIcon.Ore, MoreCrystals.TypeOf(id) switch { MoreCrystals.Rose => "Rosa", MoreCrystals.Smoky => "Grau", MoreCrystals.Quartz => "Weiß", MoreCrystals.Olivine => "Grün", _ => "Violett" });
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, Content.GlazeIds.IsRoseCrystal(id) ? "Rosa" : Content.GlazeIds.IsCrystal(id) ? "Grau"
             : id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
         if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
-            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate)
+            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest)
             return Look(BlockRegistry.Get(id).Name.Split(" (")[0], MarkIcon.Chest); // „Kühlschrank (kühlt)“: Der Zustand gehört nicht in den Namen
         if (Angling.IsTrap(id)) return Look(BlockRegistry.Get(BlockIds.FishTrap).Name, MarkIcon.Water);
         // Paket Chemistry: Borax und Alaun, der lose Brocken steht für das Lager darunter
@@ -120,10 +122,10 @@ public static class MarkRules
         if (Waterlife.IsReefRock(id) || Waterlife.IsCoral(id)) return new MarkLook("Korallenriff", MarkIcon.Water, Colors.First(c => c.Name == "Rosa").Rgb);
         if (id is BlockIds.Vent or BlockIds.VentStone) return new MarkLook(BlockRegistry.Get(BlockIds.Vent).Name, MarkIcon.Water, Colors.First(c => c.Name == "Orange").Rgb);
         // Paket Modes: das Becken einer heißen Quelle samt Sinter und Bakterienmatte am Rand
-        if (id is Content.Modes.ModeBlocks.HotWater or Content.Modes.ModeBlocks.Sinter or Content.Modes.ModeBlocks.Mat)
+        if (id is Content.Modes.ModeBlocks.HotWater or Content.Modes.ModeBlocks.Sinter or Content.Modes.ModeBlocks.Mat || Nature.IsMat(id))
             return new MarkLook("Heiße Quelle", MarkIcon.Water, Colors.First(c => c.Name == "Orange").Rgb);
         if (BlockRegistry.IsLiquid(id)) return Look(BlockRegistry.Get(BlockIds.Water).Name, MarkIcon.Water);
-        if (id == BlockIds.BranchyLeaves) id = BlockIds.Leaves; // verzweigtes Laub trägt nur die Eiche
+        id = Nature.PlainLeaves(id); // verzweigtes Laub heißt wie sein Baum
         if (Trees.IsLog(id) || Trees.IsLeaves(id)) return Look(Trees.DefOf(id)?.Name ?? "Baum", MarkIcon.Tree); // gesetzte Stämme sind eine Wand
         if (Farming.CropOf(id) is { } crop) return Look(crop.Name, MarkIcon.Field);
         if (Pumpkins.IsFruit(id) || Pumpkins.IsVine(id)) return Look(Farming.Pumpkin.Name, MarkIcon.Field);
@@ -143,6 +145,7 @@ public static class MarkRules
         if (BlockIds.IsReed(id)) return Own(id, MarkIcon.Reed);
         if (id == BlockIds.Clay) return Own(id, MarkIcon.Ground, "Blau");
         if (id == BlockIds.RedClay) return Own(id, MarkIcon.Ground, "Orange");
+        if (id == MoreEarth.FireClay) return Own(id, MarkIcon.Ground, "Weiß");
         if (BlockIds.IsPeat(id)) return Own(BlockIds.Peat, MarkIcon.Ground, "Braun");
         if (Soil.Tier(id) == RichTier) return new MarkLook($"Fruchtbarer Boden ({Soil.Percent(RichTier)} %)", MarkIcon.Ground, Colors.First(c => c.Name == "Schwarz").Rgb);
         return null;

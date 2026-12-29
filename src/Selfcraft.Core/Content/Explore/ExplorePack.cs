@@ -41,7 +41,8 @@ public sealed class ExplorePack : ContentPack
         [
             ("explore_jar_supply", "Vorratskrug", ExploreArt.ClaySupply), ("explore_jar_craft", "Werkkrug", ExploreArt.ClayCraft),
             ("explore_jar_ore", "Erzkrug", ExploreArt.ClayOre), ("explore_jar_treasure", "Schmuckkrug", ExploreArt.ClayTreasure),
-            ("explore_jar_machine", "Maschinenkrug", ExploreArt.ClayTech),
+            ("explore_jar_machine", "Maschinenkrug", ExploreArt.ClayTech), ("explore_jar_tool", "Werkzeugkrug", WareTiles.Tile(WareTiles.Jar0) - t),
+            ("explore_jar_farm", "Bauernkrug", WareTiles.Tile(WareTiles.Jar0 + 1) - t),
         ];
         for (int i = 0; i < jars.Length; i++)
         {
@@ -103,7 +104,7 @@ public sealed class ExplorePack : ContentPack
         ExploreIds.Glider => "Auf der Schulter getragen; im Fallen die Sprungtaste drücken",
         ExploreIds.TreasureMap => "In Krügen und beim Schatzsucher; zeigt mit der rechten Maustaste die nächste verschüttete Anlage",
         ExploreIds.ResonanceCore => "Nur in Krügen verschütteter Anlagen; das letzte Ersatzteil eines Versetzers",
-        _ when ExploreIds.IsJar(id) => "Unter der Erde; zerbrechen gibt den Inhalt frei",
+        _ when ExploreIds.IsJar(id) => "Unter der Erde, manche auch beim Schatzsucher; zerbrechen gibt den Inhalt frei",
         _ when ExploreIds.IsVersetzer(id) => "Im Maschinenraum verschütteter Anlagen; braucht Reparatur und Strom",
         ExploreIds.BrittleFloor => "Liegt über Fallgruben; bricht unter den Füßen",
         ExploreIds.Spikes => "Am Grund der Fallgruben",
@@ -127,12 +128,13 @@ public sealed class ExplorePack : ContentPack
             LexiconPart.Text("Tief unter dem Boden liegen alte gemauerte Anlagen: Lagerräume, Werkstätten, eine Kammer und ein Maschinenraum. Manche haben "
                 + "oben noch die Reste eines Eingangs mit Leiter. Dazwischen gibt es kleine Gewölbe, und in Höhlen stehen hier und da Krüge. Je weiter vom "
                 + "Start, desto besser der Inhalt."),
+            LexiconPart.List("Vorratskrug: Saat und Vorräte.", "Werkkrug: Rohstoffe für das Handwerk.", "Erzkrug: Erz und Kohle.", "Werkzeugkrug: ein Werkzeug aus Feuerstein, weiter draußen selten eins aus Kupfer.", "Bauernkrug: Korb, Fasern, Federn und Saat vom Hof.", "Schmuckkrug: Münzen und Kostbares.", "Maschinenkrug: Teile alter Maschinen."),
             LexiconPart.Heading("Fallen"),
             LexiconPart.Text("Manche Platten im Boden sind morsch und brechen unter den Füßen ein. Darunter sind eine Grube und rostige Spitzen. An der Wand "
                 + "führt eine Leiter wieder hinauf."),
             LexiconPart.Heading("Schatzkarten"),
             LexiconPart.Text("Eine alte Schatzkarte nennt die nächste Anlage, die noch keine Karte genannt hat, und markiert sie auf der Karte."),
-            LexiconPart.Show(ExploreIds.TreasureMap, ExploreIds.Jar(JarKind.Supply), ExploreIds.Jar(JarKind.Treasure))),
+            LexiconPart.Show(ExploreIds.TreasureMap, ExploreIds.Jar(JarKind.Supply), ExploreIds.Jar(JarKind.Tool), ExploreIds.Jar(JarKind.Farm), ExploreIds.Jar(JarKind.Treasure))),
         new LexiconPage("guide:versetzer", Lexicon.World, "Der Versetzer",
             LexiconPart.Text("Im Maschinenraum der meisten Anlagen steht ein zerstörter Versetzer. Er ist fest mit einem zweiten in einer anderen Anlage "
                 + "gekoppelt, meist ein paar tausend Blöcke weit weg, und von dort führt der Weg wieder zurück. Ist das Gegenstück zugebaut, trägt er "

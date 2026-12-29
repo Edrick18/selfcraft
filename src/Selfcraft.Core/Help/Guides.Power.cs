@@ -62,6 +62,7 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Achse: leitet nur über ihre beiden Enden. Sie liegt in Blickrichtung; schaut man steil nach oben oder unten, steht sie senkrecht.",
                     "Winkelgetriebe: für Ecken (zwei Anschlüsse im rechten Winkel). Es richtet sich nach den Teilen daneben aus, auch wenn später etwas dazukommt.",
+                    "Stirnrad: verbindet Wellen, die nebeneinander laufen. Es sitzt mit seiner Welle an der Seite, an die du es setzt; zwei Stirnräder in einer Ebene greifen ineinander und drehen sich gegenläufig, gleich schnell.",
                     "Großes Zahnrad: die Welle sitzt oben und unten, am Rand kann man an den vier Seiten abgreifen. Der Rand dreht 5,5-mal so schnell; Maschinen dort arbeiten schneller und brauchen entsprechend mehr Kraft.",
                     "Verteilergetriebe: verteilt die Kraft an alle sechs Seiten, ohne die Drehzahl zu ändern.",
                     "Bremse: Rechtsklick zieht sie an oder löst sie. Angezogen steht das ganze Netz.",
@@ -69,12 +70,12 @@ public static partial class Lexicon
                 LexiconPart.Heading("Kraftbedarf"),
                 LexiconPart.Text("Maschinen ziehen Kraft nur, während sie arbeiten. Reicht sie nicht für alle, laufen alle im Netz langsamer. Ohne Kraft oder mit angezogener Bremse steht alles. Lange Achsen und Getriebe kosten ein wenig Kraft."),
                 LexiconPart.Table(demandRows),
-                LexiconPart.Recipes(BlockIds.Axle, BlockIds.AngledGear, BlockIds.LargeGear, BlockIds.Distributor, BlockIds.Brake, BlockIds.Transmission, BlockIds.Clutch, ItemIds.Gear),
+                LexiconPart.Recipes(BlockIds.Axle, BlockIds.AngledGear, Content.FurnishIds.SpurGear, BlockIds.LargeGear, BlockIds.Distributor, BlockIds.Brake, BlockIds.Transmission, BlockIds.Clutch, ItemIds.Gear),
                 LexiconPart.Text("Bleibt Kraft übrig, macht ein Dynamo am Rad oder an der Achse Strom daraus (siehe Strom)."),
                 LexiconPart.See("guide:goepel", "guide:maschinen", "guide:dampf", "guide:strom", "guide:foerdern", "guide:hochofen"),
             ],
             [
-                BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge, ItemIds.Sail, ItemIds.LargeSail, BlockIds.Axle, BlockIds.AngledGear,
+                BlockIds.WaterWheel, BlockIds.Windmill, BlockIds.WindmillLarge, ItemIds.Sail, ItemIds.LargeSail, BlockIds.Axle, BlockIds.AngledGear, Content.FurnishIds.SpurGear,
                 BlockIds.LargeGear, BlockIds.Distributor, BlockIds.Brake, BlockIds.Transmission, BlockIds.Clutch, ItemIds.Gear,
             ]);
 

@@ -148,10 +148,8 @@ offene Klappen
 	open hatches
 blauer Ton
 	blue clay
-roter Ton
-	red clay
-Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt den Ziegeln ihren Farbton.
-	A large kiln for a lot of pottery at once. How many hatches stand open when it finishes gives the bricks their shade.
+Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt Ziegeln und Töpferware ihren Farbton.
+	A large kiln for a lot of clayware at once. The number of hatches open when it finishes gives bricks and pottery their color.
 So baust du ihn
 	How to build it
 Innen ist er drei mal drei Felder groß, die Ecken bleiben leer. Die Ofentür setzt du von außen mit Blick in den Ofen.
@@ -175,6 +173,18 @@ Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtskli
 	Right click on a hatch opens or closes it. Shift + right click on the kiln door tells you how it is doing.
 Rohe Dachziegel färben sich wie die Ziegel; nur Klinker gibt es bei ihnen nicht, aus blauem Ton wird bei drei Klappen schwarz.
 	Raw roof tiles take color like the bricks do; only clinker does not exist for them, and blue clay turns black with three hatches open.
+Farbige Töpferware
+	Colored pottery
+Schüsseln, Töpfe, Krüge, Vorratsgefäße, Blumentöpfe, Öllampen, Gießkannen, Tiegel und Gussformen nehmen im Bienenkorbofen eine von acht Farben an:
+	Bowls, pots, jugs, storage vessels, flower pots, oil lamps, watering cans, crucibles and casting molds take on one of eight colors in the beehive kiln:
+aus blauem Ton
+	from blue clay
+aus rotem Ton
+	from red clay
+In der Brenngrube wird blauer Ton wie gewohnt dunkelbraun und roter erdorange. Feuerton bleibt in jedem Feuer hell. Jede Farbe taugt gleich viel; nur gleiche Farben stapeln sich.
+	In the pit kiln blue clay turns dark brown as usual and red clay earthy orange. Fire clay stays pale in any fire. Every color is equally good; only equal colors stack.
+Glasiertes und Bemaltes macht niemand selbst: Handwerkshändler und Luxushändler verkaufen es, und in Ruinen steht manchmal ein Stück.
+	Nobody makes glazed and painted ware themselves: artisan and luxury traders sell it, and now and then a piece stands in a ruin.
 Alles andere Tonzeug brennt darin wie in der Grube.
 	All other pottery fires in it as in the pit.
 Sättigung je Portion

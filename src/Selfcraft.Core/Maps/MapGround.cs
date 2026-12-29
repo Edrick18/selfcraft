@@ -148,7 +148,7 @@ public static class MapGround
                 ? MapKind.Needles
                 : MapKind.Leafy;
         if (id is BlockIds.Firn or BlockIds.Ice or BlockIds.SnowyIce or >= BlockIds.IceFloe and < BlockIds.IceFloeEnd) return MapKind.Snow;
-        if (id is BlockIds.Sand or BlockIds.Gravel or BlockIds.StonySand) return MapKind.Sand;
+        if (Falling.IsLoose(id)) return MapKind.Sand;
         if (Soil.IsFarmland(id)) return MapKind.Field;
         if (BlockRegistry.IsRock(id) || Ores.Of(id) is not null || Content.GradedOres.BaseOf(id) is Minerals.ZincOre or Minerals.BismuthOre or Minerals.ChromiteOre
             || id is Minerals.SulfurCrust or Minerals.LigniteOre or Minerals.AnthraciteOre || id is BlockIds.Bedrock or BlockIds.FlintVein or BlockIds.Quartz

@@ -145,7 +145,7 @@ public static class WaterlifeItems
         BlockIds.Sargassum => "Treibt in losen Teppichen auf dem offenen Meer. Düngt den Acker mit Kalium.",
         BlockIds.WaterPlantain => "Steht mit den Füßen im Wasser, am Rand von Seen, Teichen und Flüssen.",
         BlockIds.Sedge => "Dichte Horste an feuchten Ufern und im flachen Wasser. Geschnitten geben sie Trockengras.",
-        _ when Waterlife.IsReefRock(id) => "Der bunte, bewachsene Fels der Riffe im warmen Meer. Lässt sich abbauen und verbauen wie anderer Stein.",
+        _ when Waterlife.IsReefRock(id) => "Der bunte, bewachsene Fels der Riffe im warmen Meer. Abgebaut zerfällt er in Korallenstücke; vier lebende einer Farbe geben wieder einen Block zum Bauen.",
         _ when Waterlife.IsCoral(id) => "Wächst in warmem Meer in Riffen, vom flachen Wasser bis in mittlere Tiefe.",
         ItemIds.RawCrab => "Auch aus Reuse und Schleppnetz. Ab 150 °C gegart macht er satt, roh taugt er als Köder.",
         ItemIds.CookedCrab => "Krebs an der Feuerstelle oder auf dem Herd gegart.",

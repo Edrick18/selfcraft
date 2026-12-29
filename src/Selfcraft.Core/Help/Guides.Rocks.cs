@@ -46,8 +46,14 @@ public static partial class Lexicon
                 "Beim Abbauen zerfällt Fels in 2 bis 3 Steinbrocken. Wer dabei schleicht, bricht den Block ganz heraus.",
                 "Feuerstein steckt gleich unter der Erde in Sandstein, Kalkstein, Kreide und Schiefer.",
                 "Tropfsteine wachsen am dichtesten unter Kalkstein, Kreide, Marmor und Sandstein."),
-            P.See("guide:landschaften", "guide:travertin", "guide:quader"),
+            P.Heading("Schieferton, Schlackegestein und die seltenen Gesteine"),
+            P.List(
+                "Schieferton liegt in weiten, dünn gespaltenen Lagen zwischen Tonstein, Schiefer, Kalkstein und Sandstein. Er ist weich und lässt sich wie jeder andere Stein vermauern.",
+                "Schlackegestein ist rostrote, löchrige Lava im Basalt und Andesit der Vulkanländer. Quader und Platten gibt es daraus nicht, dafür ist es zu porös.",
+                "Aus Hornstein, Phyllit, Peridotit, Bauxit und Suevit mauerst du Quader und schleifst Platten. Kimberlit, roter und grüner Marmor lassen sich nur schleifen."),
+            P.Show([.. MoreRocks.All]),
+            P.See("guide:landschaften", "guide:travertin", "guide:quader", "guide:sand"),
         ],
-        [.. Rocks.All]);
+        [.. Rocks.All, MoreRocks.Shale, MoreRocks.Scoria]);
     }
 }

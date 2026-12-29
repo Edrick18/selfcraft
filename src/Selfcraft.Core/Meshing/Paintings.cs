@@ -49,15 +49,15 @@ public static class Paintings
     }
 
     /// <summary>Leinwand in vierfacher Auflösung; Maße in Texeln, y nach unten.</summary>
-    private sealed class Canvas(int width, int seed)
+    internal sealed class Canvas(int width, int seed, int height = Paintings.Height)
     {
         private const int S = 4;
-        private readonly int _w = width * S, _h = Height * S;
-        private readonly Rgb[] _px = new Rgb[width * S * Height * S];
+        private readonly int _w = width * S, _h = height * S;
+        private readonly Rgb[] _px = new Rgb[width * S * height * S];
         public int Width => width;
 
         /// <summary>Jeden Punkt neu mischen: Stelle und bisherige Farbe hinein, neue heraus.</summary>
-        public void Wash(Func<double, double, Rgb, Rgb> mix) => Wash(0, 0, width, Height, mix);
+        public void Wash(Func<double, double, Rgb, Rgb> mix) => Wash(0, 0, width, height, mix);
 
         private void Wash(double x0, double y0, double x1, double y1, Func<double, double, Rgb, Rgb> mix)
         {
@@ -126,8 +126,8 @@ public static class Paintings
         /// <summary>Verkleinert, mit einem Hauch Pinselstrich und Leinwand.</summary>
         public Rgb[] Finish()
         {
-            var done = new Rgb[width * Height];
-            for (int y = 0; y < Height; y++)
+            var done = new Rgb[width * height];
+            for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
                 double r = 0, g = 0, b = 0;

@@ -47,15 +47,16 @@ internal sealed class Reach
         || Minerals.IsOre(id) || Ores.Of(id) is not null || id is ChemistryBlocks.BoraxOre or ChemistryBlocks.AlumOre || Soil.IsDirt(id) && id != BlockIds.PlantingSoil || Soil.IsGrass(id) || Trees.IsLog(id) || Trees.IsLeaves(id) || Farming.CropOf(id) is not null || Modern.GroupOf(id) == ModernGroup.Waterlife
         || BlockIds.IsMushroom(id) || BlockIds.IsPeat(id) || BlockIds.IsCrystal(id) || Pumpkins.IsFruit(id) || WildStuffs.IsCutCattail(id) // die Stoppeln bleiben nach dem ersten Schnitt stehen
         || BerryBushes.Is(id) && BerryBushes.StageOf(id) is not (BushStage.Cutting or BushStage.Young) // Stecklinge schneidet man (Deeds)
-        || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay
+        || id is Glazing.QuartzVein or Glazing.GoldVein or Larder.RockSalt or BlockIds.FlintVein or BlockIds.Sand or BlockIds.Gravel or BlockIds.Clay or BlockIds.RedClay or MoreEarth.MuddyGravel or MoreEarth.FireClay
             or BlockIds.TallGrass or BlockIds.GrapeVineRipe or BlockIds.Vine or BlockIds.SnowLayer or BlockIds.BigLeaf or BlockIds.Bromeliad
             or >= BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds or >= BlockIds.WildHive and < BlockIds.WildHive + 4
-        || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
+        || MoreSands.Is(id) || MoreRocks.Is(id) || Core.Content.OreIds.IsRock(id) || Core.Content.OreIds.IsOreBlock(id) || id == Core.Content.OreIds.ObsidianRock // Paket Ores
         || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id) // Paket Forage
         || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat // Paket Modes: am Rand heißer Quellen
         || Core.Content.WildFlowers.Is(id) // Paket Water
         || id == Core.Content.JoineryIds.Cobweb || Core.Content.JoineryIds.IsNewFern(id) // Paket Joinery: Netze in den Höhlen, Farne im Wald
-        || Core.Content.FloraIds.Is(id); // Paket Flora: alles wächst, liegt oder steht in der Welt
+        || Core.Content.FloraIds.Is(id) // Paket Flora: alles wächst, liegt oder steht in der Welt
+        || Nature.Is(id) && !Nature.IsCarcass(id) && !Nature.IsHay(id) && id is not (BlockIds.CoralCobble or BlockIds.CoralFence); // Gruppe Natur: außer dem Gebauten und den Funden in Ruinen
 
     private static readonly ushort[] Wild = [.. BlockRegistry.All.Where(b => b.Id != 0 && Grows(b.Id)).Select(b => b.Id)];
 
@@ -193,13 +194,20 @@ internal sealed class Reach
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
         new("Zierat in einer Ruine mit Pechleim wiederherstellen und abbauen", [.. Clutter.Items], [ItemIds.Pitch]),
+        // Gruppe Natur: steht als Kram in den Ruinen; das Korallenstück bleicht von selbst aus
+        new("altes Heu und Kadaver in einer Ruine abbauen", [BlockIds.OldHay, .. Enumerable.Range(0, Nature.Carcasses.Length).Select(k => Nature.Carcass(k, 0))]),
+        new("Korallenstück außerhalb des Wassers absterben lassen", [NatureItems.DeadPiece], [.. Enumerable.Range(0, NatureItems.DeadPiece - NatureItems.Piece0).Select(c => (ushort)(NatureItems.Piece0 + c))]),
+        // Paket Furnish: Funde in Ruinen ab der Eisenzeit
+        new("Schrotthaufen in einer Ruine abbauen", [Core.Content.FurnishIds.MetalScrap, Core.Content.FurnishIds.MetalParts]),
+        new("Schatztruhe aus einer Ruine mitnehmen", [.. from kind in Enumerable.Range(0, Core.Content.FurnishIds.TreasureKinds) from aged in new[] { false, true } select Core.Content.FurnishIds.TreasureId(kind, aged)]),
         // Paket Explore: nur aus den Krügen verschütteter Anlagen
         new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore,
             .. Core.Content.DecoJewels.TreasureLoot.Concat(Core.Content.DecoJewels.SupplyLoot).Select(l => l.Item)]),
         // Paket Trade: nur, was man nirgends selbst macht; alles andere muss seinen eigenen Weg haben
         new("beim Händler kaufen", [.. Core.Content.Trade.TraderLists.All.SelectMany(t => t.Selling).Select(w => w.Item).Distinct()
             // Farbglas vom Händler hat nur das Rezept zurück aus seinen Halbblöcken; das ist kein eigener Weg
-            .Where(id => !ItemCatalog.RecipesFor(id).Any() && !ItemCatalog.ProcessesFor(id).Any() || Core.Content.GlazeIds.TraderGlasses.Contains(id))],
+            .Where(id => !ItemCatalog.RecipesFor(id).Any() && !ItemCatalog.ProcessesFor(id).Any() || Core.Content.GlazeIds.TraderGlasses.Contains(id)
+                || Core.Content.JoineryIds.IsOldPlanks(id) && !ItemCatalog.Source(id).Contains("Ruine"))], // verbrannte Bretter ebenso
             [Core.Content.Trade.TradeIds.Coin]),
         // Paket Wildlife
         new("mit dem Kescher fangen", [.. Butterflies.All.Select((_, i) => Butterflies.ItemOf(i))], [ItemIds.ButterflyNet]),
@@ -240,6 +248,7 @@ internal sealed class Reach
         new("Brotbrett: Pastete anschneiden", [ItemIds.PieSlice], [BlockIds.BreadBoard], [ItemIds.Pie], Kind(ToolKind.Knife)),
         new("Brotbrett: Kuchen anschneiden", [ItemIds.CakeSlice], [BlockIds.BreadBoard], [ItemIds.Cake], Kind(ToolKind.Knife)),
         new("Sand und Kies auswaschen", [ItemIds.WashPanSand, ItemIds.WashPanGravel, ItemIds.GoldNugget, Core.Content.Trade.TradeIds.Coin], [ItemIds.WashPan], [BlockIds.Sand]),
+        new("Knochenerde in die Pfanne füllen", [ItemIds.WashPanBones], [ItemIds.WashPan], [MoreEarth.BonySoil]),
         new("beim Schatzsucher kaufen", [Core.Content.Trade.TradeIds.TreasureSketch], [Core.Content.Trade.TradeIds.Coin]),
         new("Krug am Wasser füllen", [Stowage.JugFull], [Stowage.Jug]),
         new("Krug am Fass mit Milch füllen", [Stowage.JugMilk], [Stowage.Jug], [ItemIds.BucketMilk], [BlockIds.Barrel]),

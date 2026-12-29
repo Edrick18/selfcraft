@@ -119,7 +119,7 @@ public sealed partial class GameServer
         {
             var x = inv[i];
             if (x.IsEmpty || Bags.IsFilled(x)) continue;
-            int fit = x.Id == gone.Id ? x.Extra == gone.Extra ? 3 : 2
+            int fit = x.Id == gone.Id ? x.Extra == gone.Extra && x.Hue == gone.Hue ? 3 : 2
                 : tool is not null && ItemRegistry.Tool(x) is { } other && other.Kind == tool.Kind ? 1 : 0;
             if (fit > rank) (best, rank) = (i, fit);
         }
@@ -204,7 +204,7 @@ public sealed partial class GameServer
         for (int pass = 0; pass < 2; pass++)
         for (int i = 0; i < s.Inventory.Size && got.Count < count; i++)
             if (i >= Inventory.HotbarSize == (pass == 0) && !s.Inventory.IsBagSlot(i) && s.Inventory[i].SameKind(kind)) Put(s.Inventory.Take(i, count - got.Count));
-        if (net is not null && got.Count < count) Put(TakeFrom(net, kind.Id, kind.Data, count - got.Count, kind.Extra));
+        if (net is not null && got.Count < count) Put(TakeFrom(net, kind.Id, kind.Data, count - got.Count, kind.Extra, kind.Hue));
         return got;
     }
 }

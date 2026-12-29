@@ -141,7 +141,8 @@ public static partial class TextureAtlas
     // ---------------- behauen und poliert ----------------
 
     /// <summary>Quader der neuen Gesteine: wie verschieden hell die Steine sind und wie scharf ihre Kanten.</summary>
-    private static readonly (double Spread, double Keen)[] NewRockLook = [(38, 0.95), (34, 0.85), (28, 0.8), (36, 0.75), (40, 0.9), (30, 0.75), (30, 0.85), (32, 0.75)];
+    private static readonly (double Spread, double Keen)[] NewRockLook = [(38, 0.95), (34, 0.85), (28, 0.8), (36, 0.75), (40, 0.9), (30, 0.75), (30, 0.85), (32, 0.75),
+        (34, 0.8), (28, 0.8), (26, 0.7), (34, 0.85), (34, 0.85), (26, 0.7), (28, 0.75), (34, 0.85), (34, 0.85)];
 
     /// <summary>Farbe von behauenem oder poliertem Gestein der Gruppe, siehe <see cref="DressedRock"/>.</summary>
     private static (double R, double G, double B) DressedNewRock(int rock, int seed, double x, double y, double cloud, double fine, double depth)

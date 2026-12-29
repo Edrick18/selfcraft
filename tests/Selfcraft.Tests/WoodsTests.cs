@@ -56,7 +56,7 @@ public static class WoodsTests
             var shape = Trees.Shape(kind, trunk, (x, y, z) => ((x * 7 + y * 3 + z * 5) & 3) / 4.0).ToList();
             string name = Trees.Name(kind);
             Assert.True(shape.Select(b => (b.Dx, b.Dy, b.Dz)).Distinct().Count() == shape.Count, $"{name}: kein Block doppelt");
-            Assert.True(shape.All(b => b.Id == Trees.LogOf(kind) || b.Id == Trees.Def(kind).Leaves), $"{name}: nur eigener Stamm und eigenes Laub");
+            Assert.True(shape.All(b => b.Id == Trees.LogOf(kind) || Nature.PlainLeaves(b.Id) == Trees.Def(kind).Leaves || kind == TreeKind.MedCypress && MoreWoods.IsThinCypress(b.Id)), $"{name}: nur eigener Stamm und eigenes Laub");
             // in den Rand der Welterzeugung (seit Grafik, Teil 17 bis 5 Blöcke weit und 6 über die Stammspitze)
             Assert.True(shape.All(b => System.Math.Abs(b.Dx) <= Trees.MaxReach && System.Math.Abs(b.Dz) <= Trees.MaxReach
                                        && b.Dy <= trunk - 1 + Trees.MaxAboveTop), $"{name}: passt in den Rand");
@@ -88,7 +88,7 @@ public static class WoodsTests
         // Was die Stämme geben: Zypresse Feuerholz, Bambus Bambusstangen (mit dem Beil), Bambuslaub höchstens einen Setzling
         var axe = ItemRegistry.Tool(ItemIds.FlintAxe);
         var rng = new Random(3);
-        Assert.Equal(ItemIds.Firewood, Trees.Drop(BlockIds.MedCypressLog), "Zypressenstamm gibt Feuerholz");
+        Assert.Equal(MoreWoods.ThinCypress, Trees.Drop(BlockIds.MedCypressLog), "Zypressenstamm gibt den dünnen Stamm");
         Assert.True(BlockDrops.Roll(BlockIds.GreenBamboo, axe, rng).Single().Id == ItemIds.BambooStakes, "Bambusrohr gibt Bambusstangen");
         Assert.True(BlockDrops.Roll(BlockIds.GreenBamboo, null, rng).Count == 0, "ohne Beil nichts");
         Assert.True(Enumerable.Range(0, 200).All(_ => BlockDrops.Roll(BlockIds.BrownBambooLeaves, null, rng).All(d => d.Id == TreeSeeds.SaplingOf(TreeKind.BrownBamboo))), "Bambuslaub gibt nur Setzlinge");

@@ -118,9 +118,9 @@ public static class CoffinFurnace
                 case Cell.Wall when !OreIds.IsFurnaceWall(id): walls++; break;
                 case Cell.Door when !IsIronDoor(id, upper: false): door++; break;
                 case Cell.DoorTop when !IsIronDoor(id, upper: true): door++; break;
-                case Cell.Grating when id != OreIds.FireGrating: gratings++; break;
+                case Cell.Grating when !Gratings.Is(id): gratings++; break;
                 case Cell.Air when id != BlockIds.Air: inside++; break;
-                case Cell.Chimney when id != BlockIds.Air && id != OreIds.FireGrating: inside++; break;
+                case Cell.Chimney when id != BlockIds.Air && !Gratings.Is(id): inside++; break;
                 case Cell.Lid when id != OreIds.StoneCoffinLid: lids++; break;
             }
         }

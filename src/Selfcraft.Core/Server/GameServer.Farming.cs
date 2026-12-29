@@ -492,7 +492,7 @@ public sealed partial class GameServer
     /// ein Trog mit Futter in Reichweite, geben sie auf und gehen eine Weile zum Trog, sonst verhungerten sie daneben. Ohne Trog bleiben sie
     /// davor stehen und kommen heraus, sobald der Zaun offen ist.
     /// </summary>
-    private ServerEntity? LooseFood(CreatureBrain b, Vec3d pos, Func<ushort, bool> eats, bool usesTrough)
+    private ServerEntity? LooseFood(CreatureBrain b, Vec3d pos, Func<ushort, bool> eats, bool usesTrough, bool large = false)
     {
         double clock = _tickCount * Dt;
         if (clock < b.NoLooseFoodUntil && Trough()) return null;
@@ -514,7 +514,8 @@ public sealed partial class GameServer
         return null;
 
         bool Trough() => usesTrough
-            && NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => c.Slots[0].Count > 0 && eats(c.Slots[0].Id)) is not null;
+            && (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => c.Slots[0].Count > 0 && eats(c.Slots[0].Id)) is not null
+                || large && NearestContainer(ContainerKind.LargeTrough, pos, Chickens.TroughRange, c => c.Slots[0].Count > 0 && eats(c.Slots[0].Id)) is not null);
     }
 
     /// <summary>Der nächste Behälter dieser Art in Reichweite, der die Bedingung erfüllt.</summary>
@@ -585,7 +586,7 @@ public sealed partial class GameServer
             HerdId = e.Brain?.HerdId ?? 0, PregnantUntil = e.Brain?.PregnantUntil ?? 0, BreedAt = e.Brain?.BreedAt ?? 0,
             LastBirth = e.Brain is { LastBirth: > -1e8 } lb ? lb.LastBirth : null,
             LastMilked = e.Brain is { LastMilked: > -1e8 } lm ? lm.LastMilked : null,
-            Loot = e.Loot?.Slots.Concat(e.Loot.Spill ?? []).Select(x => new SavedContainer.SavedStack { Id = x.IsEmpty ? (ushort)0 : x.Id, Count = x.Count, Data = x.Data, Extra = x.Extra }).ToList(),
+            Loot = e.Loot?.Slots.Concat(e.Loot.Spill ?? []).Select(x => new SavedContainer.SavedStack { Id = x.IsEmpty ? (ushort)0 : x.Id, Count = x.Count, Data = x.Data, Extra = x.Extra, Hue = x.Hue }).ToList(),
             Boat = SaveBoat(e),
             Wagon = SaveWagon(e),
             Harnessed = e.Harnessed, Work = (byte)e.Work, WorksAt = e.WorksAt is { } at ? [at.X, at.Y, at.Z] : null,
@@ -598,7 +599,7 @@ public sealed partial class GameServer
     /// <summary>Ladung von Karren, Lore und Boot aus dem Spielstand. Waren es dort mehr Felder, wartet der Rest darin (<see cref="BlockContainer.Overfill"/>).</summary>
     private static void LoadHold(BlockContainer hold, List<SavedContainer.SavedStack>? saved)
     {
-        var all = (saved ?? []).Select(x => x.Id != 0 && x.Count > 0 && ItemRegistry.Known(x.Id) ? new ItemStack(Stoves.UpgradeItem(x.Id), x.Count, x.Data, x.Extra) : ItemStack.Empty).ToList();
+        var all = (saved ?? []).Select(x => x.Id != 0 && x.Count > 0 && ItemRegistry.Known(x.Id) ? new ItemStack(Stoves.UpgradeItem(x.Id), x.Count, x.Data, x.Extra) { Hue = x.Hue } : ItemStack.Empty).ToList();
         for (int i = 0; i < all.Count && i < hold.Slots.Length; i++) hold.Slots[i] = all[i];
         hold.Overfill(all.Skip(hold.Slots.Length));
     }
@@ -633,7 +634,7 @@ public sealed partial class GameServer
                     r.Loot = new BlockContainer(default, ContainerKind.Carcass);
                     for (int i = 0; i < saved.Count && i < r.Loot.Slots.Length; i++)
                         if (saved[i].Id != 0 && saved[i].Count > 0 && ItemRegistry.Exists(saved[i].Id))
-                            r.Loot.Slots[i] = new ItemStack(saved[i].Id, saved[i].Count, saved[i].Data, saved[i].Extra);
+                            r.Loot.Slots[i] = new ItemStack(saved[i].Id, saved[i].Count, saved[i].Data, saved[i].Extra) { Hue = saved[i].Hue };
                 }
                 continue;
             }

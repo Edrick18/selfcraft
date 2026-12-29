@@ -28,7 +28,7 @@ public sealed partial class GameServer
     }
 
     private List<SavedContainer> SaveContainers() =>
-        _containers.Values.Where(c => !c.IsEmpty || c.Kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.Skep or ContainerKind.Battery or ContainerKind.Climate || c.Lit || c.MeltCopper + c.MeltTin + c.MeltBronze > 0 || c.Setting != 0 || c.Setting2 != 0
+        _containers.Values.Where(c => !c.IsEmpty || c.Kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.LargeTrough or ContainerKind.TreasureChest or ContainerKind.Skep or ContainerKind.Battery or ContainerKind.Climate || c.Lit || c.MeltCopper + c.MeltTin + c.MeltBronze > 0 || c.Setting != 0 || c.Setting2 != 0
                                       || c.Kind == ContainerKind.ControlBox // seine Regel
                                       || c.Kind == ContainerKind.Freezer // auch leer: ihre Kälte
                                       || c.Kind == ContainerKind.Bucket || c.MeltProgress > 0 && c.Kind == ContainerKind.Barrel // der Eimer auch leer: er ist sein eigener Inhalt; Schneewasser
@@ -52,6 +52,8 @@ public sealed partial class GameServer
         if (Steam.IsBoilerRear(block)) return Steam.IsBoilerFront(_world.GetBlock(Steam.BoilerOther(pos, block))) ? ContainerAt(Steam.BoilerOther(pos, block)) : null; // Dampfkessel: gefeuert wird vorn
         if (Steam.IsHammerTop(block)) return Steam.IsHammer(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Stowage.IsRight(block)) return Stowage.IsPair(block, _world.GetBlock(Stowage.OtherHalf(pos, block))) ? ContainerAt(Stowage.OtherHalf(pos, block)) : null; // Paket Chests
+        if (Content.FurnishIds.IsTroughRight(block)) return Content.FurnishIds.IsTroughPair(block, _world.GetBlock(Content.FurnishIds.TroughOther(pos, block))) ? ContainerAt(Content.FurnishIds.TroughOther(pos, block)) : null; // Paket Furnish
+        if (Content.FurnishIds.IsDummyTop(block)) return Content.FurnishIds.IsDummy(_world.GetBlock(pos.Offset(0, -1, 0))) && !Content.FurnishIds.IsDummyTop(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Stainless.IsFreezerRight(block)) return Stainless.IsFreezerPair(pos, block, _world.GetBlock(Stainless.FreezerOther(pos, block))) ? ContainerAt(Stainless.FreezerOther(pos, block)) : null;
         if (Stainless.IsTankTop(block)) return Stainless.IsTank(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Icebox.IsCabinetTop(block)) return Icebox.IsPair(_world.GetBlock(pos.Offset(0, -1, 0)), block) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
@@ -71,6 +73,7 @@ public sealed partial class GameServer
         if (kind == ContainerKind.None) return null;
         c = Bags.OfBlock(block) is { } bag ? new BlockContainer(pos, bag) : new BlockContainer(pos, kind) { Station = Stoves.Of(block) };
         if (kind == ContainerKind.Freezer) c.Temperature = StoreClimate(pos).Temperature; // frisch hingestellt ist sie so warm wie die Luft
+        if (kind == ContainerKind.TreasureChest) FillTreasure(c, block); // Paket Furnish
         _containers[pos] = c;
         return c;
     }
@@ -81,7 +84,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht

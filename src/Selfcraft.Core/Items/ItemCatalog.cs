@@ -152,6 +152,8 @@ public static partial class ItemCatalog
     /// <summary>Blöcke, die es nur in der Welt gibt und die man nicht bekommt (Wasser, brennende Feuer, Pflanzenstufen …).</summary>
     private static bool Hidden(ushort id)
     {
+        if (Lanterns.Has(id)) return true; // alle Laternen stehen bei der eisernen
+        if (Clays.Of(id) > 0) return true; // farbige Töpferware steht beim Eintrag der bisherigen
         if (WoodVariants.Of(id) > 0) return true; // Möbel in anderen Hölzern stehen beim Eintrag der Eiche (Family)
         if (id == ItemIds.FlintPickaxe) return true; // gibt es nicht mehr; alte Spielstände machen Feuerstein daraus
         if (Content.Blasting.Bombs.IsLit(id)) return true; // Sprengen: brennende Bomben gibt es nur in der Welt
@@ -172,8 +174,8 @@ public static partial class ItemCatalog
         if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
         if (Clutter.Is(id)) return id != Clutter.EntryOf(id); // Ruinen-Zierat: je Sorte ein Eintrag, die übrigen stehen bei ihm (Family)
         if (id == BlockIds.Shells) return false; // Vintage Story: die Muschel hebt man auf, gemahlen gibt sie Kalk
-        if (BlockIds.IsWildOnly(id) && id != BlockIds.BarrelCactus) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs); den Kugelkaktus nimmt man wie in Vintage Story mit
-        if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
+        if (BlockIds.IsWildOnly(id) && !BlockIds.IsTakenAlong(id)) return true; // Wildnis: Tropfsteine, Säulenkakteen … (Blocks.Wilds*.cs)
+        if (id is BlockIds.Vine || BlockIds.IsCrystal(id) && !MoreCrystals.Is(id) || MoreCrystals.Hangs(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
         if (id == ItemIds.RawWashPan) return true; // seit Vintage-Treue 7, Teil 2 ist die Pfanne aus Holz
         if (id is ItemIds.WaterLiquid or ItemIds.BucketWater or ItemIds.BucketSlakedLime) return true; // Teil 4b: Wasser gibt es nur im Eimer und Fass
         if (id is ItemIds.IceBucket or BlockIds.StandingBucket) return true; // Eis im Eimer, und der Eimer am Boden: man hat immer nur den Eimer
@@ -205,7 +207,9 @@ public static partial class ItemCatalog
         if (Forging.IsPiece(id)) return true; // angefangene Schmiedestücke gibt es nur vom Amboss
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
+        if (Content.FurnishIds.Is(id)) return id != Content.FurnishIds.ItemOf(id); // Paket Furnish: Richtungen, Hälften und Zustände
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
+        if (Nature.WorldOnly(id)) return true; // Gruppe Natur: im Wasser, geschnitten, gedreht, verzweigtes Laub
         if (Content.FloraIds.WorldOnly(id)) return true; // Paket Flora: Baumfarn, Saguaro, Gerippe, Stoppeln
         if (Content.WritingIds.IsSignpost(id)) return id != Content.WritingIds.Signpost; // Paket Writing: Teile mit Brettern nur in der Welt
         if (Content.ToolItems.IsWheel(id)) return id != Content.ToolItems.Wheel; // Paket Tools: die zweite Richtung
@@ -221,6 +225,8 @@ public static partial class ItemCatalog
         if (Gates.Is(id)) return id != Gates.ItemOf(id);
         if (Modern.GroupOf(id) == ModernGroup.Charring) return true; // Holzkohlehaufen, Feuer auf dem Meiler und übergreifendes Feuer gibt es nur in der Welt
         if (id == BlockIds.BeeSwarm) return true; // hängt nur in der Welt, im Korb gefangen ist er ein Bienenkorb mit Volk
+        if (MoreWoods.IsTurnedPlanks(id) || MoreWoods.CanLay(id) && MoreWoods.Placed(id, 0) != id || id is MoreWoods.AcaciaResin or MoreWoods.AcaciaResinPicked) return true; // Richtungen; der Stamm am Baum
+        if (MoreSands.Is(id)) return true; // Sand und Kies: ein Eintrag für alle Gesteine
         if (Rocks.IsWorldOnly(id)) return true; // Gestein: Findlinge, Geröll und lose Steine liegen nur in der Welt
         if (Modern.Is(id)) return id != Modern.ItemOf(id);
         if (Built.Is(id)) return id != EntryOf(id); // Richtungen nur in der Welt; Treppen, Halbblöcke und Schornsteine: ein Eintrag für alle Baustoffe
@@ -243,7 +249,7 @@ public static partial class ItemCatalog
         // Feuerstelle, Brenngrube und Meiler baut man am Boden zusammen; es gibt sie nicht als Gegenstand
         if (id is >= BlockIds.FirepitBuild and <= BlockIds.CharcoalPile or BlockIds.Campfire or BlockIds.PitKiln) return true;
         return id is BlockIds.Air or BlockIds.Bedrock or BlockIds.CampfireLit or BlockIds.PitKilnLit
-            or BlockIds.TallGrass or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.Clay or BlockIds.RedClay
+            or BlockIds.TallGrass or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.Clay or BlockIds.RedClay or MoreEarth.FireClay
             or BlockIds.Peat or BlockIds.SparsePeat
             or BlockIds.SmelterLit or BlockIds.BloomeryLit or BlockIds.ForgeLit or BlockIds.CementationFurnaceLit or BlockIds.CokeOvenDoorLit or Content.OreIds.OpenHatchLit or Content.OreIds.OpenHatch
             or BlockIds.BlastFurnaceLit or BlockIds.BlastHearthLit or BlockIds.FineryForgeLit or BlockIds.SteamEngineLit or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.LeverOn or BlockIds.IrrigatorWet or BlockIds.StorageAlarmOn
@@ -260,20 +266,24 @@ public static partial class ItemCatalog
     /// Der Eintrag in Liste und Lexikon, unter dem ein Gegenstand steht: er selbst, bei Treppen, Halbblöcken und Schornsteinen der erste
     /// Baustoff, bei Zäunen und Zauntoren aus Holz das erste Holz. Sonst stünden dort dreißigmal fast gleiche Einträge.
     /// </summary>
-    public static ushort EntryOf(ushort id) => Clutter.Is(id) ? Clutter.EntryOf(id) : WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
-        : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id) : id;
+    public static ushort EntryOf(ushort id) => Clutter.Is(id) ? Clutter.EntryOf(id) : Lanterns.Has(id) ? Lanterns.Items.First() : Clays.Of(id) > 0 ? EntryOf(Clays.Base(id)) : WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
+        : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id)
+        : MoreSands.Is(id) ? MoreSands.IsSand(id) ? BlockIds.Sand : BlockIds.Gravel : id;
 
     /// <summary>Alle Gegenstände, die sich einen Eintrag teilen, nach Baustoff geordnet; leer, wenn er nur für sich selbst steht.</summary>
     public static IEnumerable<ushort> Family(ushort id) =>
         Clutter.PieceOf(id) is { } clutter ? Clutter.Members(clutter.Group)
+        : Lamps.Is(id) && Lanterns.Items.Contains(id) ? Lanterns.Items
+        : Clays.Kin(id).Any() && !Lamps.IsOilMounted(id) ? Clays.Kin(id)
         : WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Family12(id)
         : Fences.IsPart(id) ? FenceFamily(id)
+        : MoreSands.IsSand(id) ? MoreSands.Sands : MoreSands.IsCleanGravel(id) ? MoreSands.Gravels
         : Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
         : Shapes.Is(id) ? Enumerable.Range(0, Shapes.Materials.Length).Where(m => !Shapes.IsStair(id) || Shapes.HasStairs(Shapes.Materials[m].Block))
             .Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
 
     /// <summary>So heißt der Eintrag: „Treppe“ statt „Treppe aus Eichenholz“.</summary>
-    public static string EntryName(ushort id) => Clutter.PieceOf(id) is { } clutter ? Clutter.GroupName(clutter.Group) : Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
+    public static string EntryName(ushort id) => Clutter.PieceOf(id) is { } clutter ? Clutter.GroupName(clutter.Group) : Lanterns.Is(id) ? "Laterne" : Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
 
     /// <summary>
     /// Die Liste zu einem Suchtext. Steht ein Eintrag für viele Baustoffe, zeigt er den, nach dem gesucht wird.
@@ -547,7 +557,9 @@ public static partial class ItemCatalog
 
     private static string Found(ushort id)
     {
-        id = WoodVariants.Oak(id);
+        if (Clays.IsGlazed(id))
+            return "Glasiertes und Bemaltes macht niemand selbst: Handwerkshändler und Luxushändler verkaufen es, und in Ruinen steht manchmal ein Stück";
+        id = Clays.Base(WoodVariants.Oak(id));
         if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
         if (id == OreIds.ObsidianChunk) return ContentPacks.Of(ContentId.Ores).Source(id)!; // Kennung der Steinzeit-Werkstoffe, der Text steht im Paket Ores
         if (Clutter.Is(id))
@@ -556,6 +568,7 @@ public static partial class ItemCatalog
         if (Healing.Source(id) is { } healing) return healing;
         if (IceItems.Source(id) is { } frozen) return frozen;
         if (BuildBlocks.Source(id) is { } ruin) return ruin;
+        if (MoreBlocks.Source(id) is { } more) return more;
         if (GunItems.Source(id) is { } powder) return powder;
         if (BagItems.Source(id) is { } reed) return reed;
         if (Boards.Source(id) is { } sawn) return sawn;
@@ -595,11 +608,18 @@ public static partial class ItemCatalog
             ItemIds.WashPanSand => "Mit der leeren Waschpfanne Rechtsklick auf Sand; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten",
             ItemIds.CrucibleMolten => "Tiegel mit Erz, Barren oder alten Werkzeugen in der Feuerstelle oder Esse schmelzen; abgekühlt erstarrt das Metall, zurück im Feuer wird es wieder flüssig",
             ItemIds.WashPanGravel => "Mit der leeren Waschpfanne Rechtsklick auf Kies; reicht für 8 Durchgänge, je Durchgang im Wasser stehend die rechte Maustaste halten",
-            BlockIds.Sand => "Sand am Strand abbauen",
+            BlockIds.Sand => "Sand am Strand, an Ufern und in der Wüste abbauen; er hat die Farbe des Gesteins, das dort liegt, und jede Sorte taugt gleich",
             BlockIds.Fern => "In Wäldern abbauen, mehr wo es feucht ist; setzen oder in Topf und Kübel stellen",
+            BlockIds.PricklyPear => "In Wüsten und trockenen Gegenden; mit dem Messer geschnitten kommt die ganze Pflanze mit, von Hand gibt sie nur ihre Feigen",
+            BlockIds.OrganCactus => "In Wüsten und trockenen Gegenden; mit dem Messer am Fuß geschnitten kommt er ganz mit, sonst bleiben nur Stöcke",
+            BlockIds.WaterLily => "Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; schwimmt auf jedem ruhigen Wasser",
+            BlockIds.WaterLilyBloom => "Auf Seen und Teichen, etwa jede fünfte Seerose blüht; schwimmt auf jedem ruhigen Wasser",
+            BlockIds.Pondweed => "Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; seine Blätter schwimmen auf jedem ruhigen Wasser",
+            BlockIds.BigLeaf => "Im Unterholz warmer, feuchter Wälder mit der Hand abbauen; Zierde",
+            BlockIds.Bromeliad => "Am Boden warmer, feuchter Wälder mit der Hand abbauen; Zierde",
             BlockIds.BarrelCactus => "In Wüsten und trockenen Gegenden mit der Hand abbauen (mit dem Messer geschnitten gibt er Trockengras); setzen oder in Topf und Kübel stellen",
             BlockIds.Shells => "Am Meeresstrand vom Boden aufheben; in der Mühle gemahlen wird jede zu 2 Kalk",
-            BlockIds.Gravel => "Kies abbauen",
+            BlockIds.Gravel => "Kies in Flüssen, Seen, Höhlen und in der Tundra abbauen; er hat die Farbe des Gesteins, das dort liegt, und jede Sorte taugt gleich",
             BlockIds.Log => "Baum mit dem Beil fällen: Er fällt ab dem getroffenen Stamm ganz, jeder Stamm kostet einen Punkt Haltbarkeit (ohne Beil gibt es kein Holz)",
             BlockIds.Leaves => "Nur mit dem Befehl /gib, Laub gibt beim Abbauen und Fällen manchmal Stöcke und Eichensamen; ohne Stamm in der Nähe verschwindet es",
             ItemIds.OakSeed => "Laub abbauen (selten), verzweigtes Laub etwas öfter; Umschalt + Rechtsklick auf Erde pflanzt ihn: keimt nach 1 bis 2 Tagen, wird nach 10 bis 18 Tagen ein Baum; wächst nur, solange es mindestens 5 °C warm ist",
@@ -615,6 +635,7 @@ public static partial class ItemCatalog
             BlockIds.TorchUnlit => "Zwei Trockengras über einem Stock; brennende Feuerstelle oder Fackel 2 s anhalten zündet den ganzen Stapel an",
             BlockIds.Torch => "Unangezündete Fackel an einer brennenden Feuerstelle oder Fackel anzünden; gesetzt brennt sie 48 Stunden, dann ist sie aus. Steht auf dem Boden oder steckt an einer Wand",
             ItemIds.ClayBall => "Blauen Ton am Ufer und unter dem Meeresspiegel abbauen (4–5 Klumpen je Block); selten in der Waschpfanne",
+            ItemIds.FireClay => "Feuertonerde abbauen: helle Nester in Sand und Kies aus Bauxit (4–5 Klumpen je Block)",
             ItemIds.RedClayBall => "Roten Ton abbauen: Flecken unter der Grasnarbe im Land, nicht in Wüste und Kälte (4–5 Klumpen je Block); formt sich wie blauer Ton",
             ItemIds.Quartz => "Quarzgänge tief im Gestein und Kristalle in Höhlen abbauen; selten beim Auswaschen von Sand oder Kies in der Waschpfanne (3 %)",
             ItemIds.GoldNugget => $"Sehr selten beim Auswaschen von Sand oder Kies in der Waschpfanne (0,4 %); {GlazingItems.NuggetsPerIngot} geben im Tiegel einen Goldbarren",
@@ -656,7 +677,7 @@ public static partial class ItemCatalog
             _ when id != BlockIds.Log && Trees.IsLog(id) && Trees.DefOf(id) is { } tree =>
                 $"{tree.Name} mit dem Beil fällen: wächst bei einem Jahresmittel von {Celsius(tree.Min)} bis {Celsius(tree.Max)} °C und Regen {tree.RainMin:0} bis {tree.RainMax:0} (von 255); zählt als Stamm wie Eiche",
             ItemIds.BambooStakes => "Bambus mit dem Beil fällen: jedes Rohrstück gibt ein Bündel; wächst bei 25 bis 40 °C, wo es nass ist; vier Bündel im Quadrat geben gestapelten Bambus",
-            _ when id is not (BlockIds.Leaves or BlockIds.BranchyLeaves) && Trees.IsLeaves(id) =>
+            _ when !Nature.IsBranchy(id) && id != BlockIds.Leaves && Trees.IsLeaves(id) =>
                 "Nur mit dem Befehl /gib; gibt beim Abbauen und Fällen manchmal einen Stock, ohne Stamm in der Nähe verschwindet es",
             ItemIds.Cabbage => "Wilden Kohl abbauen (selten, gemäßigte Wiesen), oder reifen Kohl ernten (2 Köpfe); zehrt Stickstoff, −5 bis 35 °C",
             ItemIds.CabbageSeeds => "Kohl abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 14 Tagen",
@@ -727,6 +748,8 @@ public static partial class ItemCatalog
             ItemIds.Coal => "Kohleflöze abbauen: flache, weite Lagen im Schichtgestein unter Ebenen; braucht eine Bronzespitzhacke",
             BlockIds.CoalOre => "Nur mit dem Befehl /gib, Kohle gibt beim Abbauen Steinkohle",
             _ when Sleeping.Of(id) is { Epoch: > 0 } bed => SleepHelp(bed),
+            _ when Gratings.Help(id) is { } grating => grating,
+            _ when Lamps.Of(id) is { Shape: LampKind.Lantern } lantern => LanternHelp(lantern),
             _ when Lamps.Of(id) is { } lamp => LampHelp(lamp),
             _ when Stoves.Of(id) is { } stove => StoveHelp(stove),
             _ when ElectricHelp(id) is { Length: > 0 } electric => electric, // Strom (ItemCatalog.Electric.cs)
@@ -754,12 +777,12 @@ public static partial class ItemCatalog
     }
 
     /// <summary>Sagt <see cref="Source"/> hier vor allem, was das Ding tut, statt wo man es findet?</summary>
-    public static bool Explains(ushort id) => WoodVariants.Of(id) > 0 ? Explains(WoodVariants.Oak(id)) : Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Stoves.Of(id) is not null
+    public static bool Explains(ushort id) => Clays.Of(id) > 0 ? Explains(Clays.Base(id)) : WoodVariants.Of(id) > 0 ? Explains(WoodVariants.Oak(id)) : Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Gratings.TierOf(id) > 0 || Stoves.Of(id) is not null
                                               || ArmorParts.IsPart(id) || ArmorParts.IsAssembled(id) || ArmorParts.IsChainRings(id)
                                               || ArmorParts.IsPlatelets(id) || ElectricHelp(id).Length > 0
                                               || Gates.Is(id) || BigGates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
                                               || id is BlockIds.Henbox or BlockIds.Trough or ItemIds.SewingKit or BlockIds.ArmorStand
-                                              || ContentPacks.Owner(id)?.Explains(id) == true;
+                                              || MoreBlocks.Explains(id) || ContentPacks.Owner(id)?.Explains(id) == true;
 
     /// <summary>
     /// Gibt es das Ding, das man auch herstellen kann, fertig in der Welt (auflesen, abbauen, ernten, erbeuten), und nennt <see cref="Source"/> die Stelle?
@@ -769,6 +792,7 @@ public static partial class ItemCatalog
                                                    or ItemIds.CopperNugget or ItemIds.MalachiteChunk or ItemIds.Cassiterite
                                                    or ItemIds.IronOreChunk or ItemIds.LimoniteChunk or ItemIds.MagnetiteChunk
                                                    or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
+                                                   or ItemIds.FireClay
                                                    or ItemIds.Galena // auch aus silberhaltigem Bleiglanz (Paket Ores)
                                                || id == Soil.Dirt(Soil.Tiers - 1) // reiche Erde: selbst gemischt, aber auch als Flecken in der Welt
                                                || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));
@@ -780,7 +804,7 @@ public static partial class ItemCatalog
     private static bool HasNoPlace(ushort id) => Trees.IsLeaves(id) || LaidLogs.IsPeeled(id) || GrowBags.IsLive(id)
         || id is BlockIds.CopperOre or BlockIds.TinOre or BlockIds.IronOre or BlockIds.SaltpeterOre or BlockIds.PhosphoriteOre or BlockIds.CoalOre
             or BlockIds.Torch or BlockIds.WattleDaub or BlockIds.SkepBees
-            or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.CrucibleMolten or ItemIds.Slag or ItemIds.WoodAsh or ItemIds.Rot
+            or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.WashPanBones or ItemIds.CrucibleMolten or ItemIds.Slag or ItemIds.WoodAsh or ItemIds.Rot
             or ItemIds.Egg or ItemIds.FertileEgg or ItemIds.Manure or ItemIds.Quark or ItemIds.Cheese or ItemIds.JugJuice or ItemIds.JugWine
             or ItemIds.OpenBread or ItemIds.Sandwich or ItemIds.RawPie or ItemIds.PieSlice or ItemIds.RawCake or ItemIds.CakeSlice
             or ItemIds.SpawnCrock or ItemIds.SpawnCrockSealed or ItemIds.SpawnCrockGrown;
@@ -857,6 +881,12 @@ public static partial class ItemCatalog
             + (lamp.Key == "candle" ? $". Rechtsklick mit einer Kerze auf eine stehende stellt eine dazu, bis {Lamps.MaxBunch} beisammen: jede mehr eine Stufe heller, bis Licht {Lamps.BunchLight(Lamps.MaxBunch)}" : "");
     }
 
+    private static string LanternHelp(LampKind lantern) => lantern.Lining == Lining.None
+        ? $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {LightRegion.MaxLight} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
+          + "Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum legt die gesetzte Laterne aus: Dann reicht ihr Licht einen Block weiter"
+        : $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {LightRegion.MaxLight} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
+          + "Das Futterblech wirft das Licht zurück, es reicht einen Block weiter";
+
     /// <summary>Kochherde je Epoche: was der Herd kann, aus seinen Werten.</summary>
     private static string StoveHelp(StoveKind stove)
     {
@@ -932,7 +962,7 @@ public static partial class ItemCatalog
         if (id == ItemIds.Cassiterite) parts.Add($"Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({Metals.BronzeTinMin * 100:0} bis {Metals.BronzeTinMax * 100:0} % Zinn)");
         if (Casting.AlloyUnits(id) > 0) parts.Add(MineralItems.BronzeUse(id));
         if (id == ItemIds.WashPan)
-            parts.Add($"Rechtsklick auf Sand oder Kies füllt die Pfanne für {Panning.Passes} Durchgänge; je Durchgang im Wasser die rechte Maustaste {Panning.Seconds:0} s halten "
+            parts.Add($"Rechtsklick auf Sand, Kies oder Knochenerde füllt die Pfanne für {Panning.Passes} Durchgänge; je Durchgang im Wasser die rechte Maustaste {Panning.Seconds:0} s halten "
                 + $"(kostet {Panning.SatietyPerPass:0} Sättigung). Überall zu finden: {string.Join(", ", Panning.Table.Where(t => t.Chance >= 0.01).OrderByDescending(t => t.Chance).Select(t => $"{ItemRegistry.Get(t.Item).Name} {t.Chance * 100:0} %"))}. "
                 + "Je näher ein Lager liegt, desto mehr Erz ist im Sand. Danach zeigen farbige Körner am Boden der Pfanne, was es dort gibt, wo der Sand herkam. Nutzt sich nicht ab.");
         if (Workpieces.KindFor(id) is var work and not WorkKind.None)

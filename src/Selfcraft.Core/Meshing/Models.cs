@@ -72,6 +72,7 @@ public static partial class Models
             // anderes Holz: das Eichenmodell umgefärbt. Sonst gegen Flimmern (Models.Flicker.cs); gedrehte Geweihschilder sind schon die
             // entflimmerte Nordform (Models.Trophy.cs)
             var built = WoodVariants.Of(id) is var wood and > 0 ? Block(WoodVariants.Oak(id)) is { } oak ? WoodVariants.Retile(oak, wood) : null
+                : Clays.Of(id) is var style and > 0 ? WareTiles.Retile(Block(Clays.Base(id))!, style) // andere Keramikfarbe: ebenso
                 : BuildBlock(id) is not { } raw ? null : Content.TrophyIds.IsMount(id) && Content.TrophyIds.MountFacing(id) != 0 ? raw : Separate(raw);
             if (built is not null) BlockCache[id] = built;
             return built;
@@ -110,11 +111,12 @@ public static partial class Models
         lock (Lock)
         {
             if (CrystalCache.TryGetValue(key, out var cached)) return cached;
-            bool hanging = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Content.GlazeIds.IsHangingCrystal(id);
-            int tile = Content.GlazeIds.IsCrystal(id) ? Content.DecoPack.CrystalTile(id)
+            bool hanging = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Content.GlazeIds.IsHangingCrystal(id) || MoreCrystals.Hangs(id);
+            int form = MoreCrystals.Is(id) ? MoreCrystals.FormOf(id) : MoreCrystals.Cluster; // die weiteren Formen: ein großer, viele große, kleine
+            int tile = MoreCrystals.Is(id) ? MoreCrystals.Tile(MoreCrystals.TypeOf(id)) : Content.GlazeIds.IsCrystal(id) ? Content.DecoPack.CrystalTile(id)
                 : id is BlockIds.Amethyst or BlockIds.AmethystHanging ? BlockRegistry.TileCrystalAmethyst : BlockRegistry.TileCrystalQuartz;
             var list = new List<ModelBox>();
-            int count = 5 + variant % 3;
+            int count = form switch { MoreCrystals.Large => 1 + variant % 2 * 2, MoreCrystals.Big => 9 + variant % 3, MoreCrystals.Small => 4 + variant % 3, _ => 5 + variant % 3 };
             for (int i = 0; i < count; i++)
             {
                 float U(int k) => (float)Gen.Hashing.Unit(4711 + variant * 31, i, k, 33);
@@ -123,6 +125,28 @@ public static partial class Models
                 float cx = 8 + dist * dx, cz = 8 + dist * dz;
                 float len = i == 0 ? 9 + U(2) * 4 : 4 + U(2) * 6, w = i == 0 ? 2.8f : 1.5f + U(3) * 1.3f;
                 float tilt = i == 0 ? U(4) * 10 : 15 + U(4) * 25;
+                switch (form)
+                {
+                    case MoreCrystals.Large: // eine dicke Säule, manchmal zwei Kinder am Fuß
+                        (len, w) = i == 0 ? (9.5f + U(2) * 1.6f, 4.6f + U(3) * 0.8f) : (2.6f + U(2) * 2, 1.6f + U(3) * 0.8f);
+                        if (i > 0) (cx, cz) = (8 + 2.6f * dx, 8 + 2.6f * dz);
+                        tilt = i == 0 ? U(4) * 5 : 24 + U(4) * 12;
+                        break;
+                    case MoreCrystals.Big: // dicht und breit, die äußeren immer kürzer
+                    {
+                        float ring = i == 0 ? 0 : i < 5 ? 2.6f : 5f, turn = i * 2.4f + U(0) * 0.7f;
+                        (dx, dz) = (MathF.Cos(turn), MathF.Sin(turn));
+                        (cx, cz) = (8 + ring * dx, 8 + ring * dz);
+                        (len, w) = i == 0 ? (11.5f, 3.4f) : i < 5 ? (7 + U(2) * 2.4f, 2.4f + U(3) * 0.8f) : (3 + U(2) * 2, 1.7f + U(3) * 0.7f);
+                        tilt = i == 0 ? U(4) * 6 : i < 5 ? 12 + U(4) * 8 : 22 + U(4) * 10;
+                        break;
+                    }
+                    case MoreCrystals.Small: // ein lockerer Rasen von Spitzen
+                        (cx, cz) = (8 + (i == 0 ? 0 : 1.6f + U(1) * 1.8f) * dx, 8 + (i == 0 ? 0 : 1.6f + U(1) * 1.8f) * dz);
+                        (len, w) = (1.8f + U(2) * 2.2f, 1.0f + U(3) * 0.6f);
+                        tilt = 4 + U(4) * 24;
+                        break;
+                }
                 float rx = tilt * dz, rz = -tilt * dx, tw = w * 0.55f, th = w * 0.9f;
                 var shaft = new ModelBox(cx - w / 2, -1, cz - w / 2, cx + w / 2, len, cz + w / 2, tile, RotX: rx, RotZ: rz, Ox: cx, Oy: 0, Oz: cz);
                 var tip = new ModelBox(cx - tw / 2, len, cz - tw / 2, cx + tw / 2, len + th, cz + tw / 2, tile, RotX: rx, RotZ: rz, Ox: cx, Oy: 0, Oz: cz);
@@ -147,11 +171,14 @@ public static partial class Models
             BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers => Campfire(id),
             BlockIds.Millstone => ProcMillBase,
             BlockIds.SnowLayer => [new ModelBox(0, 0, 0, 16, 2, 16, BlockRegistry.TileSnow)], // Grafik-Plan, Teil 9
+            _ when MoreCrystals.Is(id) => Crystal(id, 0),
+            _ when MoreWoods.IsThinCypress(id) => ThinLog(id),
             _ when BlockIds.IsWild(id) => Wild(id, 0), // Wildnis (Models.Wilds.cs)
             _ when WildStuffs.IsCutCattail(id) => CutCattail(id, 0), // Stoppeln (Models.Stuffs.cs)
             _ when Ladders.Is(id) => Ladder(id),
             _ when ArmorStands.Is(id) => ArmorStand(id), // Rüstungs-Baukasten (Models.ArmorStand.cs)
             _ when Lamps.Is(id) => Lamp(id),
+            _ when Gratings.TierOf(id) > 0 => Gratings.Body(id),
             _ when Lamps.IsOilMounted(id) => OilMounted(id),
             _ when TorchHolders.Is(id) => Holder(id), // Fackelhalter (Models.Holders.cs)
             _ when Gates.IsHatch(id) || Gates.IsFenceGate(id) => Gate(id), // Falltür und Zauntor (Models.Gates.cs, Models.Fences.cs); Hubtore zeichnet Connected
@@ -159,6 +186,7 @@ public static partial class Models
             _ when Wrecks.Is(id) => Wreck(id), // Trümmer (Models.Wrecks.cs)
             _ when Clutter.Is(id) => ClutterModel(id), // Ruinen-Zierat (Models.Clutter.cs)
             _ when Shapes.Is(id) => ShapeForm(id, Shapes.Straight), // Treppen, Halbblöcke, Schornsteine (Models.Shapes.cs)
+            _ when MoreRocks.IsRubble(id) => Shrunk(Rubble(id, 0)), // nur für Symbol und Hand; in der Welt legt der Flächenbau das Geröll je Stelle anders
             _ when TimberworkPack.IsCorner(id) => CornerForm(id), // Eckstämme (Models.BuildBlocks.cs)
             _ when Electrics.Is(id) => Electric(id), // Strom (Models.Electric.cs), auch der Elektroherd
             _ when Stoves.Is(id) => Stove(id), // Kochherde je Epoche (Models.Stoves.cs)

@@ -153,6 +153,11 @@ public enum ContainerKind : byte
     TrophyMount = 139,  // Paket Deko: Geweihhalterung, ein Stück daran; ohne Fenster
     TrophyFigure = 138, // Paket Deko: Galionsfigur am Boden, ohne Inhalt; Setting = Richtung + 1
 
+    LargeTrough = 78,   // Paket Furnish (78–85): großer Futtertrog; das Futter liegt in der linken Hälfte; ohne Fenster
+    TreasureChest = 79, // Gold- und Eulentruhe: vier Felder
+    Dummy = 80,         // Schneiderpuppe: ein Feld je Rüstungsplatz, ohne Fenster
+    Gomoku = 81,        // Spielbrett: je Kreuzung ein Stein, ohne Fenster
+
     // Zementationsofen wie in Vintage Story (CoffinFurnace)
     Coffin = 64,        // Steinsarg: Holzkohle zum Einpacken, vier Felder Eisen; die Kohle zum Heizen liegt als Haufen darunter
     BookShelf = 57,     // Paket Deco: Bücherregal, je Platz ein Buch, ohne Fenster (Content/Deco)
@@ -225,7 +230,7 @@ public static class ContainerRules
     /// <summary>Eine Maschine mit Eingang und Ergebnis, die mit Kraft läuft?</summary>
     public static bool IsMachine(ContainerKind kind) => kind is ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.TripHammer or ContainerKind.WireDrawer or ContainerKind.ElectricFurnace or ContainerKind.StampMill;
 
-    public static ContainerKind KindOf(ushort blockId) => (StorageParts.Is(blockId) ? StorageParts.Attached(blockId) : MachineFacings.Base(blockId)) switch // Teil 3: jede Richtung wie die erste
+    public static ContainerKind KindOf(ushort blockId) => (StorageParts.Is(blockId) ? StorageParts.Attached(blockId) : MachineFacings.Base(Clays.Base(blockId))) switch // Teil 3: jede Richtung wie die erste
     {
         BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers => ContainerKind.Campfire,
         BlockIds.PitKiln or BlockIds.PitKilnLit or BlockIds.KilnGrass or BlockIds.KilnSticks => ContainerKind.PitKiln,
@@ -247,6 +252,7 @@ public static class ContainerRules
         BlockIds.Chest => ContainerKind.Chest,
         _ when GroundPiles.IsPlace(blockId) => ContainerKind.GroundStorage,
         _ when Stowage.Is(blockId) => Stowage.KindOf(blockId), // Paket Chests
+        _ when Content.FurnishIds.Is(blockId) => Content.FurnishIds.KindOf(blockId), // Paket Furnish
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
         _ when Content.TrophyIds.IsMount(blockId) => ContainerKind.TrophyMount, // Paket Deko
         _ when Content.TrophyIds.IsFigurehead(blockId) => ContainerKind.TrophyFigure,
@@ -301,7 +307,10 @@ public static class ContainerRules
         ContainerKind.Vessel => 12,
         ContainerKind.ReedBasket => ReedBaskets.Slots,
         ContainerKind.Henbox => Entities.Chickens.HenboxSlots,
-        ContainerKind.Trough => 1,
+        ContainerKind.Trough or ContainerKind.LargeTrough => 1,
+        ContainerKind.TreasureChest => 4,
+        ContainerKind.Dummy => ArmorRules.Slots,
+        ContainerKind.Gomoku => Content.Gomoku.Points,
         ContainerKind.Carcass => Entities.Remains.LootSlots,
         ContainerKind.Smelter => 7,
         ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest => ChestSlots,
@@ -387,6 +396,10 @@ public static class ContainerRules
         ContainerKind.ReedBasket => "Standkorb",
         ContainerKind.Henbox => "Legenest",
         ContainerKind.Trough => "Futtertrog",
+        ContainerKind.LargeTrough => "Großer Futtertrog",
+        ContainerKind.TreasureChest => "Schatztruhe",
+        ContainerKind.Dummy => "Schneiderpuppe",
+        ContainerKind.Gomoku => "Gomoku-Brett",
         ContainerKind.Carcass => "Ausbeute",
         ContainerKind.Smelter => "Schmelzofen",
         ContainerKind.Chest => "Truhe",
@@ -502,7 +515,7 @@ public static class ContainerRules
     /// nur, was verdirbt (sonst füllte das Lager sie mit Steinen).
     /// </summary>
     public static bool IsStorage(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
-        or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate;
+        or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest;
 
     /// <summary>
     /// Aus welchen Lagerbehältern ein Herd mit Automatik von daneben nimmt und wohin er legt: die, aus denen ein Greifer alles
@@ -510,7 +523,7 @@ public static class ContainerRules
     /// </summary>
     public static bool IsPantry(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest
         or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
-        or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate;
+        or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest;
 
     /// <summary>
     /// Ein einfacher Behälter: nichts als gleiche Felder, ohne Feuer, Fortschritt und Einstellung, die man zum Umräumen braucht. Nur solche stehen in einem
@@ -518,7 +531,7 @@ public static class ContainerRules
     /// </summary>
     public static bool IsPlain(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
         or ContainerKind.Fridge or ContainerKind.Freezer or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart
-        or ContainerKind.Carcass or ContainerKind.LargeChest or ContainerKind.Crate || Items.Bags.Is(kind);
+        or ContainerKind.Carcass or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest || Items.Bags.Is(kind);
 
     /// <summary>
     /// Ein Lager, das heute weniger Felder hat als in alten Spielständen: Was nicht mehr hineinpasst, wartet darin und rückt nach, sobald ein Feld frei wird
@@ -627,10 +640,11 @@ public static class ContainerRules
             or ContainerKind.SmokeRack or ContainerKind.SmokePan or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
             or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm
-            or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.TrophyMount or ContainerKind.TrophyFigure => false,
+            or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.TrophyMount or ContainerKind.TrophyFigure
+            or ContainerKind.Dummy or ContainerKind.Gomoku => false,
         ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
-            or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate => true,
+            or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest => true,
         ContainerKind.Charger => ElectricItems.IsPowered(itemId),
         ContainerKind.CellDrive => itemId == ItemIds.StorageCell,
         ContainerKind.CellStore => itemId != ItemIds.StorageCell,
@@ -639,6 +653,8 @@ public static class ContainerRules
         ContainerKind.Trough => Farming.IsFeedFor(Entities.EntityKind.Chicken, itemId)
                                 || Entities.Livestock.All.Any(l => l.UsesTrough && Entities.Livestock.EatsFromTrough(l.Kind, itemId))
                                    && ItemRegistry.Get(itemId).Food?.Group != FoodGroup.Protein, // Vintage-Treue 7: Schweine und Schafe; Fleisch nur vom Boden
+        ContainerKind.LargeTrough => Entities.Livestock.All.Any(l => l.UsesTrough && Entities.Livestock.ReachesLargeTrough(l.Kind) && Entities.Livestock.EatsFromTrough(l.Kind, itemId))
+                                     && ItemRegistry.Get(itemId).Food?.Group != FoodGroup.Protein,
         ContainerKind.Smelter => slot switch
         {
             FuelSlot => itemId == ItemIds.Charcoal,
@@ -723,7 +739,7 @@ public static class ContainerRules
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
-            or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.ScrewLift => Enumerable.Range(0, SlotCount(kind)),
+            or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.ScrewLift => Enumerable.Range(0, SlotCount(kind)),
         ContainerKind.IceChest or ContainerKind.IceCabinet => Enumerable.Range(0, Icebox.IceSlot(kind)), // das Eis bleibt darin
         _ => [], // auch die Ladestation: ein Greifer nähme das Werkzeug halb geladen wieder heraus
     };
@@ -739,7 +755,8 @@ public static class ContainerRules
         kind == ContainerKind.ArmorStand ? 1
         : kind is ContainerKind.Cementation or ContainerKind.Coffin && slot >= CementIronFirst && slot < CementIronFirst + CementIronSlots ? Smithing.CementCharge / CementIronSlots
         : kind == ContainerKind.CellStore ? Cells.CellPieces
-        : kind == ContainerKind.Trough ? Entities.Chickens.TroughRoom(itemId)
+        : kind is ContainerKind.Dummy or ContainerKind.Gomoku ? 1
+        : kind is ContainerKind.Trough or ContainerKind.LargeTrough ? Entities.Chickens.TroughRoom(itemId)
         : kind == ContainerKind.Henbox ? 1
         : kind == ContainerKind.Oven ? (slot == Baking.FuelSlot ? Baking.MaxWood : Baking.PerSpot(itemId))
         : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
@@ -915,7 +932,7 @@ public sealed class BlockContainer
         if (MachineTools.ToolOf(Kind) is { } tool) return MachineTools.Fits(MachineTools.JobOf(tool, Setting), slot, itemId); // nur, was das Programm braucht
         if (Kind == ContainerKind.SaddleBags && Content.Riding.Tacks.Locked(this, slot)) return false;
         if (!ContainerRules.Accepts(Kind, slot, itemId)) return false;
-        if (Kind == ContainerKind.Crate) return Stowage.CrateTakes(Slots, slot, itemId, null); // nur eine Sorte
+        if (Kind == ContainerKind.Crate) return Stowage.CrateTakes(Slots, slot, itemId, null, null); // nur eine Sorte
         if (IceVessels.Fits(Kind, slot, itemId)) return IceVessels.RoomFor(Slots, IceVessels.Of(Kind)!) > 0; // voll Wasser nimmt es kein Eis mehr
         if (Kind == ContainerKind.Stove)
         {
@@ -932,7 +949,7 @@ public sealed class BlockContainer
     /// Wie <see cref="AcceptsHere(int, ushort)"/>, auch nach dem Zustand des Stücks: Hartes Werkzeug kommt zum Anlassen (<see cref="Hardening"/>) auf die
     /// Kochstelle oder in den Backofen, anderes Werkzeug nicht.
     /// </summary>
-    public bool AcceptsHere(int slot, ItemStack stack) => Kind == ContainerKind.Crate ? Stowage.CrateTakes(Slots, slot, stack.Id, stack.Extra)
+    public bool AcceptsHere(int slot, ItemStack stack) => Kind == ContainerKind.Crate ? Stowage.CrateTakes(Slots, slot, stack.Id, stack.Extra, stack.Hue)
         : AcceptsHere(slot, stack.Id) || Hardening.WantsTemper(stack) && Kind switch
     {
         ContainerKind.Campfire => slot == ContainerRules.InputSlot,
@@ -1022,13 +1039,13 @@ public sealed class BlockContainer
     private bool IsInput(int slot, ushort id) => !Slots[slot].IsEmpty && Ores.MainChunk(Slots[slot].Id) == Ores.MainChunk(id);
 
     /// <summary>Nimmt bis zu <paramref name="count"/> Stück dieser Sorte heraus (mit passender Abnutzung, wenn angegeben), aus dem Eisfach nichts.</summary>
-    public ItemStack Take(ushort id, int count, int? data = null, int? extra = null)
+    public ItemStack Take(ushort id, int count, int? data = null, int? extra = null, byte? hue = null)
     {
         ItemStack taken = ItemStack.Empty;
         for (int i = 0; i < Slots.Length && count > 0; i++)
         {
             var s = Slots[i];
-            if (s.IsEmpty || s.Id != id || i == Icebox.IceSlot(Kind) || data is { } d && s.Data != d && !Farming.Blends(id) || extra is { } x && s.Extra != x) continue;
+            if (s.IsEmpty || s.Id != id || i == Icebox.IceSlot(Kind) || data is { } d && s.Data != d && !Farming.Blends(id) || extra is { } x && s.Extra != x || hue is { } h && s.Hue != h) continue;
             if (!taken.IsEmpty && !taken.SameKind(s)) continue;
             int n = System.Math.Min(count, s.Count);
             taken = taken.IsEmpty ? s.WithCount(n) : taken.WithCount(taken.Count + n) with { Data = Farming.MergedData(taken, s.WithCount(n)) };

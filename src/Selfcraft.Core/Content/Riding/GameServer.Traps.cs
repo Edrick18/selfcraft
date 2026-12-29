@@ -373,7 +373,7 @@ public sealed partial class GameServer
             Mounts = _mounts.ToDictionary(x => x.Key, x => new SavedMount
             {
                 Tamed = x.Value.Tamed, Breaks = x.Value.Breaks, Needed = x.Value.Needed, LastDay = x.Value.LastDay, Owner = x.Value.Owner,
-                Slots = [.. x.Value.Slots.Select(i => new SavedContainer.SavedStack { Id = i.IsEmpty ? (ushort)0 : i.Id, Count = i.Count, Data = i.Data, Extra = i.Extra })],
+                Slots = [.. x.Value.Slots.Select(i => new SavedContainer.SavedStack { Id = i.IsEmpty ? (ushort)0 : i.Id, Count = i.Count, Data = i.Data, Extra = i.Extra, Hue = i.Hue })],
             }),
             NextMount = _nextMount,
         });
@@ -392,7 +392,7 @@ public sealed partial class GameServer
         {
             var mount = new Steed { Tamed = m.Tamed, Breaks = m.Breaks, Needed = m.Needed, LastDay = m.LastDay, Owner = m.Owner ?? "" };
             for (int i = 0; i < mount.Slots.Length && i < m.Slots.Count; i++)
-                if (m.Slots[i] is { Id: not 0, Count: > 0 } x && ItemRegistry.Known(x.Id)) mount.Slots[i] = new ItemStack(x.Id, x.Count, x.Data, x.Extra);
+                if (m.Slots[i] is { Id: not 0, Count: > 0 } x && ItemRegistry.Known(x.Id)) mount.Slots[i] = new ItemStack(x.Id, x.Count, x.Data, x.Extra) { Hue = x.Hue };
             _mounts[number] = mount;
         }
         _nextMount = saved.NextMount;

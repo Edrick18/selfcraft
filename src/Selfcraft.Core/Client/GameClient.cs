@@ -318,6 +318,9 @@ public sealed partial class GameClient : IDisposable
     /// <summary>Was das Raster gerade ergibt (null = nichts).</summary>
     public Recipe? GridRecipe => Recipes.Match(Grid);
 
+    /// <summary>Was dabei herauskommt, Töpferware in der Farbe der Zutat; leer ohne Rezept.</summary>
+    public ItemStack GridOutput => GridRecipe is { } r ? Clays.Crafted(r.Output, Grid) : ItemStack.Empty;
+
     /// <summary>
     /// Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt; <see cref="JoinPasswordException"/>, wenn es am Passwort
     /// liegt. <paramref name="password"/> geht nie über das Netz (<see cref="JoinPassword"/>).
@@ -411,7 +414,7 @@ public sealed partial class GameClient : IDisposable
                 case BlockChangedMsg b:
                 {
                     ushort? old = World.SetBlock(b.Pos, b.Block);
-                    if (!Shelves.IsSign(b.Block)) _signs.Remove(b.Pos);
+                    if (!Signs.IsWritable(b.Block)) _signs.Remove(b.Pos);
                     if (old is not null && old != b.Block) onEvent(new ClientEvent.BlockChanged(b.Pos, old.Value, b.Block));
                     break;
                 }
@@ -899,7 +902,7 @@ public sealed partial class GameClient : IDisposable
         _conn.Send(new SpreadSlotsMsg(oneEach, slots.Select(s => (s.Area, (byte)s.Slot)).ToArray(), Inventory.Layout));
 
     /// <summary>Klick ins Raster des Lagerbretts (siehe <see cref="TerminalClickMsg"/>).</summary>
-    public void TerminalClick(ushort itemId, int data, int button, int extra = 0) => _conn.Send(new TerminalClickMsg(itemId, data, (byte)button, extra));
+    public void TerminalClick(ushort itemId, int data, int button, int extra = 0, byte hue = 0) => _conn.Send(new TerminalClickMsg(itemId, data, (byte)button, extra, hue));
 
     public void TerminalStoreAll() => _conn.Send(new TerminalStoreAllMsg());
 

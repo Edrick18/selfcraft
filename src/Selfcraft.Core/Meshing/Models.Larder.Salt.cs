@@ -399,7 +399,7 @@ public static partial class Models
             int tile = BlockRegistry.Get(s.Id).TileTop;
             MfHeap(list, 371, x, z, y, 2.2f, 3, tile, 0.7f);
         }
-        else if ((HealingForm(s.Id) ?? ItemForm(s.Id)) is { Count: > 0 } form) Place(list, form, x - 8 * 0.42f, y - 4.4f * 0.42f, z - 8 * 0.42f, 0.42f);
+        else if ((HealingForm(s.Id) ?? ItemForm(s.Id)) is { Count: > 0 } form) Place(list, Toned(form, s), x - 8 * 0.42f, y - 4.4f * 0.42f, z - 8 * 0.42f, 0.42f);
         else Place(list, [Sprite(s.Id, 5)], x, y, z, 1);
     }
 }

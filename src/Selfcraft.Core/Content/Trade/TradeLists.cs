@@ -66,11 +66,25 @@ public static class TraderLists
             W("picture_lake", 1, 1, 5), W("picture_boat", 1, 1, 12), W("picture_poppies", 1, 1, 5), W("picture_bread", 1, 1, 6), W("hanging_red", 1, 1, 6),
             W("hanging_blue", 1, 1, 6), W("hanging_green", 1, 1, 7), W("hanging_yellow", 1, 1, 7), W("roof_tile", 16, 8, 8), W("candlestick", 1, 4, 3),
             W("clay_tile_red", 16, 8, 8), W("clay_tile_red_centre", 16, 8, 8), W("clay_tile_red_circle", 16, 8, 8),
+            // Glasiertes und Bemaltes macht niemand selbst (World/Clays.cs); Mengen und Preise aus Vintage Story
+            W("vessel_red", 1, 6, 4), W("flower_pot_red", 1, 10, 2), W("flower_bowl_cream", 1, 8, 3),
+            W("vessel_copper", 1, 4, 8), W("vessel_earthen", 1, 2, 8), W("vessel_ash_forest", 1, 4, 6), W("vessel_rain", 1, 1, 6),
+            W("vessel_rime", 1, 6, 7), W("vessel_undergrowth", 1, 4, 7), W("vessel_oxblood", 1, 2, 8), W("vessel_cowrie", 1, 1, 11),
+            W("vessel_sea_salt", 1, 2, 8), W("vessel_honeydew", 1, 4, 6), W("vessel_beehive", 1, 4, 7), W("vessel_harvest", 1, 1, 12),
+            W("vessel_spring_flowers", 1, 1, 12), W("vessel_volcanic", 1, 1, 14), W("vessel_rutile", 1, 1, 9), W("vessel_cloisonne", 1, 1, 11),
+            W("vessel_cornflower", 1, 1, 10), W("vessel_talik", 1, 1, 9),
+            W("flower_pot_amber", 1, 6, 4), W("flower_pot_bone_ash", 1, 5, 3), W("flower_pot_celadon", 1, 6, 3), W("flower_pot_copper", 1, 4, 6),
+            W("flower_pot_earthen", 1, 4, 6), W("flower_pot_moss", 1, 7, 5), W("flower_pot_ochre", 1, 7, 5), W("flower_pot_rutile", 1, 5, 5),
+            W("flower_pot_sea_salt", 1, 2, 7), W("flower_pot_tenmoku", 1, 5, 5),
+            W("flower_bowl_amber", 1, 6, 5), W("flower_bowl_ash_forest", 1, 5, 5), W("flower_bowl_copper", 1, 4, 7), W("flower_bowl_earthen", 1, 4, 7),
+            W("flower_bowl_ochre", 1, 7, 6), W("flower_bowl_rime", 1, 5, 6), W("flower_bowl_sea_salt", 1, 2, 9), W("flower_bowl_tenmoku", 1, 5, 6),
+            W("flower_bowl_undergrowth", 1, 5, 6),
         ],
         [
             W("clay_ball", 64, 3, 1), W("fire_clay", 32, 1, 1), W("tallow", 8, 2, 1), W("beeswax", 6, 2, 1), W("peat_piece", 12, 2, 1), W("charcoal", 12, 4, 1),
             W("quartz", 8, 4, 2), W("resin", 4, 2, 2), W("fur_coat", 1, 1, 5), W("fur_vest", 1, 1, 3), W("linen_shirt", 1, 1, 1.5), W("cordage", 8, 3, 1),
             W("flax_fibers", 32, 2, 1), W("gold_nugget", 8, 2, 3),
+            W("vessel_chthonic", 1, 1, 12), W("vessel_loam", 1, 1, 9), W("flower_bowl_loam", 1, 4, 7), W("flower_bowl_chthonic", 1, 4, 10),
         ]),
         new(TraderKind.BuildMaterials, "Baustoffhändler", 25, 5, 14, 14,
         [
@@ -81,8 +95,9 @@ public static class TraderLists
             W("planks_scorched_narrow", 16, 3, 7), W("planks_blackened", 16, 3, 7), W("planks_charred_narrow", 16, 3, 7), W("planks_charred", 16, 3, 7), // verbrannt (Paket Joinery)
         ],
         [
+            W("metal_scrap", 4, 4, 1),
             W("bronze_saw", 1, 1, 6), W("bronze_axe", 1, 1, 5), W("bronze_hammer", 1, 1, 5), W("tool_belt", 1, 5, 2), W("quicklime", 16, 5, 1),
-            W("copper_lamp", 1, 4, 5), W("iron_lantern", 1, 4, 7), W("lime", 16, 4, 1), W("firewood", 16, 4, 1), W("clay_ball", 16, 3, 1),
+            W("copper_lamp", 1, 4, 5), W("copper_lantern", 1, 4, 5), W("bronze_lantern", 1, 4, 7), W("bismuth_bronze_lantern", 1, 4, 8), W("black_bronze_lantern", 1, 4, 9), W("iron_lantern", 1, 4, 7), W("lime", 16, 4, 1), W("firewood", 16, 4, 1), W("clay_ball", 16, 3, 1),
             W("charcoal", 12, 4, 1), W("cordage", 8, 3, 1), W("leather", 2, 3, 1), W("resin", 4, 2, 1),
             W("copper_bracelet", 1, 1, 1), W("copper_torc", 1, 1, 4), // Schmuck (Paket Deco); Armreif unter seinem Verkaufspreis
         ]),
@@ -107,13 +122,15 @@ public static class TraderLists
             W("copper_nails", 2, 2, 2), W("fire_clay", 16, 5, 2),
         ],
         [
+            W("metal_parts", 1, 4, 2),
             W("fur_hat", 1, 2, 1.5), W("straw_hat", 1, 2, 3), W("linen_hood", 1, 2, 1.5), W("linen_shirt", 1, 2, 1.5), W("linen_trousers", 1, 2, 1.5),
             W("tool_belt", 1, 2, 4), W("fur_rug", 1, 2, 3), W("fur_vest", 1, 2, 3), W("skep", 1, 2, 2), W("wood_shingle", 32, 3, 3), W("brick", 32, 3, 3),
             W("leather", 2, 4, 1), W("merchant_bracelet", 1, 1, 1), W("merchant_amulet", 1, 1, 1.5),
         ]),
         new(TraderKind.Furniture, "Möbelhändler", 25, 5, 14, 14,
         [
-            W("picture_aurochs", 1, 1, 9), W("picture_smith", 1, 1, 9), W("picture_moon", 1, 1, 10), W("iron_fence", 1, 32, 2), W("iron_lantern", 1, 2, 12),
+            W("picture_aurochs", 1, 1, 9), W("picture_smith", 1, 1, 9), W("picture_moon", 1, 1, 10), W("iron_fence", 1, 32, 2), W("iron_lantern", 1, 2, 12), W("copper_lantern", 1, 2, 11), W("brass_lantern", 1, 2, 13),
+            W("bronze_lantern", 1, 2, 14), W("bismuth_bronze_lantern", 1, 2, 14), W("black_bronze_lantern", 1, 2, 14),
             W("copper_lamp", 1, 2, 11), W("candelabrum", 1, 2, 13), W("strap_bed", 1, 1, 8), W("chair", 1, 4, 2), W("wood_table", 1, 2, 2),
             W("wood_ladder", 16, 4, 2), W("shelf_board", 1, 6, 2), W("chest", 1, 16, 2), W("barrel", 1, 8, 2), W("wood_door", 1, 2, 8), W("iron_door", 1, 1, 20),
             W("sconce", 1, 2, 12),
@@ -131,22 +148,29 @@ public static class TraderLists
         ]),
         new(TraderKind.Luxuries, "Luxushändler", 50, 10, 14, 14,
         [
-            W("chandelier", 1, 1, 17), W("glass_block", 4, 16, 1), W("glass_pane", 4, 16, 1), W("rug_blue", 1, 1, 10), W("rug_brown", 1, 1, 8),
+            W("chandelier", 1, 1, 17), W("gold_lantern", 1, 4, 18), W("glass_block", 4, 16, 1), W("glass_pane", 4, 16, 1), W("rug_blue", 1, 1, 10), W("rug_brown", 1, 1, 8),
             W("rug_red", 1, 1, 10), W("rug_purple", 1, 1, 10), W("picture_winter", 1, 1, 12), W("picture_herd", 1, 1, 12), W("candelabrum", 1, 2, 15),
             W("fur_hat", 1, 2, 9), W("bronze_tower_shield", 1, 1, 24), W("bronze_round_shield", 1, 1, 20), W("armor_forearms_leather_leather", 1, 2, 9),
             W("linen_bag", 1, 2, 7), W("sconce", 1, 2, 14), W("flower_pot", 1, 4, 6),
             W("bronze_gem_necklace", 1, 1, 8), W("pearl_necklace", 1, 1, 13), W("silver_diadem", 1, 1, 17), W("silver_chain", 1, 1, 13), W("silver_bracelet", 1, 1, 9),
             W("green_glass", 4, 16, 1), W("violet_glass", 4, 16, 1), W("blue_glass", 4, 16, 1), W("red_glass", 4, 16, 1), W("yellow_glass", 4, 16, 1),
             W("brown_glass", 4, 16, 1),
+            // Paket Furnish: Gomoku mit zwei Farben Steinen, große und kleine Gemälde, ein großer Teppich
+            W("gomoku", 1, 1, 10), W("gomoku_stone_copper", 32, 2, 4), W("gomoku_stone_lead", 32, 2, 4), W("gomoku_stone_gold", 32, 1, 14),
+            W("painting_lighthouse", 1, 1, 9), W("painting_pears", 1, 1, 9), W("painting_harbour", 1, 1, 10), W("painting_horse", 1, 1, 10),
+            W("painting_sunflowers", 1, 1, 9), W("painting_valley", 1, 1, 16), W("painting_whales", 1, 1, 16), W("painting_waterfall", 1, 1, 16),
+            W("tapestry_ship", 1, 1, 26), W("tapestry_stag", 1, 1, 20),
             // Zierat für das herrschaftliche Haus
             W("clutter_statue", 1, 1, 14), W("clutter_bust", 1, 1, 10), W("clutter_globe", 1, 1, 12), W("clutter_armillary", 1, 1, 14), W("clutter_candelabra", 1, 2, 8),
             W("clutter_vase_painted", 1, 2, 5), W("clutter_music_box", 1, 1, 11), W("clutter_chandelier", 1, 1, 9),
+            // in Vintage Story bei der Dorfhändlerin, die es hier nicht gibt
+            W("vessel_cave_aurora", 1, 1, 11), W("vessel_colonnade", 1, 1, 12), W("vessel_rattlesnake", 1, 1, 11), W("vessel_waves", 1, 1, 11), W("vessel_winter_sea", 1, 1, 11),
         ],
         [
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),
             W("gold_nugget", 8, 2, 4), W("hanging_purple", 1, 2, 9), W("hanging_white", 1, 2, 9), W("fur_coat", 1, 1, 5), W("fur_rug", 1, 2, 7),
             W("honeycomb", 4, 3, 3), W("cheese", 4, 2, 6), W("cup_berry_wine", 1, 2, 4), W("cup_mead", 1, 2, 4),
-            W("noble_necklace", 1, 1, 6), W("golden_necklace", 1, 1, 9), W("gold_coronet", 1, 1, 16), W("royal_collar", 1, 1, 12),
+            W("noble_necklace", 1, 1, 6), W("golden_necklace", 1, 1, 9), W("gold_coronet", 1, 1, 16), W("royal_collar", 1, 1, 12), W("vessel_chthonic", 1, 1, 8),
         ]),
         new(TraderKind.SurvivalGoods, "Ausrüstungshändler", 25, 5, 14, 14,
         [
@@ -157,7 +181,7 @@ public static class TraderLists
         ],
         [
             W("tool_belt", 1, 1, 6), W("cordage", 8, 2, 1), W("feather", 32, 2, 1), W("charcoal", 12, 4, 1), W("leather", 2, 5, 1), W("loaf", 8, 5, 1),
-            W("bowl", 4, 3, 1), W("copper_lamp", 1, 2, 5), W("iron_lantern", 1, 2, 7), W("copper_ingot", 1, 5, 1), W("tin_ingot", 1, 5, 2),
+            W("bowl", 4, 3, 1), W("copper_lamp", 1, 2, 5), W("copper_lantern", 1, 2, 5), W("bronze_lantern", 1, 2, 7), W("iron_lantern", 1, 2, 7), W("copper_ingot", 1, 5, 1), W("tin_ingot", 1, 5, 2),
             W("steel_ingot", 1, 3, 3), W("sewing_kit", 1, 4, 1), W("torch", 16, 3, 1),
         ]),
         new(TraderKind.TreasureHunter, "Schatzsucher", 25, 5, 14, 14,
@@ -165,11 +189,16 @@ public static class TraderLists
             W("treasure_sketch", 1, 1, 12), W("explore_treasure_map", 1, 2, 14), W("explore_glider_plan", 1, 1, 18), W("picture_cave", 1, 1, 14), W("picture_herd", 1, 1, 8), W("linen_shoes", 1, 2, 2),
             W("linen_hood", 1, 2, 6), W("linen_trousers", 1, 2, 10), W("linen_shirt", 1, 2, 10), W("straw_hat", 1, 1, 5), W("rope", 2, 3, 2),
             W("copper_nails", 4, 2, 2), W("candle", 4, 4, 2), W("quartz", 4, 4, 3.5), W("fur_hat", 1, 1, 6), W("grass_cape", 1, 1, 3),
+            // Paket Furnish
+            W("gomoku", 1, 1, 9), W("painting_owl", 1, 1, 9), W("painting_harvest", 1, 1, 9), W("painting_birches", 1, 1, 9), W("painting_caravan", 1, 1, 15),
+            W("painting_tower", 1, 1, 15), W("painting_heron", 1, 1, 15),
             // Fundstücke aus den Ruinen
+            W("explore_jar_supply", 1, 4, 8), W("explore_jar_craft", 1, 4, 6), W("explore_jar_ore", 1, 4, 6), W("explore_jar_tool", 1, 4, 6), W("explore_jar_farm", 1, 4, 6),
             W("clutter_amphora", 1, 2, 4), W("clutter_tablet_stone", 1, 1, 6), W("clutter_tablet_clay", 1, 2, 4), W("clutter_scrolls", 1, 2, 4), W("clutter_astrolabe", 1, 1, 9),
             W("clutter_skeleton", 1, 1, 3), W("clutter_chain_pile", 1, 2, 2), W("clutter_grave_cross", 1, 1, 4),
         ],
         [
+            W("metal_parts", 1, 2, 2),
             W("bronze_sword", 1, 1, 5), W("bronze_pickaxe", 1, 1, 5), W("bronze_shovel", 1, 1, 5), W("backpack", 1, 1, 5), W("linen_bag", 1, 2, 1),
             W("candle", 2, 4, 1), W("cooked_meat", 8, 2, 1), W("loaf", 8, 4, 1), W("sewing_kit", 1, 4, 1), W("long_bow", 1, 1, 5), W("composite_bow", 1, 1, 6),
             W("iron_round_shield", 1, 1, 10), W("bronze_hammer", 1, 1, 4), W("torch", 16, 3, 1),

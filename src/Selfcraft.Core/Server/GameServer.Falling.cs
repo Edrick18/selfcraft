@@ -314,7 +314,7 @@ public sealed partial class GameServer
     {
         if (_fallSounds < 1) return;
         _fallSounds--;
-        bool gravel = id == BlockIds.Gravel;
+        bool gravel = MoreSands.IsGravel(id);
         var sound = landed ? gravel ? Sound.GravelLand : Sound.SandLand : gravel ? Sound.GravelSlide : Sound.SandSlide;
         float gain = landed ? (float)System.Math.Min(1, 0.55 + fallen * 0.08) : 0.8f; // aus der Höhe kommt er lauter auf
         EmitSound(sound, at, gain, 0.92f + (float)_rng.NextDouble() * 0.16f);

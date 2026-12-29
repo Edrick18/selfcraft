@@ -10,6 +10,9 @@ public readonly record struct ItemStack(ushort Id, int Count, int Data = 0, int 
 {
     public static readonly ItemStack Empty = new(0, 0);
 
+    /// <summary>Farbe des Tons bei Töpferware ohne eigenen Block (<see cref="World.Clays"/>), sonst 0.</summary>
+    public byte Hue { get; init; }
+
     /// <summary>Größter Stapel gewöhnlicher Dinge. Je Gegenstand siehe <see cref="ItemRegistry.MaxStack"/>.</summary>
     public const int MaxStack = 64;
 
@@ -17,7 +20,7 @@ public readonly record struct ItemStack(ushort Id, int Count, int Data = 0, int 
 
     /// <summary>Lässt sich mit dem anderen Stapel zusammenlegen.</summary>
     public bool SameKind(ItemStack other) =>
-        !IsEmpty && !other.IsEmpty && Id == other.Id && Extra == other.Extra && (Data == other.Data || Farming.Blends(Id));
+        !IsEmpty && !other.IsEmpty && Id == other.Id && Extra == other.Extra && Hue == other.Hue && (Data == other.Data || Farming.Blends(Id));
 
     public ItemStack WithCount(int count) => count <= 0 ? Empty : this with { Count = count };
 }

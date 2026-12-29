@@ -144,7 +144,7 @@ public sealed partial class GameServer
         {
             case WorkActionKind.Select:
             {
-                if (w.Recipe >= 0 || Workpieces.Get(m.A) is not { } r || r.Kind != Workpieces.Base(w.Kind)) return;
+                if (w.Recipe >= 0 || Workpieces.Get(m.A) is not { } r || !Workpieces.Fits(r, w.Kind)) return;
                 ushort material = Workpieces.Material(w.Kind);
                 if (Workpieces.IsClay(w.Kind))
                 {
@@ -218,7 +218,7 @@ public sealed partial class GameServer
         {
             case WorkResult.Done:
             {
-                var output = Content.GlazeIds.ByClay(Workpieces.WithWood(w.Template!.Output, w.Kind), w.Kind); // rote Fliesen aus rotem Ton
+                var output = Clays.Formed(Content.GlazeIds.ByClay(Workpieces.WithWood(w.Template!.Output, w.Kind), w.Kind), w.Kind); // rote Fliesen und Gefäße aus rotem Ton
                 // Ton, der schon aus der Hand war und übrig ist (etwa weggenommene Würfel), kommt in ganzen Klumpen zurück
                 int spare = Workpieces.IsClay(w.Kind) ? w.ClayVoxels / Workpieces.VoxelsPerClay : 0;
                 RemoveWork(at);
@@ -296,7 +296,7 @@ public sealed partial class GameServer
             var kind = (WorkKind)p.Kind;
             if (!Workpieces.IsKnapping(kind) && !Workpieces.IsClay(kind)) continue;
             var w = Workpiece.Unpack(kind, p.Recipe, p.Cells);
-            if (p.Recipe >= 0 && w.Template?.Kind != Workpieces.Base(kind)) continue;
+            if (p.Recipe >= 0 && (w.Template is not { } shape || !Workpieces.Fits(shape, kind))) continue;
             // Hat sich die Vorlage seither geändert, fehlt einem angefangenen Stein vielleicht etwas, das jetzt zur Form gehört, und er würde nie
             // fertig: Es ist wieder da
             if (Workpieces.IsKnapping(kind) && w.Template is { } form)
@@ -375,9 +375,10 @@ public sealed partial class GameServer
         if (s.PanStart is not { } since || now - since < Panning.Seconds - 0.3) return;
         s.PanStart = null;
 
-        var origin = Panning.OriginOf(held, feet.X, feet.Z);
+        bool bones = held.Id == ItemIds.WashPanBones; // Knochenerde verrät nichts über Erze
+        var origin = bones ? null : Panning.OriginOf(held, feet.X, feet.Z);
         byte[] levels = origin is var (x, z) ? PanTracesAt(x, z) : [];
-        var found = Panning.Roll(_rng, levels);
+        var found = bones ? Panning.RollFrom(_rng, Panning.Bones) : Panning.Roll(_rng, levels);
         int done = held.Data + 1;
         s.Inventory.SetSlot(s.Inventory.Selected, done < Panning.Passes ? held with { Data = done } : new ItemStack(ItemIds.WashPan, 1, 0, Panning.Grains(levels)));
         if (done >= Panning.Passes && origin is var (sx, sz)) RecordSample(s, _lastSample[s.Id] = new OreSample(SampleSource.Pan, sx, sz, Panning.Sample(levels)));

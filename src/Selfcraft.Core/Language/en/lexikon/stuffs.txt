@@ -8,8 +8,8 @@ In warmen, feuchten Wäldern hängen Lianen unter den Kronen. Schneide sie mögl
 	In warm, humid forests, lianas hang below the treetops. Cut them off as high up as you can, then everything below comes down too. {0} strands make one rope.
 Flachszwirn ist dünner und hält kleine Dinge zusammen; ein Seil trägt Lasten.
 	Flax twine is thinner and holds small things together, a rope carries loads.
-An manchen Kiefern ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.
-	On some pines the bark is injured, and resin runs down there: a honey-yellow lump with drips. About one in a hundred log blocks has it, so in a pine forest you find a spot every few trees.
+An manchen Kiefern und Akazien ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.
+	On some pines and acacias the bark is injured, and resin runs down there: a honey-yellow lump with drips. About one in a hundred log blocks has it, so in a pine forest you find a spot every few trees.
 # {0} WildStuffs.ResinHours / 24:0
 Rechtsklick sammelt das Harz ab, mit bloßen Händen. Die Wunde bleibt, und nach {0} Tagen ist neues Harz da. Merk dir solche Bäume und fäll sie nicht: Beim Fällen geht das Harz verloren.
 	Right-click collects the resin with your bare hands. The wound stays, and after {0} days there is new resin. Remember such trees and do not fell them: felling destroys the resin.

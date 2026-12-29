@@ -12,13 +12,14 @@ public static class StoneWalls
 
     // ---------------- Gesteine ----------------
 
-    /// <summary>Alle Gesteine in fester Reihenfolge: 0–13 wie <see cref="Rocks.All"/>, dahinter die Gesteine der Erze.</summary>
+    /// <summary>Alle Gesteine in fester Reihenfolge: 0–13 wie <see cref="Rocks.All"/>, dahinter die Gesteine der Erze, Schlackegestein und Schieferton.</summary>
     public static readonly ushort[] Kinds =
     [
         BlockIds.Stone, BlockIds.Granite, BlockIds.Limestone, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt,
         Rocks.Gneiss, Rocks.Marble, Rocks.Andesite, Rocks.Chalk, Rocks.Conglomerate, Rocks.Claystone,
         StoneRocks.Travertine, StoneRocks.Tuff,
         OreIds.Chert, OreIds.Phyllite, OreIds.Peridotite, OreIds.BauxiteRock, OreIds.Kimberlite, OreIds.Suevite, OreIds.RedMarble, OreIds.GreenMarble, OreIds.ObsidianRock,
+        MoreRocks.Scoria, MoreRocks.Shale, // der Platz 23 ist beim Pflaster das bunte (Mixed); aus Schlackegestein gibt es keine Mauern
     ];
 
     /// <summary>Kennwort, Name und Name nach „aus“ je Gestein, in der Reihenfolge von <see cref="Kinds"/>.</summary>
@@ -30,19 +31,26 @@ public static class StoneWalls
         ("tuff", "Tuff", "Tuff"), ("chert", "Hornstein", "Hornstein"), ("phyllite", "Phyllit", "Phyllit"), ("peridotite", "Peridotit", "Peridotit"),
         ("bauxite", "Bauxit", "Bauxit"), ("kimberlite", "Kimberlit", "Kimberlit"), ("suevite", "Suevit", "Suevit"), ("red_marble", "Roter Marmor", "rotem Marmor"),
         ("green_marble", "Grüner Marmor", "grünem Marmor"), ("obsidian", "Obsidian", "Obsidian"),
+        ("scoria", "Schlackegestein", "Schlackegestein"), ("shale", "Schieferton", "Schieferton"),
     ];
 
     /// <summary>Stelle in <see cref="Kinds"/> von Bauxitgestein: Es gibt beim Abbauen nur Bauxit, nie den ganzen Block.</summary>
     public const int Bauxite = 17;
 
-    /// <summary>Quader und polierten Stein gibt es von so vielen Gesteinen (<see cref="Rocks.All"/>).</summary>
-    public const int Worked = Rocks.Count;
+    /// <summary>Stelle des Schiefertons in <see cref="Kinds"/>; seine Kacheln stehen bei <see cref="MoreRocks"/>.</summary>
+    public const int Shale = 24;
+
+    /// <summary>Alte Quader und alten polierten Stein gibt es von den ersten so vielen Gesteinen aus <see cref="Masonry.Rocks"/>: allen mit Quadern.</summary>
+    public const int Worked = Masonry.Ashlars;
+
+    /// <summary>Stelle in <see cref="Kinds"/> des Gesteins <paramref name="worked"/> aus <see cref="Masonry.Rocks"/>.</summary>
+    public static int KindOf(int worked) => worked < Rocks.Count ? worked : System.Array.IndexOf(Kinds, Masonry.Rocks[worked]);
 
     /// <summary>Gesteine der Trockenmauer (Vintage Story: drystone, dazu Gneis). Aus Stein gibt es sie schon (<see cref="BlockIds.DryStoneWall"/>).</summary>
-    public static readonly int[] DryRocks = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 14, 15, 16, Bauxite, 19];
+    public static readonly int[] DryRocks = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 14, 15, 16, Bauxite, 19, Shale];
 
     /// <summary>Gesteine des Steinzauns (Vintage Story: drystonefence, mit Marmor und Kimberlit). Aus Stein ist es <see cref="BlockIds.StoneFence"/>.</summary>
-    public static readonly int[] FenceRocks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, Bauxite, 18, 19, 20, 21];
+    public static readonly int[] FenceRocks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, Bauxite, 18, 19, 20, 21, Shale];
 
     /// <summary>Gesteine des Bruchsteins (Vintage Story: cobblestone, dazu gewöhnlicher Stein).</summary>
     public static readonly int[] CobbleRocks = [0, .. FenceRocks];
@@ -50,7 +58,7 @@ public static class StoneWalls
     /// <summary>Platz des gemischten Fächerpflasters.</summary>
     public const int Mixed = 23;
 
-    public static readonly int[] FanRocks = [.. CobbleRocks, Mixed];
+    public static readonly int[] FanRocks = [.. CobbleRocks.Where(r => r != Shale), Mixed, Shale];
 
     /// <summary>Rautenfliesen: aus Granit oder Phyllit, mit dunklen Rauten, mit hellen und bunt.</summary>
     public const int Diamonds = 4;
@@ -115,17 +123,17 @@ public static class StoneWalls
 
     /// <summary>Gesetzte Steine gibt es für jeden Zaun, also auch dort, wo es keine Trockenmauer als Block gibt (<see cref="FenceRocks"/>).</summary>
     public const int TileDry = 0, TileCobble = TileDry + 19 * Looks, TileFan = TileCobble + 20 * Looks, TileDiamond = TileFan + 21 * Looks,
-        TileCracked = TileDiamond + Diamonds * Looks, TileAged = TileCracked + Worked * Looks, TileAgedPolished = TileAged + Worked * Looks, TileCount = TileAgedPolished + Worked * Looks;
+        TileCracked = TileDiamond + Diamonds * Looks, TileAged = TileCracked + Rocks.Count * Looks, TileAgedPolished = TileAged + Rocks.Count * Looks, TileCount = TileAgedPolished + Rocks.Count * Looks;
 
     public static int FirstTile => BlockRegistry.TileContent0 + ContentPacks.TileOffset(ContentId.Masonry);
 
-    public static int DryTile(int rock) => FirstTile + TileDry + System.Array.IndexOf(FenceRocks, rock) * Looks;
-    public static int CobbleTile(int rock) => FirstTile + TileCobble + System.Array.IndexOf(CobbleRocks, rock) * Looks;
-    public static int FanTile(int rock) => FirstTile + TileFan + System.Array.IndexOf(FanRocks, rock) * Looks;
+    public static int DryTile(int rock) => rock == Shale ? MoreRocks.ShaleWallTile(0) : FirstTile + TileDry + System.Array.IndexOf(FenceRocks, rock) * Looks;
+    public static int CobbleTile(int rock) => rock == Shale ? MoreRocks.ShaleWallTile(1) : FirstTile + TileCobble + System.Array.IndexOf(CobbleRocks, rock) * Looks;
+    public static int FanTile(int rock) => rock == Shale ? MoreRocks.ShaleWallTile(2) : FirstTile + TileFan + System.Array.IndexOf(FanRocks, rock) * Looks;
     public static int DiamondTile(int which) => FirstTile + TileDiamond + which * Looks;
-    public static int CrackedTile(int rock) => FirstTile + TileCracked + rock * Looks;
-    public static int AgedTile(int rock) => FirstTile + TileAged + rock * Looks;
-    public static int AgedPolishedTile(int rock) => FirstTile + TileAgedPolished + rock * Looks;
+    public static int CrackedTile(int rock) => rock >= Rocks.Count ? MoreRocks.OldTile(0, rock - Rocks.Count) : FirstTile + TileCracked + rock * Looks;
+    public static int AgedTile(int rock) => rock >= Rocks.Count ? MoreRocks.OldTile(1, rock - Rocks.Count) : FirstTile + TileAged + rock * Looks;
+    public static int AgedPolishedTile(int rock) => rock >= Rocks.Count ? MoreRocks.OldTile(2, rock - Rocks.Count) : FirstTile + TileAgedPolished + rock * Looks;
 
     private static int Local(int tile) => tile - FirstTile;
 

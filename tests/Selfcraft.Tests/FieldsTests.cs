@@ -139,7 +139,7 @@ public static class FieldsTests
         }
         var rng = new Random(5);
         double sticks = Enumerable.Range(0, 2000).Average(_ => BlockDrops.Roll(BlockIds.AcaciaLeaves, null, rng).Where(s => s.Id == ItemIds.Stick).Sum(s => s.Count));
-        Assert.True(sticks is > 0.1 and < 0.2, $"Akazienlaub gibt manchmal einen Stock ({sticks:0.00})");
+        Assert.True(sticks is > 0.008 and < 0.04, $"Akazienlaub gibt selten einen Stock, sicher nur verzweigtes ({sticks:0.000})");
 
         // Bretter sägt man am liegenden Stamm (LogWorkTests), im Raster gibt es sie nicht
         Assert.True(Recipes.Match([new ItemStack(BlockIds.LarchLog, 1), new ItemStack(BlockIds.AcaciaLog, 1), .. Enumerable.Repeat(ItemStack.Empty, 7)]) is null, "zwei Stämme im Raster geben nichts");

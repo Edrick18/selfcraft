@@ -40,6 +40,8 @@ Abfall der Werkzeugmaschinen. {0} Stück geben im Elektroofen einen Barren; ohne
 # {0} SwarfPerIngot
 Abfall der Werkzeugmaschinen. {0} Stück geben im Tiegel einen Barren
 	Waste from machine tools. {0} pieces make one ingot in the crucible
+Abgebauter Korallenfels zerfällt in zwei bis drei Stücke seiner Farbe. Außerhalb des Wassers bleichen sie nach einigen Tagen aus.
+	Mined coral rock crumbles into two or three pieces of its color. Out of the water they bleach after a few days.
 abgenutzt
 	worn
 # {0} ShroomFarm.SpawnPerCrock
@@ -56,6 +58,8 @@ Abzugsgruppe
 	Trigger group
 Achsen
 	Axles
+Acht Korallenstücke beliebiger Farbe um einen Klumpen Ton geben zwei Blöcke. Hart wie anderer Bruchstein.
+	Eight coral pieces of any color around a lump of clay make two blocks. As hard as other cobblestone.
 # {0} BallsPerMold
 Acht runde Mulden mit einer Gießrinne, nur für Blei. Ein Guss gibt {0} Bleikugeln
 	Eight round hollows with a pouring channel, for lead only. One casting makes {0} lead balls
@@ -71,6 +75,10 @@ Akaziensetzling
 	Acacia sapling
 Alles
 	Everything
+Als Deckung für Strohdächer, je vier Bund für vier Schrägen oder Firste
+	As covering for thatched roofs, four bundles each for four slopes or ridges
+altrosa
+	dusty pink
 Aluminium
 	Aluminum
 # {0} Forging.PlateletsPerIngot
@@ -81,6 +89,8 @@ Am Amboss aus {0} Barren dieses Metalls geschmiedet (ein Bund), auch im Hammerwe
 	Forged on the anvil from {0} ingots of this metal (one bundle), also in the trip hammer. In the crafting grid, together with leather, they become the mail parts: one bundle per slot, laid out in the shape of the part
 Am Boden
 	On the ground
+Am Boden warmer, feuchter Wälder mit der Hand abbauen; Zierde
+	Pick by hand on the floor of warm, humid forests; ornamental
 # {0} spot.Storage
 Am Fußende eine Truhe mit {0} Feldern.
 	At the foot end, a chest with {0} slots.
@@ -160,6 +170,8 @@ Anlegen
 	Aiming
 anrühren
 	mix
+Ans Ufer in Erde setzen: Nach einigen warmen Tagen steht dort eine neue Teichbinse
+	Plant in soil on the shore: after a few warm days a new tule stands there
 ansetzen
 	prepare
 Anthrazit
@@ -263,6 +275,12 @@ Auf hartem Boden
 	On hard ground
 auf offenen Wiesen
 	in open meadows
+Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; schwimmt auf jedem ruhigen Wasser
+	Pick by hand on lakes and ponds (yearly mean of 4 °C or more); floats on any still water
+Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; seine Blätter schwimmen auf jedem ruhigen Wasser
+	Pick by hand on lakes and ponds (yearly mean of 4 °C or more); its leaves float on any still water
+Auf Seen und Teichen, etwa jede fünfte Seerose blüht; schwimmt auf jedem ruhigen Wasser
+	On lakes and ponds, about one water lily in five is in bloom; floats on any still water
 # {0} PerPigment, {1} PickedColor(id)
 Auf Wiesen und am Waldrand pflücken, mit der Hand oder dem Messer; zwei geben mit Ton {0} Schälchen {1} Farbe. Auf Erde oder Gras kann man sie wieder einpflanzen
 	Pick them in meadows and at the edge of the forest, by hand or with the knife; two of them with clay make {0} bowls of {1} paint. You can plant them again on soil or grass
@@ -562,6 +580,8 @@ Bleibt das Brot im heißen Ofen liegen, verkohlt es.
 	Bread left in the hot oven chars.
 Bleibt manchmal zurück, wenn in Feuerstelle, Lehmbackofen oder Kochherd Brennstoff ausbrennt (je länger er brennt, desto eher)
 	Sometimes left behind when fuel burns out in the campfire, clay oven or stove (the longer it burns, the more likely)
+Bleicht aus, wo eine Koralle oder ein Schwamm zu lange nicht im Wasser war; am Rand der Riffe stehen auch von selbst abgestorbene. Steht an Land wie im Wasser.
+	Bleached remains of a coral or sponge that was out of the water too long; at the edge of reefs some have died on their own. Stands on land as well as in water.
 # {0} Yields(id)
 Bleierz in bleigrauen, spiegelnden Würfeln. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Bleiglanzklumpen für {0} Brocken, je nach Güte
 	Lead ore in lead-gray, mirror-bright cubes. Only with the /give command; mining gives a galena lump worth {0} chunks, depending on grade
@@ -658,6 +678,8 @@ Braucht {0} W Strom; {1} s je Stück bei vollem Strom, mit weniger entsprechend 
 	Needs {0} W of power; {1} s per piece at full power, longer if there is less.
 Braunbärenfell
 	Brown bear fur
+Braune, glatte Schnüre in kühlem und gemäßigtem Meer, bis zehn Blöcke tief. Düngt den Acker mit Kalium.
+	Brown, smooth cords in cool and temperate seas, down to ten blocks deep. Fertilizes farmland with potassium.
 Brauner Bambussetzling
 	Brown bamboo sapling
 Braunkohle
@@ -748,8 +770,12 @@ brustpanzer
 	cuirass
 Brustplatte
 	Breastplate
+Buntes Seegras wächst nur zwischen den Korallen warmer Riffe.
+	Colorful eelgrass grows only among the corals of warm reefs.
 Buschig verzweigt, in ruhigem Süßwasser. Wächst auch im eigenen Teich.
 	Bushy and branched, in calm fresh water. Also grows in your own pond.
+Buschiger als das ährige, ebenfalls in Seen und Teichen bis acht Blöcke tief.
+	Bushier than the spiked kind, also in lakes and ponds down to eight blocks deep.
 Bänke auf dem Grund kühler Meere. Abgebaut geben sie Muschelfleisch, manchmal auch Kalk aus den Schalen.
 	Beds on the bottom of cool seas. Broken up, they give mussel meat, sometimes also lime from the shells.
 Bänke hintereinander wachsen zu einer langen Bank zusammen. Neben einem Tisch stellt sie sich längs davor
@@ -804,6 +830,10 @@ Dach aus Kupferblech mit hohen Falzen, grün angelaufen. Es brennt nicht
 	Roof of copper sheet with tall seams, tarnished green. It does not burn
 Dach aus Wellblech auf Trägern aus Stahl. Es brennt nicht
 	Roof of corrugated sheet on steel beams. It does not burn
+Dach nur aus Brettern, über jeder Fuge liegt ein Deckbrett. Es brennt
+	Roof made of boards alone, with a batten over every joint. It burns
+Dachstroh
+	Tule thatch
 Dachziegel
 	Roof tile
 Damit fährt man das Floß. Zwei davon sind die Riemen für Ruderboot und Lastkahn.
@@ -879,8 +909,10 @@ Den Stamm hinlegen (mit Umschalt liegt er längs), das Messer in die Hand nehmen
 	Lay the log down (with Shift it lies lengthwise), take the knife in your hand and hold the right mouse button. This wood gives no bark for tanning; mining it gives you the peeled log back.
 Den Stamm hinlegen (mit Umschalt liegt er längs), eine Säge in die Hand nehmen und die rechte Maustaste halten: Sie schneidet ein Brett nach dem anderen ab.
 	Lay the log down (with Shift it lies lengthwise), take a saw in your hand and hold the right mouse button: it cuts off one plank after another.
-Der bunte, bewachsene Fels der Riffe im warmen Meer. Lässt sich abbauen und verbauen wie anderer Stein.
-	The colorful, overgrown rock of the reefs in the warm sea. You can mine it and build with it like any other stone.
+Den stehen gebliebenen Rest einer geschnittenen Teichbinse ausgraben. Sie wächst an kühlen und milden Ufern (3 bis 20 °C).
+	Dig up the stubble left by a cut tule. It grows on cool and mild shores (3 to 20 °C).
+Der bunte, bewachsene Fels der Riffe im warmen Meer. Abgebaut zerfällt er in Korallenstücke; vier lebende einer Farbe geben wieder einen Block zum Bauen.
+	The colorful, overgrown rock of the reefs in the warm sea. Mined, it crumbles into coral pieces; four live ones of one color make a block for building again.
 Der Bügel unter der Unterhebelbüchse samt Verschluss. Aus der Hülsenpresse
 	The lever under the lever rifle, together with its action. From the case press
 Der Dornspucker verschießt ihn. Was danebengeht, steckt im Boden und lässt sich aufsammeln. Jeder Bogen schießt ihn wie einen Pfeil, ganz ohne Schaft und Feder; er zerbricht aber leicht.
@@ -1121,6 +1153,8 @@ Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schnei
 	Lay a finished bread on the ground or on a table and cut it with a knife: 2 to 4 slices
 ein Färbebad
 	a dye bath
+Ein Korallenstück, das zu lange außerhalb des Wassers lag. Zum Bauen taugt es wie ein lebendes.
+	A coral piece that was out of the water too long. For building it is as good as a live one.
 Ein kurzes Rohr auf einer Stange. Die Lunte braucht einen Augenblick, bis der Schuss fällt; bei Regen geht es nicht los
 	A short tube on a pole. The match cord takes a moment before the shot goes off; in the rain it does not fire
 Ein leichter Rahmen aus Edelstahl mit Leder an der Schulter: ruhiger im Schuss, etwas langsamer angelegt
@@ -1385,6 +1419,8 @@ fein
 # {0} DryHours:0
 Fein gemahlen und feucht. Auf dem Trockengestell ist er bei gutem Wetter nach {0} Spielstunden trocken
 	Finely ground and damp. On the drying rack it is dry after {0} game hours in good weather
+Feine rote Würmer auf dem Grund warmer Meere, dicht an dicht.
+	Fine red worms on the bed of warm seas, packed closely together.
 Feine, dunkelrote Büschel auf dem Grund des Meeres.
 	Fine, dark red tufts on the sea floor.
 Feinpulver
@@ -1472,6 +1508,8 @@ Feuersteinspeer
 	Flint spear
 Feuerton formen
 	Shaping fire clay
+Feuertonerde abbauen: helle Nester in Sand und Kies aus Bauxit (4–5 Klumpen je Block)
+	Dig fire clay soil: pale pockets in bauxite sand and gravel (4–5 lumps per block)
 Feuerziegel
 	Firebrick
 Fisch
@@ -1488,6 +1526,8 @@ Flachbogen
 	Flatbow
 Flache Glasplatte fürs Dach, oben oder unten im Block. Lässt Tageslicht durch und schließt einen Raum ab
 	Flat glass pane for the roof, at the top or bottom of the block. Lets daylight through and closes off a room
+Flache Hüte, die im warmen Meer an Korallenfels sitzen. Haften an jeder festen Fläche.
+	Flat caps that sit on coral rock in the warm sea. They cling to any solid surface.
 # {0} Larder.PanHours:0
 Flache Pfanne aus Bronze, in der Holz oder Torf schwelt, statt zu brennen. Rechtsklick mit Feuerholz, einem Stamm oder Torfstücken legt sie hinein, für höchstens {0} Spielstunden; mit Feuerbohrer oder Fackel zündest du sie an. Laubholz gibt den besten Rauch.
 	Flat bronze pan in which wood or peat smolders instead of burning. Right-click with firewood, a log or pieces of peat to put them in, enough for at most {0} game hours; light it with a fire drill or torch. Wood from broadleaf trees gives the best smoke.
@@ -1716,6 +1756,8 @@ Gebürstete Blechtafeln, an den Ecken vernietet
 	Brushed metal panels, riveted at the corners
 Gebürsteter Stahl auf Vierkantrohr. Tische nebeneinander wachsen zusammen, Beine stehen nur an den Ecken
 	Brushed steel on square tubing. Tables side by side join together, with legs only at the corners
+Gefiedertes Kraut in Seen und Teichen, bis acht Blöcke tief. Oben trägt es rötliche Ähren.
+	Feathery plant in lakes and ponds, down to eight blocks deep. It bears reddish spikes at the top.
 Geflochtene Matte aus Trockengras. Liegt auf dem Boden, man läuft darüber; mehrere wachsen zu einer großen zusammen
 	Woven mat of dry grass. It lies on the floor and you walk over it; several join into one large mat
 # {0} Angling.TrapBait, {1} Angling.TrapCatch
@@ -1853,6 +1895,8 @@ Glasgemenge allein in den Tiegel. Es schmilzt erst ab {0} °C: Die offene Feuers
 	Glass mix alone in the crucible. It only melts at {0} °C: the open campfire is not enough, the forge with charcoal reaches {1} °C, and bellows speed it up. Set the mold on the ground and right-click to pour the hot crucible into it.
 Glasgemenge nicht mit Metall mischen.
 	Do not mix the glass mix with metal.
+Glasiertes und Bemaltes macht niemand selbst: Handwerkshändler und Luxushändler verkaufen es, und in Ruinen steht manchmal ein Stück
+	Nobody makes glazed and painted ware themselves: artisan and luxury traders sell it, and now and then a piece stands in a ruin
 glass
 	=
 Gleis mit Haltetafel: Hier halten Züge zum Laden und Entladen.
@@ -1872,8 +1916,6 @@ glüht rot
 	glows red
 glüht weißgelb
 	glows pale yellow
-gold
-	=
 # {0} GoldMelts:0
 Gold schmilzt ab {0} °C, also mit Holzkohle; nicht mit anderen Metallen mischen. Aus dem Tiegel in die Barrenform gießen.
 	Gold melts at {0} °C, so use charcoal; do not mix it with other metals. Pour it from the crucible into the ingot mold.
@@ -2075,6 +2117,8 @@ hellebarde
 	halberd
 Hellebarde: zweihändig, ohne Schild; weit und wuchtig, durchschlägt gut
 	Halberd: two-handed, no shield; long reach and heavy blows, goes through armor well
+Hellgrün und dicht gefiedert, drei Blöcke hoch. In Seen, wo genug Regen fällt, in drei bis sieben Blöcken Tiefe.
+	Light green and densely feathered, three blocks tall. In lakes where enough rain falls, three to seven blocks deep.
 Helm
 	Helmet
 helm
@@ -2207,6 +2251,10 @@ Hängt in den Mauern alter Wachtürme, Kapellen und Burgen der Welt und liegt in
 # {0} Frames.CombsPerFrame, {1} Extracting.LitersPerFrame:0.##
 Hängt in der Magazinbeute. Ein volles gibt mit dem Messer {0} Honigwaben, in der Honigschleuder {1} l Honig
 	Hangs in the box hive. A full one gives {0} honeycombs with the knife, {1} l of honey in the honey extractor
+Hängt in feuchten, kühlen Wäldern in langen grauen Bärten von den Ästen. Mit der Hand abnehmen; hält unter Laub, Holz und Decken.
+	Hangs from the branches in long gray beards in humid, cool forests. Take it down by hand; it holds under leaves, wood and ceilings.
+Hängt in feuchten, milden Wäldern wie Spitze von den Ästen. Mit der Hand abnehmen; hält unter Laub, Holz und Decken.
+	Hangs from the branches like lace in humid, mild forests. Take it down by hand; it holds under leaves, wood and ceilings.
 Hängt von der Decke
 	Hangs from the ceiling
 hängt von der Decke
@@ -2277,6 +2325,8 @@ im Tiegel erhitzen
 # {0} units, {1} Metals.Name(metal), {2} Heat.MeltPoint(metal):0
 Im Tiegel: {0} Einheiten {1}, schmilzt bei {2} °C
 	In the crucible: {0} units of {1}, melts at {2} °C
+Im Unterholz warmer, feuchter Wälder mit der Hand abbauen; Zierde
+	Pick by hand in the undergrowth of warm, humid forests; ornamental
 # {0} ItemRegistry.Describe(food, nowMinutes)
 Im Wachstuch: {0}
 	In waxed cloth: {0}
@@ -2328,6 +2378,10 @@ In Wäldern abbauen, mehr wo es feucht ist; setzen oder in Topf und Kübel stell
 	Gather it in forests, more where it is damp; plant it or put it in a pot or planter
 In Wüsten und trockenen Gegenden mit der Hand abbauen (mit dem Messer geschnitten gibt er Trockengras); setzen oder in Topf und Kübel stellen
 	Pick it up by hand in deserts and dry country (cut with a knife it gives dry grass); plant it or put it in a pot or planter
+In Wüsten und trockenen Gegenden; mit dem Messer am Fuß geschnitten kommt er ganz mit, sonst bleiben nur Stöcke
+	In deserts and dry regions; cut at the foot with a knife you get the whole plant, otherwise only sticks are left
+In Wüsten und trockenen Gegenden; mit dem Messer geschnitten kommt die ganze Pflanze mit, von Hand gibt sie nur ihre Feigen
+	In deserts and dry regions; cut with a knife you get the whole plant, by hand it only gives its fruit
 # {0} daysLeft:0
 in {0} Tagen ein Pelz
 	a pelt in {0} days
@@ -2494,8 +2548,10 @@ Kiel (Segelboot)
 	Sailboat keel
 Kiel (Tragflügelboot)
 	Hydrofoil keel
-Kies abbauen
-	Dig gravel
+Kies (beliebig)
+	Gravel (any)
+Kies in Flüssen, Seen, Höhlen und in der Tundra abbauen; er hat die Farbe des Gesteins, das dort liegt, und jede Sorte taugt gleich
+	Dig gravel in rivers, lakes, caves and the tundra; it has the color of the rock found there, and every kind works the same
 # {0} ContainerRules.CartSlots
 Kippkasten auf Schienen mit {0} Fächern. Rechtsklick auf ein Gleis setzt sie darauf. Sie rollt bergab, lässt sich schieben und trägt auch dich
 	Tipping box on rails with {0} slots. Right-click a track to put it on. It rolls downhill, can be pushed and carries you too
@@ -2639,6 +2695,11 @@ Kopf nach {0}, kein Amboss davor
 	Head facing {0}, no anvil in front of it
 Kopfrüstung
 	Head armor
+Korallenstück (beliebig)
+	Coral piece (any)
+# {0} colours[c].Name
+Korallenstück, {0}
+	Coral piece, {0}
 Kornblumenhonig
 	Cornflower honey
 # {0} Rotors.SmallStages.Length, {1} Rotors.WaterPowerPerCell, {2} Rotors.SmallWaterMax, {3} Rotors.LargeWaterMax
@@ -2650,6 +2711,8 @@ Kraftquelle: Ein Tier im Halfter läuft im Kreis und dreht die Welle (Kuh {0} Kr
 # {0} Mechanics.SteamEnginePower
 Kraftquelle: {0}, solange Feuer brennt und Wasser da ist (daneben oder über Rohre von einer Pumpe)
 	Shaft power source: {0} as long as the fire burns and there is water (next to it or through pipes from a pump)
+Krause, dunkelrote Büschel auf Stein und Kies im flachen, kühlen Meer. Düngt den Acker mit Kalium.
+	Curly, dark red tufts on stone and gravel in shallow, cool seas. Fertilizes farmland with potassium.
 Krebs
 	Crab
 Krebs an der Feuerstelle oder auf dem Herd gegart.
@@ -2938,6 +3001,8 @@ Lianenstrang
 	Liana strand
 Liegt auf dem Meeresgrund, oft bei den Muscheln.
 	Lies on the sea floor, often near seashells.
+Liegt grau und modrig in alten Ruinen. An eine Seite gesetzt liegt der Ballen.
+	Lies gray and musty in old ruins. Placed against a side, the bale lies down.
 Liegt in Blickrichtung (steil nach oben oder unten: senkrecht) und leitet Kraft nur an ihren beiden Enden weiter; um die Ecke mit dem Winkelgetriebe
 	Lies along your line of sight (looking steeply up or down: upright) and passes shaft power on only at its two ends; around the corner with the angled gear
 Liegt in Blickrichtung wie eine Achse und trennt den Strang, solange daneben keine eingerückte Kupplung steht
@@ -2948,6 +3013,8 @@ Liegt links und rechts vom Acker und trägt das Ernte-Portal; leitet Strom
 	Runs along the left and right of the field and carries the harvest gantry; carries power
 Liegt offen im warmen Meer auf Riffen und dem Sand daneben. Abgebaut gibt sie viel Muschelfleisch und Kalk.
 	Lies open in the warm sea on reefs and the sand beside them. Broken up, it gives plenty of mussel meat and lime.
+Liegt vertrocknet in alten Ruinen. Man kann ihn mitnehmen und wieder hinlegen.
+	Lies dried up in old ruins. You can take it along and lay it down again.
 # {0} PowerNet.LargeGearRatio:0.#
 Liegt waagerecht (3 × 3): Welle oben und unten, Rand an den vier Seiten. Was am Rand hängt, dreht {0}-mal so schnell wie die Welle und braucht entsprechend mehr Kraft; umgekehrt langsamer und sparsamer
 	Lies flat (3 × 3): shaft at the top and bottom, rim on the four sides. Whatever is attached to the rim turns {0} times as fast as the shaft and needs that much more shaft power; the other way around, slower and more economical
@@ -3415,6 +3482,8 @@ Obstblütenhonig
 	Fruit blossom honey
 Obstkuchen
 	Fruit pie
+ocker
+	ocher
 Offener Rahmen für Wände, Böden und Decken: nimmt ein Kabel auf und danach einen Block, dessen Aussehen und Eigenschaften er annimmt. Lässt sich meißeln; was man danach einsetzt, bekommt dieselbe Form
 	Open frame for walls, floors and ceilings: takes a cable and then a block, whose look and properties it adopts. Can be chiseled; whatever you put in afterwards gets the same shape
 Offenes Brot im Wachstuch
@@ -3590,8 +3659,6 @@ Quark in {0} Spielstunden.
 	Curd in {0} game hours.
 Quarkbrot
 	Open curd sandwich
-Quarz
-	Quartz
 Quarzgänge tief im Gestein und Kristalle in Höhlen abbauen; selten beim Auswaschen von Sand oder Kies in der Waschpfanne (3 %)
 	Mine quartz veins deep in the rock and crystals in caves; rarely when panning sand or gravel with the panning dish (3%)
 Rabenschnabel: einhändig, mit Schild; sein Dorn geht durch den dicksten Panzer
@@ -3630,8 +3697,8 @@ Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssige
 Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssiges Metall, hält nur einen Guss
 	Right-click solid ground to set the mold down; needs {0} units of molten metal and lasts for a single casting
 # {0} Panning.Passes, {1} Panning.Seconds:0, {2} Panning.SatietyPerPass:0, {3} string.Join(", ", Panning.Table.Where(t => t.Chance >= 0.01)…
-Rechtsklick auf Sand oder Kies füllt die Pfanne für {0} Durchgänge; je Durchgang im Wasser die rechte Maustaste {1} s halten (kostet {2} Sättigung). Überall zu finden: {3}. Je näher ein Lager liegt, desto mehr Erz ist im Sand. Danach zeigen farbige Körner am Boden der Pfanne, was es dort gibt, wo der Sand herkam. Nutzt sich nicht ab.
-	Right-click sand or gravel to fill the dish for {0} passes; for each pass, stand in water and hold the right mouse button for {1} s (costs {2} satiety). Found everywhere: {3}. The closer a deposit is, the more ore is in the sand. Afterwards, colored grains on the bottom of the dish show what can be found where the sand came from. Does not wear down.
+Rechtsklick auf Sand, Kies oder Knochenerde füllt die Pfanne für {0} Durchgänge; je Durchgang im Wasser die rechte Maustaste {1} s halten (kostet {2} Sättigung). Überall zu finden: {3}. Je näher ein Lager liegt, desto mehr Erz ist im Sand. Danach zeigen farbige Körner am Boden der Pfanne, was es dort gibt, wo der Sand herkam. Nutzt sich nicht ab.
+	Right-click sand, gravel or bony soil to fill the dish for {0} passes; for each pass, stand in water and hold the right mouse button for {1} s (costs {2} satiety). Found everywhere: {3}. The closer a deposit is, the more ore is in the sand. Afterwards, colored grains on the bottom of the dish show what can be found where the sand came from. It does not wear out.
 # {0} OreScan.Range
 Rechtsklick schickt einen Ping in Blickrichtung. Der Schirm zeigt ungefähr, wo im Umkreis von {0} Blöcken Erz liegt. Wie weit oben oder unten, sagt er nicht. Lädt in der Ladestation.
 	Right-click to send a ping in the direction you are looking. The screen shows roughly where ore lies within {0} blocks. It does not say how far up or down. Charges in the charging station.
@@ -3696,6 +3763,8 @@ Revolverpatronen
 	Revolver cartridges
 Rhodochrosit
 	Rhodochrosite
+Rings um heiße Quellen: innen, wo es am heißesten ist, gelb, nach außen orange, rostbraun und grün. Mit der Schaufel.
+	Around hot springs: yellow on the inside where it is hottest, then orange, rust brown and green further out. Use a shovel.
 Roggenbrot
 	Rye bread
 Roggenkörner
@@ -3831,8 +3900,10 @@ salt
 	=
 Salzwasser aus dem Fass, zum Einlegen von Gemüse
 	Salt water from the barrel, for pickling vegetables
-Sand am Strand abbauen
-	Dig sand on the beach
+Sand (beliebig)
+	Sand (any)
+Sand am Strand, an Ufern und in der Wüste abbauen; er hat die Farbe des Gesteins, das dort liegt, und jede Sorte taugt gleich
+	Dig sand on beaches, shores and in the desert; it has the color of the rock found there, and every kind works the same
 Sandstein abbauen: in den Schichten der Tafel und der Becken; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
 	Mine sandstone: in the layers of the platform and the basins; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Sandwich
@@ -3905,8 +3976,8 @@ Schlossteile
 	Lock parts
 Schlägt mit einem Feuerstein Funken und zündet das Pulver
 	Strikes sparks with a flint and ignites the powder
-Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken oder einem bestimmten Gestein; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Narrow dry stone wall that stands like a fence, from ordinary stone chunks or one particular rock; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
+Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken, einem bestimmten Gestein oder Korallenstücken; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
+	Narrow dry stone wall that stands like a fence, from ordinary stone chunks, one particular rock or coral pieces; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
 Schmales Tor, 1 Block breit und 3 hoch. Rechtsklick öffnet und schließt es. Braucht zum Setzen festen Boden. Zwei gleiche nebeneinander werden ein Doppeltor
 	Narrow gate, 1 block wide and 3 high. Right-click opens and closes it. Needs solid ground to be placed. Two equal ones side by side become a double gate
 Schmalz
@@ -3953,6 +4024,8 @@ Schmiedet Kupfer, Bronze und Eisen; für Stahl braucht es einen Eisenamboss. Geg
 # {0} Electrics.FurnaceWatts:0
 Schmilzt ohne Feuer, Tiegel und Brennstoff, solange genug Strom ankommt. Braucht {0} W
 	Melts without fire, crucible or fuel, as long as it gets enough power. Needs {0} W
+Schmuck für das Handgelenk.
+	Jewelry for the wrist.
 Schnee
 	Snow
 schneiden
@@ -4162,12 +4235,14 @@ Siliziumscheibe
 	Silicon wafer
 Siliziumscheibe mit Beinchen aus Golddraht, wird auf eine Platine gelötet
 	Silicon wafer with little legs of gold wire, soldered onto a circuit board
-silver
-	=
 Sitzt auf dem Meeresgrund zwischen Tang und Korallen.
 	Sits on the seabed between kelp and corals.
 Sitzt in warmem Meer zwischen Korallen und wiegt ihre Fangarme.
 	Sits between corals in warm seas and sways its tentacles.
+Sitzt in warmem Meer zwischen Korallen und wiegt ihre Fangarme. Außerhalb des Wassers verfault sie.
+	Sits among corals in warm seas and sways its tentacles. Out of the water it rots.
+Sitzt nahe am Stamm. Gibt beim Abbauen einen Stock und öfter einen Samen als gewöhnliches Laub.
+	Grows close to the trunk. Gives a stick when broken, and a seed more often than ordinary leaves.
 sledge
 	=
 sofort
@@ -4276,6 +4351,8 @@ Stauchen runter
 	Upset down
 Stecken im Sand von Flüssen und Seen. Abgebaut geben sie Muschelfleisch, manchmal auch Kalk aus den Schalen.
 	Stuck in the sand of rivers and lakes. Gives mussel meat when broken, sometimes lime from the shells too.
+Stecken in Röhren auf dem Riff und fangen mit ihren Federkränzen, was vorbeitreibt.
+	They live in tubes on the reef and catch whatever drifts by with their feathery crowns.
 Steckt in der Tiefe im Sand und fängt mit seinen Fiedern, was vorbeitreibt.
 	Stands in the sand far down and catches whatever drifts past with its feathery arms.
 # {0} b.Slots
@@ -4293,6 +4370,12 @@ Steht auf dem Boden
 	Stands on the ground
 steht auf dem Boden
 	stands on the ground
+# {0} LightRegion.MaxLight, {1} lantern.SafeRadius
+Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {0} von 15, hält Monster im Umkreis von {1} Blöcken fern. Brennt ewig, auch in der Hand. Das Futterblech wirft das Licht zurück, es reicht einen Block weiter
+	Stands on the floor or hangs on the wall or from the ceiling; light {0} of 15, keeps monsters away within {1} blocks. Burns forever, even in your hand. The lining throws the light back, so it reaches one block further
+# {0} LightRegion.MaxLight, {1} lantern.SafeRadius
+Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {0} von 15, hält Monster im Umkreis von {1} Blöcken fern. Brennt ewig, auch in der Hand. Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum legt die gesetzte Laterne aus: Dann reicht ihr Licht einen Block weiter
+	Stands on the floor or hangs on the wall or from the ceiling; light {0} of 15, keeps monsters away within {1} blocks. Burns forever, even in your hand. Right-click the placed lantern with a silver or gold plate or with two electrum ingots to line it: its light then reaches one block further
 Steht in Bauwerken der Welt (Lager, Ruinen, Türme, Burgen), je weiter vom Start, desto jünger ihre Zeit; Rechtsklick öffnet sie, füllt sie mit Beute und macht sie zur gewöhnlichen Truhe; zerschlagen gibt sie eine Truhe, die Beute fällt heraus
 	Stands in structures around the world (camps, ruins, towers, castles); the farther from the start, the later their age. Right-click opens it, fills it with loot and turns it into an ordinary chest; when smashed it gives a chest and the loot falls out
 Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen
@@ -4456,6 +4539,8 @@ Talg im Kochtopf auslassen; hält sich und fettet rohe und gesalzene Häute ein
 	Render tallow in the cooking pot; it keeps and greases raw and salted hides
 Tang vom Trockengestell: knusprig, salzig und lange haltbar.
 	Kelp from the drying rack: crisp, salty and long-lasting.
+Teichbinse am Ufer schneiden; jeder Horst gibt einen Bund.
+	Cut tule on the shore; each clump gives one bundle.
 # {0} Breads.Slices(Breads.KindOf(id))
 Teig dieses Getreides im heißen Lehmbackofen backen (bis zu vier auf einmal); am Boden oder auf dem Tisch mit dem Messer geschnitten gibt das Brot {0} Scheiben
 	Bake the dough of this grain in the hot clay oven (up to four at once); cut with a knife on the ground or on a table, the bread gives {0} slices
@@ -4516,6 +4601,8 @@ Torf stechen: dunkelbraune, faserige Lager in feuchten, kühlen bis milden Gegen
 	Cut peat: dark brown, fibrous deposits in damp regions, cool to mild, often in hollows and near swamps ({0} to {1} pieces per block, fastest with a shovel). Burns hotter than firewood ({2} °C) and smokes more, and its embers last longer
 Torfstück
 	Piece of peat
+Totes Korallenstück
+	Dead coral piece
 Tragegestell
 	Pack frame
 Trauben
@@ -4833,6 +4920,9 @@ Weiße Gestrüppe auf Kies und Klippen in der Tiefe, wo kein Licht mehr hinkommt
 	White thickets on gravel and cliffs far down, where no light reaches.
 Weiße, steile Gänge tief im Gestein. Gibt Quarz; in jedem stecken ein paar Nester Golderz
 	White, steep veins deep in the rock. Give quartz; each one holds a few pockets of gold ore
+# {0} PowerNet.DirName(PowerNet.SpurDir(id)) + LinkNote(world, pos…
+Welle nach {0}
+	Shaft towards {0}
 # {0} PowerNet.DirName(PowerNet.HammerShaftDir(id)), {1} PowerNet.DirName(PowerNet.HammerShaftDir(id) + 1) + LinkNote…
 Welle {0}–{1}
 	Shaft {0}–{1}
@@ -4968,6 +5058,10 @@ Wächst in kühlem Meer in Wäldern vom Grund bis unter die Fläche. Auf dem Ack
 	Grows in forests in cool seas, from the bottom to just below the surface. On farmland it adds potassium; on the drying rack it turns into food in {0} game hours.
 Wächst in warmem Meer in Riffen, vom flachen Wasser bis in mittlere Tiefe.
 	Grows in reefs in warm seas, from shallow water to medium depth.
+Wächst in warmem Meer in Riffen, vom flachen Wasser bis in mittlere Tiefe. Aus dem Wasser genommen stirbt sie nach einigen Tagen ab und bleicht aus.
+	Grows on reefs in warm seas, from shallow water to medium depth. Taken out of the water it dies after a few days and bleaches.
+Wächst in warmem Meer zwischen den Korallen. Aus dem Wasser genommen stirbt er nach einigen Tagen ab.
+	Grows among the corals in warm seas. Taken out of the water it dies after a few days.
 wächst nur im Zuchtsack mit Holz
 	grows only in a grow bag with wood
 wächst nur im Zuchtsack mit Stroh
@@ -5067,6 +5161,8 @@ Zu hören bis
 	Audible up to
 Zu Kerzen gehören nur Fett oder Wachs und Flachsfasern.
 	Candles take only fat or wax and flax fibers.
+Zu Korallen-Bruchstein, Korallenzaun und Armband; vier lebende einer Farbe geben wieder Korallenfels
+	For coral cobblestone, coral fences and a bracelet; four live ones of one color make coral rock again
 # {0} total, {1} CrucibleCapacity
 Zu viel für einen Tiegel: {0} Einheiten, er fasst {1}.
 	Too much for one crucible: {0} units, it holds {1}.
@@ -5129,6 +5225,8 @@ Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({0} bis {1} % Zinn)
 # {0} inPot.Satiety:0, {1} ItemRegistry.FoodGroupNames[(int)inPot.Group]
 Zutat im Kochtopf: je Portion +{0} Sättigung ({1})
 	Ingredient for the cooking pot: +{0} satiety per serving ({1})
+Zwei Bauxit, mit Hammer und Meißel geschliffen: glatte Platten für Böden, Säulen und feine Mauern. Lässt sich meißeln
+	Two bauxite, polished with hammer and chisel: smooth slabs for floors, columns and fine walls. Can be chiseled
 zwei Blöcke breit
 	two blocks wide
 zwei Blöcke breit und hoch
@@ -5802,6 +5900,8 @@ Zündhütchen
 	Over the bucket
 Überzieht in warmem Meer Riffwände, Überhänge und Steine. Haftet an jeder festen Fläche.
 	Covers reef walls, overhangs and stones in warm seas. Clings to any solid surface.
+Überzieht Korallenfels im warmen Meer und haftet an jeder festen Fläche. Außerhalb des Wassers verfault es.
+	Covers coral rock in warm seas and clings to any solid surface. Out of the water it rots.
 – Bronze nicht mit anderem Metall mischen
 	– do not mix bronze with other metals
 – zu viel Zinn für Bronze

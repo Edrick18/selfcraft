@@ -135,7 +135,7 @@ public sealed class ToolsPack : ContentPack
     public override string? Source(ushort id) => id switch
     {
         _ when ToolItems.IsShears(id) => "Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit.",
-        _ when ToolItems.IsWrench(id) => "Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten und gemeißelte Blöcke, mit Umschalt andersherum.",
+        _ when ToolItems.IsWrench(id) => "Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten, gemeißelte Blöcke und die Maserung von Brettern, mit Umschalt andersherum.",
         ToolItems.Grindstone => "Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.",
         ToolItems.Wheel => "Braucht Kraft von einer Welle. Ein hauendes oder stechendes Werkzeug aus Metall davor gehalten wird geschliffen.",
         ToolItems.WormGrunter => "Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.",
@@ -161,7 +161,8 @@ public sealed class ToolsPack : ContentPack
                 + "Jeder Block nutzt sie einmal ab."),
             LexiconPart.Recipes(ToolItems.ShearsOf(Metal.Copper)),
             LexiconPart.Heading("Schraubenschlüssel"),
-            LexiconPart.Text("Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken."),
+            LexiconPart.Text("Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken. "
+                + "Bei Brettern dreht er die Maserung: erst längs, dann quer, dann stehend."),
             LexiconPart.Recipes(ToolItems.WrenchOf(Metal.Copper)),
             LexiconPart.Heading("Schleifrad"),
             LexiconPart.Text("Es sitzt auf einer Welle und braucht Kraft. Hält man ein hauendes oder stechendes Stück aus Metall daran und hält die rechte Taste gedrückt, "

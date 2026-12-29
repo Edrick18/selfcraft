@@ -80,7 +80,10 @@ public static partial class Barrels
         tank.IsEmpty || Array.Find(Blends, b => b.Tank == tank.Id && b.Pour == carried) is not { } blend ? 0 : tank.Count * blend.PerLiter;
 
     /// <summary>Das Rezept für diese Flüssigkeit (0 = trockenes Fass) und Zutat, oder null.</summary>
-    public static Recipe? For(ushort liquid, ushort item) => item == 0 ? null : Array.Find(All, r => r.Liquid == liquid && r.Item == item);
+    public static Recipe? For(ushort liquid, ushort item) => item == 0 ? null : Array.Find(All, r => r.Liquid == liquid && Takes(r, item));
+
+    /// <summary>Ist das die Zutat? Mörtel nimmt Sand jeder Sorte.</summary>
+    private static bool Takes(Recipe r, ushort item) => r.Item == item || r.Item == BlockIds.Sand && MoreSands.IsSand(item);
 
     /// <summary>
     /// So viele Liter dieser Flüssigkeit fasst das Fass: im Allgemeinen <see cref="Liters"/>. Wird sie im Fass zu mehr Litern (Wodka wird mit Kräutern zu
@@ -94,7 +97,7 @@ public static partial class Barrels
         return Liters / growth;
     }
 
-    public static bool IsIngredient(ushort item) => item != 0 && All.Any(r => r.Item == item);
+    public static bool IsIngredient(ushort item) => item != 0 && All.Any(r => Takes(r, item));
 
     /// <summary>
     /// So viele Stück dieser Zutat fasst das Fass: einen Stapel. Reichte der nicht einmal für einen Eimer voll (Honigwaben in der Honigtinktur), so viele, wie ein volles
@@ -104,7 +107,7 @@ public static partial class Barrels
     {
         int stack = ItemRegistry.MaxStack(item), room = stack;
         foreach (var r in All)
-            if (r.Item == item && r.OutLiquid != 0 && r.Need(BucketLiters) > stack) room = System.Math.Max(room, System.Math.Min(ItemStack.MaxStack, r.Need(Liters)));
+            if (Takes(r, item) && r.OutLiquid != 0 && r.Need(BucketLiters) > stack) room = System.Math.Max(room, System.Math.Min(ItemStack.MaxStack, r.Need(Liters)));
         return room;
     }
 

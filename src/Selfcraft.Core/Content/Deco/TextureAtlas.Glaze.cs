@@ -29,12 +29,19 @@ public static partial class TextureAtlas
 
     // ---------------- Fliesen ----------------
 
-    /// <summary>Grundfarben in der Reihenfolge der Fliesen: Erdorange, Blau, Feuerton, Rot, Rot mit Mitte, Rot mit Kreis.</summary>
+    /// <summary>Grundfarben in der Reihenfolge der Fliesen: Erdorange, Blau, Feuerton, Rot, Rot mit Mitte, Rot mit Kreis; dahinter die aus <see cref="MoreTiles"/>.</summary>
     private static (int R, int G, int B) TileTone(int kind) => kind switch
     {
         0 => (178, 112, 66),
         1 => (90, 112, 142),
         2 => (190, 170, 136),
+        6 => (54, 51, 50),
+        7 => (104, 70, 50),
+        8 => (206, 188, 150),
+        9 => (134, 133, 130),
+        10 => (194, 116, 52),
+        11 => (182, 143, 104),
+        12 => (206, 190, 160),
         _ => (156, 68, 52),
     };
 
@@ -74,6 +81,7 @@ public static partial class TextureAtlas
             else if (mid is >= 7.2 and < 8.2 or > 11.4 and <= 12.4 || corner is > 5 and <= 6) c = (112, 46, 38);
         }
         double v = ClaySurface(9610 + kind * 7, tx, ty, x, y) * (motif ? 0.6 : 1);
+        if (kind == GlazeIds.TileKinds + MoreTiles.TravertineAt) v = TravertineCut(9610 + kind * 7 + tx * 3 + ty * 5, x, y) + (Hashing.Unit(9603, tx, ty, 1) - 0.5) * 14;
         if (lx == 1 || ly == 1) v += 16;
         if (lx == 15 || ly == 15) v -= 20;
         return Rgb(c.R + v, c.G + v, c.B + v * 0.9);
@@ -98,7 +106,17 @@ public static partial class TextureAtlas
             else if (d is > 7.5 and <= 8.8 or >= 2.8 and < 4) c = (112, 46, 38);
         }
         double v = ClaySurface(9660 + kind * 7, 0, 0, x, y) * (motif ? 0.6 : 1);
+        if (kind == GlazeIds.TileKinds + MoreTiles.TravertineAt) v = TravertineCut(9660, x, y);
         return Rgb(c.R + v, c.G + v, c.B + v * 0.9);
+    }
+
+    /// <summary>Gesägter Travertin: feine Lagen in wechselndem Ton und längliche Poren darin.</summary>
+    private static double TravertineCut(int seed, int x, int y)
+    {
+        double bed = y + Value(seed, x + 0.5, y + 0.5, 8) * 1.4;
+        double v = (Hashing.Unit(seed + 1, Wrap((int)System.Math.Floor(bed), 32), 0, 2) - 0.5) * 24 + (Hashing.Unit(seed + 2, x, y, 3) - 0.5) * 7;
+        if (Hashing.Unit(seed + 3, x / 3, y, 4) < 0.05) v -= 34;
+        return v;
     }
 
     // ---------------- Glas ----------------

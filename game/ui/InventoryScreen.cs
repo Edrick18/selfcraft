@@ -342,7 +342,7 @@ public partial class InventoryScreen : CanvasLayer
         RefreshBags();
         RefreshSides();
         for (int i = 0; i < _grid.Count; i++) Show(_grid[i], _client.Grid[i]);
-        Show(_output, _client.GridRecipe?.Output ?? ItemStack.Empty);
+        Show(_output, _client.GridOutput);
         _output.Panel.Modulate = _client.GridRecipe is null ? Colors.White : new Color(1.1f, 1.1f, 0.9f);
 
         var cur = _client.Cursor;
@@ -475,7 +475,7 @@ public partial class InventoryScreen : CanvasLayer
             ushort generator = c.Kind == ContainerKind.Generator ? Electrics.ItemOf(_client.World.GetBlock(c.Pos)) : (ushort)0;
             string title = _shownStation?.Name ?? (Electrics.IsGenerator(generator) ? BlockRegistry.Get(generator).Name : ContainerRules.Title(c.Kind));
             ushort block = _shownStation?.First ?? (generator != 0 ? generator : TitleBlock(c.Kind));
-            block = Core.World.WoodVariants.Like(_client.World.GetBlock(c.Pos), block); // Kiste und Schrank im Bild ihres Holzes
+            block = Core.World.Clays.Like(_client.World.GetBlock(c.Pos), Core.World.WoodVariants.Like(_client.World.GetBlock(c.Pos), block)); // Kiste und Schrank im Bild ihres Holzes
             if (Bags.Is(c.Kind) && Bags.Of((ushort)c.Setting) is { } bag) (title, block) = (bag.Name, bag.Id);
             SetTitle(c.Label.Length > 0 ? $"{title}: {c.Label}" : title, block, "");
             SetHelpItem(c.Kind switch
@@ -681,7 +681,7 @@ public partial class InventoryScreen : CanvasLayer
         SlotArea.Armor => v.Index < _client.Armor.Length ? _client.Armor[v.Index] : ItemStack.Empty,
         SlotArea.OffHand => _client.OffHand,
         >= SlotArea.Side0 => SideStack(SideWindows.Of(v.Area), v.Index),
-        _ => _client.GridRecipe?.Output ?? ItemStack.Empty,
+        _ => _client.GridOutput,
     };
 
     private SlotView MakeSlot(Control parent, SlotArea area, int index, bool big = false, int size = 0)

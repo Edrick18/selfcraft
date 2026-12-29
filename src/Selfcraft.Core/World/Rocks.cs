@@ -88,23 +88,23 @@ public static class Rocks
     public static bool Is(ushort id) => id >= Gneiss && id <= Claystone && (id - Gneiss & 1) == 0 || StoneRocks.IsRaw(id);
 
     /// <summary>Ist das die gemeißelte Fassung eines neuen Gesteins, seiner Quader oder Platten? Ihr Material ist die Kennung davor.</summary>
-    public static bool IsCut(ushort id) => (id >= Gneiss && id < Erratic0 || id >= Ashlar0 && id < Polished0 + 2 * (Grouped - Old)) && (id - Gneiss & 1) != 0 || StoneRocks.IsCut(id);
+    public static bool IsCut(ushort id) => (id >= Gneiss && id < Erratic0 || id >= Ashlar0 && id < Polished0 + 2 * (Grouped - Old)) && (id - Gneiss & 1) != 0 || StoneRocks.IsCut(id) || MoreRocks.IsCut(id);
 
     /// <summary>Alle vollen Blöcke mit gemeißelter Fassung, für <see cref="Chiseled.Materials"/> (nur anhängen).</summary>
     public static IEnumerable<ushort> Pairs => ((ushort[])[Gneiss, Ashlar0, Polished0]).SelectMany(first => Enumerable.Range(0, Grouped - Old).Select(i => (ushort)(first + 2 * i)));
 
-    public static bool IsErratic(ushort id) => id >= Erratic0 && id < Rubble0 || StoneRocks.IsErratic(id);
+    public static bool IsErratic(ushort id) => id >= Erratic0 && id < Rubble0 || StoneRocks.IsErratic(id) || MoreRocks.IsErratic(id);
 
-    public static bool IsRubble(ushort id) => id >= Rubble0 && id < Rubble0 + Grouped - Old || StoneRocks.IsRubble(id);
+    public static bool IsRubble(ushort id) => id >= Rubble0 && id < Rubble0 + Grouped - Old || StoneRocks.IsRubble(id) || MoreRocks.IsRubble(id);
 
     /// <summary>Lose Steine eines bestimmten Gesteins; die gewöhnlichen aus Stein sind <see cref="BlockIds.LooseStones"/> und zählen hier nicht.</summary>
-    public static bool IsLoose(ushort id) => id > Loose0 && id < Loose0 + Grouped || StoneRocks.IsLoose(id);
+    public static bool IsLoose(ushort id) => id > Loose0 && id < Loose0 + Grouped || StoneRocks.IsLoose(id) || MoreRocks.IsLoose(id);
 
     /// <summary>Lose Steine aus diesem Gestein; was kein Gestein ist, gibt die gewöhnlichen.</summary>
-    public static ushort LooseOf(ushort rock) => System.Array.IndexOf(All, rock) is var i and > 0 ? i < Grouped ? (ushort)(Loose0 + i) : StoneRocks.Loose(i - Grouped) : BlockIds.LooseStones;
+    public static ushort LooseOf(ushort rock) => MoreRocks.IndexOf(rock) is var more and >= 0 ? MoreRocks.Loose(more) : System.Array.IndexOf(All, rock) is var i and > 0 ? i < Grouped ? (ushort)(Loose0 + i) : StoneRocks.Loose(i - Grouped) : BlockIds.LooseStones;
 
     /// <summary>Gestein loser Steine; die gewöhnlichen sind aus Stein.</summary>
-    public static ushort RockOfLoose(ushort id) => StoneRocks.IsLoose(id) ? All[Grouped + id - StoneRocks.Loose0] : IsLoose(id) ? All[id - Loose0] : BlockIds.Stone;
+    public static ushort RockOfLoose(ushort id) => MoreRocks.IsLoose(id) ? MoreRocks.All[MoreRocks.RockIn(id)] : StoneRocks.IsLoose(id) ? All[Grouped + id - StoneRocks.Loose0] : IsLoose(id) ? All[id - Loose0] : BlockIds.Stone;
 
     /// <summary>Liegt nur in der Welt herum und ist selbst kein Gegenstand: Findlinge, Geröll, lose Steine.</summary>
     public static bool IsWorldOnly(ushort id) => IsErratic(id) || IsRubble(id) || IsLoose(id);
@@ -181,10 +181,10 @@ public static partial class BlockRegistry
     /// Kachel zu einem Gestein, Stelle <paramref name="rock"/> in <see cref="StainedRocks"/>: fleckig in Höhlen, unter freiem Himmel verwittert (in
     /// <see cref="MossVariants"/> Abwandlungen) oder bemoost, oben oder an der Seite. Die ersten sechs stehen an ihren alten Stellen, die neuen bei ihrer Gruppe.
     /// </summary>
-    public static int StainTile(int rock) => rock < Rocks.Old ? TileStain0 + rock : rock < Rocks.Grouped ? Rocks.Tile(Rocks.TileStain0 + rock - Rocks.Old) : StoneRocks.StainTile(rock - Rocks.Grouped);
+    public static int StainTile(int rock) => rock >= Rocks.Count ? MoreRocks.StainTile(rock - Rocks.Count) : rock < Rocks.Old ? TileStain0 + rock : rock < Rocks.Grouped ? Rocks.Tile(Rocks.TileStain0 + rock - Rocks.Old) : StoneRocks.StainTile(rock - Rocks.Grouped);
 
-    public static int WeatheredTile(int rock, int variant = 0) => rock >= Rocks.Grouped ? StoneRocks.WeatheredTile(rock - Rocks.Grouped, variant)
+    public static int WeatheredTile(int rock, int variant = 0) => rock >= Rocks.Count ? MoreRocks.WeatheredTile(rock - Rocks.Count, variant) : rock >= Rocks.Grouped ? StoneRocks.WeatheredTile(rock - Rocks.Grouped, variant)
         : variant * 6 + (rock < Rocks.Old ? TileWeathered0 + rock : TileRockMoss0 + 2 * 6 * MossVariants + rock - Rocks.Old);
 
-    public static int MossTile(int rock, bool top) => rock >= Rocks.Grouped ? StoneRocks.MossTile(rock - Rocks.Grouped, top) : rock < Rocks.Old ? (top ? TileMossTop0 : TileMossSide0) + rock : TileRockMoss0 + (top ? 6 * MossVariants : 0) + rock - Rocks.Old;
+    public static int MossTile(int rock, bool top) => rock >= Rocks.Count ? MoreRocks.MossTile(rock - Rocks.Count, top) : rock >= Rocks.Grouped ? StoneRocks.MossTile(rock - Rocks.Grouped, top) : rock < Rocks.Old ? (top ? TileMossTop0 : TileMossSide0) + rock : TileRockMoss0 + (top ? 6 * MossVariants : 0) + rock - Rocks.Old;
 }

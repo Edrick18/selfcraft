@@ -1060,8 +1060,6 @@ Gefühlt {0} °C
 	Feels like {0} °C
 Geht in der Hand etwas aus oder zerbricht das Werkzeug, rückt Ersatz aus den Taschen nach.
 	When what you hold runs out or your tool breaks, a replacement moves up from your bags.
-gelb
-	yellow
 gelegentlich
 	occasionally
 gemächlich
@@ -1910,8 +1908,6 @@ Regel: nur {0}
 # {0} ItemCategories.Name((ItemCategory)c.Setting)
 Regel: {0}
 	Rule: {0}
-Regen
-	Rain
 # {0} RainWord(rain)
 Regen: {0}
 	Rain: {0}
@@ -2852,6 +2848,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} name
 {0}: hier zieht die Strömung zu stark.
 	{0}: the current is too strong here.
+# {0} name
+{0}: hängt nur unter Laub, Holz oder einer festen Decke.
+	{0}: hangs only under leaves, wood or a solid ceiling.
 # {0} ContainerRules.Title(c.Kind)
 {0}: kein Brennstoff.
 	{0}: no fuel.
@@ -2876,6 +2875,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} BlockRegistry.Get(mended).Name
 {0}: wiederhergestellt.
 	{0}: restored.
+# {0} name
+{0}: wächst nur an Land in Erde.
+	{0}: grows only on land in soil.
 # {0} Livestock.Name(e.Kind, e.Brain!.Variant)
 {0}: zieht schon den Karren.
 	{0}: is already pulling the cart.

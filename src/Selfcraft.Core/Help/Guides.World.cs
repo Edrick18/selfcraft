@@ -116,8 +116,15 @@ public static partial class Lexicon
                 "In der Wüste und am Strand stützt du einen Gang mit Brettern oder Stein, bevor du weitergräbst.",
                 "Eine hohe Säule kommt von selbst herunter: Nimm immer wieder den untersten Block und bleib daneben stehen."),
             P.Show(BlockIds.Sand, BlockIds.Gravel, BlockIds.StonySand),
-            P.See("guide:landschaften", "guide:gewaesser", "guide:hoehlen"),
-        ]);
+            P.Heading("Jedes Gestein hat seinen Sand"),
+            P.Text("Sand und Kies haben die Farbe des Felses, aus dem sie zerrieben sind: weiß über Kreide, fast schwarz über Basalt, rot über Bauxit. So siehst du am Ufer, was darunter liegt. Beim Herstellen, Sieben, Waschen und Brennen zählen alle Sorten gleich, auch gemischt."),
+            P.Show([.. Enumerable.Range(0, MoreSands.Count).SelectMany(k => new[] { MoreSands.Sand(k), MoreSands.Gravel(k) })]),
+            P.List(
+                "Matschiger Kies liegt in regenreichen Gegenden am tiefen Grund der Gewässer.",
+                "Schmutziger und schlammiger Kies aus alten Ruinen ist zum Verbauen und Auswaschen zu dreckig.",
+                "Knochenerde aus Ruinen kommt in die Waschpfanne: Darin stecken Knochen, Pfeilspitzen und manchmal Schmuck."),
+            P.See("guide:landschaften", "guide:gestein", "guide:gewaesser", "guide:hoehlen"),
+        ], [.. Enumerable.Range(0, MoreSands.Count).SelectMany(k => new[] { MoreSands.Sand(k), MoreSands.Gravel(k) }), MoreEarth.BonySoil]);
 
         yield return new LexiconPage("guide:fluesse", World, "Flüsse und Strömung",
         [

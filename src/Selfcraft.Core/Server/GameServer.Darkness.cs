@@ -36,9 +36,9 @@ public sealed partial class GameServer
 
     // ---------------- Wie hell ist es? ----------------
 
-    // Das Licht der Welt in Würfeln aus 16³ Stellen, gerechnet mit gerade so viel Rand, dass jeder Wert über der Grenze stimmt: Licht 15
+    // Das Licht der Welt in Würfeln aus 16³ Stellen, gerechnet mit gerade so viel Rand, dass jeder Wert über der Grenze stimmt: Licht 16
     // reicht mit mehr als MaxLight nur noch LightRim Blöcke weit. Werte darunter können zu niedrig sein, dort ist es ohnehin dunkel genug.
-    private const int LightCoreShift = 4, LightCore = 1 << LightCoreShift, LightRim = LightRegion.MaxLight - Darkness.MaxLight - 1;
+    private const int LightCoreShift = 4, LightCore = 1 << LightCoreShift, LightRim = LightRegion.MaxEmission - Darkness.MaxLight - 1;
     private const int LightCheckTicks = 4;                                                 // so oft wird nachgesehen, ob sich Blöcke geändert haben
     private const int LightDayTicks = 5 * TicksPerSecond, LightNightTicks = 20 * TicksPerSecond; // spätestens dann neu: Dächer weit darüber, Gemeißeltes
 

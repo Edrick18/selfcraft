@@ -58,7 +58,8 @@ public static class CraftingTests
         ushort[] elsewhere = [TorchHolders.Old.First, RuinChests.PageItem, ItemIds.GoldNugget, ItemIds.Resin, .. BerryItems.Cuttings,
             Selfcraft.Core.Content.Trade.TradeIds.Coin, // alte Münzen liegen in alten Truhen und im Pfannensand
             .. Enumerable.Range(0, Corroded.Count).Select(Corroded.Block), // verrostete Metallblöcke stecken in Ruinenmauern
-            .. Clutter.Items]; // Ruinen-Zierat steht in Ruinen
+            .. Clutter.Items, // Ruinen-Zierat steht in Ruinen
+            BlockIds.OldHay, .. Enumerable.Range(0, Nature.Carcasses.Length).Select(k => Nature.Carcass(k))]; // ebenso altes Heu und trockene Kadaver
         var wrong = new List<string>();
         int found = 0;
         foreach (var d in ItemCatalog.Listed)

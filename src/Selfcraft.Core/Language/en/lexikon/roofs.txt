@@ -24,6 +24,10 @@ Trockengras und Stöcke
 	Dry grass and sticks
 Holzschindeln und Stöcke
 	Wooden shingles and sticks
+Bretterdach in zwölf Hölzern
+	Board roof in twelve woods
+nur Bretter einer Holzart
+	only boards of one kind of wood
 Dachziegel und Bretter
 	Roof tiles and planks
 Schieferplatten und Ton
@@ -64,5 +68,5 @@ Wetter und Feuer
 	Weather and fire
 Im Winter bleibt Schnee auf dem Dach liegen und taut, wenn es wärmer wird.
 	In winter, snow stays on the roof and melts when it gets warmer.
-Stroh und Schindeln fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech.
-	Straw and shingles catch fire. Keep pit kilns and charcoal mounds away, or cover the roof with earth, tiles, slate or sheet metal.
+Stroh, Bambus, Schindeln und Bretter fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech.
+	Straw, bamboo, shingles and boards catch fire. Keep pit kilns and charcoal mounds away, or cover the roof with earth, tiles, slate or sheet metal.

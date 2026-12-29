@@ -233,6 +233,11 @@ public partial class DisplayRenderer : Node3D
             ShowStand(pos, s, block, items);
             return;
         }
+        if (ContainerRules.KindOf(block) == ContainerKind.Dummy && items.Length >= Selfcraft.Core.Items.ArmorRules.Slots) // Paket Furnish (DisplayRenderer.Dummy.cs)
+        {
+            ShowDummy(pos, s, block, items);
+            return;
+        }
         DropStand(s);
         if (items == s.StandItems) // der Ständer ist weg, sein Inhalt noch nicht abgemeldet: nichts zeigen
         {

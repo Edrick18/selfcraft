@@ -122,7 +122,7 @@ public static class ToolsTests
         Assert.True(turned.SequenceEqual(bits), "viermal gedreht wie vorher");
         Assert.True(!ToolRules.TurnShape(bits, 1).SequenceEqual(bits), "einmal gedreht anders");
         Assert.Equal(Chiseled.Count(bits), Chiseled.Count(ToolRules.TurnShape(bits, -1)), "kein Würfel geht verloren");
-        Assert.True(!ToolRules.CanTurn(BlockIds.Chest) && !ToolRules.CanTurn(BlockIds.Planks), "Truhe und voller Block nicht");
+        Assert.True(!ToolRules.CanTurn(BlockIds.Chest) && !ToolRules.CanTurn(BlockIds.Stone), "Truhe und voller Block nicht");
     }
 
     // ---------------- Am Server ----------------

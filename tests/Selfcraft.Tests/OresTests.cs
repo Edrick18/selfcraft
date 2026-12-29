@@ -212,8 +212,8 @@ public static class OresTests
     [Test]
     public static void TheWorldOnlyChangesWhereThePackAddsSomething()
     {
-        var with = new TerrainGenerator(4711);
-        var without = new TerrainGenerator(4711) { OreContent = false };
+        var with = new TerrainGenerator(4711) { RockSands = false }; // Höhlensand richtet sich nach dem Fels darunter
+        var without = new TerrainGenerator(4711) { OreContent = false, RockSands = false };
         var found = new Dictionary<ushort, int>();
         for (int cx = (C >> 5) - 3; cx <= (C >> 5) + 3; cx++)
         for (int cz = (C >> 5) - 3; cz <= (C >> 5) + 3; cz++)
@@ -227,6 +227,7 @@ public static class OresTests
             {
                 ushort now = a.Get(lx, ly, lz), before = b.Get(lx, ly, lz);
                 if (now == before) continue;
+                if (Rocks.IsLoose(now) && (before == BlockIds.Air || BlockRegistry.IsLoose(before) || BlockRegistry.Get(before).Replaceable)) continue; // auf neuem Fels liegen dessen Steine
                 Assert.True(NewBlocks.Contains(now), $"unerwartete Änderung: {before} wurde {now}");
                 Assert.True(BlockRegistry.IsRock(before) || now == OreIds.LooseObsidian && before == BlockIds.Air, $"nur Gestein ersetzt: {before} wurde {now}");
                 found[now] = found.GetValueOrDefault(now) + 1;

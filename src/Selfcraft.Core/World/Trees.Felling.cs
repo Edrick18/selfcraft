@@ -92,11 +92,11 @@ public static partial class Trees
         return trees;
     }
 
-    /// <summary>Gehört dieses Laub zu dieser Holzart? Ahorn und Crimson-King-Ahorn teilen sich das Holz, verzweigtes Laub hat nur die Eiche.</summary>
+    /// <summary>Gehört dieses Laub zu dieser Holzart? Ahorn und Crimson-King-Ahorn teilen sich das Holz; verzweigtes Laub zählt wie das gewöhnliche seiner Art.</summary>
     private static bool IsLeafOf(ushort id, ushort log)
     {
         if (!IsLeaves(id)) return false;
-        if (id == BlockIds.BranchyLeaves) return log == BlockIds.Log;
+        id = Nature.PlainLeaves(id);
         foreach (var d in All)
             if (d.Leaves == id && d.Log == log) return true;
         return false;

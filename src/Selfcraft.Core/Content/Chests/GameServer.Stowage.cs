@@ -105,7 +105,8 @@ public sealed partial class GameServer
     private bool UseJug(PlayerSession s, BlockPos pos, ushort block)
     {
         if (block != BlockIds.Barrel && BlockRegistry.Get(block).Interactable) return false; // Truhe und Co. öffnen
-        return UseBucket(s, pos, block, Stowage.AsBucket(s.Inventory.SelectedStack), Stowage.JugLiters, Stowage.FromBucket);
+        var jug = s.Inventory.SelectedStack;
+        return UseBucket(s, pos, block, Stowage.AsBucket(jug), Stowage.JugLiters, bucket => Clays.Like(jug, Stowage.FromBucket(bucket)));
     }
 
     /// <summary>
@@ -149,7 +150,7 @@ public sealed partial class GameServer
         if (moved == 0)
         {
             var there = c.Slots.FirstOrDefault(x => !x.IsEmpty);
-            Reply(s, !there.IsEmpty && (there.Id != held.Id || there.Extra != held.Extra) ? $"In der Kiste liegt schon {ItemRegistry.Get(there.Id).Name}."
+            Reply(s, !there.IsEmpty && (there.Id != held.Id || there.Extra != held.Extra || there.Hue != held.Hue) ? $"In der Kiste liegt schon {Clays.Named(there, ItemRegistry.Get(there.Id).Name)}."
                 : there.IsEmpty ? "Das geht nicht in die Kiste." : "Die Kiste ist voll.");
             return;
         }
@@ -168,7 +169,7 @@ public sealed partial class GameServer
             return;
         }
         var sample = c.Slots[last];
-        var taken = c.Take(sample.Id, s.UseMany ? ItemRegistry.MaxStack(sample.Id) : 1, extra: sample.Extra);
+        var taken = c.Take(sample.Id, s.UseMany ? ItemRegistry.MaxStack(sample.Id) : 1, extra: sample.Extra, hue: sample.Hue);
         if (taken.IsEmpty) return;
         if (s.Inventory.SelectedStack.IsEmpty) s.Inventory.SetSlot(s.Inventory.Selected, taken);
         else GiveOrDrop(s, taken, c.Pos.Center, send: false);

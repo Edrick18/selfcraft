@@ -66,6 +66,7 @@ public static partial class PowerNet
     public static int Ports(ushort id)
     {
         if (IsAxle(id)) return 3 << (AxleAxis(id) * 2);
+        if (IsSpur(id)) return 1 << SpurDir(id); // Stirnrad: die Welle an einer Seite, daneben greift nur ein anderes Stirnrad (Meshes)
         if (IsGear(id))
         {
             var (a, b) = GearDirs(id);
@@ -100,10 +101,10 @@ public static partial class PowerNet
             ushort id = w.GetBlock(p.X, p.Y, p.Z);
             for (int d = 0; d < 6; d++)
             {
-                if (!HasPort(id, d)) continue;
+                if (!HasPort(id, d) && !IsSpur(id)) continue;
                 var n = Step(p, d);
                 if (seen.Contains(n) || !WorldConstants.IsInsideHeight(n.Y) || !w.IsLoaded(n.X, n.Y, n.Z)) continue;
-                if (!HasPort(w.GetBlock(n.X, n.Y, n.Z), Opposite(d))) continue;
+                if (!Joined(id, d, w.GetBlock(n.X, n.Y, n.Z))) continue;
                 seen.Add(n);
                 list.Add(n);
             }
@@ -117,9 +118,8 @@ public static partial class PowerNet
         int n = 0;
         for (int d = 0; d < 6; d++)
         {
-            if (!HasPort(id, d)) continue;
             var q = Step(p, d);
-            if (HasPort(w.GetBlock(q.X, q.Y, q.Z), Opposite(d))) n++;
+            if (Joined(id, d, w.GetBlock(q.X, q.Y, q.Z))) n++;
         }
         return n;
     }
@@ -151,6 +151,7 @@ public static partial class PowerNet
     /// <summary>Das Winkelgetriebe an dieser Stelle neu ausrichten, wenn ein Nachbar dazugekommen ist; null, wenn es so bleibt.</summary>
     public static ushort? Resnap(IBlockAccess w, BlockPos pos, ushort id)
     {
+        if (IsSpur(id)) return ResnapSpur(w, pos, id);
         if (!IsGear(id) || LinkedPorts(w, pos, id) == 2) return null;
         var (a, b) = GearDirs(id);
         bool aLinked = HasPort(Neighbor(w, pos, a), Opposite(a));
@@ -250,6 +251,6 @@ public static partial class PowerNet
     }
 
     /// <summary>Dreht sich der Block (oder ein Teil davon) sichtbar mit?</summary>
-    public static bool Spins(ushort id) => Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || IsAxle(id) || IsGear(id) || id == BlockIds.Millstone || id == BlockIds.LargeGear || id == BlockIds.Distributor
+    public static bool Spins(ushort id) => Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || IsAxle(id) || IsSpur(id) || IsGear(id) || id == BlockIds.Millstone || id == BlockIds.LargeGear || id == BlockIds.Distributor
         || IsBrake(id) || IsTransmission(id) || BackDriven(id) || Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Facings.Base(id) is BlockIds.Pump or BlockIds.Grabber or BlockIds.TripHammer or BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller; // Teil 3: Wellenstummel, Teil 4: Nockenwelle, Teil 5: Rollen (das Band dreht nur seine Leisten)
 }

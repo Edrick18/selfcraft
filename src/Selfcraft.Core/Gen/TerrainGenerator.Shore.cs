@@ -40,7 +40,7 @@ public sealed partial class TerrainGenerator
         if (Hashing.Unit(Seed + 5401, x, 0, z) >= thick * ReedsOnLand || !IsFresh(x, z, h, water)) return BlockIds.Air;
         // nur am Wasser selbst: eine Nachbarsäule ist geflutet, eins höher nur gleich an der Kante
         if (!WaterBeside(x, z, 1) && (h > water || !WaterBeside(x, z, 2))) return BlockIds.Air;
-        return ReedKind(x, z);
+        return TuleHere(x, z, h) ? BlockIds.Tule : ReedKind(x, z);
     }
 
     /// <summary>Was auf dem Wasser schwimmt (Block über dem Wasserspiegel), sonst Luft.</summary>

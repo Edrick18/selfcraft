@@ -197,7 +197,11 @@ public static partial class Workpieces
 
     public static WorkRecipe? Get(int id) => ById.GetValueOrDefault(id);
 
-    public static IEnumerable<WorkRecipe> For(WorkKind kind) => Recipes_.Where(r => r.Kind == Base(kind));
+    /// <summary>Beim Feuerton zuerst, was es nur aus ihm gibt, dann das Geschirr und die Gussformen (Vintage Story: alle drei Tone).</summary>
+    public static IEnumerable<WorkRecipe> For(WorkKind kind) => Recipes_.Where(r => Fits(r, kind)).OrderBy(r => r.Kind == Base(kind) ? 0 : 1);
+
+    /// <summary>Gibt es diese Vorlage in diesem Stoff? Gefäße und Gussformen formt man auch aus Feuerton.</summary>
+    public static bool Fits(WorkRecipe r, WorkKind kind) => r.Kind == Base(kind) || kind == WorkKind.FireClay && r.Kind == WorkKind.Clay && Clays.Carries(r.Output.Id);
 
     public static IEnumerable<WorkRecipe> Making(ushort item) => Recipes_.Where(r => r.Output.Id == item);
 

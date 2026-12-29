@@ -97,6 +97,10 @@ public static class ItemFormsCoverageTests
         Assert.Equal(BlockRegistry.TileContent0 + Selfcraft.Core.Content.ContentPacks.TileCount, BlockRegistry.TileWood0, "dahinter die Möbel in den anderen Hölzern");
         Assert.Equal(BlockRegistry.TileWood0 + WoodVariants.ExtraTiles, BlockRegistry.TileBigGate0, "dann die Symbole der großen Holztore");
         Assert.Equal(BlockRegistry.TileBigGate0 + BigGates.IconTiles, BlockRegistry.TileBuild0, "dahinter die Baublöcke");
-        Assert.Equal(BlockRegistry.TileBuild0 + BuildBlocks.TileCount, BlockRegistry.TileCount, "und die sind das Ende des Atlas");
+        Assert.Equal(BlockRegistry.TileBuild0 + BuildBlocks.TileCount, BlockRegistry.TileMore0, "dann die weiteren Baustoffe");
+        Assert.Equal(BlockRegistry.TileMore0 + MoreBlocks.TileCount, BlockRegistry.TileFurnish0, "dahinter das Paket Furnish");
+        Assert.Equal(BlockRegistry.TileFurnish0 + Selfcraft.Core.Content.FurnishPack.AllTiles, BlockRegistry.TileNature0, "dahinter die Gruppe Natur");
+        Assert.Equal(BlockRegistry.TileNature0 + Nature.TileCount, BlockRegistry.TileWares0, "dahinter Bretterdächer, Keramik und Laternen");
+        Assert.Equal(BlockRegistry.TileWares0 + WareTiles.Count, BlockRegistry.TileCount, "und die sind das Ende des Atlas");
     }
 }

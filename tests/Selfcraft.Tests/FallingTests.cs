@@ -69,7 +69,9 @@ public static class FallingTests
     [Test]
     public static void OnlySandAndGravelAreLoose()
     {
-        var loose = BlockRegistry.All.Where(d => Falling.IsLoose(d.Id)).Select(d => d.Name).Order().ToArray();
+        var loose = BlockRegistry.All.Where(d => Falling.IsLoose(d.Id)).Where(d => !MoreBlocks.Is(d.Id)).Select(d => d.Name).Order().ToArray();
+        foreach (var d in BlockRegistry.All.Where(d => MoreBlocks.Is(d.Id))) // Sand und Kies je Gestein, schmutziger Kies
+            Assert.Equal(MoreSands.IsSand(d.Id) || MoreSands.IsGravel(d.Id), Falling.IsLoose(d.Id), d.Name + " fällt");
         Assert.Equal("Kies, Sand, Steiniger Sand", string.Join(", ", loose), "nur das fällt");
         foreach (ushort id in new[] { Soil.Dirt(Soil.DefaultTier), BlockIds.Clay, BlockIds.Firn, BlockIds.SnowLayer, Stone, BlockIds.Sandstone })
             Assert.True(!Falling.IsLoose(id), BlockRegistry.Get(id).Name + " bleibt stehen");

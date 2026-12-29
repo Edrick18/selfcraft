@@ -88,7 +88,7 @@ public sealed class PlayerData
 
     public ItemStack LoadOffHand() => // auch mehr, als heute zusammenpasst
         OffHand is { } o && ItemRegistry.Known(o.Id) && o.Count > 0 && World.Stoves.UpgradeItem(o.Id) is var id
-            ? new ItemStack(id, o.Count, o.Data, o.Extra) : ItemStack.Empty;
+            ? new ItemStack(id, o.Count, o.Data, o.Extra) { Hue = o.Hue } : ItemStack.Empty;
 
     /// <summary>
     /// Zieht die gespeicherte Rüstung und Kleidung an. Spielstände vor Vintage-Treue 8, Teil 5 hatten vier gemeinsame Felder: jedes Teil
@@ -129,12 +129,13 @@ public sealed class PlayerData
         public int Count { get; set; }
         public int Data { get; set; }
         public int Extra { get; set; }
+        public byte Hue { get; set; }
 
         /// <summary>Gefüllte Tasche außerhalb der Taschenplätze: ihr Inhalt, je Platz ein Feld.</summary>
         public List<SavedContainer.SavedStack>? Inside { get; set; }
 
         public static SlotData From(int slot, ItemStack s, BagStore bags) =>
-            new() { Slot = slot, Id = s.Id, Count = s.Count, Data = s.Data, Extra = s.Extra, Inside = SavedContainer.Pack(bags.Inside(s)) };
+            new() { Slot = slot, Id = s.Id, Count = s.Count, Data = s.Data, Extra = s.Extra, Hue = s.Hue, Inside = SavedContainer.Pack(bags.Inside(s)) };
     }
 
     public static PlayerData From(Vec3d pos, float yaw, float pitch, Inventory inv, Vitals vitals)
@@ -149,7 +150,7 @@ public sealed class PlayerData
         for (int i = 0; i < inv.Size; i++)
         {
             var s = inv[i];
-            if (!s.IsEmpty) d.Slots.Add(new SlotData { Slot = i, Id = s.Id, Count = s.Count, Data = inv.IsBagSlot(i) ? 0 : s.Data, Extra = s.Extra }); // der Inhalt der Taschen steht dahinter
+            if (!s.IsEmpty) d.Slots.Add(new SlotData { Slot = i, Id = s.Id, Count = s.Count, Data = inv.IsBagSlot(i) ? 0 : s.Data, Extra = s.Extra, Hue = s.Hue }); // der Inhalt der Taschen steht dahinter
         }
         return d;
     }
@@ -161,7 +162,7 @@ public sealed class PlayerData
         var later = new List<ItemStack>();
         foreach (var s in Slots.Where(s => ItemRegistry.Known(s.Id) && s.Count > 0).OrderBy(s => s.Slot)) // die Taschen vor ihrem Inhalt
         {
-            var stack = ItemRegistry.Upgrade(new ItemStack(s.Id, s.Count, s.Data, s.Extra));
+            var stack = ItemRegistry.Upgrade(new ItemStack(s.Id, s.Count, s.Data, s.Extra) { Hue = s.Hue });
             if (Bags.Is(stack.Id)) stack = new ItemStack(stack.Id, 1);
             bool known = Layout > 0 || s.Slot < OldHotbar;
             if (known && s.Slot >= 0 && s.Slot < inv.Size && (!inv.IsBagSlot(s.Slot) || Bags.Is(stack.Id)) && inv[s.Slot].IsEmpty)
@@ -173,7 +174,7 @@ public sealed class PlayerData
         }
         foreach (var l in Loose ?? [])
             if (Bags.Of(l.Id) is { } bag) later.AddRange(SavedContainer.Unpack(bag, l.Inside, inv.Store));
-            else if (ItemRegistry.Known(l.Id) && l.Count > 0) later.Add(ItemRegistry.Upgrade(new ItemStack(l.Id, l.Count, l.Data, l.Extra)));
+            else if (ItemRegistry.Known(l.Id) && l.Count > 0) later.Add(ItemRegistry.Upgrade(new ItemStack(l.Id, l.Count, l.Data, l.Extra) { Hue = l.Hue }));
         foreach (var stack in later)
             if (!(Bags.IsFilled(stack) && inv.TryEquip(stack)) && inv.Add(stack) is > 0 and var left) homeless.Add(stack.WithCount(left));
         inv.Select(Selected);
@@ -371,9 +372,10 @@ public sealed class SavedContainer
         public int Count { get; set; }
         public int Data { get; set; }
         public int Extra { get; set; }
+        public byte Hue { get; set; }
     }
 
-    private static SavedStack Save(ItemStack s) => new() { Id = s.IsEmpty ? (ushort)0 : s.Id, Count = s.Count, Data = s.Data, Extra = s.Extra };
+    private static SavedStack Save(ItemStack s) => new() { Id = s.IsEmpty ? (ushort)0 : s.Id, Count = s.Count, Data = s.Data, Extra = s.Extra, Hue = s.Hue };
 
     /// <summary>Der Inhalt einer losen Tasche zum Speichern, null ohne.</summary>
     internal static List<SavedStack>? Pack(ItemStack[]? inside) => inside is null ? null : [.. inside.Select(Save)];
@@ -388,7 +390,7 @@ public sealed class SavedContainer
     }
 
     private static ItemStack Load(SavedStack s) => s.Id != 0 && s.Count > 0 && ItemRegistry.Known(s.Id)
-        ? ItemRegistry.Upgrade(new ItemStack(s.Id, s.Count, s.Data, s.Extra)) : ItemStack.Empty;
+        ? ItemRegistry.Upgrade(new ItemStack(s.Id, s.Count, s.Data, s.Extra) { Hue = s.Hue }) : ItemStack.Empty;
 
     private static StoveMemory? LoadMemory(ushort roast, List<SavedStack>? recipe) =>
         roast != 0 ? (ItemRegistry.Exists(roast) ? new StoveMemory(roast, []) : null)

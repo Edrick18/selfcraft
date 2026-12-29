@@ -55,7 +55,7 @@ public static class FloraIds
     public static bool Stings(ushort id) => IsSaguaro(id) || id == SilverTorch;
 
     /// <summary>Wächst nach einer Weile weiter (Zeitgeber, <c>GameServer.Flora.cs</c>).</summary>
-    public static bool Grows(ushort id) => id is SaguaroTop or SaguaroBloom or PapyrusCut or PapyrusCutInWater;
+    public static bool Grows(ushort id) => id is SaguaroTop or SaguaroBloom or PapyrusCut or PapyrusCutInWater or BlockIds.TuleCut;
 
     /// <summary>Hat vier Richtungen: erste Kennung, sonst 0.</summary>
     public static ushort FacingBase(ushort id) =>

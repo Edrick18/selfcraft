@@ -179,7 +179,7 @@ public static partial class WaterlifeTests
         Console.WriteLine($"      {reefs} Riffe, {blocks} Korallenfels, bis {tallest} hoch; Dach {roofGrown / (double)roofs:P0} bewachsen, Wände {wallGrown / (double)walls:P0}, {over} überhängende Blöcke");
         Assert.True(roofGrown > roofs * 0.7, $"Riffdach mindestens 70 % bewachsen ({roofGrown} von {roofs})");
         Assert.True(wallGrown > walls * 0.4, $"Wände bewachsen ({wallGrown} von {walls})");
-        Assert.True(over > blocks * 0.02 && tallest >= 5 && colors.Count == Waterlife.ReefRocks, $"Überhänge ({over}), Höhe ({tallest}), Farben ({colors.Count})");
+        Assert.True(over > blocks * 0.02 && tallest >= 5 && colors.Count == Selfcraft.Core.Items.NatureItems.Colours, $"Überhänge ({over}), Höhe ({tallest}), Farben ({colors.Count})");
     }
 
     // ---------------- Tiefe ----------------

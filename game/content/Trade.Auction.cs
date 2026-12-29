@@ -161,12 +161,15 @@ public partial class TradeWindow
         for (int i = 0; i < _client.Inventory.Size; i++)
             if (Offerable(i)) _items.AddChild(ItemButton(i));
         var picked = _pick < 0 ? ItemStack.Empty : _client.Inventory[_pick];
-        _chosen.Text = picked.IsEmpty ? "Noch nichts gewählt" : $"{picked.Count} × {ItemRegistry.Get(picked.Id).Name}";
+        _chosen.Text = picked.IsEmpty ? "Noch nichts gewählt" : $"{picked.Count} × {NameOf(picked)}";
         _askLabel.Text = $"{_ask}";
         _list.Text = $"Anbieten (Gebühr {a?.Fee ?? 0})";
         _list.Disabled = _pick < 0 || a is null || a.Shut || coins < a.Fee;
         _coins.Text = $"Deine Münzen: {coins}";
     }
+
+    /// <summary>Name des Stücks, Töpferware mit ihrer Tonfarbe.</summary>
+    private static string NameOf(ItemStack s) => Selfcraft.Core.World.Clays.Named(s, ItemRegistry.Get(s.Id).Name);
 
     private Control AuctionRow(AuctionEntry e, string verb, bool enabled, Action act)
     {
@@ -180,13 +183,14 @@ public partial class TradeWindow
             CustomMinimumSize = new Vector2(34, 34), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        icon.ShowIcon(BlockMaterials.Icon(e.Item));
+        var stack = new ItemStack(e.Item, e.Count, e.Data, e.Extra) { Hue = e.Hue };
+        icon.ShowIcon(ArmorUi.Icon(stack, null));
         line.AddChild(icon);
 
         var texts = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore };
         texts.AddThemeConstantOverride("separation", -2);
         line.AddChild(texts);
-        string name = ItemRegistry.Exists(e.Item) ? ItemRegistry.Get(e.Item).Name : "?";
+        string name = ItemRegistry.Exists(e.Item) ? NameOf(stack) : "?";
         texts.AddChild(Text($"{e.Count} × {name}", 15, UiTheme.Light, clip: true));
         string time = e.DaysLeft <= 1 ? "läuft bald ab" : $"noch {e.DaysLeft} Tage";
         string info = !e.Mine ? $"von {e.Seller} · {time}"
@@ -208,7 +212,7 @@ public partial class TradeWindow
     private Button ItemButton(int slot)
     {
         var stack = _client.Inventory[slot];
-        var button = new Button { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(46, 46), TooltipText = ItemRegistry.Get(stack.Id).Name };
+        var button = new Button { FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(46, 46), TooltipText = NameOf(stack) };
         var style = slot == _pick ? UiTheme.SlotSelected : UiTheme.Slot;
         foreach (var state in new[] { "normal", "hover", "pressed" }) button.AddThemeStyleboxOverride(state, style);
         var icon = new TextureRect
@@ -216,7 +220,7 @@ public partial class TradeWindow
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         icon.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, Control.LayoutPresetMode.Minsize, 5);
-        icon.ShowIcon(BlockMaterials.Icon(stack.Id));
+        icon.ShowIcon(ArmorUi.Icon(stack, null));
         button.AddChild(icon);
         if (stack.Count > 1)
         {

@@ -74,7 +74,7 @@ public sealed partial class GameServer
         if (free < 0) return Reply(s, "Mehr als drei Beläge passen nicht drauf.");
         PutOnBoard(s, c, free, held);
         // Aus der Schüssel aufs Brot: die leere Schüssel kommt gleich zurück
-        if (scrambled) GiveOrDrop(s, new ItemStack(ItemIds.Bowl, 1), s.Position);
+        if (scrambled) GiveOrDrop(s, Clays.Like(held, new ItemStack(ItemIds.Bowl, 1)), s.Position);
         return true;
     }
 

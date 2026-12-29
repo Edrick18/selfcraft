@@ -51,6 +51,8 @@ public static class Chiseled
         .. LaidLogs.Blocks,
         // Bauen und Deko: Travertin und Tuff, roh, als Quader und poliert (StoneRocks)
         .. StoneRocks.Pairs,
+        // Schieferton, Schlackegestein und die bearbeiteten Steine der übrigen Gesteine (MoreRocks)
+        .. MoreRocks.Pairs,
     ];
 
     /// <summary>So viele Materialien liegen im ersten Bereich (Umbau Schritt 7, 414–431) und im zweiten (466–481).</summary>

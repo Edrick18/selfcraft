@@ -77,12 +77,15 @@ public static class StackSizes
             ItemIds.IceLump, ItemIds.Snow, .. Breads.Doughs.Skip(1), .. Breads.PartBaked, .. Breads.Charred.Skip(1)]),
         // Viertelstämme, Kanthölzer und Eckstämme wie die aus dem Paket Fachwerk
         (32, [.. ItemRegistry.All.Select(d => d.Id).Where(id => (TimberworkPack.IsNewTimber(id) || TimberworkPack.IsCorner(id)) && !TimberworkPack.IsVariant(id))]),
+        (16, [MoreWoods.ThinCypress, .. Every(id => MoreWoods.IsColumn(id) && MoreWoods.Placed(id, 0) == id)]), // wie Stämme
+        (32, [MoreWoods.OldAcacia, MoreWoods.OldEbony, MoreWoods.RottenEbony]), // wie Bretter
         .. ContentPacks.All.SelectMany(p => p.StackRows()), // Inhaltspakete
     ];
 
     /// <summary>Dinge, die absichtlich bei <see cref="ItemStack.MaxStack"/> bleiben. Bei Blöcken gilt das ohne Eintrag, außer sie arbeiten oder fassen etwas.</summary>
     public static readonly IReadOnlyList<ushort> Whole =
     [
+        .. Every(id => MoreCrystals.Is(id) && !MoreCrystals.Hangs(id)), // ganze Kristalle
         // Rohstoffe
         ItemIds.Stick, ItemIds.Flint, ItemIds.FlintPickaxe, ItemIds.FlintPowder, ItemIds.CalcinedFlint, ItemIds.StoneChunk, ItemIds.DryGrass, ItemIds.ReedStalk,
         ItemIds.PlantFiber, ItemIds.FlaxFibers, ItemIds.SyntheticFiber, ItemIds.VineStrand, ItemIds.OakBark, ItemIds.Feather, ItemIds.Bone, ItemIds.BoneMeal, ItemIds.FishBones,
@@ -122,6 +125,8 @@ public static class StackSizes
         .. Clutter.Items,
         // Zäune und ihre Tore, große Holztore wie die Holztür
         .. Fences.All, .. Fences.AllGates, .. Every(BigGates.IsItem),
+        // Bretterdächer wie die anderen Dächer
+        .. Enumerable.Range(0, Roofs.Woods).SelectMany(w => new[] { Roofs.Slope(Roofs.Wooden(w)), Roofs.Ridge(Roofs.Wooden(w)) }),
         // Bleiglasfenster wie das übrige Fensterglas
         .. Enumerable.Range(0, LeadedGlass.Woods).Select(w => LeadedGlass.Block(w)),
         .. ContentPacks.All.SelectMany(p => p.WholeStacks()), // Inhaltspakete
@@ -142,6 +147,10 @@ public static class StackSizes
             if (sizes[id] == 0 && BlockRegistry.Exists((ushort)id)) sizes[id] = sizes[ItemOf((ushort)id)];
         for (ushort id = WoodVariants.First; id < WoodVariants.End; id++)
             if (WoodVariants.Of(id) > 0) sizes[id] = sizes[WoodVariants.Oak(id)]; // jedes Holz stapelt wie Eiche
+        for (ushort id = Clays.First; id < Clays.End; id++)
+            if (Clays.Of(id) > 0) sizes[id] = sizes[Clays.Base(id)]; // jede Tonfarbe wie die bisherige
+        for (ushort id = Lanterns.First; id < Lanterns.End; id++) sizes[id] = sizes[Lamps.ByKey(LampKind.Lantern).First]; // jede Laterne wie die eiserne
+        for (int tier = 1; tier <= Content.OreIds.RefractoryTiers; tier++) sizes[Gratings.Of(tier)] = sizes[Content.OreIds.FireGrating];
         return sizes;
     }
 
@@ -151,6 +160,7 @@ public static class StackSizes
         : Modern.Is(id) ? Modern.ItemOf(id)
         : Rotors.Is(id) ? Rotors.ItemOf(id)
         : Stowage.Is(id) ? Stowage.ItemOf(id) // Paket Chests
+        : Content.FurnishIds.Is(id) ? Content.FurnishIds.ItemOf(id) // Paket Furnish
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

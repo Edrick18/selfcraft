@@ -107,6 +107,16 @@ public static partial class Waterlife
     [
         new(BlockIds.TallPondweed, WaterHabitat.Lake, 3, 8),
         new(BlockIds.Hornwort, WaterHabitat.Lake, 3, 12),
+        new(BlockIds.SpikedMilfoil, WaterHabitat.Lake, 1, 8),
+        new(BlockIds.NorthernMilfoil, WaterHabitat.Lake, 1, 8),
+        new(BlockIds.ParrotFeather, WaterHabitat.Lake, 3, 7),
+        new(BlockIds.SeaLace, WaterHabitat.CoolSea, 1, 10),
+        new(BlockIds.IrishMoss, WaterHabitat.CoolSea, 1, 6),
+        new(BlockIds.ColouredEelgrass, WaterHabitat.WarmSea, 2, 24),
+        new(BlockIds.MoreSponge0, WaterHabitat.WarmSea, 2, 24),
+        new(BlockIds.ReefCrust0, WaterHabitat.WarmSea, 2, 24),
+        new(BlockIds.FanWorms, WaterHabitat.WarmSea, 2, 24),
+        new(BlockIds.DeadCoralInWater0, WaterHabitat.WarmSea, 2, 24),
         new(BlockIds.Waterweed, WaterHabitat.Lake, 1, 7),
         new(BlockIds.Stonewort, WaterHabitat.Lake, 1, 15),
         new(BlockIds.Crowfoot, WaterHabitat.River, 1),
@@ -154,7 +164,10 @@ public static partial class Waterlife
     /// <summary>Eintrag in <see cref="Places"/> zu einem Block der Gruppe.</summary>
     public static WaterlifePlace PlaceOf(ushort id)
     {
-        ushort kind = IsCoral(id) ? BlockIds.Coral0 : IsReefRock(id) ? BlockIds.ReefRock : Modern.ItemOf(id);
+        ushort kind = IsCoral(id) ? BlockIds.Coral0 : IsReefRock(id) ? BlockIds.ReefRock
+            : Nature.IsAnemone(id) ? BlockIds.SeaAnemone : Nature.IsSponge(id) ? BlockIds.MoreSponge0 : Nature.IsGrowth(id) ? BlockIds.ReefCrust0
+            : Nature.IsDeadInWater(id) ? BlockIds.DeadCoralInWater0 : id == BlockIds.BoneWorms ? BlockIds.FanWorms
+            : id is >= BlockIds.ColouredEelgrass and < BlockIds.ColouredEelgrass + 3 ? BlockIds.ColouredEelgrass : Modern.ItemOf(id);
         return Places.Single(p => p.Block == kind);
     }
 
@@ -198,17 +211,22 @@ public static partial class Waterlife
         return stream < 0 ? kind : null;
     }
 
-    public static bool IsCoral(ushort id) => id >= BlockIds.Coral0 && id < BlockIds.CoralEnd;
+    /// <summary>Eine der zwölf ersten Riffkorallen (<see cref="FormOf"/>)?</summary>
+    public static bool IsFirstCoral(ushort id) => id >= BlockIds.Coral0 && id < BlockIds.CoralEnd;
+
+    /// <summary>Eine lebende Riffkoralle, auch die weiteren Formen und Farben (<see cref="Nature.Corals"/>).</summary>
+    public static bool IsCoral(ushort id) => IsFirstCoral(id) || Nature.IsCoral(id);
 
     public static CoralForm FormOf(ushort coral) => (CoralForm)((coral - BlockIds.Coral0) / CoralColors);
 
     public static ushort Coral(CoralForm form, int color) => (ushort)(BlockIds.Coral0 + (int)form * CoralColors + color);
 
     /// <summary>Pflanzen und Algen, die sich im Wasser wiegen; Tiere, Korallen und Holz stehen still.</summary>
-    public static bool Sways(ushort id) => Is(id) && BlockRegistry.Get(id).Material == BlockMaterial.Plant || id is BlockIds.SeaAnemone or BlockIds.SeaPen;
+    public static bool Sways(ushort id) => Is(id) && BlockRegistry.Get(id).Material == BlockMaterial.Plant || id is BlockIds.SeaAnemone or BlockIds.SeaPen || Nature.IsAnemone(id);
 
     /// <summary>Wächst über mehrere Blöcke hinauf: Stiel unter Stiel, oben eine Spitze.</summary>
-    public static bool IsTall(ushort id) => id is BlockIds.Kelp or BlockIds.TallPondweed or BlockIds.Hornwort or BlockIds.ThongWeed;
+    public static bool IsTall(ushort id) => id is BlockIds.Kelp or BlockIds.TallPondweed or BlockIds.Hornwort or BlockIds.ThongWeed
+        or BlockIds.SpikedMilfoil or BlockIds.NorthernMilfoil or BlockIds.ParrotFeather;
 
     // ---------------- Bewegung im Bild ----------------
 

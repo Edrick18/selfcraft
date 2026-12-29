@@ -37,6 +37,6 @@ public partial class GameSession
     private void SignBlockChanged(BlockPos pos)
     {
         _signs.Refresh(pos);
-        if (_signWindow.IsOpen && _signWindow.Sign == pos && !Shelves.IsSign(_client.World.GetBlock(pos))) _signWindow.RequestClose();
+        if (_signWindow.IsOpen && _signWindow.Sign == pos && !Signs.IsWritable(_client.World.GetBlock(pos))) _signWindow.RequestClose();
     }
 }

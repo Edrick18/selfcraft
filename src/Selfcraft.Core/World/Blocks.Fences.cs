@@ -40,7 +40,7 @@ public static partial class BlockRegistry
     }
 
     /// <summary>Zustände eines Zauntors; <paramref name="state"/> ist der des ersten (beim Flechtzauntor stehen hier nur die mit der Angel rechts).</summary>
-    private static IEnumerable<BlockDef> FenceGateStates(ushort first, int count, int state, string key, string name, int tile, BlockMaterial material, float hardness) =>
+    internal static IEnumerable<BlockDef> FenceGateStates(ushort first, int count, int state, string key, string name, int tile, BlockMaterial material, float hardness) =>
         Enumerable.Range(0, count).Select(i =>
         {
             ushort id = (ushort)(first + i);

@@ -24,7 +24,7 @@ internal static partial class ShelfArt
         return Stuff(s, shade);
     }
 
-    private static (byte R, byte G, byte B, byte A) JewelIcon(Jewel j, int x, int y)
+    internal static (byte R, byte G, byte B, byte A) JewelIcon(Jewel j, int x, int y)
     {
         if (Shape(j, x, y) is { } here) return Stuff(here.Stuff, here.Shade * (0.93f + Noise(x, y, 7) * 0.14f));
         for (int d = 0; d < 4; d++)

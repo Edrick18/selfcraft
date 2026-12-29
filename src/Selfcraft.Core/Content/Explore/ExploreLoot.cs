@@ -44,12 +44,29 @@ public static class ExploreLoot
         new(ItemIds.CopperNugget, 2, 5, 4), new(ItemIds.Charcoal, 2, 6, 3), new(ItemIds.CopperWire, 1, 3, 3, Epoch.Industry),
     ];
 
+    /// <summary>Vintage Story, lootvessel-tool: Werkzeug aus Feuerstein, selten eins aus Kupfer, ein paar Münzen (dort rostige Zahnräder).</summary>
+    private static readonly Find[] Tool =
+    [
+        new(ItemIds.FlintAxe, 1, 1, 10), new(ItemIds.FlintShovel, 1, 1, 10), new(ItemIds.FlintKnife, 1, 1, 10), new(Content.Trade.TradeIds.Coin, 2, 4, 1),
+        .. new[] { MaterialPart.Axe, MaterialPart.Shovel, MaterialPart.Pickaxe, MaterialPart.Scythe, MaterialPart.Knife, MaterialPart.Sword }
+            .Select(p => new Find(ToolMaterials.Id(Metal.Copper, p), 1, 1, 1, Epoch.Copper)),
+    ];
+
+    /// <summary>Vintage Story, lootvessel-farming.</summary>
+    private static readonly Find[] Farm =
+    [
+        new(ItemIds.Basket, 1, 1, 5), new(ItemIds.HidePouch, 1, 1, 1), new(ItemIds.Feather, 3, 10, 7.5), new(ItemIds.FlaxFibers, 2, 10, 7.5), new(ItemIds.Cordage, 2, 8, 3.5),
+        new(ItemIds.CabbageSeeds, 2, 4, 7.5), new(ItemIds.DryGrass, 5, 10, 7.5), new(ToolMaterials.Id(Metal.Copper, MaterialPart.Scythe), 1, 1, 1, Epoch.Copper),
+    ];
+
     private static Find[] TableOf(JarKind kind) => kind switch
     {
         JarKind.Supply => Supply,
         JarKind.Craft => Craft,
         JarKind.Ore => Ore,
         JarKind.Treasure => Treasure,
+        JarKind.Tool => Tool,
+        JarKind.Farm => Farm,
         _ => Tech,
     };
 

@@ -29,9 +29,10 @@ public sealed partial class GameServer
     /// </summary>
     private void SpendHealing(PlayerSession s, byte slot, HealInfo heal)
     {
+        var used = s.Inventory[slot];
         if (heal.Uses > 1) s.Inventory.Wear(slot); // der Verbandskasten hält so viele Anwendungen
         else s.Inventory.Take(slot, 1);
-        if (heal.Leftover != 0) GiveOrDrop(s, new ItemStack(heal.Leftover, 1), s.Position, send: false);
+        if (heal.Leftover != 0) GiveOrDrop(s, Clays.Like(used, new ItemStack(heal.Leftover, 1)), s.Position, send: false);
         SendInventory(s);
     }
 

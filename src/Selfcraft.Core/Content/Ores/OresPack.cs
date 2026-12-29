@@ -431,6 +431,17 @@ public sealed class OresPack : ContentPack
                 yield return new ProcessRecipe(ContainerKind.BeehiveKiln, raw, BeehiveKiln.Fired(raw, open),
                     Note: $"Rohe Ziegel innen abstellen, unter jeden Rost {BeehiveKiln.FuelPerSpot} Stück Brennstoff legen, anzünden und die Ofentür schließen. "
                           + $"Offene Ofenklappen beim Fertigwerden: {open}.");
+        // Vorratsgefäß, Blumentopf und Blumenschale haben je Farbe eine eigene Kennung (World/Clays.cs)
+        foreach (ushort raw in new[] { ItemIds.RawVessel, ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl })
+        {
+            for (int open = 0; open < 4; open++)
+                foreach (bool red in new[] { false, true })
+                    if (red || open < 3) // aus blauem Ton wird es bei zwei und drei Klappen schwarz
+                        yield return new ProcessRecipe(ContainerKind.BeehiveKiln, raw, Clays.In(FireRules.Fired(raw), (int)Clays.InBeehive(red, open)),
+                            Note: $"Aus {(red ? "rotem" : "blauem")} Ton geformt, im Bienenkorbofen mit so vielen offenen Ofenklappen fertig geworden: {open}.");
+            foreach (var hue in new[] { ClayHue.Earth, ClayHue.Fire })
+                yield return new ProcessRecipe(ContainerKind.PitKiln, raw, Clays.In(FireRules.Fired(raw), (int)hue), Note: $"Aus {(hue == ClayHue.Fire ? "Feuerton" : "rotem Ton")} geformt und in der Brenngrube gebrannt.");
+        }
     }
 
     // ---------------- Lexikon ----------------
@@ -475,8 +486,9 @@ public sealed class OresPack : ContentPack
         yield return new LexiconPage("guide:schamotte", Lexicon.Metals, "Schamottesteine",
             LexiconPart.Text("Schamottesteine gibt es in drei Stufen. Sie bilden Mauern, die überall gelten, wo Feuerziegelmauern verlangt werden."),
             LexiconPart.List("Stufe 1: Feuerton, Quarz, Bauxit.", "Stufe 2: dazu Olivin.", "Stufe 3: dazu Olivin und Ilmenit."),
+            LexiconPart.Text("Aus sechs Steinen einer Stufe und Mörtel werden drei Schamotteroste. Sie gelten in Zementations- und Bienenkorbofen wie Feuerziegelroste; im Zementationsofen hält die Kohle damit 5, 10 oder 15 % länger."),
             LexiconPart.Text("Steht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff 10, 20 oder 30 % länger; die schwächste Wand zählt."),
-            LexiconPart.Recipes(OreIds.RawRefractory(1), OreIds.RawRefractory(2), OreIds.RawRefractory(3), OreIds.Wall(1)));
+            LexiconPart.Recipes(OreIds.RawRefractory(1), OreIds.RawRefractory(2), OreIds.RawRefractory(3), OreIds.Wall(1), Gratings.Of(1), Gratings.Of(2), Gratings.Of(3)));
 
         yield return new LexiconPage("guide:prospektierhacke", Lexicon.Metals, "Die Prospektierhacke",
             LexiconPart.Text($"Ein Rechtsklick auf Fels oder Erz zählt alle Erzblöcke höchstens {OreSearch.Radius} Blöcke ringsum und nennt sie mit ihrer Menge: "

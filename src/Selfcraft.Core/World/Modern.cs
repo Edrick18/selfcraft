@@ -195,7 +195,7 @@ public static class Modern
     public static IEnumerable<ModernKind> Kinds => Groups.SelectMany(g => g);
 
     public static ModernKind? KindAt(ushort id) =>
-        WoodVariants.Oak(id) is var oak && oak >= BlockIds.ModernFrom && oak < BlockIds.ModernEnd ? ByOffset[oak - BlockIds.ModernFrom] : null; // Schrank: jedes Holz
+        Clays.Base(WoodVariants.Oak(id)) is var oak && oak >= BlockIds.ModernFrom && oak < BlockIds.ModernEnd ? ByOffset[oak - BlockIds.ModernFrom] : null; // Schrank: jedes Holz, Töpfe: jeder Ton
 
     public static bool Is(ushort id) => KindAt(id) is not null;
 
@@ -204,7 +204,7 @@ public static class Modern
     /// <summary>Gruppe eines Blocks oder Gegenstands der Moderne, sonst null.</summary>
     public static ModernGroup? GroupOf(ushort id)
     {
-        id = WoodVariants.Oak(id); // ein anderes Holz gehört in dieselbe Gruppe
+        id = Clays.Base(WoodVariants.Oak(id)); // ein anderes Holz und ein anderer Ton gehören in dieselbe Gruppe
         if (StuffItems.Is(id)) return null; // Stoffe aus der Natur, sie belegen nur freie Nummern hier
         if (id >= BlockIds.ModernFrom && id < BlockIds.ModernEnd) return (ModernGroup)((id - BlockIds.ModernFrom) / BlockIds.ModernGroupSize);
         if (Tanning.Is(id)) return null; // Zwischenstufen der Verarbeitung, sie belegen nur freie Nummern hier
@@ -214,7 +214,7 @@ public static class Modern
     }
 
     /// <summary>Der Gegenstand zum Block: seine erste Kennung.</summary>
-    public static ushort ItemOf(ushort id) => KindAt(id) is { } k ? WoodVariants.Like(id, k.First) : id;
+    public static ushort ItemOf(ushort id) => KindAt(id) is { } k ? Clays.Like(id, WoodVariants.Like(id, k.First)) : id;
 
     public static int StateOf(ushort id) => id - ItemOf(id);
 

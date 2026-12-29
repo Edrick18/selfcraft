@@ -28,9 +28,9 @@ public static class MasonryPackTests
     {
         var pack = ContentPacks.Of(ContentId.Masonry);
         ushort[] all = [.. StoneWalls.All];
-        Assert.Equal(121, all.Length, "Blöcke des Pakets");
+        Assert.Equal(143, all.Length, "Blöcke des Pakets");
         Assert.True(all.SequenceEqual(all.OrderBy(i => i)) && all[0] >= pack.FirstBlock && all[^1] < pack.FirstBlock + ContentPacks.BlocksPerPack, "im eigenen Bereich, in Reihenfolge");
-        Assert.Equal(121, all.Select(Name).Distinct().Count(), "jeder heißt anders");
+        Assert.Equal(143, all.Select(Name).Distinct().Count(), "jeder heißt anders");
         foreach (ushort id in all)
         {
             var def = BlockRegistry.Get(id);
@@ -80,9 +80,9 @@ public static class MasonryPackTests
         for (int r = 0; r < StoneWalls.Worked; r++)
         {
             ushort ashlar = Masonry.Ashlar(r), polished = Masonry.Polished(r);
-            Assert.Equal(new ItemStack(StoneWalls.Cracked(r), 1), Crafted("#/#", hammer, ashlar)?.Output, "rissig " + StoneWalls.Names[r].Name);
-            Assert.Equal(new ItemStack(StoneWalls.Aged(r), 1), Crafted("##", chisel, ashlar)?.Output, "verwittert " + StoneWalls.Names[r].Name);
-            Assert.Equal(new ItemStack(StoneWalls.AgedPolished(r), 1), Crafted("##", chisel, polished)?.Output, "poliert, verwittert " + StoneWalls.Names[r].Name);
+            Assert.Equal(new ItemStack(StoneWalls.Cracked(r), 1), Crafted("#/#", hammer, ashlar)?.Output, "rissig " + StoneWalls.Names[StoneWalls.KindOf(r)].Name);
+            Assert.Equal(new ItemStack(StoneWalls.Aged(r), 1), Crafted("##", chisel, ashlar)?.Output, "verwittert " + StoneWalls.Names[StoneWalls.KindOf(r)].Name);
+            Assert.Equal(new ItemStack(StoneWalls.AgedPolished(r), 1), Crafted("##", chisel, polished)?.Output, "poliert, verwittert " + StoneWalls.Names[StoneWalls.KindOf(r)].Name);
         }
     }
 

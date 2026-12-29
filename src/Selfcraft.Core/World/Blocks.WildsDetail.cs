@@ -41,10 +41,10 @@ public static partial class BlockIds
 
     public static bool IsErratic(ushort id) => id >= Erratic0 && id < Rubble0 || Rocks.IsErratic(id);
 
-    public static bool IsMossyErratic(ushort id) => IsErratic(id) && (id - (StoneRocks.IsErratic(id) ? StoneRocks.Erratic0 : Rocks.IsErratic(id) ? Rocks.Erratic0 : Erratic0)) % 2 == 1;
+    public static bool IsMossyErratic(ushort id) => IsErratic(id) && (id - (MoreRocks.IsErratic(id) ? MoreRocks.Erratic(0, false) : StoneRocks.IsErratic(id) ? StoneRocks.Erratic0 : Rocks.IsErratic(id) ? Rocks.Erratic0 : Erratic0)) % 2 == 1;
 
     /// <summary>Gestein eines Findlings oder von Geröll, Stelle in <see cref="BlockRegistry.StainedRocks"/>.</summary>
-    public static int RockIn(ushort id) => StoneRocks.IsErratic(id) ? Rocks.Grouped + (id - StoneRocks.Erratic0) / 2 : StoneRocks.IsRubble(id) ? Rocks.Grouped + id - StoneRocks.Rubble0
+    public static int RockIn(ushort id) => MoreRocks.RockIn(id) is var more and >= 0 ? Rocks.Count + more : StoneRocks.IsErratic(id) ? Rocks.Grouped + (id - StoneRocks.Erratic0) / 2 : StoneRocks.IsRubble(id) ? Rocks.Grouped + id - StoneRocks.Rubble0
         : Rocks.IsErratic(id) ? WildRocks + (id - Rocks.Erratic0) / 2 : Rocks.IsRubble(id) ? WildRocks + id - Rocks.Rubble0
         : id < Rubble0 ? (id - Erratic0) / 2 : id - Rubble0;
 
@@ -59,10 +59,10 @@ public static partial class BlockIds
     public static bool IsStump(ushort id) => id >= Stump0 && id < RootPlate;
 
     /// <summary>Findling aus diesem Gestein (anderer Fels wird zu gewöhnlichem Stein).</summary>
-    public static ushort ErraticOf(ushort rock, bool mossy) => RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Erratic(RockIndex(rock) - Rocks.Grouped, mossy) :
+    public static ushort ErraticOf(ushort rock, bool mossy) => MoreRocks.IndexOf(rock) is var more and >= 0 ? MoreRocks.Erratic(more, mossy) : RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Erratic(RockIndex(rock) - Rocks.Grouped, mossy) :
         (ushort)((RockIndex(rock) is var i && i < WildRocks ? Erratic0 + 2 * i : Rocks.Erratic0 + 2 * (i - WildRocks)) + (mossy ? 1 : 0));
 
-    public static ushort RubbleOf(ushort rock) => RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Rubble(RockIndex(rock) - Rocks.Grouped)
+    public static ushort RubbleOf(ushort rock) => MoreRocks.IndexOf(rock) is var more and >= 0 ? MoreRocks.Rubble(more) : RockIndex(rock) >= Rocks.Grouped ? StoneRocks.Rubble(RockIndex(rock) - Rocks.Grouped)
         : (ushort)(RockIndex(rock) is var i && i < WildRocks ? Rubble0 + i : Rocks.Rubble0 + i - WildRocks);
 
     private static int RockIndex(ushort rock) => System.Math.Max(0, System.Array.IndexOf(BlockRegistry.StainedRocks, rock));

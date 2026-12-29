@@ -14,12 +14,12 @@ public static class HandFed
     /// <summary>So viele Stücke legt ein Klick mit Strg hinein, wie am Rennofen in Vintage Story.</summary>
     public const int Many = 5;
 
-    public static bool Is(ContainerKind kind) => kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.StampMill or ContainerKind.Oven or ContainerKind.Bloomery;
+    public static bool Is(ContainerKind kind) => kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.LargeTrough or ContainerKind.StampMill or ContainerKind.Oven or ContainerKind.Bloomery;
 
     public static bool Is(ushort block) => Is(ContainerRules.KindOf(block));
 
-    /// <summary>Der Block, bei dem der Inhalt steht: beim Pochwerk die untere Hälfte.</summary>
-    public static BlockPos Foot(BlockPos pos, ushort block) => Draft.StampFoot(pos, block);
+    /// <summary>Der Block, bei dem der Inhalt steht: beim Pochwerk die untere Hälfte, beim großen Trog die linke.</summary>
+    public static BlockPos Foot(BlockPos pos, ushort block) => Content.FurnishIds.IsTroughRight(block) ? Content.FurnishIds.TroughOther(pos, block) : Draft.StampFoot(pos, block);
 
     /// <summary>Gehört das hier hinein, auch wenn gerade kein Platz ist? Dann nimmt derselbe Klick nichts heraus.</summary>
     public static bool Belongs(ContainerKind kind, ItemStack held) => !held.IsEmpty && (kind == ContainerKind.Oven
@@ -96,8 +96,10 @@ public static class HandFed
             case ContainerKind.Henbox:
                 int eggs = shown?.Count(s => !s.IsEmpty) ?? 0, fertile = shown?.Count(s => !s.IsEmpty && s.Id == ItemIds.FertileEgg) ?? 0;
                 return eggs == 0 ? "Leer" : (eggs == 1 ? "1 Ei" : $"{eggs} Eier") + (fertile == 0 ? "" : eggs == 1 ? ", befruchtet" : fertile == eggs ? ", alle befruchtet" : $", davon {fertile} befruchtet");
-            case ContainerKind.Trough:
+            case ContainerKind.Trough or ContainerKind.LargeTrough:
                 return At(0).IsEmpty ? "Leer" : $"{At(0).Count} von {Chickens.TroughRoom(At(0).Id)} Stück: {Name(At(0))}";
+            case ContainerKind.Gomoku:
+                return Content.Gomoku.Standing(shown ?? []);
             case ContainerKind.StampMill:
                 string raw = At(ContainerRules.MachineInSlot) is { IsEmpty: false } ore ? $"Im Trog: {ore.Count} {Name(ore)}" : "";
                 string done = At(ContainerRules.MachineOutSlot) is { IsEmpty: false } crushed ? $"Fertig: {crushed.Count} {Name(crushed)}" : "";

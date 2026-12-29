@@ -50,11 +50,11 @@ public static partial class Models
         const int covers = 6; // so viele Deckungen liegen vorn in der Gruppe Deckstoffe
         var kind = Roofs.KindOf(id);
         int deck = Modern.Tile(ModernGroup.Roofing, 0), level = (int)MathF.Floor(oy), clay = Roofs.IsCeramic(kind) ? Roofs.TileOf(kind) : -1;
-        // Bambus und altes Stroh (Paket Deko) rücken wie die vorderen Deckungen von Reihe zu Reihe
-        int own = kind is World.RoofKind.Bamboo or World.RoofKind.AgedThatch ? Roofs.TileOf(kind) : -1;
+        // Bambus, altes Stroh (Paket Deko) und Bretter rücken wie die vorderen Deckungen von Reihe zu Reihe
+        int own = kind is World.RoofKind.Bamboo or World.RoofKind.AgedThatch || Roofs.IsWooden(kind) ? Roofs.TileOf(kind) : -1;
         int sod = Earthen.Tile(Earthen.TileSod), stalks = Earthen.Tile(Earthen.TileStalks), tufts = Earthen.Tile(Earthen.TileTufts); // Erddach: die Halme stehen an jeder Stelle anders
         var spot = Gen.Hashing.Hash(0x5e1f, (int)MathF.Floor(ox), level, (int)MathF.Floor(oz));
-        float row = kind == World.RoofKind.Copper ? (level & 1) * 0.5f : (level & 3) * 0.25f;
+        float row = kind == World.RoofKind.Copper || Roofs.IsWooden(kind) ? (level & 1) * 0.5f : (level & 3) * 0.25f;
         foreach (var f in RoofFaces(id, mask))
         {
             var c = f.Corners;

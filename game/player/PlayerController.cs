@@ -659,7 +659,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
-        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
         bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
@@ -751,6 +751,7 @@ public partial class PlayerController : Node3D
                 (yaw, tip) = (-22, -18);
                 at.Y = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.088f + 0.3f * size.Y * sc;
             }
+            if (Selfcraft.Core.Content.GlazeIds.IsTileItem(id)) (at.X, at.Y) = (at.X + 0.06f * side, at.Y - 0.2f); // die dünne Platte liegt am Boden ihrer Form und schwebte sonst über der Faust
             var facing = new Basis(Vector3.Right, Mathf.DegToRad(tip)) * new Basis(Vector3.Up, Mathf.DegToRad(yaw * side));
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(sc, sc, sc)), at);
         }
@@ -1355,6 +1356,13 @@ public partial class PlayerController : Node3D
                 _placeTimer = 1e9;
                 return;
             }
+            // Laterne mit Silber, Gold oder Elektrum auslegen (einmal je Klick)
+            if (!KeyMap.Held(GameAction.Sneak) && Lanterns.Lined(id, Lanterns.LiningOf(held)) is not null)
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
             // Schmuck: einen Blumentopf über eine Pflanze stülpen, einen Wandbehang nach unten verlängern
             if (Decor.TakesClick(held.Id, id) && !KeyMap.Held(GameAction.Sneak))
             {
@@ -1418,6 +1426,7 @@ public partial class PlayerController : Node3D
     /// <summary>Die Stelle des Blocks, auf die der Blick zeigt (Platz im Regal, <see cref="Shelves.Aim"/>).</summary>
     private PlaceSpot AimSpot(in RayHit hit, ushort block) => Hives.Is(block) || Hives.IsExtractor(block)
         ? Hives.Aim(hit.Block, block, AimEye, AimLook, hit.Distance) // welches Rähmchen, welche Wabe
+        : Selfcraft.Core.Content.FurnishIds.IsGomoku(block) ? Selfcraft.Core.Content.Gomoku.Aim(hit.Block, block, AimEye, AimLook) // welche Kreuzung
         : Shelves.Aim(hit.Block, block, AimEye, AimLook, hit.Distance);
 
     /// <summary>Nummer der getroffenen Seite, wie in <c>PowerNet.Dirs</c>: 0 +X, 1 −X, 2 +Y, 3 −Y, 4 +Z, 5 −Z.</summary>
@@ -1430,6 +1439,7 @@ public partial class PlayerController : Node3D
         if (SneakBag(block, held, top) is { } bag) return bag; // Tasche hinstellen oder aufnehmen
         if (TreeSeeds.IsSeed(held)) return top && Soil.CanPlant(block); // Baumsamen in den Boden stecken
         if (GroundPiles.BuildsOn(block, held)) return false; // Steine auf einen Haufen bauen
+        if (Selfcraft.Core.Content.FurnishIds.IsLabelChest(block) || Selfcraft.Core.Content.FurnishIds.IsGomoku(block)) return held == 0; // beschriften, Brett abräumen
         var kind = ContainerRules.KindOf(block);
         if (kind is ContainerKind.Campfire or ContainerKind.GroundStorage or ContainerKind.PitKiln or ContainerKind.FirewoodPile or ContainerKind.Stove)
             return (held != 0 || GroundPiles.IsPlace(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
@@ -1812,7 +1822,7 @@ public partial class PlayerController : Node3D
         if (!Fences.IsPart(stack.Id) && (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, look, face < 0 ? 255 : face, spot, sneak))
             : !Bulk.FindsPlace(stack.Id) && PlayerBody.InWayOf(_body.Position, pos, MachineFacings.Placed(stack.Id, look)))) return; // Lampen: an der Wand stören sie nicht, das weiß der Server
         // Aufrecht oder nicht (Halbblock, Stamm), entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
-        if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id)) && sneak != _lastSentSneak)
+        if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id) || MoreWoods.CanLay(stack.Id)) && sneak != _lastSentSneak)
         {
             _sendTimer = 0;
             SendMove(0, sneak);

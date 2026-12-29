@@ -187,7 +187,7 @@ public sealed partial class GameServer
     {
         var recipe = Recipes.Match(s.Grid, out _, out int[] take);
         if (recipe is null) return false;
-        var output = ForageCrafted(StowageCrafted(recipe, s.Grid), s.Grid); // Paket Chests: die Kiste behält ihr Schild; Paket Forage: der Käse sein Alter
+        var output = Clays.Crafted(ForageCrafted(StowageCrafted(recipe, s.Grid), s.Grid), s.Grid); // Paket Chests: die Kiste behält ihr Schild; Paket Forage: der Käse sein Alter
         if (toInventory)
         {
             if (!s.Inventory.CanFit(output)) return false;

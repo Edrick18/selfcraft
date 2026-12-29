@@ -17,7 +17,7 @@ public partial class PlayerController
         var box = ItemMeshes.Get(id).GetAabb();
         bool wall = Decor.IsOnWall(id), rug = Decor.IsRug(id);
         float size = wall ? MathF.Min(0.32f / box.Size.X, 0.22f / box.Size.Y)
-            : (rug ? 0.27f : id == Decor.FlowerPot ? 0.15f : 0.2f) / box.Size.X;
+            : (rug ? 0.27f : Clays.Base(id) == Decor.FlowerPot ? 0.15f : 0.2f) / box.Size.X;
         var facing = new Basis(Vector3.Right, Mathf.DegToRad(wall ? 5 : rug ? 26 : 16)) * new Basis(Vector3.Up, Mathf.DegToRad(-24 * side));
         // Daumen und Zeigefinger blieben sonst vor der Form stehen
         float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (wall ? 0.082f : rug ? 0.11f : 0.095f);

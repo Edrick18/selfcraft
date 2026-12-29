@@ -20,6 +20,9 @@ public static class RuinClutter
     /// <summary>Anteil der Stücke an der Decke, an der Wand und angelehnt; der Rest steht frei auf dem Boden.</summary>
     private const double HangShare = 0.13, WallShare = 0.15, LeanShare = 0.1;
 
+    /// <summary>Trockene Kadaver und alte Heuballen, als Anteil an der Zahl der Stücke.</summary>
+    private const double CarcassShare = 0.07, HayShare = 0.06;
+
     private readonly record struct Spot(BlockPos Pos, double Roll, int Facing, bool Passage);
 
     internal static (BlockPos Pos, ushort Id)[] Of(StructurePlan plan, IReadOnlyDictionary<BlockPos, ushort> blocks, IReadOnlyList<StructureChest> chests,
@@ -136,8 +139,56 @@ public static class RuinClutter
         Put(wall, ClutterSpot.Wall, Quota(WallShare, 1410));
         Put(lean, ClutterSpot.Lean, Quota(LeanShare, 1411));
         Put(floor, ClutterSpot.Floor, count);
+        // Vertrocknete Kadaver und altes Heu (Gruppe Natur), wenige und zusätzlich: Über einen Kadaver tritt man hinweg, ein Ballen liegt nur, wo er keinem im Weg ist
+        int beasts = Quota(CarcassShare, 1412), bales = Quota(HayShare, 1413);
+        foreach (var spot in floor.OrderByDescending(s => s.Roll).ThenBy(s => plan.Local(s.Pos.X, s.Pos.Z)).ThenBy(s => s.Pos.Y))
+        {
+            if (beasts + bales <= 0) break;
+            var p = spot.Pos;
+            if (placed.ContainsKey(p) || Around.Any(d => d.Y == 0 && placed.ContainsKey(new BlockPos(p.X + d.X, p.Y, p.Z + d.Z)))) continue;
+            var (x, z) = plan.Local(p.X, p.Z);
+            double pick = Hashing.Unit(plan.Seed + 1414, x, p.Y, z);
+            bool walled = Full(p.X + Back[spot.Facing].X, p.Y, p.Z + Back[spot.Facing].Z);
+            if (bales > 0 && !spot.Passage && Spare(p))
+            {
+                placed[p] = Nature.HayPlaced(BlockIds.OldHay, pick < 0.4 ? 2 : (pick < 0.7) == ((plan.Rotation & 1) == 0) ? 0 : 4);
+                bales--;
+            }
+            else if (beasts > 0)
+            {
+                placed[p] = Nature.Carcass(pick < 0.3 && walled ? 4 : (int)(pick * 97 % 5) is var kind && kind == 4 ? 5 : kind, spot.Facing);
+                beasts--;
+            }
+        }
+        PutFinds();
         return [.. placed.Select(kv => (kv.Key, kv.Value))];
+
+        // Paket Furnish, ab der Eisenzeit: Schrotthaufen, und in jeder dritten größeren Ruine eine Gold- oder Eulentruhe an einer Wand
+        void PutFinds()
+        {
+            if (plan.Def.Epoch < Items.Epoch.Iron) return;
+            double Luck(int salt) => Hashing.Unit(plan.Seed + salt, count, 1, 0);
+            bool Alone(BlockPos p) => !placed.ContainsKey(p) && !Around.Any(d => d.Y == 0 && placed.ContainsKey(new BlockPos(p.X + d.X, p.Y, p.Z + d.Z)));
+            // rückwärts gewürfelt: Sonst stritten sie mit dem Kram um dieselben Stellen
+            if (plan.Def.Radius >= 9 && Luck(1420) < TreasureChance
+                && lean.Where(s => !s.Passage && Alone(s.Pos) && Spare(s.Pos)).OrderByDescending(s => s.Roll).ThenBy(s => plan.Local(s.Pos.X, s.Pos.Z)).ThenBy(s => s.Pos.Y).ToList() is { Count: > 0 } nooks)
+                placed[nooks[0].Pos] = Content.FurnishIds.TreasureId(Luck(1421) < 0.4 ? 0 : 1, Luck(1422) < 0.6, nooks[0].Facing);
+            int heaps = (int)(Luck(1423) * (plan.Def.Radius >= 12 ? 5 : 3));
+            foreach (var s in floor.Where(s => !s.Passage).OrderByDescending(s => s.Roll).ThenBy(s => plan.Local(s.Pos.X, s.Pos.Z)).ThenBy(s => s.Pos.Y).ToList())
+            {
+                if (heaps <= 0) return;
+                if (!Alone(s.Pos)) continue;
+                var (x, z) = plan.Local(s.Pos.X, s.Pos.Z);
+                int kind = Hashing.Unit(plan.Seed + 1424, x, s.Pos.Y, z) switch { < 0.35 => 0, < 0.65 => 1, < 0.85 => 2, _ => 3 };
+                bool wall = kind == 3 && lean.Any(w => w.Pos == s.Pos);
+                placed[s.Pos] = (ushort)(Content.FurnishIds.Scrap + (wall ? 4 + s.Facing : kind));
+                heaps--;
+            }
+        }
     }
+
+    /// <summary>Anteil der größeren Ruinen ab der Eisenzeit, in denen eine Gold- oder Eulentruhe steht.</summary>
+    private const double TreasureChance = 0.33;
 
     /// <summary>Wohin der Rücken eines Stücks je Blickrichtung zeigt (0 Norden).</summary>
     private static readonly (int X, int Z)[] Back = [(0, -1), (1, 0), (0, 1), (-1, 0)];

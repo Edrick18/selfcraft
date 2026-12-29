@@ -47,6 +47,8 @@ public static class BodyIcons
     public static ushort Subject(ushort id)
     {
         if (WoodVariants.Of(id) > 0) return Is(id) ? WoodVariants.Like(id, Subject(WoodVariants.Oak(id))) : (ushort)0; // wie in Eiche, im eigenen Holz
+        if (Clays.Of(id) > 0) return Clays.Like(id, Subject(Clays.Base(id))); // farbige Keramik ebenso
+        if (Lanterns.Has(id)) return Lamps.Of(id)!.First; // angebracht wie stehend, im eigenen Metall
         if (BigGates.Is(id)) return BigGates.Item(BigGates.WoodOf(id), BigGates.IsHinge(id) ? BigGates.SizeOf(id) : GateSize.Square); // das ganze Tor (ein Teil weiß seine Größe nicht: BigGates.Seen)
         if (id != BlockIds.Construct && Chiseled.Is(id)) return Subject(Chiseled.MaterialOf(id));
         if (Clutter.PieceOf(id) is { } thing) // Ruinen-Zierat: jedes Stück in seiner Form; nur bei Lampen sieht man, ob sie heil sind
@@ -145,7 +147,7 @@ public static class BodyIcons
     /// Das Bild eines bestimmten Stücks: eine Schusswaffe mit ihren Teilen, ein Schaft in seinem Holz, ein volles Rähmchen (<see cref="HeldLook"/>). Wird nicht behalten.
     /// </summary>
     public static byte[] Render(ItemStack s, GunBook? book) =>
-        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.WoodOf(s) > 0 ? Models.Item(s, book) : Models.IconBody(s.Id)));
+        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.WoodOf(s) > 0 || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
 
     internal static byte[] Render(ushort itemId, View view) => Render(itemId, view, Models.IconBody(itemId));
 

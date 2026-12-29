@@ -34,6 +34,7 @@ public static class Tidy
             int by = Rank(a.Id).CompareTo(Rank(b.Id));
             if (by == 0) by = a.Id.CompareTo(b.Id);
             if (by == 0) by = a.Extra.CompareTo(b.Extra);
+            if (by == 0) by = a.Hue.CompareTo(b.Hue);
             if (by == 0) by = a.Data.CompareTo(b.Data);
             return by != 0 ? by : b.Count.CompareTo(a.Count);
         });

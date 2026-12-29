@@ -258,7 +258,10 @@ public static class CastleMechanicsIndustryStructureTests
     }
 
     private static bool Faced(ushort id) =>
-        Ladders.Is(id) || TorchHolders.Is(id) || Rotors.Is(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || Anvils.Is(id) || Facings.Has(id) || Wrecks.Is(id);
+        Ladders.Is(id) || TorchHolders.Is(id) || Rotors.Is(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || Anvils.Is(id) || Facings.Has(id) || Wrecks.Is(id) || Hay(id);
+
+    /// <summary>Alter Heuballen, stehend oder liegend: Seine Achse dreht sich mit.</summary>
+    private static bool Hay(ushort id) => id is >= BlockIds.OldHay and < BlockIds.OldHay + 3;
 
     /// <summary>Zu welcher Seite das Wellenende festhängt (0 Norden, 1 Osten, 2 Süden, 3 Westen).</summary>
     private static int Held(int axis, int look) => axis == 0 ? (look == 2 ? 3 : 1) : look == 2 ? 0 : 2;
@@ -266,6 +269,12 @@ public static class CastleMechanicsIndustryStructureTests
     private static void CheckFacing(string key, int rot, BlockPos p, ushort id0, ushort id)
     {
         string where = $"{key} (Drehung {rot}): Block bei Plan {p}";
+        if (Hay(id0))
+        {
+            ushort x = Nature.HayPlaced(BlockIds.OldHay, 4), z = Nature.HayPlaced(BlockIds.OldHay, 0);
+            Assert.Equal((rot & 1) == 0 ? id0 : id0 == x ? z : id0 == z ? x : id0, id, where);
+            return;
+        }
         if (Wrecks.EntryOf(id0) is { } e)
         {
             Assert.True(Wrecks.Is(id, e.Kind), $"{where}: {e.Name} bleibt {e.Name}");

@@ -106,8 +106,8 @@ public sealed partial class GameServer
             case var _ when Content.FloraIds.Grows(block): // Paket Flora: Saguaro, Papyrus
                 FloraTimerDone(pos, block, temp);
                 break;
-            case BlockIds.ResinLogPicked:
-                SetPlant(pos, BlockIds.ResinLog);
+            case BlockIds.ResinLogPicked or MoreWoods.AcaciaResinPicked:
+                SetPlant(pos, WildStuffs.WithResin(block, true));
                 break;
             case BlockIds.CattailCut or BlockIds.CattailCutInWater:
                 if (temp > WildStuffs.CattailMinTemp) SetPlant(pos, WildStuffs.GrownFrom(block));

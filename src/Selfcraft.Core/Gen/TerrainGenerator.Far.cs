@@ -352,6 +352,8 @@ public sealed partial class TerrainGenerator
     private (ushort Top, ushort Flank, int Deep) FarSurface(int x, int z, in Ground g, int drop, int cell = 1)
     {
         var (kind, top, under, deep) = SurfaceOf(x, z, g, drop, firn: false);
+        if (g.Flooded && top == BlockIds.Gravel && Muddy(x, z, g.Height, g.Water)) top = under = MoreEarth.MuddyGravel;
+        (top, under) = (LocalGround(top, x, z), LocalGround(under, x, z));
         if (IsRedClay(x, z, g, kind, top)) return (BlockIds.RedClay, BlockIds.RedClay, deep);
         if (kind != SurfaceKind.River && g.Height >= Sea - 6 && g.Height <= Sea + 1 && ClayAt(x, z)) return (g.Height < Sea ? BlockIds.Clay : top, BlockIds.Clay, deep);
         if (cell < PeatFarCell && Soil.IsGrass(top) && PeatAt(x, z, g, drop) is > 0 and var peat) return (PeatTop(x, z), peat > 1 ? BlockIds.Peat : under, deep);
@@ -410,8 +412,10 @@ public sealed partial class TerrainGenerator
             if (high) FarLayers(tile, i, spot, grown ? 255 : was![i], lowest, down is 1 or -1 ? down : 0, down / side, At);
             if (!grown) continue;
             var rocks = At(spot.X, spot.Z, spot.H);
-            tile.Flank[i] = rocks.At(spot.H - 1, out _);
-            if (bare) tile.Top[i] = rocks.At(spot.H, out _);
+            var ground = GroundAt(spot.X, spot.Z);
+            var beds = ground.Height == spot.H ? StoneBedsAt(spot.X, spot.Z, ground, DropAt(spot.X, spot.Z, spot.H)) : null;
+            tile.Flank[i] = Bedded(beds, rocks.At(spot.H - 1, out _), spot.H - 1);
+            if (bare) tile.Top[i] = Bedded(beds, rocks.At(spot.H, out _), spot.H);
         }
     }
 
@@ -467,11 +471,12 @@ public sealed partial class TerrainGenerator
         // Wo die Erzeugung Firn gesetzt hat, liegt gleich darunter Fels, auch wenn er taut
         if (SurfaceOf(x, z, g, drop) is { Top: BlockIds.Firn } firn) deep = System.Math.Min(deep, firn.Deep);
         RockColumns? rocks = null;
+        var beds = StoneBedsAt(x, z, g, drop);
         for (int y = from + 1; y <= to; y++)
         {
             int depth = System.Math.Max(0, g.Height - y);
             ushort id = depth == 0 ? top : depth <= deep ? under : BlockIds.Stone;
-            wall[y] = id == BlockIds.Stone ? (rocks ??= rocksAt(x, z, g.Height)).At(g.Height - depth, out _) : id;
+            wall[y] = id == BlockIds.Stone ? Bedded(beds, (rocks ??= rocksAt(x, z, g.Height)).At(g.Height - depth, out _), g.Height - depth) : id;
         }
     }
 }

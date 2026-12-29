@@ -200,6 +200,16 @@ In der Wüste und am Strand stützt du einen Gang mit Brettern oder Stein, bevor
 	In the desert and on the beach, shore up a tunnel with planks or stone before you dig on.
 Eine hohe Säule kommt von selbst herunter: Nimm immer wieder den untersten Block und bleib daneben stehen.
 	A tall column comes down by itself: keep taking the lowest block and stay standing next to it.
+Jedes Gestein hat seinen Sand
+	Every rock has its own sand
+Sand und Kies haben die Farbe des Felses, aus dem sie zerrieben sind: weiß über Kreide, fast schwarz über Basalt, rot über Bauxit. So siehst du am Ufer, was darunter liegt. Beim Herstellen, Sieben, Waschen und Brennen zählen alle Sorten gleich, auch gemischt.
+	Sand and gravel have the color of the rock they were ground from: white above chalk, almost black above basalt, red above bauxite. So on the shore you can see what lies below. For crafting, sifting, panning and firing, all kinds count the same, even mixed.
+Matschiger Kies liegt in regenreichen Gegenden am tiefen Grund der Gewässer.
+	Muddy gravel lies on the deep bottom of waters in rainy regions.
+Schmutziger und schlammiger Kies aus alten Ruinen ist zum Verbauen und Auswaschen zu dreckig.
+	Dirty and sludgy gravel from old ruins is too filthy for building and panning.
+Knochenerde aus Ruinen kommt in die Waschpfanne: Darin stecken Knochen, Pfeilspitzen und manchmal Schmuck.
+	Bony soil from ruins goes into the panning dish: it holds bones, arrowheads and sometimes jewelry.
 Flüsse und Strömung
 	Rivers and currents
 Das Land liegt in großen Kontinenten, zwischen ihnen weite Meere: Rund zwei Fünftel der Welt sind Wasser. Flüsse entspringen in den Bergen, nehmen unterwegs Bäche auf, werden breiter und enden im Meer oder in einem See.

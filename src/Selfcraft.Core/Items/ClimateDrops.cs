@@ -38,15 +38,20 @@ public static class ClimateDrops
                 Add(BlockIds.Sand, 1);
                 Add(ItemIds.StoneChunk, StoneChance);
                 break;
-            case BlockIds.CactusStem or BlockIds.CactusArms or BlockIds.CactusTop or BlockIds.OrganCactus:
+            case BlockIds.CactusStem or BlockIds.CactusArms or BlockIds.CactusTop:
                 Add(ItemIds.Stick, CactusSticks, 0.5);
+                break;
+            case BlockIds.OrganCactus: // mit dem Messer sauber am Fuß geschnitten, wächst er woanders weiter
+                if (tool?.Kind == ToolKind.Knife) Add(BlockIds.OrganCactus, 1);
+                else Add(ItemIds.Stick, CactusSticks, 0.5);
                 break;
             case BlockIds.BarrelCactus: // geschnitten die zähen Fasern unter der Haut, sonst nimmt man ihn wie in Vintage Story mit
                 if (cuts) Add(ItemIds.DryGrass, 1.5, 0.5);
                 else Add(BlockIds.BarrelCactus, 1);
                 break;
             case BlockIds.PricklyPear:
-                Add(ItemIds.CactusFig, PearBerries, 1);
+                if (cuts) Add(BlockIds.PricklyPear, 1); // die ganze Pflanze zum Setzen, sonst nur ihre Früchte
+                else Add(ItemIds.CactusFig, PearBerries, 1);
                 break;
             case BlockIds.DryShrub or BlockIds.Broom:
                 Add(ItemIds.Stick, ShrubSticks, 0.4);

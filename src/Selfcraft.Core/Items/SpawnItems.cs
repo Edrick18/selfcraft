@@ -88,7 +88,7 @@ public static class SpawnItems
             extra |= kind.Index + 1 | (held.Id == ItemIds.Spawn ? SpawnBit : 0);
             data = held.Data; // wie frisch er war, falls man ihn wieder herausnimmt
         }
-        return used == 0 ? null : new ItemStack(ItemIds.SpawnCrock, 1, data, extra);
+        return used == 0 ? null : Clays.Like(crock, new ItemStack(ItemIds.SpawnCrock, 1, data, extra));
     }
 
     /// <summary>Räumt den offenen Ansatz wieder aus: Pilz oder Brut und das Trockengras kommen heraus, das Wasser ist verloren.</summary>
@@ -107,12 +107,12 @@ public static class SpawnItems
         crock.Id is ItemIds.Crock or ItemIds.SpawnCrock && IsPart(held) || crock.Id == ItemIds.SpawnCrock && Cooking.IsSealant(held);
 
     /// <summary>Versiegelt: Ab jetzt zählt die warme Zeit.</summary>
-    public static ItemStack Seal(ItemStack crock) => new(ItemIds.SpawnCrockSealed, 1, 0, crock.Extra & KindBits);
+    public static ItemStack Seal(ItemStack crock) => Clays.Like(crock, new ItemStack(ItemIds.SpawnCrockSealed, 1, 0, crock.Extra & KindBits));
 
     /// <summary>Lässt den versiegelten Topf so viele Minuten in der Wärme stehen; am Ende ist er durchwachsen.</summary>
     public static ItemStack Grow(ItemStack crock, int minutes) =>
         crock.Id != ItemIds.SpawnCrockSealed ? crock
-        : crock.Data + minutes >= ShroomFarm.CrockMinutes ? new ItemStack(ItemIds.SpawnCrockGrown, 1, 0, crock.Extra)
+        : crock.Data + minutes >= ShroomFarm.CrockMinutes ? Clays.Like(crock, new ItemStack(ItemIds.SpawnCrockGrown, 1, 0, crock.Extra))
         : crock with { Data = crock.Data + minutes };
 
     /// <summary>Wie weit der versiegelte Topf durchwachsen ist, 0 bis 1.</summary>

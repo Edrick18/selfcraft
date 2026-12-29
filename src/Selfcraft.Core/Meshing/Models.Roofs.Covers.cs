@@ -25,6 +25,7 @@ public static partial class Models
                 case RoofKind.Shingle: ShingleCover(p); break;
                 case var k when Roofs.IsCeramic(k): TileCover(p); break;
                 case RoofKind.Bamboo: BambooCover(p); break; // Content/Deco/Models.DecoRoofs.cs
+                case var k when Roofs.IsWooden(k): BoardCover(p); break; // Models.Roofs.Boards.cs
                 case RoofKind.Slate: SlateCover(p); break;
                 case RoofKind.Copper: CopperCover(p); break;
                 case RoofKind.Earth: EarthCover(p); break; // Models.Roofs.Earth.cs
@@ -44,7 +45,7 @@ public static partial class Models
             float h = _kind switch
             {
                 RoofKind.Thatch or RoofKind.AgedThatch or RoofKind.Earth => 4.4f, RoofKind.Shingle => 2.3f, var k when Roofs.IsCeramic(k) => 2.6f,
-                RoofKind.Slate => 1.9f, RoofKind.Copper => 1.35f, RoofKind.Bamboo => 2.4f, _ => 2.2f,
+                RoofKind.Slate => 1.9f, RoofKind.Copper => 1.35f, RoofKind.Bamboo => 2.4f, var k when Roofs.IsWooden(k) => 2.1f, _ => 2.2f,
             };
             const int snow = BlockRegistry.TileSnow;
             var (from, to) = Span(p, eave - 0.8f);

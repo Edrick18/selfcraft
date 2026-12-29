@@ -47,7 +47,7 @@ public static class Digging
     private static bool IsOre(ushort id) => Minerals.IsOre(id) || id is Glazing.QuartzVein or Glazing.GoldVein
         || Content.OreIds.IsOreBlock(id) && id != Content.OreIds.Meteorite;
 
-    private static bool IsClay(ushort id) => id is BlockIds.Clay or BlockIds.RedClay;
+    private static bool IsClay(ushort id) => id is BlockIds.Clay or BlockIds.RedClay or MoreEarth.FireClay;
 
     /// <summary>
     /// Wie gut das passende Werkzeug hier greift. In Kies, Schnee und Ton hilft auch die beste Schaufel weniger als in lockerer Erde.

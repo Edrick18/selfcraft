@@ -92,7 +92,7 @@ public sealed partial class PlayerModel : Node3D
 
         for (int i = 1; i < _bones.Length; i++) _bones[i].Position = PlayerShapes.JointAt((Bone)i, look.Build);
         float bare = PlayerShapes.ArmHalf(look.Build), bulk = 0;
-        var shape = _mannequin ? PlayerShapes.Mannequin(look.Build, _parts) : PlayerShapes.Build(look, _worn, _parts);
+        var shape = _mannequin ? PlayerShapes.Mannequin(look.Build, _parts, _worn) : PlayerShapes.Build(look, _worn, _parts);
         foreach (var part in shape)
         {
             if (part.Bone == Bone.ShoulderRight) bulk = MathF.Max(bulk, MathF.Max(-part.Min.X, part.Max.X) - bare);

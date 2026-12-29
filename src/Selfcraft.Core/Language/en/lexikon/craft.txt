@@ -248,8 +248,10 @@ Woher der Ton kommt
 	Where clay comes from
 Blauer Ton liegt am Ufer und unter dem Meeresspiegel, roter Ton in Flecken unter der Grasnarbe (nicht in Wüste und Kälte). Ein Block gibt 4 bis 5 Klumpen, beide formt man gleich.
 	Blue clay lies along the shore and below sea level, red clay in patches under the turf (not in deserts or cold regions). One block gives 4 to 5 lumps, and both are shaped the same way.
-Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl.
-	Fire clay is needed for firebricks and the clay oven. It is made from clay lumps and ground flint.
+Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl; fertig liegt er als Feuertonerde in hellen Nestern in Sand und Kies aus Bauxit. Auch Geschirr und Gussformen lassen sich daraus formen.
+	Fire clay is needed for fire bricks and the oven. It is made from clay lumps and flint powder; ready to use, it lies as fire clay soil in pale pockets in bauxite sand and gravel. Tableware and casting molds can be shaped from it too.
+Der Ton entscheidet über die Farbe der gebrannten Ware, im Bienenkorbofen auch die Klappen (siehe Bienenkorbofen).
+	The clay decides the color of the fired ware, and in the beehive kiln the hatches do too (see beehive kiln).
 Bogenholz schnitzt du auf dieselbe Weise, aber mit einem Messer in der Hand (siehe Bogenbau).
 	Bow wood is carved in the same way, but with a knife in your hand (see Bow making).
 Geformtes ist noch roh: Es muss in der Brenngrube gebrannt werden. Geklopfte Köpfe legst du im Raster über einen Stock.

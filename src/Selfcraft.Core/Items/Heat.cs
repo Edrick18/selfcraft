@@ -161,7 +161,7 @@ public static class Heat
         ItemIds.PeatPiece => Peat.BurnTemperature,
         ItemIds.Firewood or ItemIds.Stick => 700,
         _ when Boards.Is(fuel) => 700,
-        _ when Trees.IsPlanks(fuel) || Content.JoineryIds.IsOldPlanks(fuel) => 600, // jede Holzart
+        _ when Trees.IsPlanks(fuel) || Content.JoineryIds.IsOldPlanks(fuel) || MoreWoods.IsOldPlanks(fuel) => 600, // jede Holzart
         ItemIds.DryGrass or ItemIds.PlantFiber => 600,
         ItemIds.Resin => 900, // Vintage Story 1.22.7
         _ when FireRules.HouseholdSeconds(fuel) > 0 => 600, // Möbel und Laub, wie in Vintage Story

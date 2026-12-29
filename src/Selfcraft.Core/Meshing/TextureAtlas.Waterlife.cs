@@ -57,7 +57,7 @@ public static partial class TextureAtlas
         Waterlife.TileFrogMeat => Streaked(k, x, y, (206, 168, 150), 18),
         Waterlife.TileFrogFried => Streaked(k, x, y, (164, 106, 58), 36),
         Waterlife.TileJelly => Pitted(k, x, y, (158, 168, 174), 0.05),
-        >= Waterlife.TileCoral0 and < Waterlife.TileSurfaceEnd => CoralTexel(k, (CoralForm)((k - Waterlife.TileCoral0) / Waterlife.CoralColors), x, y),
+        >= Waterlife.TileCoral0 and < Waterlife.TileSurfaceEnd => CoralTexel(k, (CoralForm)((k - Waterlife.TileCoral0) / Waterlife.CoralColors), CoralColor[k - Waterlife.TileCoral0], x, y),
         _ => LaterWaterTexel(k, x, y),
     };
 
@@ -316,9 +316,8 @@ public static partial class TextureAtlas
         return Fbm(6562, x, y, 16) > 0.5 ? WaterTone((58, 80, 46), v * 0.8) : WaterTone((92, 93, 85), v);
     }
 
-    private static Texel CoralTexel(int k, CoralForm form, int x, int y)
+    private static Texel CoralTexel(int k, CoralForm form, Rgb3 c, int x, int y)
     {
-        var c = CoralColor[k - Waterlife.TileCoral0];
         switch (form)
         {
             case CoralForm.Staghorn: // lauter kleine Kelche, jeder mit hellem Rand

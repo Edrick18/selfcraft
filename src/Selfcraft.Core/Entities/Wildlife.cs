@@ -97,8 +97,8 @@ public static class Wildlife
     public static bool LivesOn(ushort ground, ClimateZone zone) =>
         BlockIds.IsTurf(ground)
         || ground is BlockIds.CrackedEarth or BlockIds.Firn
-        || ground is BlockIds.Sand or BlockIds.StonySand && zone is ClimateZone.Savanna or ClimateZone.Desert or ClimateZone.Heath
-        || ground == BlockIds.Gravel && zone == ClimateZone.Tundra;
+        || (ground == BlockIds.StonySand || MoreSands.IsSand(ground)) && zone is ClimateZone.Savanna or ClimateZone.Desert or ClimateZone.Heath
+        || MoreSands.IsGravel(ground) && zone == ClimateZone.Tundra;
 
     /// <summary>
     /// Gewichte der Arten an einer Stelle: ohne die, denen es dort zu kalt, zu warm oder zu nass ist. <paramref name="mean"/> ist das

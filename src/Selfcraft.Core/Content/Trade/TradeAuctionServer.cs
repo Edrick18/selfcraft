@@ -58,7 +58,7 @@ public sealed partial class GameServer
         var entries = _auctions.Auctions.Where(a => Mine(a) || a.State == AuctionState.Open)
             .OrderByDescending(Mine).ThenByDescending(a => a.Id).Take(AuctionHouse.MostShown)
             .Select(a => new AuctionEntry(a.Id, a.Seller, a.Item, a.Count, a.Data, a.Extra, a.Price, a.Cut,
-                System.Math.Max(0, (int)System.Math.Ceiling(a.EndsDay - _calendar.TotalDays)), a.State, Mine(a)))
+                System.Math.Max(0, (int)System.Math.Ceiling(a.EndsDay - _calendar.TotalDays)), a.State, Mine(a), a.Hue))
             .ToList();
         return new AuctionViewMsg(_auctions.Fee, _auctions.CutPercent, AuctionShut, result, entries);
     }

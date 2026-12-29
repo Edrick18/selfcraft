@@ -73,6 +73,7 @@ public sealed partial class GameServer
     private void DropWallDecor(BlockPos pos, ushort removed)
     {
         StowageRemoved(pos, removed);
+        DropFurnishFrom(pos);
         TrophyRemoved(pos);
         TimberRemoved(pos, removed);
     }

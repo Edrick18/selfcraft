@@ -78,7 +78,7 @@ public sealed partial class GameServer
     private bool BurnCoalPiles(BlockContainer c, CoffinFurnace.Frame? found, double dt)
     {
         bool changed = false;
-        double spend = found is { } f ? dt / CoffinBonus(f) : dt;
+        double spend = found is { } f ? dt / CoffinBonus(_world.GetBlock, f) : dt;
         for (int half = 0; half < 2; half++)
         {
             int bit = 1 << half;
@@ -104,13 +104,17 @@ public sealed partial class GameServer
         return changed;
     }
 
-    /// <summary>Ganz aus Schamotte hält die Kohle länger (die schwächste Mauer zählt), wie in den anderen Öfen.</summary>
-    private double CoffinBonus(CoffinFurnace.Frame frame)
+    /// <summary>Ganz aus Schamotte hält die Kohle länger (die schwächste Mauer zählt), wie in den anderen Öfen; Roste aus Schamotte tun für sich etwas dazu.</summary>
+    public static double CoffinBonus(Func<BlockPos, ushort> block, CoffinFurnace.Frame frame)
     {
-        int lowest = int.MaxValue;
+        int lowest = int.MaxValue, grating = OreIds.RefractoryTiers;
         foreach (var (x, y, z, what) in CoffinFurnace.Layout)
-            if (what == CoffinFurnace.Cell.Wall) lowest = System.Math.Min(lowest, OreIds.WallTier(_world.GetBlock(frame.At(x, y, z))));
-        return lowest is int.MaxValue or 0 ? 1 : OreIds.FuelBonus(lowest);
+        {
+            ushort id = block(frame.At(x, y, z));
+            if (what == CoffinFurnace.Cell.Wall) lowest = System.Math.Min(lowest, OreIds.WallTier(id));
+            else if (what == CoffinFurnace.Cell.Grating) grating = System.Math.Min(grating, Gratings.TierOf(id));
+        }
+        return (lowest is int.MaxValue or 0 ? 1 : OreIds.FuelBonus(lowest)) + Gratings.FuelBonus(grating);
     }
 
     /// <summary>Ein Stück vom Kohlehaufen nehmen; 0, wenn dort keine Holzkohle, Steinkohle oder Koks liegt.</summary>

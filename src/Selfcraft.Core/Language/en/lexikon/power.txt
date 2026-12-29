@@ -73,6 +73,8 @@ Achse: leitet nur über ihre beiden Enden. Sie liegt in Blickrichtung; schaut ma
 	Axle: passes power on only through its two ends. It lies in the direction you are looking; if you look steeply up or down, it stands upright.
 Winkelgetriebe: für Ecken (zwei Anschlüsse im rechten Winkel). Es richtet sich nach den Teilen daneben aus, auch wenn später etwas dazukommt.
 	Angled gear: for corners (two connections at a right angle). It lines up with the parts next to it, even if something is added later.
+Stirnrad: verbindet Wellen, die nebeneinander laufen. Es sitzt mit seiner Welle an der Seite, an die du es setzt; zwei Stirnräder in einer Ebene greifen ineinander und drehen sich gegenläufig, gleich schnell.
+	Spur gear: connects shafts that run side by side. Its shaft sits on the side you place it against; two spur gears in one plane mesh and turn in opposite directions at the same speed.
 Großes Zahnrad: die Welle sitzt oben und unten, am Rand kann man an den vier Seiten abgreifen. Der Rand dreht 5,5-mal so schnell; Maschinen dort arbeiten schneller und brauchen entsprechend mehr Kraft.
 	Large gear: the shaft sits at the top and bottom, and you can take power off the rim on all four sides. The rim turns 5.5 times as fast; machines there work faster and need more shaft power accordingly.
 Verteilergetriebe: verteilt die Kraft an alle sechs Seiten, ohne die Drehzahl zu ändern.

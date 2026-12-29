@@ -83,7 +83,7 @@ public static partial class WaterlifeTests
                         string at = $"{where}, {depth} tief, {mean:0} Grad, Startzahl {seed}, {x} {y - g.Height} {z}: {BlockRegistry.Get(id).Name}";
                         if (BlockRegistry.IsRock(id) || Waterlife.IsReefRock(id) || id == BlockIds.VentStone) // Riff, Klippe oder Schlot
                             Assert.True(sea && depth >= 4 && g.Water - y >= 2, $"Fels nur im Meer und mit Wasser darüber: {at}");
-                        if (Modern.GroupOf(id) != ModernGroup.Waterlife) continue;
+                        if (Modern.GroupOf(id) != ModernGroup.Waterlife && !Nature.IsWet(id)) continue;
                         var place = Waterlife.PlaceOf(id);
                         t.Kinds.Add(place.Block);
                         Assert.True(place.Fits(habitat, depth) || sea && depth <= 4 && place.Fits(WaterHabitat.Lake, depth), $"richtiges Wasser und richtige Tiefe, {at}");

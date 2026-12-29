@@ -27,8 +27,8 @@ public static class ShapeItems
     /// </summary>
     public static ToolKind ToolOf(ushort block) =>
         Shapes.IsGlassMaterial(block) ? ToolKind.Saw
-        : block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) || Shingles.Is(block) ? ToolKind.Hammer
-        : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
+        : block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) || Shingles.Is(block) || MoreTiles.IsBlock(block) ? ToolKind.Hammer
+        : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null || MoreRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
 
     public static IEnumerable<Recipe> Recipes()
     {

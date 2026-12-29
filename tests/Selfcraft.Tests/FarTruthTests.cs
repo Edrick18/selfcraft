@@ -156,7 +156,7 @@ public static class FarTruthTests
 
     private static Tree TreeIn(Chunk[] stack, int i)
     {
-        ushort At(int y) => stack[y >> 5].Get(i & 31, y & 31, i >> 5);
+        ushort At(int y) => stack[y >> 5].Get(i & 31, y & 31, i >> 5) is var id && WildStuffs.IsResinLog(id) ? WildStuffs.PlainLog(id) : id; // Harz sieht man aus der Ferne nicht
         int y = WorldConstants.ChunkColumnHeight * 32 - 1, top = 0;
         var blocks = new ulong[4];
         var leaves = new List<int>();

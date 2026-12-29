@@ -29,8 +29,18 @@ public static partial class Models
     }
 
     /// <summary>Laternengehäuse mit Boden, Stäben, Deckel und Aufsatz, Mitte bei (<paramref name="cz"/>), Boden bei <paramref name="y"/>.</summary>
-    private static void Lantern(List<ModelBox> list, float y, float cz, int metal)
+    private static void Lantern(List<ModelBox> list, float y, float cz, int metal, Lining lining = Lining.None)
     {
+        if (lining != Lining.None)
+        {
+            // Futterblech: innen am Boden und unter dem Deckel, dazu ein niedriger Rand ringsum zwischen den Stäben
+            int sheet = Lanterns.TileOf(Lanterns.MetalOf(lining));
+            Slab(list, 5.9f, y + 1, cz - 2.1f, 10.1f, y + 1.3f, cz + 2.1f, sheet);
+            Slab(list, 5.3f, y + 6.6f, cz - 2.7f, 10.7f, y + 7, cz + 2.7f, sheet);
+            foreach (float side in new[] { cz - 2.6f, cz + 2.2f }) Slab(list, 5.9f, y + 1, side, 10.1f, y + 2.6f, side + 0.4f, sheet);
+            foreach (float side in new[] { 5.4f, 10.2f }) Slab(list, side, y + 1, cz - 2.1f, side + 0.4f, y + 2.6f, cz + 2.1f, sheet);
+            Slab(list, 7.2f, y + 9, cz - 0.8f, 8.8f, y + 9.4f, cz + 0.8f, sheet); // Kappe
+        }
         Slab(list, 5, y, cz - 3, 11, y + 1, cz + 3, metal);
         Cage(list, 5.2f, y + 1, cz - 2.8f, 10.8f, y + 7, cz + 2.8f, metal);
         Slab(list, 5, y + 7, cz - 3, 11, y + 8, cz + 3, metal);
@@ -67,7 +77,7 @@ public static partial class Models
         var list = new List<ModelBox>();
         int metal = Lamps.TileOf(kind);
         int wax = BlockRegistry.TileWax, charred = BlockRegistry.TileCharred;
-        switch (kind.Key, mount)
+        switch (kind.Shape, mount)
         {
             case ("candle", _) when Lamps.IsBunch(id):
                 foreach (var (x, z, height) in Lamps.BunchSpots.Take(Lamps.BunchCount(id)))
@@ -144,7 +154,7 @@ public static partial class Models
                 break;
 
             case ("iron_lantern", Mount.Floor):
-                Lantern(list, 0, 8, metal);
+                Lantern(list, 0, 8, metal, kind.Lining);
                 Bail(list, 9, 8, metal);
                 break;
 
@@ -152,11 +162,11 @@ public static partial class Models
                 Slab(list, 6.5f, 11, 0, 9.5f, 15.5f, 0.8f, metal);
                 Slab(list, 7.5f, 13, 0.8f, 8.5f, 14, 5.5f, metal); // Arm
                 Slab(list, 7.6f, 12, 4.6f, 8.4f, 13, 5.4f, metal);
-                Lantern(list, 3, 5, metal);
+                Lantern(list, 3, 5, metal, kind.Lining);
                 break;
 
             case ("iron_lantern", _):
-                Lantern(list, 4, 8, metal);
+                Lantern(list, 4, 8, metal, kind.Lining);
                 Slab(list, 7.6f, 13, 7.6f, 8.4f, 16, 8.4f, metal);
                 break;
 
@@ -295,7 +305,7 @@ public static partial class Models
             if (mount == Mount.Wall) (x, z) = Anvils.Turn(facing, x, z);
             return new FireSpot(FireLook.Flame, x, y, z, width, height, false);
         }
-        return kind.Key switch
+        return kind.Shape switch
         {
             "candle" when Lamps.IsBunch(id) => [.. Lamps.BunchSpots.Take(Lamps.BunchCount(id)).Select(c => Spot(c.X, c.Height + 1.2f, c.Z, 1.2f, 2.4f))],
             "candle" => [Spot(8, 6.9f, 8)],

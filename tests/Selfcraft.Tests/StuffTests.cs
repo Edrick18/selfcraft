@@ -75,7 +75,7 @@ public static class StuffTests
             if (grown == BlockIds.ResinLog) resin++;
         }
         Assert.True(resin > all * 0.008 && resin < all * 0.012, $"etwa jeder hundertste ({resin} von {all})");
-        foreach (var d in Trees.All.Where(d => d.Kind != TreeKind.Pine))
+        foreach (var d in Trees.All.Where(d => d.Kind is not (TreeKind.Pine or TreeKind.Acacia)))
             Assert.True(Enumerable.Range(0, 2000).All(i => WildStuffs.GrownLog(7, i, 70, 0, d.Log) == d.Log), $"{d.Name} trägt kein Harz");
         Assert.True(Enumerable.Range(0, 2000).All(i => WildStuffs.GrownLog(7, i, 70, 0, BlockIds.PineLeaves) == BlockIds.PineLeaves), "Laub auch nicht");
     }

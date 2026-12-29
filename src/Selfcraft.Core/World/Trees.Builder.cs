@@ -485,7 +485,7 @@ public static partial class Trees
             foreach (int i in _held)
             {
                 var (x, y, z) = At(i);
-                tree.Add((x, y, z, kind == TreeKind.Oak && Twiggy(x, y, z, i) ? BlockIds.BranchyLeaves : def.Leaves));
+                tree.Add((x, y, z, Nature.HasBranchy(kind) && Twiggy(x, y, z, i) ? Nature.Branchy(kind) : def.Leaves));
             }
             foreach (int i in _wood)
             {
@@ -524,7 +524,7 @@ public static partial class Trees
             }
         }
 
-        /// <summary>Eiche: Laub an einer Seite des Holzes und darüber ist verzweigt (gibt Stöcke).</summary>
+        /// <summary>Laub an einer Seite des Holzes und darüber ist verzweigt (gibt Stöcke).</summary>
         private bool Twiggy(int x, int y, int z, int cell) =>
             x < MaxReach && _cells[cell + 1] == Wood || x > -MaxReach && _cells[cell - 1] == Wood || z < MaxReach && _cells[cell + Side] == Wood
             || z > -MaxReach && _cells[cell - Side] == Wood || y > -MaxBelow && _cells[cell - Layer] == Wood;

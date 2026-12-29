@@ -26,6 +26,7 @@ public static partial class Lexicon
                     "Erddach|verdichtete Erde und Stöcke|nein",
                     "Strohdach|Trockengras und Stöcke|ja",
                     "Schindeldach|Holzschindeln und Stöcke|ja",
+                    "Bretterdach in zwölf Hölzern|nur Bretter einer Holzart|ja",
                     "Ziegeldach|Dachziegel und Bretter|nein",
                     "Schieferdach|Schieferplatten und Ton|nein",
                     "Kupferdach|Kupferblech und Bretter|nein",
@@ -49,7 +50,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Wetter und Feuer"),
                 LexiconPart.List(
                     "Im Winter bleibt Schnee auf dem Dach liegen und taut, wenn es wärmer wird.",
-                    "Stroh und Schindeln fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech."),
+                    "Stroh, Bambus, Schindeln und Bretter fangen Feuer. Halte Brenngruben und Meiler fern oder decke mit Erde, Ziegeln, Schiefer oder Blech."),
                 LexiconPart.See("guide:erdbau", "guide:bauen", "guide:brenngrube", "guide:glas"),
             ],
             [.. slopes, .. ridges, ItemIds.WoodShingle, ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.SlatePlate, .. Content.DecoRoofIds.All]);

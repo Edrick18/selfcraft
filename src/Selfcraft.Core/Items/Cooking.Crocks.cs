@@ -32,7 +32,7 @@ public static partial class Cooking
         var full = NourishmentOf(bowl with { Extra = bowl.Extra & ~(EatenMask << EatenShift) });
         int bites = full.Satiety <= 0 ? left : System.Math.Clamp((int)System.Math.Ceiling(room / full.Satiety * Bites), 1, left);
         if (left - bites < SmallestRest) bites = left;
-        var rest = bites == left ? new ItemStack(ItemIds.Bowl, 1) : bowl with { Extra = bowl.Extra & ~(EatenMask << EatenShift) | before + bites << EatenShift };
+        var rest = bites == left ? Clays.Like(bowl, new ItemStack(ItemIds.Bowl, 1)) : bowl with { Extra = bowl.Extra & ~(EatenMask << EatenShift) | before + bites << EatenShift };
         return (Share(full, bites), rest);
     }
 
@@ -88,11 +88,15 @@ public static partial class Cooking
     public static (ItemStack From, ItemStack Taken) Draw(ItemStack from, ItemStack held, double nowMinutes)
     {
         int room = CrockRoom(from, held);
-        if (room <= 0) return Serve(IsSealed(from.Id) ? Unseal(from, nowMinutes) : from);
+        if (room <= 0)
+        {
+            var (rest, portion) = Serve(IsSealed(from.Id) ? Unseal(from, nowMinutes) : from);
+            return (rest, Clays.Like(held, portion)); // die Schüssel bleibt, wie sie ist
+        }
         int had = Servings(held), n = System.Math.Min(room, Servings(from)), a = held.Data & ~7, b = from.Data & ~7;
         // Zusammengeschüttet gilt die Frist nach Portionen gemittelt, wie bei Stapeln
         int spoil = had == 0 || a == 0 ? b : b == 0 ? a : (int)(((long)a * had + (long)b * n) / (had + n));
-        return (WithServings(from, Servings(from) - n), new ItemStack(CrockMeal(MealOf(from.Id)), 1, spoil & ~7 | had + n, from.Extra));
+        return (WithServings(from, Servings(from) - n), Clays.Like(held, new ItemStack(CrockMeal(MealOf(from.Id)), 1, spoil & ~7 | had + n, from.Extra)));
     }
 
     /// <summary>Versiegelt einen gefüllten Steintopf: Was er noch hält, zählt ab jetzt <see cref="SealedKeeps"/>-fach.</summary>

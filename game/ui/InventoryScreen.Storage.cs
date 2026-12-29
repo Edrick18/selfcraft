@@ -247,7 +247,7 @@ public partial class InventoryScreen
             Size = new Vector2(TermCell - 16, TermCell - 16),
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        var shown = new ItemStack(e.ItemId, 1, e.Data, e.Extra);
+        var shown = new ItemStack(e.ItemId, 1, e.Data, e.Extra) { Hue = e.Hue };
         icon.ShowIcon(ArmorUi.Icon(shown, _client.Builds));
         icon.Modulate = ArmorUi.Tint(shown);
         cell.AddChild(icon);
@@ -278,9 +278,9 @@ public partial class InventoryScreen
                 return;
             }
             if (!_client.Cursor.IsEmpty) _client.TerminalClick(0, 0, mb.ButtonIndex == MouseButton.Right ? 1 : 0);
-            else _client.TerminalClick(e.ItemId, e.Data, mb.ButtonIndex == MouseButton.Right ? 1 : mb.ShiftPressed ? 2 : 0, e.Extra);
+            else _client.TerminalClick(e.ItemId, e.Data, mb.ButtonIndex == MouseButton.Right ? 1 : mb.ShiftPressed ? 2 : 0, e.Extra, e.Hue);
         };
-        _terminalHover.Add((cell, new ItemStack(e.ItemId, 1, e.Data, e.Extra)));
+        _terminalHover.Add((cell, shown));
         return cell;
     }
 
@@ -297,7 +297,7 @@ public partial class InventoryScreen
     {
         if (_client.Terminal is not { } t) return;
         foreach (var e in t.Entries)
-            have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, ItemRegistry.MaxStack(e.ItemId) * 4), e.Data, e.Extra));
+            have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, ItemRegistry.MaxStack(e.ItemId) * 4), e.Data, e.Extra) { Hue = e.Hue });
     }
 
     // ---------------- Einstellungen in Blöcken ----------------

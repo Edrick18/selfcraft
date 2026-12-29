@@ -1,5 +1,7 @@
 Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen
 	Lay it out as decoration or grind it into 2 lime in the hand mill
+Am Hang und in Höhlen tritt Wasser aus dem Fels und läuft in kleinen Stufen hinab.
+	On slopes and in caves water seeps from the rock and runs down in small steps.
 Am Meeresstrand warmer Küsten (ab 11 °C) und an Seen und Flüssen; Rechtsklick hebt sie auf
 	On sea beaches of warm coasts (11 °C and up) and by lakes and rivers; right-click to pick it up
 Am Meeresstrand warmer Küsten (ab 11 °C); Rechtsklick hebt sie auf
@@ -12,6 +14,10 @@ An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)
 	On trunks and in the leaves of damp, warm forests (15 °C and up)
 Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach
 	Plant it on a bank, where it has to sprout first; cut, it gives reeds for weaving and grows back
+Außerhalb des Wassers sterben sie: Korallen nach etwa einer Woche, Anemonen und Aufwuchs verfaulen schon nach drei Tagen. Wieder eingesetzt leben sie weiter.
+	Out of the water they die: corals after about a week, while anemones and reef growth rot after only three days. Put back in time, they live on.
+Bart- und Spitzenflechten hängen in feuchten Wäldern unter dem Laub. Sie halten unter Laub, Holz und jeder festen Decke.
+	Beard and lace lichens hang beneath the leaves in humid forests. They hold under leaves, wood and any solid ceiling.
 Baumfarne stehen in feucht-heißen Wäldern; gefällt geben sie Feuerholz.
 	Tree ferns grow in hot, humid forests; felled, they give firewood.
 Baumfarnkrone
@@ -66,6 +72,12 @@ Karmin, Grün
 	Crimson, green
 Karmin, Orange
 	Crimson, orange
+Korallen
+	Corals
+Korallen, Schwämme und Anemonen pflückt man mit der Hand; zurück bleibt Wasser.
+	Corals, sponges and anemones are picked by hand; water stays behind.
+Korallenfels zerfällt beim Abbauen in Stücke. Acht davon um einen Klumpen Ton geben Korallen-Bruchstein, sechs einen Korallenzaun.
+	Coral rock crumbles into pieces when mined. Eight of them around a lump of clay make coral cobblestone, six make a coral fence.
 # {0} Crotons[c].Name
 Kroton ({0})
 	Croton ({0})
@@ -95,6 +107,8 @@ Ranken brauchen eine Wand, Laub oder eine Ranke darüber
 	Vines need a wall, leaves or another vine above them
 Ranken, Papyrus und Eis
 	Vines, papyrus and ice
+Riff, Ufer und feuchter Wald
+	Reef, shore and humid forest
 Saguaro
 	=
 Saguaro mit Früchten
@@ -103,6 +117,8 @@ Saguaro und Silberkerze stechen, wer sie berührt.
 	Saguaro and silver torch sting whoever touches them.
 seafoam
 	=
+Seerosen und Laichkraut nimmt man mit und setzt sie auf jedes ruhige Wasser.
+	Water lilies and pondweed can be taken along and placed on any still water.
 Selten als Fund in der Wüste
 	A rare find in the desert
 Selten im dichten Urwald (ab 30 °C im Jahresmittel)
@@ -115,20 +131,28 @@ Sonnenuhrschnecke
 	Sundial snail
 Strand
 	Beach
+Tausendblatt steht in Seen und Teichen, Meersaite und Knorpeltang wachsen im kühlen Meer, buntes Seegras zwischen Korallen.
+	Milfoil stands in lakes and ponds, sea lace and Irish moss grow in cool seas, colorful eelgrass among corals.
+Teichbinse steht an kühlen und milden Ufern. Ein Schnitt gibt Dachstroh, die Stoppeln treiben nach einer Woche wieder aus; gräbt man sie aus, hat man die Wurzel zum Setzen.
+	Tule stands on cool and mild shores. One cut gives thatch, and the stubble sprouts again after a week; dig it up and you have the root for planting.
 Tropen
 	Tropics
 Turmschnecke
 	Turritella
 türkis
 	turquoise
+Ufer und Wald
+	Shore and forest
 Venusmuschel
 	Clam
 Verdichtetes Gletschereis
 	Packed glacier ice
-violett
-	purple
 Walzenschnecke
 	Volute
+Was abgestorben ist, bleibt bleich und hält für immer. Man stellt es an Land auf oder ins Wasser.
+	What has died stays pale and lasts forever. You can set it up on land or in the water.
+Wasserpflanzen
+	Water plants
 Wilde Ranke
 	Wild vine
 Wilde Ranken hängen an Wänden, Stämmen und Laub; ohne Halt fallen sie. Drei geben ein Seil.

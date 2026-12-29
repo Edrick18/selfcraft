@@ -18,9 +18,10 @@ public static partial class ItemCatalog
     private static IEnumerable<ushort> FenceFamily(ushort id)
     {
         ushort first = FenceEntry(id);
-        if (first == BlockIds.StoneFence) return [first, .. Content.StoneWalls.Fences];
+        if (first == BlockIds.StoneFence) return [first, .. Content.StoneWalls.Fences, BlockIds.CoralFence];
         int woods = Fences.KindOf(id) switch { FenceKind.Board => Fences.BoardWoods, FenceKind.Rough => Fences.RoughWoods, _ => 0 }, step = Gates.IsFenceGate(id) ? Gates.FenceGateStates : 1;
-        return Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
+        var family = Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
+        return Fences.KindOf(id) == FenceKind.Board ? family.Concat(Enumerable.Range(0, MoreWoods.FenceKinds).Select(age => Gates.IsFenceGate(id) ? MoreWoods.Gate(age) : MoreWoods.Fence(age))) : family; // dahinter die aus alten Brettern
     }
 
     private static string FenceEntryName(ushort id) => (Fences.KindOf(id), Gates.IsFenceGate(id)) switch
@@ -50,7 +51,7 @@ public static partial class ItemCatalog
             FenceKind.Board => "Zaun aus gesägten Brettern, aus jedem Holz",
             FenceKind.Rough => "Zaun aus gespaltenen Stangen, dafür brauchst du keine Säge",
             FenceKind.Bamboo => "Zaun aus Bambusrohren, mit Seil gebunden",
-            FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken oder einem bestimmten Gestein; setzt du sie übereinander, liegen die Decksteine nur obenauf",
+            FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken, einem bestimmten Gestein oder Korallenstücken; setzt du sie übereinander, liegen die Decksteine nur obenauf",
             FenceKind.Iron => "Zaun aus geschmiedeten Stäben, er brennt nicht",
             _ => "Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand",
         }) + ". Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden";

@@ -163,7 +163,7 @@ public sealed partial class GameServer
         // Fressen: Futter vom Boden (10 Blöcke), sonst aus dem Trog (48 Blöcke)
         if (b.Portions < def.PortionsToMultiply && now >= b.EatAt)
         {
-            if (LooseFood(b, pos, id => Livestock.Eats(def.Kind, id), def.UsesTrough) is { } food)
+            if (LooseFood(b, pos, id => Livestock.Eats(def.Kind, id), def.UsesTrough, Livestock.ReachesLargeTrough(def.Kind)) is { } food)
             {
                 if (HorizontalDistance(food.Body.Position, pos) < 1.1)
                 {
@@ -174,16 +174,16 @@ public sealed partial class GameServer
                 }
                 return food.Body.Position;
             }
-            if (def.UsesTrough && NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange,
+            if (def.UsesTrough && NearestTrough(def.Kind, pos, Chickens.TroughRange,
                     c => TroughFeeds(c, def.Kind, id => Livestock.EatsFromTrough(def.Kind, id))) is { } trough)
             {
-                if (HorizontalDistance(trough.Pos.Center, pos) < 1.5)
+                if (HorizontalDistance(trough.At, pos) < 1.5)
                 {
-                    EatFromTrough(trough, def.Kind);
+                    EatFromTrough(trough.Trough, def.Kind);
                     AteLivestock(b, def, now);
                     return null;
                 }
-                return trough.Pos.Center;
+                return trough.At;
             }
             // Sonst reife Beeren vom Strauch: Er ist danach leer. Davon wird es nicht zahm, und satt macht es kaum (Vintage Story: ein Zehntel einer Portion)
             if (b.FleeTime <= 0 && def.Diet.Contains(FoodGroup.Fruit) && RipeBushFor(b, pos) is { } berries)

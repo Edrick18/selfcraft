@@ -1,5 +1,5 @@
-Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten und gemeißelte Blöcke, mit Umschalt andersherum.
-	Forged from one ingot at the anvil. Right-click turns chutes, stairs, slabs and chiseled blocks; with shift the other way round.
+Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten, gemeißelte Blöcke und die Maserung von Brettern, mit Umschalt andersherum.
+	At the anvil from one ingot. Right-click turns chutes, stairs, slabs, chiseled blocks and the grain of planks; with Shift the other way round.
 Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit.
 	Forged from one ingot at the anvil. Cuts leaves: every cut takes up to five more leaf blocks along.
 Am Schleifrad geschliffen trifft es eine Weile etwas härter.
@@ -28,8 +28,8 @@ Lot und Winkel zum Verstärken von Blöcken: Rechtsklick verstärkt mit Nägeln 
 	Plumb and square for reinforcing blocks: a right-click reinforces with nails or stones from your pack, the left button removes the reinforcement.
 Rechtsklick auf einen Block verstärkt ihn mit Material aus dem Gepäck, die linke Taste nimmt die Verstärkung wieder ab. Alles Weitere steht auf der Seite „Verstärken, Schloss und Land“.
 	A right-click on a block reinforces it with material from your pack, the left button removes the reinforcement again. Everything else is on the page “Reinforcing, locks and land”.
-Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken.
-	Right-click turns a block one step further, with shift back. It works on chutes, stairs, slabs and chiseled blocks.
+Rechtsklick dreht einen Block ein Stück weiter, mit Umschalt zurück. Es geht bei Schütten, Treppen, Platten und gemeißelten Blöcken. Bei Brettern dreht er die Maserung: erst längs, dann quer, dann stehend.
+	Right-click turns a block a bit further, with Shift back. It works on chutes, stairs, slabs and chiseled blocks. On planks it turns the grain: first lengthwise, then crosswise, then upright.
 Schere, Schlüssel, Schleifrad und Grunzstock
 	Shears, wrench, grinding wheel and grunting stick
 Schleifrad

@@ -14,7 +14,7 @@ public static partial class Models
         if (GlazeIds.IsCrystal(id)) return GlazeCluster(id); // wie die Quarzgruppen: eine Form auch für den Block
         if (GlazeIds.IsRawTile(id))
             return GlazePlates(id == GlazeIds.RawTileBlue ? BlockRegistry.TileClay : id == GlazeIds.RawTileRed ? BlockRegistry.TileRedClay : BlockRegistry.TileFireClayFace);
-        if (GlazeIds.IsTileItem(id)) return GlazePlates(DecoPack.GlazeTile(GlazeTiles.Single + (id - GlazeIds.TileOrange)));
+        if (GlazeIds.IsTileItem(id)) return GlazePlates(MoreTiles.FaceOf(id));
         if (id is GlazeIds.RoseQuartz or GlazeIds.SmokyQuartz)
             return GlazeQuartz(DecoPack.GlazeTile(id == GlazeIds.RoseQuartz ? GlazeTiles.RoseCrystal : GlazeTiles.SmokyCrystal), id == GlazeIds.RoseQuartz ? 0 : 1);
         if (id == GlazeIds.Amethyst) return GlazeQuartz(BlockRegistry.TileCrystalAmethyst, 1);
@@ -64,7 +64,7 @@ public static partial class Models
     private static IEnumerable<ModelBox> GlazeStack(int count, ushort id)
     {
         int tile = id == GlazeIds.RawTileBlue ? BlockRegistry.TileClay : id == GlazeIds.RawTileRed ? BlockRegistry.TileRedClay
-            : id == GlazeIds.RawTileFire ? BlockRegistry.TileFireClayFace : DecoPack.GlazeTile(GlazeTiles.Single + (id - GlazeIds.TileOrange));
+            : id == GlazeIds.RawTileFire ? BlockRegistry.TileFireClayFace : MoreTiles.FaceOf(id);
         for (int n = 0; n < count; n++)
         {
             float x = n % 2 == 0 ? -3.8f : 3.8f, z = n % 4 < 2 ? -3.3f : 3.3f, y = n / 4 * 0.95f;

@@ -38,7 +38,7 @@ public sealed partial class TerrainGenerator
         if (vigor <= 0) return default;
         bool sandy = top is BlockIds.Sand or BlockIds.StonySand;
         if (Streams.Is(still)) return RiverGrowth(x, z, depth, vigor, sandy, still);
-        if (g.Water > Sea || Swampiness(x, z) >= 0.5 && depth <= 4) return LakeGrowth(x, z, depth, vigor, top);
+        if (g.Water > Sea || Swampiness(x, z) >= 0.5 && depth <= 4) return LakeGrowth(x, z, g, vigor, top);
         return IsWarmSea(x, z) ? WarmSeaGrowth(x, z, depth, sandy) : CoolSeaGrowth(x, z, depth, vigor, sandy);
     }
 
@@ -72,8 +72,9 @@ public sealed partial class TerrainGenerator
     /// Der Seegrund ist gestuft: am Ufer ein Rasen aus Strandling und Wasserpest, darunter die hohen Wiesen aus Laichkraut und Hornblatt, unter ihnen
     /// Armleuchteralgen und in der Tiefe nur noch Algen auf Steinen. Die Grenzen der Stufen schwanken mit den Beständen.
     /// </summary>
-    private BedGrowth LakeGrowth(int x, int z, int depth, double vigor, ushort top)
+    private BedGrowth LakeGrowth(int x, int z, in Ground g, double vigor, ushort top)
     {
+        int depth = g.Water - g.Height;
         bool pond = depth <= 4 && LakeAt(x, z) is { Radius: < 14 };
         double r = BedRoll(x, z, 0), stand = depth > 15 ? 0 : Stand(Patch(x, z, 311.7), pond ? PondStands : LakeStands, LakeDense) * vigor;
         if (r >= stand)
@@ -86,6 +87,10 @@ public sealed partial class TerrainGenerator
         }
         double kind = Patch(x, z, 317.3) + (BedRoll(x, z, 3) - 0.5) * 0.18; // ganze Bestände einer Art, am Rand gemischt
         double step = depth + (kind - 0.5) * 2.4;
+        // Tausendblatt in eigenen Beständen bis acht Blöcke tief (Vintage Story: watermilfoil und parrotfeather, −10 bis 40 °C), das brasilianische nur bei genug Regen
+        if (depth is >= 2 and <= 8 && Patch(x, z, 383.1) + (BedRoll(x, z, 16) - 0.5) * 0.06 is < 0.34 and var leaf && (MeanTemperature is null || Zone(x, z).Mean is >= -10 and <= 40))
+            return leaf < 0.14 && depth is >= 3 and <= 7 && Rain(x, z, g.Height) >= 0.3 * 255 ? Tall(BlockIds.ParrotFeather, System.Math.Min(3, depth - 1))
+                : Tall(leaf < 0.24 ? BlockIds.SpikedMilfoil : BlockIds.NorthernMilfoil, depth - 1 - Shorter(x, z, 1));
         if (depth == 1 || step <= 2.6)
             return kind < 0.44 ? new(BlockIds.Shoreweed) : kind < 0.66 ? new(BlockIds.Waterweed) : kind < 0.8 && depth >= 3 ? Tall(BlockIds.Hornwort, depth - 1) : new(pond && kind < 0.9 ? BlockIds.Waterweed : BlockIds.Stonewort);
         if (step <= 7.6)
@@ -151,6 +156,9 @@ public sealed partial class TerrainGenerator
         if (depth > LitDepth) return DeepGrowth(x, z, depth, sandy, r, other);
         double patch = Patch(x, z, 313.5);
         if (depth is >= 2 and <= 6 && !sandy && r < Stand(Patch(x, z, 351.3), 0.4, 0.6) * vigor) return Tall(BlockIds.ThongWeed, depth - 1 - Shorter(x, z, 1));
+        // Vintage Story: Knorpeltang 1 bis 6, Meersaite 1 bis 10 Blöcke tief, beide in kühlem Meer
+        if (depth <= 6 && !sandy && r < Stand(Patch(x, z, 385.3), 0.34, 0.7) * vigor) return new(BlockIds.IrishMoss);
+        if (depth is >= 2 and <= 10 && r < Stand(Patch(x, z, 387.9), 0.27, 0.62) * vigor) return new(BlockIds.SeaLace);
         if (depth <= 4 && !sandy | depth <= 2 && r < Stand(patch, 0.55, 0.8) * vigor) return new(BlockIds.Bladderwrack);
         if (sandy && depth is >= 2 and <= 12 && r < Stand(Expanse(x, z, 325.1), 0.66, 0.88) * vigor) return new(BlockIds.Eelgrass);
         if (depth >= 3 && r < Stand(patch, sandy ? 0.34 : 0.62, sandy ? 0.6 : 0.74) * vigor)
@@ -197,23 +205,27 @@ public sealed partial class TerrainGenerator
     /// </summary>
     private BedGrowth ReefDweller(int x, int z, double other)
     {
-        if (Patch(x, z, 361.9) < 0.1 && other < 0.75) return new(BlockIds.SeaAnemone); // ganze Felder
-        if (other < 0.05) return new(BlockIds.TubeSponge);
-        if (other < 0.08) return new(BlockIds.Sponge);
-        if (other < 0.1) return new(BlockIds.SeaAnemone);
-        if (other < 0.13) return new(BlockIds.RedAlgae);
+        double roll = BedRoll(x, z, 17);
+        if (Patch(x, z, 361.9) < 0.1 && other < 0.75) // ganze Felder, je eine Farbe herrscht vor
+            return new(PickOf(ReefAnemones, roll < 0.2 ? roll * 5 : BedRoll(FloorDiv(x, 11), FloorDiv(z, 11), 18)));
+        if (other < 0.02) return new(BlockIds.TubeSponge);
+        if (other < 0.08) return new(PickOf(ReefSponges, roll));
+        if (other < 0.1) return new(PickOf(ReefAnemones, roll));
+        if (other < 0.11) return new(BlockIds.RedAlgae);
+        if (other < 0.13) return new(roll < 0.55 ? BlockIds.FanWorms : BlockIds.BoneWorms);
         if (other < 0.145) return new(BlockIds.SeaUrchin);
         if (other < 0.16) return new(BlockIds.GiantClam);
-        if (other < 0.2) return new(BlockIds.TableCoral);
+        if (other < 0.19) return new(BlockIds.TableCoral);
+        if (other < 0.22) return new((ushort)(BlockIds.ColouredEelgrass + (int)(BedRoll(FloorDiv(x, 9), FloorDiv(z, 9), 19) * 3))); // buntes Seegras
         // die Felder sind verschoben, damit ihre Ränder nicht wie ein Raster aussehen
         int cx = FloorDiv(x + (int)(BedRoll(x, z, 4) * 3), 4), cz = FloorDiv(z + (int)(BedRoll(x, z, 5) * 3), 4);
         bool own = BedRoll(x, z, 6) < 0.25;
         double form = own ? BedRoll(x, z, 7) : BedRoll(cx, cz, 8), color = own ? BedRoll(x, z, 9) : BedRoll(cx, cz, 10);
-        if (form < 0.2) return new(BlockIds.WallCoral);
-        if (form < 0.3) return new(BlockIds.SoftCoral);
-        if (form < 0.36) return new(BlockIds.TubeSponge);
-        var kind = form < 0.58 ? CoralForm.Staghorn : form < 0.74 ? CoralForm.Brain : form < 0.88 ? CoralForm.Fan : CoralForm.Plate;
-        return new(Waterlife.Coral(kind, System.Math.Min(Waterlife.CoralColors - 1, (int)(color * Waterlife.CoralColors))));
+        if (form < 0.12) return new(BlockIds.WallCoral);
+        if (form < 0.2) return new(BlockIds.SoftCoral);
+        if (form < 0.25) return new(PickOf(ReefSponges, color));
+        var kind = form < 0.41 ? ReefForm.Staghorn : form < 0.53 ? ReefForm.Brain : form < 0.65 ? ReefForm.Fan : form < 0.75 ? ReefForm.Plate : form < 0.88 ? ReefForm.Tube : ReefForm.Shrub;
+        return new(roll < DeadOnReef ? Nature.Dead(kind, inWater: true) : PickOf(ReefKinds[(int)kind], color));
     }
 
     /// <summary>Einzelnes auf dem Meeresgrund, in jeder Tiefe.</summary>

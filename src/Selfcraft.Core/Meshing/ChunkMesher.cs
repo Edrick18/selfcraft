@@ -323,6 +323,11 @@ public static partial class ChunkMesher
                             end: Content.FloraIds.IsWildVine(id) && blocks[I(x, y - 1, z)] != id) is { } flora)
                         Models.Emit(opaque, flora, x, y, z, ModelLight(region, x, y, z));
                     break;
+                case RenderKind.Model when !Nature.IsWet(id) && Nature.Variants(id) is > 1 and var kinds: // Natur an Land, ebenso (World/Nature.cs)
+                    if (Models.NatureForm(id, (int)(Gen.Hashing.Hash(0xf10b, pos.X * S + x, Nature.IsLichen(id) ? 0 : pos.Y * S + y, pos.Z * S + z) % (ulong)kinds),
+                            end: !Nature.IsLichen(id) || blocks[I(x, y - 1, z)] != id) is { } natural)
+                        Models.Emit(opaque, natural, x, y, z, ModelLight(region, x, y, z));
+                    break;
                 case RenderKind.Model when BlockIds.IsWild(id) && Models.WildVariants(id) is > 1 and var variants: // Wildnis: je Stelle abgewandelt
                 {
                     int variant = (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % (ulong)variants);
@@ -565,7 +570,7 @@ public static partial class ChunkMesher
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
             && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)
@@ -722,6 +727,8 @@ public static partial class ChunkMesher
         int laid = 0; // liegender Stamm: Ringe an den Enden, die Rinde längs
         if (LaidLogs.Lies(def.Id)) (tile, laid) = LaidLogs.Face(def.Id, f);
         else if (Content.TrophyIds.IsLaidHay(def.Id)) (tile, laid) = Content.TrophyIds.HayFace(def, f); // Paket Deko
+        else if (Nature.IsHay(def.Id)) (tile, laid) = Nature.HayFace(def, f); // altes Heu
+        else if (MoreWoods.IsTurned(def.Id)) (tile, laid) = MoreWoods.Face(def, f); // gedrehte Bretter, liegende Säulen
         else if (Content.TimberworkPack.IsLaidTimber(def.Id)) (tile, laid) = Content.TimberworkPack.TimberFace(def, f); // Paket Timberwork
         // Grafik-Plan, Teil 34: Seite einer einblockhohen Grasstufe (davor eins tiefer wieder Gras) ganz bewachsen
         bool sward = false; // Moos, Heide, dürres Gras: ihre Stufen sind ebenso bewachsen, in der eigenen Farbe

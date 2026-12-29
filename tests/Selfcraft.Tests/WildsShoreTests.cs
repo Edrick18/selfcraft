@@ -96,7 +96,7 @@ public static class WildsShoreTests
                 }
                 Assert.True(water > 8, $"Startzahl {seed}: kein Wasser im See bei {l.X} {l.Z}");
 
-                void Firm(int id, int x, int y, int z) => Assert.True(BlockRegistry.IsStillWater((ushort)id) || id > 0 && BlockRegistry.IsSolid((ushort)id),
+                void Firm(int id, int x, int y, int z) => Assert.True(BlockRegistry.IsLiquid((ushort)id) /* auch der Fall eines Rinnsals (NatureTests) */ || id > 0 && BlockRegistry.IsSolid((ushort)id),
                     $"Startzahl {seed}: neben dem Wasser liegt {(id < 0 ? "nichts" : BlockRegistry.Get((ushort)id).Name)} bei {x} {y} {z}");
             }
         }
@@ -242,7 +242,7 @@ public static class WildsShoreTests
             var cut = BlockDrops.Roll(id, knife, rng);
             if (BlockIds.IsReed(id)) // Vintage Story: je Pflanze ein Halm, mit der Hand wie mit dem Messer
                 Assert.True(hand is [{ Id: ItemIds.ReedStalk, Count: 1 }] && cut.SequenceEqual(hand), $"{def.Key}: ein Schilfhalm");
-            else Assert.True(hand.Count == 0 && cut.Count == 0, $"{def.Key}: gibt nichts");
+            else Assert.True(hand is [{ Count: 1 } one] && one.Id == id && cut.SequenceEqual(hand), $"{def.Key}: kommt mit wie in Vintage Story");
 
             var heights = new HashSet<int>();
             for (int v = 0; v < Models.WildVariants(id); v++)
@@ -310,6 +310,7 @@ public static class WildsShoreTests
             Assert.Eventually(() => new[] { -30, 0, 30 }.All(dx => new[] { -30, 0, 30 }.All(dz => new[] { -24, 0 }.All(dy =>
                 a.World.IsLoaded(shore.X + dx, shore.Y + dy, shore.Z + dz)))), Pump, "Gelände am See");
             var before = Water();
+            var full = before.Where(p => BlockRegistry.IsStillWater(a.World.GetBlock(p))).ToList(); // ein Rinnsal am Hang fließt schon vorher
             Assert.True(before.Count > 20, "der See ist da");
             Assert.Equal(1, Farming.WaterDistance(a.World, shore), "Acker am Ufer liegt am Wasser");
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Bucket) == 1, Pump, "Eimer bekommen");
@@ -330,8 +331,8 @@ public static class WildsShoreTests
             Assert.Eventually(() => (calm = server.PendingWaterUpdates == 0 ? calm + 1 : 0) > 60, Pump, "das Wasser kommt zur Ruhe", 30000);
 
             var after = Water();
-            Assert.True(before.All(p => BlockRegistry.IsStillWater(a.World.GetBlock(p))), "der See bleibt voll");
-            int fresh = after.Count(p => BlockRegistry.IsStillWater(a.World.GetBlock(p))) - before.Count, flowing = after.Count - before.Count - fresh;
+            Assert.True(full.All(p => BlockRegistry.IsStillWater(a.World.GetBlock(p))), "der See bleibt voll");
+            int fresh = after.Count(p => BlockRegistry.IsStillWater(a.World.GetBlock(p))) - full.Count, flowing = after.Count - before.Count - fresh;
             Assert.True(fresh <= dig.Count, $"{fresh} neue Quellen: das ist eine Flut");
             Assert.True(flowing is > 0 and < 1500, $"{flowing} Blöcke fließendes Wasser");
 

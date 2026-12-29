@@ -26,7 +26,7 @@ public sealed partial class GameServer
             if (can.Id == WaterCans.Full && can.Data >= WaterCans.FullTenths) return true;
             // Vintage Story: Salzwasser ist eine andere Flüssigkeit, damit füllt man die Kanne nicht
             if (BlockRegistry.IsStillWater(block) && FishHabitat.WaterAt(_world.Generator, _world, pos.X, pos.Y, pos.Z) == FishWater.Sea) return true;
-            s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Filled());
+            s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Filled(can));
             SendInventory(s);
             EmitSound(Sound.Splash, pos.Center, 0.5f, 1.3f);
             return true;

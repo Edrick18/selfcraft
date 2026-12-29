@@ -89,7 +89,10 @@ public sealed partial class GameServer
                 var grain = c.Slots[ContainerRules.MachineInSlot];
                 var meal = c.Slots[ContainerRules.MachineOutSlot];
                 return grain.IsEmpty && meal.IsEmpty ? [] : [grain, meal];
-            case ContainerKind.Henbox or ContainerKind.Trough: // Eier und Futter (Models.HandFed.cs)
+            case ContainerKind.Dummy: // Paket Furnish
+                return DummyDisplay(c);
+            case ContainerKind.Gomoku: // die Steine, je Kreuzung ein Feld
+            case ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.LargeTrough: // Eier und Futter (Models.HandFed.cs)
                 return c.IsEmpty ? [] : c.Slots.ToArray();
             case ContainerKind.TripHammer: // nur für das Infofeld: was der Amboss davor aus gebrachten Barren macht
                 return ContainerAt(PowerNet.HammerAnvil(c.Pos, _world.GetBlock(c.Pos))) is { Kind: ContainerKind.Anvil } anvil && RememberedRecipe(anvil) is { } wish
@@ -106,7 +109,7 @@ public sealed partial class GameServer
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
             if (a[i].IsEmpty != b[i].IsEmpty || !a[i].IsEmpty && (a[i].Id != b[i].Id || a[i].Count != b[i].Count
-                    || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) && !GrowBags.IsLive(a[i].Id) // beim Geräucherten: wie dunkel es ist
+                    || a[i].Hue != b[i].Hue || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) && !GrowBags.IsLive(a[i].Id) // beim Geräucherten: wie dunkel es ist
                     || SpawnItems.Look(a[i]) != SpawnItems.Look(b[i]) // Pilzbrut: wie weit sie ist
                     || Hardening.Look(a[i]) != Hardening.Look(b[i]) // Metall: erst, wenn es sichtbar heller oder dunkler glüht
                     || Pies.IsBake(a[i].Id) && Pies.Content(a[i]) != Pies.Content(b[i]) // andere Füllung, anderes Bild

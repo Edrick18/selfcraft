@@ -199,7 +199,7 @@ public sealed partial class GameServer
         if (!v.Eat(meal.Satiety, meal.Groups) && !(refreshes && v.Refreshed <= 0)) return; // satt: die Leiste zeigt es
         s.EatCooldown = 0.8;
         s.Inventory.Take(slot, 1);
-        GiveOrDrop(s, new ItemStack(ItemIds.Bowl, 1), s.Position, send: false);
+        GiveOrDrop(s, Clays.Like(ice, new ItemStack(ItemIds.Bowl, 1)), s.Position, send: false);
         if (refreshes) v.Refreshed = (float)IceCream.RefreshSeconds;
         else if (frozen && s.Felt < IceCream.ChillyBelow) v.BodyTemperature = System.Math.Max(Vitals.MinBodyTemperature, v.BodyTemperature - (float)IceCream.Chill);
         EmitSound(Sound.Eat, s.Position + new Vec3d(0, 1.4, 0));

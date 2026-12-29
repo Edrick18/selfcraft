@@ -96,9 +96,10 @@ public static partial class Waterlife
     /// Gruppe), ist es nicht. Nur Zahlen, denn jede Frage nach Wasser kommt hier vorbei.
     /// </summary>
     public static bool Is(ushort id) =>
-        id is >= BlockIds.WaterlifeFrom and <= BlockIds.Shoreweed and not (>= BlockIds.ReefRock and < BlockIds.ReefRockEnd) and not BlockIds.VentStone;
+        id is >= BlockIds.WaterlifeFrom and <= BlockIds.Shoreweed and not (>= BlockIds.ReefRock and < BlockIds.ReefRockEnd) and not BlockIds.VentStone
+        || Nature.IsWet(id); // die später dazugekommenen Arten: ein zweiter Bereich, denn die Gruppe hier ist voll
 
-    public static bool IsReefRock(ushort id) => id is >= BlockIds.ReefRock and < BlockIds.ReefRockEnd;
+    public static bool IsReefRock(ushort id) => id is >= BlockIds.ReefRock and < BlockIds.ReefRockEnd || Nature.IsReefRock(id);
 
     /// <summary>Liegt auf der Wasserfläche: Krebsschere, Wasserlinsen, Teichrose, Treibtang.</summary>
     public static bool Floats(ushort id) => id is >= BlockIds.WaterSoldier and <= BlockIds.Sargassum;
@@ -110,7 +111,7 @@ public static partial class Waterlife
     public static bool IsAfloat(ushort id) => Floats(id) || Emerges(id);
 
     /// <summary>Haftet an jeder festen Fläche, auch an Wänden und unter Überhängen; das Bild richtet sich nach ihr.</summary>
-    public static bool Clings(ushort id) => id is >= BlockIds.WallCoral and <= BlockIds.AlgaeTurf;
+    public static bool Clings(ushort id) => id is >= BlockIds.WallCoral and <= BlockIds.AlgaeTurf || Nature.IsGrowth(id);
 
     private static readonly (int X, int Y, int Z)[] Around = [(0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)];
 
@@ -131,5 +132,5 @@ public static partial class Waterlife
     }
 
     /// <summary>Steinflächen der Gruppe lassen sich drehen und spiegeln, damit man keine Kachel wiedererkennt (<c>TextureAtlas.Orientation</c>).</summary>
-    public static int? Turns(int tile) => tile == Tile(TileReefRose) || tile == Tile(TileReefOchre) || tile == Tile(TileReefViolet) || tile == Tile(TileVentStone) ? 2 : null;
+    public static int? Turns(int tile) => tile == Tile(TileReefRose) || tile == Tile(TileReefOchre) || tile == Tile(TileReefViolet) || tile == Tile(TileVentStone) ? 2 : Nature.Turns(tile);
 }

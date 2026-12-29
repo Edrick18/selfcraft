@@ -79,7 +79,7 @@ public sealed partial class GameServer
         var kind = e.Kind;
         bool Eats(ushort id) => Livestock.Eats(kind, id);
         Vec3d goal;
-        if (LooseFood(b, pos, Eats, true) is { } food)
+        if (LooseFood(b, pos, Eats, true, true) is { } food)
         {
             if (HorizontalDistance(food.Body.Position, pos) < 1.1)
             {
@@ -90,15 +90,15 @@ public sealed partial class GameServer
             }
             goal = food.Body.Position;
         }
-        else if (NearestContainer(ContainerKind.Trough, pos, Chickens.TroughRange, c => TroughFeeds(c, kind, id => Livestock.EatsFromTrough(kind, id))) is { } trough)
+        else if (NearestTrough(kind, pos, Chickens.TroughRange, c => TroughFeeds(c, kind, id => Livestock.EatsFromTrough(kind, id))) is { } trough)
         {
-            if (HorizontalDistance(trough.Pos.Center, pos) < 1.5)
+            if (HorizontalDistance(trough.At, pos) < 1.5)
             {
-                EatFromTrough(trough, kind);
+                EatFromTrough(trough.Trough, kind);
                 CalfAte(e, b);
                 return true;
             }
-            goal = trough.Pos.Center;
+            goal = trough.At;
         }
         else
         {

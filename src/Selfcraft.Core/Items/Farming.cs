@@ -271,6 +271,7 @@ public static class Farming
         _ when Wrapping.Is(id) => (24, 0, 1), // nur dass es verdirbt; wie lange, sagt der Inhalt (ShelfLifeDays des Stapels)
         _ when Cooking.IsMeal(id) => Cooking.PerishOf(id),
         _ when ContentPacks.Perish(id) is { } own => own, // Inhaltspakete
+        _ when Nature.Perish(id) is { } dying => dying, // Korallen, Schwämme und Anemonen außerhalb des Wassers
         _ => (0, 0, 0),
     };
 
@@ -324,12 +325,13 @@ public static class Farming
         : id == Content.Chemistry.ChemistryItems.OiledHide ? Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: gefettet trocknet sie zum Pelz
         : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
         : Stowage.LeftWhenSpoiled(id) is var jug and not 0 ? jug // Paket Chests: der Krug bleibt
+        : Nature.DeadOf(id) is var bleached and not 0 ? bleached // Korallen und Schwämme bleichen aus
         : Healing.Of(id)?.Leftover ?? (ushort)0;
 
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
     public static ItemStack Spoiled(ItemStack s) =>
         Wrapping.Is(s.Id) ? Wrapping.Spoiled(s) :
-        LeftWhenSpoiled(s.Id) is var left and not 0 ? new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
+        LeftWhenSpoiled(s.Id) is var left and not 0 ? Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count)) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
 
     /// <summary>
     /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die

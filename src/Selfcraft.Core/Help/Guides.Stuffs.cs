@@ -19,7 +19,7 @@ public static partial class Lexicon
             P.Recipes(ItemIds.Rope),
             P.Heading("Harz"),
             P.List(
-                "An manchen Kiefern ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.",
+                "An manchen Kiefern und Akazien ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.",
                 $"Rechtsklick sammelt das Harz ab, mit bloßen Händen. Die Wunde bleibt, und nach {WildStuffs.ResinHours / 24:0} Tagen ist neues Harz da. Merk dir solche Bäume und fäll sie nicht: Beim Fällen geht das Harz verloren.",
                 "Harz klebt, dichtet ab und brennt kurz und heiß."),
             P.Heading("Pechleim"),

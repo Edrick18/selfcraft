@@ -291,7 +291,7 @@ public sealed partial class GameServer
         c.Slots[inputSlot] = pots.Count > 1 ? pots.WithCount(pots.Count - 1) : ItemStack.Empty;
         double spoilSpeed = _info.Settings.FoodSpoilSpeed > 0 ? _info.Settings.FoodSpoilSpeed : 1;
         double spoil = _calendar.TotalDays * Farming.MinutesPerDay + Cooking.ShelfLifeDays(meal) * Farming.MinutesPerDay / spoilSpeed;
-        c.Slots[outputSlot] = Cooking.PackPot(meal, r.Servings, spoil, r.Mix);
+        c.Slots[outputSlot] = Clays.Like(pots, Cooking.PackPot(meal, r.Servings, spoil, r.Mix));
         return true;
     }
 
@@ -534,16 +534,16 @@ public sealed partial class GameServer
         // Fertig: Brennstoff, Gras und Stöcke sind verbrannt; war die Grube offen, bleibt der Ton roh
         bool ok = KilnProblem(c.Pos) is null;
         var items = c.Slots.Take(ContainerRules.GroundSlots)
-            .Select(x => !x.IsEmpty && ok && FireRules.Fired(x.Id) is var f and not 0 ? new ItemStack(f, x.Count) : x).ToArray();
+            .Select(x => ok && Clays.Fired(x) is { IsEmpty: false } fired ? fired : x).ToArray();
         var g = ConvertContainer(c, ContainerKind.GroundStorage, BlockIds.GroundStorage);
         for (int i = 0; i < items.Length; i++) g.Slots[i] = items[i];
         SyncGoods(g); // gebrannte Ziegel liegen als Haufen da
         // Gebrannte Vorratsgefäße sind Blöcke: sie stehen dann gleich als Gefäß da
-        if (items.Count(x => !x.IsEmpty) == 1 && items.First(x => !x.IsEmpty).Id == BlockIds.Vessel)
+        if (items.Count(x => !x.IsEmpty) == 1 && items.First(x => !x.IsEmpty).Id is var vessel && Clays.Base(vessel) == BlockIds.Vessel)
         {
             _containers.Remove(c.Pos);
-            _world.SetByPlayer(c.Pos, BlockIds.Vessel);
-            BroadcastBlock(c.Pos, BlockIds.Vessel);
+            _world.SetByPlayer(c.Pos, vessel);
+            BroadcastBlock(c.Pos, vessel);
         }
         return false;
     }

@@ -188,10 +188,10 @@ public static class WildsClimateTests
                 ushort below = At(map, x, y - 1, z), above = At(map, x, y + 1, z);
                 if (!BlockIds.IsColumnCactus(id))
                 {
-                    Assert.True(below is BlockIds.Sand or BlockIds.StonySand or BlockIds.Sandstone, $"{BlockRegistry.Get(id).Name} steht auf Wüstenboden, nicht auf {BlockRegistry.Get(below).Name}");
+                    Assert.True(MoreSands.Is(below) || below is BlockIds.Sand or BlockIds.StonySand or BlockIds.Sandstone or MoreRocks.Shale, $"{BlockRegistry.Get(id).Name} steht auf Wüstenboden, nicht auf {BlockRegistry.Get(below).Name}");
                     continue;
                 }
-                Assert.True(below is BlockIds.CactusStem or BlockIds.CactusArms or BlockIds.Sand or BlockIds.StonySand or BlockIds.Sandstone,
+                Assert.True(below is BlockIds.CactusStem or BlockIds.CactusArms or BlockIds.Sand or BlockIds.StonySand or BlockIds.Sandstone or MoreRocks.Shale || MoreSands.Is(below), // Schieferton liegt in Linsen im Sandstein; steiniger Sand aus dunklem Gestein ist dessen Kies
                     $"Kaktusglied {x},{y},{z} steht auf {BlockRegistry.Get(below).Name}");
                 if (id == BlockIds.CactusTop) { tops++; Assert.True(!BlockIds.IsColumnCactus(above), "über der Kuppe wächst nichts"); }
                 else Assert.True(BlockIds.IsColumnCactus(above), $"über dem Glied {x},{y},{z} geht der Kaktus weiter, auch über die Chunk-Grenze");
@@ -240,7 +240,7 @@ public static class WildsClimateTests
                 var spot = Find(gen, zone);
                 foreach (var b in Blocks(Build(gen, spot.X, spot.Z, 3, 6))) found.Add(b.Id);
             }
-            var missing = blocks.Where(b => !found.Contains(b)).Select(b => BlockRegistry.Get(b).Name).ToList();
+            var missing = blocks.Where(b => !found.Contains(b) && !(b == BlockIds.Sand && found.Any(MoreSands.IsSand) || b == BlockIds.Gravel && found.Any(MoreSands.IsGravel))).Select(b => BlockRegistry.Get(b).Name).ToList();
             Assert.True(missing.Count == 0, $"{zone}: es fehlt {string.Join(", ", missing)}");
         }
     }

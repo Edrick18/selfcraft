@@ -25,6 +25,9 @@ public static class Signs
 
     public static bool OnPost(ushort id) => Shelves.IsSign(id) && Modern.StateOf(id) >= 4;
 
+    /// <summary>Kann man darauf schreiben: Holzschild, Schildertruhe, Metalltafel?</summary>
+    public static bool IsWritable(ushort id) => Shelves.IsSign(id) || Content.FurnishIds.IsWritten(id);
+
     /// <summary>Drehung um die Hochachse in Grad, wie <see cref="Meshing.ModelBox.RotY"/>.</summary>
     public static float Yaw(ushort id) => OnPost(id) ? -45 * (Modern.StateOf(id) - 4) : -90 * Modern.FacingOf(id);
 

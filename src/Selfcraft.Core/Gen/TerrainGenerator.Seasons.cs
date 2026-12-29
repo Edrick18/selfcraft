@@ -143,7 +143,7 @@ public sealed partial class TerrainGenerator
                 entered = true;
                 id = RockAt(x, g.Height - depth, z, rocks.Value, deposits);
             }
-            ground[depth] = id;
+            ground[depth] = LocalGround(id, x, z);
         }
     }
 }

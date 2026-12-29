@@ -558,7 +558,7 @@ public static partial class Models
     {
         ushort item = goods.Id;
         var body = item == BlockIds.Torch ? Item(BlockIds.TorchUnlit) : Item(goods, guns);
-        if (item != BlockIds.OilLamp && !Lamps.Is(item)) return body;
+        if (!Lamps.IsOil(item) && !Lamps.Is(item)) return body;
         var cold = new MeshData();
         for (int i = 0; i < body.Indices.Count; i += 6) // je Fläche vier Ecken und sechs Verweise
         {

@@ -23,7 +23,7 @@ public static partial class Models
         var ids = new List<ushort>
         {
             ItemIds.RawVessel, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCookingPot, ItemIds.CookingPot,
-            ItemIds.RawCrucible, ItemIds.Crucible, ItemIds.CrucibleMolten, ItemIds.RawWashPan, ItemIds.WashPan, ItemIds.WashPanSand, ItemIds.WashPanGravel,
+            ItemIds.RawCrucible, ItemIds.Crucible, ItemIds.CrucibleMolten, ItemIds.RawWashPan, ItemIds.WashPan, ItemIds.WashPanSand, ItemIds.WashPanGravel, ItemIds.WashPanBones,
             ItemIds.RawOilLamp, ItemIds.OilLampEmpty,
             ItemIds.Bucket, ItemIds.BucketWater, ItemIds.BucketSlakedLime, ItemIds.BucketMilk, ItemIds.BucketTan, ItemIds.BucketLimeWater, ItemIds.BucketWeakTan,
             ItemIds.WaterLiquid, ItemIds.SlakedLime, ItemIds.MilkLiquid, ItemIds.TanLiquid, ItemIds.LimeWater, ItemIds.WeakTan,
@@ -61,7 +61,7 @@ public static partial class Models
     {
         if (WareInHand(id) is { } ware) return ware; // Models.Clayware.cs
         if (id is BlockIds.CastingMold or BlockIds.CastingMoldHot) return WareInHand(Metals.Mold(MoldShape.Pickaxe)); // als Block sagt der Server, welche es ist
-        if (id is ItemIds.RawWashPan or ItemIds.WashPan or ItemIds.WashPanSand or ItemIds.WashPanGravel) return PanForm(id);
+        if (id is ItemIds.RawWashPan or ItemIds.WashPan or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.WashPanBones) return PanForm(id);
         if (Barrels.IsBucket(id)) return BucketForm(id);
         if (Barrels.IsLiquid(id)) return DropForm(id);
         return null;
@@ -162,7 +162,8 @@ public static partial class Models
         bool raw = id == ItemIds.RawWashPan;
         int wall = raw ? BlockRegistry.TileClay : BlockRegistry.TilePlanks;
         int inside = VT(raw ? VesselForms.InsideRaw : VesselForms.InsideWood);
-        int fill = id == ItemIds.WashPanSand ? BlockRegistry.TileSand : id == ItemIds.WashPanGravel ? BlockRegistry.TileGravel : -1;
+        int fill = id == ItemIds.WashPanSand ? BlockRegistry.TileSand : id == ItemIds.WashPanGravel ? BlockRegistry.TileGravel
+            : id == ItemIds.WashPanBones ? BlockRegistry.Get(MoreEarth.BonySoil).TileTop : -1;
         var list = new List<ModelBox>();
         Octa(list, 4.2f, 6.9f, 7.9f, wall);
         Ring(list, 5.1f, 0.9f, 7.9f, 8.9f, wall, wall);

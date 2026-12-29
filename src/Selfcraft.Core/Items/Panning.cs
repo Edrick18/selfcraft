@@ -20,17 +20,28 @@ public static partial class Panning
     /// <summary>Sättigung je Durchgang (Vintage Story: 5).</summary>
     public const float SatietyPerPass = 5;
 
-    public static bool IsPan(ushort id) => id is ItemIds.WashPan or ItemIds.WashPanSand or ItemIds.WashPanGravel;
+    public static bool IsPan(ushort id) => id is ItemIds.WashPan || IsFilled(id);
 
-    public static bool IsFilled(ushort id) => id is ItemIds.WashPanSand or ItemIds.WashPanGravel;
+    public static bool IsFilled(ushort id) => id is ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.WashPanBones;
 
     /// <summary>Die Pfanne gefüllt mit dem Block, oder 0, wenn er nicht hineinpasst.</summary>
     public static ushort FilledWith(ushort block) => block switch
     {
-        BlockIds.Sand => ItemIds.WashPanSand,
-        BlockIds.Gravel => ItemIds.WashPanGravel,
+        _ when MoreSands.IsSand(block) => ItemIds.WashPanSand,
+        _ when MoreSands.IsCleanGravel(block) => ItemIds.WashPanGravel,
+        MoreEarth.BonySoil => ItemIds.WashPanBones,
         _ => 0,
     };
+
+    /// <summary>
+    /// Was in Knochenerde steckt, je Durchgang (Vintage Story: pan.json, bonysoil; ohne die Fundsachen der Geschichte). Mit den Lagern der Gegend hat das
+    /// nichts zu tun.
+    /// </summary>
+    public static readonly (ushort Item, double Chance)[] Bones =
+    [
+        (ItemIds.Bone, 0.3), (ItemIds.FlaxFibers, 0.15), (ItemIds.FlintArrowhead, 0.1), (ItemIds.CopperArrowhead, 0.05),
+        (Content.OreIds.Emerald, 0.01), (Content.OreIds.Peridot, 0.01), (Content.OreIds.Diamond, 0.007), (ItemIds.GoldNugget, 0.01), (Content.OreIds.SilverNugget, 0.01),
+    ];
 
     /// <summary>Was überall gleich oft im Sand liegt (je Durchgang): loser Stein 1/5, Feuerstein 1/9,09, Ton und Quarz 1/33,33.</summary>
     private static readonly (ushort Item, double Chance)[] Common =
@@ -78,10 +89,13 @@ public static partial class Panning
     public static ItemStack Roll(Random rng) => Roll(rng, []);
 
     /// <summary>Fund eines Durchgangs mit Sand von einer Stelle mit diesen Stufen, oder leer.</summary>
-    public static ItemStack Roll(Random rng, ReadOnlySpan<byte> levels)
+    public static ItemStack Roll(Random rng, ReadOnlySpan<byte> levels) => RollFrom(rng, Chances(levels));
+
+    /// <summary>Fund eines Durchgangs aus dieser Tabelle, oder leer.</summary>
+    public static ItemStack RollFrom(Random rng, (ushort Item, double Chance)[] table)
     {
         double u = rng.NextDouble();
-        foreach (var (item, chance) in Chances(levels))
+        foreach (var (item, chance) in table)
         {
             if (u < chance) return new ItemStack(item, 1);
             u -= chance;

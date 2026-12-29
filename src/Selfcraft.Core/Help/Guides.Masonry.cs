@@ -8,7 +8,7 @@ public static partial class Lexicon
 {
     private static IEnumerable<LexiconPage> MasonryPages()
     {
-        ushort[] ashlar = [.. Enumerable.Range(0, Masonry.Rocks.Length).Select(Masonry.Ashlar)], polished = [.. Enumerable.Range(0, Masonry.Rocks.Length).Select(Masonry.Polished)];
+        ushort[] ashlar = [.. Enumerable.Range(0, Masonry.Ashlars).Select(Masonry.Ashlar)], polished = [.. Enumerable.Range(0, Masonry.Rocks.Length).Select(Masonry.Polished)];
         ushort[] plaster = [.. Dyes.All.Select(Masonry.Plaster)];
         yield return new LexiconPage("guide:quader", Craft, "Quader, polierter Stein und Kalkputz",
             [

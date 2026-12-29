@@ -34,7 +34,7 @@ public static class ThrownTests
         foreach (var id in new[] { ThrownItems.Sling, ThrownItems.BeenadeOpen, ThrownItems.Snowball, ThrownItems.StoneSnowball, ThrownItems.SnowGrenade, ThrownItems.StrawDummy,
                      ThrownItems.StoneAnchor, ThrownItems.Ratlines })
             Assert.True(Recipes.All.Any(r => r.Output.Id == id), $"Rezept: {ItemRegistry.Get(id).Name}");
-        Assert.Equal(Rocks.All.Length, Recipes.All.Count(r => r.Output.Id == ThrownItems.StoneAnchor), "jedes Gestein gibt den Anker");
+        Assert.True(Rocks.All.Concat(MoreRocks.All.Where(r => r != Selfcraft.Core.Content.OreIds.BauxiteRock)).All(rock => Recipes.All.Any(r => r.Output.Id == ThrownItems.StoneAnchor && r.Inputs.Contains(rock))), "jedes Gestein gibt den Anker");
         foreach (var id in new[] { ThrownItems.Sling, ThrownItems.Snowball, ThrownItems.StoneSnowball, ThrownItems.Beenade, ThrownItems.SnowGrenade })
             Assert.True(Hunting.IsRanged(id) && Hunting.Of(id) is not null, $"wird geworfen: {ItemRegistry.Get(id).Name}");
         Assert.True(!Hunting.IsRanged(ThrownItems.StrawDummy) && !Hunting.IsRanged(ThrownItems.BeenadeOpen), "Puppe und leere Granate nicht");

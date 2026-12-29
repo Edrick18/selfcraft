@@ -62,6 +62,7 @@ public static class Casting
         }
         if (GlazingItems.MeltUnits(s.Id, out metal) is var units and > 0) return units; // Moderne: Glasgemenge und Gold
         if (GunItems.MeltUnits(s.Id, out metal) is var lead and > 0) return lead; // Fernwaffen: Blei
+        if (Content.FurnishPack.MeltUnits(s.Id, out metal) is var stones and > 0) return stones; // Paket Furnish: Spielsteine
         if (MachiningItems.MeltUnits(s.Id, out metal) is var brass and > 0) return brass; // Werkzeugmaschinen: Messing und Späne
         if (OreMetals.MeltUnits(s.Id, out metal) is var ore and > 0) return ore; // Paket Erze: Silber, Nickel und die Legierungsbarren
         // Klumpen und Kristallerz fehlen hier mit Absicht: erst zerschlagen (OreLumps)

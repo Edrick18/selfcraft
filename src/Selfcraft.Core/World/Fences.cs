@@ -47,23 +47,24 @@ public static class Fences
     // ---------------- Kennungen ----------------
 
     /// <summary>Ist das ein Zaun, gleich welcher Art? Tore zählen nicht dazu (<see cref="Gates.IsFenceGate"/>).</summary>
-    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id);
+    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id) || MoreWoods.IsFence(id) || id == BlockIds.CoralFence;
 
     /// <summary>Alle Zäune, der Flechtzaun zuerst, die Steinzäune je Gestein (<see cref="Content.StoneWalls"/>) zuletzt.</summary>
     public static IEnumerable<ushort> All => [BlockIds.WattleFence, .. Enumerable.Range(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom).Select(i => (ushort)i),
-        .. Content.StoneWalls.Fences];
+        .. Content.StoneWalls.Fences, .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Fence), BlockIds.CoralFence];
 
     /// <summary>Die Zauntore als Gegenstände, in der Reihenfolge der Zäune.</summary>
     public static IEnumerable<ushort> AllGates => [BlockIds.FenceGate, .. Enumerable.Range(0, (BlockIds.FenceGatesEnd - BlockIds.BoardGate) / Gates.FenceGateStates)
-        .Select(i => (ushort)(BlockIds.BoardGate + i * Gates.FenceGateStates))];
+        .Select(i => (ushort)(BlockIds.BoardGate + i * Gates.FenceGateStates)), .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Gate)];
 
     /// <summary>Bauart eines Zauns oder Zauntors.</summary>
     public static FenceKind KindOf(ushort id)
     {
+        if (MoreWoods.IsFence(id) || MoreWoods.IsGate(id)) return FenceKind.Board; // aus alten Brettern
         if (Gates.IsFenceGate(id))
             return id >= BlockIds.IronGate ? FenceKind.Iron : id >= BlockIds.BambooGate ? FenceKind.Bamboo : id >= BlockIds.RoughGate ? FenceKind.Rough
                 : id >= BlockIds.BoardGate ? FenceKind.Board : FenceKind.Wattle;
-        if (Content.StoneWalls.IsFence(id)) return FenceKind.Stone;
+        if (Content.StoneWalls.IsFence(id) || id == BlockIds.CoralFence) return FenceKind.Stone;
         return id switch
         {
             BlockIds.BambooFence => FenceKind.Bamboo,
@@ -78,9 +79,10 @@ public static class Fences
     /// <summary>Aus Eisen (Klang, Feuer)?</summary>
     public static bool IsMetal(ushort id) => id == BlockIds.IronFence;
 
-    /// <summary>Holzart von Bretterzaun, grobem Zaun und ihren Toren (Stelle in <see cref="Trees.AllPlanks"/>), sonst 0.</summary>
+    /// <summary>Holzart von Bretterzaun, grobem Zaun und ihren Toren (Stelle in <see cref="Trees.AllPlanks"/>), sonst 0. Aus alten Brettern ab <see cref="BoardWoods"/>.</summary>
     public static int WoodOf(ushort id) => (KindOf(id), Gates.IsFenceGate(id)) switch
     {
+        _ when MoreWoods.IsFence(id) || MoreWoods.IsGate(id) => BoardWoods + MoreWoods.AgeOf(id),
         (FenceKind.Board, false) => id - BlockIds.BoardFence,
         (FenceKind.Rough, false) => id - BlockIds.RoughFence,
         (FenceKind.Board, true) => (id - BlockIds.BoardGate) / Gates.FenceGateStates,
@@ -97,6 +99,7 @@ public static class Fences
     public static ushort GateOf(ushort fence) => KindOf(fence) switch
     {
         FenceKind.Wattle => BlockIds.FenceGate,
+        FenceKind.Board when MoreWoods.IsFence(fence) => MoreWoods.Gate(MoreWoods.AgeOf(fence)),
         FenceKind.Board => (ushort)(BlockIds.BoardGate + WoodOf(fence) * Gates.FenceGateStates),
         FenceKind.Rough => (ushort)(BlockIds.RoughGate + WoodOf(fence) * Gates.FenceGateStates),
         FenceKind.Bamboo => BlockIds.BambooGate,
@@ -122,7 +125,7 @@ public static class Fences
 
     /// <summary>Welche Spielart an dieser Stelle steht, als Bits über denen der sechs Seiten (<see cref="Meshing.Models.Connected"/>); andere Blöcke 0.</summary>
     public static int LookAt(ushort id, int x, int y, int z) =>
-        id == BlockIds.StoneFence || id >= BlockIds.RoughFence && id < BlockIds.BambooFence || Content.StoneWalls.IsFence(id) ? (int)(Gen.Hashing.Hash(0xd3, x, y, z) % Looks) << 6 : 0;
+        id == BlockIds.StoneFence || id >= BlockIds.RoughFence && id < BlockIds.BambooFence || Content.StoneWalls.IsFence(id) || id == BlockIds.CoralFence ? (int)(Gen.Hashing.Hash(0xd3, x, y, z) % Looks) << 6 : 0;
 
     // ---------------- Kästen ----------------
 

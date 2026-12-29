@@ -44,14 +44,14 @@ public sealed partial class GameServer
     private bool StoreSameInto(PlayerSession s, BlockContainer c)
     {
         if (c.Kind == ContainerKind.Carcass) return false; // aus einem Kadaver nimmt man nur
-        var kinds = c.Slots.Where(x => !x.IsEmpty).Select(x => (x.Id, x.Extra)).ToHashSet();
+        var kinds = c.Slots.Where(x => !x.IsEmpty).Select(x => (x.Id, x.Extra, x.Hue)).ToHashSet();
         bool packs = s.Inventory.Size > Inventory.FirstContent;
         var (from, to) = packs ? (Inventory.FirstContent, s.Inventory.Size) : (0, Inventory.HotbarSize);
         bool any = false;
         for (int i = from; i < to; i++)
         {
             var stack = s.Inventory[i];
-            if (stack.IsEmpty || !kinds.Contains((stack.Id, stack.Extra)) || RefusesHot(s, c, stack)) continue;
+            if (stack.IsEmpty || !kinds.Contains((stack.Id, stack.Extra, stack.Hue)) || RefusesHot(s, c, stack)) continue;
             var rest = c.Insert(stack);
             if (rest == stack) continue;
             s.Inventory.SetSlot(i, rest);

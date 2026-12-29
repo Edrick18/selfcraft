@@ -231,6 +231,13 @@ public static class ContentPackTests
         {
             var p = ContentPacks.All[i];
             Assert.Equal((ContentId)i, p.Id, "Reihenfolge");
+            if (p.Id == ContentId.Furnish) // hat eigene, größere Bereiche hinter allen anderen
+            {
+                Assert.True(p is { FirstItem: 25300, ItemSpan: 300, FirstBlock: 42000, BlockSpan: 2000, FirstRecipe: 41000, RecipeSpan: 1000, FirstProbe: 8500 }, "Furnish: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Furnish: alles darin");
+                continue;
+            }
             Assert.Equal(20000 + i * 200, p.FirstItem, $"{p.Key}: Gegenstände");
             Assert.Equal(15000 + i * 200, p.FirstBlock, $"{p.Key}: Blöcke");
             Assert.Equal(i < ContentPacks.ItemPacks ? 10000 + i * 200 : 16000 + (i - ContentPacks.ItemPacks) * 200, p.FirstRecipe, $"{p.Key}: Rezepte");
@@ -245,7 +252,7 @@ public static class ContentPackTests
         }
         // Was nicht aus einem Paket kommt, steht in keinem Paketbereich
         var made = ContentPacks.Recipes().Select(r => r.Id).ToHashSet();
-        foreach (var r in Recipes.All) Assert.True(made.Contains(r.Id) || !ContentPacks.All.Any(p => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + ContentPacks.RecipesPerPack), $"Rezept {r.Id} liegt in einem Paketbereich");
+        foreach (var r in Recipes.All) Assert.True(made.Contains(r.Id) || !ContentPacks.All.Any(p => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), $"Rezept {r.Id} liegt in einem Paketbereich");
         int coreFrom = ItemIds.SecondRowFrom + ContentPacks.ItemPacks * ContentPacks.ItemsPerPack; // darüber hat der Kern Gegenstände (docs/BEREICHE.md)
         foreach (var d in ItemRegistry.All.Where(d => ItemRegistry.IsSecondRow(d.Id) && d.Id < coreFrom))
             Assert.True(ContentPacks.Owner(d.Id)!.Items().Any(x => x.Id == d.Id), $"{d.Key} ({d.Id}) gehört keinem Paket");

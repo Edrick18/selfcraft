@@ -114,8 +114,8 @@ public static class BeehiveKiln
     public static Frame? Ignitable(Func<BlockPos, ushort> block, BlockPos pos)
     {
         ushort id = block(pos);
-        if (id == OreIds.FireGrating) return Around(block, pos, Cell.Floor);
-        return (GroundPiles.IsPlace(id) || Piles.Is(id)) && block(pos.Offset(0, 1, 0)) == OreIds.FireGrating ? Around(block, pos.Offset(0, 1, 0), Cell.Floor) : null;
+        if (Gratings.Is(id)) return Around(block, pos, Cell.Floor);
+        return (GroundPiles.IsPlace(id) || Piles.Is(id)) && Gratings.Is(block(pos.Offset(0, 1, 0))) ? Around(block, pos.Offset(0, 1, 0), Cell.Floor) : null;
     }
 
     /// <summary>Wie viel von jeder Art fehlt.</summary>
@@ -136,9 +136,9 @@ public static class BeehiveKiln
                 case Cell.Door when !IsDoor(id) || Doors.IsUpper(id): door++; break;
                 case Cell.DoorTop when !IsDoor(id) || !Doors.IsUpper(id): door++; break;
                 case Cell.Hatch when !IsHatch(id): hatches++; break;
-                case Cell.Floor when id != OreIds.FireGrating: gratings++; break;
+                case Cell.Floor when !Gratings.Is(id): gratings++; break;
                 case Cell.Ware when id != BlockIds.Air && !GroundPiles.IsPlace(id): inside++; break;
-                case Cell.Shelf or Cell.Vent when id != BlockIds.Air && id != OreIds.FireGrating && !(what == Cell.Shelf && GroundPiles.IsPlace(id)): inside++; break;
+                case Cell.Shelf or Cell.Vent when id != BlockIds.Air && !Gratings.Is(id) && !(what == Cell.Shelf && GroundPiles.IsPlace(id)): inside++; break;
             }
         }
         return new(walls, door, hatches, gratings, inside);
@@ -175,6 +175,7 @@ public static class BeehiveKiln
         if (raw == ItemIds.RawBrick) return OreIds.BlueClayBricks[open];
         if (raw == OreIds.RawRedBrick) return OreIds.RedClayBricks[open];
         if (DecoRoofIds.BeehiveFired(raw, open) is var roof and not 0) return roof; // Dachziegel färben sich ebenso
+        if (MoreTiles.BeehiveFired(raw, open) is var tile and not 0) return tile; // und Fliesen
         return FireRules.Fired(raw);
     }
 }

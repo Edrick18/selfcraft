@@ -308,7 +308,7 @@ public sealed partial class GameServer
 
     /// <summary>Kommt das Tier auf seinem Kreis an Futter vorbei?</summary>
     private bool GinFeeds(ServerEntity e, BlockPos foot) =>
-        NearestContainer(ContainerKind.Trough, foot.Center, Draft.GinRadius + Draft.GinFeedReach + 1, c => Draft.GinPasses(foot, c.Pos.Center) && GinEats(e.Def!, c)) is not null
+        NearestTrough(e.Kind, foot.Center, Draft.GinRadius + Draft.GinFeedReach + 1, c => GinEats(e.Def!, c), at => Draft.GinPasses(foot, at)) is not null
         || _entities.All.Any(o => o is { Removed: false, Kind: EntityKind.Item } && Livestock.Eats(e.Kind, o.Item.Id) && System.Math.Abs(o.Body.Position.Y - foot.Y) < 1
                                   && System.Math.Abs(Draft.GinPolar(foot, o.Body.Position).Radius - Draft.GinRadius) < 1);
 
@@ -319,13 +319,13 @@ public sealed partial class GameServer
     private void GinEat(ServerEntity e, CreatureDef def, CreatureBrain b, BlockPos foot)
     {
         var at = e.Body.Position;
-        if (NearestContainer(ContainerKind.Trough, at, Draft.GinFeedReach + 1, c => HorizontalDistance(c.Pos.Center, at) < Draft.GinFeedReach
-                && Draft.GinPasses(foot, c.Pos.Center) && GinEats(def, c)) is not { } trough)
+        if (NearestTrough(def.Kind, at, Draft.GinFeedReach + 1, c => GinEats(def, c),
+                where => HorizontalDistance(where, at) < Draft.GinFeedReach && Draft.GinPasses(foot, where)) is not { } trough)
         {
             if (b.Portions <= 0) b.EatAt = System.Math.Min(b.EatAt, GameHours); // hungrig nimmt es auch, was vor ihm am Boden liegt
             return;
         }
-        EatFromTrough(trough, def.Kind);
+        EatFromTrough(trough.Trough, def.Kind);
         AteLivestock(b, Livestock.Of(def.Kind)!, GameHours);
     }
 

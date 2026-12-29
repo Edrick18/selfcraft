@@ -29,6 +29,7 @@ public static class ContentPacks
         new JoineryPack(),
         new FloraPack(),
         new TimberworkPack(),
+        new FurnishPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -78,6 +79,8 @@ public static class ContentPacks
     public static ContentPack? Owner(ushort id) =>
         id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowFrom + ItemPacks * ItemsPerPack ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
+        : FurnishIds.Is(id) || id is >= FurnishIds.FirstItem and < FurnishIds.EndItem ? Of(ContentId.Furnish)
+        : Nature.Is(id) || NatureItems.Is(id) ? Of(ContentId.Flora)
         : null;
 
     // ---------------- Sammeln ----------------
@@ -93,8 +96,8 @@ public static class ContentPacks
         foreach (var pack in packs)
         foreach (var d in pack.Items())
         {
-            if (d.Id < pack.FirstItem || d.Id >= pack.FirstItem + ItemsPerPack)
-                throw new InvalidOperationException($"Gegenstand {d.Key} ({d.Id}) liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstItem}–{pack.FirstItem + ItemsPerPack - 1}");
+            if (d.Id < pack.FirstItem || d.Id >= pack.FirstItem + pack.ItemSpan)
+                throw new InvalidOperationException($"Gegenstand {d.Key} ({d.Id}) liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstItem}–{pack.FirstItem + pack.ItemSpan - 1}");
             if (!ids.Add(d.Id)) throw new InvalidOperationException($"Gegenstand {d.Key}: Kennung {d.Id} gibt es zweimal");
             if (!keys.Add(d.Key)) throw new InvalidOperationException($"Gegenstand {d.Key} ({d.Id}): dieses Kennwort gibt es schon");
             all.Add(d);
@@ -114,8 +117,8 @@ public static class ContentPacks
         foreach (var pack in packs)
         foreach (var b in pack.Blocks())
         {
-            if (b.Id < pack.FirstBlock || b.Id >= pack.FirstBlock + BlocksPerPack)
-                throw new InvalidOperationException($"Block {b.Key} ({b.Id}) liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstBlock}–{pack.FirstBlock + BlocksPerPack - 1}");
+            if (b.Id < pack.FirstBlock || b.Id >= pack.FirstBlock + pack.BlockSpan)
+                throw new InvalidOperationException($"Block {b.Key} ({b.Id}) liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstBlock}–{pack.FirstBlock + pack.BlockSpan - 1}");
             if (!keys.Add(b.Key)) throw new InvalidOperationException($"Block {b.Key} ({b.Id}): dieses Kennwort gibt es schon");
             all.Add(b);
         }
@@ -130,8 +133,8 @@ public static class ContentPacks
     {
         foreach (var pack in All)
         foreach (var r in pack.Recipes())
-            yield return r.Id >= pack.FirstRecipe && r.Id < pack.FirstRecipe + RecipesPerPack ? r
-                : throw new InvalidOperationException($"Rezept {r.Id} liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstRecipe}–{pack.FirstRecipe + RecipesPerPack - 1}");
+            yield return r.Id >= pack.FirstRecipe && r.Id < pack.FirstRecipe + pack.RecipeSpan ? r
+                : throw new InvalidOperationException($"Rezept {r.Id} liegt außerhalb des Bereichs von Paket {pack.Key}: {pack.FirstRecipe}–{pack.FirstRecipe + pack.RecipeSpan - 1}");
     }
 
     /// <summary>Farbe eines Pixels, wenn die Kachel einem Paket gehört, sonst null.</summary>

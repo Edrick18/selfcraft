@@ -90,11 +90,11 @@ public static class Stowage
     public static ushort Symbol(int label) => (ushort)(label >> 1);
 
     /// <summary>In eine Kiste kommt nur eine Sorte (wie in Vintage Story) und keine Tasche.</summary>
-    public static bool CrateTakes(IReadOnlyList<ItemStack> slots, int slot, ushort item, int? extra)
+    public static bool CrateTakes(IReadOnlyList<ItemStack> slots, int slot, ushort item, int? extra, byte? hue)
     {
         if (Bags.Is(item)) return false;
         for (int i = 0; i < slots.Count; i++)
-            if (i != slot && !slots[i].IsEmpty && (slots[i].Id != item || extra is { } x && slots[i].Extra != x)) return false;
+            if (i != slot && !slots[i].IsEmpty && (slots[i].Id != item || extra is { } x && slots[i].Extra != x || hue is { } h && slots[i].Hue != h)) return false;
         return true;
     }
 

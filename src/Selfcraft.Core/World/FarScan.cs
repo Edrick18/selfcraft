@@ -96,7 +96,7 @@ public sealed class FarScan(int x, int z)
         (Crown[i], Leaves[i]) = (0, 0);
         for (; y > 0; y--)
         {
-            ushort id = WildStuffs.PlainLog(column.At(y)); // Harz sieht man aus der Ferne nicht
+            ushort id = Nature.PlainLeaves(WildStuffs.PlainLog(column.At(y))); // Harz und Zweige sieht man aus der Ferne nicht
             var seen = id == Natural ? MapGround.Seen.Solid : MapGround.SeenAs(id);
             // Eis ist gefrorenes Wasser, wenn darunter Wasser steht oder der Grund; aus Eis Gebautes hat Luft unter sich oder mehr Eis
             if (BlockIds.IsIce(id) && column.At(y - 1) is var below && !BlockIds.IsIce(below) && (below == Natural || MapGround.SeenAs(below) is MapGround.Seen.Liquid or MapGround.Seen.Solid))

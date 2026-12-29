@@ -243,6 +243,7 @@ public static partial class Models
     /// <summary>Was in Topf, Schale oder Kübel steht: Erde und die Pflanzen, mehrere locker verteilt.</summary>
     private static void PotContents(List<ModelBox> list, ushort block, IReadOnlyList<ItemStack> items)
     {
+        block = Clays.Base(block); // die Farbe des Topfs ändert nichts daran, was darin steht
         var plants = items.Where(i => !i.IsEmpty).Select(i => i.Id).ToList();
         if (plants.Count == 0) return;
         int soil = DT(Decor.TileSoil);

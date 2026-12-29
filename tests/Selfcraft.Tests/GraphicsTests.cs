@@ -308,7 +308,7 @@ public static class GraphicsTests
     public static void SeeThroughLeavesVariedGrassAndRaggedCrowns()
     {
         Assert.True(BlockRegistry.IsCutout(BlockIds.Leaves) && !BlockRegistry.Hides(BlockIds.Leaves) && BlockRegistry.Hides(BlockIds.Stone), "Laub verdeckt nicht");
-        foreach (ushort id in new[] { BlockIds.Leaves, BlockIds.BranchyLeaves, BlockIds.BirchLeaves, BlockIds.PineLeaves })
+        foreach (ushort id in new[] { BlockIds.Leaves, BlockIds.BranchyLeaves, BlockIds.BirchLeaves, BlockIds.PineLeaves, Nature.Branchy(TreeKind.Birch), Nature.Branchy(TreeKind.Pine) })
         {
             var rgba = TextureAtlas.BuildTileRgba(BlockRegistry.Get(id).TileSide);
             int clear = 0;
@@ -507,7 +507,7 @@ public static class GraphicsTests
             var d = BlockRegistry.Get((ushort)(BlockIds.Flower0 + i));
             Assert.True(d.Name == names[i] && d.Replaceable && d.Render == RenderKind.Plant && Weather.Buries(d.Id), $"Blume {names[i]}");
         }
-        Assert.True(!Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id is > BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds && !Selfcraft.Core.Items.DyeItems.IsPicked(d.Id))
+        Assert.True(!Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id is > BlockIds.Fern and < BlockIds.Flower0 + BlockIds.FlowerKinds and not (BlockIds.BigLeaf or BlockIds.Bromeliad) && !Selfcraft.Core.Items.DyeItems.IsPicked(d.Id))
             && Selfcraft.Core.Items.ItemCatalog.Listed.Any(d => d.Id == BlockIds.Fern), "vom Unterwuchs stehen der Farn und die Blumen zum Färben in der Gegenstandsliste");
 
         double Filled(int tile)
@@ -822,7 +822,7 @@ public static class GraphicsTests
                     if (!BlockIds.IsCrystal(id)) continue;
                     crystals++;
                     int wy = cy * 32 + ly;
-                    bool hang = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Selfcraft.Core.Content.GlazeIds.IsHangingCrystal(id);
+                    bool hang = id is BlockIds.QuartzHanging or BlockIds.AmethystHanging || Selfcraft.Core.Content.GlazeIds.IsHangingCrystal(id) || MoreCrystals.Hangs(id);
                     if (hang) hanging++;
                     if (id is BlockIds.Amethyst or BlockIds.AmethystHanging) { amethyst++; Assert.True(wy < WorldConstants.SeaLevel - 16, $"Amethyst tief ({wy})"); }
                     Assert.True(BlockRegistry.IsRock(ch.Get(lx, hang ? ly + 1 : ly - 1, lz)), $"Kristall {BlockRegistry.Get(id).Name} bei {wy} sitzt am Fels");

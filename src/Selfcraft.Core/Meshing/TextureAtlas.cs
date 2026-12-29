@@ -46,8 +46,11 @@ public static partial class TextureAtlas
     {
         tile = BaseTile(tile); // Abwandlungen (Teil 5) haben die Grundzeichnung ihres Grundbilds
         if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood); // Möbel in anderen Hölzern
+        if (WareTexel(tile, x * 2, y * 2) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
         if (BigGates.IsIconTile(tile)) return ModelIconCoarse(tile, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete
+        if (FurnishPack.OwnTexel(tile, x * 2, y * 2) is { } furnish) return furnish; // Möbel und Metall
+        if (NatureCoarse(tile, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         double n = Hashing.Unit(tile * 7919, x, y, 1) * 2 - 1;      // -1..1 pro Pixel
         double n2 = Hashing.Unit(tile * 7919, x / 2, y / 2, 2) * 2 - 1; // gröber
         if (ArmorCoarse(tile, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs), hinter allen anderen Kacheln

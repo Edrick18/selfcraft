@@ -152,7 +152,7 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:bienenkorbofen", Fire, "Bienenkorbofen",
         [
-            P.Text("Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt den Ziegeln ihren Farbton."),
+            P.Text("Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt Ziegeln und Töpferware ihren Farbton."),
             P.Heading("So baust du ihn"),
             P.List(
                 "Innen ist er drei mal drei Felder groß, die Ecken bleiben leer. Die Ofentür setzt du von außen mit Blick in den Ofen.",
@@ -167,6 +167,11 @@ public static partial class Lexicon
                 "Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht."),
             P.Table([.. shadeRows]),
             P.Text("Rohe Dachziegel färben sich wie die Ziegel; nur Klinker gibt es bei ihnen nicht, aus blauem Ton wird bei drei Klappen schwarz."),
+            P.Heading("Farbige Töpferware"),
+            P.Text("Schüsseln, Töpfe, Krüge, Vorratsgefäße, Blumentöpfe, Öllampen, Gießkannen, Tiegel und Gussformen nehmen im Bienenkorbofen eine von acht Farben an:"),
+            P.Table(["offene Klappen|aus blauem Ton|aus rotem Ton", .. Enumerable.Range(0, 4).Select(open => $"{open}|{Clays.NameOf(Clays.InBeehive(false, open))}|{Clays.NameOf(Clays.InBeehive(true, open))}")]),
+            P.Text("In der Brenngrube wird blauer Ton wie gewohnt dunkelbraun und roter erdorange. Feuerton bleibt in jedem Feuer hell. Jede Farbe taugt gleich viel; nur gleiche Farben stapeln sich."),
+            P.Text("Glasiertes und Bemaltes macht niemand selbst: Handwerkshändler und Luxushändler verkaufen es, und in Ruinen steht manchmal ein Stück."),
             P.Text("Alles andere Tonzeug brennt darin wie in der Grube."),
             P.See("guide:brenngrube", "guide:oefen"),
         ],

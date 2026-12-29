@@ -24,7 +24,7 @@ public static class Mechanics
     public const int SteamEnginePower = 24;
 
     /// <summary>Gehört der Block zu einem Kraftnetz (Achse, Quelle, Maschine, Bandrolle, Greifer)? Das Band selbst nicht: es läuft mit der Rolle seiner Bahn.</summary>
-    public static bool IsMechanical(ushort id) => Draft.HasWorksShaft(id) || PowerNet.IsAxle(id) || PowerNet.IsGear(id) || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id)
+    public static bool IsMechanical(ushort id) => Draft.HasWorksShaft(id) || PowerNet.IsAxle(id) || PowerNet.IsSpur(id) || PowerNet.IsGear(id) || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id)
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
         or BlockIds.BeltRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
@@ -62,7 +62,7 @@ public static class Mechanics
         || Controls.IsSprinkler(id) || Steam.IsBoilerRear(id);
 
     /// <summary>Blöcke, die der Server von sich aus laufen lässt (Kraft, Wasser, Fördern, Lager Stufe 4).</summary>
-    public static bool IsTicked(ushort id) => !PowerNet.IsAxle(id) && !PowerNet.IsGear(id) && !PowerNet.IsBrake(id) && !PowerNet.IsTransmission(id)
+    public static bool IsTicked(ushort id) => !PowerNet.IsAxle(id) && !PowerNet.IsSpur(id) && !PowerNet.IsGear(id) && !PowerNet.IsBrake(id) && !PowerNet.IsTransmission(id)
         && id != BlockIds.LargeGear && id != BlockIds.Distributor && id != BlockIds.WaterPipe && (IsMechanical(id) || IsWaterNode(id)
         || Steam.IsTicked(id) || Facings.Base(id) == BlockIds.Chute || id is BlockIds.Hopper || Electrics.IsDevice(id)
         || StorageParts.Base(id) is BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn

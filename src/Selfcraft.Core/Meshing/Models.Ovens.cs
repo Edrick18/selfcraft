@@ -404,7 +404,7 @@ public static partial class Models
             {
                 // Klappe im Bienenkorbofen: Innen liegt darunter ein Bodenrost, die Klappe zeigt von ihm weg
                 foreach (var (x, z) in Sides)
-                    if (at(x, -1, z) == Content.OreIds.FireGrating) return (FacingOf(-x, -z), Around.Built);
+                    if (Gratings.Is(at(x, -1, z))) return (FacingOf(-x, -z), Around.Built);
                 // die hohle Mitte hinter der Tür: die Tür zeigt von ihr weg
                 foreach (var (x, z) in Sides)
                     if (at(x, 0, z) == BlockIds.Air && CokeCube(at, x, 0, z)) return (FacingOf(-x, -z), Around.Built);

@@ -89,7 +89,7 @@ public sealed partial class GameServer
     /// <summary>Ein Spieler hat ein Schild beschriftet. Der Text wird hier gekürzt und gesäubert, gleich, was das Spiel schickt.</summary>
     private void HandleEditSign(PlayerSession s, EditSignMsg m)
     {
-        if (s.Dead || !InReach(s, m.Pos) || !Shelves.IsSign(_world.GetBlock(m.Pos)) || ContainerAt(m.Pos) is not { } sign) return;
+        if (s.Dead || !InReach(s, m.Pos) || !Signs.IsWritable(_world.GetBlock(m.Pos)) || ContainerAt(m.Pos) is not { } sign) return;
         string text = Signs.Clean(m.Text);
         if (text == sign.Text) return;
         sign.Text = text;

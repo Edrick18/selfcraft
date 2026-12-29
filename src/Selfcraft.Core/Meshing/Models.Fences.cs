@@ -23,6 +23,7 @@ public static partial class Models
         BlockDef Log(int wood) => BlockRegistry.Get(Fences.LogOf(wood));
         (int side, int end) = p.Stuff switch
         {
+            GateStuff.Split when p.Wood >= Fences.BoardWoods => (MoreWoods.LathTile(p.Wood - Fences.BoardWoods), -1), // alte Bretter
             GateStuff.Split => (LaidLogs.SplitTileOf(Log(p.Wood).Id), -1),
             GateStuff.Bark => (Log(p.Wood).TileSide, Log(p.Wood).TileTop),
             GateStuff.Cane => (BlockRegistry.TileBrownBambooSide, BlockRegistry.TileBrownBambooTop),
@@ -66,7 +67,9 @@ public static partial class Models
         bool above = (mask & 4) != 0;
         var parts = new List<GatePart>();
         var kind = Fences.KindOf(id);
-        if (kind == FenceKind.Stone) return StoneFenceForm(mask, look, above, Content.StoneWalls.FenceRock(id));
+        if (kind == FenceKind.Stone) return id == BlockIds.CoralFence
+            ? [.. StoneFenceForm(mask, look, above, -1).Select(b => b with { Tile = Nature.Tile(Nature.TileCobble), EndTile = -1 })]
+            : StoneFenceForm(mask, look, above, Content.StoneWalls.FenceRock(id));
         FencePost(parts, kind, wood, look, above);
         foreach (int side in (ReadOnlySpan<int>)[0, 1, 4, 5])
             if ((mask & 1 << side) != 0)

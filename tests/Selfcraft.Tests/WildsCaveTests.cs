@@ -448,8 +448,8 @@ public static class WildsCaveTests
             {
                 if (land[x, y, z] != BlockIds.Air) continue;
                 ushort below = land[x, y - 1, z];
-                if (below == BlockIds.Gravel) Interlocked.Increment(ref gravel);
-                else if (below is BlockIds.Sand or BlockIds.Clay || Soil.IsDirt(below)) Interlocked.Increment(ref soft);
+                if (MoreSands.IsGravel(below)) Interlocked.Increment(ref gravel);
+                else if (below == BlockIds.Clay || MoreSands.IsSand(below) || Soil.IsDirt(below)) Interlocked.Increment(ref soft);
                 else if (BlockRegistry.IsRock(below)) Interlocked.Increment(ref rock);
             }
         });

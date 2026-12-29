@@ -12,6 +12,7 @@ public static partial class Sounds
         ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.BedChest => (Sound.Lid, Sound.LidClose, 1, 1),
         ContainerKind.Desk => (Sound.Lid, Sound.LidClose, 0.8f, 1.15f),
         ContainerKind.LargeChest => (Sound.Lid, Sound.LidClose, 1, 0.82f), // Paket Chests
+        ContainerKind.TreasureChest => (Sound.Lid, Sound.LidClose, 0.9f, 1.12f), // Paket Furnish: klein, mit Metalldeckel
         ContainerKind.Crate => (Sound.Lid, Sound.LidClose, 0.8f, 0.95f),
         ContainerKind.IceChest => (Sound.Lid, Sound.LidClose, 1, 0.88f),
         ContainerKind.Fridge => (Sound.Lid, Sound.LidClose, 0.6f, 1.2f),

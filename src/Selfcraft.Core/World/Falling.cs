@@ -18,8 +18,8 @@ public static class Falling
     /// <summary>Die vier Seiten, zu denen ein Block abrutschen kann; ihre Nummer geht mit übers Netz.</summary>
     public static readonly (int X, int Z)[] Sides = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
-    /// <summary>Fällt der Block, sobald unter ihm nichts mehr trägt? Genau Sand, Kies und steiniger Sand.</summary>
-    public static bool IsLoose(ushort id) => id is BlockIds.Sand or BlockIds.Gravel or BlockIds.StonySand;
+    /// <summary>Fällt der Block, sobald unter ihm nichts mehr trägt? Genau Sand, Kies (jeder Sorte) und steiniger Sand.</summary>
+    public static bool IsLoose(ushort id) => id == BlockIds.StonySand || MoreSands.IsSand(id) || MoreSands.IsGravel(id);
 
     /// <summary>Gibt der Block nach, wenn etwas auf ihn fällt (Luft, Wasser, Gras und anderes, das man auch überbauen kann)?</summary>
     public static bool Yields(ushort id) =>
@@ -46,7 +46,7 @@ public static class Falling
     /// So oft rutscht ein Block zur Seite, wenn es neben ihm <paramref name="drop"/> Blöcke hinuntergeht (<see cref="Drop"/>; Ergebnis 0 bis 1).
     /// Zwei Stufen halten meistens, eine hohe Wand kaum. Kies ist kantig und hält besser als Sand.
     /// </summary>
-    public static double SlipChance(ushort id, int drop) => 1 - System.Math.Pow(id == BlockIds.Gravel ? 0.85 : 0.66, drop - 1);
+    public static double SlipChance(ushort id, int drop) => 1 - System.Math.Pow(MoreSands.IsGravel(id) ? 0.85 : 0.66, drop - 1);
 
     /// <summary>
     /// So viele Blöcke tief geht es zu dieser Seite hinunter, höchstens <see cref="MostDrop"/>. Bei 0 und 1 rutscht nichts: Eine einzelne Stufe
@@ -66,7 +66,7 @@ public static class Falling
     /// Schaden für den, den der Block nach <paramref name="blocks"/> Blöcken Fall trifft (ein Spieler hat 15 Lebenspunkte). Sand tut wenig, Kies
     /// ist schwerer; mehr als <see cref="MostHurt"/> richtet ein einzelner Block nie an.
     /// </summary>
-    public static float Hurt(ushort id, double blocks) => (float)System.Math.Min(MostHurt, System.Math.Max(0, blocks) * (id == BlockIds.Gravel ? 0.5 : 0.25));
+    public static float Hurt(ushort id, double blocks) => (float)System.Math.Min(MostHurt, System.Math.Max(0, blocks) * (MoreSands.IsGravel(id) ? 0.5 : 0.25));
 
     public const double MostHurt = 6;
 }

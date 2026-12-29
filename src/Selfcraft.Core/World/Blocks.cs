@@ -367,7 +367,7 @@ public static partial class BlockIds
     public const ushort ClayOvenHot = 579;            // Nachhitze, hier wird gebacken (579–582)
 
     /// <summary>Grafik-Plan, Teil 33: Kristallgruppe (Quarz oder Amethyst, stehend oder hängend).</summary>
-    public static bool IsCrystal(ushort id) => id is >= Quartz and <= AmethystHanging || Content.GlazeIds.IsCrystal(id);
+    public static bool IsCrystal(ushort id) => id is >= Quartz and <= AmethystHanging || Content.GlazeIds.IsCrystal(id) || MoreCrystals.Is(id);
     // gemeißelte Blöcke der neuen Hölzer ab 466 (Chiseled, zweiter Bereich)
 }
 
@@ -501,7 +501,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -532,6 +532,8 @@ public static class Facings
         _ when Content.DecoShelf.Is(id) => Content.DecoShelf.BaseOf(id), // Paket Deco
         _ when Content.JoineryIds.IsFaced(id) => Content.JoineryIds.FacedBase(id), // Paket Joinery
         _ when Content.FloraIds.FacingBase(id) is var flora and not 0 => flora, // Paket Flora
+        _ when Content.FurnishIds.FacingBase(id) is var furnish and not 0 => furnish, // Paket Furnish
+        _ when Nature.FacingBase(id) is var beast and not 0 => beast, // trockene Kadaver
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
@@ -588,12 +590,13 @@ public static class Doors
     public static bool IsDoor(ushort id) => IsOakDoor(WoodVariants.Oak(id));
 
     private static bool IsOakDoor(ushort id) =>
-        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id) || Content.JoineryIds.IsBarDoor(id);
+        id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id) || Content.JoineryIds.IsBarDoor(id)
+        || Content.FurnishIds.IsWindowDoor(id);
 
     /// <summary>Erste Kennung der Tür (zugleich der Gegenstand).</summary>
     public static ushort Base(ushort id) => WoodVariants.Like(id, OakBase(WoodVariants.Oak(id)));
 
-    private static ushort OakBase(ushort id) => Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
+    private static ushort OakBase(ushort id) => Content.FurnishIds.IsWindowDoor(id) ? Content.FurnishIds.WindowDoor : Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
         : id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
 
     /// <summary>Vintage Story: die einfache Tür fällt bei jedem Öffnen oder Schließen mit 8 % Wahrscheinlichkeit aus den Angeln.</summary>
@@ -1200,13 +1203,17 @@ public static partial class BlockRegistry
     public static readonly int TileWood0 = TileContent0 + ContentPacks.TileCount; // Möbel in den anderen Hölzern (WoodVariants)
     public static readonly int TileBigGate0 = TileWood0 + WoodVariants.ExtraTiles; // Symbole der großen Holztore (BigGates)
     public static readonly int TileBuild0 = TileBigGate0 + BigGates.IconTiles; // Baublöcke (World/BuildBlocks.cs)
-    public static readonly int TileCount = TileBuild0 + BuildBlocks.TileCount;
+    public static readonly int TileMore0 = TileBuild0 + BuildBlocks.TileCount; // weitere Baustoffe (World/MoreBlocks.cs)
+    public static readonly int TileFurnish0 = TileMore0 + MoreBlocks.TileCount; // Möbel und Metall (Content/Furnish)
+    public static readonly int TileNature0 = TileFurnish0 + FurnishPack.AllTiles; // Natur (World/Nature.Blocks.cs)
+    public static readonly int TileWares0 = TileNature0 + Nature.TileCount; // Bretterdächer, farbige Keramik, Laternen (World/WareTiles.cs)
+    public static readonly int TileCount = TileWares0 + WareTiles.Count;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
-        Rocks.Gneiss, Rocks.Marble, Rocks.Andesite, Rocks.Chalk, Rocks.Conglomerate, Rocks.Claystone, StoneRocks.Travertine, StoneRocks.Tuff];
+        Rocks.Gneiss, Rocks.Marble, Rocks.Andesite, Rocks.Chalk, Rocks.Conglomerate, Rocks.Claystone, StoneRocks.Travertine, StoneRocks.Tuff, .. MoreRocks.All];
     public static readonly int[] StainedRockTiles = [TileStone, TileGranite, TileSandstone, TileSlate, TileBasalt, TileLimestone,
-        .. Enumerable.Range(Rocks.TileRock0, Rocks.Grouped - Rocks.Old).Select(Rocks.Tile), .. Enumerable.Range(0, StoneRocks.Count).Select(StoneRocks.RawTile)];
+        .. Enumerable.Range(Rocks.TileRock0, Rocks.Grouped - Rocks.Old).Select(Rocks.Tile), .. Enumerable.Range(0, StoneRocks.Count).Select(StoneRocks.RawTile), .. Enumerable.Range(0, MoreRocks.Count).Select(MoreRocks.RawTile)];
 
     private static readonly BlockDef[] Defs = WithMachineFacings(
     [
@@ -1374,15 +1381,22 @@ public static partial class BlockRegistry
         if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
         all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
-        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All, all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id != ContentId.Furnish), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterFrom - all.Length), .. ClutterBlocks()]; // Ruinen-Zierat (34000–35999, World/Clutter.cs)
         // zweiter Formenbereich (36000–37535) vor den Baublöcken (ab 37600), deren Schindeln er schon als Baustoff braucht
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.Shapes2From - all.Length),
-            .. Shapes.MoreDefs(all, BuildBlocks.Defs().Concat(ContentPacks.All.SelectMany(p => p.Blocks())), gap)];
+            .. Shapes.MoreDefs(all, BuildBlocks.Defs().Concat(MoreBlocks.Defs()).Concat(ContentPacks.All.SelectMany(p => p.Blocks())), gap)];
         all = BuildBlocks.Append(all, gap);
+        all = MoreBlocks.Append(all, gap); // weitere Baustoffe aus Stein, Erde und Holz (40000–41999, World/MoreBlocks.cs)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Furnish)], all.Select(x => x.Key))) // Möbel und Metall (42000–43999, Content/Furnish)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = Nature.Append(all, gap); // Natur (44000–45999, World/Nature.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.Roofs2From - all.Length), .. Roofs.MoreDefs(gap)]; // zweiter Dachbereich (46000–46511)
+        all = Clays.Append(all, gap); // farbige Keramik (46512–46719, World/Clays.cs)
+        all = [.. all, .. Lanterns.Defs(), .. Gratings.Defs()]; // Laternen aus allen Metallen, mit Futter (46720–47025, World/Lanterns.cs), Schamotteroste (47026–47028, World/Gratings.cs)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;
@@ -1531,29 +1545,28 @@ public static partial class BlockRegistry
     }
 
     /// <summary>Fackelhalter: je Art leer, mit brennender und mit erloschener Fackel, in vier Wandrichtungen. Alle geben den Halter (und die Fackel).</summary>
-    private static IEnumerable<BlockDef> HolderBlocks()
+    private static IEnumerable<BlockDef> HolderBlocks() => TorchHolders.Kinds.SelectMany(HolderBlocks);
+
+    internal static IEnumerable<BlockDef> HolderBlocks(HolderKind kind)
     {
-        foreach (var kind in TorchHolders.Kinds)
+        int surface = TorchHolders.TileOf(kind);
+        for (int n = 0; n < TorchHolders.Variants; n++)
         {
-            int surface = TorchHolders.TileOf(kind);
-            for (int n = 0; n < TorchHolders.Variants; n++)
+            ushort id = (ushort)(kind.First + n);
+            var state = TorchHolders.StateOf(id);
+            string name = state switch
             {
-                ushort id = (ushort)(kind.First + n);
-                var state = TorchHolders.StateOf(id);
-                string name = state switch
-                {
-                    HolderState.Lit => $"{kind.Name} mit Fackel",
-                    HolderState.Unlit => $"{kind.Name} mit erloschener Fackel",
-                    _ => kind.Name,
-                };
-                yield return new BlockDef(id, n == 0 ? kind.Key : $"{kind.Key}_{n}", name, RenderKind.Model, false, 0.3f, kind.First, surface, surface, surface)
-                {
-                    LightEmission = state == HolderState.Lit ? TorchHolders.Light : (byte)0,
-                    Interactable = true,
-                    ItemTile = TorchHolders.IconTile(kind),
-                    Box = TorchHolders.Box(TorchHolders.FacingOf(id)),
-                };
-            }
+                HolderState.Lit => $"{kind.Name} mit Fackel",
+                HolderState.Unlit => $"{kind.Name} mit erloschener Fackel",
+                _ => kind.Name,
+            };
+            yield return new BlockDef(id, n == 0 ? kind.Key : $"{kind.Key}_{n}", name, RenderKind.Model, false, 0.3f, kind.First, surface, surface, surface)
+            {
+                LightEmission = state == HolderState.Lit ? TorchHolders.Light : (byte)0,
+                Interactable = true,
+                ItemTile = TorchHolders.IconTile(kind),
+                Box = TorchHolders.Box(TorchHolders.FacingOf(id)),
+            };
         }
     }
 
@@ -1705,9 +1718,9 @@ public static partial class BlockRegistry
             yield return new BlockDef((ushort)(BlockIds.Mushroom0 + i), shroomKeys[i], ShroomLore.Nobody, RenderKind.Plant, false, 0.05f, BlockIds.Air,
                 TileMushroom0 + i, TileMushroom0 + i, TileMushroom0 + i) { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         // Grafik-Plan, Teil 31: Pflanzen der warmen, feuchten Gegenden (Vintage Story: Bromelien, große Blattpflanzen, Lianen im Dschungel); Zierde
-        yield return new BlockDef(BlockIds.BigLeaf, "big_leaf", "Großblatt", RenderKind.Plant, false, 0.1f, BlockIds.Air, TileBigLeaf, TileBigLeaf, TileBigLeaf)
+        yield return new BlockDef(BlockIds.BigLeaf, "big_leaf", "Großblatt", RenderKind.Plant, false, 0.1f, BlockIds.BigLeaf, TileBigLeaf, TileBigLeaf, TileBigLeaf)
             { NeedsSupport = true, SeasonTinted = true, Replaceable = true, Material = BlockMaterial.Plant };
-        yield return new BlockDef(BlockIds.Bromeliad, "bromeliad", "Bromelie", RenderKind.Plant, false, 0.1f, BlockIds.Air, TileBromeliad, TileBromeliad, TileBromeliad)
+        yield return new BlockDef(BlockIds.Bromeliad, "bromeliad", "Bromelie", RenderKind.Plant, false, 0.1f, BlockIds.Bromeliad, TileBromeliad, TileBromeliad, TileBromeliad)
             { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant };
         yield return new BlockDef(BlockIds.Vine, "vine", "Liane", RenderKind.Plant, false, 0.05f, BlockIds.Air, TileVine, TileVine, TileVine)
             { SeasonTinted = true, Replaceable = true, Material = BlockMaterial.Plant };
@@ -1759,9 +1772,9 @@ public static partial class BlockRegistry
         new(id, key, name, RenderKind.Opaque, true, hardness, id, tile, tile, tile)
             { Material = BlockMaterial.Stone, NeedsTool = true, MinTier = RockTier };
 
-    /// <summary>Ist der Block Gestein (alle in <see cref="Rocks.All"/>)?</summary>
+    /// <summary>Ist der Block Gestein (alle in <see cref="Rocks.All"/> und <see cref="MoreRocks.All"/>, dazu Obsidian)?</summary>
     public static bool IsRock(ushort id) => id is BlockIds.Stone or BlockIds.Limestone or BlockIds.Granite or BlockIds.Sandstone
-        or BlockIds.Slate or BlockIds.Basalt || Rocks.Is(id) || Content.OreIds.IsRock(id);
+        or BlockIds.Slate or BlockIds.Basalt || Rocks.Is(id) || Content.OreIds.IsRock(id) || MoreRocks.Is(id);
 
     /// <summary>Lose Brocken am Boden: mit der Hand aufzuheben.</summary>
     public static bool IsLoose(ushort id) => id is BlockIds.LooseFlint or BlockIds.LooseStones or BlockIds.LooseCopper
@@ -2053,7 +2066,7 @@ public static partial class BlockRegistry
     }
 
     /// <summary>Gehört der Block zum Lager: Leitung, Truhe, Gefäß, Lagerbrett und Co.? Leitungen verbinden sich damit.</summary>
-    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || MachineFacings.Base(id) is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
+    public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || MachineFacings.Base(Clays.Base(id)) is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
         or BlockIds.Terminal1 or BlockIds.Terminal2 or BlockIds.Terminal3 or BlockIds.InputChest or BlockIds.OutputChest
         or BlockIds.Terminal4 or BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn || StorageParts.Is(id)
         || Electrics.PartOf(id) == ElectricPart.Fridge || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id);

@@ -5,8 +5,6 @@ warmes Meer
 # {0} from
 ab {0}
 	from {0}
-Korallen
-	Corals
 Korallenfels
 	Coral rock
 Leben im Wasser

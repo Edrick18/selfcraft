@@ -264,7 +264,7 @@ internal sealed class BronzeIronCanvas
     {
         if (!InColumns(x + _sx, z + _sz) || Reserved(x, z) || !Empty(x, y, z) || !Solid(x, y - 1, z) || Roll(x, y, z, salt + 31) >= p) return;
         ushort below = Get(x, y - 1, z) ?? (_graded[Col(x + _sx, z + _sz)] ? BlockIds.Grass : BlockIds.Air);
-        if (!(below is BlockIds.Grass or BlockIds.Dirt or BlockIds.Gravel or BlockIds.Sand or BlockIds.Clay or BlockIds.Cob || BlockRegistry.IsRock(below))) return;
+        if (!(below is BlockIds.Grass or BlockIds.Dirt or BlockIds.Clay or BlockIds.Cob || MoreSands.IsSand(below) || MoreSands.IsGravel(below) || BlockRegistry.IsRock(below))) return;
         double r = Roll(x, y, z, salt + 32);
         ushort id = r < 0.5 ? BlockIds.TallGrass : r < 0.65 ? BlockIds.Fern : r < 0.77 ? BlockIds.Shrub
             : r < 0.96 ? (ushort)(BlockIds.Flower0 + (int)(Roll(x, y, z, salt + 33) * 6)) : (ushort)(BlockIds.Mushroom0 + (int)(Roll(x, y, z, salt + 34) * 2));

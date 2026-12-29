@@ -44,7 +44,7 @@ Hängt an der Wand und hält fünf Gussformen oder Schilde. Rechtsklick legt hin
 	Hangs on the wall and holds five molds or shields. Right-click puts one in, an empty hand takes one.
 In den Formenständer passen Gussformen und Schilde.
 	The mold rack takes molds and shields.
-# {0} ItemRegistry.Get(there.Id).Name
+# {0} Clays.Named(there, ItemRegistry.Get(there.Id).Name)
 In der Kiste liegt schon {0}.
 	The crate already holds {0}.
 Krug

@@ -44,18 +44,21 @@ public static class TorchHolders
         return kinds;
     }
 
+    /// <summary>Der Halter aus Messing: eigene Nummern (Paket Furnish), sonst wie die anderen.</summary>
+    public static readonly HolderKind Brass = new("brass_torch_holder", "Messing-Fackelhalter", Items.Metal.Brass) { First = Content.FurnishIds.BrassHolder };
+
     /// <summary>Der alte Halter aus Ruinen.</summary>
     public static HolderKind Old => Kinds[^1];
 
     public static int Count => Kinds.Length * Variants;
 
-    public static bool Is(ushort id) => id >= BlockIds.HolderFrom && id < BlockIds.HolderFrom + Count;
+    public static bool Is(ushort id) => id >= BlockIds.HolderFrom && id < BlockIds.HolderFrom + Count || Content.FurnishIds.IsBrassHolder(id);
 
-    public static HolderKind? Of(ushort id) => Is(id) ? Kinds[(id - BlockIds.HolderFrom) / Variants] : null;
+    public static HolderKind? Of(ushort id) => !Is(id) ? null : Content.FurnishIds.IsBrassHolder(id) ? Brass : Kinds[(id - BlockIds.HolderFrom) / Variants];
 
-    public static HolderState StateOf(ushort id) => Is(id) ? (HolderState)((id - BlockIds.HolderFrom) % Variants / Turns) : HolderState.Empty;
+    public static HolderState StateOf(ushort id) => Of(id) is { } kind ? (HolderState)((id - kind.First) / Turns) : HolderState.Empty;
 
-    public static int FacingOf(ushort id) => (id - BlockIds.HolderFrom) % Turns;
+    public static int FacingOf(ushort id) => (id - (Content.FurnishIds.IsBrassHolder(id) ? Content.FurnishIds.BrassHolder : BlockIds.HolderFrom)) % Turns;
 
     public static ushort Make(HolderKind kind, HolderState state, int facing) => (ushort)(kind.First + (int)state * Turns + (facing & 3));
 
@@ -79,7 +82,7 @@ public static class TorchHolders
         TileCopper = TileRust + 1, TileBronze = TileCopper + 1, TileIron = TileBronze + 1;
 
     /// <summary>Kachel des Symbols im Inventar.</summary>
-    public static int IconTile(HolderKind kind) => TileIcon0 + System.Array.FindIndex(Kinds, k => k.Key == kind.Key);
+    public static int IconTile(HolderKind kind) => kind == Brass ? TileOf(kind) : TileIcon0 + System.Array.FindIndex(Kinds, k => k.Key == kind.Key);
 
     /// <summary>Kachel des Halters (auch die Splitter beim Abbauen): das Metall, beim alten Rost.</summary>
     public static int TileOf(HolderKind kind) => kind.Metal switch
@@ -90,6 +93,7 @@ public static class TorchHolders
         Items.Metal.Copper => TileCopper,
         Items.Metal.Bronze => TileBronze,
         Items.Metal.Iron => TileIron,
+        Items.Metal.Brass => Content.FurnishPack.PlaqueTile(Items.Metal.Brass),
         { } metal => ToolMaterials.SurfaceTile(metal),
     };
 

@@ -9,12 +9,13 @@ namespace Selfcraft.Core.Server;
 /// <summary>Stoffe aus der Natur (<see cref="StuffItems"/>): was man in der Welt schneidet, absammelt und wieder wachsen lässt.</summary>
 public sealed partial class GameServer
 {
-    /// <summary>Rechtsklick auf etwas, das man absammelt: das Harz am Kiefernstamm. Die Stelle bleibt und füllt sich wieder.</summary>
+    /// <summary>Rechtsklick auf etwas, das man absammelt: das Harz am Stamm von Kiefer und Akazie. Die Stelle bleibt und füllt sich wieder.</summary>
     private bool UseWildStuff(PlayerSession s, BlockPos pos, ushort id)
     {
-        if (id != BlockIds.ResinLog) return false;
-        SetPlant(pos, BlockIds.ResinLogPicked);
-        EnsureBlockTimer(pos, BlockIds.ResinLogPicked);
+        if (!WildStuffs.HasResin(id)) return false;
+        ushort picked = WildStuffs.WithResin(id, false);
+        SetPlant(pos, picked);
+        EnsureBlockTimer(pos, picked);
         EmitSound(Sound.Pluck, pos.Center, 0.8f, 0.7f);
         GiveOrDrop(s, ItemIds.Resin, 1, pos.Center);
         return true;
@@ -53,8 +54,9 @@ public sealed partial class GameServer
             state = PressText(c);
         }
         EmitSound(Sound.Pour, s.Position + new Vec3d(0, 1, 0), 0.6f, 1.3f);
+        var lamp = Clays.Like(s.Inventory.SelectedStack, new ItemStack(BlockIds.OilLamp, 1));
         s.Inventory.TakeOne(s.Inventory.Selected);
-        GiveOrDrop(s, new ItemStack(BlockIds.OilLamp, 1), s.Position, send: false);
+        GiveOrDrop(s, lamp, s.Position, send: false);
         SendInventory(s);
         UpdateViewers(c);
         s.Conn.Send(new ChatMsg(ChatKind.Reply, state));

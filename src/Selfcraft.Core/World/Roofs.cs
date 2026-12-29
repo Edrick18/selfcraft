@@ -7,6 +7,9 @@ public static partial class BlockIds
     /// <summary>Bauteile: Dächer, hinter Treppen und Halbblöcken.</summary>
     public const ushort RoofsFrom = ShapesFrom + Shapes.MaterialLimit * Shapes.PerMaterial;
     public const ushort BuiltEnd = RoofsFrom + Roofs.KindLimit * Roofs.PerKind;
+
+    /// <summary>Zweiter Dachbereich für die Arten ab <see cref="Roofs.KindLimit"/> (der erste ist voll), ganz hinter den Baublöcken.</summary>
+    public const ushort Roofs2From = 46000, Roofs2End = Roofs2From + Roofs.MoreLimit * Roofs.PerKind;
 }
 
 /// <summary>Womit ein Dach gedeckt ist, je Epoche etwas Neues. Nur hinten anfügen: die Reihenfolge legt Kennungen fest.</summary>
@@ -23,16 +26,19 @@ public enum RoofKind : byte
     TileBlack, TileBrown, TileCream, TileFire, TileGray, TileOrange, TileTan,
     Bamboo,
     AgedThatch,
+    // Zweiter Bereich (BlockIds.Roofs2From): Bretterdächer in den Hölzern, Reihenfolge wie Trees.AllPlanks
+    WoodOak, WoodBirch, WoodPine, WoodMaple, WoodLarch, WoodWalnut, WoodAcacia, WoodBaldCypress, WoodRedwood, WoodKapok, WoodEbony, WoodPurpleheart,
 }
 
 /// <summary>
 /// Bauen und Einrichten: Dächer. Je Art (<see cref="RoofKind"/>) <see cref="PerKind"/> Kennungen: 0–3 Dachschräge (Richtung, in die sie
 /// ansteigt), 4 und 5 First (längs X, längs Z), die übrigen sind frei. Grat, Kehle, Giebel, Traufe und Walm entstehen aus den Nachbarn
-/// (<see cref="Mask"/>), alle Arten und das schräge Glasdach passen aneinander.
+/// (<see cref="Mask"/>), alle Arten und das schräge Glasdach passen aneinander. Der erste Bereich (<see cref="BlockIds.RoofsFrom"/>) fasst
+/// <see cref="KindLimit"/> Arten und ist voll; die weiteren stehen ab <see cref="BlockIds.Roofs2From"/> und verhalten sich genauso.
 /// </summary>
 public static class Roofs
 {
-    public const int PerKind = 16, KindLimit = 16, Slopes = 0, Ridges = 4, States = 6;
+    public const int PerKind = 16, KindLimit = 16, MoreLimit = 32, Slopes = 0, Ridges = 4, States = 6;
 
     /// <summary>Name, Schlüssel, Stoff und Härte je Art; die Kachel gibt <see cref="TileOf"/>.</summary>
     public static readonly (string Name, string Key, BlockMaterial Material, float Hardness)[] Kinds =
@@ -45,20 +51,48 @@ public static class Roofs
         ("Ziegeldach (grau)", "tile_gray", BlockMaterial.Stone, 1.4f), ("Ziegeldach (orange)", "tile_orange", BlockMaterial.Stone, 1.4f),
         ("Ziegeldach (hellbraun)", "tile_tan", BlockMaterial.Stone, 1.4f),
         ("Bambusdach", "bamboo", BlockMaterial.Wood, 1.0f), ("Altes Strohdach", "thatch_aged", BlockMaterial.Plant, 0.6f),
+        Boarded("Eiche", "oak"), Boarded("Birke", "birch"), Boarded("Kiefer", "pine"), Boarded("Ahorn", "maple"), Boarded("Lärche", "larch"),
+        Boarded("Walnuss", "walnut"), Boarded("Akazie", "acacia"), Boarded("Sumpfzypresse", "bald_cypress"), Boarded("Mammutbaum", "redwood"),
+        Boarded("Kapok", "kapok"), Boarded("Ebenholz", "ebony"), Boarded("Purpurherz", "purpleheart"),
     ];
 
+    private static (string Name, string Key, BlockMaterial Material, float Hardness) Boarded(string wood, string key) =>
+        ($"Bretterdach ({wood})", "boards_" + key, BlockMaterial.Wood, 1.0f);
+
     /// <summary>Kachel der Deckung: die sechs aus der Gruppe Deckstoffe liegen dort vorn, das Erddach gehört zum Bauen mit Erde, der Rest zum Paket Deko.</summary>
-    public static int TileOf(RoofKind kind) => kind == RoofKind.Earth ? Earthen.Tile(Earthen.TileSod)
+    public static int TileOf(RoofKind kind) => IsWooden(kind) ? WareTiles.RoofBoards(WoodOf(kind)) : kind == RoofKind.Earth ? Earthen.Tile(Earthen.TileSod)
         : kind > RoofKind.Earth ? Content.DecoRoofTiles.Of(kind) : Modern.Tile(ModernGroup.Roofing, (int)kind);
 
     /// <summary>Dach aus gebrannten Dachziegeln, gleich welcher Farbe.</summary>
     public static bool IsCeramic(RoofKind kind) => kind is RoofKind.Tile or >= RoofKind.TileBlack and <= RoofKind.TileTan;
 
-    public static bool Is(ushort id) => id >= BlockIds.RoofsFrom && id < BlockIds.RoofsFrom + Kinds.Length * PerKind && State(id) < States;
+    /// <summary>Bretterdach, gleich aus welchem Holz.</summary>
+    public static bool IsWooden(RoofKind kind) => kind is >= RoofKind.WoodOak and <= RoofKind.WoodPurpleheart;
 
-    private static int State(ushort id) => (id - BlockIds.RoofsFrom) % PerKind;
+    /// <summary>So viele Hölzer gibt es als Bretterdach.</summary>
+    public const int Woods = RoofKind.WoodPurpleheart - RoofKind.WoodOak + 1;
 
-    public static RoofKind KindOf(ushort id) => (RoofKind)((id - BlockIds.RoofsFrom) / PerKind);
+    /// <summary>Holz eines Bretterdachs (Reihenfolge wie <see cref="Trees.AllPlanks"/>).</summary>
+    public static int WoodOf(RoofKind kind) => kind - RoofKind.WoodOak;
+
+    /// <summary>Bretterdach aus diesem Holz.</summary>
+    public static RoofKind Wooden(int wood) => (RoofKind)((int)RoofKind.WoodOak + wood);
+
+    /// <summary>Stelle (Art · <see cref="PerKind"/> + Zustand) zur Kennung; −1: in keinem der beiden Bereiche.</summary>
+    private static int Index(ushort id) =>
+        id >= BlockIds.Roofs2From ? id < BlockIds.Roofs2End ? KindLimit * PerKind + id - BlockIds.Roofs2From : -1
+        : id >= BlockIds.RoofsFrom && id < BlockIds.BuiltEnd ? id - BlockIds.RoofsFrom : -1;
+
+    /// <summary>Kennung zu Art und Zustand, in ihrem der beiden Bereiche.</summary>
+    private static ushort Id(RoofKind kind, int state) => (ushort)((int)kind < KindLimit
+        ? BlockIds.RoofsFrom + (int)kind * PerKind + state
+        : BlockIds.Roofs2From + ((int)kind - KindLimit) * PerKind + state);
+
+    public static bool Is(ushort id) => Index(id) is >= 0 and var i && i < Kinds.Length * PerKind && i % PerKind < States;
+
+    private static int State(ushort id) => Index(id) % PerKind;
+
+    public static RoofKind KindOf(ushort id) => (RoofKind)(Index(id) / PerKind);
     public static bool IsSlope(ushort id) => Is(id) && State(id) < Ridges;
     public static bool IsRidge(ushort id) => Is(id) && State(id) >= Ridges;
 
@@ -71,8 +105,8 @@ public static class Roofs
     /// <summary>First: 0 läuft längs X, 1 längs Z.</summary>
     public static int Axis(ushort ridge) => State(ridge) - Ridges;
 
-    public static ushort Slope(RoofKind kind, int facing = 0) => (ushort)(BlockIds.RoofsFrom + (int)kind * PerKind + (facing & 3));
-    public static ushort Ridge(RoofKind kind, int axis = 0) => (ushort)(BlockIds.RoofsFrom + (int)kind * PerKind + Ridges + axis);
+    public static ushort Slope(RoofKind kind, int facing = 0) => Id(kind, Slopes + (facing & 3));
+    public static ushort Ridge(RoofKind kind, int axis = 0) => Id(kind, Ridges + axis);
 
     public static ushort ItemOf(ushort id) => IsRidge(id) ? Ridge(KindOf(id)) : Slope(KindOf(id));
 
@@ -393,17 +427,23 @@ public static class Roofs
         return along == across ? look & 1 : along > across ? 0 : 1;
     }
 
-    /// <summary>Alle Blöcke des Bereichs, mit Lücken.</summary>
-    internal static IEnumerable<BlockDef> Defs(BlockDef gap)
+    /// <summary>Alle Blöcke des ersten Bereichs, mit Lücken.</summary>
+    internal static IEnumerable<BlockDef> Defs(BlockDef gap) => Defs(BlockIds.RoofsFrom, KindLimit, gap);
+
+    /// <summary>Ebenso der zweite Bereich.</summary>
+    internal static IEnumerable<BlockDef> MoreDefs(BlockDef gap) => Defs(BlockIds.Roofs2From, MoreLimit, gap);
+
+    private static IEnumerable<BlockDef> Defs(ushort from, int kinds, BlockDef gap)
     {
-        for (int i = 0; i < KindLimit * PerKind; i++)
+        for (int i = 0; i < kinds * PerKind; i++)
         {
-            ushort id = (ushort)(BlockIds.RoofsFrom + i);
+            ushort id = (ushort)(from + i);
             if (!Is(id)) { yield return gap; continue; }
             var (name, key, material, hardness) = Kinds[(int)KindOf(id)];
             int tile = TileOf(KindOf(id));
             // "Ziegeldach (grau)" heißt als First "First (Ziegeldach, grau)"
-            string ridge = $"First ({name.Replace(" (", ", ").TrimEnd(')')})";
+            string inner = name.Replace(" (", ", ").TrimEnd(')');
+            string ridge = IsWooden(KindOf(id)) ? $"First (Bretterdach, {inner[(inner.LastIndexOf(' ') + 1)..]})" : $"First ({inner})";
             yield return new BlockDef(id, $"roof_{key}_{(IsRidge(id) ? "ridge" : "slope")}_{State(id)}", IsRidge(id) ? ridge : name, RenderKind.Pipe, true, hardness,
                 ItemOf(id), tile, tile, tile) { Material = material, LightOpacity = 15 };
         }

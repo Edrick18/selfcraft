@@ -9,7 +9,7 @@ internal static partial class ShelfArt
     public const int Pages = 10, Gold = 11, Roll = 12, RollEnd = 13, MapRoll = 14, PlanRoll = 15, RibbonRed = 16, RibbonBlue = 17, Band = 18;
     public const int BlanketCloth0 = 19, BlanketIcon0 = 29; // je zehn Satteldecken
     public const int JewelIcon0 = 39, Swatch0 = 79; // vierzig Schmuckbilder, dahinter die Stoffe (JewelStuff)
-    public const int Count = Swatch0 + 27;
+    public const int Count = Swatch0 + 28;
 
     /// <summary>Körnung je Pixel, gleichbleibend (0 bis 1).</summary>
     internal static float Noise(int x, int y, int seed)

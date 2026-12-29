@@ -211,7 +211,7 @@ public sealed partial class GameServer
     {
         Kind = (byte)ride.Def.Kind, Step = ride.Step, Added = ride.Added, Flags = (byte)ride.Flags, Fuel = ride.Fuel, Pressure = ride.Pressure,
         Parts = [.. ride.Parts.Select(p => new SavedContainer.SavedStack { Id = p.Id, Count = p.Count })],
-        Catch = ride.Catch.Count == 0 ? null : [.. ride.Catch.Select(c => new SavedContainer.SavedStack { Id = c.Id, Count = c.Count, Data = c.Data, Extra = c.Extra })],
+        Catch = ride.Catch.Count == 0 ? null : [.. ride.Catch.Select(c => new SavedContainer.SavedStack { Id = c.Id, Count = c.Count, Data = c.Data, Extra = c.Extra, Hue = c.Hue })],
     };
 
     private void LoadBoat(SavedAnimal a)
@@ -227,7 +227,7 @@ public sealed partial class GameServer
         foreach (var p in saved.Parts ?? [])
             if (p.Count > 0 && ItemRegistry.Known(p.Id)) ride.Parts.Add(new ItemStack(Stoves.UpgradeItem(p.Id), p.Count));
         foreach (var c in saved.Catch ?? [])
-            if (c.Count > 0 && ItemRegistry.Known(c.Id)) ride.Catch.Add(new ItemStack(Stoves.UpgradeItem(c.Id), c.Count, c.Data, c.Extra));
+            if (c.Count > 0 && ItemRegistry.Known(c.Id)) ride.Catch.Add(new ItemStack(Stoves.UpgradeItem(c.Id), c.Count, c.Data, c.Extra) { Hue = c.Hue });
         ride.Load = BoatNet.Load(ride.Catch);
         if (ride.Def.Storage == 0) return;
         e.Loot = new BlockContainer(ride.Def);

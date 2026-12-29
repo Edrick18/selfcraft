@@ -6,7 +6,7 @@ namespace Selfcraft.Core.Content;
 public enum JewelStuff : byte
 {
     Cord, Leather, Copper, Bronze, Silver, Gold, Pearl, Jade, Garnet, Shell, Feather, Flint,
-    Acorn, Birch, Pine, Maple, Larch, Walnut, Acacia, Cypress, Redwood, Kapok, Ebony, Purpleheart, Crimson, Bamboo, Cattail,
+    Acorn, Birch, Pine, Maple, Larch, Walnut, Acacia, Cypress, Redwood, Kapok, Ebony, Purpleheart, Crimson, Bamboo, Cattail, Coral,
 }
 
 /// <summary>Wo man es trägt.</summary>
@@ -113,6 +113,9 @@ public static class DecoJewels
 
     public static int Count => All.Length;
 
+    /// <summary>Armband aus Korallenstücken. Der Bereich oben ist voll, darum liegt es bei der Gruppe Natur (<see cref="NatureItems.Bracelet"/>).</summary>
+    public static readonly Jewel Coral = Seeds("coral", "Korallenarmband", JewelStuff.Coral);
+
     // ---------------- Fundorte (Aussichten vorläufig von Claude) ----------------
 
     /// <summary>Alte Gefäße mit Schätzen; jedes Stück mit eigener Aussicht.</summary>
@@ -142,9 +145,9 @@ public static class DecoJewels
         return 0;
     }
 
-    public static bool Is(ushort id) => id >= First && id < First + All.Length;
+    public static bool Is(ushort id) => id >= First && id < First + All.Length || id == NatureItems.Bracelet;
 
-    public static Jewel? Info(ushort id) => Is(id) ? All[id - First] : null;
+    public static Jewel? Info(ushort id) => id == NatureItems.Bracelet ? Coral : Is(id) ? All[id - First] : null;
 
     /// <summary>Das Feld, in das es gehört; null für alles, was kein Schmuck ist. Kopfschmuck sitzt im Feld der Kopfbedeckung.</summary>
     public static int? Slot(ushort id) => Info(id)?.Place switch
@@ -184,6 +187,7 @@ public static class DecoJewels
         JewelStuff.Purpleheart => 0x6B3A5E,
         JewelStuff.Crimson => 0x9C3428,
         JewelStuff.Bamboo => 0xA8A854,
+        JewelStuff.Coral => 0xB06A5E,
         _ => 0x9A7C50,
     };
 }

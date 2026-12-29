@@ -117,6 +117,8 @@ Gekauft.
 	Bought.
 Geld beim Händler: Kaufen und Verkaufen am Tresen seines Lagers
 	Money for traders: buying and selling at the counter of a trader's camp
+gomoku
+	=
 Grüne Zeltbahn
 	Green canvas
 Handel

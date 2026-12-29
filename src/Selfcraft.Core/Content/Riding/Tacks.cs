@@ -31,7 +31,7 @@ public static class Tacks
     public static bool IsPillion(ushort id) => id == Pillion || id == SturdyPillion;
 
     /// <summary>Die Laterne, die ein Reittier am Hals trägt (Vorbild: die kleine Laterne).</summary>
-    public static bool IsLantern(ushort id) => Lamps.Of(id) is { Key: "iron_lantern" };
+    public static bool IsLantern(ushort id) => Lanterns.Is(id);
 
     /// <summary>Gehört in eines der Geschirr-Felder und wird mit Rechtsklick angelegt.</summary>
     public static bool Is(ushort id) => id == Saddle || id == Bridle || IsBags(id) || MedalOf(id) >= 0 || IsPillion(id) || IsLantern(id) || Content.DecoBlankets.Is(id);

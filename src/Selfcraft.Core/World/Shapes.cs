@@ -53,15 +53,22 @@ public static class Shapes
 
     /// <summary>
     /// Baustoffe des zweiten Bereichs: die Schindelblöcke (<see cref="Shingles"/>), der Bruchstein jedes Gesteins (Paket Masonry) und die Gläser,
-    /// aus denen es nur Halbblöcke gibt (<see cref="HasStairs"/>). Nur hinten anfügen.
+    /// aus denen es nur Halbblöcke gibt (<see cref="HasStairs"/>), dahinter die weiteren Baustoffe. Nur hinten anfügen.
     /// </summary>
     private static readonly (ushort Block, string Name)[] More =
     [
         .. Enumerable.Range(0, Shingles.Count).Select(k => (Shingles.Block(k), Shingles.Of(k))),
-        .. StoneWalls.CobbleRocks.Select(r => (StoneWalls.Cobble(r), StoneWalls.CobbleOf(r))),
+        .. StoneWalls.CobbleRocks.Where(r => r != StoneWalls.Shale).Select(r => (StoneWalls.Cobble(r), StoneWalls.CobbleOf(r))),
         (Glazing.Block, "Glas"), (GlazeIds.QuartzGlass, "Quarzglas"), (GlazeIds.RoseGlass, "Rosenquarzglas"), (GlazeIds.SmokyGlass, "Rauchquarzglas"),
         (GlazeIds.GreenGlass, "grünem Glas"), (GlazeIds.VioletGlass, "violettem Glas"), (GlazeIds.BlueGlass, "blauem Glas"), (GlazeIds.RedGlass, "rotem Glas"),
         (GlazeIds.YellowGlass, "gelbem Glas"), (GlazeIds.BrownGlass, "braunem Glas"),
+        // Weitere Baustoffe (MoreBlocks): Schieferton, Quader und Platten der übrigen Gesteine, Fliesen (nur Halbblöcke)
+        (StoneWalls.Cobble(StoneWalls.Shale), StoneWalls.CobbleOf(StoneWalls.Shale)),
+        (MoreRocks.Ashlar(0), "Hornsteinquadern"), (MoreRocks.Ashlar(1), "Phyllitquadern"), (MoreRocks.Ashlar(2), "Peridotitquadern"),
+        (MoreRocks.Ashlar(3), "Bauxitquadern"), (MoreRocks.Ashlar(4), "Suevitquadern"), (MoreRocks.Ashlar(5), "Schiefertonquadern"),
+        .. Enumerable.Range(0, MoreRocks.Polishes).Select(i => (MoreRocks.Polished(i), "poliertem " + MoreRocks.Of(i))),
+        .. MoreTiles.Blocks.Select((b, k) => (b, MoreTiles.Of(k))),
+        .. MoreWoods.OldPlanks, // alte und verbrannte Bretter
     ];
 
     /// <summary>Alle Baustoffe: erst <see cref="First"/>, dann <see cref="More"/>.</summary>
@@ -99,8 +106,8 @@ public static class Shapes
     /// <summary>Ein Glasblock: daraus gibt es nur Halbblöcke, die man wie Glas sieht und die kein Licht abhalten.</summary>
     public static bool IsGlassMaterial(ushort block) => block == Glazing.Block || GlazeIds.IsGlass(block);
 
-    /// <summary>Gibt es aus dem Baustoff Treppen?</summary>
-    public static bool HasStairs(ushort block) => !IsGlassMaterial(block);
+    /// <summary>Gibt es aus dem Baustoff Treppen? Aus Glas und Fliesen nicht.</summary>
+    public static bool HasStairs(ushort block) => !IsGlassMaterial(block) && !MoreTiles.IsBlock(block);
 
     public static bool IsGlassSlab(ushort id) => IsSlab(id) && IsGlassMaterial(MaterialOf(id));
 

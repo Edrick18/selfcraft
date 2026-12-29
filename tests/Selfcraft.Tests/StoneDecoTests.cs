@@ -97,7 +97,7 @@ public static class StoneDecoTests
         var lenses = gen.StoneLensesNear(0, 0, 3000).ToList();
         foreach (bool tuff in new[] { false, true })
         {
-            var some = lenses.Where(l => l.Kind == 2 == tuff).OrderBy(l => System.Math.Abs(l.X) + System.Math.Abs(l.Z)).Take(16).ToList();
+            var some = lenses.Where(l => l.Kind < 3 && l.Kind == 2 == tuff).OrderBy(l => System.Math.Abs(l.X) + System.Math.Abs(l.Z)).Take(16).ToList();
             Assert.True(some.Count == 16, $"{(tuff ? "Tuff" : "Travertin")}linsen: {some.Count}");
             int stone = 0, lying = 0, filled = 0;
             foreach (var lens in some)
@@ -113,7 +113,7 @@ public static class StoneDecoTests
                     for (int x = 0; x < 32; x++)
                     {
                         ushort now = with.Get(x, y, z), before = without.Get(x, y, z);
-                        if (now == before) continue;
+                        if (now == before || MoreRocks.Is(now) || MoreRocks.RockIn(now) >= 0 || MoreSands.Is(now) || now == MoreEarth.FireClay) continue; // Schieferton, Schlackegestein, ihre Steine und ihr Sand: MoreRocksTests, MoreEarthTests
                         if (StoneRocks.IsRaw(now))
                         {
                             stone++;
@@ -128,7 +128,7 @@ public static class StoneDecoTests
                 if (stone > before0) filled++;
             }
             Console.WriteLine($"    {(tuff ? "Tuff" : "Travertin")}: {stone} Blöcke in {filled} von 16 Linsen, {lying} lose Funde, "
-                + $"{lenses.Count(l => l.Kind == 2 == tuff) / 36.0:0.0} Linsen je km²");
+                + $"{lenses.Count(l => l.Kind < 3 && l.Kind == 2 == tuff) / 36.0:0.0} Linsen je km²");
             Assert.True(stone > 500 && filled >= 5, $"{stone} Blöcke in {filled} Linsen");
         }
     }

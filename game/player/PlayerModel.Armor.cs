@@ -126,14 +126,32 @@ internal static partial class PlayerShapes
     /// Nur die Rüstung, ohne Körper und Kleidung, in Ruhelage: was auf dem Rüstungsständer hängt, mit denselben Formen wie an der
     /// Figur.
     /// </summary>
-    public static List<Cuboid> Mannequin(BodyBuild build, IReadOnlyList<ItemStack> parts)
+    /// <param name="worn">Kleidung je Feld von <see cref="ArmorRules"/> (Schneiderpuppe); am Rüstungsständer nichts.</param>
+    public static List<Cuboid> Mannequin(BodyBuild build, IReadOnlyList<ItemStack> parts, IReadOnlyList<ushort> worn)
     {
         var b = new Builder();
         var f = FrameOf(build);
-        var o = Outfit.Of(null, parts);
-        HeadArmor(b, f, o);
+        var o = Outfit.Of(worn, parts);
+        bool dressed = false;
+        foreach (ushort id in worn) dressed |= id != 0;
+        if (!dressed)
+        {
+            HeadArmor(b, f, o);
+            BodyArmor(b, f, o);
+            LegArmor(b, f, o);
+            return Separate(b.List, build);
+        }
+        Headgear(b, f, o); // in derselben Reihenfolge wie an der Figur (Build)
+        if (!CoverOf(o).Face) FaceWear(b, o);
+        Headlamp(b, o);
+        TorsoClothing(b, f, o);
+        LegClothing(b, f, o);
+        FootClothing(b, f, o);
         BodyArmor(b, f, o);
         LegArmor(b, f, o);
+        ShoulderWear(b, f, o);
+        HandWear(b, f, o);
+        Jewels(b, f, o);
         return Separate(b.List, build);
     }
 

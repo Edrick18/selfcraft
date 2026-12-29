@@ -117,6 +117,7 @@ public sealed class SavedItem
     public int Count { get; set; }
     public int Data { get; set; }
     public int Extra { get; set; }
+    public byte Hue { get; set; }
     public double Age { get; set; }
 
     /// <summary>Gefüllte Tasche: ihr Inhalt, je Platz ein Feld.</summary>
@@ -349,7 +350,7 @@ internal sealed class EntityManager
 
     public List<SavedItem> SaveItems() => _entities.Values
         .Where(e => e.Kind == EntityKind.Item || e.Shot is not null) // Pfeile und Speere werden als liegende Gegenstände gespeichert
-        .Select(e => new SavedItem { X = e.Body.Position.X, Y = e.Body.Position.Y, Z = e.Body.Position.Z, Id = e.Item.Id, Count = e.Item.Count, Data = e.Item.Data, Extra = e.Item.Extra, Age = e.Age, Inside = SavedContainer.Pack(Bags.Inside(e.Item)) })
+        .Select(e => new SavedItem { X = e.Body.Position.X, Y = e.Body.Position.Y, Z = e.Body.Position.Z, Id = e.Item.Id, Count = e.Item.Count, Data = e.Item.Data, Extra = e.Item.Extra, Hue = e.Item.Hue, Age = e.Age, Inside = SavedContainer.Pack(Bags.Inside(e.Item)) })
         .ToList();
 
     public void LoadItems(IEnumerable<SavedItem> items)
@@ -363,7 +364,7 @@ internal sealed class EntityManager
                 foreach (var stack in SavedContainer.Unpack(bag, s.Inside, Bags)) SpawnItem(new Vec3d(s.X, s.Y, s.Z), stack, Vec3d.Zero, 0).Age = s.Age;
                 continue;
             }
-            var e = SpawnItem(new Vec3d(s.X, s.Y, s.Z), new ItemStack(id, s.Count, s.Data, s.Extra), Vec3d.Zero, 0);
+            var e = SpawnItem(new Vec3d(s.X, s.Y, s.Z), new ItemStack(id, s.Count, s.Data, s.Extra) { Hue = s.Hue }, Vec3d.Zero, 0);
             e.Age = s.Age;
         }
     }

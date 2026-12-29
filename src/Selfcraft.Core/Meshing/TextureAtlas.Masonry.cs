@@ -69,6 +69,7 @@ public static partial class TextureAtlas
                 return (88 + light, 92 + light, 101 + light);
             }
             case 6 or 7 or 8 or 9 or 10 or 11: return DressedNewRock(rock - Rocks.Old, seed, x, y, cloud, fine, depth); // TextureAtlas.Rocks.cs
+            case >= Rocks.Count: return DressedMore(rock - Rocks.Count, seed, x, y, cloud, fine, depth); // TextureAtlas.More.cs
             case >= Rocks.Grouped: return DressedStone(rock - Rocks.Grouped, seed, x, y, cloud, fine, depth); // TextureAtlas.Stone.cs
             default:
             {
@@ -80,7 +81,8 @@ public static partial class TextureAtlas
 
     /// <summary>Erdiger Mörtel in der Fuge, nah am Gestein: etwas dunkler als der Stein, nur neben Basalt etwas heller.</summary>
     private static readonly (int R, int G, int B)[] AshlarMortar = [(104, 98, 87), (112, 98, 88), (154, 142, 118), (152, 125, 92), (74, 71, 67), (86, 81, 74),
-        (110, 103, 95), (158, 152, 141), (82, 77, 74), (166, 161, 146), (110, 96, 80), (92, 78, 68), (166, 152, 124), (102, 98, 84)];
+        (110, 103, 95), (158, 152, 141), (82, 77, 74), (166, 161, 146), (110, 96, 80), (92, 78, 68), (166, 152, 124), (102, 98, 84),
+        (100, 89, 76), (86, 92, 84), (84, 88, 70), (114, 70, 52), (98, 93, 87), (72, 67, 57)];
 
     /// <summary>
     /// Quadermauer: zwei Lagen von 16 Bildpunkten. In der oberen liegt eine Fuge auf der Blockgrenze, in der unteren geht ein Quader über sie hinweg; dieser ist in allen
@@ -126,7 +128,7 @@ public static partial class TextureAtlas
     }
 
     /// <summary>Um wie viel der Schliff jedes Gestein dunkler macht (Reihenfolge von <see cref="Masonry.Rocks"/>).</summary>
-    private static readonly double[] PolishDeep = [0.9, 0.93, 0.92, 0.92, 0.9, 0.92, 0.92, 0.95, 0.9, 0.95, 0.92, 0.9, 0.93, 0.92];
+    private static readonly double[] PolishDeep = [0.9, 0.93, 0.92, 0.92, 0.9, 0.92, 0.92, 0.95, 0.9, 0.95, 0.92, 0.9, 0.93, 0.92, 0.9, 0.9, 0.9, 0.92, 0.92, 0.9, 0.9, 0.93, 0.93];
 
     /// <summary>
     /// Polierter Stein: eine glatte Platte je Block mit feiner, umlaufender Fase, darin die Zeichnung des Gesteins. Ringsum gleich, damit der Flächenbau sie drehen darf.
@@ -154,6 +156,12 @@ public static partial class TextureAtlas
             case 4: light += Vein(seed + 20, 0.8) * 7 - 3; break;
             case 5: light += Vein(seed + 20, 0.9) * 20 + Vein(seed + 24, 0.7) * 10 - 3; break;
             case 7: { double v = Vein(seed + 20, 1.7) + Vein(seed + 24, 1.1) * 0.8 + Vein(seed + 28, 0.8) * 0.6; r -= v * 44; g -= v * 42; b -= v * 36; break; } // blaugraue Schlieren
+            case Rocks.Count + 7 or Rocks.Count + 8: // roter und grüner Marmor: helle Adern
+            {
+                double v = System.Math.Min(1, Vein(seed + 20, 1.6) + Vein(seed + 24, 1.0) * 0.8 + Vein(seed + 28, 0.8) * 0.6);
+                (r, g, b) = (r + (222 - r) * v * 0.75, g + (210 - g) * v * 0.75, b + (196 - b) * v * 0.75);
+                break;
+            }
         }
         double keen = rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Keen * 0.95 : rock >= 4 ? 0.6 : rock == 1 ? 1.1 : 0.85;
         if (rock == 1 && edge == 0) (r, g, b) = (142, 128, 126); // zwischen den Körnern ginge die Fase sonst verloren

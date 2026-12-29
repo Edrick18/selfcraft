@@ -62,7 +62,7 @@ public static partial class PowerNet
     /// </summary>
     public static double Resistance(ushort id)
     {
-        if (IsAxle(id) || IsGear(id) || IsTransmission(id) || IsBrake(id)) return 0.0005 * ResistanceScale;
+        if (IsAxle(id) || IsGear(id) || IsSpur(id) || IsTransmission(id) || IsBrake(id)) return 0.0005 * ResistanceScale;
         if (id == BlockIds.Distributor) return 0.001 * ResistanceScale;
         if (id == BlockIds.LargeGear) return 0.004 * ResistanceScale;
         return 0;
@@ -93,7 +93,7 @@ public static partial class PowerNet
                 for (int d = 0; d < 6; d++)
                 {
                     var n = Step(p, d);
-                    if (!inNet.Contains(n) || result.ContainsKey(n) || !Links(id, d, w.GetBlock(n.X, n.Y, n.Z))) continue;
+                    if (!inNet.Contains(n) || result.ContainsKey(n) || !Joined(id, d, w.GetBlock(n.X, n.Y, n.Z))) continue;
                     float g = f;
                     if (IsRim(id, d)) g = f * LargeGearRatio;                                     // aus dem Rand hinaus
                     if (IsRim(w.GetBlock(n.X, n.Y, n.Z), Opposite(d))) g /= LargeGearRatio;       // in den Rand hinein

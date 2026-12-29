@@ -41,7 +41,7 @@ public static partial class Models
     }
 
     /// <summary>Das ungebrannte Stück zu gebrannter, gefüllter oder ungebrannter Töpferware, 0 für alles andere.</summary>
-    public static ushort RawWare(ushort id) => id switch
+    public static ushort RawWare(ushort id) => Clays.Base(id) switch
     {
         ItemIds.RawBowl or ItemIds.Bowl => ItemIds.RawBowl,
         ItemIds.RawCookingPot or ItemIds.CookingPot or ItemIds.HerbTeaPot => ItemIds.RawCookingPot,
@@ -63,6 +63,38 @@ public static partial class Models
         _ => 0,
     };
 
+    /// <summary>Zeigt dieser Gegenstand den Ton, aus dem er ist, und gibt es ihn deshalb in allen Farben (<see cref="Clays"/>)? Becher nicht: Die kennt Vintage Story nicht.</summary>
+    internal static bool ShowsClay(ushort id) => RawWare(id) is not (0 or ItemIds.RawCup) || id == ItemIds.WoundSalve || IceCream.IsMix(id) || IceCream.IsIce(id);
+
+    /// <summary>Ungebrannte Töpferware.</summary>
+    internal static bool IsRawClay(ushort id) => RawWare(id) == id && id != 0;
+
+    /// <summary>Dieselben Quader in der Tonfarbe dieses Stapels.</summary>
+    private static IEnumerable<ModelBox> Toned(IEnumerable<ModelBox> boxes, ItemStack s) =>
+        Clays.HueOf(s) is var hue && hue == ClayHue.Plain ? boxes : WareTiles.Retile([.. boxes], (int)hue);
+
+    /// <summary>Dasselbe Netz mit getauschten Kacheln.</summary>
+    private static MeshData Relayered(MeshData from, Func<int, int> tile)
+    {
+        var m = new MeshData();
+        m.Positions.AddRange(from.Positions);
+        m.Normals.AddRange(from.Normals);
+        m.Uvs.AddRange(from.Uvs);
+        m.Layers.AddRange(from.Layers.Select(l => (float)tile((int)l)));
+        m.Tints.AddRange(from.Tints);
+        m.Shades.AddRange(from.Shades);
+        m.SkyLight.AddRange(from.SkyLight);
+        m.BlockLight.AddRange(from.BlockLight);
+        m.Cool.AddRange(from.Cool);
+        m.Steady.AddRange(from.Steady);
+        m.Wind.AddRange(from.Wind);
+        m.Covers.AddRange(from.Covers);
+        m.Indices.AddRange(from.Indices);
+        return m;
+    }
+
+    private static readonly ConcurrentDictionary<(ushort, ClayHue), MeshData> ToneCache = new();
+
     /// <summary>
     /// Ein Stück Töpferware in voller Größe um die Mitte, Boden y = 0, mit allem, was darin ist; null, wenn es keine ist.
     /// </summary>
@@ -70,6 +102,7 @@ public static partial class Models
     {
         ushort shape = RawWare(id);
         if (shape == 0) return null;
+        if (Clays.Of(id) is var style and > 0) return [.. WareTiles.Retile(Clayware(Clays.Base(id))!, style)];
         bool raw = shape == id;
         var ware = WareOf(shape);
         int clay = raw ? BlockRegistry.TileClay : BlockRegistry.TileFiredClay;
@@ -220,12 +253,13 @@ public static partial class Models
     /// Topf oder Tiegel auf der Feuerstelle: Er steht auf den Spitzen der Scheite, über der Glut auf den verkohlten Resten. In einem leeren Topf sieht man die Spitzen
     /// nicht, sein Grund liegt dann höher.
     /// </summary>
-    private static void OnCampfire(List<ModelBox> list, ushort block, ushort id)
+    private static void OnCampfire(List<ModelBox> list, ushort block, ItemStack it)
     {
+        ushort id = it.Id;
         bool embers = block == BlockIds.CampfireEmbers;
         var pot = Clayware(id)!;
         if (!embers && FillingOf(id) is null) Fill(pot, WareOf(RawWare(id)), VT(VesselForms.InsideFired), 3.4f);
-        Place(list, pot, 8, embers ? 3 : 9, 8, 1);
+        Place(list, Toned(pot, it), 8, embers ? 3 : 9, 8, 1);
     }
 
     // ---------------- In der Hand und im Gepäck ----------------
@@ -296,10 +330,10 @@ public static partial class Models
     private static List<ModelBox> MoldContents(IReadOnlyList<ItemStack> items)
     {
         ushort mold = items[0].Id;
-        var list = Clayware(mold)!;
+        List<ModelBox> list = [.. Toned(Clayware(mold)!, items[0])];
         if (items.Count < 2 || Casting.MetalOf(Metals.MoldOf(mold)!.Value, items[1].Id) is not { } metal) return list;
         var ware = WareOf(RawWare(mold));
-        list.RemoveAll(b => b.Tile == VT(VesselForms.InsideFired));
+        list.RemoveAll(b => b.Tile == WareTiles.Clay(VT(VesselForms.InsideFired), (int)Clays.HueOf(items[0])));
         int glow = Heat.GlowStep(Heat.Of(items[1]));
         Fill(list, ware, glow > 0 ? GlowTile(glow) : MetalFace(metal), 1 + items[1].Count * (ware.High - 1.15f) / Casting.FullForm);
         return list;

@@ -42,7 +42,7 @@ public static partial class BlockRegistry
         for (int i = 0; i < floating.Length; i++)
         {
             int tile = TileShore0 + floating[i].Tile;
-            yield return new BlockDef((ushort)(BlockIds.WaterLily + i), floating[i].Key, floating[i].Name, RenderKind.Model, false, 0.05f, BlockIds.Air, tile, tile, tile)
+            yield return new BlockDef((ushort)(BlockIds.WaterLily + i), floating[i].Key, floating[i].Name, RenderKind.Model, false, 0.05f, (ushort)(BlockIds.WaterLily + i), tile, tile, tile)
                 { NeedsSupport = true, Replaceable = true, Material = BlockMaterial.Plant, Box = (0, 0, 0, 16, 1, 16) };
         }
     }

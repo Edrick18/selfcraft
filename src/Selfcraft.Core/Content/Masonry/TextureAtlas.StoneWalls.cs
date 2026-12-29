@@ -108,7 +108,7 @@ public static partial class TextureAtlas
 
     private static Laying LayingOf(int rock) => rock switch
     {
-        4 or 6 or 11 or 15 => FlatStones,
+        4 or 6 or 11 or 15 or StoneWalls.Shale => FlatStones,
         2 or 3 or 12 or 13 => BeddedStones,
         9 or 10 or 14 or 17 or 19 => RoundStones,
         _ => BlockStones,

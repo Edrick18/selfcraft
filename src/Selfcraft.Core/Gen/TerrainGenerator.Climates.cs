@@ -406,7 +406,7 @@ public sealed partial class TerrainGenerator
         ushort top = usual, under = usual;
         int deep = 0;
         ClimateGround(x, z, h, drop: 0, bare: false, beach: false, ref top, ref under, ref deep, firn);
-        return top;
+        return LocalGround(top, x, z);
     }
 
     // ---------------- Bäume ----------------

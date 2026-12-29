@@ -73,7 +73,7 @@ public static class GroundHeaps
         new(PileShape.Boards, 48, 1, 4, [.. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood))]),
         new(PileShape.Tiles, 64, 1, 16, [ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle, .. Content.DecoRoofIds.All]),
         new(PileShape.Tiles, 64, 4, 16, ItemIds.SlatePlate),
-        new(PileShape.Tiles, 64, 1, 16, [.. Content.GlazeIds.RawTiles, .. Content.GlazeIds.Tiles]) { Row = 2 }, // 7 × 6 groß: je Lage zwei mal zwei
+        new(PileShape.Tiles, 64, 1, 16, [.. Content.GlazeIds.RawTiles, .. MoreTiles.Items]) { Row = 2 }, // 7 × 6 groß: je Lage zwei mal zwei
         new(PileShape.Poles, 42, 2, 14, ItemIds.Stick) { Tall = 6, Row = 7 },
         new(PileShape.Poles, 50, 2, 10, ItemIds.BambooStakes) { Row = 5, Each = 2 },
         new(PileShape.Poles, 50, 1, 10, ItemIds.Bone) { Tall = 6, Row = 8 },

@@ -544,6 +544,13 @@ Segel|{0}|{1}|{2}
 	Sails|{0}|{1}|{2}
 Schmiedestück aus {0}
 	{0} workpiece
+# Glasierte und bemalte Töpferware
+Vorratsgefäß „{0}“
+	Storage jar “{0}”
+Blumentopf „{0}“
+	Flower pot “{0}”
+Blumenschale „{0}“
+	Flower bowl “{0}”
 # Rassen der Hasen im Lexikon (Tabelle) und in der Anzeige
 Feldhase
 	Brown hare

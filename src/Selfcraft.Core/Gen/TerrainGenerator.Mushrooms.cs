@@ -257,7 +257,7 @@ public sealed partial class TerrainGenerator
                 if (dy > OnTreeHeight + Mycelium.TrunkReach) continue;
                 var p = new BlockPos(x + dx, y + dy, z + dz);
                 _full.Add(p);
-                if (Trees.IsLog(id) && WildStuffs.GrownLog(gen.Seed, p.X, p.Y, p.Z, id) != BlockIds.ResinLog) _wood.Add(p);
+                if (Trees.IsLog(id) && !WildStuffs.HasResin(WildStuffs.GrownLog(gen.Seed, p.X, p.Y, p.Z, id))) _wood.Add(p);
             }
         }
 

@@ -3,7 +3,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content.Explore;
 
 /// <summary>Die Beutekrüge, je nach Fundort mit anderem Inhalt.</summary>
-public enum JarKind : byte { Supply, Craft, Ore, Treasure, Tech }
+public enum JarKind : byte { Supply, Craft, Ore, Treasure, Tech, Tool, Farm }
 
 /// <summary>Zustand eines Versetzers: kaputt (0 bis 2 Reparaturschritte getan), instand ohne Ladung oder bereit.</summary>
 public enum VersetzerState : byte { Broken, Plates, Coils, Idle, Ready }
@@ -23,7 +23,7 @@ public static class ExploreIds
 
     /// <summary>Krüge in der Reihenfolge von <see cref="JarKind"/>.</summary>
     public const ushort JarFrom = (ushort)(FirstBlock + 0);
-    public const ushort JarEnd = (ushort)(JarFrom + 5);
+    public const ushort JarEnd = (ushort)(JarFrom + 7);
 
     /// <summary>Versetzer in der Reihenfolge von <see cref="VersetzerState"/>.</summary>
     public const ushort VersetzerFrom = (ushort)(FirstBlock + 10);

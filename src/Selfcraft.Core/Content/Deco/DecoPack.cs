@@ -62,7 +62,7 @@ public sealed partial class DecoPack : ContentPack
 
     /// <summary>Was nur Händler, alte Gefäße und der Waschsand bringen: Die Texte sind ganze Sätze und stehen ohne „Fundort:“.</summary>
     public override bool Explains(ushort id) =>
-        id is GlazeIds.TileRed or GlazeIds.TileCentre or GlazeIds.TileCircle || GlazeIds.TraderGlasses.Contains(id) || DecoJewels.Is(id) || DecoBlankets.Is(id) || DecoRoofIds.IsItem(id) || id == DecoDaubIds.Of(DaubColor.Blue) || id == DecoDaubIds.Of(DaubColor.Pink);
+        GlazeIds.IsTileItem(id) && !GlazeIds.IsRawTile(id) || id is GlazeIds.TileCentre or GlazeIds.TileCircle || GlazeIds.TraderGlasses.Contains(id) || DecoJewels.Is(id) || DecoBlankets.Is(id) || DecoRoofIds.IsItem(id) || id == DecoDaubIds.Of(DaubColor.Blue) || id == DecoDaubIds.Of(DaubColor.Pink);
 
     public override IEnumerable<ProcessRecipe> Processes() => [.. GlazeProcesses(), .. RoofProcesses()];
 

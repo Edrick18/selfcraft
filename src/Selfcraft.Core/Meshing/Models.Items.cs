@@ -30,7 +30,7 @@ public static partial class Models
 
     public static ItemLook LookOf(ushort itemId)
     {
-        itemId = WoodVariants.Oak(itemId);
+        itemId = Clays.Base(WoodVariants.Oak(itemId));
         if (!BlockRegistry.Exists(itemId)) return ItemLook.Flat;
         if (itemId is BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.Construct || GroundPiles.Is(itemId)) return ItemLook.Model;
         var def = BlockRegistry.Get(itemId);
@@ -59,20 +59,13 @@ public static partial class Models
         var m = new MeshData();
         if (WoodVariants.Of(itemId) is var wood and > 0) // dieselbe Form wie in Eiche, mit den Kacheln des Holzes
         {
-            var oak = Item(WoodVariants.Oak(itemId));
-            m.Positions.AddRange(oak.Positions);
-            m.Normals.AddRange(oak.Normals);
-            m.Uvs.AddRange(oak.Uvs);
-            m.Layers.AddRange(oak.Layers.Select(l => (float)WoodVariants.Tile((int)l, wood)));
-            m.Tints.AddRange(oak.Tints);
-            m.Shades.AddRange(oak.Shades);
-            m.SkyLight.AddRange(oak.SkyLight);
-            m.BlockLight.AddRange(oak.BlockLight);
-            m.Cool.AddRange(oak.Cool);
-            m.Steady.AddRange(oak.Steady);
-            m.Wind.AddRange(oak.Wind);
-            m.Covers.AddRange(oak.Covers);
-            m.Indices.AddRange(oak.Indices);
+            m = Relayered(Item(WoodVariants.Oak(itemId)), l => WoodVariants.Tile(l, wood));
+            lock (Lock) ItemCache[itemId] = m;
+            return m;
+        }
+        if (Clays.Of(itemId) is var style and > 0) // farbige Keramik ebenso
+        {
+            m = Relayered(Item(Clays.Base(itemId)), l => WareTiles.Clay(l, style));
             lock (Lock) ItemCache[itemId] = m;
             return m;
         }
@@ -95,6 +88,7 @@ public static partial class Models
                     : Ladders.Is(itemId) ? LadderItem(itemId)
                     : ArmorStands.Is(itemId) ? ArmorStandItem()
                     : itemId == BlockIds.Construct ? ConstructFrame()
+                    : Content.FurnishIds.Is(itemId) && FurnishItem(itemId) is { } furnish ? furnish // Paket Furnish
                     : Gates.Is(itemId) ? GateItem(itemId)
                     : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
                     : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
@@ -106,10 +100,11 @@ public static partial class Models
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
-                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
+                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? NatureItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
-                if (Content.FloraIds.Is(itemId)) FitInBlock(m, 0.78f);
+                if (Content.FloraIds.Is(itemId) || Nature.Is(itemId)) FitInBlock(m, 0.78f);
+                if (Content.FurnishIds.Is(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -123,6 +118,10 @@ public static partial class Models
                     Emit(m, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
                     FitInBlock(m); // sonst ragte der hohe Standleuchter mit seiner Flamme aus der Hand
                 }
+                break;
+            case ItemLook.Cube when Nature.IsHay(itemId): // altes Heu, mit Halmen
+                Emit(m, OldHayForm(), -0.5f, -0.5f, -0.5f, 1, 0);
+                FitInBlock(m);
                 break;
             case ItemLook.Cube when Content.TrophyIds.IsHay(itemId): // Paket Deko: Heuballen mit Halmen und Schnur
                 Emit(m, HayForm(), -0.5f, -0.5f, -0.5f, 1, 0);
@@ -217,7 +216,7 @@ public static partial class Models
     }
 
     /// <summary>Brennt offen, und die Flamme fehlt noch in der Form: Fackeln, Lampen, Halter und Zierat haben ihre schon.</summary>
-    private static bool Burning(ushort id) => id is not (BlockIds.Torch or BlockIds.OilLamp) && !Lamps.Is(id) && !Lamps.IsWallTorch(id) && !TorchHolders.Is(id) && !World.Clutter.Is(id)
+    private static bool Burning(ushort id) => id is not BlockIds.Torch && !Lamps.IsOil(id) && !Lamps.Is(id) && !Lamps.IsWallTorch(id) && !TorchHolders.Is(id) && !World.Clutter.Is(id)
         && Flames.Of(id).Any(f => f.Look == FireLook.Flame);
 
     /// <summary>

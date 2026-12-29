@@ -49,6 +49,11 @@ public static partial class Models
         int stream = Waterlife.StreamOf(id);
         float down = stream < 0 ? 0 : 90 - (stream & Streams.Directions - 1) * 360f / Streams.Directions, lie = stream < 0 ? 0 : stream >= Streams.Directions ? 70 : 54;
         var l = new List<ModelBox>();
+        if (Nature.IsWet(id))
+        {
+            NatureShape(l, id, variant, end, U);
+            return l;
+        }
         switch (kind)
         {
             case BlockIds.TallPondweed: Stems(l, Waterlife.TilePondweed, Waterlife.TilePondweedTip, 2, 5.4f, end, U); break;
@@ -83,9 +88,12 @@ public static partial class Models
         return l;
     }
 
+    /// <summary>Eine Kachel der Gruppe nach ihrer Nummer darin; größere Zahlen sind schon Kacheln des Atlas (<see cref="Nature.Tile"/>).</summary>
+    private static int WaterTile(int tile) => tile < Modern.GroupTiles ? Waterlife.Tile(tile) : tile;
+
     /// <summary>Büschel: zwei gekreuzte Flächen mit gemalten Halmen, um den Fuß geneigt.</summary>
     private static ModelBox Weed(int tile, float x, float z, float y0, float y1, float half, float lean, float turn) =>
-        new(x - half, y0, z - half, x + half, y1, z + half, Waterlife.Tile(tile), RotX: lean, RotY: turn, Ox: x, Oy: y0, Oz: z, Cross: true);
+        new(x - half, y0, z - half, x + half, y1, z + half, WaterTile(tile), RotX: lean, RotY: turn, Ox: x, Oy: y0, Oz: z, Cross: true);
 
     /// <summary>Unterseite von etwas, das im Grund steckt: Man sieht sie nie, sie kostete nur Flächen.</summary>
     private static int Buried(float foot) => foot < 0.7f ? 2 : 0;
@@ -94,7 +102,7 @@ public static partial class Models
     private const int OnlyTop = 0b111110;
 
     private static ModelBox Lump(int tile, float x, float z, float y0, float y1, float wx, float wz, float turn, float tilt = 0, int top = -1) =>
-        new(x - wx / 2, y0, z - wz / 2, x + wx / 2, y1, z + wz / 2, Waterlife.Tile(tile), RotX: tilt, RotY: turn, Ox: x, Oy: y0, Oz: z, TopTile: top < 0 ? -1 : Waterlife.Tile(top), Hide: Buried(y0));
+        new(x - wx / 2, y0, z - wz / 2, x + wx / 2, y1, z + wz / 2, WaterTile(tile), RotX: tilt, RotY: turn, Ox: x, Oy: y0, Oz: z, TopTile: top < 0 ? -1 : WaterTile(top), Hide: Buried(y0));
 
     // ---------------- Kräuter und Algen ----------------
 
@@ -176,15 +184,15 @@ public static partial class Models
         }
     }
 
-    private static void Anemone(List<ModelBox> l, Func<int, int, float> u)
+    private static void Anemone(List<ModelBox> l, Func<int, int, float> u, int arms = Waterlife.TileAnemone, int footTile = Waterlife.TileAnemoneFoot)
     {
         int count = 1 + (int)(u(9, 0) * 2.6f);
         for (int i = 0; i < count; i++)
         {
             float x = count == 1 ? 8 : 5 + 5.5f * i % 11 + u(i, 0) * 2, z = count == 1 ? 8 : 4.5f + 7 * u(i, 1), size = count == 1 ? 1.25f : 0.8f + 0.3f * u(i, 2), foot = 2.6f * size;
-            l.Add(Lump(Waterlife.TileAnemoneFoot, x, z, -0.2f, foot, 3 * size, 3 * size, u(i, 3) * 90));
-            l.Add(Lump(Waterlife.TileAnemoneFoot, x, z, -0.2f, foot * 0.9f, 3 * size, 3 * size, u(i, 3) * 90 + 45));
-            for (int k = 0; k < 2; k++) l.Add(Weed(Waterlife.TileAnemone, x, z, foot - 0.3f, foot + 5.2f * size, 2.9f * size, 0, u(i, 3) * 90 + k * 45));
+            l.Add(Lump(footTile, x, z, -0.2f, foot, 3 * size, 3 * size, u(i, 3) * 90));
+            l.Add(Lump(footTile, x, z, -0.2f, foot * 0.9f, 3 * size, 3 * size, u(i, 3) * 90 + 45));
+            for (int k = 0; k < 2; k++) l.Add(Weed(arms, x, z, foot - 0.3f, foot + 5.2f * size, 2.9f * size, 0, u(i, 3) * 90 + k * 45));
         }
     }
 
@@ -325,7 +333,7 @@ public static partial class Models
         {
             case BlockIds.TallPondweed or BlockIds.Hornwort or BlockIds.Kelp: return WaterlifeForm(id, 1, WaterlifeEnd.Free);
             // Fächer in der Hand und im Fach: aufrecht und mit der Fläche zum Auge, der gewachsene stünde je nach Farbe fast auf der Kante
-            case var fan when Waterlife.IsCoral(fan) && Waterlife.FormOf(fan) == CoralForm.Fan:
+            case var fan when Waterlife.IsFirstCoral(fan) && Waterlife.FormOf(fan) == CoralForm.Fan:
                 return Separate([new ModelBox(0.5f, 0, 7.5f, 15.5f, 15, 8.5f, BlockRegistry.Get(fan).TileSide, RotY: FanTurn, Ox: 8, Oy: 0, Oz: 8, Cross: true)]);
             case ItemIds.RawCrab: return Separate(CrabForm(T(Waterlife.TileCrab)));
             case ItemIds.CookedCrab: return Separate(CrabForm(T(Waterlife.TileCrabCooked)));

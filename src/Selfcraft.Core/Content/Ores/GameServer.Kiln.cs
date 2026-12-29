@@ -99,19 +99,18 @@ public sealed partial class GameServer
             bool changed = false;
             for (int i = 0; i < ContainerRules.GroundSlots; i++)
             {
-                var x = heap.Slots[i];
-                if (x.IsEmpty || BeehiveKiln.Fired(x.Id, open) is var fired && fired == 0) continue;
-                heap.Slots[i] = new ItemStack(BeehiveKiln.Fired(x.Id, open), x.Count);
+                if (Clays.Fired(heap.Slots[i], open) is not { IsEmpty: false } fired) continue;
+                heap.Slots[i] = fired;
                 changed = true;
             }
             if (!changed) continue;
             SyncGoods(heap);
             // Ein gebranntes Vorratsgefäß ist ein Block, wie nach der Brenngrube
-            if (heap.Slots.Count(x => !x.IsEmpty) == 1 && heap.Slots.First(x => !x.IsEmpty).Id == BlockIds.Vessel)
+            if (heap.Slots.Count(x => !x.IsEmpty) == 1 && heap.Slots.First(x => !x.IsEmpty).Id is var vessel && Clays.Base(vessel) == BlockIds.Vessel)
             {
                 _containers.Remove(at);
-                _world.SetByPlayer(at, BlockIds.Vessel);
-                BroadcastBlock(at, BlockIds.Vessel);
+                _world.SetByPlayer(at, vessel);
+                BroadcastBlock(at, vessel);
             }
             else UpdateViewers(heap);
         }

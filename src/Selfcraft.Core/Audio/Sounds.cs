@@ -318,16 +318,16 @@ public static partial class Sounds
         if (id == Paths.Stone) return SoundGround.Gravel; // Paket Weather: Steinweg knirscht
         if (id == BlockIds.Ice) return SoundGround.Ice;
         if (Glazing.IsGlazed(id) || Shapes.IsGlassSlab(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
-        if (id == BlockIds.Gravel || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
-        if (id is BlockIds.Sand or BlockIds.StonySand) return SoundGround.Sand;
+        if (MoreSands.IsGravel(id) || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
+        if (id == BlockIds.StonySand || MoreSands.IsSand(id)) return SoundGround.Sand;
         if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
         if (Decor.IsSoft(id) || Content.TimberworkPack.IsCover(id)) return SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;
         if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
-            || id is BlockIds.Clay or BlockIds.RedClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
+            || id is BlockIds.Clay or BlockIds.RedClay or MoreEarth.FireClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
-        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
+        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
             return SoundGround.Metal;
@@ -417,7 +417,7 @@ public static partial class Sounds
         if (machine == BlockIds.SteamEngineLit) return Sound.LoopSteam;
         if (Electrics.PartOf(id) == ElectricPart.Dynamo) return Sound.LoopDynamo;
         if (Electrics.PartOf(id) == ElectricPart.SteamGenerator || Electrics.PartOf(id) == ElectricPart.Motor && Electrics.IsOn(id)) return Sound.LoopHum;
-        if (PowerNet.IsGear(id) || PowerNet.IsTransmission(id) || id == BlockIds.LargeGear || id == BlockIds.Distributor || Draft.IsGinTop(id)) return Sound.LoopGears;
+        if (PowerNet.IsGear(id) || PowerNet.IsSpur(id) || PowerNet.IsTransmission(id) || id == BlockIds.LargeGear || id == BlockIds.Distributor || Draft.IsGinTop(id)) return Sound.LoopGears;
         return Sound.None;
     }
 

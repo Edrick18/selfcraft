@@ -150,7 +150,9 @@ public sealed partial class TerrainGenerator
                 else
                 {
                     int h = ground[x - x0, z - z0].Height;
-                    var top = d <= s.Radius + 1.3 || Hashing.Unit(Seed + 4120, x, 0, z) < 0.35 ? ModeBlocks.Sinter : ModeBlocks.Mat;
+                    // Sinter, darauf die Matten nach der Wärme des Wassers: innen gelb, außen grün (Vintage Story: hotspringbacteria)
+                    double cool = (d - s.Radius - 0.3) / (SpringRim - 0.3) + (Hashing.Unit(Seed + 4121, x, 0, z) - 0.5) * 0.3, bare = Hashing.Unit(Seed + 4120, x, 0, z);
+                    ushort top = bare < 0.3 ? ModeBlocks.Sinter : bare < 0.38 ? ModeBlocks.Mat : Nature.Mat(System.Math.Clamp((int)(cool * 4), 0, 3));
                     Put(chunk, x - x0, h - y0, z - z0, top);
                     if (h == s.Y) Put(chunk, x - x0, h - 1 - y0, z - z0, ModeBlocks.Sinter);
                     Clear(chunk, x - x0, h + 1 - y0, z - z0);

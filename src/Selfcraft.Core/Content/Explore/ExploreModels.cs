@@ -1,3 +1,4 @@
+using Selfcraft.Core.World;
 using Selfcraft.Core.Meshing;
 
 namespace Selfcraft.Core.Content.Explore;
@@ -48,6 +49,9 @@ public static class ExploreModels
             JarKind.Craft => (ExploreArt.ClayCraft, new[] { (4.4f, 1f), (5.8f, 3f), (5.8f, 2.5f), (4.6f, 1.5f), (3.6f, 1f), (4f, 1f) }, ExploreArt.ClaySupply),
             JarKind.Ore => (ExploreArt.ClayOre, new[] { (3f, 2f), (4f, 3f), (4.4f, 5f), (3.6f, 2f), (2.8f, 1.5f), (3.4f, 1f) }, ExploreArt.ClayTech),
             JarKind.Treasure => (ExploreArt.ClayTreasure, new[] { (3f, 2f), (4.8f, 3f), (5.2f, 3.5f), (3.8f, 2f), (2.2f, 2.5f), (3.2f, 1f) }, ExploreArt.BandGold),
+            // bauchig mit weiter Öffnung für Stiele; hoch und schlank wie ein Butterfass
+            JarKind.Tool => (WareTiles.Tile(WareTiles.Jar0) - t, new[] { (4f, 1f), (5.2f, 2.5f), (5.6f, 5f), (5f, 2f), (4.4f, 1.5f), (5f, 1f) }, ExploreArt.PlateRust),
+            JarKind.Farm => (WareTiles.Tile(WareTiles.Jar0 + 1) - t, new[] { (4.6f, 1.5f), (5.2f, 3f), (4.6f, 3.5f), (3.8f, 3f), (3.2f, 2f), (3.8f, 1f) }, ExploreArt.Strap),
             _ => (ExploreArt.ClayTech, new[] { (4f, 1.5f), (4.8f, 4f), (4.8f, 3f), (3.6f, 2f), (2.6f, 1.5f), (3.2f, 1f) }, ExploreArt.BandCopper),
         };
         var l = new List<ModelBox>();
@@ -63,6 +67,17 @@ public static class ExploreModels
             }
         }
         Disc(l, profile[^1].Item1 - 1.2f, y, y + 0.2f, t + ExploreArt.JarMouth);
+        if (kind == JarKind.Tool) // zwei Stiele schauen heraus
+        {
+            l.Add(new(6.2f, y + 0.2f, 7.2f, 7.4f, y + 2.6f, 8.4f, t + ExploreArt.Wood));
+            l.Add(new(8.8f, y + 0.2f, 8.4f, 9.8f, y + 1.6f, 9.4f, t + ExploreArt.Wood));
+        }
+        else if (kind == JarKind.Farm) // Henkel zu beiden Seiten
+            foreach (float side in new[] { 2f, 12.6f })
+            {
+                l.Add(new(side, 9.4f, 7.2f, side + 1.4f, 11.8f, 8.8f, t + clay));
+                l.Add(new(side < 8 ? side + 1.4f : 11.2f, 11, 7.2f, side < 8 ? 4.8f : side, 11.8f, 8.8f, t + clay));
+            }
         return l;
     }
 

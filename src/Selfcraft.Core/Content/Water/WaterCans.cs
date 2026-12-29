@@ -29,11 +29,11 @@ public static class WaterCans
     /// <summary>Gestalt aus dem Werkstück, wie anderes Tongeschirr.</summary>
     public static ushort RawWare(ushort item) => Is(item) ? Raw : (ushort)0;
 
-    public static ItemStack Filled() => new(Full, 1, FullTenths);
+    public static ItemStack Filled(ItemStack can = default) => Clays.Like(can, new ItemStack(Full, 1, FullTenths));
 
     /// <summary>Die Kanne nach so viel Gießen: mit Rest, sonst leer.</summary>
     public static ItemStack Poured(ItemStack can, int tenths) =>
-        can.Data > tenths ? can with { Data = can.Data - tenths } : new ItemStack(Empty, 1);
+        can.Data > tenths ? can with { Data = can.Data - tenths } : Clays.Like(can, new ItemStack(Empty, 1));
 
     /// <summary>„Gießkanne mit Wasser (noch 12 s)“; null für alles andere.</summary>
     public static string? Describe(ItemStack s) => s.Id == Full ? $"{ItemRegistry.Get(Full).Name} (noch {(s.Data + 9) / 10} s)" : null;

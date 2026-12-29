@@ -136,6 +136,7 @@ public sealed partial class DecoPack
             Note: "Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen."),
         .. GlazeIds.Melts.Select(m => new ProcessRecipe(ContainerKind.Bloomery, m.Input, m.Glass, m.Count, GlazeIds.GlassPerMelt,
             BlockIds.BloomeryChimney, BloomeryGlassNote(m.Input), Deed: "schmelzen")),
+        .. MoreTiles.Processes(),
     ];
 
     private static string BloomeryGlassNote(ushort input) => input switch
@@ -148,7 +149,7 @@ public sealed partial class DecoPack
     private IEnumerable<(int Size, ushort[] Items)> GlazeStackRows() => [(32, [GlazeIds.PinkLinen])];
 
     private IEnumerable<ushort> GlazeWholeStacks() =>
-        [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Leathers, .. GlazeIds.Glasses];
+        [.. GlazeIds.RawTiles, .. MoreTiles.Items, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Leathers, .. GlazeIds.Glasses];
 
     private bool GlazeUseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => false;
 
@@ -160,7 +161,8 @@ public sealed partial class DecoPack
         GlazeIds.RawTileRed => $"Aus rotem Ton geformt, mit derselben Vorlage, {GlazeIds.TilesFormed} auf einmal; in der Brenngrube werden daraus Fliesen in Erdorange",
         GlazeIds.RawTileFire => $"Aus Feuerton geformt, {GlazeIds.TilesFormed} auf einmal; in der Brenngrube werden daraus Feuertonfliesen",
         GlazeIds.TileOrange or GlazeIds.TileBlue or GlazeIds.TileFire => $"Rohe Fliesen in der Brenngrube brennen, bis zu {GlazeIds.TilesPerPit} in einer Grube",
-        GlazeIds.TileRed or GlazeIds.TileCentre or GlazeIds.TileCircle => "Beim Handwerkshändler kaufen",
+        GlazeIds.TileRed => "Rohe Fliesen aus rotem Ton im Bienenkorbofen brennen, zwei Klappen offen, oder beim Handwerkshändler kaufen",
+        GlazeIds.TileCentre or GlazeIds.TileCircle => "Beim Handwerkshändler kaufen",
         _ when id >= GlazeIds.TileBlockFrom && id < GlazeIds.TileBlockFrom + GlazeIds.TileKinds =>
             $"{GlazeIds.TilesPerBlocks} gleiche Fliesen um einen Mörtel geben im Herstellraster {GlazeIds.BlocksPerTiles} Blöcke",
         GlazeIds.QuartzGlass => $"Im Herstellraster: {GlazeIds.QuartzPerGlass} Quarz in der Mitte, {GlazeIds.SticksPerGlass} Stöcke über Kreuz; lässt Tageslicht durch und schließt einen Raum ab",
@@ -188,8 +190,8 @@ public sealed partial class DecoPack
         GlazeIds.SmokyQuartz => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke Rauchquarzglas",
         GlazeIds.Amethyst => $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke violettes Glas",
         OreIds.Olivine => $"Im Rennofen geben {GlazeIds.OlivinePerMelt} Stück {GlazeIds.GlassPerMelt} Blöcke grünes Glas",
-        _ when id >= GlazeIds.TileOrange && id <= GlazeIds.TileCircle =>
-            $"{GlazeIds.TilesPerBlocks} gleiche um einen Mörtel geben {GlazeIds.BlocksPerTiles} Fliesenblöcke",
+        _ when GlazeIds.IsTileItem(id) && !GlazeIds.IsRawTile(id) =>
+            $"{GlazeIds.TilesPerBlocks} gleiche um einen Mörtel geben {GlazeIds.BlocksPerTiles} Fliesenblöcke, {MoreTiles.TilesPerSlabs} und ein Mörtel {MoreTiles.SlabsMade} Halbblöcke",
         _ when GlazeIds.IsDyedLeather(id) && id != GlazeIds.PinkLeather => "Zwei Stück und acht Pergament geben ein Buch in dieser Farbe",
         _ => null,
     };
@@ -202,11 +204,14 @@ public sealed partial class DecoPack
             LexiconPart.Heading("Keramikfliesen"),
             LexiconPart.List(
                 $"Aus Ton formst du die Vorlage „Rohe Fliese“: {GlazeIds.TilesFormed} Fliesen auf einmal, aus zwei Platten.",
-                "Blauer Ton brennt blau, roter Erdorange, Feuerton hell.",
+                "In der Brenngrube brennt blauer Ton blau, roter Erdorange, Feuerton hell.",
                 $"In der Brenngrube brennen bis zu {GlazeIds.TilesPerPit} rohe Fliesen auf einmal.",
-                $"{GlazeIds.TilesPerBlocks} gleiche Fliesen um einen Mörtel geben {GlazeIds.BlocksPerTiles} Fliesenblöcke.",
-                "Rote Fliesen mit und ohne Muster gibt es nur beim Handwerkshändler."),
-            LexiconPart.Show([.. GlazeIds.Tiles, .. GlazeIds.TileBlocks]),
+                "Im Bienenkorbofen bestimmen die offenen Klappen die Farbe. Blauer Ton: keine offen gibt cremefarbene Fliesen, eine graue, zwei oder drei schwarze. Roter Ton: keine offen gibt hellbraune, eine orange, zwei rote, drei braune.",
+                $"{GlazeIds.TilesPerBlocks} gleiche Fliesen um einen Mörtel geben {GlazeIds.BlocksPerTiles} Fliesenblöcke, {MoreTiles.TilesPerSlabs} und ein Mörtel {MoreTiles.SlabsMade} Halbblöcke.",
+                "Rote Fliesen mit Mitte oder Kreis gibt es nur beim Handwerkshändler."),
+            LexiconPart.Heading("Travertinfliesen"),
+            LexiconPart.Text($"Ein Block Travertin gibt unter der Säge {MoreTiles.PerRock} Fliesen. Verlegt werden sie wie die aus Ton."),
+            LexiconPart.Show([.. MoreTiles.Items, .. MoreTiles.Blocks]),
             LexiconPart.Heading("Quarzglas"),
             LexiconPart.Text($"{GlazeIds.QuartzPerGlass} Quarz und {GlazeIds.SticksPerGlass} Stöcke geben im Herstellraster einen Block Quarzglas. "
                 + $"Im Rennofen geben {GlazeIds.QuartzPerMelt} Quarz einer Sorte {GlazeIds.GlassPerMelt} Blöcke: aus Quarz gewöhnliche Glasblöcke, aus Rosenquarz oder Rauchquarz farbige. "
@@ -219,10 +224,10 @@ public sealed partial class DecoPack
                 $"Violettes Glas schmilzt er aus Amethyst: {GlazeIds.QuartzPerMelt} Stück geben {GlazeIds.GlassPerMelt} Blöcke. Amethyst schlägst du aus den violetten Kristallen tief in Höhlen.",
                 "Blaues, rotes, gelbes und braunes Glas macht hier niemand selbst: Möbel- und Luxushändler verkaufen es, und grünes und violettes auch."),
             LexiconPart.Show([ItemIds.Quartz, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Glasses]),
-            LexiconPart.Recipes([.. GlazeIds.TileBlocks, .. GlazeIds.Glasses]),
+            LexiconPart.Recipes([.. MoreTiles.Blocks, MoreTiles.Travertine, .. GlazeIds.Glasses]),
             LexiconPart.See("guide:farben", "guide:brenngrube", "guide:glas"),
         ],
-        [.. GlazeIds.RawTiles, .. GlazeIds.Tiles, .. GlazeIds.TileBlocks, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Glasses]);
+        [.. GlazeIds.RawTiles, .. MoreTiles.Items, .. MoreTiles.Blocks, GlazeIds.RoseQuartz, GlazeIds.SmokyQuartz, GlazeIds.Amethyst, .. GlazeIds.Glasses]);
         yield return new LexiconPage("guide:rosa_leder", Lexicon.Craft, "Rosa und gefärbtes Leder",
         [
             LexiconPart.Heading("Rosa"),

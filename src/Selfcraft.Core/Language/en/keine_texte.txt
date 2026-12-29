@@ -24,6 +24,7 @@ andere
 spitze
 tief
 rose
+ochre
 disabled
 checked
 unchecked

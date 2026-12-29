@@ -29,14 +29,17 @@ public static partial class Models
             case OreIds.StoneCoffinLid:
                 return [new(0, 0, 0, 16, 3, 16, stone), new(2, 3, 2, 14, 5, 14, stone)];
             case OreIds.FireGrating:
-                return
-                [
-                    new(0, 0, 0, 2, 13, 16, brick), new(14, 0, 0, 16, 13, 16, brick),
-                    new(0, 13, 0, 16, 16, 2.5f, brick), new(0, 13, 4.5f, 16, 16, 7, brick), new(0, 13, 9, 16, 16, 11.5f, brick), new(0, 13, 13.5f, 16, 16, 16, brick),
-                ];
+                return GratingOf(brick);
             default: return null;
         }
     }
+
+    /// <summary>Der Rost: zwei Wangen, darüber vier Stäbe mit Luft dazwischen.</summary>
+    internal static IReadOnlyList<ModelBox> GratingOf(int brick) =>
+    [
+        new(0, 0, 0, 2, 13, 16, brick), new(14, 0, 0, 16, 13, 16, brick),
+        new(0, 13, 0, 16, 16, 2.5f, brick), new(0, 13, 4.5f, 16, 16, 7, brick), new(0, 13, 9, 16, 16, 11.5f, brick), new(0, 13, 13.5f, 16, 16, 16, brick),
+    ];
 
     internal static IReadOnlyList<ModelBox>? OreItemForm(ushort id, int firstTile)
     {

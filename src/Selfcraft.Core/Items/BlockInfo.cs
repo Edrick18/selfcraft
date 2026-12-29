@@ -204,7 +204,8 @@ public static class BlockInfo
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
         if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
-        if (Content.TrophyIds.IsMount(id)) return ""; // Paket Deko: die Richtung sieht man
+        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
+        if (PowerNet.IsSpur(id)) return $"Welle nach {PowerNet.DirName(PowerNet.SpurDir(id))}" + LinkNote(world, pos, id);
         if (Facings.Has(id) && !MachineFacings.IsStorageBox(id)) return $"Zeigt nach {Facings.Name(Facings.Of(id))}";
         if (PowerNet.IsAxle(id))
             return PowerNet.AxleAxis(id) switch { 0 => "Ost–West", 1 => "Senkrecht", _ => "Nord–Süd" } + LinkNote(world, pos, id);

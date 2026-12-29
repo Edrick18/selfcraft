@@ -214,7 +214,7 @@ public static class WildlifeTests
             Assert.True(all.All(a => Wildlife.LivesOn(a.Ground, zone)), $"{zone}: nur auf gewachsenem Boden ({Text(all)})");
             Assert.True(all.All(a => BelongsTo(gen, a.Kind, a.At)), $"{zone}: nur Arten dieser Landschaft ({Text(all)})");
             foreach (ushort ground in grounds)
-                Assert.True(all.Any(a => a.Ground == ground), $"{zone}: auch auf {BlockRegistry.Get(ground).Name} ({Text(all)})");
+                Assert.True(all.Any(a => a.Ground == ground || ground == BlockIds.Sand && MoreSands.IsSand(a.Ground)), $"{zone}: auch auf {BlockRegistry.Get(ground).Name} ({Text(all)})");
         }
     }
 

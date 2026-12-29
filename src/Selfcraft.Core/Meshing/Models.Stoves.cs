@@ -721,7 +721,7 @@ public static partial class Models
             if (at >= items.Count || items[at].IsEmpty) continue;
             ushort id = items[at].Id;
             var spot = spots[pot];
-            if (Cooking.IsFireVessel(id)) Place(parts, spot.Scale == 1 ? Piece(id).Select(QuarterTurn).ToList() : Piece(id), spot.X, spot.Y, spot.Z, spot.Scale); // die Ösen neben die Rückwand, nicht hinein
+            if (Cooking.IsFireVessel(id)) Place(parts, Toned(spot.Scale == 1 ? Piece(id).Select(QuarterTurn) : Piece(id), items[at]), spot.X, spot.Y, spot.Z, spot.Scale); // die Ösen neben die Rückwand, nicht hinein
             else if (Hardening.HoldsHeat(id)) Place(parts, LyingTool(id, Hardening.Look(items[at])), spot.X, spot.Y + 0.6f, spot.Z, 0.42f); // zum Anlassen
             else PanRoast(parts, id, spot);
         }

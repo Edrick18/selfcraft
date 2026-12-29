@@ -39,8 +39,9 @@ public static class BlastingTests
     {
         foreach (var kind in Bombs.All)
         {
-            var recipe = Recipes.All.Single(r => r.Output.Id == Bombs.Block(kind));
-            Assert.Equal(8, recipe.Output.Count, "acht Bomben je Rezept");
+            var recipes = Recipes.All.Where(r => r.Output.Id == Bombs.Block(kind)).ToList();
+            Assert.Equal(kind == BombKind.Scrap ? 2 : 1, recipes.Count, $"{kind}: die Splitterbombe geht mit Nägeln oder mit Metallschrott");
+            Assert.True(recipes.All(r => r.Output.Count == 8), "acht Bomben je Rezept");
         }
         Assert.Equal(6, Recipes.All.Single(r => r.Output.Id == Bombs.Powder).Output.Count, "sechs Pulver");
         Assert.True(Recipes.All.Any(r => r.Output.Id == Bombs.Block(BombKind.Stone) && r.Inputs.Contains(Bombs.IronOxide)), "die Gesteinsbombe braucht Eisenoxid");

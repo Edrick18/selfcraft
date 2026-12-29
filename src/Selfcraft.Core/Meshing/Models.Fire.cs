@@ -134,6 +134,12 @@ public static partial class Models
             StowageShown(list, block, items); // Paket Chests
             return list;
         }
+        if (Content.FurnishIds.Is(block)) // Paket Furnish; was die Puppe trägt, zeichnet das Spiel (DisplayRenderer.Dummy.cs)
+        {
+            if (Content.FurnishIds.IsLargeTrough(block)) LargeTroughFeed(list, block, items);
+            else if (Content.FurnishIds.IsGomoku(block)) GomokuStones(list, block, items);
+            return list;
+        }
         if (Cells.IsDrive(block))
         {
             DriveContents(list, block, items); // Models.Cells.cs
@@ -256,7 +262,7 @@ public static partial class Models
         {
             if (items.Count == 0 || items[0].IsEmpty) return list;
             var it = items[0];
-            if (Cooking.IsFireVessel(it.Id)) OnCampfire(list, block, it.Id); // Models.Clayware.cs
+            if (Cooking.IsFireVessel(it.Id)) OnCampfire(list, block, it); // Models.Clayware.cs
             else if (Hardening.HoldsHeat(it.Id)) Place(list, LyingTool(it.Id, Hardening.Look(it)), 8, 8.6f, 8, 0.64f); // zum Anlassen quer über dem Feuer
             else Place(list, [Sprite(it.Id, 8)], 8, 5, 8, 1); // am Spieß über dem Feuer
             return list;
@@ -274,10 +280,10 @@ public static partial class Models
             float cx = i % 2 == 0 ? 4 : 12, cz = i < 2 ? 4 : 12;
             if (FireRules.GroundLayout(it.Id).Spots == 2) // zwei Barrenformen längs nebeneinander
             {
-                Place(list, Piece(it.Id).Select(QuarterTurn), cx, floor, 8, 1);
+                Place(list, Toned(Piece(it.Id), it).Select(QuarterTurn), cx, floor, 8, 1);
                 continue;
             }
-            Place(list, it.Id is ItemIds.SpawnCrock or ItemIds.SpawnCrockGrown ? SpawnCrockPiece(it) : Piece(it.Id), cx, floor, cz, 1); // Brut: Models.ShroomFarm.cs
+            Place(list, Toned(it.Id is ItemIds.SpawnCrock or ItemIds.SpawnCrockGrown ? SpawnCrockPiece(it) : Piece(it.Id), it), cx, floor, cz, 1); // Brut: Models.ShroomFarm.cs
         }
         return list;
     }
@@ -310,7 +316,7 @@ public static partial class Models
         if (it.Id is ItemIds.RawRoofTile or ItemIds.RoofTile) return RoofTileStack(it.Count, it.Id == ItemIds.RawRoofTile ? BlockRegistry.TileClay : Modern.Tile(ModernGroup.Roofing, 27));
         if (Content.DecoRoofIds.IsItem(it.Id)) return RoofTileStack(it.Count, DecoRoofStackTile(it.Id));
         if (Content.GlazeIds.IsTileItem(it.Id)) return GlazeStack(it.Count, it.Id);
-        return Piece(it.Id);
+        return Toned(Piece(it.Id), it);
     }
 
     /// <summary>Flache Schale: schmaler Fuß, Boden, niedrige Wand.</summary>

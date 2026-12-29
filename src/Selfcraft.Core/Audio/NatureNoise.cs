@@ -133,7 +133,7 @@ public static class NatureNoise
     }
 
     /// <summary>Nadeln statt Blätter (das verzweigte Laub am Stamm sagt es nicht, es zählt als Laub).</summary>
-    public static bool HasNeedles(ushort leaves) => leaves != BlockIds.BranchyLeaves && Trees.DefOf(leaves) is { } def && Larder.IsConifer(def.Kind);
+    public static bool HasNeedles(ushort leaves) => Trees.DefOf(leaves) is { } def && Larder.IsConifer(def.Kind);
 
     /// <summary>Wiese unter freiem Himmel an dieser Stelle: der Platz knapp über dem Gras, null ohne Gras oder unter Schnee.</summary>
     public static Vec3d? Meadow(IBlockAccess world, BlockPos from, int dx, int dz, int up = 7, int down = 8)

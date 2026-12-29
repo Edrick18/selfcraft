@@ -115,14 +115,15 @@ public static partial class ChunkMesher
     private static int DriftAt(ushort[] blocks, int x, int y, int z, ushort id)
     {
         if (!BlockRegistry.IsLiquid(blocks[I(x, y + 1, z)]) || !(BlockIds.IsLandCover(id) || Soil.IsDirt(id) || BlockRegistry.IsRock(id) || Waterlife.IsReefRock(id))) return 0;
-        bool sand = id is BlockIds.Sand, gravel = id is BlockIds.Gravel, sandy = false, pebbly = false;
+        bool sand = MoreSands.IsSand(id), gravel = MoreSands.IsGravel(id), sandy = false, pebbly = false;
         for (int wall = 2; wall < 6; wall++)
         {
             var (dx, _, dz) = Backs[wall];
             ushort n = blocks[I(x + dx, y, z + dz)];
             if (!BlockRegistry.IsOpaque(n)) n = blocks[I(x + dx, y - 1, z + dz)];
-            sandy |= n is BlockIds.Sand or BlockIds.StonySand;
-            pebbly |= n is BlockIds.Gravel;
+            // die Flecken sind gelb und grau wie gewöhnlicher Sand und Kies: neben dunklen Sorten lägen sie falsch
+            sandy |= n is BlockIds.Sand or BlockIds.StonySand || MoreSands.IsSand(n) && MoreSands.Pale(MoreSands.KindOf(MoreSands.RockOf(n)));
+            pebbly |= MoreSands.IsGravel(n);
         }
         return sandy && !sand && id != BlockIds.StonySand ? Waterlife.Tile(Waterlife.TileSandDrift) : pebbly && !gravel ? Waterlife.Tile(Waterlife.TilePebbleDrift) : 0;
     }

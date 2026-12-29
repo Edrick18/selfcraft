@@ -243,12 +243,18 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(HoldPoses))) await HoldPoses(s);
             if (s.Server is not null && Only is not null && Want(nameof(HeldThings))) await HeldThings(s);
             if (s.Server is not null && Only is not null && Want(nameof(BuildBlocksLook))) await BuildBlocksLook(s); // Probe.BuildBlocks.cs
+            if (s.Server is not null && Only is not null && Want(nameof(Stone31Ruins))) await Stone31Ruins(s); // Probe.Stone31.cs: dasselbe in den Ruinen
+            if (s.Server is not null && Only is not null && Want(nameof(Stone31Look))) await Stone31Look(s); // Probe.Stone31.cs: weitere Baustoffe aus Stein, Erde und Holz
+            if (s.Server is not null && Only is not null && Want(nameof(WareRoofs))) await WareRoofs(s); // Probe.Wares.cs
+            if (s.Server is not null && Only is not null && Want(nameof(WareClays))) await WareClays(s); // Probe.Wares.cs
+            if (s.Server is not null && Only is not null && Want(nameof(WareSmall))) await WareSmall(s); // Probe.Wares.cs
             if (s.Server is not null && Only is not null && Want(nameof(WoodLook))) await WoodLook(s); // Probe.WoodLook.cs: die Holzsorten-Möbel
             if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(FloraLook))) await FloraLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(NatureLook))) await NatureLook(s); // Probe.Nature.cs: Riff, Ufer, Flechten, Funde
             if (s.Server is not null && Only is not null && Want(nameof(TimberworkLook))) await TimberworkLook(s);
             if (s.Server is not null && Want(nameof(Mills))) await Mills(s);
             if (s.Server is not null && Want(nameof(Kitchen))) await Kitchen(s);
@@ -386,6 +392,10 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(ClutterShow))) await ClutterShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterItems))) await ClutterItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FurnishShow))) await FurnishShow(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FurnishPictures))) await FurnishPictures(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FurnishItems))) await FurnishItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FurnishPlaces))) await FurnishPlaces(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);

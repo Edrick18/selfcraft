@@ -69,6 +69,22 @@ public sealed partial class GameServer
         return true;
     }
 
+    /// <summary>An der Laterne mit einem Blech aus Silber, Gold oder Elektrum in der Hand: sie auslegen (Vintage Story). Wer ausgelegt hat, bekommt das Blech nicht zurück.</summary>
+    private bool LineLantern(PlayerSession s, BlockPos pos, ushort id)
+    {
+        var lining = Lanterns.LiningOf(s.Inventory.SelectedStack);
+        if (Lanterns.Lined(id, lining) is not { } lined) return false;
+        if (!Creative(s))
+        {
+            s.Inventory.Take(s.Inventory.Selected, Lanterns.Sheet(Lanterns.MetalOf(lining)).Count);
+            SendInventory(s);
+        }
+        _world.SetByPlayer(pos, lined);
+        BroadcastBlock(pos, lined);
+        EmitSound(Sounds.Placed(lined), pos.Center);
+        return true;
+    }
+
     private void CheckLamp(BlockPos pos, ushort id)
     {
         if (Lamps.Holds(_world, pos, id))

@@ -42,6 +42,7 @@ public static partial class Lexicon
                     "Blumenschale|drei kleine|Ton formen und brennen",
                     "Pflanzkübel|drei|Bretter und Erde; mehrere nebeneinander werden zu einem Kasten"),
                 LexiconPart.Recipes(Decor.Planter),
+                LexiconPart.Text("Topf und Schale gibt es in neun weiteren Tonfarben, je nach Ton und Brand, und mit Glasur. Glasierte verkauft der Handwerkshändler, manche liegen in alten Truhen."),
                 LexiconPart.Heading("Bepflanzen"),
                 LexiconPart.List(
                     "Mit der Pflanze in der Hand Rechtsklick auf das Gefäß. Ein Eichensamen steht gleich als junge Eiche da.",

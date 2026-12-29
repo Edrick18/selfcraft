@@ -819,6 +819,11 @@ public static partial class Models
     public static MeshData Item(ItemStack s, GunBook? book)
     {
         if (HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive)) return Item(hive); // Imkerei
+        if (Clays.Carries(s.Id) && s.Hue != 0) // farbige Keramik (World/Clays.cs)
+        {
+            var hue = Clays.HueOf(s);
+            return Hardening.Look(s) == 0 ? ToneCache.GetOrAdd((s.Id, hue), _ => Relayered(Item(s.Id), l => WareTiles.Clay(l, (int)hue))) : Relayered(Item(s with { Hue = 0 }, book), l => WareTiles.Clay(l, (int)hue));
+        }
         if (GrowBags.IsLive(s.Id)) return GrowBagMesh(s); // Zuchtsack (Models.ShroomFarm.cs)
         if (GunState.Has(s.Id)) return GunMesh(GunLook.Of(s, book), inHand: true);
         if (Hardening.Look(s) is not 0 and var metal) return Item(s.Id, metal); // glühend oder gehärtet (Models.Quench.cs)

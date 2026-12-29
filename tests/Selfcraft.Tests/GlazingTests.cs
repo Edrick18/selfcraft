@@ -478,8 +478,8 @@ public static class GlazingTests
     public static void RestOfTheLandIsUnchanged()
     {
         int c = WorldConstants.WorldCenter, changed = 0;
-        var gen = new TerrainGenerator(4711) { RichLodes = false, OreContent = false }; // der Zuwachs der Lager kommt danach und nimmt, was die Gänge frei lassen (RichLodeTests)
-        var plain = new TerrainGenerator(4711) { Seams = false, RichLodes = false, OreContent = false };
+        var gen = new TerrainGenerator(4711) { RichLodes = false, OreContent = false, RockSands = false }; // Höhlensand richtet sich nach dem Fels darunter; der Zuwachs der Lager kommt danach und nimmt, was die Gänge frei lassen (RichLodeTests)
+        var plain = new TerrainGenerator(4711) { Seams = false, RichLodes = false, OreContent = false, RockSands = false };
         var seams = gen.SeamsNear(c, c, 600).ToList();
         Assert.True(seams.Count > 3, "Gänge in der Nähe der Weltmitte");
         var columns = seams.Take(4).Select(s => new BlockPos(s.X, 0, s.Z).Chunk).Append(new BlockPos(c, 0, c).Chunk);

@@ -93,6 +93,12 @@ Der Radleuchter hängt leer und dunkel. Mit Kerzen in der Hand Rechtsklick steck
 	The chandelier hangs empty and dark. Right-click with candles in your hand to set one in, up to {0}; one shines like a candle ({1}), each more is one step brighter up to {2}. Breaking it gives the candles back. The numbers in the table are for a full one.
 Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte).
 	Electric lamps need a cable, but in return you can switch them off (see Electric lamps and devices).
+Laternen aus anderen Metallen
+	Lanterns of other metals
+Laternen gibt es aus Kupfer, Bronze, Wismutbronze, Schwarzbronze, Messing, Eisen, Meteoreisen, Stahl, Silber, Gold, Elektrum, Wismut und Molybdochalkos, alle gleich hell. Gebaut werden sie wie die Eisenlaterne, mit dem Blech und den Nägeln ihres Metalls. Wo es davon kein Blech gibt, braucht es zwei Barren, und wo keine Nägel, irgendwelche.
+	There are lanterns of copper, bronze, bismuth bronze, black bronze, brass, iron, meteoric iron, steel, silver, gold, electrum, bismuth and molybdochalkos, all equally bright. They are made like the iron lantern, with the plate and nails of their metal. Where that metal has no plate it takes two ingots, and where it has no nails, any will do.
+Mit Futterblech reicht das Licht einen Block weiter: Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum auf eine gesetzte Laterne legt sie aus. Es geht auch gleich beim Bauen, mit dem Blech unter der Laterne. Das Futter bleibt darin.
+	With a lining the light reaches one block further: right-click a placed lantern with a silver or gold plate or with two electrum ingots to line it. It can also be done when crafting, with the plate below the lantern. The lining stays in.
 hängt
 	hangs
 steht oder hängt

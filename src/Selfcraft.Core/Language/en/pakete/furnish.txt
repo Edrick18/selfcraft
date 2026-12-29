@@ -1,0 +1,246 @@
+Alte Eulentruhe
+	Old owl chest
+Alte Goldtruhe
+	Old gold chest
+Auf das Brett kommen nur Spielsteine.
+	Only game stones go on the board.
+Aus Schrotthaufen und Truhen in Ruinen. Mit Sprengpulver wird daraus eine Splitterbombe.
+	From scrap heaps and chests in ruins. With blasting powder it becomes a scrap bomb.
+Beim Abbauen fällt alles heraus.
+	Breaking it drops everything inside.
+Beim Anschauen steht, wie viele Steine liegen und ob schon jemand gewonnen hat.
+	Looking at it shows how many stones are down and whether someone has already won.
+Beschriftete Truhe
+	Labelled chest
+Bilder und Teppiche hängen an der Wand und sind bis zu vier Blöcke breit. Hinter jedem Block muss eine Wand stehen, und alle Blöcke müssen frei sein. Gesetzt wird mit einem Klick auf die Wand: Der Teppich sucht sich darum herum Platz.
+	Pictures and tapestries hang on the wall and are up to four blocks wide. There has to be a wall behind every block, and all blocks must be free. Place them with a click on the wall: the tapestry finds its room around that spot.
+Birken mit gelbem Laub
+	birches with yellow leaves
+Birnen und Trauben auf einem Tuch
+	pears and grapes on a cloth
+bismuth
+	=
+Bolzen, Federn und Bleche aus Schrotthaufen in Ruinen. Der Rohstoffhändler und der Schatzsucher kaufen sie.
+	Bolts, springs and sheets from scrap heaps in ruins. The commodities trader and the treasure hunter buy them.
+Boote vor bunten Häusern
+	boats in front of colourful houses
+Das braucht eine Wand.
+	That needs a wall.
+Das Brett ist leer
+	The board is empty
+# {0} ArmorRules.SlotName(ArmorRules.SlotOf(held.Id))
+Das gehört nicht an diese Puppe ({0}).
+	That does not go on this dummy ({0}).
+Der große Futtertrog braucht zwei freie Blöcke nebeneinander auf festem Boden.
+	The large trough needs two free blocks side by side on solid ground.
+Der Kopf nimmt Helm, Kopfbedeckung und Gesichtsschmuck, die Beine nehmen Hose, Schuhe und Beinschutz, der Rumpf den Rest.
+	The head takes helmet, headwear and face ornaments, the legs take trousers, shoes and leg armor, the torso takes the rest.
+Die Puppe trägt nur Kleidung und Rüstung.
+	The dummy only wears clothing and armor.
+Die Schneiderpuppe braucht zwei freie Blöcke übereinander.
+	The tailor's dummy needs two free blocks on top of each other.
+Die Tafel braucht eine Wand.
+	The plaque needs a wall.
+ein alter Turm über den Wolken
+	an old tower above the clouds
+ein Baum voller Vögel und Früchte
+	a tree full of birds and fruit
+Ein Brettspiel für zwei. Jeder nimmt Steine aus einem Metall, gesetzt wird abwechselnd auf die Kreuzungen der Linien. Wer zuerst fünf eigene Steine in einer Reihe hat, waagerecht, senkrecht oder schräg, gewinnt.
+	A board game for two. Each player takes stones of one metal and they take turns placing them where the lines cross. The first to have five of their own stones in a row, across, down or diagonally, wins.
+ein Fluss zwischen Hügeln
+	a river between hills
+ein Hirsch zwischen Eichen
+	a stag between oaks
+ein Kranz aus Ähren
+	a wreath of grain ears
+ein Leuchtturm im Abendlicht
+	a lighthouse in the evening light
+ein Reiher im Schilf
+	a heron in the reeds
+ein Schiff mit gestreiftem Segel auf den Wellen
+	a ship with a striped sail on the waves
+ein springender Fuchs
+	a leaping fox
+ein Wal taucht zwischen Eisbergen auf
+	a whale surfacing between icebergs
+ein Wasserfall in der Schlucht
+	a waterfall in a gorge
+ein weißes Pferd auf der Koppel
+	a white horse in the paddock
+eine Eule vor dem Vollmond
+	an owl in front of the full moon
+Eine Puppe aus Stroh und Leinen zeigt Kleidung und Rüstung, die du nicht am Leib trägst. Es gibt sie als Kopf, Rumpf und Beine und ganz, dann ist sie zwei Blöcke hoch.
+	A dummy of straw and linen displays clothing and armor you are not wearing. It comes as head, torso and legs, or whole, and then it is two blocks high.
+eine Rose, die sich nach oben windet
+	a rose winding its way up
+Eisentür mit einem vergitterten Fenster in Augenhöhe. Rechtsklick öffnet und schließt sie.
+	Iron door with a barred window at eye level. Right-click opens and closes it.
+Eisentür mit Fenster
+	Iron door with window
+Eulentruhe
+	Owl chest
+# {0} ItemRegistry.Get(won).Name
+Fünf in einer Reihe: {0} gewinnt
+	Five in a row: {0} wins
+# {0} ItemRegistry.Get(won).Name
+Fünf in einer Reihe: {0} gewinnt.
+	Five in a row: {0} wins.
+Garben auf dem Feld vor einem Gewitter
+	sheaves in the field before a thunderstorm
+# {0} h.Shows, {1} size
+Gemalt: {0}. {1}Beim Luxushändler, beim Schatzsucher und selten in alten Truhen.
+	Painted: {0}. {1}From the luxury trader, the treasure hunter and rarely in old chests.
+Gemälde und Wandteppiche
+	Paintings and tapestries
+Gemälde verkaufen der Luxushändler und der Schatzsucher, manche liegen in alten Truhen. Wandteppiche webst du aus Leinen und zwei Farben.
+	Paintings are sold by the luxury trader and the treasure hunter, some lie in old chests. You weave tapestries from linen and two dyes.
+Gemälde „Birken im Herbst“
+	Painting "Birches in Autumn"
+Gemälde „Birnen“
+	Painting "Pears"
+Gemälde „Fischerhafen“
+	Painting "Fishing Harbour"
+Gemälde „Flusstal“
+	Painting "River Valley"
+Gemälde „Karawane“
+	Painting "Caravan"
+Gemälde „Kornfeld“
+	Painting "Grain Field"
+Gemälde „Leuchtturm“
+	Painting "Lighthouse"
+Gemälde „Nachteule“
+	Painting "Night Owl"
+Gemälde „Reiher“
+	Painting "Heron"
+Gemälde „Schimmel“
+	Painting "White Horse"
+Gemälde „Sonnenblumen“
+	Painting "Sunflowers"
+Gemälde „Turm im Nebel“
+	Painting "Tower in the Mist"
+Gemälde „Wale“
+	Painting "Whales"
+Gemälde „Wasserfall“
+	Painting "Waterfall"
+# {0} h.Shows, {1} size
+Gewebtes Bild: {0}. {1}Braucht eine Wand hinter jedem Block.
+	Woven picture: {0}. {1}Needs a wall behind every block.
+Goldtruhe
+	Gold chest
+Gomoku
+	=
+Großer Schrotthaufen
+	Large scrap heap
+Hält eine Fackel an der Wand. Darin brennt sie ewig, nur Regen und Wasser löschen sie.
+	Holds a torch on the wall. It burns there forever, only rain and water put it out.
+In Ruinen ab der Eisenzeit rosten Haufen aus Blech, Rohren und Bolzen. Je größer der Haufen, desto mehr Schrott steckt darin.
+	In ruins from the Iron Age on, heaps of sheet metal, pipes and bolts are rusting away. The bigger the heap, the more scrap is in it.
+Kleiner Schrotthaufen
+	Small scrap heap
+Kommt an eine Wand. Rechtsklick graviert bis zu vier Zeilen.
+	Goes on a wall. Right-click engraves up to four lines.
+Kraniche auf dem Weg nach Süden
+	cranes on their way south
+Liegt in Ruinen ab der Eisenzeit. Beim Abbauen bleiben Schrott und Metallteile übrig.
+	Found in ruins from the Iron Age on. Breaking it leaves scrap and metal parts.
+Metallschrott
+	Metal scrap
+Metallschrott füllt Splitterbomben.
+	Metal scrap fills scrap bombs.
+Metalltafeln
+	Metal plaques
+Metallteile
+	Metal parts
+Metallteile kaufen der Rohstoffhändler und der Schatzsucher.
+	The commodities trader and the treasure hunter buy metal parts.
+Meteoreisen
+	Meteoric Iron
+Molybdochalkos
+	=
+molybdochalkos
+	=
+Rechtsklick mit einem Kleidungsstück oder Rüstungsteil: anziehen. Steckt dort schon etwas, wird getauscht.
+	Right-click with a piece of clothing or armor: put it on. If something is already there, they are swapped.
+Rechtsklick mit einem Stein: auf die Kreuzung setzen, auf die du zeigst.
+	Right-click with a stone: place it on the crossing you point at.
+Rechtsklick mit leerer Hand: das Stück ausziehen, auf das du zeigst.
+	Right-click with an empty hand: take off the piece you point at.
+Rechtsklick mit leerer Hand: den Stein dort nehmen.
+	Right-click with an empty hand: take the stone there.
+Reisende mit Lasttieren in den Dünen
+	travellers with pack animals in the dunes
+Schneiderpuppe (Beine)
+	Tailor's dummy (legs)
+Schneiderpuppe (Kopf)
+	Tailor's dummy (head)
+Schneiderpuppe (Rumpf)
+	Tailor's dummy (torso)
+Schrott
+	Scrap
+Schrotthaufen
+	Scrap heap
+Schwarzbronze
+	Black bronze
+Sonne, Mond und Sterne im Kreis
+	sun, moon and stars in a circle
+Sonnenblumen in einem Krug
+	sunflowers in a jug
+Spielbrett mit fünfzehn mal fünfzehn Punkten, beim Luxushändler und beim Schatzsucher. Wer zuerst fünf Steine in einer Reihe hat, gewinnt.
+	Game board with fifteen by fifteen points, sold by the luxury trader and the treasure hunter. The first to have five stones in a row wins.
+Spielstein aus Blei
+	Lead game stone
+Spielstein aus Gold
+	Gold game stone
+Spielstein aus Kupfer
+	Copper game stone
+Spielstein für das Gomoku-Brett. Zwanzig davon schmelzen im Tiegel wieder zu einem Barren.
+	Game stone for the gomoku board. Twenty of them melt back into an ingot in the crucible.
+Steht selten in den Kammern alter Ruinen und hat vier Felder. Man kann sie mitnehmen und selbst aufstellen.
+	Stands rarely in the chambers of old ruins and has four slots. You can take it with you and set it up yourself.
+Stirnrad
+	Spur gear
+# {0} MetalName(FurnishIds.PlaqueMetals[m])
+Tafel aus {0}
+	{0} plaque
+Tafeln aus Metall tragen Schrift wie ein Holzschild, hängen aber nur an der Wand. Rechtsklick öffnet das Fenster zum Gravieren.
+	Metal plaques carry writing like a wooden sign but only hang on walls. Right-click opens the window for engraving.
+Truhe mit Schild. Umschalt + Rechtsklick mit leerer Hand beschriftet sie, Rechtsklick öffnet sie. Beim Abbauen geht die Schrift verloren, der Inhalt fällt heraus.
+	Chest with a sign. Shift + right-click with an empty hand writes on it, right-click opens it. Breaking it loses the writing and drops the contents.
+Trägt Kleidung und Rüstung. Rechtsklick mit einem Kleidungsstück zieht es ihr an, mit leerer Hand aus. Sie nimmt nur, was zu ihrem Teil des Körpers gehört.
+	Wears clothing and armor. Right-click with a piece of clothing puts it on, with an empty hand takes it off. It only takes what belongs to its part of the body.
+Umschalt + Rechtsklick mit leerer Hand: das ganze Brett abräumen.
+	Shift + right-click with an empty hand: clear the whole board.
+Wandteppich „Das Schiff“
+	Tapestry "The Ship"
+Wandteppich „Fische“
+	Tapestry "Fishes"
+Wandteppich „Fuchs“
+	Tapestry "Fox"
+Wandteppich „Hirsch“
+	Tapestry "Stag"
+Wandteppich „Kranichzug“
+	Tapestry "Flight of Cranes"
+Wandteppich „Lebensbaum“
+	Tapestry "Tree of Life"
+Wandteppich „Rosenranke“
+	Tapestry "Climbing Rose"
+Wandteppich „Sonne und Mond“
+	Tapestry "Sun and Moon"
+Wandteppich „Ährenkranz“
+	Tapestry "Wreath of Grain"
+Winziger Schrotthaufen
+	Tiny scrap heap
+Zahnrad für Wellen nebeneinander: Es sitzt mit seiner Welle an der Seite, an die du es setzt. Zwei Stirnräder in einer Ebene greifen ineinander und drehen sich gegenläufig.
+	Gear for shafts running side by side: its shaft sits on the side you place it against. Two spur gears in one plane mesh and turn in opposite directions.
+Zinnbronze
+	Tin bronze
+Zwei Blöcke breit, für Schweine, Schafe, Ziegen, Rinder und Reittiere. Hühnern und Hasen ist er zu hoch. Rechtsklick legt Futter hinein.
+	Two blocks wide, for pigs, sheep, goats, cattle and mounts. It is too high for chickens and hares. Right-click puts feed in.
+zwei Fische zwischen Wasserpflanzen
+	two fishes between water plants
+# {0} h.Wide, {1} h.High
+{0} Blöcke breit, {1} hoch.
+	{0} blocks wide, {1} high.
+# {0} def.Name, {1} def.Wide, {2} def.High
+{0} ist {1} breit und {2} hoch und braucht so viel freie Wand.
+	{0} is {1} wide and {2} high and needs that much free wall.

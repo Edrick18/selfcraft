@@ -125,6 +125,7 @@ public sealed partial class GameServer
     private void ModernPlaced(PlayerSession s, BlockPos pos, ushort id)
     {
         StowagePlaced(pos, id); // Paket Chests
+        FurnishPlaced(s, pos, id); // Paket Furnish
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         SmokePlaced(pos, id);
@@ -162,6 +163,7 @@ public sealed partial class GameServer
     private void ModernRemoved(BlockPos pos, ushort removed)
     {
         StowageRemoved(pos, removed); // Paket Chests
+        DropFurnishFrom(pos); // Paket Furnish: Tafeln und Bilder an dieser Wand
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser

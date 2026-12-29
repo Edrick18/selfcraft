@@ -88,7 +88,7 @@ public static class BlockDrops
     /// ihre eigenen Brocken (OreDrops).
     /// </summary>
     public static bool Crumbles(ushort block) => System.Array.IndexOf(World.Rocks.All, block) >= 0
-        || Content.OreIds.IsRock(block) && block != Content.OreIds.BauxiteRock;
+        || Content.OreIds.IsRock(block) && block != Content.OreIds.BauxiteRock || MoreRocks.Is(block);
 
     /// <summary>Der ganze Felsblock, den ein Block im Schleichen hergibt (Findling und Gemeißeltes: ihr Gestein), sonst 0.</summary>
     public static ushort RockOf(ushort block)
@@ -112,7 +112,10 @@ public static class BlockDrops
         if (!CanHarvest(def, tool)) return list;
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
         if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
+        if (NatureItems.Roll(blockId, rng) is { } natural) return natural; // Natur: Korallenfels, Teichbinse, verzweigtes Laub
         if (Clutter.Is(blockId)) return Clutter.Drops(blockId); // Ruinen-Zierat: morsch zerfällt er
+        if (Content.FurnishIds.IsScrap(blockId)) // Schrotthaufen: je größer, desto mehr Schrott, dazu ein Metallteil
+            return [new ItemStack(Content.FurnishIds.MetalScrap, Content.FurnishIds.ScrapKind(blockId) + 1), new ItemStack(Content.FurnishIds.MetalParts, 1)];
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten
@@ -201,20 +204,22 @@ public static class BlockDrops
                 break;
             case BlockIds.Clay:
             case BlockIds.RedClay:
-                // Vintage-Treue 8, Teil 5: 4,5 ± 1 Klumpen wie in Vintage Story (rawclay.json), blauer oder roter Ton
-                Add(list, blockId == BlockIds.RedClay ? ItemIds.RedClayBall : ItemIds.ClayBall, Amount(rng, 4.5, 1));
+            case MoreEarth.FireClay:
+                // Vintage-Treue 8, Teil 5: 4,5 ± 1 Klumpen wie in Vintage Story (rawclay.json), blauer oder roter Ton, Feuerton
+                Add(list, blockId switch { BlockIds.RedClay => ItemIds.RedClayBall, MoreEarth.FireClay => ItemIds.FireClay, _ => ItemIds.ClayBall }, Amount(rng, 4.5, 1));
                 break;
             case BlockIds.Peat:
             case BlockIds.SparsePeat:
                 Add(list, ItemIds.PeatPiece, Amount(rng, Peat.PiecesPerBlock, Peat.PiecesSpread));
                 break;
             case BlockIds.LooseStones or > Rocks.Loose0 and < Rocks.Loose0 + Rocks.Grouped or >= StoneRocks.Loose0 and < StoneRocks.Ashlar0:
+            case var _ when MoreRocks.IsLoose(blockId):
                 list.Add(new ItemStack(ItemIds.StoneChunk, 1)); // Vintage Story (loosestones.json): einer
                 break;
             case >= BlockIds.DetailFrom and < BlockIds.DetailFrom + BlockIds.DetailCount when DetailDrops.Roll(blockId, rng) is { } found: // Wildnis, kleine Formen
                 list.AddRange(found);
                 break;
-            case >= Rocks.Rubble0 and < Rocks.Rubble0 + Rocks.Grouped - Rocks.Old or >= StoneRocks.Rubble0 and < StoneRocks.Loose0 when DetailDrops.Roll(blockId, rng) is { } rubble: // Geröll der neuen Gesteine
+            case >= Rocks.Rubble0 and < Rocks.Rubble0 + Rocks.Grouped - Rocks.Old or >= StoneRocks.Rubble0 and < StoneRocks.Loose0 or >= BlockIds.MoreFrom and < BlockIds.MoreEnd when DetailDrops.Roll(blockId, rng) is { } rubble: // Geröll der neuen Gesteine
                 list.AddRange(rubble);
                 break;
             case BlockIds.Ice:
@@ -281,10 +286,10 @@ public static class BlockDrops
                 }
                 else if (Trees.IsLeaves(blockId))
                 {
-                    // Laub der anderen Arten ohne eigenes verzweigtes Laub: etwas mehr Stöcke (vorläufig; Vintage Story hat verzweigtes Laub
-                    // je Baumart), dazu selten ein Samen der Art. Bambuslaub gibt wie in Vintage Story nur Setzlinge (Wiki „Bamboo“)
+                    // Vintage Story (leaves/normal.json): Stock 0,02, dazu selten ein Samen der Art; mehr gibt das verzweigte Laub (NatureItems.Roll).
+                    // Bambuslaub gibt nur Setzlinge (Wiki „Bamboo“)
                     if (blockId is not (BlockIds.GreenBambooLeaves or BlockIds.BrownBambooLeaves))
-                        Add(list, ItemIds.Stick, Amount(rng, 0.15));
+                        Add(list, ItemIds.Stick, Amount(rng, 0.02));
                     if (Trees.DefOf(blockId) is { } tree) Add(list, TreeSeeds.SeedOf(tree.Kind), Amount(rng, TreeSeeds.PerLeaf(tree.Kind)));
                 }
                 else if (Farming.CropOf(blockId) is { } crop)

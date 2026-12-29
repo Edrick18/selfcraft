@@ -16,7 +16,7 @@ public static class RocksTests
     private static readonly long[] Seeds = [4711, 777, 20261224];
 
     /// <summary>Land ohne Bauwerke: Was hier steht, hat allein das Gelände gemacht.</summary>
-    private static TerrainGenerator Wild(long seed) => new(seed) { StructureDefs = [] };
+    private static TerrainGenerator Wild(long seed) => new(seed) { StructureDefs = [], StoneBeds = false }; // die Linsen aus Travertin, Tuff und Schieferton prüfen StoneDecoTests und MoreRocksTests
 
     private static string Name(ushort id) => BlockRegistry.Get(id).Name;
 
@@ -267,7 +267,7 @@ public static class RocksTests
         Parallel.For(0, Seeds.Length, i => parts[i] = StonesOnTheGround(Seeds[i]));
         var loose = parts.SelectMany(p => p).Where(s => Rocks.IsLoose(s.Id)).ToList();
         var rubble = parts.SelectMany(p => p).Where(s => BlockIds.IsRubble(s.Id)).ToList();
-        foreach (var s in loose.Where(s => !Selfcraft.Core.Content.StoneRocks.IsLoose(s.Id))) // die der Linsen kennt HostRock nicht
+        foreach (var s in loose.Where(s => !MoreRocks.IsLoose(s.Id))) // die über den Nestern der Erzgesteine kennt HostRock nicht
             Assert.Equal(Rocks.LooseOf(s.Want), s.Id, $"auf {Name(s.Want)} bei {s.X}, {s.Y}, {s.Z}");
         int same = rubble.Count(s => s.Id == BlockIds.RubbleOf(s.Want)), kinds = loose.Select(s => s.Want).Distinct().Count(); // Geröll neben einem Findling ist aus dessen Gestein
         Console.WriteLine($"    {loose.Count} lose Steine, {rubble.Count} Geröll (davon {same} aus dem Fels darunter) auf {kinds} Gesteinen");
@@ -280,8 +280,8 @@ public static class RocksTests
     public static void EveryRockHasWallsSlabsAndShapes()
     {
         Assert.Equal(Rocks.Count, Rocks.All.Length, "zwölf Gesteine");
-        Assert.True(Rocks.All.ToHashSet().SetEquals(BlockRegistry.StainedRocks) && BlockRegistry.StainedRocks.Length == BlockRegistry.StainedRockTiles.Length, "fleckig, bemoost und verwittert gibt es alle");
-        Assert.True(BlockRegistry.All.Where(d => BlockRegistry.IsRock(d.Id) && !Selfcraft.Core.Content.OreIds.IsRock(d.Id)).Select(d => d.Id).ToHashSet().SetEquals(Rocks.All), "die Liste nennt jedes Gestein"); // die Gesteine des Pakets Ores haben noch keine Quader und Treppen
+        Assert.True(Rocks.All.Concat(MoreRocks.All).ToHashSet().SetEquals(BlockRegistry.StainedRocks) && BlockRegistry.StainedRocks.Length == BlockRegistry.StainedRockTiles.Length, "fleckig, bemoost und verwittert gibt es alle");
+        Assert.True(BlockRegistry.All.Where(d => BlockRegistry.IsRock(d.Id) && !Selfcraft.Core.Content.OreIds.IsRock(d.Id)).Select(d => d.Id).ToHashSet().SetEquals([.. Rocks.All, MoreRocks.Shale, MoreRocks.Scoria]), "die Liste nennt jedes Gestein"); // die Gesteine der Erze: MoreRocksTests
         foreach (ushort rock in Rocks.All)
         {
             int i = Array.IndexOf(Rocks.All, rock);

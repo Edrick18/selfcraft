@@ -180,9 +180,9 @@ public sealed partial class GameServer
     private void Carried(PlayerData data, PlayerSession s)
     {
         data.Armor = s.Armor.Select((a, i) => (a, i)).Where(x => !x.a.IsEmpty)
-            .Select(x => new PlayerData.SlotData { Slot = x.i, Id = x.a.Id, Count = 1, Data = x.a.Data, Extra = x.a.Extra }).ToList();
+            .Select(x => new PlayerData.SlotData { Slot = x.i, Id = x.a.Id, Count = 1, Data = x.a.Data, Extra = x.a.Extra, Hue = x.a.Hue }).ToList();
         data.Loose = [.. s.Grid.Append(s.Cursor).Where(x => !x.IsEmpty).Select(x => PlayerData.SlotData.From(0, x, _bags))];
-        data.OffHand = s.OffHand.IsEmpty ? null : new PlayerData.SlotData { Id = s.OffHand.Id, Count = s.OffHand.Count, Data = s.OffHand.Data, Extra = s.OffHand.Extra };
+        data.OffHand = s.OffHand.IsEmpty ? null : new PlayerData.SlotData { Id = s.OffHand.Id, Count = s.OffHand.Count, Data = s.OffHand.Data, Extra = s.OffHand.Extra, Hue = s.OffHand.Hue };
     }
 
     /// <summary>Wer nach dem Fliegen durch Blöcke im Stein steckt, kommt nach oben ins Freie.</summary>
@@ -232,7 +232,7 @@ public sealed partial class GameServer
             var held = s.Cursor;
             if (c.Act == CreativeAct.Stow) s.Inventory.Add(stack);
             else if (held.IsEmpty) s.Cursor = stack;
-            else if (held.Id == stack.Id && held.Data == stack.Data && held.Extra == stack.Extra)
+            else if (held.Id == stack.Id && held.Data == stack.Data && held.Extra == stack.Extra && held.Hue == stack.Hue)
                 s.Cursor = held.WithCount(System.Math.Min(held.Count + stack.Count, System.Math.Max(held.Count, ItemRegistry.MaxStack(held.Id))));
             else Trash(s);
         }

@@ -73,7 +73,7 @@ public static class Flames
             OvenSpot(id, FireLook.Smoke, 15.9f, 4, 2.5f, 0) with { Smoke = true }],
         BlockIds.ClayOvenHot => [OvenSpot(id, FireLook.Embers, 1.5f, 8, 1.2f, 1)],
         BlockIds.Torch => [new(FireLook.Flame, 8, Models.TorchFlameAt, 8, 2.8f, 5, false)],
-        BlockIds.OilLamp => [new(FireLook.Flame, 8, Models.LampWick, 8 + Models.LampNose, 1.6f, 3, false)], // Teil 6: auf dem Docht
+        _ when Clays.Base(id) == BlockIds.OilLamp => [new(FireLook.Flame, 8, Models.LampWick, 8 + Models.LampNose, 1.6f, 3, false)], // Teil 6: auf dem Docht
         BlockIds.ForgeLit => [new(FireLook.Embers, 8, Models.ForgeBed, 8, 10, 3, true)], // Teil 6: im Glutbett
         BlockIds.BloomeryLit => [new(FireLook.Flame, 8, 16, 8, 6, 5, true)],
         BlockIds.SmelterLit => [new(FireLook.Flame, 8, 15, 8, 8, 5, true)],

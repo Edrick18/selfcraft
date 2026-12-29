@@ -57,7 +57,7 @@ public static class TreeGenesTests
             Assert.True(shape.All(b => System.Math.Abs(b.Dx) <= Trees.MaxReach && System.Math.Abs(b.Dz) <= Trees.MaxReach && b.Dy >= 0 && b.Dy < trunk + Trees.MaxAboveTop
                                        && b.Dy < Trees.MaxHeight), what + ": im Rand der Welterzeugung");
             Assert.True(shape.Count < Trees.MaxBlocks, $"{what}: nicht größer als die Suche beim Fällen ({shape.Count})");
-            Assert.True(shape.All(b => b.Id == Trees.LogOf(kind) || b.Id == Trees.Def(kind).Leaves || kind == TreeKind.Oak && b.Id == BlockIds.BranchyLeaves),
+            Assert.True(shape.All(b => b.Id == Trees.LogOf(kind) || b.Id == Trees.Def(kind).Leaves || b.Id == Nature.Branchy(kind)),
                 what + ": nur eigenes Holz und Laub");
             var wood = shape.Where(b => Trees.IsLog(b.Id)).Select(b => (b.Dx, b.Dy, b.Dz)).ToHashSet();
             var leaves = cells.Except(wood).ToHashSet();

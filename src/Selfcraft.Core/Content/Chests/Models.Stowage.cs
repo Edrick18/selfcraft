@@ -185,7 +185,7 @@ public static partial class Models
         }
         var one = Small(content.Id, 5);
         foreach (var (x, z) in ((float, float)[])[(5.1f, 5.1f), (10.9f, 5.1f), (5.1f, 10.9f), (10.9f, 10.9f)])
-            Place(list, one, x, System.Math.Max(1.5f, under), z, 1);
+            Place(list, Toned(one, content), x, System.Math.Max(1.5f, under), z, 1);
     }
 
     /// <summary>Das Schild vorn: Papier, und darauf in Kohle die Sorte (Data 1 am Leinen: noch leer).</summary>

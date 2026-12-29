@@ -91,23 +91,23 @@ public static partial class Trees
         {
             roles[d.Log] = 1;
             if (d.Placed != 0) roles[d.Placed] = 2;
-            roles[d.Leaves] = 3;
+            roles[d.Leaves] = roles[Nature.Branchy(d.Kind)] = 3;
         }
         for (ushort id = LaidLogs.From; id < LaidLogs.End; id++)
             if (!LaidLogs.IsCut(id)) roles[id] = 2; // auch liegend und angefangen gehört er zu keinem Baum
         for (ushort id = LaidLogs.PlainFrom; id < LaidLogs.PlainEnd; id++) roles[id] = 2;
         for (int k = 0; k < LaidLogs.Blocks.Length; k++) roles[BlockIds.NotchedLog0 + k] = 2; // ebenso mit Kerben für Pilzbrut
-        roles[BlockIds.BranchyLeaves] = 3;
-        roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = 1; // Kiefer mit Harz
+        roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = roles[MoreWoods.AcaciaResin] = roles[MoreWoods.AcaciaResinPicked] = 1; // Kiefer und Akazie mit Harz
         return roles;
     }
 
     /// <summary>Art eines Stamms (gewachsen oder gesetzt) oder Laubs, sonst null.</summary>
     public static TreeDef? DefOf(ushort id)
     {
-        if (WildStuffs.IsResinLog(id)) return Def(TreeKind.Pine);
+        if (WildStuffs.IsResinLog(id)) return Def(WildStuffs.PlainLog(id) == BlockIds.PineLog ? TreeKind.Pine : TreeKind.Acacia);
         if (ShroomLogs.Is(id)) id = ShroomLogs.Whole(id);
         if (LaidLogs.LogOf(id) is > 0 and var laid) return DefOf(laid); // liegende und angefangene Stämme
+        id = Nature.PlainLeaves(id);
         return id == 0 ? null : All.FirstOrDefault(d => d.Log == id || d.Placed == id || d.Leaves == id);
     }
 
@@ -178,7 +178,7 @@ public static partial class Trees
         foreach (var p in tree)
         {
             ushort id = G(world, p);
-            sum += IsLog(id) ? 5 : id == BlockIds.BranchyLeaves ? 2 : 1;
+            sum += IsLog(id) ? 5 : Nature.IsBranchy(id) ? 2 : 1;
         }
         return System.Math.Max(1, System.Math.Sqrt(sum / 1.45));
     }

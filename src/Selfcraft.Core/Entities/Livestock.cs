@@ -184,6 +184,9 @@ public static class Livestock
     public static bool EatsFromTrough(EntityKind kind, ushort itemId) =>
         Eats(kind, itemId) || itemId == ItemIds.DryGrass && kind is EntityKind.Sheep or EntityKind.Goat or EntityKind.Cattle;
 
+    /// <summary>Kommt diese Art an den großen Futtertrog heran? Kleine Tiere nicht (Vintage Story: Huhn, Hase, Fuchs, Waschbär).</summary>
+    public static bool ReachesLargeTrough(EntityKind kind) => kind is not (EntityKind.Chicken or EntityKind.Hare or EntityKind.Fox or EntityKind.Raccoon);
+
     /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Rehbock“, „Hahn“.</summary>
     public static string Name(EntityKind kind, byte variant)
     {

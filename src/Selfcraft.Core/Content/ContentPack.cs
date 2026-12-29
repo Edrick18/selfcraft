@@ -42,6 +42,7 @@ public enum ContentId : byte
     Joinery,    // Holz-, Metall- und Naturzier (nur Blöcke)
     Flora,      // Pflanzen, Strand- und Wüstenfunde (nur Blöcke)
     Timberwork, // Holzbau und Wandschmuck (nur Blöcke)
+    Furnish,    // Möbel, Bilder und Metall (eigene Bereiche: FurnishIds)
 }
 
 /// <summary>
@@ -63,16 +64,21 @@ public abstract class ContentPack
     // ---------------- Bereiche (docs/BEREICHE.md) ----------------
 
     /// <summary>Erste Gegenstandsnummer des Pakets (<see cref="ContentPacks.ItemsPerPack"/> Stück).</summary>
-    public ushort FirstItem => (ushort)(ItemIds.SecondRowFrom + (int)Id * ContentPacks.ItemsPerPack);
+    public virtual ushort FirstItem => (ushort)(ItemIds.SecondRowFrom + (int)Id * ContentPacks.ItemsPerPack);
 
     /// <summary>Erste Blockkennung des Pakets (<see cref="ContentPacks.BlocksPerPack"/> Stück).</summary>
-    public ushort FirstBlock => (ushort)(BlockIds.ContentFrom + (int)Id * ContentPacks.BlocksPerPack);
+    public virtual ushort FirstBlock => (ushort)(BlockIds.ContentFrom + (int)Id * ContentPacks.BlocksPerPack);
 
-    public int FirstRecipe => (int)Id < ContentPacks.ItemPacks ? ContentPacks.RecipesFrom + (int)Id * ContentPacks.RecipesPerPack
+    public virtual int FirstRecipe => (int)Id < ContentPacks.ItemPacks ? ContentPacks.RecipesFrom + (int)Id * ContentPacks.RecipesPerPack
         : ContentPacks.BlockPackRecipesFrom + ((int)Id - ContentPacks.ItemPacks) * ContentPacks.RecipesPerPack;
 
     /// <summary>Erste Nummer der Probelauf-Fotos („5000_…“).</summary>
-    public int FirstProbe => ContentPacks.ProbesFrom + (int)Id * ContentPacks.ProbesPerPack;
+    public virtual int FirstProbe => ContentPacks.ProbesFrom + (int)Id * ContentPacks.ProbesPerPack;
+
+    /// <summary>So viele Nummern hat das Paket; mehr als üblich nur, wo es eigene Bereiche hat.</summary>
+    public virtual int ItemSpan => ContentPacks.ItemsPerPack;
+    public virtual int BlockSpan => ContentPacks.BlocksPerPack;
+    public virtual int RecipeSpan => ContentPacks.RecipesPerPack;
 
     /// <summary>Erste Zahl der Aufzählung <c>EntityKind</c> für Tiere und andere Wesen.</summary>
     public int FirstEntity => ContentPacks.EntitiesFrom + (int)Id * ContentPacks.EntitiesPerPack;

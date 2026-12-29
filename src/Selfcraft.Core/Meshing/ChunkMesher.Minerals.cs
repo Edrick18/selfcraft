@@ -15,11 +15,11 @@ public static partial class ChunkMesher
 
     /// <summary>
     /// Das Gestein, in dem ein Block steckt: das häufigste im kleinsten Würfel ringsum, der überhaupt welches enthält. Gestein auf gleicher Höhe zählt
-    /// doppelt, denn Schichten liegen flach. Bei Gleichstand gilt die Reihenfolge von <see cref="Rocks.All"/>.
+    /// doppelt, denn Schichten liegen flach. Bei Gleichstand gilt die Reihenfolge von <see cref="BlockRegistry.StainedRocks"/>.
     /// </summary>
     private static ushort HostRock(ushort[] blocks, int x, int y, int z)
     {
-        Span<int> found = stackalloc int[Rocks.All.Length];
+        Span<int> found = stackalloc int[BlockRegistry.StainedRocks.Length];
         for (int r = 1; r <= HostReach; r++)
         {
             int best = -1;
@@ -31,7 +31,7 @@ public static partial class ChunkMesher
                 {
                     ushort id = blocks[I(x + dx, y + dy, z + dz)];
                     if (!BlockRegistry.IsRock(id)) continue;
-                    int k = Array.IndexOf(Rocks.All, id);
+                    int k = Array.IndexOf(BlockRegistry.StainedRocks, id);
                     if (k < 0) continue;
                     found[k] += dy == 0 ? 2 : 1;
                     if (best < 0) best = k;
@@ -41,7 +41,7 @@ public static partial class ChunkMesher
             best = 0;
             for (int k = 1; k < found.Length; k++)
                 if (found[k] > found[best]) best = k;
-            return Rocks.All[best];
+            return BlockRegistry.StainedRocks[best];
         }
         return BlockIds.Stone;
     }

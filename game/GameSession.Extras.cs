@@ -251,8 +251,13 @@ public partial class GameSession
             else
             {
                 if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
+                else if (Lanterns.Lined(block, Lanterns.LiningOf(_client.Inventory.SelectedStack)) is not null) Say(GameAction.Use, "auslegen");
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
+                else if (Core.Content.FurnishIds.IsPlaque(block)) Say(GameAction.Use, "gravieren");
+                else if (Core.Content.FurnishIds.IsDummy(block)) Say(GameAction.Use, held == 0 ? "ausziehen" : "anziehen");
+                else if (Core.Content.FurnishIds.IsGomoku(block)) Say(GameAction.Use, held == 0 ? "Stein nehmen, mit Umschalt alle" : "Stein setzen");
+                else if (Core.Content.FurnishIds.IsLabelChest(block)) Say(GameAction.Use, held == 0 ? "öffnen, mit Umschalt beschriften" : "öffnen");
                 else if (def.Interactable && ContainerRules.KindOf(block) != ContainerKind.None) Say(GameAction.Use, "öffnen");
                 else if (def.Interactable) Say(GameAction.Use, "benutzen");
                 else if (held != 0 && BlockRegistry.Exists(held)) Say(GameAction.Use, "setzen");

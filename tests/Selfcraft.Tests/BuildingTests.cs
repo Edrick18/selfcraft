@@ -9,7 +9,7 @@ namespace Selfcraft.Tests;
 public static class BuildingTests
 {
     private static IEnumerable<ushort> Parts => Enumerable.Range(BlockIds.ShapesFrom, BlockIds.BuiltEnd - BlockIds.ShapesFrom)
-        .Concat(Enumerable.Range(BlockIds.Shapes2From, BlockIds.Shapes2End - BlockIds.Shapes2From)).Select(i => (ushort)i);
+        .Concat(Enumerable.Range(BlockIds.Shapes2From, BlockIds.Shapes2End - BlockIds.Shapes2From)).Concat(Enumerable.Range(BlockIds.Roofs2From, BlockIds.Roofs2End - BlockIds.Roofs2From)).Select(i => (ushort)i);
 
     [Test]
     public static void EveryPartIsABlockAndLeadsToItsItem()

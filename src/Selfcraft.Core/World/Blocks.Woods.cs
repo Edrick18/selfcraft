@@ -31,7 +31,7 @@ public static partial class BlockRegistry
         {
             var (log, placed, leaves, key, logName, leafName, top, side, leafTile, tinted) = t;
             // Wiki: der Stamm der Mittelmeerzypresse gibt beim Abbauen nur Feuerholz
-            yield return Log(log, key + "_log", logName, log == BlockIds.MedCypressLog ? ItemIds.Firewood : log, top, side);
+            yield return Log(log, key + "_log", logName, log == BlockIds.MedCypressLog ? MoreWoods.ThinCypress : log, top, side);
             if (placed != 0) yield return Log(placed, key + "_log_placed", logName + " (gesetzt)", log, top, side);
             yield return Leaves(leaves, key + "_leaves", leafName, leafTile, tinted);
         }
@@ -66,6 +66,9 @@ public static partial class BlockRegistry
         ("redwood_planks", "Mammutbaumbretter"), ("kapok_planks", "Kapokbretter"), ("ebony_planks", "Ebenholzbretter"),
         ("purpleheart_planks", "Purpurherzbretter"), ("stacked_bamboo", "Gestapelter Bambus"),
     ];
+
+    /// <summary>Alle zwölf Bretter in der Reihenfolge ihrer Kacheln, die Eiche vorn.</summary>
+    internal static (string Key, string Name)[] PlankNames => [("planks", "Eichenbretter"), .. PlankWoods];
 
     private static BlockDef Leaves(ushort id, string key, string name, int tile, bool tinted) =>
         new(id, key, name, RenderKind.Opaque, true, 0.3f, BlockIds.Air, tile, tile, tile)

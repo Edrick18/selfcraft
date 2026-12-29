@@ -163,7 +163,7 @@ public static class WaterCreatures
 
     /// <summary>Boden, auf dem Frosch, Reiher, Krabbe, Robbe und Möwe am Ufer sitzen: gewachsener Boden, Sand und Kies, nichts Gebautes.</summary>
     public static bool Bank(EntityKind kind, ushort ground) =>
-        ground is BlockIds.Sand or BlockIds.Gravel or BlockIds.StonySand || kind is EntityKind.Frog or EntityKind.Heron && (BlockIds.IsTurf(ground) || ground == BlockIds.Dirt);
+        Falling.IsLoose(ground) || kind is EntityKind.Frog or EntityKind.Heron && (BlockIds.IsTurf(ground) || ground == BlockIds.Dirt);
 
     /// <summary>
     /// Das Wasser, zu dem ein Frosch an Land gehört, <paramref name="feet"/> sind seine Füße: vom Boden aus gesucht wie beim Erscheinen, und wer über
