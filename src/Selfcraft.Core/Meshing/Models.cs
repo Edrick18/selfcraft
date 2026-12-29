@@ -138,6 +138,7 @@ public static partial class Models
     private static IReadOnlyList<ModelBox>? BuildBlock(ushort id)
     {
         if (ContentPacks.Owner(id)?.BlockModel(id) is { } own) return own; // Inhaltspakete
+        if (World.BigGates.Is(id)) return World.BigGates.IsHinge(id) ? BigGateModel(id) : []; // nur der Angelblock zeigt das Tor (Models.BigGates.cs)
         int stage = Firepits.BuildStage(id);
         if (stage >= 0) return [GrassMat, .. Logs(stage, BlockRegistry.TileLogSide)];
         return id switch
@@ -156,7 +157,9 @@ public static partial class Models
             _ when Gates.IsHatch(id) || Gates.IsFenceGate(id) => Gate(id), // Falltür und Zauntor (Models.Gates.cs, Models.Fences.cs); Hubtore zeichnet Connected
             _ when Modern.Is(id) => ModernModel(id), // Moderne (Models.Modern.cs)
             _ when Wrecks.Is(id) => Wreck(id), // Trümmer (Models.Wrecks.cs)
+            _ when Clutter.Is(id) => ClutterModel(id), // Ruinen-Zierat (Models.Clutter.cs)
             _ when Shapes.Is(id) => ShapeForm(id, Shapes.Straight), // Treppen, Halbblöcke, Schornsteine (Models.Shapes.cs)
+            _ when TimberworkPack.IsCorner(id) => CornerForm(id), // Eckstämme (Models.BuildBlocks.cs)
             _ when Electrics.Is(id) => Electric(id), // Strom (Models.Electric.cs), auch der Elektroherd
             _ when Stoves.Is(id) => Stove(id), // Kochherde je Epoche (Models.Stoves.cs)
             _ when PowerNet.IsHammer(id) => HammerFrame(id), // Alles bewegt sich, Teil 4

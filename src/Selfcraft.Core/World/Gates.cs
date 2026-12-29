@@ -408,7 +408,7 @@ public static class Gates
             return world.GetBlock(pos.X + dx, pos.Y, pos.Z + dz);
         }
         bool Fence(int side) => Near(side) is var n && (Fences.Is(n) || JoinsFence(n, (side & 1) == 0 ? 4 : 0));
-        int Hold(int side) => Fence(side) ? 2 : BlockRegistry.IsOpaque(Near(side)) || Doors.IsDoor(Near(side)) ? 1 : 0;
+        int Hold(int side) => Fence(side) ? 2 : BlockRegistry.IsOpaque(Near(side)) || Doors.IsDoor(Near(side)) || BigGates.Is(Near(side)) ? 1 : 0;
 
         bool alongX = Fence(1) || Fence(3), alongZ = Fence(0) || Fence(2);
         if (alongX != alongZ && alongX != ((look & 1) == 0)) look++;

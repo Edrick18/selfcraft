@@ -1470,8 +1470,6 @@ Feuersteinsichel
 	Flint sickle
 Feuersteinspeer
 	Flint spear
-Feuerton
-	Fire clay
 Feuerton formen
 	Shaping fire clay
 Feuerziegel
@@ -1643,10 +1641,10 @@ Für Kerzen fehlt Fett oder Bienenwachs.
 	Candles need fat or beeswax.
 Für kurze Läufe und Pistolen; auf der Waffenbank wird er aufgebohrt
 	For short barrels and pistols; it is bored out on the gunsmith's bench
-Für Pech fehlt Harz.
-	Pitch needs resin.
-Für Pech fehlt Holzkohle.
-	Pitch needs charcoal.
+Für Pechleim fehlt Harz.
+	Pitch glue needs resin.
+Für Pechleim fehlt Holzkohle.
+	Pitch glue needs charcoal.
 # {0} CurdLiters
 Für Quark braucht es {0} l Milch.
 	Curd takes {0} l of milk.
@@ -1848,8 +1846,6 @@ Giftig, roh wie gekocht: Er nimmt {0} Leben in {1} Sekunden
 # {0} effect.Harm:0.#, {1} Mushrooms.EffectSeconds:0
 Giftig, roh wie gekocht: Er nimmt {0} Leben in {1} Sekunden und steigt zu Kopf
 	Poisonous, raw or cooked: it takes {0} health in {1} seconds and goes to your head
-Glas
-	Glass
 Glasgemenge
 	Glass mix
 # {0} GlassMelts:0, {1} Heat.FuelTemperature(ItemIds.Charcoal) + Heat.ForgeBonus:0
@@ -1922,6 +1918,9 @@ Große Papierpatrone
 # {0} Rotors.SailsPerSet, {1} Rotors.LargeSailSets, {2} 2 * Rotors.LargeSailSets + 1, {3} 2 * Rotors.LargeSailSets + 1, {4} Rotors.LargePowerPerSet
 Großer Windrotor: Rechtsklick mit {0} großen Segeln setzt einen Satz an (bis {1}, dann {2} × {3}), je Satz bis {4} Kraft bei vollem Wind; braucht freien Himmel und Platz, sonst brechen die Segel
 	Large wind rotor: right-click with {0} large sails to fit a set (up to {1}, then {2} × {3}), up to {4} shaft power per set in full wind; needs open sky and room, otherwise the sails break
+# {0} height
+Großes Holztor aus einem Flügel, 2 Blöcke breit und {0} hoch. Offen ragt es an der Angelseite einen Block nach vorn, dieser Platz muss zum Öffnen frei sein. Abbauen an jeder Stelle nimmt das ganze Tor mit. Braucht zum Setzen festen Boden. Zwei gleiche nebeneinander werden ein Doppeltor
+	Large wooden gate with a single leaf, 2 blocks wide and {0} high. Open, it reaches one block forward on the hinge side; that space must be free for it to open. Breaking it anywhere takes the whole gate. Needs solid ground to be placed. Two equal ones side by side become a double gate
 Großes Segel
 	Large sail
 Grunzstock
@@ -2508,11 +2507,11 @@ Klappschaft
 	Folding stock
 Klappvisier
 	Folding sights
-Kleber der Steinzeit: Warm ist es zäh, kalt wird es hart. Es hält Klingen am Schaft und macht Fugen dicht
-	The glue of the Stone Age: tough when warm, hard when cold. It holds blades to the handle and seals joints
+Kleber der Steinzeit: Warm ist er zäh, kalt wird er hart. Er hält Klingen am Schaft, macht Fugen dicht und stellt morschen Zierat aus den Ruinen wieder her (Rechtsklick darauf)
+	The glue of the Stone Age: tough when warm, hard when cold. It holds blades to the handle, seals joints and restores brittle decor from the ruins (right-click it)
 # {0} ResinPerPitch, {1} CharcoalPerPitch
-Klebt und dichtet ab; brennt kurz und heiß. {0} Harz und {1} Holzkohle geben im Kochtopf Pech
-	Glues and seals; burns briefly and hot. {0} resin and {1} charcoal make pitch in the cooking pot
+Klebt und dichtet ab; brennt kurz und heiß. {0} Harz und {1} Holzkohle geben im Kochtopf Pechleim
+	Glues and seals; burns briefly and hot. {0} resin and {1} charcoal make pitch glue in the cooking pot
 Klein, schnell und mit einem Magazin im Griff. Voll geladene Magazine wechselt man in einem Augenblick
 	Small, fast and with a magazine in the grip. Fully loaded magazines are swapped in an instant
 Kleine
@@ -3231,6 +3230,8 @@ Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0
 	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 Mit Linksklick wieder mitnehmen.
 	Left-click to pick it up again.
+mit Pechleim wiederherstellen
+	restore with pitch glue
 Mit seinem Schnabel schabt er an den Korallen.
 	It scrapes at the corals with its beak.
 # {0} Outfit.HeatBedWatts:0, {1} Outfit.HeatedWarmth:0
@@ -3259,6 +3260,8 @@ Mittelstück treiben
 	Hammer out the middle section
 Moderne Pistole
 	Modern pistol
+Morsch: zerfällt beim Abbauen
+	Brittle: crumbles when broken
 MP-Magazin
 	Submachine gun magazine
 Muschelfleisch
@@ -3454,8 +3457,8 @@ Pastinaken abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 18
 	Pick parsnips (wild or from the field); sow on farmland, ripe after about 18 days
 Pastinakensamen
 	Parsnip seeds
-Pech
-	Pitch
+Pechleim
+	Pitch glue
 Pelzmantel
 	Fur coat
 Pfeil
@@ -3904,6 +3907,8 @@ Schlägt mit einem Feuerstein Funken und zündet das Pulver
 	Strikes sparks with a flint and ignites the powder
 Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken oder einem bestimmten Gestein; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
 	Narrow dry stone wall that stands like a fence, from ordinary stone chunks or one particular rock; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
+Schmales Tor, 1 Block breit und 3 hoch. Rechtsklick öffnet und schließt es. Braucht zum Setzen festen Boden. Zwei gleiche nebeneinander werden ein Doppeltor
+	Narrow gate, 1 block wide and 3 high. Right-click opens and closes it. Needs solid ground to be placed. Two equal ones side by side become a double gate
 Schmalz
 	Lard
 Schmalzbrot
@@ -4290,6 +4295,8 @@ steht auf dem Boden
 	stands on the ground
 Steht in Bauwerken der Welt (Lager, Ruinen, Türme, Burgen), je weiter vom Start, desto jünger ihre Zeit; Rechtsklick öffnet sie, füllt sie mit Beute und macht sie zur gewöhnlichen Truhe; zerschlagen gibt sie eine Truhe, die Beute fällt heraus
 	Stands in structures around the world (camps, ruins, towers, castles); the farther from the start, the later their age. Right-click opens it, fills it with loot and turns it into an ordinary chest; when smashed it gives a chest and the loot falls out
+Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen
+	Found in ruins and abandoned buildings across the world, and some traders sell it; it cannot be crafted. What you find is brittle and crumbles when broken: restore it with pitch glue first (right-click), then take it down
 Steht in Seen und Teichen bis knapp unter die Fläche. Dazwischen stehen gern Fische.
 	Stands in lakes and ponds, reaching almost to the surface. Fish like to hide in it.
 Steht mit den Füßen im Wasser, am Rand von Seen, Teichen und Flüssen.
@@ -5107,8 +5114,8 @@ Zum Meißeln und Zerkleinern; zum Schmieden braucht es einen Hammer aus Metall
 	For chiseling and breaking things up; forging takes a metal hammer
 Zum Obst fehlt ein Eimer Honig für Marmelade.
 	The fruit still needs a bucket of honey to make jam.
-Zum Pech gehören nur Harz und Holzkohle.
-	Pitch takes only resin and charcoal.
+Zum Pechleim gehören nur Harz und Holzkohle.
+	Pitch glue takes only resin and charcoal.
 Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee.
 	The water still needs vegetables for soup or healing herbs for tea.
 # {0} ItemRegistry.FistDamage + p.Effect.Stab:0.#
@@ -5284,12 +5291,9 @@ Zündhütchen
 # {0} d.Name, {1} d.Hours / 24:0, {2} wine.Name
 {0} aus der Obstpresse ins Fass gießen und {1} Spieltage stehen lassen, dann mit dem Tonbecher schöpfen: {2}. Er steigt leicht zu Kopf.
 	Pour {0} from the fruit press into the barrel and leave it for {1} game days, then ladle it out with the clay cup: {2}. It goes to your head a little.
-# {0} PartName(info.Spot, info.Form), {1} StuffName(info.Stuff)
-{0} aus {1}
-	{1} {0}
 # {0} Shapes.Materials.Length
-{0} Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg
-	{0} materials: wood, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, stainless steel and stone path
+{0} Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln und (nur als Halbblock) Glas
+	{0} materials: wood, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, stainless steel, stone path, cobblestone, shingles and (as slabs only) glass
 # {0} l.Magazine
 {0} Betäubungspfeile
 	{0} tranquilizer {0?dart|darts}
@@ -5375,8 +5379,8 @@ Zündhütchen
 {0} Gebacken wird im Lehmbackofen.
 	{0} Baking is done in the clay oven.
 # {0} ResinPerPitch, {1} CharcoalPerPitch, {2} PitchPerLiter
-{0} Harz und {1} Holzkohle im Kochtopf über dem Feuer, das gibt {2} Pech
-	{0} resin and {1} charcoal in the cooking pot over the fire make {2} pitch
+{0} Harz und {1} Holzkohle im Kochtopf über dem Feuer, das gibt {2} Pechleim
+	{0} resin and {1} charcoal in the cooking pot over the fire make {2} pitch glue
 # {0} d.Name, {1} Distilling.BeerPerSpirit, {2} brandy.Name
 {0} in den Kessel und Wasser ins Kühlfass gießen: je {1} l tropft 1 l {2} in die Vorlage (ohne Wasser doppelt so viel Wein). Mit dem Tonbecher Rechtsklick auf die Destille.
 	Pour {0} into the kettle and water into the cooling barrel: every {1} l drips 1 l of {2} into the receiver (without water twice as much wine). Then right-click the still with the clay cup.
@@ -5548,7 +5552,7 @@ Zündhütchen
 # {0} t:0, {1} glow
 {0} °C, {1}
 	=
-# {0} gate.Width, {1} gate.Height
+# {0} BigGates.Width(size), {1} BigGates.Height(size)
 {0} × {1} Blöcke
 	{0} × {1} blocks
 # {0} word

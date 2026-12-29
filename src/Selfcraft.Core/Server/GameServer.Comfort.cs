@@ -131,7 +131,7 @@ public sealed partial class GameServer
     private void HandlePickBlock(PlayerSession s, PickBlockMsg m)
     {
         if (s.Dead || m.Slot >= Inventory.HotbarSize || !InRange(s, m.Pos)) return; // nur ansehen: auch im Händlerlager
-        int from = PickBlock.Find(s.Inventory, _world.GetBlock(m.Pos));
+        int from = PickBlock.Find(s.Inventory, BigGates.Seen(_world, m.Pos, _world.GetBlock(m.Pos)));
         if (from >= Inventory.FirstContent) s.Inventory.Move(from, m.Slot);
         else if (from < 0 && Creative(s)) GivePicked(s, m);
         SendInventory(s); // auch wenn nichts ging: Das Spiel hat den Platz schon gewählt

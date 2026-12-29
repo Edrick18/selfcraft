@@ -20,6 +20,7 @@ public sealed partial class GameServer
     {
         ushort b = _world.GetBlock(pos);
         if (Doors.IsDoor(b)) return Doors.IsUpper(b) ? pos.Offset(0, -1, 0) : pos;
+        if (BigGates.Is(b)) return BigGates.Whole(_world, pos)?.At ?? pos;
         if (Draft.IsStampTop(b)) return Draft.StampFoot(pos, b);
         if (Rolling.IsTop(b)) return Rolling.Foot(pos, b);
         if (Hives.IsTop(b)) return pos.Offset(0, -1, 0);
@@ -51,6 +52,7 @@ public sealed partial class GameServer
     private List<BlockPos> PartsOf(BlockPos pos)
     {
         var anchor = AnchorOf(pos);
+        if (BigGates.Whole(_world, anchor) is { } gate) return [.. BigGates.Cells(gate.At, gate.Id).Select(c => c.Pos)]; // großes Tor: bis 2×4 und aufgeschwungen
         var parts = new List<BlockPos> { anchor };
         for (var up = anchor.Offset(0, 1, 0); AnchorOf(up) == anchor; up = up.Offset(0, 1, 0)) parts.Add(up);
         foreach (var at in parts.ToArray())
@@ -254,7 +256,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Rechtsklick auf eine Tür oder ein Tor reicht das Recht zum Durchgehen, auf alles andere braucht es Benutzen.</summary>
-    private ClaimRight UseNeeds(BlockPos pos) => Doors.IsDoor(_world.GetBlock(pos)) || Gates.Is(_world.GetBlock(pos)) ? ClaimRight.Traverse : ClaimRight.Use;
+    private ClaimRight UseNeeds(BlockPos pos) => Doors.IsDoor(_world.GetBlock(pos)) || Gates.Is(_world.GetBlock(pos)) || BigGates.Is(_world.GetBlock(pos)) ? ClaimRight.Traverse : ClaimRight.Use;
 
     /// <summary>
     /// Rechtsklick mit Benutzungsrecht, aber ohne Baurecht: Türen, Tore, Schalter, Ernte und Behälter gehen; nichts, was den Block abbaut oder
@@ -264,6 +266,7 @@ public sealed partial class GameServer
     {
         if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);
+        else if (BigGates.Is(id)) UseBigGate(s, pos);
         else if (!ClaimAllows(s, pos, ClaimRight.Use)) return;
         else if (id is BlockIds.Lever or BlockIds.LeverOn) UseLever(s, pos, id);
         else if (Electrics.PartOf(id) == ElectricPart.Switch) TogglePowerSwitch(pos, id);
@@ -301,6 +304,8 @@ public sealed partial class GameServer
         s.Conn.Send(new BlockChangedMsg(pos, current));
         if (Doors.IsDoor(current) && pos.Offset(0, Doors.PartnerOffset(current), 0) is var other && Doors.IsDoor(_world.GetBlock(other)))
             s.Conn.Send(new BlockChangedMsg(other, _world.GetBlock(other)));
+        if (BigGates.Is(current))
+            foreach (var part in PartsOf(pos)) s.Conn.Send(new BlockChangedMsg(part, _world.GetBlock(part)));
         if (BlockDrops.Suits(def, tool) && def.Hardness >= 0.1) WearSelected(s);
         return true;
     }

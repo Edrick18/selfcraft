@@ -245,11 +245,17 @@ public sealed class LightRegion
     /// </summary>
     private void AddParts()
     {
+        AddParts(BlockIds.ShapesFrom, (ushort)(BlockIds.BuiltEnd - 1));
+        AddParts(BlockIds.Shapes2From, (ushort)(BlockIds.Shapes2End - 1)); // zweiter Formenbereich
+    }
+
+    private void AddParts(ushort first, ushort last)
+    {
         int lx = 0, ly = 0, lz = 0;
         Func<int, int, int, ushort>? near = null;
         for (int i = 0; i < Blocks.Length; i++)
         {
-            int step = Blocks.AsSpan(i).IndexOfAnyInRange(BlockIds.ShapesFrom, (ushort)(BlockIds.BuiltEnd - 1));
+            int step = Blocks.AsSpan(i).IndexOfAnyInRange(first, last);
             if (step < 0) return;
             i += step;
             if (!Built.Is(Blocks[i])) continue;

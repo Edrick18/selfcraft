@@ -114,7 +114,7 @@ public static class Fences
     public static bool Joins(ushort fence, ushort neighbor, int dir)
     {
         if (dir is 2 or 3 && fence != BlockIds.WattleFence) return Is(neighbor) && (KindOf(fence) != FenceKind.Stone || KindOf(neighbor) == FenceKind.Stone);
-        return Is(neighbor) || BlockRegistry.IsOpaque(neighbor) || Doors.IsDoor(neighbor) || Gates.JoinsFence(neighbor, dir);
+        return Is(neighbor) || BlockRegistry.IsOpaque(neighbor) || Doors.IsDoor(neighbor) || BigGates.Is(neighbor) || Gates.JoinsFence(neighbor, dir);
     }
 
     /// <summary>So viele Spielarten haben grober Zaun und Steinzaun, damit nicht jedes Feld gleich aussieht.</summary>

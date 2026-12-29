@@ -9,10 +9,10 @@ public static partial class Lexicon
     private static IEnumerable<LexiconPage> ShapesPages()
     {
         ushort stair = Shapes.Stair(0), slab = Shapes.Slab(0);
-        string Named(ToolKind tool) => string.Join(", ", Shapes.Materials.Where(m => ShapeItems.ToolOf(m.Block) == tool && !Trees.IsPlanks(m.Block)).Select(m => ItemRegistry.Get(m.Block).Name));
+        string Named(ToolKind tool) => string.Join(", ", Shapes.Materials.Take(Shapes.FirstCount).Where(m => ShapeItems.ToolOf(m.Block) == tool && !Trees.IsPlanks(m.Block)).Select(m => ItemRegistry.Get(m.Block).Name));
         yield return new LexiconPage("guide:treppen", Craft, "Treppen und Halbblöcke",
             [
-                LexiconPart.Text("Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern und poliertem Stein."),
+                LexiconPart.Text("Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern, poliertem Stein, Bruchstein und Schindelblöcken."),
                 LexiconPart.Heading("Baustoffe und Werkzeug"),
                 LexiconPart.List(
                     $"Aus {ShapeItems.BlocksPerStairs} Blöcken werden {ShapeItems.StairsMade} Treppen, aus 1 Block werden {ShapeItems.SlabsPerBlock} Halbblöcke (vorläufig).",
@@ -22,6 +22,9 @@ public static partial class Lexicon
                 LexiconPart.Table("Baustoff|Werkzeug",
                     "alle Bretterblöcke|keines",
                     $"{Named(ToolKind.None)}|keines",
+                    "Bruchstein jedes Gesteins|keines",
+                    "Ton- und Kupferschindeln|Hammer",
+                    "Glas und Quarzglas (nur Halbblöcke)|Säge",
                     $"{Named(ToolKind.Hammer)}|Hammer",
                     "Quadermauern und polierter Stein|Meißel"),
                 LexiconPart.Recipes([.. ShapeItems.Examples(stair), .. ShapeItems.Examples(slab)]),
@@ -46,6 +49,6 @@ public static partial class Lexicon
                     "Tiere und Monster kommen die Treppe ebenso hinauf. Eine Tür hält sie auf."),
                 LexiconPart.See("guide:bauen", "guide:erdbau", "guide:meisseln", "guide:schornstein"),
             ],
-            [.. Enumerable.Range(BlockIds.ShapesFrom, Shapes.Materials.Length * Shapes.PerMaterial).Select(i => (ushort)i).Where(i => Shapes.Is(i) && !Shapes.IsChimney(i))]);
+            [.. Shapes.Ids.Where(i => !Shapes.IsChimney(i))]);
     }
 }

@@ -54,7 +54,8 @@ public static class Glazing
     /// Ist die Fläche Glas? Solche Flächen zeichnet das Spiel durchsichtig, in einem eigenen Durchgang nach allem anderen
     /// (<see cref="Meshing.MeshData.SplitGlass"/>). Jedes Modell darf sie benutzen.
     /// </summary>
-    public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile);
+    public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile)
+        || BuildBlocks.IsGlassTile(tile);
 
     // ---------------- Tabelle ----------------
 
@@ -90,13 +91,13 @@ public static class Glazing
     // ---------------- Arten ----------------
 
     /// <summary>Glas in irgendeiner Form, auch ein offenes Fenster.</summary>
-    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id) || Content.GlazeIds.IsGlass(id);
+    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id) || Content.GlazeIds.IsGlass(id) || LeadedGlass.Is(id);
 
     /// <summary>Ein voller Block Glas: der Glasblock und das farbige Quarzglas von Bauen und Deko.</summary>
     public static bool IsCube(ushort id) => id == Block || Content.GlazeIds.IsGlass(id);
 
     /// <summary>Scheibe, Fenster, Dach oder Glasblock: schließt einen Raum ab wie eine Wand, lässt aber das Tageslicht durch (Gewächshaus). Ein offener Fensterflügel nicht.</summary>
-    public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id);
+    public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id) || Shapes.IsGlassSlab(id);
 
     /// <summary>Dünnes Glas und die Klappe: Körper und Blick gehen daran vorbei.</summary>
     public static bool IsThin(ushort id) => !IsCube(id) && IsGlazed(id) || IsVent(id);
@@ -117,7 +118,8 @@ public static class Glazing
     public static bool IsHigh(ushort id) => id == Skylight + 1;
 
     /// <summary>In welcher Ebene ein Fenster steht: 0 längs X, 1 längs Z, −1 für alles andere.</summary>
-    public static int AxisOf(ushort id) => IsPane(id) ? id - Pane : IsLattice(id) ? id - Lattice : IsCasement(id) ? id - Casement & 1 : IsVent(id) ? id - Vent & 1 : -1;
+    public static int AxisOf(ushort id) => IsPane(id) ? id - Pane : IsLattice(id) ? id - Lattice : IsCasement(id) ? id - Casement & 1 : IsVent(id) ? id - Vent & 1
+        : LeadedGlass.Is(id) ? LeadedGlass.AxisOf(id) : -1;
 
     /// <summary>Richtung (0 = Norden, 1 = Osten …), in die ein Flügelfenster aufschlägt und eine Schräge ansteigt.</summary>
     public static int Facing(ushort id) => IsCasement(id) ? id - Casement & 3 : IsVent(id) ? id - Vent & 3 : IsSlope(id) ? id - Slope : 0;
@@ -181,7 +183,7 @@ public static class Glazing
             if (At(2) == Skylight) mask |= GableOverX | GableOverZ;
             return mask;
         }
-        if (IsLattice(id))
+        if (IsLattice(id) || LeadedGlass.Is(id))
         {
             for (int s = 0; s < 6; s++)
                 if (At(s) == id && (s is 2 or 3 || s / 2 == (AxisOf(id) == 0 ? 0 : 2))) mask |= 1 << s + JoinShift;
@@ -239,7 +241,7 @@ public static class Glazing
 
     /// <summary>Reicht eine Scheibe bis an diesen Nachbarn in Richtung <paramref name="dir"/>?</summary>
     private static bool HoldsPane(ushort n, int dir) =>
-        BlockRegistry.IsOpaque(n) || Shapes.FaceFull(n, dir ^ 1) || IsCube(n) || IsPane(n) || Doors.IsDoor(n) || Chiseled.Is(n) || AxisOf(n) == (dir < 2 ? 0 : 1);
+        BlockRegistry.IsOpaque(n) || Shapes.FaceFull(n, dir ^ 1) || IsCube(n) || IsPane(n) || Doors.IsDoor(n) || BigGates.Is(n) || Chiseled.Is(n) || AxisOf(n) == (dir < 2 ? 0 : 1);
 
     private static int MaskAt(IBlockAccess world, BlockPos p, ushort id) => Mask(id, (dx, dy, dz) => world.GetBlock(p.X + dx, p.Y + dy, p.Z + dz));
 
@@ -261,7 +263,7 @@ public static class Glazing
             bool x = (mask & 3) != 0, z = (mask & 48) != 0;
             return x && z ? [new(x0, 0, 7, x1, 16, 9), new(7, 0, z0, 9, 16, z1)] : x ? [new(x0, 0, 7, x1, 16, 9)] : [new(7, 0, z0, 9, 16, z1)];
         }
-        if (IsLattice(id)) return AxisOf(id) == 0 ? WindowX : WindowZ;
+        if (IsLattice(id) || LeadedGlass.Is(id)) return AxisOf(id) == 0 ? WindowX : WindowZ;
         if (IsVent(id)) return AxisOf(id) == 0 ? WindowX : WindowZ; // die Lamellen drehen sich nur
         if (IsCasement(id)) return IsOpen(id) ? OpenCasement[Facing(id)] : AxisOf(id) == 0 ? WindowX : WindowZ;
         if (IsSkylight(id)) return IsHigh(id) ? RoofHigh : RoofLow;
@@ -333,6 +335,7 @@ public static class Glazing
                 return (ushort)(Skylight + (face == 2 ? 0 : 1)); // auf einer Oberseite liegt es unten, sonst bündig mit der Mauerkrone
             }
             case Slope: return (ushort)(Slope + (look & 3));
+            case var leaded when LeadedGlass.Is(leaded): return (ushort)(leaded + WindowAxis(At, look));
             default: return item;
         }
     }

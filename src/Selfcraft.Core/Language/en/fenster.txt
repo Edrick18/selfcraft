@@ -798,6 +798,8 @@ Westen
 	West
 Wiederbeleben
 	Respawn
+wiederherstellen
+	restore
 Wird bisher für nichts gebraucht.
 	Not used for anything yet.
 Wirkt nur bei einer Auflösung unter 100 %.

@@ -131,7 +131,7 @@ public sealed class StructurePlan
         _ => (Z - wz, wx - X),
     };
 
-    /// <summary>Die Bauwerke der Welt sind Ruinen und altern (<see cref="RuinDecay"/>); Händlerlager und Testbauten nicht.</summary>
+    /// <summary>Die Bauwerke der Welt sind Ruinen, altern (<see cref="RuinDecay"/>) und haben Kram (<see cref="RuinClutter"/>); Händlerlager und Testbauten nicht.</summary>
     private bool IsRuin => StructureRegistry.Find(Def.Key) is not null;
 
     /// <summary>Das ganze Bauwerk auf einmal (einmal gerechnet): alle Blöcke in Weltkoordinaten, Truhen und Markierungen.</summary>
@@ -151,6 +151,12 @@ public sealed class StructurePlan
         Def.Build(new StructureContext(this, (x, y, z, id) => blocks[new BlockPos(x, y, z)] = id, chests, markers));
         var aged = IsRuin ? RuinDecay.Of(this, blocks, chests, markers) : [];
         foreach (var (p, id) in aged) blocks[p] = id;
+        if (IsRuin)
+        {
+            var things = RuinClutter.Of(this, blocks, chests, markers); // zurückgelassener Kram, erst auf dem gealterten Bau
+            foreach (var (p, id) in things) blocks[p] = id;
+            aged = [.. aged, .. things];
+        }
         return (new StructureBuild(blocks, chests, markers), aged);
     }
 

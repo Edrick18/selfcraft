@@ -58,6 +58,7 @@ public sealed partial class GameServer
             if (BerryBushes.Is(id)) BushArrived(chunk, new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // GameServer.Berries.cs
             if (Content.Orchard.FruitTrees.IsPart(id)) FruitArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // Content/Orchard
             if (Gates.IsLift(id)) _liftChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // stand es beim Speichern halb offen?
+            if (BigGates.Is(id)) _gateChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // ist das Tor noch ganz?
             // Ein Herd, der brennt, aber keinen Zustand hat (Welt von vor dem Neunummerieren), bekommt einen und geht damit aus
             if (Stoves.IsLit(id))
             {
@@ -73,6 +74,7 @@ public sealed partial class GameServer
         if (TickedIds[id]) _active.Add(pos);
         else _active.Remove(pos);
         QueueLiftChecks(pos);
+        QueueGateChecks(pos);
         if (KeepsWaterMoving(id)) // die Strömung bricht das Eis ringsum gleich auf
             SettleSeasonsIn(pos.Offset(-CurrentKeepsOpen, -CurrentKeepsOpen, -CurrentKeepsOpen), pos.Offset(CurrentKeepsOpen, CurrentKeepsOpen, CurrentKeepsOpen));
     }

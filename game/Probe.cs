@@ -242,7 +242,9 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(ToolsInHand))) await ToolsInHand(s);
             if (s.Server is not null && Only is not null && Want(nameof(HoldPoses))) await HoldPoses(s);
             if (s.Server is not null && Only is not null && Want(nameof(HeldThings))) await HeldThings(s);
+            if (s.Server is not null && Only is not null && Want(nameof(BuildBlocksLook))) await BuildBlocksLook(s); // Probe.BuildBlocks.cs
             if (s.Server is not null && Only is not null && Want(nameof(WoodLook))) await WoodLook(s); // Probe.WoodLook.cs: die Holzsorten-Möbel
+            if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
@@ -381,6 +383,9 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RuinsLook))) await RuinsLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(RuinsMine))) await RuinsMine(s); // nur auf Wunsch, RuinsLook zeigt ihn mit
             if (s.Server is not null && Want(nameof(RuinsRealLook))) await RuinsRealLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(ClutterShow))) await ClutterShow(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(ClutterItems))) await ClutterItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);

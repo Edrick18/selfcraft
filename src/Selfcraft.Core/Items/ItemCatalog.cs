@@ -170,6 +170,7 @@ public static partial class ItemCatalog
         if (BerryBushes.Is(id)) return true; // den Strauch selbst bekommt man nie, nur Beeren und Stecklinge
         if (Content.Orchard.FruitTrees.Is(id)) return true; // Obstbäume: man bekommt Früchte und Stecklinge
         if (Wrecks.Is(id)) return true; // Trümmer stehen nur in den Ruinen
+        if (Clutter.Is(id)) return id != Clutter.EntryOf(id); // Ruinen-Zierat: je Sorte ein Eintrag, die übrigen stehen bei ihm (Family)
         if (id == BlockIds.Shells) return false; // Vintage Story: die Muschel hebt man auf, gemahlen gibt sie Kalk
         if (BlockIds.IsWildOnly(id) && id != BlockIds.BarrelCactus) return true; // Wildnis: Tropfsteine, Kakteen, Seerosen … (Blocks.Wilds*.cs); den Kugelkaktus nimmt man wie in Vintage Story mit
         if (id is BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.Vine || BlockIds.IsCrystal(id)) return true; // Grafik-Plan, Teil 31 und 33 (Kristalle): nur in der Welt // Teil 11: Unterwuchs nur in der Welt // Grafik-Plan, Teil 9: Schnee liegt nur in der Welt
@@ -215,6 +216,7 @@ public static partial class ItemCatalog
         if (Waterlife.Is(id)) return id != Modern.ItemOf(id); // steht im Wasser und zählt selbst als solches
         if (BlockRegistry.IsLiquid(id) || Farming.CropOf(id) is not null || Soil.IsFarmland(id) || Soil.IsGrass(id)) return true;
         if (Doors.IsDoor(id)) return id != Doors.Base(id);
+        if (BigGates.Is(id)) return !BigGates.IsItem(id); // große Tore: ein Eintrag je Holz und Größe
         if (Fences.IsPart(id)) return id != EntryOf(id); // Zäune und Zauntore: ein Eintrag für alle Hölzer
         if (Gates.Is(id)) return id != Gates.ItemOf(id);
         if (Modern.GroupOf(id) == ModernGroup.Charring) return true; // Holzkohlehaufen, Feuer auf dem Meiler und übergreifendes Feuer gibt es nur in der Welt
@@ -232,7 +234,7 @@ public static partial class ItemCatalog
         if (StorageParts.Is(id)) return true; // Leitung mit Lagerbrett gibt es nur in der Welt
         if (Chiseled.Is(id)) return id != BlockIds.Construct; // gemeißelte Blöcke entstehen nur in der Welt
         if (Belt.IsSlope(id)) return true; // Schrägen zieht der Bandverbinder, sie gibt es nicht als Gegenstand (abgebaut: ein Förderband)
-        if (Facings.Has(id) && id != Facings.Base(id) || Content.TimberworkPack.IsVariant(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
+        if (Facings.Has(id) && id != Facings.Base(id) || Content.TimberworkPack.IsVariant(id) || BuildBlocks.IsVariant(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
         if (Sleeping.IsHead(id) || Sleeping.Of(id) is { Upper: true }) return true; // das Kopfteil und die obere Liege entstehen mit dem Bett
         if (Lamps.IsWallTorch(id) || Lamps.IsOilMounted(id)) return true;
         if (Lamps.Of(id) is { } lamp) return id != lamp.First; // an der Wand, an der Decke, der Kopf der Straßenlampe
@@ -258,18 +260,20 @@ public static partial class ItemCatalog
     /// Der Eintrag in Liste und Lexikon, unter dem ein Gegenstand steht: er selbst, bei Treppen, Halbblöcken und Schornsteinen der erste
     /// Baustoff, bei Zäunen und Zauntoren aus Holz das erste Holz. Sonst stünden dort dreißigmal fast gleiche Einträge.
     /// </summary>
-    public static ushort EntryOf(ushort id) => WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
+    public static ushort EntryOf(ushort id) => Clutter.Is(id) ? Clutter.EntryOf(id) : WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
         : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id) : id;
 
     /// <summary>Alle Gegenstände, die sich einen Eintrag teilen, nach Baustoff geordnet; leer, wenn er nur für sich selbst steht.</summary>
     public static IEnumerable<ushort> Family(ushort id) =>
-        WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Family12(id)
+        Clutter.PieceOf(id) is { } clutter ? Clutter.Members(clutter.Group)
+        : WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Family12(id)
         : Fences.IsPart(id) ? FenceFamily(id)
         : Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
-        : Shapes.Is(id) ? Enumerable.Range(0, Shapes.Materials.Length).Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
+        : Shapes.Is(id) ? Enumerable.Range(0, Shapes.Materials.Length).Where(m => !Shapes.IsStair(id) || Shapes.HasStairs(Shapes.Materials[m].Block))
+            .Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
 
     /// <summary>So heißt der Eintrag: „Treppe“ statt „Treppe aus Eichenholz“.</summary>
-    public static string EntryName(ushort id) => Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
+    public static string EntryName(ushort id) => Clutter.PieceOf(id) is { } clutter ? Clutter.GroupName(clutter.Group) : Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
 
     /// <summary>
     /// Die Liste zu einem Suchtext. Steht ein Eintrag für viele Baustoffe, zeigt er den, nach dem gesucht wird.
@@ -546,8 +550,12 @@ public static partial class ItemCatalog
         id = WoodVariants.Oak(id);
         if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
         if (id == OreIds.ObsidianChunk) return ContentPacks.Of(ContentId.Ores).Source(id)!; // Kennung der Steinzeit-Werkstoffe, der Text steht im Paket Ores
+        if (Clutter.Is(id))
+            return "Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, "
+                   + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen";
         if (Healing.Source(id) is { } healing) return healing;
         if (IceItems.Source(id) is { } frozen) return frozen;
+        if (BuildBlocks.Source(id) is { } ruin) return ruin;
         if (GunItems.Source(id) is { } powder) return powder;
         if (BagItems.Source(id) is { } reed) return reed;
         if (Boards.Source(id) is { } sawn) return sawn;
@@ -728,6 +736,7 @@ public static partial class ItemCatalog
             _ when Built.Help(id) is { Length: > 0 } part => part, // Treppen, Halbblöcke, Dächer
             _ when Fences.IsPart(id) => FenceHelp(id), // Zäune und Zauntore (ItemCatalog.Fences.cs)
             _ when Gates.Is(id) => GateHelp(id), // Falltüren und Tore (ItemCatalog.Gates.cs)
+            _ when BigGates.Is(id) => BigGateHelp(id), // große Holztore (ItemCatalog.Gates.cs)
             _ when ArmorParts.Info(id) is { } part => PartHelp(part),
             _ when ArmorParts.IsAssembled(id) => "Am Rüstungsständer aus Teilen zusammengebaut. Schutz, Wärme, Gewicht und Haltbarkeit kommen von den "
                 + "Teilen darin; kaputte Teile bleiben im Stück und schützen nicht mehr",
@@ -748,7 +757,7 @@ public static partial class ItemCatalog
     public static bool Explains(ushort id) => WoodVariants.Of(id) > 0 ? Explains(WoodVariants.Oak(id)) : Sleeping.Of(id) is not null || Lamps.Of(id) is not null || Stoves.Of(id) is not null
                                               || ArmorParts.IsPart(id) || ArmorParts.IsAssembled(id) || ArmorParts.IsChainRings(id)
                                               || ArmorParts.IsPlatelets(id) || ElectricHelp(id).Length > 0
-                                              || Gates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
+                                              || Gates.Is(id) || BigGates.Is(id) || Fences.Is(id) || Modern.Help(id).Length > 0 || Built.Help(id).Length > 0
                                               || id is BlockIds.Henbox or BlockIds.Trough or ItemIds.SewingKit or BlockIds.ArmorStand
                                               || ContentPacks.Owner(id)?.Explains(id) == true;
 

@@ -180,6 +180,16 @@ public sealed partial class TimberworkPack
         return Tone(woodColor, v);
     }
 
+    /// <summary>
+    /// Bilder der Viertelstämme für die Baublöcke (World/BuildBlocks.cs): 0 die Seite (senkrecht gemasert), 1 dieselbe liegend, 2 das Stirnholz.
+    /// </summary>
+    internal static Px QuarterTile(int wood, bool bare, int kind, int x, int y)
+    {
+        if (kind == 2) return Solid(QuarterEnd(wood, x, y, bark: !bare));
+        var (u, v) = kind == 1 ? (y, x) : (x, y);
+        return Solid(bare ? QuarterSmoothSide(wood, u, v) : QuarterBarkSide(wood, u, v));
+    }
+
     // ---------------- Palisade ----------------
 
     private static Rgb Rope(int x, int y)

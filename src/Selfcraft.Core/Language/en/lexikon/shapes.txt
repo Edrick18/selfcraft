@@ -1,7 +1,7 @@
 Treppen und Halbblöcke
 	Stairs and slabs
-Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern und poliertem Stein.
-	You walk up stairs and slabs without jumping. You make them from plank blocks, solid earth, cob, dry stone, mudbrick, brick, ashlar and polished stone.
+Treppen und Halbblöcke gehst du hinauf, ohne zu springen. Du machst sie aus Bretterblöcken, fester Erde, Stampflehm, Trockenmauerwerk, Lehmziegeln, Ziegeln, Quadern, poliertem Stein, Bruchstein und Schindelblöcken.
+	You walk up stairs and slabs without jumping. You make them from plank blocks, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, cobblestone and shingle blocks.
 Baustoffe und Werkzeug
 	Building materials and tools
 # {0} ShapeItems.BlocksPerStairs, {1} ShapeItems.StairsMade, {2} ShapeItems.SlabsPerBlock
@@ -17,6 +17,12 @@ Baustoff
 	Material
 alle Bretterblöcke
 	All plank blocks
+Bruchstein jedes Gesteins
+	Cobblestone of any rock
+Ton- und Kupferschindeln
+	Clay and copper shingles
+Glas und Quarzglas (nur Halbblöcke)
+	Glass and quartz glass (slabs only)
 Quadermauern und polierter Stein
 	Ashlar walls and polished stone
 Treppen setzen

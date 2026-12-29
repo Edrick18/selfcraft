@@ -50,12 +50,12 @@ public sealed partial class GameServer
         public long Near;
     }
 
-    private enum PortalKind : byte { Door, Hatch, FenceGate, Lift }
+    private enum PortalKind : byte { Door, Hatch, FenceGate, Lift, BigGate }
 
     /// <summary>
     /// Ein Durchgang. <paramref name="At"/> steht für ihn: bei der Tür die untere Hälfte, bei Falltür und Zauntor der Block selbst, beim
     /// Hubtor sein <see cref="LiftGroup.Anchor"/>. Zwei Zauntore, die zusammengehören, sind ein Durchgang: At ist dann immer derselbe Flügel,
-    /// <paramref name="Second"/> der andere (<see cref="Gates.PartnerOf"/>).
+    /// <paramref name="Second"/> der andere (<see cref="Gates.PartnerOf"/>). Beim großen Tor sind es die Angelblöcke (<see cref="BigGates"/>).
     /// </summary>
     private readonly record struct Portal(BlockPos At, PortalKind Kind, LiftGroup? Gate = null, BlockPos? Second = null);
 
@@ -155,6 +155,13 @@ public sealed partial class GameServer
             var lower = Doors.IsUpper(id) ? pos.Offset(0, Doors.PartnerOffset(id), 0) : pos;
             return Loaded(lower) && Doors.IsDoor(_world.GetBlock(lower)) ? new Portal(lower, PortalKind.Door) : null;
         }
+        if (BigGates.Is(id))
+        {
+            if (BigGates.Whole(_world, pos) is not { } big) return null;
+            if (BigGates.PartnerOf(_world, big.At, big.Id) is not { } wing || !Loaded(wing.At)) return new Portal(big.At, PortalKind.BigGate);
+            return big.At.X + big.At.Z < wing.At.X + wing.At.Z
+                ? new Portal(big.At, PortalKind.BigGate, Second: wing.At) : new Portal(wing.At, PortalKind.BigGate, Second: big.At);
+        }
         if (Gates.IsHatch(id)) return new Portal(pos, PortalKind.Hatch);
         if (Gates.IsFenceGate(id))
         {
@@ -180,7 +187,8 @@ public sealed partial class GameServer
     }
 
     /// <summary>Die Felder eines Durchgangs: beim Hubtor alle, beim Doppeltor beide Flügel.</summary>
-    private IEnumerable<BlockPos> PortalCells(Portal p) => p.Gate is { } gate ? gate.Cells : p.Second is { } other ? [p.At, other] : [p.At];
+    private IEnumerable<BlockPos> PortalCells(Portal p) =>
+        p.Kind == PortalKind.BigGate ? BigGateCells(p) : p.Gate is { } gate ? gate.Cells : p.Second is { } other ? [p.At, other] : [p.At];
 
     /// <summary>Darf er durch den ganzen Durchgang: Land und jedes Schloss daran?</summary>
     private bool PlayerMayPass(PlayerSession s, Portal p) => PortalCells(p).All(c => ClaimAllows(s, c, Content.ClaimRight.Traverse) && !LockedFor(s, c));
@@ -189,12 +197,18 @@ public sealed partial class GameServer
     {
         PortalKind.Door => Doors.IsOpen(_world.GetBlock(p.At)),
         PortalKind.Lift => LiftOpen(p.Gate!),
+        PortalKind.BigGate => Hinges(p).Any(h => BigGates.IsOpen(_world.GetBlock(h))),
         _ => Gates.IsOpen(_world.GetBlock(p.At)) || p.Second is { } other && Gates.IsOpen(_world.GetBlock(other)),
     };
 
     /// <summary>Den Durchgang öffnen oder schließen; steht jemand darin, bleibt er offen.</summary>
     private void MovePortal(Portal p, bool open)
     {
+        if (p.Kind == PortalKind.BigGate)
+        {
+            foreach (var hinge in Hinges(p).ToList()) SwingGate(hinge, open); // jeder Flügel für sich: einer kann festhängen
+            return;
+        }
         if (PortalOpen(p) == open) return;
         ushort id = _world.GetBlock(p.At);
         if (p.Kind == PortalKind.Door) ToggleDoor(p.At, id);
@@ -206,6 +220,12 @@ public sealed partial class GameServer
     private bool LeverHolds(Portal p)
     {
         BlockPos lo = p.Gate?.Min ?? p.At, hi = p.Gate?.Max ?? p.Second ?? (p.Kind == PortalKind.Door ? p.At.Offset(0, 1, 0) : p.At);
+        if (p.Kind == PortalKind.BigGate)
+        {
+            var cells = BigGateCells(p).ToList();
+            lo = new BlockPos(cells.Min(c => c.X), cells.Min(c => c.Y), cells.Min(c => c.Z));
+            hi = new BlockPos(cells.Max(c => c.X), cells.Max(c => c.Y), cells.Max(c => c.Z));
+        }
         for (int y = lo.Y - 1; y <= hi.Y + 1; y++)
         for (int z = lo.Z - 1; z <= hi.Z + 1; z++)
         for (int x = lo.X - 1; x <= hi.X + 1; x++)
@@ -227,6 +247,12 @@ public sealed partial class GameServer
         {
             if (gate.Axis == 0) (x0, x1) = (gate.Min.X, gate.Max.X + 1);
             else (z0, z1) = (gate.Min.Z, gate.Max.Z + 1);
+        }
+        else if (p.Kind == PortalKind.BigGate) // von einem Rand der Toröffnung zum anderen
+        {
+            var cells = BigGateCells(p).ToList();
+            (x0, x1) = (cells.Min(c => c.X) + 0.5, cells.Max(c => c.X) + 0.5);
+            (z0, z1) = (cells.Min(c => c.Z) + 0.5, cells.Max(c => c.Z) + 0.5);
         }
         else if (p.Second is { } other) (x1, z1) = (other.X + 0.5, other.Z + 0.5); // Doppeltor: von Flügel zu Flügel
         foreach (var s in _players.Values)
@@ -269,6 +295,8 @@ public sealed partial class GameServer
     private bool InPortal(Portal p) => p.Kind switch
     {
         PortalKind.Door => InDoorway(p.At),
+        PortalKind.BigGate => Hinges(p).Any(h => _world.GetBlock(h) is var leaf && BigGates.IsHinge(leaf) && BigGates.Decode(leaf) is var c
+                                              && InGateLeaf(c.Facing, BigGates.Cells(h, c.Wood, BigGates.SizeOf(leaf), c.Facing, c.Mirrored, open: false).Select(x => x.Pos))),
         PortalKind.Lift => InGate(p.Gate!.Item, p.Gate.Cells),
         _ => InGate(_world.GetBlock(p.At), p.Second is { } other ? [p.At, other] : [p.At]),
     };

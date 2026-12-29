@@ -12,6 +12,12 @@ public static class PickBlock
     public static IEnumerable<ushort> Items(ushort block)
     {
         if (block == BlockIds.Air) yield break;
+        if (World.BigGates.Is(block)) // nur der Angelblock weiß, welches Tor es ist (World.BigGates.Seen)
+        {
+            if (World.BigGates.IsHinge(block)) yield return World.BigGates.Item(World.BigGates.WoodOf(block), World.BigGates.SizeOf(block));
+            yield break;
+        }
+        if (Clutter.Is(block)) yield return Clutter.ItemOf(block); // Ruinen-Zierat: in der Hand ist er immer wiederhergestellt
         if (ItemRegistry.Exists(block)) yield return block;
         if (Farming.CropOf(block) is { } crop) yield return crop.Seed;
         ushort known = World.WoodVariants.Like(block, Lexicon.ItemFor(World.WoodVariants.Oak(block))); // derselbe Gegenstand im Holz des Blocks

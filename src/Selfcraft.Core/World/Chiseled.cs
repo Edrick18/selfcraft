@@ -343,6 +343,7 @@ public static class Chiseled
         if (Bodies.Is(id)) return Bodies.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Bauteile, Möbel, Ablagen, Schmuck
         if (Gates.Is(id)) return Gates.SolidIn(id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // Falltür und Hubtor: nur die dünne Platte
         if (Doors.IsDoor(id)) return Gates.Touches(Doors.Leaf(id), x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // geschlossene Tür: nur das Blatt
+        if (BigGates.Is(id)) return BigGates.Box(id) is { } leaf && Gates.Touches(leaf, x, y, z, minX, minY, minZ, maxX, maxY, maxZ); // großes Tor: ebenso
         if (!Is(id) || world is not IShapeAccess shapes || shapes.ShapeAt(new BlockPos(x, y, z)) is not { } bits) return true;
         const double e = 1e-7;
         int x0 = System.Math.Max(0, (int)System.Math.Floor((minX - x) * Size + e)), x1 = System.Math.Min(Size - 1, (int)System.Math.Ceiling((maxX - x) * Size - e) - 1);

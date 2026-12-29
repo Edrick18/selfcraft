@@ -78,7 +78,7 @@ public static class Acoustics
         if (!leaves && !BlockRegistry.IsSolid(id)) return default;
         if (Doors.IsDoor(id) && Doors.IsOpen(id) || Gates.Is(id) && (Gates.IsOpen(id) || Gates.IsFenceGate(id)) || Fences.Is(id) || Content.JoineryIds.IsBars(id)) return default;
         if (leaves) return (1.2f, 0.75f);
-        float part = BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || Glazing.IsGlazed(id) || Gates.Is(id) ? 1 : 0.5f; // Möbel, Treppen und Maschinen lassen am Rand etwas vorbei
+        float part = BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || Glazing.IsGlazed(id) || Gates.Is(id) || BigGates.Is(id) ? 1 : 0.5f; // Möbel, Treppen und Maschinen lassen am Rand etwas vorbei
         var (loss, soak) = Sounds.Ground(id) switch
         {
             SoundGround.Stone => (22f, 0.06f),

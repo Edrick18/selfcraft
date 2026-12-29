@@ -75,6 +75,8 @@ public static class StackSizes
                 FishKind.Minnow, FishKind.Butterflyfish, FishKind.Anemonefish }.Select(Fishes.ItemOf)]),
         (32, [ItemIds.Egg, ItemIds.FertileEgg, ItemIds.CookedEgg, ItemIds.Dough, ItemIds.Bread, ItemIds.Quark, ItemIds.Grapes, ItemIds.Soybean, ItemIds.Peanut, ItemIds.HerbYarrow, ItemIds.HerbLavender,
             ItemIds.IceLump, ItemIds.Snow, .. Breads.Doughs.Skip(1), .. Breads.PartBaked, .. Breads.Charred.Skip(1)]),
+        // Viertelstämme, Kanthölzer und Eckstämme wie die aus dem Paket Fachwerk
+        (32, [.. ItemRegistry.All.Select(d => d.Id).Where(id => (TimberworkPack.IsNewTimber(id) || TimberworkPack.IsCorner(id)) && !TimberworkPack.IsVariant(id))]),
         .. ContentPacks.All.SelectMany(p => p.StackRows()), // Inhaltspakete
     ];
 
@@ -116,8 +118,12 @@ public static class StackSizes
         BlockIds.StorageAlarm, BlockIds.RadioBoard, BlockIds.ControlBox, BlockIds.Sprinkler, BlockIds.FieldRail, BlockIds.SmokeRack, BlockIds.DryRack, BlockIds.SolderTable,
         BlockIds.CableDuct, BlockIds.PowerSwitch, BlockIds.Insulator, BlockIds.ReedBasket, BlockIds.WeaponBench, BlockIds.CarvingHorse, BlockIds.ShroomBox, BlockIds.StrawBed0, Shelves.Branch, Shelves.Board, Shelves.ToolWall, Shelves.Showcase,
         Shelves.Cupboard, Shelves.Sign, Furniture.Desk, RuinChests.PageItem, .. Cables.Kinds.Select(k => k.First), .. ElectricLamps.Kinds.Select(k => k.First),
-        // Zäune und ihre Tore
-        .. Fences.All, .. Fences.AllGates,
+        // Ruinen-Zierat: wie in Vintage Story ein voller Stapel
+        .. Clutter.Items,
+        // Zäune und ihre Tore, große Holztore wie die Holztür
+        .. Fences.All, .. Fences.AllGates, .. Every(BigGates.IsItem),
+        // Bleiglasfenster wie das übrige Fensterglas
+        .. Enumerable.Range(0, LeadedGlass.Woods).Select(w => LeadedGlass.Block(w)),
         .. ContentPacks.All.SelectMany(p => p.WholeStacks()), // Inhaltspakete
     ];
 
@@ -150,6 +156,8 @@ public static class StackSizes
         : Lamps.Of(id) is { } lamp ? lamp.First
         : Stoves.Of(id) is { } stove ? stove.First
         : Sleeping.Of(id) is { } bed ? bed.Item
+        : TimberworkPack.IsNewTimber(id) || TimberworkPack.IsCorner(id) ? TimberworkPack.ItemOf(id)
+        : LeadedGlass.Is(id) ? LeadedGlass.ItemOf(id)
         : Trees.IsPlacedLog(id) || LaidLogs.IsPeeled(id) ? LaidLogs.ItemOf(id)
         : PowerNet.IsAxle(id) ? BlockIds.Axle
         : PowerNet.IsGear(id) ? BlockIds.AngledGear

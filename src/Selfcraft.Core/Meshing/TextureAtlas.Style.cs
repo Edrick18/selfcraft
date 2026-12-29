@@ -63,6 +63,7 @@ public static partial class TextureAtlas
         if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return true; // Glut- und Anlassfarben sind für sich abgestimmt
         if (Peat.IsTile(tile) || ShroomParts.IsTile(tile) || BerryTiles.IsTile(tile)) return true; // Naturboden, Pilze in den Farben ihrer Art, Sträucher und Beeren
         if (GrassTufts.IsTile(tile)) return true; // färbt der Shader
+        if (Clutter.IsTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
         return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile)
@@ -83,6 +84,7 @@ public static partial class TextureAtlas
         GrassTufts.IsTile(tile) ? TuftTexel(tile - BlockRegistry.TileTuft0, x, y) :
         Peat.IsTile(tile) ? PeatTexel(tile - BlockRegistry.TilePeat0, x, y) :
         Wrecks.IsTile(tile) ? WreckTexel(tile - BlockRegistry.TileWreck0, x, y) :
+        Clutter.IsTile(tile) ? ClutterTexel(tile - BlockRegistry.TileClutter0, x, y) :
         tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles ? QuenchTexel(tile - BlockRegistry.TileQuench0, x, y) :
         WoodStyle(tile, x, y) ?? WallStyle(tile, x, y) ?? OreStyle(tile, x, y) ?? MetalStyle(tile, x, y) ?? ClothStyle(tile, x, y);
 

@@ -211,6 +211,7 @@ public static partial class Lexicon
         id = StorageParts.Base(id);
         if (RuinChests.Is(id)) return RuinChests.PageItem; // alle zwölf alten Truhen: eine Seite
         if (Wrecks.Is(id)) return Wrecks.First(id); // Trümmer: je Art ein Stück, sie stehen alle auf einer Seite (Guides.Wrecks.cs)
+        if (Clutter.Is(id)) return Clutter.EntryOf(id); // Ruinen-Zierat: je Sorte eine Seite
         if (Chiseled.Is(id)) id = Chiseled.MaterialOf(id);
 
         // Baustellen und Zustände der Feuer am Boden
@@ -225,6 +226,7 @@ public static partial class Lexicon
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);
+        if (BigGates.Is(id)) return BigGates.Item(0, BigGates.IsHinge(id) ? BigGates.SizeOf(id) : GateSize.Square); // eine Seite je Größe, für alle Hölzer
         id = Content.GradedOres.BaseOf(id); // die Güten eines Erzes teilen sich eine Seite
         if (Minerals.VariantOf(id) is not OreVariant.Common and var variant) return Minerals.Block(variant, OreGrade.Medium); // Malachit, Limonit, Magnetit: eine Seite je Gestalt
         if (Rocks.IsWorldOnly(id)) return BlockRegistry.Get(id).Drop; // Findling: sein Gestein; Geröll und lose Steine: Steinbrocken

@@ -376,6 +376,7 @@ public sealed partial class GameServer : IDisposable
         TickLadders();
         TickFalling();
         TickLifts();
+        SettleBigGates(); // große Holztore: kein Teil bleibt allein stehen (GameServer.BigGates.cs)
         TickModern();
         TickContent(); // Inhaltspakete (GameServer.Content.cs)
         TickDisplays();
@@ -907,6 +908,7 @@ public sealed partial class GameServer : IDisposable
         BroadcastBlock(pos, left);
         DropContainerContents(pos);
         DropRuinChestLoot(pos, current); // eine ungeöffnete alte Truhe lässt ihre Beute fallen
+        ushort gateItem = BigGateItem(pos, current); // solange das Tor noch ganz steht
         RemoveDoorPartner(pos, current);
         RemovePole(pos, current);
         ModernRemoved(pos, current);
@@ -914,7 +916,8 @@ public sealed partial class GameServer : IDisposable
         if (Sleeping.Is(current)) BedRemoved(pos, current);
 
         // Was der Block hergibt, fällt zu Boden und wird beim Darüberlaufen aufgesammelt (bei Türen gibt die untere Hälfte die Tür).
-        ushort dropFrom = Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
+        ushort dropFrom = gateItem != BlockIds.Air ? gateItem // jedes Feld eines großen Tors gibt das eine Tor
+            : Doors.IsDoor(current) && Doors.IsUpper(current) ? Doors.Make(Doors.Base(current), 0, false, false)
             : ArmorStands.Is(current) ? BlockIds.ArmorStand : current;
         if (gives)
             foreach (var drop in RollHarvest(pos, dropFrom, tool, ToolForms.CropYield(tool))) DropFromBlock(pos, StowageDrop(drop, label)); // GameServer.Pollination.cs
@@ -983,6 +986,7 @@ public sealed partial class GameServer : IDisposable
     private void RemoveDoorPartner(BlockPos pos, ushort removed)
     {
         if (ArmorStands.Is(removed)) RemoveStandPartner(pos, removed);
+        if (BigGates.Is(removed)) RemoveBigGate(pos, removed);
         if (!Doors.IsDoor(removed)) return;
         var other = pos.Offset(0, Doors.PartnerOffset(removed), 0);
         if (!Doors.IsDoor(_world.GetBlock(other))) return;
@@ -1138,6 +1142,16 @@ public sealed partial class GameServer : IDisposable
             SendInventory(s);
             return;
         }
+        if (BigGates.Is(stack.Id))
+        {
+            if (PlaceBigGate(s, pos, slot) is { } noGate)
+            {
+                s.Conn.Send(new BlockChangedMsg(pos, current));
+                s.Conn.Send(new ChatMsg(ChatKind.Reply, noGate));
+            }
+            SendInventory(s);
+            return;
+        }
         if (Gates.Is(stack.Id))
         {
             if (PlaceGate(s, pos, slot, face) is { } why)
@@ -1208,10 +1222,11 @@ public sealed partial class GameServer : IDisposable
             }
         }
         // Kabel, Schalter, Türantrieb und elektrische Lampen: an die angeklickte Fläche, sonst wo Halt ist
-        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || TimberworkPack.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id))
+        if (Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || TimberworkPack.Places(stack.Id) || LeadedGlass.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id))
         {
             string refusal;
-            lit = TimberworkPack.Is(stack.Id) ? TimberPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Timberwork
+            lit = TimberworkPack.Places(stack.Id) ? TimberPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Timberwork
+                : LeadedGlass.Is(stack.Id) ? LeadedPlaceFor(s, pos, stack.Id, face, out refusal)
                 : Content.FloraIds.IsWildVine(stack.Id) ? VinePlaceFor(pos, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Flora
                 : Stowage.PlacesItself(stack.Id) ? StowagePlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Chests
                 : TrophyIds.IsMount(stack.Id) ? TrophyPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Deko
@@ -1245,6 +1260,8 @@ public sealed partial class GameServer : IDisposable
         id = TrophyIds.HayPlaced(id, face); // Paket Deko: Heuballen an eine Seite gesetzt liegen
         id = LaidLogs.CanLay(id) ? LaidLogs.Laid(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum, mit Umschalt liegen sie
         if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id) && !TrophyIds.IsMount(id) && !Content.FloraIds.IsWildVine(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
+        if (Clutter.PieceOf(id) is { Spot: ClutterSpot.Wall or ClutterSpot.Lean } && Clutter.FacingFromFace(face) is { } onWall)
+            id = Clutter.Make(Clutter.IndexOf(id), true, onWall); // Ruinen-Zierat für die Wand: mit dem Rücken an die angeklickte Seite
         if (Electrics.HasShaft(id)) id = Electrics.PlaceShaft(_world, pos, id, Doors.FacingFromYaw(s.Yaw)); // Welle zu Rad, Achse oder Dampfmaschine
         if (PowerNet.BackDriven(id)) id = PowerNet.MachineFor(_world, pos, Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // Rückseite zur Achse
         if (PowerNet.IsHammer(id)) id = PowerNet.HammerFor(_world, pos, Doors.FacingFromYaw(s.Yaw)); // Teil 4: Kopf zum Amboss

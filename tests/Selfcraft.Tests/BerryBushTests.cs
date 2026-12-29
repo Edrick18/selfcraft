@@ -582,7 +582,7 @@ public static class BerryBushTests
     public static void EveryTileAtTheEndBelongsToOneGroup()
     {
         (string Name, Func<int, bool> Has)[] groups = [("Torf", Peat.IsTile), ("Baumsamen", TreeSeeds.IsTile), ("Pilze", ShroomParts.IsTile), ("Beeren", BerryTiles.IsTile),
-            ("Pilzzucht", ShroomTiles.Is), ("Gras", GrassTufts.IsTile), ("Trümmer", Wrecks.IsTile),
+            ("Pilzzucht", ShroomTiles.Is), ("Gras", GrassTufts.IsTile), ("Trümmer", Wrecks.IsTile), ("Zierat", Clutter.IsTile),
             ("Inhaltspakete", t => t >= BlockRegistry.TileContent0 && t < BlockRegistry.TileCount)];
         for (int tile = 0; tile < BlockRegistry.TileCount + 1000; tile++)
         {

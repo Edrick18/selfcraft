@@ -16,6 +16,7 @@ public static partial class Lexicon
     {
         yield return RuinsPage(StructureRegistry.All);
         yield return WrecksPage();
+        yield return ClutterPage();
     }
 
     /// <summary>

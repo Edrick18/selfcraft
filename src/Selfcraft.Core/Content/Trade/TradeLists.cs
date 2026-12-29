@@ -119,6 +119,10 @@ public static class TraderLists
             W("sconce", 1, 2, 12),
             W("green_glass", 4, 5, 1), W("violet_glass", 4, 5, 1), W("blue_glass", 4, 5, 1), W("red_glass", 4, 5, 1), W("yellow_glass", 4, 5, 1),
             W("brown_glass", 4, 5, 1), // Vintage Story: farbiges Glas beim Möbel- und beim Luxushändler
+            // heiler Zierat aus den Ruinen (World/Clutter.cs), herstellen kann man ihn nicht
+            W("clutter_table_noble", 1, 1, 6), W("clutter_bed_canopy", 1, 1, 12), W("clutter_wardrobe", 1, 1, 7), W("clutter_cupboard", 1, 2, 6), W("clutter_chair_highback", 1, 2, 4),
+            W("clutter_table_cloth_red", 1, 1, 5), W("clutter_table_cloth_blue", 1, 1, 5), W("clutter_lectern", 1, 1, 4), W("clutter_shelf_jars", 1, 2, 3), W("clutter_stall_counter", 1, 2, 4),
+            W("clutter_awning_red", 1, 4, 3), W("clutter_awning_blue", 1, 4, 3), W("clutter_barrel_big", 1, 2, 4), W("clutter_crate_stack", 1, 2, 3),
         ],
         [
             W("glass_block", 8, 5, 1), W("glass_pane", 8, 5, 1), W("glass", 8, 5, 1), W("chandelier", 1, 1, 10), W("rug_blue", 1, 1, 6),
@@ -134,6 +138,9 @@ public static class TraderLists
             W("bronze_gem_necklace", 1, 1, 8), W("pearl_necklace", 1, 1, 13), W("silver_diadem", 1, 1, 17), W("silver_chain", 1, 1, 13), W("silver_bracelet", 1, 1, 9),
             W("green_glass", 4, 16, 1), W("violet_glass", 4, 16, 1), W("blue_glass", 4, 16, 1), W("red_glass", 4, 16, 1), W("yellow_glass", 4, 16, 1),
             W("brown_glass", 4, 16, 1),
+            // Zierat für das herrschaftliche Haus
+            W("clutter_statue", 1, 1, 14), W("clutter_bust", 1, 1, 10), W("clutter_globe", 1, 1, 12), W("clutter_armillary", 1, 1, 14), W("clutter_candelabra", 1, 2, 8),
+            W("clutter_vase_painted", 1, 2, 5), W("clutter_music_box", 1, 1, 11), W("clutter_chandelier", 1, 1, 9),
         ],
         [
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),
@@ -158,6 +165,9 @@ public static class TraderLists
             W("treasure_sketch", 1, 1, 12), W("explore_treasure_map", 1, 2, 14), W("explore_glider_plan", 1, 1, 18), W("picture_cave", 1, 1, 14), W("picture_herd", 1, 1, 8), W("linen_shoes", 1, 2, 2),
             W("linen_hood", 1, 2, 6), W("linen_trousers", 1, 2, 10), W("linen_shirt", 1, 2, 10), W("straw_hat", 1, 1, 5), W("rope", 2, 3, 2),
             W("copper_nails", 4, 2, 2), W("candle", 4, 4, 2), W("quartz", 4, 4, 3.5), W("fur_hat", 1, 1, 6), W("grass_cape", 1, 1, 3),
+            // Fundstücke aus den Ruinen
+            W("clutter_amphora", 1, 2, 4), W("clutter_tablet_stone", 1, 1, 6), W("clutter_tablet_clay", 1, 2, 4), W("clutter_scrolls", 1, 2, 4), W("clutter_astrolabe", 1, 1, 9),
+            W("clutter_skeleton", 1, 1, 3), W("clutter_chain_pile", 1, 2, 2), W("clutter_grave_cross", 1, 1, 4),
         ],
         [
             W("bronze_sword", 1, 1, 5), W("bronze_pickaxe", 1, 1, 5), W("bronze_shovel", 1, 1, 5), W("backpack", 1, 1, 5), W("linen_bag", 1, 2, 1),

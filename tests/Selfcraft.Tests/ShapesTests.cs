@@ -253,10 +253,11 @@ public static class ShapesTests
             var tool = ShapeItems.ToolOf(block);
             foreach (var (made, input, amount, count) in new[] { (stair, block, 3, 4), (slab, block, 1, 2), (block, slab, 2, 1) })
             {
+                if (made == stair && !Shapes.HasStairs(block)) continue;
                 var r = Recipes.All.Single(x => x.Exact && x.Output.Id == made && x.Inputs[0] == input);
                 Assert.True(r.Inputs.Length == amount && r.Inputs.All(i => i == input) && r.Output.Count == count && r.Amounts is null, $"{name}: {amount} zu {count}");
                 Assert.Equal(made == block ? ToolKind.None : tool, r.Tool, $"{name}: Werkzeug");
-                Assert.True(r.Id is >= 2000 and < 2200, "Rezeptnummer im eigenen Bereich");
+                Assert.True(r.Id is >= 2000 and < 2200 or >= ShapeItems.FirstRecipe2 and < ShapeItems.FirstRecipe2 + 3 * Shapes.MoreLimit, "Rezeptnummer im eigenen Bereich");
                 // genau so ins Raster gelegt, kommt genau das heraus
                 System.Array.Fill(grid, ItemStack.Empty);
                 for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = new ItemStack(input, 1);
@@ -301,9 +302,10 @@ public static class ShapesTests
     {
         Assert.Equal(3, ItemCatalog.Listed.Count(d => Shapes.Is(d.Id)), "eine Treppe, ein Halbblock und ein Schornstein in der Liste");
         ushort stair = Shapes.Stair(0);
-        Assert.True(Selfcraft.Core.Help.Lexicon.Find(Selfcraft.Core.Help.Lexicon.ItemPageId(stair)) is { Title: "Treppe" } page && page.About.Count == Shapes.Materials.Length, "eine Seite für alle");
+        Assert.True(Selfcraft.Core.Help.Lexicon.Find(Selfcraft.Core.Help.Lexicon.ItemPageId(stair)) is { Title: "Treppe" } page && page.About.Count == Shapes.Materials.Count(m => Shapes.HasStairs(m.Block)), "eine Seite für alle");
         for (int m = 0; m < Shapes.Materials.Length; m++)
         {
+            if (!Shapes.HasStairs(Shapes.Materials[m].Block)) continue;
             ushort id = Shapes.Stair(m, 2, true);
             Assert.Equal(stair, Selfcraft.Core.Help.Lexicon.ItemFor(id), "jede Treppe in der Welt führt dorthin");
             Assert.Equal("guide:treppen", Selfcraft.Core.Help.Lexicon.HelpFor(Shapes.Stair(m)), "und die Hilfe zum Artikel");
@@ -327,12 +329,13 @@ public static class ShapesTests
     {
         for (int m = 0; m < Shapes.Materials.Length; m++)
         {
-            foreach (ushort id in new[] { Shapes.Stair(m), Shapes.Slab(m) })
+            bool stairs = Shapes.HasStairs(Shapes.Materials[m].Block);
+            foreach (ushort id in stairs ? [Shapes.Stair(m), Shapes.Slab(m)] : new[] { Shapes.Slab(m) })
             {
                 var (x0, y0, z0, x1, y1, z1) = Models.Bounds(Models.Block(id)!);
                 Assert.True(x0 == 0 && y0 == 0 && z0 == 0 && x1 == 1 && z1 == 1 && y1 == (Shapes.IsStair(id) ? 1 : 0.5f), $"{BlockRegistry.Get(id).Name}: Maße");
             }
-            Assert.True(!BodyIcons.Image(Shapes.Stair(m)).AsSpan().SequenceEqual(BodyIcons.Image(Shapes.Materials[m].Block)), "im Fach keine volle Kiste");
+            Assert.True(!BodyIcons.Image(stairs ? Shapes.Stair(m) : Shapes.Slab(m)).AsSpan().SequenceEqual(BodyIcons.Image(Shapes.Materials[m].Block)), "im Fach keine volle Kiste");
         }
     }
 
@@ -531,6 +534,7 @@ public static class ShapesTests
             var def = BlockRegistry.Get(full);
             foreach (ushort id in new[] { Shapes.Stair(m), Shapes.Stair(m, 3, true), Shapes.Slab(m), Shapes.Slab(m, 4) })
             {
+                if (!Shapes.HasStairs(full) && !Shapes.Is(id)) continue;
                 var part = BlockRegistry.Get(id);
                 Assert.Equal(Core.Audio.Sounds.Ground(full), Core.Audio.Sounds.Ground(id), $"{part.Name}: klingt wie {def.Name}");
                 Assert.True(part.Material == def.Material && part.NeedsTool == def.NeedsTool && part.MinTier == def.MinTier && part.Solid && !part.Replaceable, $"{part.Name}: Werkzeug wie bei {def.Name}");
@@ -669,7 +673,8 @@ public static class ShapesTests
         for (int x = -4; x < 64; x++)
         {
             int roll = random.Next(100), material = random.Next(Shapes.Materials.Length);
-            ushort id = roll < 25 ? Shapes.Stair(material, random.Next(4), random.Next(4) == 0) : roll < 40 ? Shapes.Slab(material, random.Next(Shapes.SlabStates))
+            ushort id = roll < 25 && Shapes.HasStairs(Shapes.Materials[material].Block) ? Shapes.Stair(material, random.Next(4), random.Next(4) == 0)
+                : roll < 40 ? Shapes.Slab(material, random.Next(Shapes.SlabStates))
                 : roll < 45 ? BlockIds.Stone : roll < 46 ? BlockIds.Torch : BlockIds.Air;
             if (id != BlockIds.Air) map.SetBlock(new BlockPos(x, y, z), id);
         }

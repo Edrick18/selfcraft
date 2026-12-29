@@ -505,7 +505,7 @@ public static class Facings
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
-        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true };
+        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id);
 
     /// <summary>Erste Kennung (zugleich der Gegenstand), bei anderen Blöcken der Block selbst.</summary>
     public static ushort Base(ushort id) => id switch
@@ -535,6 +535,7 @@ public static class Facings
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
+        _ when Clutter.Is(id) => Clutter.Base(id), // Ruinen-Zierat: morsch und wiederhergestellt je ihre erste Richtung
         _ when Sleeping.Is(id) => Sleeping.Base(id),
         _ when Ladders.Is(id) => Ladders.ItemOf(id),
         // Kochherde: kalt und brennend haben je ihre eigene erste Kennung, damit angezündet die Richtung bleibt
@@ -1193,9 +1194,13 @@ public static partial class BlockRegistry
     public static readonly int TileTuft0 = TileShroomFarm0 + ShroomTiles.Count;
     // Trümmer in den Ruinen (TextureAtlas.Wrecks.cs, World/Wrecks.cs)
     public static readonly int TileWreck0 = TileTuft0 + GrassTufts.TileCount;
-    public static readonly int TileContent0 = TileWreck0 + Wrecks.TileCount; // Inhaltspakete: je so viele, wie sie nennen (ContentPacks)
+    // Zierat der Ruinen (TextureAtlas.Clutter.cs, World/Clutter.cs)
+    public static readonly int TileClutter0 = TileWreck0 + Wrecks.TileCount;
+    public static readonly int TileContent0 = TileClutter0 + Clutter.TileCount; // Inhaltspakete: je so viele, wie sie nennen (ContentPacks)
     public static readonly int TileWood0 = TileContent0 + ContentPacks.TileCount; // Möbel in den anderen Hölzern (WoodVariants)
-    public static readonly int TileCount = TileWood0 + WoodVariants.ExtraTiles;
+    public static readonly int TileBigGate0 = TileWood0 + WoodVariants.ExtraTiles; // Symbole der großen Holztore (BigGates)
+    public static readonly int TileBuild0 = TileBigGate0 + BigGates.IconTiles; // Baublöcke (World/BuildBlocks.cs)
+    public static readonly int TileCount = TileBuild0 + BuildBlocks.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1372,6 +1377,12 @@ public static partial class BlockRegistry
         foreach (var own in ContentPacks.BlocksOf(ContentPacks.All, all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterFrom - all.Length), .. ClutterBlocks()]; // Ruinen-Zierat (34000–35999, World/Clutter.cs)
+        // zweiter Formenbereich (36000–37535) vor den Baublöcken (ab 37600), deren Schindeln er schon als Baustoff braucht
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.Shapes2From - all.Length),
+            .. Shapes.MoreDefs(all, BuildBlocks.Defs().Concat(ContentPacks.All.SelectMany(p => p.Blocks())), gap)];
+        all = BuildBlocks.Append(all, gap);
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;

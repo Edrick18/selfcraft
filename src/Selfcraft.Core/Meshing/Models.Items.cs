@@ -41,6 +41,7 @@ public static partial class Models
             RenderKind.Opaque when IsOvenFront(itemId) => ItemLook.Model, // Öfen: Tür, Abstich, Herde mit Vertiefungen
             RenderKind.Opaque when Electrics.PartOf(itemId) == ElectricPart.Duct => ItemLook.Model, // Mauer mit dem Kabel darin
             RenderKind.Opaque when Masonry.IsTimber(itemId) => ItemLook.Model, // Fachwerk: Balken und Gefach
+            RenderKind.Opaque when Content.TimberworkPack.IsCorner(itemId) => ItemLook.Model, // Eckstämme mit überstehenden Enden
             RenderKind.Opaque or RenderKind.Box => ItemLook.Cube,
             _ => ItemLook.Flat,
         };
@@ -95,6 +96,7 @@ public static partial class Models
                     : ArmorStands.Is(itemId) ? ArmorStandItem()
                     : itemId == BlockIds.Construct ? ConstructFrame()
                     : Gates.Is(itemId) ? GateItem(itemId)
+                    : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
                     : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
                     : Modern.Is(itemId) ? ModernItem(itemId)
                     : Lamps.Is(itemId) ? LampItem(itemId)
@@ -105,7 +107,7 @@ public static partial class Models
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
-                if (Content.TrophyIds.IsFigurehead(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block
+                if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId)) FitInBlock(m, 0.78f);
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
@@ -114,8 +116,13 @@ public static partial class Models
                 // Bremse, Übertragung, Verteiler: mit Welle und Zahnrädern; Dynamo, Dampfgenerator und Motor: mit Läufer
                 if (PowerSpin(itemId) is not null || World.Electrics.HasShaft(itemId))
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
-                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId) || Content.Orchard.FruitTrees.IsWood(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
+                if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId) || Content.Orchard.FruitTrees.IsWood(itemId) || Content.TimberworkPack.IsCorner(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
                 if (itemId is BlockIds.SkepBees or BlockIds.SkepFull) Emit(m, SkepBeesItem, -0.5f, -0.5f, -0.5f, 1, 0);
+                if (World.Clutter.Is(itemId) && Flames.Of(itemId).Count > 0) // Zierat-Lampen: Flamme wie an der Öllampe, in Hand und Fach
+                {
+                    Emit(m, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
+                    FitInBlock(m); // sonst ragte der hohe Standleuchter mit seiner Flamme aus der Hand
+                }
                 break;
             case ItemLook.Cube when Content.TrophyIds.IsHay(itemId): // Paket Deko: Heuballen mit Halmen und Schnur
                 Emit(m, HayForm(), -0.5f, -0.5f, -0.5f, 1, 0);
@@ -209,8 +216,8 @@ public static partial class Models
         return m;
     }
 
-    /// <summary>Brennt offen, und die Flamme fehlt noch in der Form: Fackeln, Lampen und Halter haben ihre schon.</summary>
-    private static bool Burning(ushort id) => id is not (BlockIds.Torch or BlockIds.OilLamp) && !Lamps.Is(id) && !Lamps.IsWallTorch(id) && !TorchHolders.Is(id)
+    /// <summary>Brennt offen, und die Flamme fehlt noch in der Form: Fackeln, Lampen, Halter und Zierat haben ihre schon.</summary>
+    private static bool Burning(ushort id) => id is not (BlockIds.Torch or BlockIds.OilLamp) && !Lamps.Is(id) && !Lamps.IsWallTorch(id) && !TorchHolders.Is(id) && !World.Clutter.Is(id)
         && Flames.Of(id).Any(f => f.Look == FireLook.Flame);
 
     /// <summary>

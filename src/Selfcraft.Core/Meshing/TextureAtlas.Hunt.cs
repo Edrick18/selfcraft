@@ -17,6 +17,7 @@ public static partial class TextureAtlas
     /// <summary>Außer den Werkzeugen: Pfeile, Bolzen, Wurfspieße und Bögen, die keine Werkzeugwerte haben.</summary>
     private static bool IsModelIcon(int tile) =>
         ToolIcons.Value.ContainsKey(tile)
+        || World.BigGates.IsIconTile(tile)
         || tile is >= BlockRegistry.TileWashPan and <= BlockRegistry.TileWashPanGravel
         || tile is BlockRegistry.TileFlintArrow or BlockRegistry.TileStoneArrow or BlockRegistry.TileBow
         || tile >= BlockRegistry.TileHunt0 && tile < BlockRegistry.TileForms0
@@ -32,6 +33,7 @@ public static partial class TextureAtlas
         BlockRegistry.TileStoneArrow => ItemIds.StoneArrow,
         BlockRegistry.TileBow => ItemIds.SimpleBow,
         _ when IsShieldTile(tile) => Items.Shields.IdAt(tile - BlockRegistry.TileShields0),
+        _ when World.BigGates.IsIconTile(tile) => World.BigGates.IconItem(tile),
         _ when tile >= BlockRegistry.TileStoneAge0 =>
             StoneAgeMaterials.Id(StoneAgeMaterials.TileContent(tile).Material.Stuff, StoneAgeMaterials.TileContent(tile).Part!.Value),
         >= BlockRegistry.TileMaterials0 => ToolMaterials.Id(ToolMaterials.TileContent(tile).Material.Metal, ToolMaterials.TileContent(tile).Part!.Value),
@@ -75,6 +77,8 @@ public static partial class TextureAtlas
     private static (byte R, byte G, byte B, byte A)[] DrawModelIcon(int tile, ushort item, int wood, byte look = 0)
     {
         if (tile is >= BlockRegistry.TileWashPan and <= BlockRegistry.TileWashPanGravel) return DrawPanIcon(tile);
+        if (World.BigGates.IsIconTile(tile)) // große Holztore: ihr Blatt schräg von vorn
+            return DrawRayIcon(Models.BigGateItem(World.BigGates.IconItem(tile)), (0.5f, 0.4f, 0.75f), 0.95f);
         var icon = new (byte R, byte G, byte B, byte A)[TileSize * TileSize];
         var cell = new int[TileSize * TileSize]; // je Bildpunkt: welche Kachel des Modells (−1 = leer)
         System.Array.Fill(cell, -1);

@@ -41,8 +41,7 @@ public sealed partial class TimberworkPack : ContentPack
             var wood = Woods[w];
             int side = FirstTile + (bare == 0 ? TileBarkSide : TileSmoothSide) + k, end = FirstTile + (bare == 0 ? TileBarkEnd : TileSmoothEnd) + k;
             for (int axis = 0; axis < 3; axis++)
-                yield return new BlockDef(TimberId(k, bare, axis), $"{wood.Key}_{(bare == 0 ? "quarterlog" : "squared")}{(axis == 0 ? "" : axis == 1 ? "_x" : "_z")}",
-                    (bare == 0 ? "Viertelstämme aus " : "Kanthölzer aus ") + wood.Name, RenderKind.Opaque, true, 1.5f, TimberId(k, bare, 0), end, side, end)
+                yield return new BlockDef(TimberId(k, bare, axis), TimberKey(wood, bare, axis), TimberName(wood, bare), RenderKind.Opaque, true, 1.5f, TimberId(k, bare, 0), end, side, end)
                 {
                     Material = BlockMaterial.Wood, NeedsTool = true, ItemTile = side,
                 };
@@ -200,8 +199,9 @@ public sealed partial class TimberworkPack : ContentPack
                 "Balken und Pfosten greifen von selbst ineinander und bekommen Holznägel."),
             LexiconPart.Recipes(BeamId(0, 0)),
             LexiconPart.Heading("Viertelstämme und Kanthölzer"),
-            LexiconPart.Text($"Aus {TimberWoodNames}: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm."),
-            LexiconPart.Recipes(TimberId(0, 0, 0), TimberId(0, 1, 0)),
+            LexiconPart.Text("Aus allen zwölf Hölzern: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm. "
+                + "Eckstämme schließen Wände daraus wie beim Blockhaus, mit überstehenden Enden."),
+            LexiconPart.Recipes(TimberId(0, 0, 0), TimberId(0, 1, 0), CornerId(0, 0, 0), CornerId(0, 1, 0)),
             LexiconPart.Heading("Palisaden"),
             LexiconPart.Text("Aus Eiche und Kiefer. Sie schließen an Palisaden und feste Blöcke an und bilden auch Ecken. Übereinander gestapelt wird die Wand höher, nur die oberste Lage hat Spitzen."),
             LexiconPart.Recipes(PalisadeId(0, 0), PalisadeId(0, 1)),

@@ -1095,7 +1095,8 @@ public partial class GameSession : Node3D
             if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
             if (OrchardLine(hit.Block, id) is { Length: > 0 } fruit) state = fruit; // Obstbaum (content/Orchard.cs)
             if (ReinforcementLine(hit.Block) is { Length: > 0 } guard) state = guard + (state.Length > 0 ? "\n" + state : ""); // content/Protection.cs
-            _hud.SetLookAt(def.Name, BlockMaterials.Icon(id), need, state);
+            ushort pictured = Selfcraft.Core.World.BigGates.Seen(_client.World, hit.Block, id); // großes Tor: Name und Bild vom Angelblock
+            _hud.SetLookAt(BlockRegistry.Get(pictured).Name, BlockMaterials.Icon(pictured), need, state);
 
             // Acker (oder Pflanze darauf): Nährstoffe beim Server nachfragen und als Balken zeigen
             var below = hit.Block.Offset(0, -1, 0);

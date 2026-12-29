@@ -38,6 +38,7 @@ public static partial class Models
         if (id == Glazing.Block) return GlassCube(mask, GT(Glazing.TileGlass), GT(Glazing.TileRim));
         if (Content.GlazeIds.IsGlass(id)) return GlazeCube(id, mask); // farbiges Quarzglas (Models.Glaze.cs)
         if (Glazing.IsPane(id)) return PaneForm(mask);
+        if (LeadedGlass.Is(id)) return LeadedForm(id, mask);
         if (Glazing.IsLattice(id)) return LatticeForm(Glazing.AxisOf(id), mask);
         return Glazing.IsSkylight(id) ? SkylightForm(Glazing.IsHigh(id), mask) : SlopeForm(Glazing.Facing(id), mask);
     }
@@ -111,6 +112,28 @@ public static partial class Models
             if (south) Arm(false, x ? g1 : g0, 16);
         }
         return list;
+    }
+
+    /// <summary>
+    /// Bleiglasfenster: das Rautenglas, darum ein schmaler Holzrahmen nur am Rand der ganzen Fensterfläche, unten eine Sohlbank. Die Bleiruten
+    /// laufen über die Fugen der Blöcke hinweg weiter.
+    /// </summary>
+    private static List<ModelBox> LeadedForm(ushort id, int mask)
+    {
+        int axis = LeadedGlass.AxisOf(id), wood = BuildBlocks.PlanksTile(LeadedGlass.WoodOf(id)), lead = BuildBlocks.Tile(BuildBlocks.TileLead);
+        bool right = Joins(mask, axis == 0 ? 0 : 4), left = Joins(mask, axis == 0 ? 1 : 5), up = Joins(mask, 2), down = Joins(mask, 3);
+        const float frame = 1.4f;
+        float x0 = left ? 0 : frame, x1 = right ? 16 : 16 - frame, y0 = down ? 0 : frame, y1 = up ? 16 : 16 - frame;
+        var list = new List<ModelBox> { new(x0, y0, 7.6f, x1, y1, 8.4f, lead, Hide: Hidden(SidesX | SidesY)) };
+        if (!left) list.Add(new(0, 0, 6.6f, frame, 16, 9.4f, wood, Grain: 1));
+        if (!right) list.Add(new(16 - frame, 0, 6.6f, 16, 16, 9.4f, wood, Grain: 1));
+        if (!up) list.Add(new(x0, 16 - frame, 6.6f, x1, 16, 9.4f, wood, Grain: 0));
+        if (!down)
+        {
+            list.Add(new(x0, 0, 6.6f, x1, frame, 9.4f, wood, Grain: 0));
+            list.Add(new(0, 0, 5.6f, 16, 0.9f, 10.4f, wood, Grain: 0));
+        }
+        return Swing(axis, list);
     }
 
     // ---------------- Fenster ----------------

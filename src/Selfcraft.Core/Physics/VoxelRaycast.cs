@@ -34,11 +34,11 @@ public static class VoxelRaycast
         while (t <= maxDistance)
         {
             ushort id = world.GetBlock(x, y, z);
-            if ((Gates.Is(id) || Glazing.IsThin(id) || Bodies.Is(id) || Doors.IsDoor(id)) && isTarget(id))
+            if ((Gates.Is(id) || Glazing.IsThin(id) || Bodies.Is(id) || Doors.IsDoor(id) || BigGates.Is(id)) && isTarget(id))
             {
                 // Türen, Falltüren, Tore und Scheiben sind dünn: Der Strahl geht an der Platte vorbei und durch eine offene Tür hindurch
                 var from = new Vec3d(origin.X - x, origin.Y - y, origin.Z - z);
-                if ((Doors.IsDoor(id) ? Doors.Hit(id, from, dir) : Gates.Is(id) ? Gates.Hit(world, new BlockPos(x, y, z), id, from, dir) : Bodies.Is(id) ? Bodies.Hit(world, new BlockPos(x, y, z), id, from, dir) : Glazing.Hit(world, new BlockPos(x, y, z), id, from, dir)) is { } g)
+                if ((Doors.IsDoor(id) ? Doors.Hit(id, from, dir) : BigGates.Is(id) ? BigGates.Hit(id, from, dir) : Gates.Is(id) ? Gates.Hit(world, new BlockPos(x, y, z), id, from, dir) : Bodies.Is(id) ? Bodies.Hit(world, new BlockPos(x, y, z), id, from, dir) : Glazing.Hit(world, new BlockPos(x, y, z), id, from, dir)) is { } g)
                 {
                     if (g.T > maxDistance) return null;
                     return g is (0, 0, 0, _) ? new RayHit(new BlockPos(x, y, z), nx, ny, nz, g.T) : new RayHit(new BlockPos(x, y, z), g.Nx, g.Ny, g.Nz, g.T);
@@ -88,7 +88,7 @@ public static class VoxelRaycast
     /// <summary>Zielt auf alles, was man abbauen oder anklicken kann (kein Wasser, keine Luft).</summary>
     public static bool IsSelectable(ushort id)
     {
-        if (id == BlockIds.Air || Content.Modes.ModeBlocks.IsLava(id)) return false;
+        if (id == BlockIds.Air || Content.Modes.ModeBlocks.IsLava(id) || BigGates.IsEmptyCell(id)) return false; // die Öffnung eines offenen Tors ist wie Luft
         var r = BlockRegistry.Get(id).Render;
         return r != RenderKind.Liquid && r != RenderKind.Invisible;
     }

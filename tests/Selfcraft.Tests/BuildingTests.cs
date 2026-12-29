@@ -8,7 +8,8 @@ namespace Selfcraft.Tests;
 /// <summary>Bauen und Einrichten: was für alle Gruppen gilt (Kennungen, Gegenstände, Körper, Setzpunkt).</summary>
 public static class BuildingTests
 {
-    private static IEnumerable<ushort> Parts => Enumerable.Range(BlockIds.ShapesFrom, BlockIds.BuiltEnd - BlockIds.ShapesFrom).Select(i => (ushort)i);
+    private static IEnumerable<ushort> Parts => Enumerable.Range(BlockIds.ShapesFrom, BlockIds.BuiltEnd - BlockIds.ShapesFrom)
+        .Concat(Enumerable.Range(BlockIds.Shapes2From, BlockIds.Shapes2End - BlockIds.Shapes2From)).Select(i => (ushort)i);
 
     [Test]
     public static void EveryPartIsABlockAndLeadsToItsItem()
@@ -26,7 +27,7 @@ public static class BuildingTests
             else if (Shapes.IsChimney(id)) chimneys++;
             else roofs++;
         }
-        Assert.Equal(Shapes.Materials.Length * 8, stairs, "Treppen: vier Richtungen, aufrecht und kopfüber");
+        Assert.Equal(Shapes.Materials.Count(m => Shapes.HasStairs(m.Block)) * 8, stairs, "Treppen: vier Richtungen, aufrecht und kopfüber; aus Glas keine");
         Assert.Equal(Shapes.Materials.Length * Shapes.SlabStates, slabs, "Halbblöcke: sechs Lagen");
         Assert.Equal(Shapes.ChimneyMaterials.Length, chimneys, "Schornsteine: einer je Stein und Mauerwerk");
         Assert.Equal(Roofs.Kinds.Length * Roofs.States, roofs, "Dächer: vier Schrägen, zwei Firste");

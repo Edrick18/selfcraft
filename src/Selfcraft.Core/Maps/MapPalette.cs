@@ -40,7 +40,7 @@ public static class MapPalette
     /// </summary>
     internal static int ColorOf(MapColumn column, int temperature, int rain, int patch)
     {
-        if (BlockRegistry.IsLiquid(column.Block)) return Water[System.Math.Max(0, column.Top - column.Ground)];
+        if (BlockRegistry.IsLiquid((ushort)column.Block)) return Water[System.Math.Max(0, column.Top - column.Ground)];
         ulong key = (ulong)column.Block << 21 | (uint)temperature << 13 | (uint)rain << 5 | (uint)patch;
         ref ulong slot = ref Known[(int)(key * 0x9E3779B97F4A7C15UL >> 50)];
         ulong known = slot;
@@ -57,7 +57,7 @@ public static class MapPalette
     /// </summary>
     public static int ColorOf(MapColumn column, double temperature, double rain, double meadow)
     {
-        ushort block = (ushort)(column.Block & ~MapGround.Snowy);
+        ushort block = (ushort)column.Block; // ohne den Schnee-Merker
         if (BlockRegistry.IsLiquid(block)) return WaterColor(column.Top - column.Ground);
         int rgb = BaseColor(block);
         var def = BlockRegistry.Get(block);

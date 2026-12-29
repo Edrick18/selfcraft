@@ -22,11 +22,12 @@ public static partial class Lexicon
                 "An manchen Kiefern ist die Rinde verletzt, dort läuft Harz herunter: ein honiggelber Klumpen mit Tränen. Etwa einer von hundert Stammblöcken trägt ihn, in einem Kiefernwald findet man also alle paar Bäume eine Stelle.",
                 $"Rechtsklick sammelt das Harz ab, mit bloßen Händen. Die Wunde bleibt, und nach {WildStuffs.ResinHours / 24:0} Tagen ist neues Harz da. Merk dir solche Bäume und fäll sie nicht: Beim Fällen geht das Harz verloren.",
                 "Harz klebt, dichtet ab und brennt kurz und heiß."),
-            P.Heading("Pech"),
+            P.Heading("Pechleim"),
             P.List(
-                $"Pech ist der älteste Kleber. Stell einen Kochtopf auf die Feuerstelle und leg {StuffItems.ResinPerPitch} Harz und {StuffItems.CharcoalPerPitch} Holzkohle hinein, das gibt {StuffItems.PitchPerLiter} Pech. Mehr geht auf einmal, solange es gleich viel von beidem ist.",
+                $"Pechleim ist der älteste Kleber. Stell einen Kochtopf auf die Feuerstelle und leg {StuffItems.ResinPerPitch} Harz und {StuffItems.CharcoalPerPitch} Holzkohle hinein, das gibt {StuffItems.PitchPerLiter} Pechleim. Mehr geht auf einmal, solange es gleich viel von beidem ist.",
                 "Harz allein wird nach dem Abkühlen spröde; erst mit der Holzkohle wird es zäh und bindet fest.",
-                "Der Topf bleibt stehen, das Pech liegt daneben. Hautleim ist der feinere Kleber für den Bogenbau."),
+                "Der Topf bleibt stehen, der Pechleim liegt daneben. Hautleim ist der feinere Kleber für den Bogenbau.",
+                "Mit Pechleim stellt man auch den morschen Zierat aus den Ruinen wieder her: in die Hand nehmen und das Stück mit der rechten Maustaste anklicken."),
             P.Recipes(ItemIds.Pitch),
             P.Heading("Rohrkolbenwurzel"),
             P.List(

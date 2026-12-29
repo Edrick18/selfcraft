@@ -176,7 +176,7 @@ public sealed partial class GameServer
             : crystal ? bomb == BombKind.Ore ? Bombs.CrystalDrop : 0
             : IsBlastNatural(was) ? Bombs.RockDrop : 1;
 
-        bool gives = _rng.NextDouble() < chance;
+        bool gives = _rng.NextDouble() < chance || BigGates.Is(was); // ein großes Tor geht ganz und kommt genau einmal zurück
         if (StorageParts.Is(was)) // das Teil an der Leitung fällt ab, dann trifft es die Leitung selbst
         {
             DropContainerContents(pos);

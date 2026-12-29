@@ -73,7 +73,7 @@ public static class ProtectionItems
 
     /// <summary>Darauf hält ein Vorhängeschloss: Türen, Klappen und Tore, alles mit einem Inhalt und der Amboss (Vintage Story „Lockable“).</summary>
     public static bool Lockable(ushort block) =>
-        Doors.IsDoor(block) || Gates.Is(block) || Anvils.Is(block) || ContainerRules.KindOf(block) != ContainerKind.None;
+        Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block) || Anvils.Is(block) || ContainerRules.KindOf(block) != ContainerKind.None;
 
     // ---------------- Am Amboss ----------------
 

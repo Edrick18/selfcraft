@@ -89,18 +89,86 @@ Alpensteinbock
 	Alpine ibex
 Alse
 	Alewife
+Alte Feuerschale
+	Old brazier
+Alte Gebeine
+	Old remains
+Alte Hängelaterne
+	Old hanging lantern
+Alte Marktstandtheke
+	Old market counter
+Alte Marktwaage
+	Old market scales
+Alte Matratze
+	Old mattress
 Alte Schmelzstelle
 	Old smelting site
+Alte Sitzbank
+	Old bench
+Alte Spieldose
+	Old music box
 Alte Truhe
 	Old chest
+Alte Wandlaterne
+	Old wall lantern
+Alte Wiege
+	Old cradle
+Alte Öllampe aus Ton
+	Old clay oil lamp
+Alteisenhaufen
+	Heap of scrap iron
 Alter Brunnen
 	Old well
+Alter Eimer
+	Old pail
 Alter Fackelhalter
 	Old torch holder
+Alter Flaschenzug
+	Old block and tackle
+Alter Globus
+	Old globe
+Alter Kleiderschrank
+	Old wardrobe
+Alter Küchenschrank
+	Old kitchen dresser
+Alter Langtisch
+	Old long table
+Alter Lehnstuhl
+	Old armchair
+Alter Pranger
+	Old pillory
+Alter Sackstapel
+	Old pile of sacks
+Alter Samowar
+	Old samovar
+Alter Sarg
+	Old coffin
+Alter Schanktisch
+	Old tavern table
+Alter Schleifstein
+	Old grindstone wheel
 Alter Speicher
 	Old granary
+Alter Standleuchter
+	Old floor candlestick
+Alter Stuhl
+	Old chair
+Alter Warentisch
+	Old trestle table
+Alter Zeichentisch
+	Old drafting table
+Altes Himmelbett
+	Old four-poster bed
+Altes Scheibenrad
+	Old plank wheel
+Altes Speichenrad
+	Old spoked wheel
 Altes Strohdach
 	Aged thatched roof
+Altes Strohlager
+	Old straw bed
+Altes Zapffass
+	Old tapped cask
 # {0} string.Join(", ", parts)
 Am Bienenkorbofen fehlt noch: {0}.
 	The beehive kiln is still missing: {0}.
@@ -120,6 +188,8 @@ Amboss aus Wismutbronze
 	Bismuth bronze anvil
 Amethystkristalle
 	Amethyst crystals
+Amphore
+	Amphora
 An den Flanken trägt sie ein rosa Band und überall dunkle Tupfen.
 	A pink band runs along its flanks, with dark speckles all over.
 Ananas
@@ -136,6 +206,8 @@ Anemonenfisch
 	Anemonefish
 Angehalten:
 	Paused:
+Angelehnte Leiter
+	Leaning ladder
 Angelstock
 	Stick rod
 Angeschwemmter Stamm
@@ -158,8 +230,12 @@ arm
 	poor
 Armer
 	Poor
+Armillarsphäre
+	Armillary sphere
 Armleuchteralgen
 	Stonewort
+Astrolabium
+	Astrolabe
 Auerochse
 	Aurochs
 auf das
@@ -174,6 +250,10 @@ auf die
 # {0} trees
 auf liegenden Stämmen von {0}
 	on fallen logs of {0}
+Aufgerolltes Seil
+	Coil of rope
+Aufgeschlagenes Buch
+	Open book
 Augen im Dunkeln
 	Eyes in the dark
 Augenfarbe
@@ -244,6 +324,8 @@ Beine kürzen
 	Shorten the legs
 Beistelltisch
 	Side table
+Bemalte Vase
+	Painted vase
 # {0} name
 Bemooster Findling aus {0}
 	Mossy {0} boulder
@@ -262,6 +344,8 @@ Beschläge
 	Fittings
 Beschläge anbringen
 	Attach the metal fittings
+Beschriebene Tontafeln
+	Inscribed clay tablets
 Bewachsener Torf
 	Overgrown peat
 Bewegungsmelder
@@ -325,6 +409,8 @@ blau
 	blue
 Blau und gelb längs gestreift weidet er mit den anderen das Riff ab.
 	Striped blue and yellow along its length, it grazes the reef with the others.
+blauem Glas
+	Blue glass
 Blauender Kahlkopf
 	Wavy cap
 Blauer Düngerling
@@ -343,6 +429,9 @@ Bleierzbrocken
 	Lead ore chunk
 Bleiglanz
 	Galena
+# {0} wood.Name
+Bleiglasfenster aus {0}
+	{0} leaded window
 blond
 	=
 Blume
@@ -381,6 +470,10 @@ Braunbär
 	Brown bear
 Braunbärin
 	Female brown bear
+braunem Glas
+	Brown glass
+braunen Tonschindeln
+	Brown clay shingle
 braunen Ziegeln
 	Brown brick
 Brauner Bambus
@@ -467,6 +560,8 @@ Bäumen der Tropen
 	tropical trees
 Bögen und Armbrüste
 	Bows and crossbows
+Bücherhaufen
+	Heap of books
 Bücherregal
 	Bookshelf
 # {0} wood
@@ -481,6 +576,10 @@ Bücherregal mit Mittelwand aus {0}
 # {0} wood
 Bücherregal mit vier Fächern aus {0}
 	{0} bookshelf with four compartments
+Bücherstapel
+	Stack of books
+Büste auf Sockel
+	Bust on a plinth
 Chips
 	=
 # {0} v.Chips, {1} Soldering.ChipsPerBoard
@@ -496,6 +595,10 @@ Chunk-Daten zu kurz
 	Chunk data too short
 copper
 	=
+cremefarben
+	cream
+cremefarbenen Tonschindeln
+	Cream clay shingle
 cremefarbenen Ziegeln
 	Cream brick
 Crimson-King-Ahorn
@@ -652,9 +755,14 @@ Ebenholzlaub
 	Ebony leaves
 Ebenholzstamm
 	Ebony log
+Ecke einer Wand aus Vierteln: unten läuft ein Stamm aus der Wand heraus, oben der andere. Die Enden stehen über, zur Außenseite hin, wo du beim Setzen stehst.
+	The corner of a wall of quarters: one log runs out of the wall below, the other above. The ends stick out toward the outer side, where you stand while placing it.
 # {0} wood
 Eckige Geweihhalterung aus {0}
 	{0} square antler mount
+# {0} wood.Name
+Eckstamm aus {0}
+	{0} corner log
 Edelreizker
 	Saffron milk cap
 Edelstahl
@@ -779,6 +887,8 @@ Eiserne Falltür
 	Iron trapdoor
 Eiserner Fackelhalter
 	Iron torch holder
+Eiserner Kronleuchter
+	Iron chandelier
 Eisschollen
 	Ice floes
 Eisschrank
@@ -824,6 +934,10 @@ Ergiebiger
 	Bountiful
 Erhitzen
 	Heat
+Erkaltete Feuerschale
+	Cold brazier
+Erloschene Feuerstelle
+	Dead campfire
 Ernte
 	Harvest
 Ernte-Portal
@@ -953,6 +1067,10 @@ Feuerstelle im Bau
 # {0} wood
 Feuerstelle im Bau ({0} Feuerholz)
 	Unfinished campfire ({0} firewood)
+Feuerton
+	Fire clay
+Feuertonschindeln
+	Fire clay shingle
 Feuerziegelmauer
 	Firebrick wall
 Feuerziegeln
@@ -1074,6 +1192,8 @@ Gaslaterne
 	Gas lantern
 Gebläse
 	Blower
+Geborstener Rennofen
+	Burst bloomery
 Gebüsch
 	Shrub
 gedreht oder gepresst
@@ -1100,6 +1220,8 @@ Gelb mit langer, spitzer Schnauze holt er Futter aus den Spalten.
 	Yellow with a long, pointed snout, it picks food out of crevices.
 Gelbbarsch
 	Yellow perch
+gelbem Glas
+	Yellow glass
 Gelbschwanzmakrele
 	Amberjack
 Gelbstreifen-Clownfisch
@@ -1126,10 +1248,16 @@ Geschnittenes Gras
 # {0} logName
 Geschälter {0}
 	Stripped {0}
+Gesprungene Glocke
+	Cracked bell
 Gestampfte Erde
 	Rammed earth
 gestampfter Erde
 	Rammed earth
+Gestapelte Kisten
+	Stacked crates
+Gestapelte Tontöpfe
+	Stacked clay pots
 Gestapelter Bambus
 	Stacked bamboo
 gesund
@@ -1160,6 +1288,8 @@ Gifthäubling
 	Funeral bell
 Ginster
 	Broom
+Glas
+	Glass
 Glasaugenbarsch
 	Walleye
 Glasblock
@@ -1168,6 +1298,8 @@ Glasdach
 	Glass roof
 Glasdach-Schräge
 	Glass roof slope
+Glaskolben
+	Glass flasks
 Glasscheibe
 	Glass pane
 Glasschwamm
@@ -1244,6 +1376,8 @@ Grau mit dunklen Streifen und kräftigen Zähnen knackt er Muschelschalen.
 	Grey with dark stripes and strong teeth, it cracks open shells.
 Grau und gedrungen steht er tief im offenen Meer.
 	Grey and stocky, it holds deep in the open sea.
+grauen Tonschindeln
+	Gray clay shingle
 grauen Ziegeln
 	Gray brick
 Grauer
@@ -1263,6 +1397,8 @@ Greift an mit: {0}.
 	Attacks with: {0}.
 Greift nicht an.
 	Does not attack.
+Grenadierschicht
+	Soldier course
 Griff formen
 	Shape the grip
 # {0} woods[w].Name
@@ -1282,6 +1418,8 @@ Großer Windrotor mit {0} ({1} × {2})
 	Large wind rotor with {0} ({1} × {2})
 Großer Windrotor ohne Segel
 	Large wind rotor without sails
+Großes Lagerfass
+	Large storage cask
 Großes Wasserrad (5 × 5)
 	Large water wheel (5 × 5)
 # {0} s.Level, {1} LargeWheelStages
@@ -1305,10 +1443,14 @@ grün
 	green
 Grün und golden mit hoher Stirn rast sie dicht unter der Fläche.
 	Green and gold with a high forehead, it races just below the surface.
+grünem Glas
+	Green glass
 Grüner Bambus
 	Green bamboo
 Grüner Knollenblätterpilz
 	Death cap
+Grünspanblech
+	Verdigris sheet
 Gurtbett
 	Strap bed
 Gussform
@@ -1388,6 +1530,8 @@ hellblond
 	light blond
 hellbraun
 	light brown
+hellbraunen Tonschindeln
+	Light brown clay shingle
 hellbraunen Ziegeln
 	Light brown brick
 Helle gestampfte Erde
@@ -1400,6 +1544,8 @@ heller verdichteter Erde
 	Light packed earth
 Henne
 	Hen
+Herabgestürzter Kronleuchter
+	Fallen chandelier
 Herbst
 	Fall
 Herd
@@ -1408,6 +1554,8 @@ Herd mit Bratenwender
 	Spit stove
 Hering
 	Herring
+Herrschaftstisch
+	Lord's table
 Hier gestorben
 	Died here
 Hier lagerte jemand vor langer Zeit: kalte Feuerstelle, Trockengestelle und ein Windschirm aus Flechtwerk; in der Hütte liegt oft eine Truhe mit Feuersteinwerkzeugen und Fellen.
@@ -1447,6 +1595,12 @@ Hochspannung
 	High voltage
 Hoflampe
 	Yard lamp
+Hohe Holztür
+	Tall wooden door
+Hohe Tür
+	Tall door
+Hoher Krug
+	Tall jug
 Hohes Gras
 	Tall grass
 Hohes Laichkraut
@@ -1463,8 +1617,16 @@ Holzleiter
 	Wooden ladder
 Holzrinne
 	Wooden flume
+Holzsplitter
+	Splintered wood
 Holztisch
 	Wooden table
+Holztor 2×2
+	Wooden gate 2×2
+Holztor 2×3
+	Wooden gate 2×3
+Holztor 2×4
+	Wooden gate 2×4
 Holztür
 	Wooden door
 Honigschleuder
@@ -1513,6 +1675,8 @@ Im Tiegel
 # {0} string.Join(", ", melting)
 Im Tiegel: {0}
 	In the crucible: {0}
+In alten Ruinen der Welt abbauen (Kupferspitzhacke), in den Mauern und am Boden verfallener Werkstätten und Türme
+	Mine it in the old ruins of the world (copper pickaxe), in the walls and floors of decayed workshops and towers
 in das
 	into the
 # {0} trees
@@ -1612,6 +1776,9 @@ Kaninchenhäsin
 	Doe rabbit
 Kaninchenrammler
 	Buck rabbit
+# {0} wood.Name
+Kantholzecke aus {0}
+	{0} squared timber corner
 Kapelle
 	Chapel
 Kaphase
@@ -1683,8 +1850,14 @@ Kerze
 	Candle
 Kerzenhalter
 	Candle holder
+Kerzenleuchter
+	Candelabrum
+Kerzenstummel
+	Candle stubs
 Kesselblech
 	Boiler plate
+Kettenhaufen
+	Heap of chains
 Kettenhecht
 	Chain pickerel
 Kiefer
@@ -1716,10 +1889,20 @@ Kiste
 # {0} wood
 Kiste aus {0}
 	{0} crate
+Kiste voll Kram
+	Crate of junk
+Kiste voller Töpfe
+	Crate of pots
 Kitz
 	Fawn
 Klappbett
 	Folding bed
+Klares Glas in Bleiruten mit einem Holzrahmen. Mehrere nebeneinander und übereinander teilen sich den Rahmen. Lässt Tageslicht durch und schließt einen Raum ab
+	Clear glass in lead cames with a wooden frame. Several next to and above each other share the frame. Lets daylight through and closes a room
+Kleiderständer
+	Coat stand
+Kleine alte Kiste
+	Small old crate
 Kleines Wasserrad (3 × 3)
 	Small water wheel (3 × 3)
 # {0} s.Level - 1, {1} SmallStages.Length
@@ -1731,6 +1914,8 @@ Klinge schleifen
 	Sharpen the blade
 Klinge treiben
 	Beat the blade into shape
+Klinker
+	Clinker brick
 Klopfen
 	Knapping
 Klotzbeute
@@ -1740,6 +1925,8 @@ Klüftling
 # {0} animal
 Knochen ({0})
 	Bones ({0})
+Knochenhaufen
+	Heap of bones
 Knurrhahn
 	Gurnard
 Kohl
@@ -1762,6 +1949,8 @@ Konglomeratquadern
 	Conglomerate ashlar
 Konstruktionsblock
 	Construction block
+Kopfschicht
+	Header course
 Korallenfels, altrosa
 	Coral rock, dusty pink
 Korallenfels, ocker
@@ -1812,6 +2001,8 @@ Kupferner Fackelhalter
 	Copper torch holder
 kupferrot
 	copper red
+Kupferschindeln
+	Copper shingles
 Kupferzeit
 	Copper Age
 Kupplung (ausgerückt)
@@ -1820,6 +2011,8 @@ Kupplung (eingerückt)
 	Clutch (engaged)
 kurz
 	short
+Kurze Stirnseiten der Ziegel: vier Läufer- oder Grenadierschichten im Quadrat. Für Bänder und Muster
+	The short ends of the bricks: four stretcher or soldier courses in a square. For bands and patterns
 Köcher
 	Quiver
 Kühlschrank
@@ -1873,6 +2066,10 @@ Lang und schmal mit einem Maul voller Zähne schießt er auf Fische los.
 	Long and slim with a mouth full of teeth, it darts at other fish.
 langer Bart
 	long beard
+Langtisch mit blauem Läufer
+	Long table with blue runner
+Langtisch mit rotem Läufer
+	Long table with red runner
 Lastkahn
 	Barge
 Laterne
@@ -1907,6 +2104,12 @@ leer
 	empty
 Leerer Ambossklotz
 	Empty anvil block
+Leerer Kessel
+	Empty cauldron
+Leeres Stehpult
+	Empty lectern
+Leeres Wandregal
+	Empty wall shelf
 Legenest
 	Nest box
 Lehmbackofen
@@ -1978,6 +2181,8 @@ Loses Weißbleierz
 	Loose cerussite
 Luft
 	Air
+Lumpenhaufen
+	Heap of rags
 Lunte anbringen
 	Attach the match cord
 Luntenschloss einsetzen
@@ -1998,6 +2203,8 @@ Lärchenstamm
 	Larch log
 Läufe
 	Barrels
+Läuferschicht
+	Stretcher course
 läuft aus
 	running out
 # {0} SprinklerUse:0
@@ -2047,6 +2254,8 @@ Maniok
 	Cassava
 Margerite
 	Daisy
+Marktstandtheke mit Tuch
+	Market counter with cloth
 Marmor
 	Marble
 Marmor abbauen: weiß mit grauen Schlieren, zwischen verkipptem Schiefer im Faltengürtel und als Linse im Gneis. Braucht eine Kupferspitzhacke; die Mühle macht Kalk daraus
@@ -2122,6 +2331,8 @@ Morsche Achse
 	Rotten axle
 Morsche Windradnabe
 	Rotten wind rotor hub
+Morscher Trog
+	Rotten trough
 # {0} name
 Morscher {0}stumpf
 	Rotten {0} stump
@@ -2237,8 +2448,12 @@ oliv
 	olive
 Orange
 	=
+orange
+	Orange
 Orangefarben
 	Orange
+orangen Tonschindeln
+	Orange clay shingle
 orangen Ziegeln
 	Orange brick
 Orgelkaktus
@@ -2258,6 +2473,8 @@ Pastinake
 	Parsnip
 Patronen
 	Cartridges
+Peilscheibe
+	Sighting disc
 Pelzsack
 	Pelt sleeping bag
 Pferdeschwanz
@@ -2378,6 +2595,8 @@ Qualle
 	Jellyfish
 Quarzgang
 	Quartz vein
+Quarzglas
+	Quartz glass
 Quarzkristalle
 	Quartz crystals
 Quastenflosser
@@ -2390,9 +2609,13 @@ Radleuchter
 	Wheel chandelier
 Rammler
 	Buck
+Rauchquarzglas
+	Smoky quartz glass
 # {0} wood
 Rautenförmige Geweihhalterung aus {0}
 	{0} diamond antler mount
+Rechenbrett
+	Abacus
 Regal
 	Shelf
 Regenbogenforelle
@@ -2426,6 +2649,8 @@ reife Beeren fallen um 35 % früher
 	ripe berries fall 35% sooner
 reife Beeren hängen 35 % länger
 	ripe berries stay on 35% longer
+Reihe alter Bücher
+	Row of old books
 Reiher
 	Heron
 Reis
@@ -2500,10 +2725,28 @@ Rosa Helmling
 	Pink bonnet
 Rosarot mit silbrigem Bauch hält er sich nah am Grund.
 	Rosy red with a silvery belly, it keeps close to the bottom.
+Rosenquarzglas
+	Rose quartz glass
 Rosenseitling
 	Pink oyster mushroom
 rosig
 	rosy
+Rostige Eisentonne
+	Rusty iron drum
+Rostige Hängekette
+	Rusty hanging chain
+Rostige Laterne
+	Rusty lantern
+Rostige Werkzeuge
+	Rusty tools
+Rostiger Eisenblock
+	Rusty iron block
+Rostiger Nietenblock
+	Rusty riveted block
+Rostiger Schraubstock
+	Rusty vice
+Rostiges Eisenbett
+	Rusty iron bedstead
 Rot
 	Red
 rot
@@ -2518,6 +2761,10 @@ Rotbauchpiranha
 	Red-bellied piranha
 Rote Johannisbeeren
 	Red currants
+rotem Glas
+	Red glass
+roten Tonschindeln
+	Red clay shingle
 Roter Johannisbeersteckling
 	Red currant cutting
 Roter Johannisbeerstrauch
@@ -2544,12 +2791,16 @@ Rumpf
 	Hull
 Rund und voller Stacheln schwimmt er gemächlich am Riff.
 	Round and full of spines, it paddles slowly about the reef.
+Runder Grabstein
+	Round headstone
 Runzeliges Samthäubchen
 	Fool's conecap
 Rutsche
 	Chute
 Rußclownfisch
 	Sooty clownfish
+Räuchergefäß
+	Censer
 Räuchergestell
 	Smoking rack
 Räucherpfanne
@@ -2621,6 +2872,8 @@ Scheibe
 	Pane
 Schellfisch
 	Haddock
+Scherbenhaufen
+	Heap of shards
 Schiefer
 	Slate
 Schieferdach
@@ -2666,6 +2919,8 @@ Schmelzofen
 	Smelting furnace
 Schmied
 	Blacksmith
+Schmiedeeisernes Gitter
+	Wrought-iron railing
 schmilzt nicht
 	does not melt
 # {0} LastsText(v.Hours)
@@ -2711,6 +2966,10 @@ Schraubenziege
 	Markhor
 Schreibtisch
 	Desk
+Schreinerzeug
+	Joiner's tools
+Schriftrollen
+	Scrolls
 Schriftrollenregal
 	Scroll rack
 # {0} wood
@@ -2743,6 +3002,8 @@ Schwarzcrappie
 	Black crappie
 Schwarze Johannisbeeren
 	Black currants
+schwarzen Tonschindeln
+	Black clay shingle
 schwarzen Ziegeln
 	Black brick
 Schwarzer Johannisbeersteckling
@@ -2782,6 +3043,8 @@ Schöpft {0} l/min
 	Scoops {0} l/min
 Schürfgrube
 	Prospecting pit
+Sechs Stämme mit dem Beil spalten. Setzen wie einen Stamm: an die Seite legt er sich hin.
+	Split six logs with the axe. Place like a log: against a side it lies down.
 Seeanemone
 	Sea anemone
 Seefeder
@@ -2903,6 +3166,8 @@ Stampflehm
 	Cob
 Standkorb
 	Standing basket
+Standpfosten mit Korb
+	Stall post with basket
 Stange
 	Rod
 starke Wurzeln
@@ -2920,8 +3185,12 @@ Steckling: mit dem Messer schneiden
 	Cutting: take it with the knife
 Steckregal
 	Branch shelf
+Stehende Ziegel nebeneinander: zwei Läuferschichten übereinander. Gut für Sockel, Stürze und Ränder
+	Upright bricks side by side: two stretcher courses stacked. Good for plinths, lintels and edges
 Stehlampe
 	Floor lamp
+Stehpult mit Folianten
+	Lectern with folios
 # {0} at.X, {1} at.Y, {2} at.Z
 Steht still: bei {0} {1} {2} ist etwas im Weg
 	Stopped: something is in the way at {0} {1} {2}
@@ -2938,6 +3207,8 @@ Steht still: {0}
 	Stopped: {0}
 Stein
 	Stone
+Steinerne Statue
+	Stone statue
 Steingeiß
 	Alpine ibex doe
 Steiniger Sand
@@ -2958,6 +3229,10 @@ Steinsarg
 	Stone Coffin
 Steinschlagplatz
 	Knapping site
+Steinschutt
+	Stone rubble
+Steintafel mit Zeichen
+	Stone tablet with signs
 Steintisch
 	Stone table
 Steinweg
@@ -3105,6 +3380,9 @@ Tod
 	Death
 Ton
 	Clay
+# {0} Kinds[k].Colour
+Tonschindeln ({0})
+	Clay shingles ({0})
 Tonstein
 	Claystone
 Tonstein abbauen: rotbraun und dünn geschichtet, in Becken, unter der Tafel und zwischen alten Lavaströmen. Braucht eine Kupferspitzhacke
@@ -3113,8 +3391,16 @@ Tonsteingeröll
 	Claystone rubble
 Tonsteinquadern
 	Claystone ashlar
+Tor 2×2
+	Gate 2×2
+Tor 2×3
+	Gate 2×3
+Tor 2×4
+	Gate 2×4
 Torf
 	Peat
+Torflügel
+	Gate leaf
 Totentrompete
 	Black trumpet
 Tragflügel
@@ -3161,8 +3447,12 @@ trägt reich
 	heavy bearer
 trägt schwach
 	light bearer
+Trümmerschutt
+	Mixed debris
 Tuffquadern
 	Tuff ashlar
+Töpferstand
+	Potter's stall
 # {0} wood
 Tür aus {0}
 	{0} door
@@ -3174,6 +3464,8 @@ Türkis
 	Turquoise
 Uhrwerklampe
 	Clockwork lamp
+Umgekippter Stuhl
+	Toppled chair
 Umspanner
 	Transformer
 Unangezündete Fackel
@@ -3190,6 +3482,8 @@ unbekanntes Format
 	unknown format
 Ungültige Klimakarte
 	Invalid climate map
+Unrat
+	Refuse
 unten
 	down
 unter einer Stunde
@@ -3206,10 +3500,14 @@ Verdorben
 	Spoiled
 Verfallene Hütte
 	Ruined hut
+Verfallenes Bett
+	Collapsed bed
 Verkohlte Reste
 	Charred remains
 Verlassene Schmiede
 	Abandoned smithy
+Verlassener Gemüsestand
+	Abandoned vegetable stall
 Verlassenes Lager
 	Abandoned camp
 Verrostete Dampfmaschine
@@ -3228,10 +3526,14 @@ Verschneit
 	Snowy
 Verschneites Eis
 	Snow-covered ice
+Verschnürter Sack
+	Tied sack
 Verschossen
 	When shot
 Verschossen (zum Schaden von Bogen oder Armbrust)
 	When shot (added to the damage of the bow or crossbow)
+Verstaubte Vorratsgläser
+	Dusty storage jars
 Verstellbett
 	Adjustable bed
 Versunkener Ast
@@ -3242,12 +3544,18 @@ Verteilergetriebe
 	Distribution gearbox
 Verwelkte Kürbisranke
 	Withered pumpkin vine
+Verwittertes Grabkreuz
+	Weathered grave cross
+Verwittertes Händlerschild
+	Weathered trader's sign
 Verzweigtes Eichenlaub
 	Branching oak leaves
 viel
 	a lot
 Violett
 	Purple
+violettem Glas
+	Violet glass
 Violetter Dickfuß
 	Violet webcap
 Vitrine
@@ -3263,6 +3571,18 @@ Voller Bienenkorb
 	Full skep
 von Hand
 	by hand
+Von Viertelstämmen die Rinde mit dem Messer abziehen. Setzen wie einen Stamm: an die Seite legt er sich hin.
+	Strip the bark from quarter logs with a knife. Place like a log: against a side it lies down.
+Vordach aus Brettern
+	Plank awning
+Vordach aus Fellen
+	Pelt awning
+Vordach aus Leinen
+	Linen awning
+Vordach, blau gestreift
+	Awning, blue stripes
+Vordach, rot gestreift
+	Awning, red stripes
 Vorn gelb und hinten tiefblau zupft er an den Korallen.
 	Yellow in front and deep blue behind, it nibbles at the corals.
 Vorrat knapp
@@ -3273,6 +3593,8 @@ Wachstuchsack
 	Waxed cloth sleeping bag
 Wachturm-Ruine
 	Watchtower ruin
+Wackliger Hocker
+	Wobbly stool
 Waffenbank
 	Gunsmith's bench
 Wal
@@ -3295,10 +3617,14 @@ Walzwerk
 	Rolling mill
 Wandbett
 	Wall bed
+Wandfesseln
+	Wall manacles
 Wandgeweih
 	Wall antlers
 Wandleuchter
 	Wall sconce
+Wandregal mit Krügen
+	Wall shelf with jars
 Warmer Schlot
 	Warm vent
 Wartet: Ergebnisfeld voll.
@@ -3385,6 +3711,8 @@ Werkstück
 	Workpiece
 Werkzeug
 	Tool
+Werkzeugbrett
+	Tool board
 Werkzeuggürtel
 	Tool belt
 Werkzeugwand
@@ -3487,12 +3815,24 @@ Zementationsofen
 	Cementation furnace
 Zementierkiste
 	Cementation chest
+Zerborstene Kiste
+	Smashed crate
+Zerbrochener Grabstein
+	Broken headstone
+Zerbrochener Tisch
+	Broken table
 Zerbrochenes Zahnrad
 	Broken gear
 Zerfallene Lehmöfen mit Schlackehaufen, der Rest eines Kohlemeilers und ein Werkplatz, von dessen Amboss nur der Klotz geblieben ist; zwischen Ofen und Mauer steht eine reiche Truhe.
 	Crumbled clay furnaces with slag heaps, the remains of a charcoal mound and a work area whose anvil is gone except for the block; between furnace and wall stands a rich chest.
 Zerlegen
 	Take apart
+Zerschlagene Statue
+	Shattered statue
+Zerschlissener Blasebalg
+	Torn bellows
+Zersprungener Amboss
+	Split anvil
 Zersprungener Mahlstein
 	Cracked millstone
 Zicklein
@@ -3519,6 +3859,26 @@ Ziegelmauer
 	Brick wall
 Ziegeln
 	Brick
+Ziegelschutt
+	Brick rubble
+Ziegelverband mit liegenden Ziegeln: aus vier Ziegelmauern derselben Farbe, oder aus zwei nebeneinandergelegten Kopf- oder Grenadierschichten
+	Brickwork with lying bricks: from four brick walls of the same colour, or from two header or soldier courses laid side by side
+Zierat: Gelehrtenkram
+	Decor: scholar's things
+Zierat: Ketten, Statuen, Gräber
+	Decor: chains, statues, graves
+Zierat: Kisten und Töpfe
+	Decor: crates and pots
+Zierat: Lampen und Leuchter
+	Decor: lamps and candlesticks
+Zierat: Markt
+	Decor: market
+Zierat: Möbel
+	Decor: furniture
+Zierat: Schutt
+	Decor: rubble
+Zierat: Werkstatt
+	Decor: workshop
 Zink
 	Zinc
 Zinkblende (im Gestein)
@@ -3607,6 +3967,9 @@ Zündhütchen setzen
 # {0} kind.Name
 {0} (unter Dampf)
 	{0} (under steam)
+# {0} what, {1} from
+{0} aus {1}
+	{1} {0}
 # {0} length
 {0} Block, kein Erz
 	{0} block, no ore
@@ -3818,6 +4181,10 @@ Zündhütchen setzen
 	Jack-o'-lantern
 Öllampe
 	Oil lamp
+Überlappende Dachziegel als ganzer Block: vier Ziegel derselben Farbe geben zwei. Auch als Treppe und Halbblock
+	Overlapping roof tiles as a full block: four tiles of the same colour give two. Also as stairs and slab
+Überlappende Schindeln aus Kupferblech als ganzer Block: drei Bleche und ein Hammer geben vier. Auch als Treppe und Halbblock
+	Overlapping copper sheet shingles as a full block: three plates and a hammer give four. Also as stairs and slab
 # {0} dir
 Übertragung (getrennt){0}
 	Transmission (disconnected){0}

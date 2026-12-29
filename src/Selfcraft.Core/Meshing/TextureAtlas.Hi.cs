@@ -85,7 +85,9 @@ public static partial class TextureAtlas
     {
         int b = BaseTile(tile);
         if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood); // Möbel in anderen Hölzern
+        if (World.BigGates.IsIconTile(b)) return ModelIconPixel(b, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
+        if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
         if (Styled(b, x, y) is { } styled) return styled; // Vintage-Ton: neu gezeichnete Blöcke (TextureAtlas.Style.cs)
         if (ArmorTexel(b, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs)
         if (HealingTexel(b, x, y) is { } healing) return healing; // Heilmittel (TextureAtlas.Healing*.cs), ganz hinten

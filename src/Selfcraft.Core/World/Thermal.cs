@@ -62,7 +62,7 @@ public static class Thermal
 
     /// <summary>Steht hier etwas offen, das einen Raum trotzdem abgrenzt: Tür, Tor, Luke, Fenster, Lüftungsklappe?</summary>
     public static bool Shuts(ushort id) =>
-        Doors.IsDoor(id) && Doors.IsOpen(id) || Gates.Is(id) && Gates.IsOpen(id) || Glazing.IsCasement(id) && Glazing.IsOpen(id) || Glazing.IsOpenVent(id);
+        Doors.IsDoor(id) && Doors.IsOpen(id) || Gates.Is(id) && Gates.IsOpen(id) || BigGates.Is(id) && BigGates.Decode(id) is { Open: true, Ahead: 0 } || Glazing.IsCasement(id) && Glazing.IsOpen(id) || Glazing.IsOpenVent(id);
 
     /// <summary>Gestein oder Erde.</summary>
     public static bool IsGround(ushort id) =>

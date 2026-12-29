@@ -111,7 +111,7 @@ public static class StoneCopperStructureTests
         {
             if (id == BlockIds.Air) continue;
             var (x, y, z) = ToPlan(p, pos);
-            if (y >= 1) set.Add((x, y, z, id));
+            if (y >= 1) set.Add((x, y, z, Clutter.Turned(id, -p.Rotation))); // Zierat dreht sich mit dem Bau: verglichen in der Richtung des Plans
         }
         return set;
     }

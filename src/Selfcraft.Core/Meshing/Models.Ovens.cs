@@ -27,6 +27,7 @@ public static partial class Models
         or BlockRegistry.TileLampFlame // Flamme einer Lampe in der Hand und am Boden
         || QuenchGlows(tile) // glühendes Metall (Models.Quench.cs)
         || BlockRegistry.IsCaveGlow(tile) // Leuchtpilze und Glühwürmchen
+        || Clutter.IsGlowTile(tile) // Zierat: erleuchtetes Laternenglas, Glut in der Feuerschale
         || ElectricLineGlows(tile) // Strom: Glaskolben, Lampenschirm, Ladelampen des Akkus
         || ControlsGlows(tile) // Steuerkasten: Lämpchen und Schauzeichen
         || CellsGlow(tile) // Denkendes Lager: Lämpchen und Anzeigen

@@ -55,3 +55,6 @@ oak
 Im Trog: {0} {1}
 Fertig: {0} {1}
 tile == {0}
+amphora
+bust
+toolrack

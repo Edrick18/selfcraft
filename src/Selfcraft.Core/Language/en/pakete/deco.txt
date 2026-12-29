@@ -278,8 +278,6 @@ Bücherregal mit Mittelwand
 	Bookshelf with a divider
 Bücherregal mit vier Fächern
 	Bookshelf with four compartments
-cremefarben
-	cream
 # {0} RoofColorNames[c]
 Dachziegel ({0})
 	Roof tile ({0})
@@ -529,20 +527,14 @@ Moosbeeren färben Wasser im Fass rosa: je Liter eine Beere, {0} Spielstunden. D
 	Cranberries turn water in a barrel pink: one berry per liter, {0} game hours. Mordanted linen turns pink in it.
 Muschelkette
 	Seashell necklace
-orange
-	Orange
 Orangefarbener Lehmputzblock
 	Orange daub block
 Orange|Bauxit mit Ton
 	Orange|Bauxite with clay
 Perlenkette
 	Pearl necklace
-Quarzglas
-	Quartz glass
 Rauchquarz
 	Smoky quartz
-Rauchquarzglas
-	Smoky quartz glass
 Rauchquarzkristalle
 	Smoky quartz crystals
 # {0} TerrainGenerator.CrystalDepth
@@ -594,8 +586,6 @@ Rosenquarz
 # {0} TerrainGenerator.CrystalDepth
 Rosenquarz und Rauchquarz wachsen als leuchtende Kristallgruppen in Höhlen, ab {0} Blöcken Tiefe und nur in seltenen Nestern. Sie stehen am Boden oder hängen von der Decke.
 	Rose quartz and smoky quartz grow as glowing crystal clusters in caves, from {0} blocks deep and only in rare nests. They stand on the floor or hang from the ceiling.
-Rosenquarzglas
-	Rose quartz glass
 Rosenquarzkristalle
 	Rose quartz crystals
 # {0} TerrainGenerator.CrystalDepth

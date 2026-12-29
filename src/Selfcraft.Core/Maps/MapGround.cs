@@ -22,13 +22,13 @@ public enum MapKind : byte
 /// <paramref name="Top"/>: seine Höhe. <paramref name="Ground"/>: der Boden darunter, also unter der Krone eines Baums oder der Grund eines
 /// Gewässers; sonst gleich <paramref name="Top"/>.
 /// </summary>
-public readonly record struct MapColumn(ushort Block, byte Top, byte Ground);
+public readonly record struct MapColumn(int Block, byte Top, byte Ground);
 
 /// <summary>Sucht zu jeder Säule den obersten sichtbaren Block. Was man auf einer Karte nicht sähe (Halme, lose Steine, Fackeln), zählt nicht.</summary>
 public static class MapGround
 {
     /// <summary>Auf dem Block liegt Schnee.</summary>
-    public const ushort Snowy = 0x8000;
+    public const int Snowy = 0x10000; // über allen Kennungen (ushort): Blöcke gibt es auch ab 32768
 
     /// <summary>Als was ein Block von oben zählt.</summary>
     internal enum Seen : byte { Nothing, Solid, Tree, Liquid, Snow }
@@ -45,7 +45,9 @@ public static class MapGround
             ushort id = (ushort)i;
             if (!BlockRegistry.Exists(id)) continue;
             var def = BlockRegistry.Get(id);
-            kinds[i] = SnowLayers.Is(id) ? Seen.Snow
+            // Ruinen-Zierat zählt nie: seine Kennungen (ab 34000) trügen sonst das Bit <see cref="Snowy"/>
+            kinds[i] = Clutter.Is(id) ? Seen.Nothing
+                : SnowLayers.Is(id) ? Seen.Snow
                 : BlockRegistry.IsLiquid(id) ? Seen.Liquid
                 : def.Material == BlockMaterial.Leaves || Trees.IsLog(id) ? Seen.Tree
                 : id >= BlockIds.DetailFrom && id < BlockIds.DetailFrom + BlockIds.DetailCount && !BlockIds.IsErratic(id) || BlockIds.IsRubble(id) ? Seen.Nothing // Geröll, Reisig, Stümpfe
@@ -106,7 +108,7 @@ public static class MapGround
                     }
                     else
                     {
-                        into[i] = new MapColumn((ushort)(id | (snowy[i] ? Snowy : 0)), height, here == Seen.Solid ? height : (byte)0);
+                        into[i] = new MapColumn(id | (snowy[i] ? Snowy : 0), height, here == Seen.Solid ? height : (byte)0);
                         if (here != Seen.Solid)
                         {
                             found[i] = here;
@@ -130,7 +132,7 @@ public static class MapGround
     private static MapKind[] BuildClasses()
     {
         var classes = new MapKind[ushort.MaxValue + 1];
-        for (int i = 0; i < Snowy; i++)
+        for (int i = 0; i <= ushort.MaxValue; i++)
         {
             ushort id = (ushort)i;
             if (BlockRegistry.Exists(id)) classes[i] = Classify(id, BlockRegistry.Get(id));
@@ -158,9 +160,9 @@ public static class MapGround
         id is BlockIds.Cob or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || Charring.IsCoal(id) || Earthen.Is(id);
 
     /// <summary>Art einer Säule. Schnee auf offenem Land macht es weiß; ein verschneiter Wald bleibt Wald, ein verschneites Dach ein Dach.</summary>
-    public static MapKind KindOf(ushort block)
+    public static MapKind KindOf(int block)
     {
-        var kind = Classes[block & ~Snowy];
+        var kind = Classes[block & ushort.MaxValue];
         return (block & Snowy) != 0 && kind is not (MapKind.Leafy or MapKind.Needles or MapKind.Built) ? MapKind.Snow : kind;
     }
 }

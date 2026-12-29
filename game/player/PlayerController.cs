@@ -686,7 +686,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Selfcraft.Core.World.Gates.Is(id) || Fences.Is(id) || Glazing.IsThin(id) || Selfcraft.Core.World.Shapes.Is(id))
+        if (Selfcraft.Core.World.Gates.Is(id) || Selfcraft.Core.World.BigGates.Is(id) || Fences.Is(id) || Glazing.IsThin(id) || Selfcraft.Core.World.Shapes.Is(id))
         {
             // Falltür, Tor, Zaun, Scheibe, Fenster, Treppe und Halbblock: ganz über der Faust (Daumen und Zeigefinger stünden sonst durch die Platte), die Vorderseite schräg zum Auge;
             // die Falltür liegt flach und kippt darum mit der Oberseite zum Auge
@@ -1348,6 +1348,13 @@ public partial class PlayerController : Node3D
                 _placeTimer = 0.3;
                 return;
             }
+            // Ruinen-Zierat: mit Pechleim wiederherstellen (einmal je Klick)
+            if (held.Id == ItemIds.Pitch && Clutter.IsBrittle(id) && !KeyMap.Held(GameAction.Sneak))
+            {
+                _client.UseBlock(hit.Block);
+                _placeTimer = 1e9;
+                return;
+            }
             // Schmuck: einen Blumentopf über eine Pflanze stülpen, einen Wandbehang nach unten verlängern
             if (Decor.TakesClick(held.Id, id) && !KeyMap.Held(GameAction.Sneak))
             {
@@ -1911,6 +1918,11 @@ public partial class PlayerController : Node3D
                 var g = Gates.Is(slim) ? Gates.Frame(_client.World, hit.Block, slim) : Bodies.Is(slim) ? Bodies.Frame(_client.World, hit.Block, slim) : Glazing.Frame(_client.World, hit.Block, slim);
                 _selection.Position += new Vector3(g.X0, g.Y0, g.Z0) / 16;
                 _selection.Scale = new Vector3(g.X1 - g.X0, g.Y1 - g.Y0, g.Z1 - g.Z0) / 16;
+            }
+            else if (Selfcraft.Core.World.BigGates.Is(_client.World.GetBlock(hit.Block)) && Selfcraft.Core.World.BigGates.Frame(_client.World, hit.Block) is { } leaf)
+            {
+                _selection.Position += new Vector3(leaf.X0, leaf.Y0, leaf.Z0) / 16; // großes Tor: Rahmen um den ganzen Flügel
+                _selection.Scale = new Vector3(leaf.X1 - leaf.X0, leaf.Y1 - leaf.Y0, leaf.Z1 - leaf.Z0) / 16;
             }
             else if (Doors.IsDoor(_client.World.GetBlock(hit.Block)))
             {

@@ -90,7 +90,7 @@ public sealed class MapSheet(SheetKey key, byte[] pixels, bool empty, int stamp)
                 int patch = patches[cell];
                 if (step == 1)
                 {
-                    var column = new MapColumn(t.Blocks[i], t.Tops[i], t.Grounds[i]);
+                    var column = t.Column(i);
                     int rgb = MapPalette.ColorOf(column, temperature, rain, patch);
                     Set(w, pz * Side + px, rgb >> 16, rgb >> 8 & 255, rgb & 255, column.Top, column.Ground, (int)MapGround.KindOf(column.Block));
                     continue;
@@ -100,7 +100,7 @@ public sealed class MapSheet(SheetKey key, byte[] pixels, bool empty, int stamp)
                 for (int k = 0; k < n; k++)
                 {
                     int at = i + k / step * MapTile.Size + k % step;
-                    var column = new MapColumn(t.Blocks[at], t.Tops[at], t.Grounds[at]);
+                    var column = t.Column(at);
                     int rgb = MapPalette.ColorOf(column, temperature, rain, patch);
                     r += rgb >> 16; g += rgb >> 8 & 255; b += rgb & 255;
                     top += column.Top; ground += column.Ground;

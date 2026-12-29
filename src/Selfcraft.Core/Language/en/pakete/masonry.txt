@@ -7,6 +7,8 @@ Alte Mauern
 	Old walls
 Bauxit
 	Bauxite
+Bruchstein
+	Cobblestone
 # {0} names[r].Of
 Bruchstein aus {0}
 	{0} cobblestone
@@ -54,6 +56,8 @@ In alten Anlagen unter der Erde stehen sie schon in den Wänden.
 	In old underground sites you will find them already in the walls.
 Kimberlit
 	Kimberlite
+Kreidebruchstein
+	Chalk cobblestone
 Mauern aus jedem Gestein
 	Walls of every rock
 Mit Hammer und Meißel: vier Blöcke Gestein um zwei Mörtel geben 4 Fliesen mit Rautenmuster
@@ -108,3 +112,6 @@ Verwittertes poliertes {0}
 	Weathered polished {0}
 zwei Bauxit
 	two bauxite
+# {0} Names[rock].Of
+{0}bruchstein
+	{0} cobblestone

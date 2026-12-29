@@ -341,6 +341,22 @@ Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Gali
 	Wooden doors, trapdoors, wooden ladders, crates, cupboards, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
 Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte).
 	With power, a door drive opens them by itself (see Electric lamps and devices).
+Große Holztore
+	Large wooden gates
+Ein großes Tor ist ein einziger Flügel über mehrere Blöcke, mit Brettern und Nägeln in jedem Holz gebaut: hohe Tür (1 × 3) und Tore mit 2 × 2, 2 × 3 und 2 × 4 Blöcken.
+	A large gate is a single leaf spanning several blocks, built from planks and nails in every wood: the tall door (1 × 3) and gates of 2 × 2, 2 × 3 and 2 × 4 blocks.
+Zum Setzen muss das ganze Tor Platz haben und auf festem Boden stehen. Es belegt das angeklickte Feld und die Felder rechts davon und darüber.
+	To place it, the whole gate needs room and solid ground below. It takes up the clicked cell and the cells to the right of it and above it.
+Rechtsklick auf eine beliebige Stelle öffnet und schließt es, ein Hebel daneben und ein Türantrieb auch.
+	Right-click anywhere on it to open and close it; a lever beside it and a door drive do the same.
+Offen steht der Flügel an der Angelseite. Bei 2 Blöcken Breite ragt er einen Block nach vorn: Ist dort etwas, geht das Tor nicht auf.
+	Open, the leaf stands on the hinge side. A gate 2 blocks wide reaches one block forward: if something is there, it will not open.
+Zu geht es nur, wenn niemand in der Öffnung steht.
+	It only closes when nobody is standing in the opening.
+Abbauen oder Sprengen an einer Stelle nimmt das ganze Tor mit und gibt ein Tor zurück.
+	Breaking or blasting it anywhere takes the whole gate and gives back one gate.
+Setzt du ein gleich großes Tor rechts neben ein vorhandenes, hängt seine Angel rechts: Beide Flügel gehen dann zusammen auf.
+	Place a gate of the same size to the right of an existing one and it is hinged on the right: both leaves then open together.
 Falltüren und Tore
 	Trapdoors and gates
 Rechtsklick öffnet und schließt sie, ein Hebel daneben und ein Türantrieb auch. Zu gehen sie nur, wenn niemand im Weg steht.

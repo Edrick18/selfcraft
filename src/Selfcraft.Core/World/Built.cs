@@ -37,12 +37,13 @@ public static class Built
     /// Himmelslicht hindurchlässt, braucht dazu <see cref="BlockDef.LightOpacity"/> 15.
     /// </summary>
     public static int Gaps(ushort id, Func<int, int, int, ushort> near) =>
-        Shapes.Is(id) ? Shapes.Gaps(Shapes.Octants(id, Shapes.Mask(id, near))) : Roofs.Is(id) ? Roofs.Gaps(id, Roofs.Mask(id, near)) : AllGaps;
+        Shapes.IsGlassSlab(id) ? AllGaps
+        : Shapes.Is(id) ? Shapes.Gaps(Shapes.Octants(id, Shapes.Mask(id, near))) : Roofs.Is(id) ? Roofs.Gaps(id, Roofs.Mask(id, near)) : AllGaps;
 
     private const int AllGaps = (1 << 24) - 1;
 
     /// <summary>Kurztext im Nachschlagewerk.</summary>
-    public static string Help(ushort id) => Shapes.Is(id) ? Items.ShapeItems.Help(id) : Roofs.Is(id) ? Items.RoofingItems.Help(id) : "";
+    public static string Help(ushort id) => Shapes.Is(id) ? Items.ShapeItems.Help(id) : Roofs.Is(id) ? Items.RoofingItems.Help(id) : BuildBlocks.Help(id);
 }
 
 /// <summary>
@@ -53,7 +54,7 @@ public static class Bodies
 {
     public static readonly GateBox[] Whole = [new(0, 0, 0, 16, 16, 16)];
 
-    public static bool Is(ushort id) => Fences.Is(id) || id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id) || Wrecks.HasBody(id) || Content.Explore.ExploreIds.IsVersetzer(id) || Content.DecoShelf.Is(id) || Content.TimberworkPack.HasBody(id));
+    public static bool Is(ushort id) => Fences.Is(id) || id >= BlockIds.MasonryFrom && (Built.Is(id) || Decor.HasBody(id) || Furniture.HasBody(id) || Shelves.HasBody(id) || Rails.Is(id) || Hives.HasBody(id) || Wrecks.HasBody(id) || Clutter.HasBody(id) || Content.Explore.ExploreIds.IsVersetzer(id) || Content.DecoShelf.Is(id) || Content.TimberworkPack.HasBody(id));
 
     /// <summary>Woran der Block einen Körper aufhält und was der Blick trifft, in Pixeln.</summary>
     public static IReadOnlyList<GateBox> Boxes(IBlockAccess world, BlockPos p, ushort id) =>
@@ -62,7 +63,7 @@ public static class Bodies
         : Content.TimberworkPack.HasBody(id) ? Content.TimberworkPack.Boxes(world, p, id)
         : Shapes.Is(id) ? Shapes.Boxes(world, p, id) : Roofs.Is(id) ? Roofs.Boxes(world, p, id) : Decor.HasBody(id) ? Decor.Boxes(world, p, id)
         : Furniture.HasBody(id) ? Furniture.Boxes(world, p, id) : Shelves.HasBody(id) ? Shelves.Boxes(world, p, id)
-        : Rails.Is(id) ? Rails.Boxes(id) : Hives.HasBody(id) ? Hives.Boxes(id) : Wrecks.HasBody(id) ? Wrecks.Boxes(id) : Fences.Is(id) ? Fences.Boxes(world, p, id) : Whole;
+        : Rails.Is(id) ? Rails.Boxes(id) : Hives.HasBody(id) ? Hives.Boxes(id) : Wrecks.HasBody(id) ? Wrecks.Boxes(id) : Clutter.HasBody(id) ? Clutter.Boxes(id) : Fences.Is(id) ? Fences.Boxes(world, p, id) : Whole;
 
     /// <summary>Was der Blick trifft; nur durch den groben Zaun sieht man hindurch, wo er einen Körper aufhält.</summary>
     private static IReadOnlyList<GateBox> Sight(IBlockAccess world, BlockPos p, ushort id) => Fences.Is(id) ? Fences.SightBoxes(world, p, id) : Boxes(world, p, id);

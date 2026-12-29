@@ -103,6 +103,7 @@ public static partial class Models
             : Gates.IsLift(id) ? LiftModel(id, mask) // Hubtor (Models.Gates.cs)
             : Glazing.IsGlazed(id) ? GlassForm(id, mask) // Glas (Models.Glazing.cs)
             : Shapes.IsStair(id) ? ShapeForm(id, mask) // Treppe mit Ecken (Models.Shapes.cs)
+            : Shapes.IsGlassSlab(id) ? GlassSlabForm(id, mask) // Glashalbblock (Models.BuildBlocks.cs)
             : Roofs.Is(id) ? RoofForm(id, mask) // Dächer (Models.Roofs.cs)
             : Decor.HasBody(id) ? DecorForm(id, mask) // Teppiche (Models.Decor.cs)
             : Shelves.Joins(id) ? ShelvesForm(id, mask) // Regale (Models.Shelves.cs)
@@ -122,6 +123,7 @@ public static partial class Models
         if (Content.TimberworkPack.Joins(id)) return Content.TimberworkPack.Mask(id, neighbor); // Paket Timberwork: Balken, Palisade, Tapete
         if (Glazing.IsGlazed(id)) return Glazing.Mask(id, neighbor); // Glas schaut auch schräg und unterscheidet seine Nachbarn
         if (Shapes.IsStair(id)) return Shapes.Mask(id, neighbor);
+        if (Shapes.IsGlassSlab(id)) return Shapes.GlassMask(id, neighbor);
         if (Roofs.Is(id)) return Roofs.Mask(id, neighbor);
         if (Furniture.IsJoining(id)) return Furniture.Mask(id, neighbor);
         if (Decor.HasBody(id)) return Decor.Mask(id, neighbor);

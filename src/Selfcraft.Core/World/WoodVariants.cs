@@ -37,6 +37,11 @@ public static class WoodVariants
         ("bald_cypress", "Sumpfzypresse"), ("redwood", "Mammutbaum"), ("kapok", "Kapok"), ("ebony", "Ebenholz"), ("purpleheart", "Purpurherz"),
     ];
 
+    /// <summary>Schlüssel und Name einer Holzart (0 = Eiche).</summary>
+    public static string KeyOfWood(int wood) => wood <= 0 ? "oak" : Others[wood - 1].Key;
+
+    public static string NameOfWood(int wood) => wood <= 0 ? "Eiche" : Others[wood - 1].Name;
+
     private static readonly (ushort Oak, byte Wood)[] Table = BuildTable();
 
     private static (ushort Oak, byte Wood)[] BuildTable()

@@ -57,6 +57,7 @@ public static class Flames
 
     public static IReadOnlyList<FireSpot> Of(ushort id) => Facings.Base(id) switch
     {
+        _ when Clutter.Is(id) => ClutterFlames(id), // Zierat: Lampen und Feuerschale brennen erst wiederhergestellt
         _ when Lamps.Is(id) => Models.LampFlames(id),
         _ when Lamps.IsOilMounted(id) => [Models.OilFlame(id)],
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),
@@ -89,6 +90,17 @@ public static class Flames
             => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)],
         _ => None,
     };
+
+    private static IReadOnlyList<FireSpot> ClutterFlames(ushort id)
+    {
+        if (!Clutter.IsRepaired(id)) return None;
+        var piece = Clutter.PieceOf(id)!;
+        return [.. piece.Flames.Select(f =>
+        {
+            var (x, z) = Clutter.Turn(f.X, f.Z, Clutter.FacingOf(id));
+            return new FireSpot(FireLook.Flame, x, f.Y, z, f.Width, f.Height, f.Width >= 4) { Bed = false };
+        })];
+    }
 
     /// <summary>Übergreifendes Feuer: An der Seite liegt die Flamme auf der ganzen Fläche des brennenden Blocks, unter ihm klebt sie flach an der Unterseite.</summary>
     private static FireSpot BlazeSpot(ushort id)

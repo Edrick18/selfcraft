@@ -18,6 +18,12 @@ public sealed class MapTile(int x, int z)
     internal readonly ushort[] Blocks = new ushort[Size * Size];
     internal readonly byte[] Tops = new byte[Size * Size], Grounds = new byte[Size * Size];
 
+    /// <summary>1, wo Schnee auf der Säule liegt (<see cref="MapGround.Snowy"/>); eigen, weil die Kennungen alle 16 Bit brauchen.</summary>
+    internal readonly byte[] Snow = new byte[Size * Size];
+
+    /// <summary>Die Säule an dieser Stelle der Kachel.</summary>
+    internal MapColumn Column(int i) => new(Blocks[i] | (Snow[i] != 0 ? MapGround.Snowy : 0), Tops[i], Grounds[i]);
+
     /// <summary>Klima je Chunk an seinen vier Ecken: Temperatur und Regen wie in <see cref="ColumnClimate"/>.</summary>
     internal readonly byte[] Climate = new byte[Chunks * Chunks * 8];
 
@@ -40,7 +46,7 @@ public sealed class MapTile(int x, int z)
     internal long LastUsed;
 
     /// <summary>Speicher einer geladenen Kachel in Bytes.</summary>
-    public const int Bytes = Size * Size * 4 + Chunks * Chunks * 8;
+    public const int Bytes = Size * Size * 5 + Chunks * Chunks * 8;
 
     public static ulong ChunkBit(int cx, int cz) => 1UL << ((cz & Chunks - 1) * Chunks + (cx & Chunks - 1));
 
@@ -51,7 +57,7 @@ public sealed class MapTile(int x, int z)
     {
         if (!Knows(wx >> WorldConstants.ChunkShift, wz >> WorldConstants.ChunkShift)) return null;
         int i = (wz & Size - 1) * Size + (wx & Size - 1);
-        return new MapColumn(Blocks[i], Tops[i], Grounds[i]);
+        return Column(i);
     }
 
     /// <summary>Trägt einen Chunk ein; wahr, wenn sich dadurch etwas geändert hat.</summary>
@@ -67,8 +73,8 @@ public sealed class MapTile(int x, int z)
             {
                 var c = columns[z * s + x];
                 int i = row + x;
-                if (Blocks[i] == c.Block && Tops[i] == c.Top && Grounds[i] == c.Ground) continue;
-                (Blocks[i], Tops[i], Grounds[i]) = (c.Block, c.Top, c.Ground);
+                if (Column(i) == c) continue;
+                (Blocks[i], Snow[i], Tops[i], Grounds[i]) = ((ushort)c.Block, (byte)((c.Block & MapGround.Snowy) != 0 ? 1 : 0), c.Top, c.Ground);
                 changed = true;
             }
         }
@@ -100,6 +106,7 @@ public sealed class MapTile(int x, int z)
             {
                 int row = (lz * s + z) * Size + lx * s;
                 Array.Copy(older.Blocks, row, Blocks, row, s);
+                Array.Copy(older.Snow, row, Snow, row, s);
                 Array.Copy(older.Tops, row, Tops, row, s);
                 Array.Copy(older.Grounds, row, Grounds, row, s);
             }
@@ -113,6 +120,7 @@ public sealed class MapTile(int x, int z)
     {
         var t = new MapTile(X, Z) { Explored = Explored };
         Blocks.CopyTo(t.Blocks, 0);
+        Snow.CopyTo(t.Snow, 0);
         Tops.CopyTo(t.Tops, 0);
         Grounds.CopyTo(t.Grounds, 0);
         Climate.CopyTo(t.Climate, 0);
@@ -134,7 +142,10 @@ public sealed class MapTile(int x, int z)
 
     // ---------------- Datei ----------------
 
-    private const uint Magic = 0x314B5343; // „CSK1“
+    private const uint Magic = 0x324B5343; // „CSK2“
+
+    /// <summary>„CSK1“ (bis 0.29): Der Schnee steckte in Bit 15 der Kennung. Wird weiter gelesen, damit die erkundete Karte bleibt.</summary>
+    private const uint OldMagic = 0x314B5343;
 
     /// <summary>
     /// Datei: Kennung, Länge der Übersicht, Übersicht gepackt (für kleine Maßstäbe reicht sie, der Rest bleibt ungelesen), alles gepackt.
@@ -160,7 +171,7 @@ public sealed class MapTile(int x, int z)
             tops[i] = (byte)(Tops[i] - (i % Size == 0 ? 0 : Tops[i - 1]));
             under[i] = (byte)(Tops[i] - Grounds[i]);
         }
-        w.Write(Pack([BitConverter.GetBytes(Explored), Climate, low, high, tops, under]));
+        w.Write(Pack([BitConverter.GetBytes(Explored), Climate, low, high, Snow, tops, under]));
         w.Flush();
         return ms.ToArray();
     }
@@ -185,16 +196,18 @@ public sealed class MapTile(int x, int z)
     {
         var explored = new byte[8];
         var data = new byte[MapOverview.Bytes];
-        Unpack(new MemoryStream(ReadHead(file)), [explored, data]);
+        Unpack(new MemoryStream(ReadHead(file, out _)), [explored, data]);
         return new MapOverview(data) { Explored = BitConverter.ToUInt64(explored) };
     }
 
-    private static byte[] ReadHead(Stream file)
+    private static byte[] ReadHead(Stream file, out bool old)
     {
         var start = new byte[8];
         file.ReadExactly(start);
         int length = BitConverter.ToInt32(start, 4);
-        if (BitConverter.ToUInt32(start) != Magic || length is < 1 or > 1 << 20) throw new InvalidDataException("Keine Kartenkachel");
+        uint magic = BitConverter.ToUInt32(start);
+        old = magic == OldMagic;
+        if (magic != Magic && !old || length is < 1 or > 1 << 20) throw new InvalidDataException("Keine Kartenkachel");
         var head = new byte[length];
         file.ReadExactly(head);
         return head;
@@ -203,16 +216,17 @@ public sealed class MapTile(int x, int z)
     /// <summary>Die ganze Kachel. Wirft bei kaputten Daten.</summary>
     public static MapTile Deserialize(int x, int z, Stream file)
     {
-        ReadHead(file);
+        ReadHead(file, out bool old);
         var t = new MapTile(x, z);
         var explored = new byte[8];
         var low = new byte[Size * Size];
         var high = new byte[Size * Size];
-        Unpack(file, [explored, t.Climate, low, high, t.Tops, t.Grounds]);
+        Unpack(file, old ? [explored, t.Climate, low, high, t.Tops, t.Grounds] : [explored, t.Climate, low, high, t.Snow, t.Tops, t.Grounds]);
         for (int i = 0; i < low.Length; i++)
         {
             ushort block = (ushort)(low[i] | high[i] << 8);
-            t.Blocks[i] = BlockRegistry.Exists((ushort)(block & ~MapGround.Snowy)) ? block : BlockIds.Air;
+            if (old && (block & 0x8000) != 0) (t.Snow[i], block) = (1, (ushort)(block & 0x7FFF));
+            t.Blocks[i] = BlockRegistry.Exists(block) ? block : BlockIds.Air;
             if (i % Size != 0) t.Tops[i] += t.Tops[i - 1];
             t.Grounds[i] = (byte)(t.Tops[i] - t.Grounds[i]);
         }
@@ -253,7 +267,7 @@ public sealed class MapOverview(byte[] data)
             for (int x = 0; x < Step; x++)
             {
                 int lx = ox * Step + x, lz = oz * Step + z, i = lz * MapTile.Size + lx;
-                var column = new MapColumn(tile.Blocks[i], tile.Tops[i], tile.Grounds[i]);
+                var column = tile.Column(i);
                 int rgb = MapPalette.ColorOf(column, temperature, rain, 16);
                 r += rgb >> 16; g += rgb >> 8 & 255; b += rgb & 255;
                 top += column.Top;

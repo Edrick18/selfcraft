@@ -16,12 +16,14 @@ Rechtsklick sammelt das Harz ab, mit bloßen Händen. Die Wunde bleibt, und nach
 Harz klebt, dichtet ab und brennt kurz und heiß.
 	Resin sticks, seals, and burns short and hot.
 # {0} StuffItems.ResinPerPitch, {1} StuffItems.CharcoalPerPitch, {2} StuffItems.PitchPerLiter
-Pech ist der älteste Kleber. Stell einen Kochtopf auf die Feuerstelle und leg {0} Harz und {1} Holzkohle hinein, das gibt {2} Pech. Mehr geht auf einmal, solange es gleich viel von beidem ist.
-	Pitch is the oldest glue. Put a cooking pot on the campfire and add {0} resin and {1} charcoal to get {2} pitch. You can make more at once as long as there is the same amount of both.
+Pechleim ist der älteste Kleber. Stell einen Kochtopf auf die Feuerstelle und leg {0} Harz und {1} Holzkohle hinein, das gibt {2} Pechleim. Mehr geht auf einmal, solange es gleich viel von beidem ist.
+	Pitch glue is the oldest glue. Put a cooking pot on the campfire and add {0} resin and {1} charcoal to get {2} pitch glue. You can make more at once as long as there is the same amount of both.
 Harz allein wird nach dem Abkühlen spröde; erst mit der Holzkohle wird es zäh und bindet fest.
 	Resin alone turns brittle when it cools. Only charcoal makes it tough and lets it bond firmly.
-Der Topf bleibt stehen, das Pech liegt daneben. Hautleim ist der feinere Kleber für den Bogenbau.
-	The pot stays where it is, and the pitch lies next to it. Hide glue is the finer glue for making bows.
+Der Topf bleibt stehen, der Pechleim liegt daneben. Hautleim ist der feinere Kleber für den Bogenbau.
+	The pot stays where it is, and the pitch glue lies next to it. Hide glue is the finer glue for making bows.
+Mit Pechleim stellt man auch den morschen Zierat aus den Ruinen wieder her: in die Hand nehmen und das Stück mit der rechten Maustaste anklicken.
+	Pitch glue also restores the brittle decor from the ruins: take it in your hand and right-click the piece.
 Schlägst du einen Rohrkolben ab, bleiben die Stoppeln stehen. Lass sie, und nach einer Woche ist die Pflanze wieder da, solange es nicht friert.
 	When you cut down a cattail, the stubble stays. Leave it alone, and after a week the plant is back, as long as it is not freezing.
 Schlägst du auch die Stoppeln ab, kommt die Wurzel mit heraus, und die Pflanze ist weg. Schilf hat keine Wurzel, die sich lohnt.

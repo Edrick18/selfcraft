@@ -20,6 +20,7 @@ public static partial class TextureAtlas
         if (GrassTufts.IsTile(tile)) return TuftTexel(tile - BlockRegistry.TileTuft0, x, y); // hohes Gras (TextureAtlas.Tufts.cs)
         if (Peat.IsTile(tile)) return PeatTexel(tile - BlockRegistry.TilePeat0, x, y); // Torf (TextureAtlas.Peat.cs)
         if (Wrecks.IsTile(tile)) return WreckTexel(tile - BlockRegistry.TileWreck0, x, y); // Trümmer (TextureAtlas.Wrecks.cs)
+        if (Clutter.IsTile(tile)) return ClutterTexel(tile - BlockRegistry.TileClutter0, x, y); // Zierat (TextureAtlas.Clutter.cs)
         if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return QuenchTexel(tile - BlockRegistry.TileQuench0, x, y); // heißes und gehärtetes Metall (TextureAtlas.Quench.cs)
         if (tile >= BlockRegistry.TileModern0) return ModernTexel(tile, x, y); // Moderne (TextureAtlas.Modern.cs)
         if (tile >= BlockRegistry.TileGate0) return GateTexel(tile, x, y) ?? HealingPlaceholder(tile - BlockRegistry.TileGate0, x, y); // Falltüren und Tore

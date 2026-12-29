@@ -30,13 +30,15 @@ public sealed partial class TimberworkPack
         new("purpleheart", "Purpurherzholz", BlockIds.PurpleheartLog, BlockRegistry.TilePurpleheartSide, BlockRegistry.TilePurpleheartTop, BlockRegistry.TilePlanks1 + 10),
     ];
 
-    /// <summary>Hölzer der Viertelstämme: die sechs, die sich am deutlichsten unterscheiden (Eiche, Birke, Kiefer, Walnuss, Mammutbaum, Ebenholz).</summary>
+    /// <summary>Hölzer der Viertelstämme im Bereich des Pakets (Eiche, Birke, Kiefer, Walnuss, Mammutbaum, Ebenholz).</summary>
     public static readonly int[] TimberWoods = [0, 1, 2, 5, 8, 10];
+
+    /// <summary>Die übrigen sechs Hölzer: Ihre Viertelstämme liegen ab <see cref="BlockIds.QuarterFrom"/> (World/BuildBlocks.cs).</summary>
+    public static readonly int[] MoreTimberWoods = [3, 4, 6, 7, 9, 11];
 
     /// <summary>Hölzer der Palisaden: Eiche und Kiefer.</summary>
     public static readonly int[] PalisadeWoods = [0, 2];
 
-    private const string TimberWoodNames = "Eiche, Birke, Kiefer, Walnuss, Mammutbaum und Ebenholz";
 
     // ---------------- Nummern ----------------
 
@@ -58,11 +60,38 @@ public sealed partial class TimberworkPack
     public static int BeamWood(ushort id) => (id - BeamFirst) / BeamParts;
     public static int BeamPart(ushort id) => (id - BeamFirst) % BeamParts;
 
-    /// <summary><paramref name="k"/> in <see cref="TimberWoods"/>, <paramref name="bare"/> 1 ohne Rinde, <paramref name="axis"/> wie bei <see cref="LaidLogs"/>.</summary>
-    public static ushort TimberId(int k, int bare, int axis) => (ushort)(TimberFirst + (k * 2 + bare) * 3 + axis);
-    public static bool IsTimber(ushort id) => id >= TimberFirst && id < PalisadeFirst;
-    public static int TimberAxis(ushort id) => (id - TimberFirst) % 3;
-    public static bool TimberDebarked(ushort id) => (id - TimberFirst) / 3 % 2 == 1;
+    /// <summary>
+    /// <paramref name="k"/> in <see cref="TimberWoods"/>, ab 6 in <see cref="MoreTimberWoods"/>, <paramref name="bare"/> 1 ohne Rinde,
+    /// <paramref name="axis"/> wie bei <see cref="LaidLogs"/>.
+    /// </summary>
+    public static ushort TimberId(int k, int bare, int axis) => (ushort)(k < TimberWoods.Length
+        ? TimberFirst + (k * 2 + bare) * 3 + axis
+        : BlockIds.QuarterFrom + ((k - TimberWoods.Length) * 2 + bare) * 3 + axis);
+    public static bool IsNewTimber(ushort id) => id >= BlockIds.QuarterFrom && id < BlockIds.QuarterFrom + MoreTimberWoods.Length * 6;
+    public static bool IsTimber(ushort id) => id >= TimberFirst && id < PalisadeFirst || IsNewTimber(id);
+    private static int TimberBase(ushort id) => id >= BlockIds.QuarterFrom ? BlockIds.QuarterFrom : TimberFirst;
+    public static int TimberAxis(ushort id) => (id - TimberBase(id)) % 3;
+    public static bool TimberDebarked(ushort id) => (id - TimberBase(id)) / 3 % 2 == 1;
+
+    /// <summary>Kennwort und Name der Viertelstämme und Kanthölzer.</summary>
+    public static string TimberKey(Wood wood, int bare, int axis) => $"{wood.Key}_{(bare == 0 ? "quarterlog" : "squared")}{(axis == 0 ? "" : axis == 1 ? "_x" : "_z")}";
+    public static string TimberName(Wood wood, int bare) => (bare == 0 ? "Viertelstämme aus " : "Kanthölzer aus ") + wood.Name;
+
+    /// <summary>
+    /// Eckstamm des Holzes <paramref name="wood"/> (in <see cref="Woods"/>): unten läuft ein Stamm nach Süden aus der Wand, oben einer nach Osten,
+    /// gedreht um <paramref name="facing"/> Viertel.
+    /// </summary>
+    public static ushort CornerId(int wood, int bare, int facing) => (ushort)(BlockIds.CornerFrom + (wood * 2 + bare) * 4 + facing);
+    public static bool IsCorner(ushort id) => id >= BlockIds.CornerFrom && id < BlockIds.CornerFrom + Woods.Length * 8;
+    public static int CornerWood(ushort id) => (id - BlockIds.CornerFrom) / 8;
+    public static bool CornerDebarked(ushort id) => (id - BlockIds.CornerFrom) / 4 % 2 == 1;
+    public static int CornerFacing(ushort id) => (id - BlockIds.CornerFrom) % 4;
+
+    /// <summary>Kachel <paramref name="k"/> des Pakets im Atlas.</summary>
+    public static int PackTile(int k) => ContentPacks.Of(ContentId.Timberwork).FirstTile + k;
+
+    /// <summary>Gehört der Block zum Paket oder zu seinen Viertelstämmen und Ecken im Bereich der Baublöcke?</summary>
+    public static bool Places(ushort id) => Is(id) || IsNewTimber(id) || IsCorner(id);
     public static bool IsLaidTimber(ushort id) => IsTimber(id) && TimberAxis(id) != 0;
 
     public static ushort PalisadeId(int k, int roped) => (ushort)(PalisadeFirst + k * 2 + roped);
@@ -97,12 +126,13 @@ public sealed partial class TimberworkPack
     public static bool Is(ushort id) => id >= First && id < ChairFirst + 4;
 
     /// <summary>Block, der im Fach nicht eigens steht: eine Richtung oder ein Zustand seines Gegenstands.</summary>
-    public static bool IsVariant(ushort id) => Is(id) && ItemOf(id) != id;
+    public static bool IsVariant(ushort id) => Places(id) && ItemOf(id) != id;
 
     /// <summary>Der Gegenstand zum Block: ohne Richtung und Zustand.</summary>
     public static ushort ItemOf(ushort id) =>
         IsBeam(id) ? BeamId(BeamWood(id), Post)
         : IsTimber(id) ? (ushort)(id - TimberAxis(id))
+        : IsCorner(id) ? (ushort)(id - CornerFacing(id))
         : IsBanner(id) ? BannerId(BannerDesign(id), 0)
         : IsCover(id) ? CoverId(CoverPattern(id), 0)
         : IsChair(id) ? ChairId(0)

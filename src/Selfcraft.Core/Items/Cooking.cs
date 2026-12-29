@@ -418,10 +418,10 @@ public static partial class Cooking
     /// <summary>Pech: Harz und Holzkohle zu gleichen Teilen, sonst nichts im Topf.</summary>
     private static PotResult EvaluatePitch(List<ItemStack> filled, int maxServings)
     {
-        if (filled.Any(s => !StuffItems.IsPitchPart(s.Id))) return new(null, 0, 0, "Zum Pech gehören nur Harz und Holzkohle.");
+        if (filled.Any(s => !StuffItems.IsPitchPart(s.Id))) return new(null, 0, 0, "Zum Pechleim gehören nur Harz und Holzkohle.");
         int resin = filled.Where(s => s.Id == ItemIds.Resin).Sum(s => s.Count), coal = filled.Where(s => s.Id == ItemIds.Charcoal).Sum(s => s.Count);
-        if (resin == 0) return new(null, 0, 0, "Für Pech fehlt Harz.");
-        if (coal == 0) return new(null, 0, 0, "Für Pech fehlt Holzkohle.");
+        if (resin == 0) return new(null, 0, 0, "Für Pechleim fehlt Harz.");
+        if (coal == 0) return new(null, 0, 0, "Für Pechleim fehlt Holzkohle.");
         int liters = resin / StuffItems.ResinPerPitch;
         if (resin != liters * StuffItems.ResinPerPitch || coal != liters * StuffItems.CharcoalPerPitch)
             return new(null, 0, 0, $"Je {StuffItems.ResinPerPitch} Harz {StuffItems.CharcoalPerPitch} Holzkohle.");

@@ -406,6 +406,7 @@ public sealed partial class GameServer
         if (!ClaimAllows(s, pos, Content.ClaimRight.All)) UseOnly(s, pos, id, sneak); // fremdes Land: nur benutzen (Content/Protection)
         else if (ProtectionUse(s.Id, pos, id, sneak)) { } // Lot und Winkel, Vorhängeschloss: vor allem, was der Block selbst täte
         else if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
+        else if (UseClutter(s, pos, id)) { } // Ruinen-Zierat mit Pechleim wiederherstellen (GameServer.Clutter.cs)
         else if (!sneak && BlockRegistry.IsLoose(id)) PickUpLoose(s, pos, id);
         else if (UseContent(s, pos, id, sneak)) { } // Inhaltspakete (GameServer.Content.cs)
         else if (ArmorStands.Is(id)) UseArmorStand(s, pos, id); // Rüstungs-Baukasten: vor allem, was mit dem Ding in der Hand sonst geschähe
@@ -460,6 +461,7 @@ public sealed partial class GameServer
         else if (s.Inventory.SelectedStack.Id == ItemIds.Cart) PlaceCart(s, pos);
         else if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);
+        else if (BigGates.Is(id)) UseBigGate(s, pos);
         else if (id is BlockIds.Lever or BlockIds.LeverOn) UseLever(s, pos, id);
         else if (Electrics.PartOf(id) == ElectricPart.Switch) TogglePowerSwitch(pos, id);
         else if (PowerNet.IsBrake(id)) ToggleBrake(pos, id);

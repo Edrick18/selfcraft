@@ -45,7 +45,8 @@ public static class CoffinFurnaceTests
             }));
         }
         g.Server.SetBlocks([.. blocks]);
-        g.Wait(() => g.Block(frame.Other) == OreIds.StoneCoffin && g.Block(frame.At(0, 4, 0)) == BlockIds.FireBrickWall, "Ofen gebaut");
+        // Unter Last kommen die Blöcke in mehreren Meldungen an: auf die ganze Kammer warten, nicht auf zwei Felder
+        g.Wait(() => g.Block(frame.Other) == OreIds.StoneCoffin && CoffinFurnace.Missing(g.Block, frame) == new CoffinFurnace.Gaps(0, 0, 0, 0, 2), "Ofen gebaut");
 
         Assert.Equal(new CoffinFurnace.Gaps(0, 0, 0, 0, 2), CoffinFurnace.Missing(g.Block, frame), "nur die Deckel fehlen");
         var core = CoffinFurnace.Core(g.Block, frame.Origin);

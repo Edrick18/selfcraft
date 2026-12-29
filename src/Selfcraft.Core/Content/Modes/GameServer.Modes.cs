@@ -249,7 +249,7 @@ public sealed partial class GameServer
     /// <summary>Block holen, wenn man keinen hat: Er kommt aus dem Nichts auf den Platz. Was dort liegt, zieht in die Taschen um; ohne Raum bleibt es.</summary>
     private void GivePicked(PlayerSession s, PickBlockMsg m)
     {
-        foreach (ushort id in PickBlock.Items(_world.GetBlock(m.Pos)))
+        foreach (ushort id in PickBlock.Items(BigGates.Seen(_world, m.Pos, _world.GetBlock(m.Pos))))
         {
             if (!CreativeItems.Offers(id)) continue;
             var there = s.Inventory[m.Slot];

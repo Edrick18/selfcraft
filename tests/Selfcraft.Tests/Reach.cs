@@ -192,12 +192,15 @@ internal sealed class Reach
     [
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
+        new("Zierat in einer Ruine mit Pechleim wiederherstellen und abbauen", [.. Clutter.Items], [ItemIds.Pitch]),
         // Paket Explore: nur aus den Krügen verschütteter Anlagen
         new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore,
             .. Core.Content.DecoJewels.TreasureLoot.Concat(Core.Content.DecoJewels.SupplyLoot).Select(l => l.Item)]),
         // Paket Trade: nur, was man nirgends selbst macht; alles andere muss seinen eigenen Weg haben
         new("beim Händler kaufen", [.. Core.Content.Trade.TraderLists.All.SelectMany(t => t.Selling).Select(w => w.Item).Distinct()
-            .Where(id => !ItemCatalog.RecipesFor(id).Any() && !ItemCatalog.ProcessesFor(id).Any())], [Core.Content.Trade.TradeIds.Coin]),
+            // Farbglas vom Händler hat nur das Rezept zurück aus seinen Halbblöcken; das ist kein eigener Weg
+            .Where(id => !ItemCatalog.RecipesFor(id).Any() && !ItemCatalog.ProcessesFor(id).Any() || Core.Content.GlazeIds.TraderGlasses.Contains(id))],
+            [Core.Content.Trade.TradeIds.Coin]),
         // Paket Wildlife
         new("mit dem Kescher fangen", [.. Butterflies.All.Select((_, i) => Butterflies.ItemOf(i))], [ItemIds.ButterflyNet]),
         // Paket Orchard: an wilden Obstbäumen

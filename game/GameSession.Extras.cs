@@ -250,8 +250,9 @@ public partial class GameSession
             }
             else
             {
-                if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
-                else if (Doors.IsDoor(block) || Gates.Is(block)) Say(GameAction.Use, "auf und zu");
+                if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
+                else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
+                else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
                 else if (def.Interactable && ContainerRules.KindOf(block) != ContainerKind.None) Say(GameAction.Use, "öffnen");
                 else if (def.Interactable) Say(GameAction.Use, "benutzen");
                 else if (held != 0 && BlockRegistry.Exists(held)) Say(GameAction.Use, "setzen");

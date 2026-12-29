@@ -876,7 +876,7 @@ public static class MapTests
             for (int x = c.X * S; x < (c.X + 1) * S; x++)
             {
                 var seen = store.ColumnAt(x, z)!.Value;
-                var def = BlockRegistry.Get((ushort)(seen.Block & ~MapGround.Snowy));
+                var def = BlockRegistry.Get((ushort)seen.Block);
                 Assert.Equal(def.Id, a.World.GetBlock(x, seen.Top, z), $"Säule {x},{z}");
                 for (int y = seen.Top + 1; y < WorldConstants.WorldHeight; y++)
                     Assert.True(!BlockRegistry.IsOpaque(a.World.GetBlock(x, y, z)), $"Säule {x},{z}: darüber ist nichts Festes");

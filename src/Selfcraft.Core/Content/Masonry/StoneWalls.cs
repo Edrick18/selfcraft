@@ -68,6 +68,9 @@ public static class StoneWalls
     public static ushort Dry(int rock) => (ushort)(DryFirst + rock);
     public static ushort Fence(int rock) => (ushort)(FenceFirst + rock);
     public static ushort Cobble(int rock) => (ushort)(CobbleFirst + rock);
+
+    /// <summary>Bruchstein nach „aus“ (Treppe aus Granitbruchstein).</summary>
+    public static string CobbleOf(int rock) => rock == 0 ? "Bruchstein" : (rock == 9 ? "Kreide" : Names[rock].Of) + "bruchstein";
     public static ushort Fan(int rock) => (ushort)(FanFirst + rock);
     public static ushort Diamond(int which) => (ushort)(DiamondFirst + which);
     public static ushort Cracked(int rock) => (ushort)(CrackedFirst + rock);

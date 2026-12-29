@@ -39,7 +39,7 @@ public partial class Probe
 
         // ---------------- Alle Baustoffe ----------------
         var row = new Dictionary<BlockPos, ushort>();
-        for (int m = 0; m < Shapes.Materials.Length; m++)
+        for (int m = 0; m < Shapes.FirstCount; m++) // der zweite Formenbereich steht in Probe.BuildBlocks.cs
         {
             int x = -14 + m % 10 * 3, z = -6 - m / 10 * 3;
             row[P(x, 0, z)] = Shapes.Stair(m);

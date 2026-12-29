@@ -92,8 +92,11 @@ public static class ItemFormsCoverageTests
         Assert.Equal(BlockRegistry.TileBushes0 + BerryTiles.Count, BlockRegistry.TileShroomFarm0, "dann die Pilzzucht");
         Assert.Equal(BlockRegistry.TileShroomFarm0 + ShroomTiles.Count, BlockRegistry.TileTuft0, "dann das hohe Gras");
         Assert.Equal(BlockRegistry.TileTuft0 + GrassTufts.TileCount, BlockRegistry.TileWreck0, "dann die Trümmer der Ruinen");
-        Assert.Equal(BlockRegistry.TileWreck0 + Wrecks.TileCount, BlockRegistry.TileContent0, "dann die Inhaltspakete");
+        Assert.Equal(BlockRegistry.TileWreck0 + Wrecks.TileCount, BlockRegistry.TileClutter0, "dann der Zierat der Ruinen");
+        Assert.Equal(BlockRegistry.TileClutter0 + Clutter.TileCount, BlockRegistry.TileContent0, "dann die Inhaltspakete");
         Assert.Equal(BlockRegistry.TileContent0 + Selfcraft.Core.Content.ContentPacks.TileCount, BlockRegistry.TileWood0, "dahinter die Möbel in den anderen Hölzern");
-        Assert.Equal(BlockRegistry.TileWood0 + WoodVariants.ExtraTiles, BlockRegistry.TileCount, "und die sind das Ende des Atlas");
+        Assert.Equal(BlockRegistry.TileWood0 + WoodVariants.ExtraTiles, BlockRegistry.TileBigGate0, "dann die Symbole der großen Holztore");
+        Assert.Equal(BlockRegistry.TileBigGate0 + BigGates.IconTiles, BlockRegistry.TileBuild0, "dahinter die Baublöcke");
+        Assert.Equal(BlockRegistry.TileBuild0 + BuildBlocks.TileCount, BlockRegistry.TileCount, "und die sind das Ende des Atlas");
     }
 }

@@ -28,7 +28,7 @@ public sealed partial class PlayerController
     {
         if (TargetCreature is not null || Target is not { } hit) return;
         var inv = _client.Inventory;
-        int at = PickBlock.Find(inv, _client.World.GetBlock(hit.Block));
+        int at = PickBlock.Find(inv, Selfcraft.Core.World.BigGates.Seen(_client.World, hit.Block, _client.World.GetBlock(hit.Block)));
         if (at < 0 && !_client.Creative) return; // im Kreativmodus holt ihn der Server aus dem Nichts
         if (at >= 0 && at < Inventory.HotbarSize)
         {

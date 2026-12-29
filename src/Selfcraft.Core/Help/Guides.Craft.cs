@@ -268,6 +268,17 @@ public static partial class Lexicon
                 "Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.",
                 "Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte)."),
             P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor),
+            P.Heading("Große Holztore"),
+            P.Text("Ein großes Tor ist ein einziger Flügel über mehrere Blöcke, mit Brettern und Nägeln in jedem Holz gebaut: hohe Tür (1 × 3) und Tore mit 2 × 2, 2 × 3 und 2 × 4 Blöcken."),
+            P.List(
+                "Zum Setzen muss das ganze Tor Platz haben und auf festem Boden stehen. Es belegt das angeklickte Feld und die Felder rechts davon und darüber.",
+                "Rechtsklick auf eine beliebige Stelle öffnet und schließt es, ein Hebel daneben und ein Türantrieb auch.",
+                "Offen steht der Flügel an der Angelseite. Bei 2 Blöcken Breite ragt er einen Block nach vorn: Ist dort etwas, geht das Tor nicht auf.",
+                "Zu geht es nur, wenn niemand in der Öffnung steht.",
+                "Abbauen oder Sprengen an einer Stelle nimmt das ganze Tor mit und gibt ein Tor zurück.",
+                "Setzt du ein gleich großes Tor rechts neben ein vorhandenes, hängt seine Angel rechts: Beide Flügel gehen dann zusammen auf."),
+            P.Recipes(BigGates.Item(0, GateSize.Tall), BigGates.Item(0, GateSize.Square), BigGates.Item(0, GateSize.Barn), BigGates.Item(0, GateSize.Great)),
+            P.Show(BigGates.Item(0, GateSize.Tall), BigGates.Item(0, GateSize.Barn)),
             P.Heading("Falltüren und Tore"),
             P.Text("Rechtsklick öffnet und schließt sie, ein Hebel daneben und ein Türantrieb auch. Zu gehen sie nur, wenn niemand im Weg steht."),
             P.List(
@@ -287,6 +298,7 @@ public static partial class Lexicon
             BlockIds.DaubWattleCracked, BlockIds.WattleDaub, BlockIds.MudBrick, BlockIds.MudBrickDark, BlockIds.Cob, BlockIds.DryStoneWall,
             BlockIds.BrickWall, BlockIds.FireBrickWall, BlockIds.SlagBrick,
             .. Variants(BlockIds.CrudeDoor, Doors.States), .. Variants(BlockIds.WoodDoor, Doors.States), .. Variants(BlockIds.IronDoor, Doors.States),
+            .. Enumerable.Range(0, BigGates.Woods).SelectMany(w => Enumerable.Range(0, BigGates.Sizes).Select(k => BigGates.Item(w, (GateSize)k))), // große Holztore
             .. Variants(Content.JoineryIds.BarDoor, Doors.States), .. Variants(Content.JoineryIds.BarHatch, Gates.HatchStates),
             .. Variants(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom),
             .. Variants(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom), .. Variants(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight),

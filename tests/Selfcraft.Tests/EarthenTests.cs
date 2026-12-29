@@ -103,7 +103,7 @@ public static class EarthenTests
             Assert.Equal(Shapes.Stair(m, 3, true), Shapes.Of(Shapes.Stair(0, 3, true), block), $"{name}: dasselbe Bauteil in derselben Lage");
         }
         // Platz in den Nummern der Rezepte und Kennungen
-        Assert.True(Shapes.Materials.Length <= Shapes.MaterialLimit && Recipes.All.Where(r => Shapes.Is(r.Output.Id) || r.Inputs.Any(Shapes.Is)).Select(r => r.Id).Distinct().Count()
+        Assert.True(Shapes.FirstCount <= Shapes.MaterialLimit && Shapes.Materials.Length - Shapes.FirstCount <= Shapes.MoreLimit && Recipes.All.Where(r => Shapes.Is(r.Output.Id) || r.Inputs.Any(Shapes.Is)).Select(r => r.Id).Distinct().Count()
             == Recipes.All.Count(r => Shapes.Is(r.Output.Id) || r.Inputs.Any(Shapes.Is)), "keine Nummer doppelt");
         Assert.True(Recipes.All.Where(r => (Shapes.IsChimney(r.Output.Id) || r.Inputs.Any(Shapes.IsChimney)) && r.Id < 14000) // Paket Deko: aus Ziegeln und Mörtel, mit eigenen Nummern
             .All(r => r.Id is >= 2900 and < 3028), "Schornsteine bleiben in 2900–3027");

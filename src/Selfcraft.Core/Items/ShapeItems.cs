@@ -4,13 +4,16 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Items;
 
 /// <summary>
-/// Bauteile: Rezepte (2000–2199, Schornsteine 2900–3027) und Kurztexte (<see cref="Shapes"/>). Je Baustoff: drei Blöcke geben vier Treppen, ein
+/// Bauteile: Rezepte (2000–2199, Schornsteine 2900–3027, der zweite Formenbereich 36000–36299) und Kurztexte (<see cref="Shapes"/>). Je Baustoff: drei Blöcke geben vier Treppen, ein
 /// Block zwei Halbblöcke, zwei Halbblöcke wieder einen Block; sechs Blöcke in zwei Säulen geben sechs Schornsteinblöcke, einer davon wieder
 /// einen Block. Es geht nie etwas verloren. Mengen vorläufig, von Claude.
 /// </summary>
 public static class ShapeItems
 {
     public const int FirstRecipe = 2000, BlocksPerStairs = 3, StairsMade = 4, SlabsPerBlock = 2;
+
+    /// <summary>Rezepte der Baustoffe im zweiten Formenbereich, drei je Stoff.</summary>
+    public const int FirstRecipe2 = 36000;
 
     /// <summary>Je Baustoff zwei Rezepte ab hier, bis <see cref="Shapes.MaterialLimit"/> Baustoffe.</summary>
     public const int FirstChimneyRecipe = 2900, BlocksPerChimneys = 6, ChimneysMade = 6;
@@ -23,7 +26,8 @@ public static class ShapeItems
     /// polierten Stein mit dem Meißel. Das Werkzeug gibt es jeweils in derselben Epoche wie den Baustoff.
     /// </summary>
     public static ToolKind ToolOf(ushort block) =>
-        block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) ? ToolKind.Hammer
+        Shapes.IsGlassMaterial(block) ? ToolKind.Saw
+        : block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) || Shingles.Is(block) ? ToolKind.Hammer
         : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
 
     public static IEnumerable<Recipe> Recipes()
@@ -32,9 +36,9 @@ public static class ShapeItems
         {
             ushort block = Shapes.Materials[m].Block, slab = Shapes.Slab(m);
             var tool = ToolOf(block);
-            int id = FirstRecipe + m * 3;
+            int id = m < Shapes.FirstCount ? FirstRecipe + m * 3 : FirstRecipe2 + (m - Shapes.FirstCount) * 3;
             // Die Blöcke liegen selbst wie eine Treppe, das Werkzeug in ihrer freien Ecke
-            yield return new(id, new ItemStack(Shapes.Stair(m), StairsMade), [block, block, block], tool) { Shape = tool == ToolKind.None ? "#_/##" : "#T/##", Exact = true };
+            if (Shapes.HasStairs(block)) yield return new(id, new ItemStack(Shapes.Stair(m), StairsMade), [block, block, block], tool) { Shape = tool == ToolKind.None ? "#_/##" : "#T/##", Exact = true };
             yield return new(id + 1, new ItemStack(slab, SlabsPerBlock), [block], tool) { Shape = tool == ToolKind.None ? "#" : "T/#", Exact = true };
             yield return new(id + 2, new ItemStack(block, 1), [slab, slab]) { Shape = "#/#", Exact = true };
         }
@@ -86,7 +90,7 @@ public static class ShapeItems
     {
         if (Shapes.IsChimney(id))
             return $"Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {Shapes.ChimneyMaterials.Length} Baustoffen: feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz";
-        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl und Steinweg";
+        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln und (nur als Halbblock) Glas";
         return Shapes.IsStair(id)
             ? $"Steigt vom Betrachter weg an, man geht sie hinauf, ohne zu springen. Gibt es aus {material}. Quer daneben gesetzt werden daraus Ecken, an Decke oder oberer Wandhälfte hängt sie kopfüber"
             : $"Halb so hoch wie ein Block, unten, oben oder mit Umschalt aufrecht, an der Wand oder frei. Gibt es aus {material}. Zwei gleiche im selben Block werden wieder der volle Block";

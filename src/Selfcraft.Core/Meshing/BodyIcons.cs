@@ -47,7 +47,10 @@ public static class BodyIcons
     public static ushort Subject(ushort id)
     {
         if (WoodVariants.Of(id) > 0) return Is(id) ? WoodVariants.Like(id, Subject(WoodVariants.Oak(id))) : (ushort)0; // wie in Eiche, im eigenen Holz
+        if (BigGates.Is(id)) return BigGates.Item(BigGates.WoodOf(id), BigGates.IsHinge(id) ? BigGates.SizeOf(id) : GateSize.Square); // das ganze Tor (ein Teil weiß seine Größe nicht: BigGates.Seen)
         if (id != BlockIds.Construct && Chiseled.Is(id)) return Subject(Chiseled.MaterialOf(id));
+        if (Clutter.PieceOf(id) is { } thing) // Ruinen-Zierat: jedes Stück in seiner Form; nur bei Lampen sieht man, ob sie heil sind
+            return Clutter.Make(Clutter.IndexOf(id), thing.Light == 0 || Clutter.IsRepaired(id));
         if (LaidLogs.Is(id) || LaidLogs.IsPeeled(id)) return LaidLogs.ItemOf(id); // liegender Stamm: derselbe Gegenstand
         if (Blazes.Is(id)) return BlockIds.Blaze; // an welcher Seite es brennt, sieht man in der Welt
         if (Hives.IsTop(id)) return BlockIds.MagazineHive; // die obere Hälfte hat keine eigene Form
@@ -105,6 +108,7 @@ public static class BodyIcons
         if (GunState.Has(itemId) || GunParts.Of(itemId) is not null) return new(45, 0); // schon richtig gedreht (Models.GunIcon)
         if (Decor.IsOnWall(itemId)) return new(32, 18); // hängt flach an der Wand: fast von vorn
         if (Entities.Butterflies.SpeciesOf(itemId) is not null) return new(45, 76, Tip: 90); // ein Falter von oben, die Flügel ausgebreitet
+        if (BigGates.Is(itemId)) return new(32, 18); // das Blatt fast von vorn, über Eck wäre ein hohes Tor nur ein Strich
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
         if (ArmorParts.Info(itemId) is { Form: ArmorForm.Crest, Stuff: not ArmorStuff.Bone }) return new(-45, 25); // der Kamm steht längs auf dem Helm
         if (ArmorParts.Info(itemId) is not null || ArmorParts.IsAssembled(itemId) || ItemRegistry.Armor(itemId) is not null) return new(25, 22);

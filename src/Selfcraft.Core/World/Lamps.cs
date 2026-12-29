@@ -210,7 +210,7 @@ public static class Lamps
     {
         if (!world.IsLoaded(p.X, p.Y, p.Z)) return true;
         ushort id = world.GetBlock(p.X, p.Y, p.Z);
-        return BlockRegistry.IsSolid(id) && !Doors.IsDoor(id) && !Gates.Is(id) && !ArmorStands.Is(id) && !(side && Fences.Is(id))
+        return BlockRegistry.IsSolid(id) && !Doors.IsDoor(id) && !Gates.Is(id) && !BigGates.Is(id) && !ArmorStands.Is(id) && !(side && Fences.Is(id))
             && Built.Holds(world, p, id, side, dir);
     }
 

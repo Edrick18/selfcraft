@@ -139,6 +139,10 @@ public static class CampBuilds
         for (int x = -1; x <= 1; x++) c.Set(x, 0, z, id);
     }
 
+    /// <summary>Ein heiles Stück Zierat (<see cref="Clutter"/>) als Schmuck des Lagers; <paramref name="facing"/> im Plan (0: Vorderseite zum Kunden).</summary>
+    private static void Thing(StructureContext c, int x, int y, int z, string key, int facing = 0) =>
+        c.Set(x, y, z, Clutter.Make(Clutter.Find(key), true, c.WorldFacing(facing)));
+
     // ---------------- Waldlager: ein Planwagen mit Stand davor ----------------
 
     private static void Forest(StructureContext c)
@@ -175,6 +179,11 @@ public static class CampBuilds
         c.Set(-4, 2, 0, TradeIds.Crate);
         LampPost(c, 4, 1, -2);
         LampPost(c, -4, 1, 4);
+        Thing(c, 3, 1, 0, "vegetable_stand");
+        Thing(c, -3, 1, 2, "pots_stacked");
+        Thing(c, -4, 1, 2, "sack_pile", 1);
+        Thing(c, 3, 1, -4, "wheel_spoked", 3);
+        Thing(c, -3, 1, -6, "wheel_solid", 1);
     }
 
     // ---------------- Wasserlager: eine Plattform auf Pfählen ----------------
@@ -217,6 +226,11 @@ public static class CampBuilds
             for (int y = -1; y > c.Ground(x, 6); y--) c.Set(x, y, 6, BlockIds.Log);
         LampPost(c, 4, 3, 3, 2);
         LampPost(c, -4, 3, 3, 2);
+        Thing(c, 3, 2, 0, "rope_coil");
+        Thing(c, -3, 2, 0, "sack");
+        Thing(c, 3, 2, 2, "barrel_tapped", 3);
+        Thing(c, -3, 2, -2, "crate_small");
+        Thing(c, -3, 2, 2, "jug_tall", 1);
     }
 
     // ---------------- Wüstenlager: ein Spitzzelt und ein Stand mit Teppich ----------------
@@ -253,6 +267,10 @@ public static class CampBuilds
         c.Set(-4, 1, 0, TradeIds.Crate);
         Fire(c, -5, 3);
         LampPost(c, 4, 1, 3);
+        Thing(c, -3, 1, 2, "amphora");
+        Thing(c, 3, 1, 2, "vase_painted");
+        Thing(c, 4, 1, 0, "pots_stacked");
+        Thing(c, -2, 1, -2, "jars");
     }
 
     // ---------------- Winterlager: eine Blockhütte mit offener Front ----------------
@@ -310,6 +328,12 @@ public static class CampBuilds
         Fire(c, 4, 3);
         LampPost(c, -4, 1, 4);
         Path(c, 2, R);
+        Thing(c, -2, 1, -1, "table_tavern");
+        Thing(c, 1, 1, -4, "cupboard");
+        Thing(c, 0, 1, -4, "chair_highback");
+        Thing(c, 0, 2, -4, "toolrack");
+        Thing(c, -5, 1, 1, "crate_junk", 1);
+        Thing(c, 4, 1, -3, "trough_old", 3);
     }
 
     // ---------------- Ruinenlager: in den Resten alter Mauern ----------------
@@ -346,6 +370,11 @@ public static class CampBuilds
         Fire(c, 3, -2);
         LampPost(c, 4, 1, 5);
         Path(c, 2, R);
+        Thing(c, -5, 1, 1, "statue_broken", 1);
+        Thing(c, 4, 1, -5, "bust");
+        Thing(c, -4, 1, -3, "globe");
+        Thing(c, 5, 1, 2, "amphora");
+        Thing(c, 2, 1, -5, "books_pile");
     }
 
     // ---------------- Ebenenlager: Marktstand mit Handkarren und Pferch ----------------
@@ -379,5 +408,10 @@ public static class CampBuilds
         Fire(c, 5, 1);
         LampPost(c, 4, 1, 4);
         LampPost(c, -4, 1, 4);
+        Thing(c, -5, 1, -2, "wheel_solid", 1);
+        Thing(c, -5, 1, 0, "wheel_solid", 1);
+        Thing(c, 2, 1, -4, "sack");
+        Thing(c, -2, 1, -4, "crate_stack");
+        Thing(c, 5, 1, -2, "pottery_stand", 3);
     }
 }

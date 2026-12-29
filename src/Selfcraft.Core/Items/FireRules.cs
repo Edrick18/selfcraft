@@ -69,6 +69,7 @@ public static class FireRules
     {
         id = World.WoodVariants.Oak(id);
         if (World.Trees.IsLeaves(id) || id == ItemIds.OakBark) return 10; // Laub und Rinde
+        if (World.BigGates.Is(id)) return 25; // große Holztore wie die Türen (Vintage Story: burnDuration 25)
         if (!ItemRegistry.Exists(id)) return 0;
         string key = ItemRegistry.Get(id).Key;
         return key switch

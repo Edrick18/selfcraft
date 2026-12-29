@@ -112,6 +112,7 @@ public static class BlockDrops
         if (!CanHarvest(def, tool)) return list;
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
         if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
+        if (Clutter.Is(blockId)) return Clutter.Drops(blockId); // Ruinen-Zierat: morsch zerfällt er
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts
         if (TorchHolders.TorchIn(blockId) is var held and not 0) Add(list, held, 1); // die Fackel aus dem Halter; der Halter folgt unten
         if (Furniture.CoverOf(blockId) is var cover and not 0) Add(list, cover, 1); // Bezug des Stuhls, Fell vom Hocker; das Möbel folgt unten

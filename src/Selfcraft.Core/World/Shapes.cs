@@ -7,20 +7,24 @@ public static partial class BlockIds
 {
     /// <summary>Bauteile: Treppen, Halbblöcke und Schornsteine je Baustoff, weit hinter den Gruppen, damit beide unabhängig wachsen.</summary>
     public const ushort ShapesFrom = ModernFrom + ModernGroupLimit * ModernGroupSize;
+
+    /// <summary>Zweiter Formenbereich für die Baustoffe ab <see cref="Shapes.FirstCount"/> (der erste fasst nur 64).</summary>
+    public const ushort Shapes2From = 36000, Shapes2End = Shapes2From + Shapes.MoreLimit * Shapes.PerMaterial;
 }
 
 /// <summary>
 /// Bauen und Einrichten: Treppen, Halbblöcke und Schornsteine. Je Baustoff (<see cref="Materials"/>) <see cref="PerMaterial"/> Kennungen: 0–7 Treppe
 /// (Richtung, in die sie ansteigt, + 4 kopfüber), 8–13 Halbblock (unten, oben, an der Nord-, Ost-, Süd-, Westseite), 14 Schornstein (nur
 /// gemauerte und steinerne Baustoffe, <see cref="TakesChimney"/>), 15 frei. Ecken der Treppen (<see cref="Mask"/>) und der Kranz des
-/// Schornsteins entstehen aus den Nachbarn und stehen nicht in der Kennung.
+/// Schornsteins entstehen aus den Nachbarn und stehen nicht in der Kennung. Der erste Bereich (<see cref="BlockIds.ShapesFrom"/>) ist fast voll;
+/// weitere Baustoffe stehen in <see cref="More"/> ab <see cref="BlockIds.Shapes2From"/>. Sie haben keine Schornsteine.
 /// </summary>
 public static class Shapes
 {
-    public const int PerMaterial = 16, MaterialLimit = 64, Stairs = 0, Slabs = 8, SlabStates = 6, Chimneys = 14;
+    public const int PerMaterial = 16, MaterialLimit = 64, MoreLimit = 96, Stairs = 0, Slabs = 8, SlabStates = 6, Chimneys = 14;
 
-    /// <summary>Baustoffe und wie sie im Namen heißen („Treppe aus …“). Nur hinten anfügen: die Reihenfolge legt Kennungen fest.</summary>
-    public static readonly (ushort Block, string Name)[] Materials =
+    /// <summary>Baustoffe des ersten Bereichs und wie sie im Namen heißen („Treppe aus …“). Nur hinten anfügen: die Reihenfolge legt Kennungen fest.</summary>
+    private static readonly (ushort Block, string Name)[] First =
     [
         (BlockIds.Planks, "Eichenholz"), (BlockIds.BirchPlanks, "Birkenholz"), (BlockIds.PinePlanks, "Kiefernholz"), (BlockIds.MaplePlanks, "Ahornholz"),
         (BlockIds.LarchPlanks, "Lärchenholz"), (BlockIds.WalnutPlanks, "Walnussholz"), (BlockIds.AcaciaPlanks, "Akazienholz"),
@@ -47,15 +51,79 @@ public static class Shapes
         (OreIds.BrickWall0 + 4, "hellbraunen Ziegeln"), (OreIds.BrickWall0 + 5, "orangen Ziegeln"), (OreIds.BrickWall0 + 6, "braunen Ziegeln"),
     ];
 
-    /// <summary>Welche Kennungen des Bereichs es gibt.</summary>
-    private static readonly bool[] Known = [.. Materials.SelectMany(m => Enumerable.Range(0, PerMaterial).Select(s => s < Slabs + SlabStates || s == Chimneys && TakesChimney(m.Block)))];
+    /// <summary>
+    /// Baustoffe des zweiten Bereichs: die Schindelblöcke (<see cref="Shingles"/>), der Bruchstein jedes Gesteins (Paket Masonry) und die Gläser,
+    /// aus denen es nur Halbblöcke gibt (<see cref="HasStairs"/>). Nur hinten anfügen.
+    /// </summary>
+    private static readonly (ushort Block, string Name)[] More =
+    [
+        .. Enumerable.Range(0, Shingles.Count).Select(k => (Shingles.Block(k), Shingles.Of(k))),
+        .. StoneWalls.CobbleRocks.Select(r => (StoneWalls.Cobble(r), StoneWalls.CobbleOf(r))),
+        (Glazing.Block, "Glas"), (GlazeIds.QuartzGlass, "Quarzglas"), (GlazeIds.RoseGlass, "Rosenquarzglas"), (GlazeIds.SmokyGlass, "Rauchquarzglas"),
+        (GlazeIds.GreenGlass, "grünem Glas"), (GlazeIds.VioletGlass, "violettem Glas"), (GlazeIds.BlueGlass, "blauem Glas"), (GlazeIds.RedGlass, "rotem Glas"),
+        (GlazeIds.YellowGlass, "gelbem Glas"), (GlazeIds.BrownGlass, "braunem Glas"),
+    ];
 
-    public static bool Is(ushort id) => id >= BlockIds.ShapesFrom && id - BlockIds.ShapesFrom < Known.Length && Known[id - BlockIds.ShapesFrom];
+    /// <summary>Alle Baustoffe: erst <see cref="First"/>, dann <see cref="More"/>.</summary>
+    public static readonly (ushort Block, string Name)[] Materials = [.. First, .. More];
 
-    /// <summary>Gibt es aus dem Baustoff einen Schornstein? Aus allem Gemauerten und aus Stein; Holz brennt, und Blech ist keine Mauer.</summary>
-    public static bool TakesChimney(ushort block) => !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone;
+    /// <summary>So viele Baustoffe stehen im ersten Bereich.</summary>
+    public static int FirstCount => First.Length;
 
-    private static int State(ushort id) => (id - BlockIds.ShapesFrom) % PerMaterial;
+    /// <summary>Welche Stellen (Baustoff · <see cref="PerMaterial"/> + Zustand) es gibt.</summary>
+    private static readonly bool[] Known = [.. Materials.SelectMany((m, i) => Enumerable.Range(0, PerMaterial)
+        .Select(s => s < Slabs ? HasStairs(m.Block) : s < Slabs + SlabStates || s == Chimneys && i < First.Length && TakesChimney(m.Block)))];
+
+    /// <summary>Kennung zur Stelle (Baustoff · <see cref="PerMaterial"/> + Zustand), in seinem der beiden Bereiche.</summary>
+    private static ushort Id(int material, int state) => (ushort)(material < First.Length
+        ? BlockIds.ShapesFrom + material * PerMaterial + state
+        : BlockIds.Shapes2From + (material - First.Length) * PerMaterial + state);
+
+    /// <summary>Stelle zur Kennung; −1: in keinem der Formenbereiche.</summary>
+    private static int Index(ushort id) =>
+        id >= BlockIds.Shapes2From ? id < BlockIds.Shapes2End ? First.Length * PerMaterial + id - BlockIds.Shapes2From : -1
+        : id >= BlockIds.ShapesFrom && id < BlockIds.ShapesFrom + First.Length * PerMaterial ? id - BlockIds.ShapesFrom : -1;
+
+    public static bool Is(ushort id) => Index(id) is >= 0 and var i && i < Known.Length && Known[i];
+
+    /// <summary>Alle Bauteile beider Bereiche.</summary>
+    public static IEnumerable<ushort> Ids => Enumerable.Range(0, Materials.Length * PerMaterial).Where(i => Known[i]).Select(i => Id(i / PerMaterial, i % PerMaterial));
+
+    /// <summary>
+    /// Gibt es aus dem Baustoff einen Schornstein? Aus allem Gemauerten und aus Stein; Holz brennt, und Blech ist keine Mauer. Die Baustoffe des
+    /// zweiten Bereichs haben keinen.
+    /// </summary>
+    public static bool TakesChimney(ushort block) =>
+        !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone && !More.Any(m => m.Block == block);
+
+    /// <summary>Ein Glasblock: daraus gibt es nur Halbblöcke, die man wie Glas sieht und die kein Licht abhalten.</summary>
+    public static bool IsGlassMaterial(ushort block) => block == Glazing.Block || GlazeIds.IsGlass(block);
+
+    /// <summary>Gibt es aus dem Baustoff Treppen?</summary>
+    public static bool HasStairs(ushort block) => !IsGlassMaterial(block);
+
+    public static bool IsGlassSlab(ushort id) => IsSlab(id) && IsGlassMaterial(MaterialOf(id));
+
+    /// <summary>
+    /// Welche Seiten eines Glashalbblocks man nicht sieht (Bits wie <see cref="Meshing.Models.ConnectMask"/>: +X, −X, +Y, −Y, +Z, −Z): an seinem
+    /// gleichen Nachbarn in derselben Lage, und am Blockrand an einem vollen Block.
+    /// </summary>
+    public static int GlassMask(ushort id, Func<int, int, int, ushort> near)
+    {
+        int side = SideOf(id), mask = 0;
+        ReadOnlySpan<(int X, int Y, int Z)> dirs = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)];
+        // Die große Fläche am Blockrand: unten, oben, Norden, Osten, Süden, Westen; ihr Gegenstück liegt in der Mitte
+        int outer = side switch { 0 => 3, 1 => 2, 2 => 5, 3 => 0, 4 => 4, _ => 1 };
+        for (int s = 0; s < 6; s++)
+        {
+            if (s == (outer ^ 1)) continue;
+            var n = near(dirs[s].X, dirs[s].Y, dirs[s].Z);
+            if (BlockRegistry.IsOpaque(n) || n == id && s != outer) mask |= 1 << s;
+        }
+        return mask;
+    }
+
+    private static int State(ushort id) => Index(id) % PerMaterial;
 
     public static bool IsStair(ushort id) => Is(id) && State(id) < Slabs;
     public static bool IsSlab(ushort id) => Is(id) && State(id) is >= Slabs and < Slabs + SlabStates;
@@ -64,20 +132,19 @@ public static class Shapes
     public static bool IsChimney(ushort id) => Is(id) && State(id) == Chimneys;
 
     /// <summary>Der volle Block, aus dem das Bauteil ist.</summary>
-    public static ushort MaterialOf(ushort id) => Materials[(id - BlockIds.ShapesFrom) / PerMaterial].Block;
+    public static ushort MaterialOf(ushort id) => Materials[Index(id) / PerMaterial].Block;
 
     /// <summary>Dasselbe Bauteil in derselben Lage aus einem anderen Baustoff der Liste; er muss es auch geben (<see cref="TakesChimney"/>).</summary>
-    public static ushort Of(ushort id, ushort block) => (ushort)(BlockIds.ShapesFrom + System.Array.FindIndex(Materials, m => m.Block == block) * PerMaterial + State(id));
+    public static ushort Of(ushort id, ushort block) => Id(System.Array.FindIndex(Materials, m => m.Block == block), State(id));
 
     /// <summary>Treppe aus dem Baustoff an dieser Stelle der Liste.</summary>
-    public static ushort Stair(int material, int facing = 0, bool upsideDown = false) =>
-        (ushort)(BlockIds.ShapesFrom + material * PerMaterial + Stairs + (facing & 3) + (upsideDown ? 4 : 0));
+    public static ushort Stair(int material, int facing = 0, bool upsideDown = false) => Id(material, Stairs + (facing & 3) + (upsideDown ? 4 : 0));
 
     /// <summary>Halbblock: 0 unten, 1 oben, 2–5 aufrecht an der Nord-, Ost-, Süd-, Westseite.</summary>
-    public static ushort Slab(int material, int side = 0) => (ushort)(BlockIds.ShapesFrom + material * PerMaterial + Slabs + side);
+    public static ushort Slab(int material, int side = 0) => Id(material, Slabs + side);
 
     /// <summary>Schornstein aus dem Baustoff an dieser Stelle der Liste (nur wo <see cref="TakesChimney"/>).</summary>
-    public static ushort Chimney(int material) => (ushort)(BlockIds.ShapesFrom + material * PerMaterial + Chimneys);
+    public static ushort Chimney(int material) => Id(material, Chimneys);
 
     /// <summary>Stellen der Liste, aus deren Baustoff es Schornsteine gibt.</summary>
     public static readonly int[] ChimneyMaterials = [.. Enumerable.Range(0, Materials.Length).Where(m => TakesChimney(Materials[m].Block))];
@@ -278,19 +345,26 @@ public static class Shapes
     public static bool HitsInside(ushort placed, int face) => face == SideOf(placed) switch { 0 => 2, 1 => 3, 2 => 4, 3 => 1, 4 => 5, _ => 0 };
 
     /// <summary>
-    /// Alle Blöcke des Bereichs, mit Lücken, genau <see cref="MaterialLimit"/> · <see cref="PerMaterial"/> Stück. Baustoffe aus den Inhaltspaketen
-    /// (<paramref name="content"/>) stehen noch nicht in <paramref name="defs"/>.
+    /// Alle Blöcke des ersten Bereichs, mit Lücken, genau <see cref="MaterialLimit"/> · <see cref="PerMaterial"/> Stück. Baustoffe aus den
+    /// Inhaltspaketen (<paramref name="content"/>) stehen noch nicht in <paramref name="defs"/>.
     /// </summary>
-    internal static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap)
+    internal static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap) =>
+        Defs(defs, content, gap, 0, First.Length, MaterialLimit);
+
+    /// <summary>Wie oben für den zweiten Bereich, <see cref="MoreLimit"/> · <see cref="PerMaterial"/> Stück.</summary>
+    internal static IEnumerable<BlockDef> MoreDefs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap) =>
+        Defs(defs, content, gap, First.Length, More.Length, MoreLimit);
+
+    private static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap, int first, int count, int limit)
     {
         var own = content.Where(d => Materials.Any(m => m.Block == d.Id)).ToDictionary(d => d.Id);
-        for (int i = 0; i < MaterialLimit * PerMaterial; i++)
+        for (int i = 0; i < limit * PerMaterial; i++)
         {
-            ushort id = (ushort)(BlockIds.ShapesFrom + i);
-            if (!Is(id)) { yield return gap; continue; }
-            var def = own.GetValueOrDefault(MaterialOf(id)) ?? defs[MaterialOf(id)];
-            int state = State(id);
-            string name = Materials[i / PerMaterial].Name;
+            int material = first + i / PerMaterial, state = i % PerMaterial;
+            if (i / PerMaterial >= count || !Known[material * PerMaterial + state]) { yield return gap; continue; }
+            ushort id = Id(material, state), block = Materials[material].Block;
+            var def = own.GetValueOrDefault(block) ?? defs[block];
+            string name = Materials[material].Name;
             if (state == Chimneys)
             {
                 yield return new BlockDef(id, $"chimney_{def.Key}", "Schornstein aus " + name, RenderKind.Model, true, def.Hardness, id, def.TileTop, def.TileSide, def.TileBottom)
@@ -299,13 +373,14 @@ public static class Shapes
                 };
                 continue;
             }
+            bool glass = IsGlassMaterial(block);
             yield return new BlockDef(id, $"{(state < Slabs ? "stairs" : "slab")}_{def.Key}_{(state < Slabs ? state : state - Slabs)}",
-                (state < Slabs ? "Treppe aus " : "Halbblock aus ") + name, state < Slabs ? RenderKind.Pipe : RenderKind.Model, true, def.Hardness * 0.75f,
-                ItemOf(id), def.TileTop, def.TileSide, def.TileBottom)
+                (state < Slabs ? "Treppe aus " : "Halbblock aus ") + name, state < Slabs || glass ? RenderKind.Pipe : RenderKind.Model, true, def.Hardness * 0.75f,
+                (ushort)(id - (state < Slabs ? state : state - Slabs)), def.TileTop, def.TileSide, def.TileBottom)
             {
                 Material = def.Material, NeedsTool = def.NeedsTool, MinTier = def.MinTier, ItemTile = def.TileSide,
                 // Für das Himmelslicht von oben: was die ganze Breite zudeckt, hält es ab. Wie das Licht im Block selbst läuft, sagt Gaps
-                LightOpacity = (byte)(state < Slabs + 2 ? 15 : 0),
+                LightOpacity = (byte)(state < Slabs + 2 && !glass ? 15 : 0),
             };
         }
     }

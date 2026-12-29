@@ -317,7 +317,7 @@ public static partial class Sounds
         if (SnowLayers.Is(id) || id is BlockIds.Firn or BlockIds.SnowyIce || id == SnowLayers.SnowBlock) return SoundGround.Snow;
         if (id == Paths.Stone) return SoundGround.Gravel; // Paket Weather: Steinweg knirscht
         if (id == BlockIds.Ice) return SoundGround.Ice;
-        if (Glazing.IsGlazed(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
+        if (Glazing.IsGlazed(id) || Shapes.IsGlassSlab(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
         if (id == BlockIds.Gravel || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
         if (id is BlockIds.Sand or BlockIds.StonySand) return SoundGround.Sand;
         if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
@@ -509,6 +509,7 @@ public static partial class Sounds
     public static Sound Spot(ushort id)
     {
         if (World.Lamps.TorchState(id) != 0 || World.Lamps.IsOil(id) || World.Lamps.Is(id) || TorchHolders.Is(id)) return Sound.None;
+        if (World.Clutter.PieceOf(id) is { Flames.Length: > 0, Solid: false }) return Sound.None; // Zierat: Kerzen und Laternen prasseln nicht
         var spots = Meshing.Flames.Of(id);
         if (spots.Count == 0) return Sound.None;
         if (Larder.IsSaltPan(id)) return Sound.LoopSimmer;

@@ -71,7 +71,7 @@ public static class Ladders
     /// ganzen Seite. <paramref name="dir"/>: Richtung von der Leiter zum Block.
     /// </summary>
     private static bool Carries(IBlockAccess world, BlockPos p, int dir) =>
-        world.GetBlock(p.X, p.Y, p.Z) is var id && BlockRegistry.IsSolid(id) && !Gates.Is(id) && Built.Holds(world, p, id, side: dir is not (2 or 3), dir);
+        world.GetBlock(p.X, p.Y, p.Z) is var id && BlockRegistry.IsSolid(id) && !Gates.Is(id) && !BigGates.Is(id) && Built.Holds(world, p, id, side: dir is not (2 or 3), dir);
 
     /// <summary>Steht an der Wandseite der Zelle ein fester Block (ungeladene Nachbarn gelten als Halt)?</summary>
     private static bool HasWall(IBlockAccess world, BlockPos pos, int facing)

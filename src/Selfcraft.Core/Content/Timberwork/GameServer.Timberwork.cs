@@ -22,6 +22,7 @@ public sealed partial class GameServer
             return TimberworkPack.BeamId(wood, face is 0 or 1 ? TimberworkPack.BeamX : face is 4 or 5 ? TimberworkPack.BeamZ : TimberworkPack.Post);
         }
         if (TimberworkPack.IsTimber(item)) return (ushort)(item + LaidLogs.AxisFor(face, s.Sneaking, s.Yaw));
+        if (TimberworkPack.IsCorner(item)) return (ushort)(item + look); // die Enden stehen zum Betrachter hin über
         if (TimberworkPack.IsBanner(item))
         {
             int design = TimberworkPack.BannerDesign(item);

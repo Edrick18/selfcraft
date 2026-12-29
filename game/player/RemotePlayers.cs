@@ -441,7 +441,7 @@ public partial class RemotePlayers : Node3D
                 grip = new Vector3(0, -0.3f, 0);
                 scale = 0.5f;
             }
-            else if (Selfcraft.Core.World.Lamps.Is(Shown) || Selfcraft.Core.World.TorchHolders.Is(Shown) || Selfcraft.Core.World.Gates.Is(Shown) || Selfcraft.Core.World.Fences.Is(Shown) || Selfcraft.Core.World.Glazing.IsThin(Shown) || Selfcraft.Core.World.Decor.HasBody(Shown) || Selfcraft.Core.World.Shelves.Is(Shown) || Selfcraft.Core.World.Rails.Is(Shown))
+            else if (Selfcraft.Core.World.Lamps.Is(Shown) || Selfcraft.Core.World.TorchHolders.Is(Shown) || Selfcraft.Core.World.Gates.Is(Shown) || Selfcraft.Core.World.BigGates.Is(Shown) || Selfcraft.Core.World.Fences.Is(Shown) || Selfcraft.Core.World.Glazing.IsThin(Shown) || Selfcraft.Core.World.Decor.HasBody(Shown) || Selfcraft.Core.World.Shelves.Is(Shown) || Selfcraft.Core.World.Rails.Is(Shown))
             {
                 // Lampen, Fackelhalter, Falltüren, Tore, Zäune, Fenster, Schmuck, Ablagen und Gleise aufrecht auf der Hand, etwas davor: mittig in der Hand steckten die schmalen Formen darin
                 var worldUp = new Vector3(0, c, -sn);

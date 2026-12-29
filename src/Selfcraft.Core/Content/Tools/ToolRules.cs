@@ -19,10 +19,10 @@ public static class ToolRules
     public static bool CanGrunt(ushort block) => Soil.IsFarmland(block) || Soil.GroundTier(block) > 0 && !BlockIds.IsPeat(block);
 
     /// <summary>
-    /// Vintage Story: Schütten, Treppen, Platten und gemeißelte Blöcke. Putz hat bei uns keine Richtung; liegende Stämme, an denen gearbeitet
+    /// Vintage Story: Schütten, Treppen, Platten, gemeißelte Blöcke und der Ruinen-Zierat. Putz hat bei uns keine Richtung; liegende Stämme, an denen gearbeitet
     /// wird, Pilzstämme und der Konstruktionsblock bleiben, wie sie sind.
     /// </summary>
-    public static bool CanTurn(ushort block) => Facings.Base(block) == BlockIds.Chute || Shapes.IsStair(block) || Shapes.IsSlab(block)
+    public static bool CanTurn(ushort block) => Facings.Base(block) == BlockIds.Chute || Shapes.IsStair(block) || Shapes.IsSlab(block) || Clutter.Is(block)
         || Chiseled.Is(block) && !LaidLogs.IsWorked(block) && !ShroomLogs.Is(block) && block != BlockIds.Construct;
 
     /// <summary>
@@ -32,6 +32,7 @@ public static class ToolRules
     public static ushort Turned(ushort block, int step)
     {
         if (Facings.Base(block) == BlockIds.Chute) return Facings.Make(BlockIds.Chute, (Facings.Of(block) + step) & 3);
+        if (Clutter.Is(block)) return Clutter.Turned(block, step);
         if (Shapes.IsStair(block) || Shapes.IsSlab(block))
         {
             int states = Shapes.IsStair(block) ? 8 : 6;

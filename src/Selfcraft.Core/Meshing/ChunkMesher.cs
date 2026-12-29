@@ -198,6 +198,11 @@ public static partial class ChunkMesher
                         AddTimber(opaque, region, x, y, z, def, pos);
                         break;
                     }
+                    if (sides is null && Content.TimberworkPack.IsCorner(id)) // Eckstämme mit überstehenden Enden (Models.BuildBlocks.cs)
+                    {
+                        Models.Emit(opaque, Models.Block(id)!, x, y, z, ModelLight(region, x, y, z));
+                        break;
+                    }
                     // Öfen: Türen, Abstich und Herde als eigenes Modell mit Vertiefungen; Mauern eines Ofens tragen Sockel, Anker und Krone
                     if (Models.IsOvenFront(id) || Models.IsOvenMasonry(id))
                     {
@@ -283,7 +288,7 @@ public static partial class ChunkMesher
                 case RenderKind.Box:
                     AddBox(opaque, region, x, y, z, def);
                     break;
-                case RenderKind.Pipe or RenderKind.Model when Shapes.Is(id): // Bauteile: Kacheln, Schatten und Licht wie volle Blöcke
+                case RenderKind.Pipe or RenderKind.Model when Shapes.Is(id) && !Shapes.IsGlassSlab(id): // Bauteile: Kacheln, Schatten und Licht wie volle Blöcke
                     if (Shapes.IsChimney(id)) AddChimney(opaque, region, x, y, z, id, pos);
                     else AddShape(opaque, region, x, y, z, id, pos);
                     break;

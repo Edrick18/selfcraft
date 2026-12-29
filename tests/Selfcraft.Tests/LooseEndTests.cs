@@ -1,3 +1,5 @@
+using Selfcraft.Core.Maps;
+using System.IO.Compression;
 using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
@@ -7,6 +9,41 @@ namespace Selfcraft.Tests;
 /// <summary>Spinnennetz beim Bauen, Vitrinen ohne Boden und Wandschmuck an behauenen Wänden.</summary>
 public static class LooseEndTests
 {
+    [Test]
+    public static void MapsExploredBeforeStillLoad()
+    {
+        // Kartenkachel im alten Format „CSK1“: Schnee in Bit 15 der Kennung
+        int n = MapTile.Size * MapTile.Size;
+        var low = new byte[n];
+        var high = new byte[n];
+        var tops = new byte[n];
+        var under = new byte[n];
+        ushort snowy = (ushort)(BlockIds.Stone | 0x8000);
+        (low[0], high[0], tops[0]) = ((byte)snowy, (byte)(snowy >> 8), 70);
+        (low[1], high[1]) = ((byte)BlockIds.Sand, (byte)(BlockIds.Sand >> 8));
+
+        static byte[] Zip(params byte[][] parts)
+        {
+            using var ms = new MemoryStream();
+            using (var z = new ZLibStream(ms, CompressionLevel.Fastest, leaveOpen: true))
+                foreach (var part in parts) z.Write(part);
+            return ms.ToArray();
+        }
+
+        var explored = BitConverter.GetBytes(1UL);
+        var head = Zip(explored, new byte[MapOverview.Bytes]);
+        using var file = new MemoryStream();
+        file.Write(BitConverter.GetBytes(0x314B5343u));
+        file.Write(BitConverter.GetBytes(head.Length));
+        file.Write(head);
+        file.Write(Zip(explored, new byte[MapTile.Chunks * MapTile.Chunks * 8], low, high, tops, under));
+        file.Position = 0;
+
+        var tile = MapTile.Deserialize(0, 0, file);
+        Assert.True(tile.At(0, 0) is { } first && first.Block == (BlockIds.Stone | MapGround.Snowy) && first.Top == 70, "verschneiter Stein bleibt verschneiter Stein");
+        Assert.True(tile.At(1, 0) is { } second && second.Block == BlockIds.Sand && second.Top == 70, "daneben Sand ohne Schnee");
+    }
+
     [Test]
     public static void ACobwebIsNotBuiltOver()
     {

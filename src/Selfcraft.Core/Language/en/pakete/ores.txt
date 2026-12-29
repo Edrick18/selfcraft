@@ -145,8 +145,6 @@ Keine Erzader in der Nähe.
 	No ore vein nearby.
 Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung.
 	Clear green crystals from peridotite. No use yet.
-Klinker
-	Clinker brick
 Klinkermauer
 	Clinker brick wall
 # {0} Cooking.PotashPerSylvite, {1} Cooking.PotashPerSylvite

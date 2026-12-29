@@ -91,6 +91,7 @@ public static class Bulk
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
+        new("Kleiner Zierat", Clutter.Is, null, "klein oder flach, liegt oder hängt: man geht daran vorbei"),
         new("Tiefer Schnee", SnowLayers.Deep, id => One(new GateBox(0, 0, 0, 16, (byte)SnowLayers.BodyHeight(SnowLayers.Of(id)), 16))), // Vintage Story: man sinkt ein Stück ein
         new("Holzweg", Paths.IsWood, null, "eine dünne Bohlenlage, man geht darüber"),
         new("Fackeln und Fackelhalter", id => BlockRegistry.Get(id).Render == RenderKind.Torch || TorchHolders.Is(id), null, "dünn, man streift daran vorbei"),
@@ -104,7 +105,7 @@ public static class Bulk
         new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
         new("Flammen", id => Blazes.Is(id) || id == BlockIds.PitFire, null, "Feuer hält nicht auf, es brennt"),
         new("Bienenschwarm", id => id == BlockIds.BeeSwarm, null, "Bienen weichen aus"),
-        new("Offene Türen, Tore und Klappen", id => Doors.IsDoor(id) || Gates.Is(id), null, "offen heißt offen (Doors, Gates)"),
+        new("Offene Türen, Tore und Klappen", id => Doors.IsDoor(id) || Gates.Is(id) || BigGates.Is(id), null, "offen heißt offen (Doors, Gates, BigGates)"),
     ];
 
     /// <summary>

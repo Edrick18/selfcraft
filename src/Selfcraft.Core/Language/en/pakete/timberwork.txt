@@ -4,13 +4,12 @@ Angespitzte Stämme als Wehrzaun. Palisaden schließen von selbst an ihre Nachba
 	Sharpened trunks as a defensive wall. Palisades connect to their neighbours on their own, around corners too, and stack into higher walls.
 Auf Boden oder Decke geklickt: ein Pfosten.
 	Clicked on floor or ceiling: a post.
+Aus allen zwölf Hölzern: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm. Eckstämme schließen Wände daraus wie beim Blockhaus, mit überstehenden Enden.
+	From all twelve woods: a full block joined from four split quarters, with or without bark. It lies down like a log. Corner logs close walls made of them like a log cabin, with the ends sticking out.
 Aus Eiche und Kiefer. Sie schließen an Palisaden und feste Blöcke an und bilden auch Ecken. Übereinander gestapelt wird die Wand höher, nur die oberste Lage hat Spitzen.
 	Made of oak and pine. They connect to palisades and solid blocks and form corners. Stacked, the wall gets higher and only the top layer has points.
 Aus Stämmen wird mehr als Bretter: dünne Stützbalken für Fachwerk und Dachstuhl, kantige Hölzer für Wände und angespitzte Stämme für Zäune, die wirklich etwas aufhalten.
 	Logs give more than planks: slim support beams for framing and roof trusses, squared timbers for walls and sharpened trunks for fences that really stop something.
-# {0} TimberWoodNames
-Aus {0}: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm.
-	Of {0}: a full block joined from four split quarters, with or without bark. It lies down like a log.
 Balken und Palisaden
 	Beams and palisades
 Balken und Pfosten greifen von selbst ineinander und bekommen Holznägel.
@@ -31,8 +30,6 @@ Die Tapete braucht eine feste Wand.
 	Wallpaper needs a solid wall.
 Dünne Schichten auf einer Wand, nicht auf Boden und Decke. In einer Zimmerecke zeigt die Ecke beide Wände. Abgeschlagen kommt die Bahn zurück; fällt die Wand, fällt auch sie.
 	Thin layers on a wall, not on floor or ceiling. In a room corner the corner shows both walls. Broken off, the sheet comes back; if the wall goes, it falls too.
-Eiche, Birke, Kiefer, Walnuss, Mammutbaum und Ebenholz
-	oak, birch, pine, walnut, redwood and ebony
 Ein Stamm und die Säge geben drei Balken. An den Boden oder die Decke gesetzt steht er als Pfosten, an eine Seite gesetzt liegt er waagerecht. Mit Umschalt wird es eine schräge Strebe.
 	One log and the saw give three beams. Set on floor or ceiling it stands as a post, set on a side it lies flat. With sneak it becomes a slanted brace.
 Eine dünne Schicht, die an einer Wand klebt. In Zimmerecken legt sie sich von selbst um die zweite Wand.
@@ -76,8 +73,6 @@ Schwarzes Mondbanner
 	Black moon banner
 Sechs Motive aus gefärbtem Leinen an einer Stange. Auf dem Boden steht es, an einer Wand hängt es herab.
 	Six motifs of dyed linen on a pole. On the floor it stands, on a wall it hangs down.
-Sechs Stämme mit dem Beil spalten. Setzen wie einen Stamm: an die Seite legt er sich hin.
-	Split six logs with the axe. Place like a log: against a side it lies down.
 Sternentapete
 	Star wallpaper
 # {0} wood.Name
@@ -105,7 +100,5 @@ Viertelstämme aus {0}
 	{0} quarter logs
 Viertelstämme und Kanthölzer
 	Quarter logs and squared timbers
-Von Viertelstämmen die Rinde mit dem Messer abziehen. Setzen wie einen Stamm: an die Seite legt er sich hin.
-	Strip the bark from quarter logs with a knife. Place like a log: against a side it lies down.
 Weißes Rautenbanner
 	White lozenge banner

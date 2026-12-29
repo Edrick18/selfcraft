@@ -143,8 +143,12 @@ public static class BlockInfo
 
     private static string OwnState(IBlockAccess world, BlockPos pos, ushort id)
     {
+        if (Clutter.IsBrittle(id)) return "Morsch: zerfällt beim Abbauen · mit Pechleim wiederherstellen";
         // beide haben eine Richtung, aber keinen Zustand
         if (Ladders.Is(id) || ContainerRules.KindOf(id) == ContainerKind.BreadBoard) return "";
+        if (BigGates.Is(id))
+            return (BigGates.IsOpen(id) ? "Offen" : "Zu")
+                   + (BigGates.Whole(world, pos) is { } big && BigGates.SizeOf(big.Id) is var size ? $" · {BigGates.Width(size)} × {BigGates.Height(size)} Blöcke" : "");
         if (Gates.Is(id))
             return (Gates.IsOpen(id) ? "Offen" : "Zu") + (Gates.GroupAt(world, pos) is { } gate ? $" · {gate.Width} × {gate.Height} Blöcke" : "");
         if (Soil.IsFarmland(id)) return (Farming.WaterDistance(world, pos) > 0 || Controls.IsWatered(world, pos) ? "Feucht" : "Trocknet aus") + FertilityNote(id);
@@ -290,7 +294,7 @@ public static class BlockInfo
         for (int dy = -1; dy <= 1; dy++)
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
-            if (world.GetBlock(pos.X + dx, pos.Y + dy, pos.Z + dz) is var n && (Doors.IsDoor(n) || Gates.Is(n))) return true;
+            if (world.GetBlock(pos.X + dx, pos.Y + dy, pos.Z + dz) is var n && (Doors.IsDoor(n) || Gates.Is(n) || BigGates.Is(n))) return true;
         return false;
     }
 

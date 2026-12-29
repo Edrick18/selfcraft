@@ -42,6 +42,13 @@ public sealed partial class GameServer
         return true;
     }
 
+    /// <summary>Bleiglasfenster (<see cref="LeadedGlass"/>): Die Achse richtet sich nach Nachbarfenstern, Mauern oder dem Blick.</summary>
+    private ushort? LeadedPlaceFor(PlayerSession s, BlockPos pos, ushort item, byte face, out string refusal)
+    {
+        refusal = "";
+        return Glazing.Place(_world, pos, item, Doors.FacingFromYaw(s.Yaw), face, s.Position);
+    }
+
     /// <summary>Der Block steht; weitere Teile dazusetzen.</summary>
     private void GlazingPlaced(PlayerSession s, BlockPos pos, ushort id) { }
 

@@ -224,7 +224,7 @@ public static class Decor
     {
         var def = BlockRegistry.Get(id);
         return def.Render is RenderKind.Model or RenderKind.Pipe or RenderKind.Box or RenderKind.Torch && (def.Solid || def.NeedsSupport) && def.Material is not (BlockMaterial.Plant or BlockMaterial.Soil)
-            && !Modern.Hangs(id) && !Built.Is(id) && !Glazing.IsGlazed(id) && !Doors.IsDoor(id) && !Gates.Is(id) && !Ladders.Is(id) && !BlockIds.IsWild(id);
+            && !Modern.Hangs(id) && !Built.Is(id) && !Glazing.IsGlazed(id) && !Doors.IsDoor(id) && !Gates.Is(id) && !BigGates.Is(id) && !Ladders.Is(id) && !BlockIds.IsWild(id);
     }
 
     /// <summary>Bits von <see cref="RugMask"/>: Dort geht derselbe Teppich weiter, an den Seiten wie <see cref="PowerNet.Dirs"/>, dann über Eck.</summary>

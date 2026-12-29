@@ -255,7 +255,7 @@ public sealed partial class GameServer
             && HoldsHammock(foot.Offset(-dx, 0, -dz)) && HoldsHammock(head.Offset(dx, 0, dz)) && (Ground(foot) || Ground(head));
     }
 
-    private bool HoldsHammock(BlockPos anchor) => BlockRegistry.IsSolid(_world.GetBlock(anchor)) && !Gates.Is(_world.GetBlock(anchor));
+    private bool HoldsHammock(BlockPos anchor) => BlockRegistry.IsSolid(_world.GetBlock(anchor)) && !Gates.Is(_world.GetBlock(anchor)) && !BigGates.Is(_world.GetBlock(anchor));
 
     /// <summary>Fehlt der Hängematte an einem Ende die Wand, fällt sie als Gegenstand herunter.</summary>
     private void CheckHammock(BlockPos pos, ushort id, SleepSpot spot)

@@ -116,6 +116,7 @@ public static class Recipes
         .. ShieldRecipes(),
         .. LadderRecipes(),
         .. SleepRecipes(),
+        .. BigGateRecipes.All(), // große Holztore (Recipes.BigGates.cs)
         .. LampRecipes(),
         .. HolderRecipes(),
         .. StoveRecipes(),
@@ -139,6 +140,7 @@ public static class Recipes
         .. LarderItems.Recipes(), // Vorrat: Rezeptnummern 1820–1859
         .. ShapeItems.Recipes(), // Treppen und Halbblöcke: Rezeptnummern 2000–2199, Schornsteine 2900–3027
         .. RoofingItems.Recipes(), // Dächer: Rezeptnummern 2200–2249
+        .. BuildItems.Recipes(), // Baublöcke: Rezeptnummern 36300–36999
         .. MasonryItems.Recipes(), // Baustoffe: Rezeptnummern 2250–2299
         .. DyeItems.Recipes(), // Farben: Rezeptnummern 2300–2349
         .. DecorItems.Recipes(), // Schmuck: Rezeptnummern 2350–2399

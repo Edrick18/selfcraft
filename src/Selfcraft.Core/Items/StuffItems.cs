@@ -36,7 +36,7 @@ public static class StuffItems
         new(ItemIds.Rope, "rope", "Seil", StuffParts.Tile(StuffParts.Rope)),
         new(ItemIds.VineStrand, "vine_strand", "Lianenstrang", StuffParts.Tile(StuffParts.VineStem)),
         new(ItemIds.Resin, "resin", "Harz", StuffParts.Tile(StuffParts.Resin)),
-        new(ItemIds.Pitch, "pitch", "Pech", StuffParts.Tile(StuffParts.Pitch)),
+        new(ItemIds.Pitch, "pitch", "Pechleim", StuffParts.Tile(StuffParts.Pitch)),
         new(ItemIds.CattailRoot, "cattail_root", "Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootSkin)),
         new(ItemIds.CookedCattailRoot, "cooked_cattail_root", "Gegarte Rohrkolbenwurzel", StuffParts.Tile(StuffParts.RootRoast), new FoodInfo(100, FoodGroup.Vegetable)),
         new(ItemIds.Compost, "compost", "Kompost", StuffParts.Tile(StuffParts.Compost)),
@@ -117,8 +117,8 @@ public static class StuffItems
     {
         ItemIds.Rope => "Dicker als Zwirn und reißfest: zum Ziehen, Hängen und Festmachen",
         ItemIds.VineStrand => $"{VinesPerRope} Stränge, zusammengedreht, geben ein Seil",
-        ItemIds.Resin => $"Klebt und dichtet ab; brennt kurz und heiß. {ResinPerPitch} Harz und {CharcoalPerPitch} Holzkohle geben im Kochtopf Pech",
-        ItemIds.Pitch => "Kleber der Steinzeit: Warm ist es zäh, kalt wird es hart. Es hält Klingen am Schaft und macht Fugen dicht",
+        ItemIds.Resin => $"Klebt und dichtet ab; brennt kurz und heiß. {ResinPerPitch} Harz und {CharcoalPerPitch} Holzkohle geben im Kochtopf Pechleim",
+        ItemIds.Pitch => "Kleber der Steinzeit: Warm ist er zäh, kalt wird er hart. Er hält Klingen am Schaft, macht Fugen dicht und stellt morschen Zierat aus den Ruinen wieder her (Rechtsklick darauf)",
         ItemIds.CattailRoot => "Roh ist sie zäh und nicht zu essen; auf der Feuerstelle gegart macht sie satt",
         ItemIds.CookedCattailRoot => "Notnahrung aus dem Schlamm: stärkereich und auch im Frühling zu finden, wenn noch nichts reif ist",
         ItemIds.Compost => "Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden. "
@@ -132,7 +132,7 @@ public static class StuffItems
     {
         ItemIds.VineStrand => "Lianen abschneiden: In warmen, feuchten Wäldern hängen sie unter den Kronen, sonst selten an alten Mauern. Was unter dem Schnitt hängt, fällt mit herunter",
         ItemIds.Resin => $"Rechtsklick auf eine Kiefer, an der Harz herunterläuft (etwa einer von hundert Stammblöcken); es braucht kein Werkzeug. Nach {WildStuffs.ResinHours / 24:0} Tagen ist es wieder da",
-        ItemIds.Pitch => $"{ResinPerPitch} Harz und {CharcoalPerPitch} Holzkohle im Kochtopf über dem Feuer, das gibt {PitchPerLiter} Pech",
+        ItemIds.Pitch => $"{ResinPerPitch} Harz und {CharcoalPerPitch} Holzkohle im Kochtopf über dem Feuer, das gibt {PitchPerLiter} Pechleim",
         ItemIds.CattailRoot => "Rohrkolben am Ufer zweimal abschlagen: Beim ersten Mal gibt er seine Halme, die Stoppeln bleiben stehen; aus ihnen kommt beim zweiten Mal die Wurzel, dann ist die Pflanze weg",
         ItemIds.CookedCattailRoot => "Rohrkolbenwurzel auf der Feuerstelle garen",
         ItemIds.Compost => $"{RotPerCompost} Verdorbenes je Stück in ein trockenes Fass legen und {CompostHours / 24:0} Tage liegen lassen",

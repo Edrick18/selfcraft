@@ -131,6 +131,7 @@ public static class MapMarkTests
         ("selbst gesetzt, gebaut oder verdorben", [BlockIds.Sapling, BlockIds.TreeSeedling, .. Run(BlockIds.TreeSproutFrom, TreeSeeds.SaplingKinds + TreeSeeds.Seeded), BlockIds.DeadCrop, BlockIds.KilnGrass, BlockIds.CharcoalPile, .. Run(BlockIds.CharcoalLayer, Charring.Layers), BlockIds.DaubWattleRaw, BlockIds.DaubWattleCracked, BlockIds.FurnaceHatch]), // die Ofenklappe ist nur noch in alten Bauten
         ("selbst aufgestellte Fallen, auch beködert, kaputt oder mit Fang", [.. Selfcraft.Core.Content.Riding.Traps.All.Select(t => Selfcraft.Core.Content.Riding.Traps.Block(t.Trap, t.State))]),
         ("liegende Heuballen: man baut den aufrechten und legt ihn beim Setzen um", [Selfcraft.Core.Content.TrophyIds.HayNs, Selfcraft.Core.Content.TrophyIds.HayWe]),
+        ("verrostete Metallplatten stecken nur in Ruinenmauern: gefunden ist die Ruine", [.. Run(BlockIds.CorrodedFrom, Corroded.Count)]),
         ("Lehmputzblöcke in Blau und Rosa entstehen nur im Fass", [Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Blue),
             Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Pink)]),
     ];

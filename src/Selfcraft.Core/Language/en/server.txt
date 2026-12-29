@@ -317,6 +317,8 @@ Chunk zu groß
 # {0} pos, {1} e.Message
 Chunk {0} konnte nicht geladen werden ({1}), wird neu erzeugt.
 	Chunk {0} could not be loaded ({1!}) and will be generated again.
+Da steht jemand, wo das Tor hinsoll.
+	Someone is standing where the gate would go.
 # {0} value:0, {1} HiveUnitBeside(c.Pos, rule.Item) ?? "Stück"
 Da: {0} {1}
 	Here: {0} {1}
@@ -383,6 +385,8 @@ Das Feld „Fertig“ ist voll
 	The “Done” slot is full
 Das Feld „Koks“ ist voll.
 	The “Coke” slot is full.
+Das ganze Tor braucht festen Boden darunter.
+	The whole gate needs solid ground below it.
 Das gehört nicht in den Rührkuchen.
 	That does not belong in the cake.
 Das gehört nicht zu diesem Bauplan.
@@ -435,6 +439,8 @@ Das Stück ist noch zu heiß ({0} °C). Aus der Form nimmst du es unter {1} °C.
 # {0} Draft.GinSize, {1} Draft.GinSize, {2} Draft.GinTrouble(trouble)
 Das Tier braucht rings um die Säule {0} × {1} Blöcke ebenen, freien Boden: {2}.
 	The animal needs {0} × {1} blocks of level, clear ground around the post: {2}.
+Das Tor geht nicht auf: Wohin der Flügel schwingt, ist etwas im Weg.
+	The gate will not open: something is in the way of the swinging leaf.
 Das unterste Magazin bleibt.
 	The bottom box stays.
 # {0} c.Progress * 100:0
@@ -995,6 +1001,9 @@ FXAA
 	=
 Führ ein Tier im Halfter an den Göpel, dann spannst du es hier an.
 	Lead an animal in a halter to the horse mill, then you can hitch it up here.
+# {0} width, {1} BigGates.Height(size)
+Für das Tor ist hier nicht genug Platz: Es ist {0} breit und {1} hoch.
+	There is not enough room for the gate here: it is {0} wide and {1} high.
 # {0} ArmorParts.ZoneName(zone)
 Für die {0} steckt nichts am Ständer.
 	There is no {0} on the stand.
@@ -2042,6 +2051,8 @@ So lange hältst du ohne Luft durch.
 	How long you last without air.
 So lange liegen Dinge am Boden, bevor sie verschwinden.
 	How long things lie on the ground before they disappear.
+So lässt sich das Tor nicht setzen.
+	The gate cannot be placed like this.
 So viele Lampen von Booten und Grubenloks beleuchten zugleich Wasser und Land, die nächsten zuerst.
 	How many lamps on boats and mine locomotives light up water and land at the same time, the nearest first.
 So viele Leben hat jeder. Nach dem letzten stehst du nicht mehr auf.
@@ -2862,6 +2873,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} s.Name, {1} msg.Type
 {0}: unerwartete Nachricht {1}
 	{0!}: unexpected message {1!}
+# {0} BlockRegistry.Get(mended).Name
+{0}: wiederhergestellt.
+	{0}: restored.
 # {0} Livestock.Name(e.Kind, e.Brain!.Variant)
 {0}: zieht schon den Karren.
 	{0}: is already pulling the cart.
