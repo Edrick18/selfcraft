@@ -24,8 +24,8 @@ public sealed partial class PlayerModel
         float hip = PlayerShapes.JointAt(Bone.HipRight, Look.Build).Y, drop = hip - pose.HipHeight;
         var turn = new Basis(Vector3.Right, -pose.Lean);
         _trunk.Transform = new Transform3D(turn, new Vector3(0, pose.HipHeight - Sunk, 0) - turn * new Vector3(0, hip, 0));
-        Leg(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, pose.FootRight, false, drop);
-        Leg(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, pose.FootLeft, false, drop);
+        Leg(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, pose.FootRight, false, drop, pose.Splay);
+        Leg(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, pose.FootLeft, false, drop, pose.Splay);
         if (handsFree)
         {
             Hand(ShoulderRight, 0, pose.HandRight, 1, BoatDrive.Paddle);

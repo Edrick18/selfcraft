@@ -46,6 +46,9 @@ public sealed partial class BoatRig
     /// <summary>Schwimmt es gerade? An Land wiegt es sich nicht und wirft keine Wellen.</summary>
     public bool Afloat { get; set; } = true;
 
+    /// <summary>Sitzt jemand im Ausguck? Dann ist der Wimpel eingeholt, sonst wehte er ihm durch die Brust.</summary>
+    public bool Lookout { get; set; }
+
     public BoatRig(BoatKind kind)
     {
         Def = Boats.Get(kind);
@@ -210,6 +213,7 @@ public sealed partial class BoatRig
         Show(BoatMover.JibFurled, _hoist < 0.45f);
         if (_movers.TryGetValue(BoatMover.Pennant, out var pennant))
         {
+            pennant.Visible = !Lookout;
             pennant.Basis = new Basis(Vector3.Up, look.Wind + MathF.PI) * new Basis(Vector3.Right, 0.5f * Smooth(1 - look.Gust * 1.6f)); // in der Flaute hängt er
             pennant.Put("sail", new Vector3(0.001f, 0.35f + 0.5f * MathF.Min(look.Gust, 1.3f), _windClock * 1.2f));
         }

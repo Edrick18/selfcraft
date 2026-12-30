@@ -32,10 +32,12 @@ public partial class RemotePlayers
         f.Current = seat.Feet;
         f.Node.Position = seat.At.Origin;
         float turn = driver ? 0 : Math.Clamp(Mathf.AngleDifference((float)seat.Boat.Yaw, f.Yaw), -SeatTurn, SeatTurn);
-        f.Body.Basis = seat.At.Basis * new Basis(Vector3.Up, turn);
+        bool crow = seat.Boat.Def.IsCrow(seat.Seat);
+        f.Body.Basis = crow ? seat.At.Basis : seat.At.Basis * new Basis(Vector3.Up, turn); // im Ausguck dreht sich nur der Rumpf, die Beine stehen um den Mast
         f.Label.Position = SeatLabel;
         f.Stride = Selfcraft.Core.Audio.Sounds.Stride * 0.6;
-        f.Sit(seat.Boat.Def.Drive, driver, (float)seat.Boat.Stroke, (float)seat.Boat.Rudder);
+        if (crow) f.SitInCrow(turn);
+        else f.Sit(seat.Boat.Def.Drive, driver, (float)seat.Boat.Stroke, (float)seat.Boat.Rudder);
         if (!driver)
         {
             f.Main.Lift(delta);

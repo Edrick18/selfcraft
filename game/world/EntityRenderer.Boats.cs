@@ -36,6 +36,7 @@ public partial class EntityRenderer
             v.Yaw = (float)b.Yaw;
             PlaceBoat(v);
             rig.Afloat = b.Hull.WaterAt(_client.World, b.Position, b.Yaw) is { } top && b.Position.Y < top;
+            rig.Lookout = b.Def.Crow is not null && b.Riders.Length > b.Def.Seats.Length && b.Riders[b.Def.Seats.Length] != 0;
             if (b.Def.BreaksIce) ShowIce(b, rig);
             rig.Apply(new BoatLook(b.Step, b.Added, b.Flags, (float)b.Speed, (float)b.Stroke, (float)b.Rudder, b.Power, (float)wind.From(b.Yaw), (float)wind.Strength,
                 b.Fuel, b.Load), delta);

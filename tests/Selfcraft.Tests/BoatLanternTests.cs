@@ -1,4 +1,5 @@
 using System.Numerics;
+using Selfcraft.Core.Figures;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
@@ -129,6 +130,41 @@ public static class BoatLanternTests
             var place = Boats.Get(BoatKind.SailBoat).Lantern!.Value * 16;
             Assert.True(place.X > boxes.Min(b => b.X0) && place.X < boxes.Max(b => b.X1) && place.Y > boxes.Min(b => b.Y0) && place.Y < boxes.Max(b => b.Y1)
                 && place.Z > boxes.Min(b => b.Z0) && place.Z < boxes.Max(b => b.Z1), $"{name}: das Licht kommt aus ihr");
+        }
+    }
+
+    /// <summary>Wer im Ausguck hockt, hat den Mast zwischen den Knien und die Füße auf der Saling, neben der Laterne; die Beine drehen nicht mit dem Blick.</summary>
+    [Test]
+    public static void TheLookoutSitsAroundTheMast()
+    {
+        const float mastZ = -14, cap = 1.5f; // Models.Boats.Wood: Mastmitte und der dickste Ring am Topp (Pixel)
+        var def = Boats.Get(BoatKind.SailBoat);
+        Assert.True(!def.IsCrow(3) && def.IsCrow(4) && !Boats.Get(BoatKind.Trawler).IsCrow(4), "nur der fünfte Platz des Segelboots");
+        var at = def.Crow!.Value * 16;
+        var (left, ahead, right) = (BoatMotion.Crow(3), BoatMotion.Crow(0), BoatMotion.Crow(-3));
+        Assert.True(left.Twist > 0 && right.Twist == -left.Twist && ahead.Twist == 0, "der Rumpf folgt dem Blick ein Stück");
+        Assert.True(left.FootRight == ahead.FootRight && right.FootLeft == ahead.FootLeft, "die Füße bleiben stehen");
+
+        // die Beine liegen in einer Ebene, die um Splay nach außen zeigt; Maße der breiten und der schmalen Statur (PlayerShapes), dazu Platz für Rüstung
+        foreach (var (hip, thigh, deep) in new[] { (0.13f, 0.1075f, 0.1225f), (0.11f, 0.09f, 0.107f) })
+        {
+            var way = new Vector2(MathF.Sin(ahead.Splay), -MathF.Cos(ahead.Splay)); // rechtes Bein von oben: rechts, nach hinten
+            var side = new Vector2(-way.Y, way.X);
+            var root = new Vector2((float)at.X + hip * 16, (float)at.Z);
+            float gap = MathF.Abs(Vector2.Dot(new Vector2(0, mastZ) - root, side)) - thigh * 16 - cap;
+            Assert.True(gap > 0.6f, $"Bein und Mast: {gap:0.00} Pixel Platz");
+
+            var foot = root + way * (-ahead.FootRight.Z / MathF.Cos(ahead.Splay) * 16);
+            var yard = Models.Boat(BoatKind.SailBoat).Boxes(BoatMover.Hull).Single(b => MathF.Abs(b.Y1 - (float)at.Y) < 0.4f && b.X1 - b.X0 > 5 && b.Z1 - b.Z0 < 2);
+            Assert.True(foot.X < yard.X1 && foot.Y > yard.Z0 - 1 && foot.Y < yard.Z1 + 1, $"der Fuß steht auf der Saling ({foot} / {yard.X1:0.0})");
+            foreach (ushort item in Lanterns.Items.Concat(Lanterns.SmallItems))
+                foreach (var b in Models.LanternOnMast(item).Where(b => b.Y1 > at.Y && b.Y0 < at.Y + 2))
+                    for (float t = -deep + 0.024f; t <= deep + 0.051f; t += 0.02f)
+                        for (float u = -1; u <= 1; u += 0.25f)
+                        {
+                            var p = foot + way * t * 16 + side * u * (thigh - 0.017f) * 16;
+                            Assert.True(!(p.X > b.X0 && p.X < b.X1 && p.Y > b.Z0 && p.Y < b.Z1), $"{ItemRegistry.Get(item).Name}: der Fuß steckt darin bei {p}");
+                        }
         }
     }
 

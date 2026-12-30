@@ -358,7 +358,8 @@ public static partial class Models
         y.Round(1, step, top, 0, mastZ, 1.15f, BoatTiles.Ash, BoatTiles.LogEnd);
         y.Round(1, step - 1.4f, step + 1.4f, 0, mastZ, 1.7f, BoatTiles.Cord);
         if (fine) Mast(3);
-        y.Box(-3.4f, top - 13, mastZ - 0.55f, 3.4f, top - 12, mastZ + 0.55f, BoatTiles.Frame, grain: 0); // Saling
+        float yard = fine ? 5.6f : 3.4f; // Saling; am Segelboot stehen darauf die Füße dessen, der im Ausguck sitzt
+        y.Box(-yard, top - 13, mastZ - 0.55f, yard, top - 12, mastZ + 0.55f, BoatTiles.Frame, grain: 0);
         y.Round(1, top, top + 1.1f, 0, mastZ, 1.5f, BoatTiles.Frame);
         Mast(fine ? 4 : 2);
         y.On(BoatMover.Boom, boom);

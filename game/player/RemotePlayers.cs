@@ -584,6 +584,7 @@ public partial class RemotePlayers : Node3D
         public void Sit(SeatDef seat, bool handsFree) => _model.PoseChair(seat, handsFree);
         public void SitOnGround(bool handsFree) => _model.PoseFloor(handsFree);
         public void Sit(BoatDrive drive, bool driver, float stroke, float rudder) => _model.PoseSeat(drive, driver, stroke, rudder);
+        public void SitInCrow(float turn) => _model.PoseCrow(turn);
 
         /// <summary>Beide Hände am Pflug (RemotePlayers.Plow.cs).</summary>
         public bool Plowing { get; set; }

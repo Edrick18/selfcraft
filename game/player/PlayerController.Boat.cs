@@ -172,7 +172,8 @@ public partial class PlayerController
         bool paddles = seat.Boat.Def.Drive == BoatDrive.Paddle;
         _own.Transform = paddles ? seat.At.TranslatedLocal(Vector3.Down * duck) : seat.At;
         _own.Sunk = paddles ? hands ? PaddleShoulders : 0 : duck * DuckShoulders;
-        _own.PoseSeat(seat.Boat.Def.Drive, hands, (float)seat.Boat.Stroke, (float)seat.Boat.Rudder);
+        if (seat.Boat.Def.IsCrow(seat.Seat)) _own.PoseCrow(0);
+        else _own.PoseSeat(seat.Boat.Def.Drive, hands, (float)seat.Boat.Stroke, (float)seat.Boat.Rudder);
         _own.SetBrightness(_heldBright);
         _own.ShoulderRight.Visible = hands;
         _own.ShoulderLeft.Visible = hands || !_offShoulder.Visible && !(RodBusy && Math.IEEERemainder(_body.Yaw - _boatYaw, 2 * Math.PI) > 0.5); // beim Angeln zur Seite stünde er mitten im Bild

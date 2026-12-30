@@ -8,8 +8,10 @@ namespace Selfcraft.Core.Figures;
 /// Haltung eines Insassen, von seinen Füßen aus (rechts, hoch, nach hinten; vorn ist −Z), in Blöcken und Bogenmaß.
 /// <paramref name="Lean"/>: der Rumpf neigt sich nach vorn, <paramref name="Twist"/>: er dreht sich nach links. Die Hände sind null, wenn sie nichts am
 /// Boot greifen; dann liegen sie auf den Schenkeln oder halten, was der Spieler in der Hand hat. <paramref name="Kneel"/>: Er kniet, sonst sitzt er.
+/// <paramref name="Splay"/>: So weit zeigt jedes Bein nach außen.
 /// </summary>
-public readonly record struct SeatPose(float HipHeight, float Lean, float Twist, Vector3? HandRight, Vector3? HandLeft, Vector3 FootRight, Vector3 FootLeft, bool Kneel);
+public readonly record struct SeatPose(float HipHeight, float Lean, float Twist, Vector3? HandRight, Vector3? HandLeft, Vector3 FootRight, Vector3 FootLeft, bool Kneel,
+    float Splay = 0.07f);
 
 /// <summary>
 /// Wie Riemen, Paddel, Pinne und Rad sich bewegen und wo die Hände dabei sind. Boot (<c>BoatRig</c>) und Figur (<c>PlayerModel.Boat</c>) fragen
@@ -191,6 +193,20 @@ public static class BoatMotion
             default:
                 return new(BenchHip, 0.04f, 0, Helm(rudder, 1), Helm(rudder, -1), foot(1, 0.13f, -0.42f), foot(-1, 0.13f, -0.38f), false);
         }
+    }
+
+    /// <summary>So weit zeigen die Beine im Ausguck nach außen, so weit vor dem Körper stehen die Füße: auf der Saling, neben dem Mast.</summary>
+    private const float CrowSplay = 0.5f, CrowFoot = 0.3f;
+
+    /// <summary>So weit dreht der Rumpf im Ausguck höchstens zur Seite; weiter herum stieße ein Arm an den Mast.</summary>
+    public const float CrowTurn = 0.25f;
+
+    /// <summary>Im Ausguck: Er hockt hinter dem Mast und hat ihn zwischen den Knien. Nur der Rumpf dreht sich mit dem Blick, die Füße bleiben stehen.</summary>
+    /// <param name="turn">Blick aus der Fahrtrichtung, nach links (Rad).</param>
+    public static SeatPose Crow(float turn)
+    {
+        float side = 0.13f + CrowFoot * MathF.Tan(CrowSplay); // von der Hüfte aus schräg nach vorn
+        return new(BenchHip, -0.02f, System.Math.Clamp(turn, -CrowTurn, CrowTurn), null, null, new(side, 0, -CrowFoot), new(-side, 0, -CrowFoot), false, CrowSplay);
     }
 
     private static float Smooth(float t)

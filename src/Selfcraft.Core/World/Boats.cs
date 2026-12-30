@@ -64,6 +64,9 @@ public sealed record BoatDef(BoatKind Kind, string Name, Epoch Epoch, BoatDrive 
 
     public int Places => Seats.Length + (Crow is null ? 0 : 1);
 
+    /// <summary>Ist dieser Platz der Ausguck?</summary>
+    public bool IsCrow(int seat) => Crow is not null && seat >= Seats.Length;
+
     public Vec3d Place(int seat) => Crow is { } crow && seat >= Seats.Length ? crow : Seats[System.Math.Clamp(seat, 0, Seats.Length - 1)];
 
     /// <summary>Felder im Laderaum; 0: keiner.</summary>
@@ -117,7 +120,7 @@ public static class Boats
         new(BoatKind.SailBoat, "Segelboot", Epoch.Copper, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2) // ohne Metall, nur die Bretter brauchen die Säge
         {
             Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
-            Crow = new Vec3d(0.15, 5.45, -0.625), // auf der Saling, über dem Mast geht der Blick frei
+            Crow = new Vec3d(0, 5.45, -0.575), // hinter dem Mast, die Füße auf der Saling, darüber geht der Blick frei
             Lantern = new Vec3d(0, 5.2, -1.24), // vorn am Topp: Weiter unten schwingen Baum und Fock, dahinter steht der Ausguck
             Storage = 12,
             // Vintage Story (Segelboot): 298 Bretter, 45 Stützbalken (hier als 15 Stämme in Spanten und Mast), 27 Seile und 21 Leinen

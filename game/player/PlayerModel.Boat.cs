@@ -43,14 +43,19 @@ public sealed partial class PlayerModel
     /// Auf einem Platz im Boot, die Füße im Ursprung (wo sie auch im Stehen wären). <paramref name="driver"/>: Er rudert, paddelt oder steuert, je
     /// nach <paramref name="drive"/>; sonst sitzt er mit. In jedem Bild aufrufen, statt <see cref="SetLegs"/>.
     /// </summary>
-    public void PoseSeat(BoatDrive drive, bool driver, float stroke, float rudder)
+    public void PoseSeat(BoatDrive drive, bool driver, float stroke, float rudder) => PoseAboard(drive, driver, stroke, rudder, null);
+
+    /// <summary>Im Ausguck (<see cref="BoatMotion.Crow"/>).</summary>
+    public void PoseCrow(float turn) => PoseAboard(BoatDrive.Sail, false, 0, 0, BoatMotion.Crow(turn));
+
+    private void PoseAboard(BoatDrive drive, bool driver, float stroke, float rudder, SeatPose? fixedPose)
     {
         ulong now = Time.GetTicksMsec();
         float dt = _seated ? MathF.Min(0.1f, (now - _seatTicks) / 1000f) : 0;
         (_seated, _seatTicks) = (true, now);
         CarryBags(false);
         _paddleSide = BoatMotion.PaddleSide(_paddleSide, rudder, dt);
-        var pose = BoatMotion.Pose(drive, driver, stroke, rudder, _paddleSide);
+        var pose = fixedPose ?? BoatMotion.Pose(drive, driver, stroke, rudder, _paddleSide);
         BendArms(pose.HandRight is not null || pose.HandLeft is not null);
 
         // Rumpf: um die Hüfte geneigt und so weit herunter, dass sie auf der Bank sitzt
@@ -59,8 +64,8 @@ public sealed partial class PlayerModel
         var seat = new Vector3(0, pose.HipHeight - Sunk, 0);
         _trunk.Transform = new Transform3D(turn, seat - turn * new Vector3(0, hip, 0));
 
-        Leg(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, pose.FootRight, pose.Kneel, drop);
-        Leg(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, pose.FootLeft, pose.Kneel, drop);
+        Leg(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, pose.FootRight, pose.Kneel, drop, pose.Splay);
+        Leg(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, pose.FootLeft, pose.Kneel, drop, pose.Splay);
         Hand(ShoulderRight, 0, pose.HandRight, 1, drive);
         Hand(ShoulderLeft, 1, pose.HandLeft, -1, drive);
         HoldPaddle(drive == BoatDrive.Paddle && driver, stroke);
@@ -78,7 +83,7 @@ public sealed partial class PlayerModel
         BendArms(false);
     }
 
-    private void Leg(Bone hip, Bone knee, Bone skirt, System.Numerics.Vector3 foot, bool kneel, float drop)
+    private void Leg(Bone hip, Bone knee, Bone skirt, System.Numerics.Vector3 foot, bool kneel, float drop, float splay)
     {
         var rest = PlayerShapes.JointAt(hip, Look.Build);
         _bones[(int)hip].Position = rest with { Y = rest.Y - drop };
@@ -91,14 +96,14 @@ public sealed partial class PlayerModel
         }
         else
         {
-            float dy = height - foot.Y, dz = -foot.Z, far = Math.Clamp(MathF.Sqrt(dy * dy + dz * dz), 0.1f, (Thigh + Shin) * 0.998f);
+            float dy = height - foot.Y, dz = -foot.Z / MathF.Cos(splay), far = Math.Clamp(MathF.Sqrt(dy * dy + dz * dz), 0.1f, (Thigh + Shin) * 0.998f);
             float toward = MathF.Atan2(dz, dy);
             thigh = toward + MathF.Acos(Math.Clamp((Thigh * Thigh + far * far - Shin * Shin) / (2 * Thigh * far), -1, 1));
             bend = MathF.Acos(Math.Clamp((Thigh * Thigh + Shin * Shin - far * far) / (2 * Thigh * Shin), -1, 1)) - MathF.PI;
         }
         // die Knie etwas nach außen
         float side = rest.X > 0 ? 1 : -1;
-        _bones[(int)hip].Basis = new Basis(Vector3.Up, -side * 0.07f) * new Basis(Vector3.Right, thigh);
+        _bones[(int)hip].Basis = new Basis(Vector3.Up, -side * splay) * new Basis(Vector3.Right, thigh);
         _bones[(int)knee].Rotation = new Vector3(bend, 0, 0);
         _bones[(int)skirt].Rotation = new Vector3(thigh * 0.92f, 0, 0);
     }
