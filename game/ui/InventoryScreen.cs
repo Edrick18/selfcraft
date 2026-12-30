@@ -94,7 +94,7 @@ public partial class InventoryScreen : CanvasLayer
 
     private readonly RecipeCards _cards; // Rezeptkarten, auch im Lexikon
 
-    public bool IsOpen => _root.Visible;
+    public bool IsOpen => _root.Visible && !_warming;
 
     private sealed class SlotView
     {
@@ -280,6 +280,7 @@ public partial class InventoryScreen : CanvasLayer
     /// <summary>Das große Fenster öffnen; ein offenes Charakterfenster bleibt.</summary>
     public void Open()
     {
+        EndWarm(); // InventoryScreen.Warm.cs
         _root.Visible = true;
         MouseCapture.Release();
         (_mainOpen, _rearrange) = (true, true);
@@ -356,9 +357,10 @@ public partial class InventoryScreen : CanvasLayer
     }
 
     /// <summary>Block-Inhalt zeigen oder ausblenden; die Felder werden beim Wechsel der Art neu gebaut.</summary>
-    private void RefreshContainer()
+    private void RefreshContainer() => RefreshContainer(_client.Container);
+
+    private void RefreshContainer(ContainerMsg? c)
     {
-        var c = _client.Container;
         var kind = c?.Kind ?? ContainerKind.None;
         var flow = FlowOf(kind);
         var station = StationOf(c);

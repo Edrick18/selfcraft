@@ -54,6 +54,18 @@ public sealed class ExploreSite
     }
 
     private Dictionary<BlockPos, ushort>? _shaft;
+    private Lazy<Dictionary<BlockPos, ushort[]>>? _walls;
+
+    /// <summary>Schimmel, Putzreste und Kritzeleien an den Mauern (<see cref="RuinWalls"/>); außerhalb des Kastens ist Fels.</summary>
+    private Dictionary<BlockPos, ushort[]> DressWalls()
+    {
+        var all = new Dictionary<BlockPos, ushort>();
+        for (int y = 0, i = 0; y < SizeY; y++)
+        for (int z = 0; z < SizeZ; z++)
+        for (int x = 0; x < SizeX; x++, i++)
+            if (Blocks[i] != Keep) all[new BlockPos(X0 + x, Y0 + y, Z0 + z)] = Blocks[i];
+        return RuinWalls.Of(Hashing.Hash(0x5e11, X, Floor, Z).GetHashCode(), Items.Epoch.Iron, Floor, all, (x, z) => (x - X, z - Z), _ => false);
+    }
 
     /// <summary>Setzt die Blöcke des Kastens und des Schachts in einen Chunk. True, wenn etwas hineinragte.</summary>
     public bool Apply(Chunk chunk)
@@ -79,6 +91,7 @@ public sealed class ExploreSite
             chunk.Set(lx, ly, lz, block);
             placed = true;
         }
+        if (placed) RuinWalls.Apply(chunk, (_walls ??= new Lazy<Dictionary<BlockPos, ushort[]>>(DressWalls)).Value);
         return placed;
     }
 }

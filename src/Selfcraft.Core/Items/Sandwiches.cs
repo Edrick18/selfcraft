@@ -59,6 +59,12 @@ public static class Sandwiches
         new(ItemIds.CookedBushmeat, "Raubtierbraten", FareItems.CookedBushmeatSatiety, FoodGroup.Protein),
         new(ItemIds.CuredBushmeat, "Raubtierpökelfleisch", FareItems.CuredBushmeatSatiety, FoodGroup.Protein),
         new(ItemIds.PickledSoybeans, "Eingelegte Sojabohnen", FareItems.PickledSoySatiety, FoodGroup.Protein),
+        new(MeadowItems.Butter, "Butter", MeadowItems.ButterSatiety, FoodGroup.Dairy),
+        new(MeadowItems.SaltButter, "Salzbutter", MeadowItems.ButterSatiety, FoodGroup.Dairy),
+        new(MeadowItems.HerbButter, "Kräuterbutter", MeadowItems.HerbButterSatiety, FoodGroup.Dairy),
+        new(MeadowItems.HerbMeat, "Kräuterbraten", MeadowItems.HerbMeatSatiety, FoodGroup.Protein),
+        new(MeadowItems.HerbPoultry, "Kräuterhähnchen", MeadowItems.HerbPoultrySatiety, FoodGroup.Protein),
+        new(MeadowItems.HerbFish, "Kräuterfisch", MeadowItems.HerbFishSatiety, FoodGroup.Protein),
     ];
 
     private static int CodeOf(ushort id)
@@ -79,6 +85,8 @@ public static class Sandwiches
         : id is ItemIds.CuredPoultry or ItemIds.CuredBushmeat ? ToppingTile(ItemIds.CuredMeat)
         : id == ItemIds.PickledSoybeans ? ToppingTile(ItemIds.PickledVegetables)
         : id == Content.Forage.ForageIds.BlueCheese ? Content.ContentPacks.Of(Content.ContentId.Forage).FirstTile + Content.Forage.ForageArt.BluePaste
+        : MeadowItems.PlainOf(id) is var plain and not 0 ? ToppingTile(plain) // Kräuterbraten sieht aus wie Braten
+        : MeadowItems.IsButter(id) ? ItemRegistry.Get(id).Tile
         : CodeOf(id) is not (var code and > 0) ? -1 : code <= ToppingCount ? BlockRegistry.TileTopping0 + code - 1 : Larder.ToppingTile(id);
 
     /// <summary>Was ein Belag aufs Brot bringt; null = kein Belag.</summary>
@@ -139,11 +147,9 @@ public static class Sandwiches
                 var plain = Cooking.Serving(MealKind.ScrambledEggs); // Rührei aus alten Ständen ohne Zutatenliste
                 yield return (plain.Satiety, plain.Group);
             }
+            float spice = ingredients.Any(MeadowItems.Seasons) ? 1 + MeadowItems.SeasonBonus : 1;
             foreach (ushort id in ingredients)
-            {
-                var v = Cooking.Value(id)!;
-                yield return (v.Satiety, v.Group);
-            }
+                if (Cooking.Value(id) is { } v) yield return (v.Satiety * spice, v.Group); // Kräuter bringen selbst nichts
             yield break;
         }
         for (int i = 0; i < MaxToppings; i++)
@@ -189,6 +195,8 @@ public static class Sandwiches
         {
             if (ids[0] == ItemIds.Cheese) return "Käsebrot";
             if (ids[0] == ItemIds.Quark) return "Quarkbrot";
+            if (ids[0] is MeadowItems.Butter or MeadowItems.SaltButter) return "Butterbrot";
+            if (ids[0] == MeadowItems.HerbButter) return "Kräuterbutterbrot";
             if (ids[0] == ItemIds.Tallow) return "Schmalzbrot";
             if (ids[0] == ItemIds.FriedFillet) return "Fischbrot";
         }

@@ -49,7 +49,8 @@ public sealed partial class TerrainGenerator
         if (plant is not (BlockIds.Air or BlockIds.TallGrass) || !Soil.CanPlant(top)) return plant;
         if (BerryBushAt(x, z, h + 1) is var bush && bush != BlockIds.Air && !RedClayAt(x, z)) return bush; // auf rotem Ton wurzelt keiner
         // Punkt 17: die neueren Wildblumen nehmen nur Plätze, auf denen sonst nichts oder Gras stünde
-        return grass && WildFlowerAt(x, z, h) is var flower && flower != BlockIds.Air && !RedClayAt(x, z) ? flower : plant;
+        if (!grass || RedClayAt(x, z)) return plant;
+        return WildFlowerAt(x, z, h) is var flower && flower != BlockIds.Air ? flower : HerbAt(x, z, h) is var herb && herb != BlockIds.Air ? herb : plant;
     }
 
     // ---------------- Vintage-Treue 2: Feuersteinadern, wilde Feldfrüchte, lose Stöcke ----------------

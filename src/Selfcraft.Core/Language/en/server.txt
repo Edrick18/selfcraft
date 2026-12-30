@@ -122,6 +122,8 @@ An den großen Rotor passen nur große Segel.
 	The large rotor only takes large sails.
 An den Holzrotor passen nur Segel, keine großen Segel.
 	The wooden rotor only takes sails, not large sails.
+An dieser Schiene hängt schon eine Plattform.
+	A platform already hangs on this rail.
 # {0} Overheads.MaxWires
 An einem Ende hängen schon {0} Drähte.
 	One end already has {0} wires attached.
@@ -376,6 +378,8 @@ Darüber ist kein Platz.
 	There is no room above.
 Das braucht zwei freie Blöcke hintereinander auf festem Grund.
 	This needs two free blocks in a row on solid ground.
+Das Butterfass ist voll.
+	The butter churn is full.
 Das Fass ist voll.
 	The barrel is full.
 # {0} Barrels.LiquidName(liquid), {1} Barrels.CapacityOf(liquid)
@@ -565,6 +569,8 @@ Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.
 	The bloomery needs charcoal, coke, hard coal or anthracite.
 Der Rüstungsständer braucht zwei freie Blöcke übereinander.
 	The armor stand needs two free blocks, one above the other.
+Der Schacht ist versperrt.
+	The shaft is blocked.
 der Schacht über dem Herd ist nicht frei
 	the shaft above the hearth is not clear
 Der Server hat den Test nicht zu Ende gerechnet.
@@ -652,6 +658,10 @@ Die Ofentür steht offen, die Hitze zieht hinaus.
 	The furnace door is open, the heat escapes.
 Die Pastete ist voll.
 	The pie is full.
+Die Plattform braucht vor und neben der Schiene zwei mal zwei freie Felder, zwei Blöcke hoch.
+	The platform needs two by two free spaces in front of and beside the rail, two blocks high.
+Die Plattform steht schon hier.
+	The platform is already here.
 Die Presse ist leer.
 	The press is empty.
 # {0} parts[1], {1} string.Join(", ", WorldRules.All.Select(r => r.Key))
@@ -1132,6 +1142,8 @@ Helligkeit
 	Brightness
 heute schon gemolken
 	already milked today
+Hier geht die Schiene nicht weiter: Sie braucht Platz und alle vier Blöcke eine Wand dahinter.
+	The rail cannot go on here: it needs room, and a wall behind it every four blocks.
 Hier ist kein Platz mehr.
 	There is no room left here.
 Hier ist kein Platz zum Aufstehen.
@@ -1198,6 +1210,8 @@ häufig
 	often
 Höchste Bildrate
 	Maximum frame rate
+Höher geht es nicht.
+	It cannot go any higher.
 Im Backofen liegt kein Feuerholz.
 	There is no firewood in the clay oven.
 # {0} stage.Name, {1} stage.Count, {2} stage.Resin
@@ -1212,6 +1226,8 @@ Im Bau: als Nächstes {0} mit {1} Nägeln und Bändern und {2} Harz.
 # {0} stage.Name, {1} stage.Count
 Im Bau: als Nächstes {0} mit {1} Nägeln und Bändern.
 	Under construction: next {0} with {1} nails and strips.
+Im Butterfass ist keine Milch.
+	There is no milk in the butter churn.
 Im Dampfkessel liegt kein Brennstoff.
 	There is no fuel in the boiler.
 Im Eimer
@@ -1320,6 +1336,8 @@ in eine Falle geraten
 	caught in a trap
 in einer heißen Quelle verbrüht
 	scalded in a hot spring
+In Fahrt lässt sich die Plattform nicht abnehmen.
+	The platform cannot be taken down while it is moving.
 In Ruhe bauen: Niemand greift an, und beim Tod geht nichts verloren.
 	Build in peace: nobody attacks, and nothing is lost on death.
 In welcher Gegend der Welt du aufwachst.
@@ -1329,6 +1347,8 @@ Info-Tafel
 # {0} Whole(st.Inside)
 Innen {0} °C
 	Inside {0} °C
+Ins Butterfass gehört nur Milch.
+	Only milk goes in the butter churn.
 Ins Walzwerk kommen nur glühende Barren.
 	Only glowing ingots go in the rolling mill.
 # {0} why, {1} Port
@@ -2175,6 +2195,8 @@ Tiefer als {0} Blöcke kommt kein Handbohrer.
 	No hand drill goes deeper than {0} blocks.
 Tiefer geht es nicht, unten ist Grundfels.
 	It goes no deeper, there is bedrock below.
+Tiefer geht es nicht.
+	It cannot go any lower.
 # {0} ItemRegistry.Get(ItemIds.DrillRod).Name
 Tiefer geht es nur mit einer {0}.
 	You can only go deeper with {0:a}.
@@ -2238,6 +2260,8 @@ unten rechts
 	bottom right
 unter Dampf
 	under steam
+Unter der Plattform steht jemand. Sie wartet.
+	Someone is standing below the platform. It is waiting.
 Unter der Presse steht noch nichts zu trinken.
 	There is nothing to drink under the press yet.
 Unter der Presse steht schon ein Eimer.
@@ -2539,6 +2563,8 @@ Zinn an der Oberfläche
 	Tin on the surface
 Zinn ist zu weich für Werkzeuge.
 	Tin is too soft for tools.
+Zu diesem Rufschalter gehört keine Plattform. Er wirkt bis drei Blöcke neben ihr, irgendwo an ihrer Schiene.
+	No platform belongs to this call switch. It works up to three blocks beside the platform, anywhere along its rail.
 Zu Eintopf und Suppe gehört eine Scheibe ohne Belag.
 	Stew and soup go with a slice without topping.
 # {0} Heat.Of(item):0, {1} Metals.Name(metal), {2} need:0
@@ -2584,6 +2610,9 @@ Zum Beitreten braucht es das Passwort aus serverconfig.json.
 	Joining needs the password from serverconfig.json.
 Zum Brennen muss hier Holzkohle, Steinkohle oder Koks liegen.
 	There must be charcoal, hard coal or coke here to burn.
+# {0} Churning.LeastLiters
+Zum Buttern braucht es mindestens {0} l Milch.
+	Churning takes at least {0} l of milk.
 # {0} need, {1} iron
 Zum Einpacken fehlt Holzkohle oder Koks: {0} für {1} Eisenbarren.
 	Charcoal or coke is missing for packing: {0} for {1} iron ingots.
@@ -2600,6 +2629,8 @@ Zum Räuchern fehlt Trockengras.
 	Dry grass is missing for smoking.
 Zum Schmieden brauchst du einen Hammer aus Metall.
 	You need a metal hammer for forging.
+Zum Stampfen braucht man die leere Hand.
+	Churning takes an empty hand.
 Zum Verbinden brauchst du Nähzeug.
 	You need a sewing kit to join them.
 Zwei Portionen Obst reichen.
@@ -2807,6 +2838,9 @@ Zwischen den Walzen liegt schon etwas.
 {0}: Akku leer.
 	{0}: battery empty.
 # {0} BlockRegistry.Get(item).Name
+{0}: braucht eine feste Wand dahinter.
+	{0}: needs a solid wall behind it.
+# {0} BlockRegistry.Get(item).Name
 {0}: braucht eine feste Wand oder festen Boden.
 	{0}: needs a solid wall or solid ground.
 # {0} BlockRegistry.Get(item).Name
@@ -2845,9 +2879,15 @@ Zwischen den Walzen liegt schon etwas.
 # {0} ItemRegistry.Get(item).Name
 {0}: hier ist kein Platz.
 	{0}: there is no room here.
+# {0} piece.Name
+{0}: Hier ist nicht genug Platz, das Stück ragt über seinen Block hinaus.
+	{0}: there is not enough room here, the piece extends beyond its block.
 # {0} name
 {0}: hier zieht die Strömung zu stark.
 	{0}: the current is too strong here.
+# {0} BlockRegistry.Get(item).Name
+{0}: hängt nur unter einer Decke, einem Balken oder Laub.
+	{0}: only hangs under a ceiling, a beam or leaves.
 # {0} name
 {0}: hängt nur unter Laub, Holz oder einer festen Decke.
 	{0}: hangs only under leaves, wood or a solid ceiling.

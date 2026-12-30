@@ -10,16 +10,16 @@ namespace Selfcraft.Core.Items;
 public static class HeldLook
 {
     /// <summary>Das Sichtbare als Zahl: bei Waffen und Holz der Teil von <see cref="ItemStack.Extra"/>, bei Metall Glut und Zustand, bei der Imkerei der Zustand. 0: wie aus dem Katalog.</summary>
-    public static int Extra(ItemStack s) => s.IsEmpty ? 0 : Clays.Carries(s.Id) ? (int)Clays.HueOf(s) << HueShift | Seen(s) : Seen(s);
+    public static int Extra(ItemStack s) => s.IsEmpty ? 0 : Clays.Carries(s.Id) ? (int)Clays.HueOf(s) << HueShift | Seen(s) : Content.Wardrobe.DyeOf(s) is not null ? s.Hue << HueShift : Seen(s);
 
-    /// <summary>Die Tonfarbe steht in den obersten acht Bits.</summary>
+    /// <summary>Die Farbe von Ton und Leinenkleidern steht in den obersten acht Bits.</summary>
     private const int HueShift = 24;
 
     private static int Seen(ItemStack s) => Meshing.HiveLooks.Has(s.Id) ? Meshing.HiveLooks.Seen(s) : Heat.CarriesHeat(s.Id) ? Hardening.Look(s)
         : s.Extra == 0 ? 0 : GunState.Has(s.Id) ? GunState.Look(s) : GunWood.Carries(s.Id) ? s.Extra & GunWood.Bits : 0;
 
     /// <summary>Aus Kennung und Zahl (<see cref="Extra"/>) wieder ein Gegenstand, der so aussieht.</summary>
-    public static ItemStack Stack(ushort id, int look) => id == 0 ? ItemStack.Empty : Clays.Carries(id) && look >> HueShift is > 0 and var hue ? Stack(id, look & (1 << HueShift) - 1) with { Hue = (byte)hue } : Heat.CarriesHeat(id) ? Hardening.Looking(id, (byte)look) : new ItemStack(id, 1, 0, look);
+    public static ItemStack Stack(ushort id, int look) => id == 0 ? ItemStack.Empty : (Clays.Carries(id) || Content.Wardrobe.Carries(id)) && look >> HueShift is > 0 and var hue ? Stack(id, look & (1 << HueShift) - 1) with { Hue = (byte)hue } : Heat.CarriesHeat(id) ? Hardening.Looking(id, (byte)look) : new ItemStack(id, 1, 0, look);
 
     /// <summary>Derselbe Gegenstand, nur mit dem, was man sieht: gleich Aussehendes ist damit gleich.</summary>
     public static ItemStack Of(ItemStack s) => s.IsEmpty ? ItemStack.Empty : Stack(s.Id, Extra(s));

@@ -41,10 +41,11 @@ public static class DryingTests
             for (int i = 1; i < ids.Length; i++)
                 Assert.True(Days(ids[i]) > Days(ids[i - 1]) * 1.2, $"{Name(ids[i])} ({Days(ids[i]):0.#} Tage) hält klar länger als {Name(ids[i - 1])} ({Days(ids[i - 1]):0.#})");
         }
-        Rising(ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.DriedMeat, ItemIds.SmokedMeat, ItemIds.CuredMeat);
+        Rising(ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.DriedMeat, ItemIds.SmokedMeat);
         Rising(ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.DriedMeat, ItemIds.SmokedPoultry);
         Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.DriedFish, ItemIds.SmokedFish);
         Assert.Equal(Days(ItemIds.SmokedFish), Days(ItemIds.CuredFish), "Räucherfisch hält wie Pökelfisch (Vintage Story)");
+        Assert.Equal(Days(ItemIds.SmokedMeat), Days(ItemIds.CuredMeat), "Räucherfleisch wie Pökelfleisch");
         static float Fills(ushort id) => ItemRegistry.Get(id).Food!.Satiety;
         Assert.True(Fills(ItemIds.RawMeat) < Fills(ItemIds.DriedMeat) && Fills(ItemIds.DriedMeat) < Fills(ItemIds.CookedMeat), "sättigt etwas weniger als gebraten");
         Assert.True(Fills(ItemIds.RawFillet) < Fills(ItemIds.DriedFish) && Fills(ItemIds.DriedFish) < Fills(ItemIds.FriedFillet), "auch der Fisch");

@@ -1,12 +1,16 @@
 Zierat aus den Ruinen
 	Decor from the ruins
-Wo Menschen gelebt haben, steht ihr Kram noch herum: Marktstände und Vordächer, Lampen, Möbel, Kisten und Krüge, Bücher, Werkzeug, Statuen, Grabsteine und Schutt. Herstellen kann man davon nichts, aber man kann es mitnehmen.
-	Where people once lived, their things still lie around: market stalls and awnings, lamps, furniture, crates and jugs, books, tools, statues, headstones and rubble. None of it can be crafted, but you can take it with you.
+Wo Menschen gelebt haben, steht ihr Kram noch herum: Marktstände und Vordächer, Lampen, Möbel, Kisten und Krüge, Bücher, Werkzeug, Statuen, Grabsteine und Schutt, dazu Gerippe, Laborgerät, Rohre und Tanks, Kleider, Geschirr und Spielzeug. Herstellen kann man davon nichts, aber man kann es mitnehmen.
+	Where people once lived, their things still lie around: market stalls and awnings, lamps, furniture, crates and jugs, books, tools, statues, headstones and rubble, along with skeletons, laboratory equipment, pipes and tanks, clothes, dishes and toys. None of it can be crafted, but you can take it with you.
 Was in den Ruinen steht, ist morsch. Wer es so abbaut, hält nichts in der Hand: Es zerfällt. Nimm Pechleim in die Hand (im Kochtopf aus 2 Harz und 2 Holzkohle) und klicke das Stück mit der rechten Maustaste an. Ein Stück Pechleim genügt, dann ist es wiederhergestellt und lässt sich abbauen und woanders aufstellen, so oft du willst.
 	What stands in the ruins is brittle. Break it like that and you are left with nothing: it crumbles. Take pitch glue in your hand (made in the cooking pot from 2 resin and 2 charcoal) and right-click the piece. One portion of pitch glue is enough, then it is restored and you can take it down and set it up elsewhere as often as you like.
+Was man findet, passt zum Ort: Töpfe und Kleider in den Häusern, Kessel, Pumpen und Rohre in Mühlen und Fabriken, Kolben und Messgerät in Türmen, Burgen und Fabriken, Gebeine in Gräbern und Stollen. Am Meer liegen auf flachem Sand Walgerippe, Bootswracks und einzelnes Strandgut, ebenso morsch.
+	What you find suits the place: pots and clothes in the houses, boilers, pumps and pipes in mills and factories, flasks and instruments in towers, castles and factories, bones in graves and mines. By the sea, whale skeletons, boat wrecks and single pieces of flotsam lie on flat sand, just as brittle.
+Große Stücke ragen über ihren Block hinaus: Walknochen, lange Rohre und Kessel, hohe Tanks. Sie brauchen auch nebenan oder darüber freien Platz, sonst lassen sie sich nicht aufstellen.
+	Large pieces extend beyond their block: whale bones, long pipes and boilers, tall tanks. They also need free space beside or above them, otherwise they cannot be set up.
 Aufgestellt zeigt es zu dir. Vordächer, Schilder, Regale, Werkzeugbretter, Räder und Leitern kehren der Wand den Rücken, an die du sie setzt. Mit dem Schraubenschlüssel dreht man jedes Stück weiter.
 	When you set it up it faces you. Awnings, signs, shelves, tool boards, wheels and ladders turn their back to the wall you place them against. The wrench turns any piece further.
-Die Lampen in den Ruinen sind aus. Wiederhergestellt brennen Laternen, Leuchter, Öllampen und Feuerschalen und geben Licht, ohne je nachgefüllt zu werden.
-	The lamps in the ruins are out. Once restored, lanterns, candlesticks, oil lamps and braziers burn and give light without ever needing to be refilled.
-Manche Händler haben heile Stücke im Angebot.
-	Some traders offer whole pieces.
+Die Lampen in den Ruinen sind aus. Wiederhergestellt brennen Laternen, Leuchter, Öllampen, Rohrlampen und Feuerschalen und geben Licht, ohne je nachgefüllt zu werden.
+	The lamps in the ruins are out. Once restored, lanterns, candlesticks, oil lamps, pipe lamps and braziers burn and give light without ever needing to be refilled.
+In den Lagern der Händler stehen Auslagen mit ihrer Ware: Feldfrüchte beim Bauernhändler, Kleider beim Kleiderhändler, Waffen beim Ausrüstungshändler. Solche Auslagen und andere heile Stücke verkaufen sie auch.
+	In the traders' camps there are displays of their goods: crops at the agriculture trader, clothes at the clothing trader, weapons at the survival goods trader. They also sell these displays and other whole pieces.

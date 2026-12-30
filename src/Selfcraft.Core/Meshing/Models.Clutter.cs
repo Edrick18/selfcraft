@@ -16,7 +16,8 @@ public static partial class Models
     {
         var list = new List<ModelBox>();
         ClutterShape(list, Clutter.PieceOf(id)!.Key, Clutter.IsRepaired(id));
-        return WreckQuarter(list, Clutter.FacingOf(id));
+        // die Funde haben viele dünne Teile dicht beieinander: Separate allein trennt sie nicht
+        return Fitted(WreckQuarter(Clutter.IndexOf(id) < Clutter.FirstCount ? list : [.. SeparateThin(list)], Clutter.FacingOf(id)));
     }
 
     // ---------------- Bausteine ----------------
@@ -1318,6 +1319,7 @@ public static partial class Models
                 Bone(l, 6, 0, 11.6f, 3.4f, 30);
                 Ct(l, 9, 0, 4, 13.4f, 0.4f, 7, Clutter.TilePaper, ry: 19);
                 break;
+            default: FindShape(l, key, lit); break; // Knochen, Wracks, Tanks, Kleider, Händlerauslagen (Models.Finds.cs)
         }
     }
 

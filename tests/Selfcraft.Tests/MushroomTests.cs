@@ -104,7 +104,7 @@ public static class MushroomTests
             Assert.True(Cooking.UnpackMix(Cooking.PackMix([code, 1, code, 83])).SequenceEqual(new[] { 1, code, code, 83 }.Order()), $"{name}: zweimal, mit Altem und Neuem dabei");
         }
         foreach (ushort id in ItemRegistry.All.Select(d => d.Id).Where(id => Cooking.Value(id) is not null))
-            Assert.True(Cooking.Ingredients(Cooking.Mix([id])) is [var back] && back == (Breads.IsFlour(id) ? ItemIds.Flour : BerryItems.InFood(id)), $"{ItemRegistry.Get(id).Name}: als Gegenstand hinein und heraus"); // Beeren zählen im Topf alle als „Beeren“, Mehl als Mehl
+            Assert.True(Cooking.Ingredients(Cooking.Mix([id])) is [var back] && back == (Breads.IsFlour(id) ? ItemIds.Flour : MeadowItems.InPot(BerryItems.InFood(id))), $"{ItemRegistry.Get(id).Name}: als Gegenstand hinein und heraus"); // Beeren zählen im Topf alle als „Beeren“, Mehl als Mehl
     }
 
     /// <summary>Volle Töpfe und Schüsseln mit mehreren neuen Zutaten: beim Spieler (Netz), in seinem Spielstand und in einem Tongefäß der Welt.</summary>

@@ -144,6 +144,8 @@ namespace Selfcraft.Game.Player
             ExploreClick(held, creature, hit, ref done);
             ClassesClick(held, creature, hit, ref done);
             ModesClick(held, creature, hit, ref done);
+            WallClick(held, creature, hit, ref done); // Paket Timberwork: Auflagen (game/content/Walls.cs)
+            HomewareClick(held, creature, hit, ref done); // Trageseile
             return done;
         }
 
@@ -166,5 +168,7 @@ namespace Selfcraft.Game.Player
         partial void ExploreClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void ClassesClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void ModesClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void WallClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void HomewareClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
     }
 }

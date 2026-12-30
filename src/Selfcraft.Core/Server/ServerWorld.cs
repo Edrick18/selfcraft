@@ -147,7 +147,7 @@ internal sealed class ServerWorld : ChunkMap
         _packed.Remove(chunk.Pos);
         if (was != id && (SeenFromAfar(was) || SeenFromAfar(id))) Touched[(chunk.Pos.X, chunk.Pos.Z)] = true;
         if (inlay != 0 && chunk.InlayAt(x, y, z) == 0) InlayLost?.Invoke(pos, was, inlay);
-        if (id != BlockIds.Air && Decor.IsRug(was) && Modern.ItemOf(was) != Modern.ItemOf(id)) RugLost?.Invoke(pos, was, id);
+        if (id != BlockIds.Air && (Decor.IsRug(was) && Modern.ItemOf(was) != Modern.ItemOf(id) || Content.HomeIds.IsRug(was) && Content.HomeIds.ItemOf(was) != Content.HomeIds.ItemOf(id))) RugLost?.Invoke(pos, was, id);
         return true;
     }
 
@@ -165,6 +165,17 @@ internal sealed class ServerWorld : ChunkMap
     {
         var chunk = GetChunk(pos.Chunk);
         if (chunk is null || !SetInlay(pos, value)) return false;
+        chunk.Modified = true;
+        chunk.Dirty = true;
+        _packed.Remove(chunk.Pos);
+        return true;
+    }
+
+    /// <summary>Setzt die Auflagen eines Blocks und merkt den Chunk zum Speichern vor.</summary>
+    public bool SetOverlaysByPlayer(BlockPos pos, ushort[]? six)
+    {
+        var chunk = GetChunk(pos.Chunk);
+        if (chunk is null || !SetOverlays(pos, six)) return false;
         chunk.Modified = true;
         chunk.Dirty = true;
         _packed.Remove(chunk.Pos);

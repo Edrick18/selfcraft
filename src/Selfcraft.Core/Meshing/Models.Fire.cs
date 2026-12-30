@@ -140,6 +140,11 @@ public static partial class Models
             else if (Content.FurnishIds.IsGomoku(block)) GomokuStones(list, block, items);
             return list;
         }
+        if (Content.HomeIds.IsFlowerBox(block)) // Paket Homeware
+        {
+            FlowerBoxPlants(list, block, items);
+            return list;
+        }
         if (Cells.IsDrive(block))
         {
             DriveContents(list, block, items); // Models.Cells.cs
@@ -160,6 +165,7 @@ public static partial class Models
             TankContents(list, block, items); // Models.Stainless.cs
             return list;
         }
+        if (Meadow.IsChurn(block)) return list; // Stößel und Butter zeichnet das Spiel (ChurnRenderer)
         if (Hives.Is(block) || Hives.IsExtractor(block))
         {
             HiveContents(list, block, items); // Models.Hives.cs

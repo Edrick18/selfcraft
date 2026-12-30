@@ -33,6 +33,7 @@ public static partial class Barrels
         if (input.IsEmpty) return (BrewStand.None, 0, 0);
         if (For(liquid.IsEmpty ? (ushort)0 : liquid.Id, input.Id) is not { } r)
             return (!liquid.IsEmpty && For(0, input.Id) is not null ? BrewStand.NeedsDry : BrewStand.None, 0, 0);
+        if (Content.Wardrobe.HasColorOf(liquid.Id, input)) return (BrewStand.None, 0, 0); // das Kleid hat die Farbe schon
         if (r.OutLiquid != 0)
         {
             // Die ganze Flüssigkeit wird umgewandelt, oder gar nichts
@@ -74,7 +75,7 @@ public static partial class Barrels
             used = n * r.ItemsPerLiter;
             int liters = r.Liquid == 0 ? 0 : n * r.PerLiters;
             slots[LiquidSlot] = liquid.Count > liters ? liquid.WithCount(liquid.Count - liters) : ItemStack.Empty;
-            slots[OutputSlot] = output.IsEmpty ? new ItemStack(r.OutItem, n * r.OutPerLiter, Extra: Kept(r, input)) : output.WithCount(output.Count + n * r.OutPerLiter);
+            slots[OutputSlot] = output.IsEmpty ? Content.Wardrobe.Carries(input.Id) ? Content.Wardrobe.FromBath(liquid.Id, input) : new ItemStack(r.OutItem, n * r.OutPerLiter, Extra: Kept(r, input)) : output.WithCount(output.Count + n * r.OutPerLiter);
         }
         slots[InputSlot] = input.Count > used ? input.WithCount(input.Count - used) : ItemStack.Empty;
         return true;

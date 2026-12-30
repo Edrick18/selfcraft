@@ -251,6 +251,12 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(WareSmall))) await WareSmall(s); // Probe.Wares.cs
             if (s.Server is not null && Only is not null && Want(nameof(WareLittle))) await WareLittle(s); // Probe.Wares.Little.cs: kleine Laternen, Roste, Reittiere, Korallenarmband
             if (s.Server is not null && Only is not null && Want(nameof(WoodLook))) await WoodLook(s); // Probe.WoodLook.cs: die Holzsorten-Möbel
+            if (s.Server is not null && Only is not null && Want(nameof(MendWoods))) await MendWoods(s); // Probe.Mend.cs: behobene Mängel
+            if (s.Server is not null && Only is not null && Want(nameof(MendMounts))) await MendMounts(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MendHot))) await MendHot(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MendTrain))) await MendTrain(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MendPick))) await MendPick(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MendGlacier))) await MendGlacier(s);
             if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
@@ -393,13 +399,29 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RuinsLook))) await RuinsLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(RuinsMine))) await RuinsMine(s); // nur auf Wunsch, RuinsLook zeigt ihn mit
             if (s.Server is not null && Want(nameof(RuinsRealLook))) await RuinsRealLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(MeadowHerbs))) await MeadowHerbs(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MeadowChurn))) await MeadowChurn(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MeadowFloor))) await MeadowFloor(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MeadowThings))) await MeadowThings(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MeadowElevator))) await MeadowElevator(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterShow))) await ClutterShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterItems))) await ClutterItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WallShow))) await Tried(nameof(WallShow), () => WallShow(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WallItems))) await Tried(nameof(WallItems), () => WallItems(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WallWork))) await Tried(nameof(WallWork), () => WallWork(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WallPlaces))) await Tried(nameof(WallPlaces), () => WallPlaces(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FindsShow))) await FindsShow(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FindsItems))) await FindsItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FindsPlaces))) await FindsPlaces(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishShow))) await FurnishShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishPictures))) await FurnishPictures(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishItems))) await FurnishItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishPlaces))) await FurnishPlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HomeRoom))) await HomeRoom(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HomeSorts))) await HomeSorts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HomeBlankets))) await HomeBlankets(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HomeItems))) await HomeItems(s); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);

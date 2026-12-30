@@ -178,6 +178,7 @@ public static partial class PowerNet
         if (Rolling.HasShaft(id)) return Rolling.Ports(id); // Walzwerk: ebenso
         if (MachineTools.HasShaft(id)) return MachineTools.Ports(id); // Drehbank und Hülsenpresse
         if (Hives.IsExtractor(id)) return 1 << 2; // Honigschleuder: die Welle kommt von oben und dreht den Korb
+        if (Meadow.IsElevatorWinch(id)) return 1 << FacingDir(Meadow.ElevatorFacing(id)); // Aufzugswinde: nur dort, wohin sie zeigt
         return null;
     }
 

@@ -28,7 +28,7 @@ public static class Pies
     private const int CodeBits = 6, CodeMask = (1 << CodeBits) - 1, StepShift = 25, ContentMask = (1 << StepShift) - 1;
     public const int BakeSteps = 63;
 
-    private enum Kind : byte { Meat, Vegetable, Fruit, Egg, Dairy, Fish }
+    private enum Kind : byte { Meat, Vegetable, Fruit, Egg, Dairy, Fish, Butter }
 
     private readonly record struct Filling(ushort Id, string Name, Kind Kind, float Satiety, FoodGroup Food);
 
@@ -64,11 +64,13 @@ public static class Pies
             f.Vegetable ? FoodGroup.Vegetable : FoodGroup.Fruit)),
         new(global::Selfcraft.Core.Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", Kind.Dairy, 300, FoodGroup.Dairy),
         new(global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroFruit, "Saguarofrüchte", Kind.Fruit, global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroInDish, FoodGroup.Fruit),
+        new(MeadowItems.Butter, "Butter", Kind.Butter, MeadowItems.ButterSatiety, FoodGroup.Dairy),
     ];
 
     private static int CodeOf(ushort id)
     {
         id = BerryItems.InFood(id); // jede Beere
+        if (MeadowItems.IsButter(id)) id = MeadowItems.Butter;
         for (int i = 0; i < List.Length; i++)
             if (List[i].Id == id) return i + 1;
         return 0;
@@ -155,10 +157,12 @@ public static class Pies
     public static string Name(ItemStack food)
     {
         var parts = Parts(food);
-        bool All(Kind k) => parts.Count > 0 && parts.All(p => p.Kind == k);
+        // Butter verfeinert nur: Welches Gebäck es ist, sagt der Rest
+        bool All(Kind k) => parts.Any(p => p.Kind == k) && parts.All(p => p.Kind == k || p.Kind == Kind.Butter);
         string dish;
         IEnumerable<Filling> named = parts;
         if (IsCake(food.Id)) dish = "Rührkuchen";
+        else if (parts.Count > 0 && parts.All(p => p.Kind == Kind.Butter)) (dish, named) = ("Butterkuchen", []);
         else if (All(Kind.Fruit)) dish = "Obstkuchen";
         else if (All(Kind.Dairy)) (dish, named) = ("Käsekuchen", []);
         else if (All(Kind.Meat)) (dish, named) = ("Fleischpastete", []);

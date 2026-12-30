@@ -99,7 +99,7 @@ public sealed partial class TerrainGenerator
             if (!InWorld(x, z) || CampSite(x, z, salt) is not var (type, ground)) continue;
             int rotation = (int)(Hashing.Unit(salt, cx, 3, cz) * 4);
             var kind = (TraderKind)(int)(Hashing.Unit(salt, cx, 5, cz) * TraderLists.All.Length);
-            var plan = StructurePlan.At(this, CampBuilds.Def(type), x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
+            var plan = StructurePlan.At(this, CampBuilds.Def(type, kind), x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
             return new TradeCamp(cx, cz, type, kind, plan);
         }
         return null;

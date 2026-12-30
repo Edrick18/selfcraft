@@ -73,6 +73,9 @@ public static partial class AnimalFigures
                 Across(half - 0.045f, 0.008f, trim);
                 Across(-half + 0.045f, 0.008f, trim);
                 break;
+            case > BlanketLook.Fringed: // Content/Homeware
+                MoreBlanket(b, hull, look, top, half, drop, body, hem, trim, Across, Along);
+                break;
             default:
                 Along(top - 0.2f, 0.022f, hem);
                 Along(top - 0.245f, 0.03f, trim);

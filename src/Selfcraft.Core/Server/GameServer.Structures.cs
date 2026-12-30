@@ -54,6 +54,7 @@ public sealed partial class GameServer
         var plan = StructurePlan.Create(Generator, def, x, z, rotation);
         var build = plan.Build();
         SetBlocks([.. build.Blocks.Select(b => (b.Key, b.Value))]);
+        DressForTest(plan.Walls);
         return (plan, build);
     }
 }

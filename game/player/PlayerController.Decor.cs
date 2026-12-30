@@ -15,7 +15,7 @@ public partial class PlayerController
     private static Transform3D DecorHold(Transform3D wristRest, ushort id, float side)
     {
         var box = ItemMeshes.Get(id).GetAabb();
-        bool wall = Decor.IsOnWall(id), rug = Decor.IsRug(id);
+        bool wall = Decor.IsOnWall(id), rug = Decor.IsRug(id) || Selfcraft.Core.Content.HomeIds.IsRug(id);
         float size = wall ? MathF.Min(0.32f / box.Size.X, 0.22f / box.Size.Y)
             : (rug ? 0.27f : Clays.Base(id) == Decor.FlowerPot ? 0.15f : 0.2f) / box.Size.X;
         var facing = new Basis(Vector3.Right, Mathf.DegToRad(wall ? 5 : rug ? 26 : 16)) * new Basis(Vector3.Up, Mathf.DegToRad(-24 * side));

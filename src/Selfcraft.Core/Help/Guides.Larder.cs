@@ -12,7 +12,7 @@ public static partial class Lexicon
     {
         yield return new LexiconPage("guide:vorrat", Fire, "Vorrat für den Winter",
             [
-                LexiconPart.Text("Im Winter wächst nichts, und frisches Fleisch hält nur wenige Tage. Trocknen, Räuchern und Pökeln machen es haltbar, jedes länger als das davor:"),
+                LexiconPart.Text("Im Winter wächst nichts, und frisches Fleisch hält nur wenige Tage. Trocknen, Räuchern und Pökeln machen es haltbar, Getrocknetes für Wochen, Geräuchertes und Gepökeltes für Jahre:"),
                 KeepingTable(), // Guides.Larder.Drying.cs
                 LexiconPart.Text("Trocknen und Räuchern haben eigene Artikel. Hier geht es um das Salz: Fleisch und Fisch pökelst du trocken, Gemüse legst du in Lake ein."),
                 LexiconPart.Text($"Fertig Gekochtes hebst du im Steintopf auf: Versiegelt hält ein Eintopf {Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, seal: true)):0} Tage. Wie das geht, steht im Artikel über den Kochtopf."),

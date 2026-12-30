@@ -12,12 +12,13 @@ public static partial class Models
         else SquareBoard(c, shape == 1 ? 0 : 1);
     }
 
-    /// <summary>Gestuftes Brett mit Rahmenprofil, Lederpolster, Eckrosetten mit Messingnagel und geschnitzter Bekrönung.</summary>
+    /// <summary>Gestuftes Brett mit Rahmenprofil und Füllung, alles aus einem Holz, dahinter eine Metallplatte, in der Mitte der Nagel (wie in Vintage Story).</summary>
     private static void SquareBoard(Carving c, float crest)
     {
         int board = Wood(DecoPack.TrophyBoard), mid = Wood(DecoPack.TrophyWoodMid), light = Wood(DecoPack.TrophyWoodLight), dark = Wood(DecoPack.TrophyWoodDark),
-            leather = Wood(DecoPack.TrophyLeather), brass = Wood(DecoPack.TrophyBrass);
-        c.Span(2.4f, 2.4f, 0, 13.6f, 13.6f, 0.7f, board);
+            brass = Wood(DecoPack.TrophyBrass), iron = Wood(DecoPack.TrophyIron);
+        c.Span(2.0f, 2.0f, 0, 14.0f, 14.0f, 0.36f, iron);
+        c.Span(2.4f, 2.4f, 0.3f, 13.6f, 13.6f, 0.7f, board);
         c.Span(2.9f, 2.9f, 0.7f, 13.1f, 13.1f, 1.0f, dark);
         foreach (float at in (float[])[3.45f, 12.55f]) // Rahmen: breite Leiste, darauf ein Grat
         {
@@ -26,18 +27,14 @@ public static partial class Models
             c.Rod(new(3.2f, at, 1.62f), new(12.8f, at, 1.62f), 0.4f, 0.28f, light);
             c.Rod(new(at, 3.2f, 1.6f), new(at, 12.8f, 1.6f), 0.4f, 0.24f, light);
         }
-        c.Span(4.0f, 4.0f, 1.0f, 12.0f, 12.0f, 1.25f, leather);
-        foreach (float at in (float[])[4.15f, 11.85f]) // Zierkante um das Leder
+        c.Span(4.0f, 4.0f, 1.0f, 12.0f, 12.0f, 1.22f, mid);
+        c.Span(5.1f, 5.1f, 1.2f, 10.9f, 10.9f, 1.4f, light); // die Füllung steht in der Mitte etwas vor
+        c.Box(8, 8, 1.5f, 0.9f, 0.9f, 0.7f, iron);
+        foreach (float at in (float[])[4.15f, 11.85f]) // Zierkante um die Füllung
         {
             c.Rod(new(4.0f, at, 1.32f), new(12.0f, at, 1.32f), 0.3f, 0.3f, light);
             c.Rod(new(at, 4.0f, 1.31f), new(at, 12.0f, 1.31f), 0.3f, 0.26f, light);
         }
-        for (int i = 0; i < 6; i++) // Ziernägel im Leder
-            foreach (float at in (float[])[4.65f, 11.35f])
-            {
-                c.Box(4.9f + i * 1.24f, at, 1.32f, 0.28f, 0.28f, 0.22f, brass, roll: 45);
-                if (i is > 0 and < 5) c.Box(at, 4.9f + i * 1.24f, 1.31f, 0.28f, 0.28f, 0.2f, brass, roll: 45);
-            }
         foreach (var (x, y) in ((float, float)[])[(3.1f, 3.1f), (12.9f, 3.1f), (3.1f, 12.9f), (12.9f, 12.9f)])
         {
             c.Box(x, y, 1.45f, 1.85f, 1.85f, 0.75f, dark);
@@ -64,15 +61,18 @@ public static partial class Models
     private static void ShieldBoard(Carving c)
     {
         int board = Wood(DecoPack.TrophyBoard), mid = Wood(DecoPack.TrophyWoodMid), light = Wood(DecoPack.TrophyWoodLight), dark = Wood(DecoPack.TrophyWoodDark),
-            leather = Wood(DecoPack.TrophyLeather), brass = Wood(DecoPack.TrophyBrass);
+            brass = Wood(DecoPack.TrophyBrass), iron = Wood(DecoPack.TrophyIron);
         const float low = 1.5f, high = 13.6f, step = 0.45f;
         for (float y = low; y < high - 0.01f; y += step)
         {
             float top = System.Math.Min(high, y + step), half = ShieldHalf((y + top) / 2);
-            c.Span(8 - half, y, 0, 8 + half, top + 0.03f, 0.75f, board);
+            c.Span(8 - half - 0.4f, y - 0.35f, 0, 8 + half + 0.4f, top + 0.03f, 0.36f, iron);
+            c.Span(8 - half, y, 0.3f, 8 + half, top + 0.03f, 0.75f, board);
             if (half > 1.5f) c.Span(8 - half + 1, y, 0.75f, 8 + half - 1, System.Math.Min(top + 0.03f, high - 0.9f), 1.05f, dark);
-            if (half > 2.4f && y > 3.2f && y < high - 1.9f) c.Span(8 - half + 1.7f, y, 1.05f, 8 + half - 1.7f, top + 0.03f, 1.3f, leather);
+            if (half > 2.4f && y > 3.2f && y < high - 1.9f) c.Span(8 - half + 1.7f, y, 1.05f, 8 + half - 1.7f, top + 0.03f, 1.22f, mid);
+            if (half > 3.6f && y > 5.2f && y < high - 3) c.Span(8 - half + 2.7f, y, 1.2f, 8 + half - 2.7f, top + 0.03f, 1.4f, light);
         }
+        c.Box(8, 8, 1.5f, 0.9f, 0.9f, 0.7f, iron);
         // Randleiste entlang des Umrisses, Nägel darauf
         float[] heights = [high, 10.9f, 8.4f, 7, 5.6f, 4.4f, 3.3f, 2.4f, 1.55f];
         Carving.Pair(s =>

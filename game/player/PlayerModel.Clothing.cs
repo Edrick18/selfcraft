@@ -26,10 +26,10 @@ internal static partial class PlayerShapes
     private static readonly Color GloveLeather = new(0.68f, 0.51f, 0.32f);
 
     // wie weit das Kleidungsstück von der Haut absteht; was darüber kommt, rechnet damit
-    private static float TorsoThick(ushort id) => id switch { ItemIds.LinenShirt => 0.01f, ItemIds.BeeJacket => 0.013f, ItemIds.FurVest => 0.018f, ItemIds.FurCoat => 0.024f, ItemIds.Parka => 0.026f, _ => 0 };
-    private static float SleeveThick(ushort id) => id switch { ItemIds.LinenShirt => 0.004f, ItemIds.BeeJacket => 0.007f, ItemIds.FurCoat => 0.016f, ItemIds.Parka => 0.017f, _ => 0 };
-    private static float LegThick(ushort id) => id switch { ItemIds.LinenTrousers => 0.008f, ItemIds.BeeTrousers => 0.009f, ItemIds.FurLeggings => 0.015f, _ => 0 };
-    private static float FootThick(ushort id) => id switch { ItemIds.FurBoots => 0.031f, ItemIds.LinenShoes => 0.014f, _ => 0 };
+    private static float TorsoThick(ushort id) => id switch { ItemIds.LinenShirt => 0.01f, ItemIds.BeeJacket => 0.013f, ItemIds.FurVest => 0.018f, ItemIds.FurCoat => 0.024f, ItemIds.Parka => 0.026f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbTorso(g, false) : 0 };
+    private static float SleeveThick(ushort id) => id switch { ItemIds.LinenShirt => 0.004f, ItemIds.BeeJacket => 0.007f, ItemIds.FurCoat => 0.016f, ItemIds.Parka => 0.017f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbTorso(g, true) : 0 };
+    private static float LegThick(ushort id) => id switch { ItemIds.LinenTrousers => 0.008f, ItemIds.BeeTrousers => 0.009f, ItemIds.FurLeggings => 0.015f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbLeg(g) : 0 };
+    private static float FootThick(ushort id) => id switch { ItemIds.FurBoots => 0.031f, ItemIds.LinenShoes => 0.014f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbFoot(g) : 0 };
 
     /// <summary>Wie weit Kleidung und Rüstung zusammen vor der Brust auftragen (Bart, Kapuzenkragen).</summary>
     private static float TorsoOver(Outfit o)
@@ -48,7 +48,7 @@ internal static partial class PlayerShapes
     {
         float a = f.Arm;
         b.Mid(a + 0.005f + g, -0.034f - g * 0.3f, 0.062f + g * 0.5f, -(a + 0.002f + g), a + 0.002f + g, color, grain, pattern);
-        b.Mid(a + g, -0.3f, g * 0.2f, -(a - 0.004f + g), a - 0.004f + g, color, grain, pattern);
+        b.Mid(a + g, -0.313f, g * 0.2f, -(a - 0.004f + g), a - 0.004f + g, color, grain, pattern);
         b.Mid(a - 0.005f + g, -0.462f, -0.285f, -(a - 0.002f + g), a - 0.014f + g, color.Darkened(0.04f), grain, pattern);
     }
 
@@ -62,7 +62,9 @@ internal static partial class PlayerShapes
         else if (o.Hat == ItemIds.StrawHat) StrawHat(b);
         else if (Core.Content.Forage.ForageIds.IsConehat(o.Hat)) ConeHat(b, o.Hat == Core.Content.Forage.ForageIds.LargeConehat);
         else if (o.Hat == ItemIds.BeeHat) BeeHat(b);
-        else if (o.Hat == ItemIds.LinenHood) Hood(b, f, o.Shoulder == 0 ? TorsoOver(o) : TorsoOver(o) + 0.03f); // der Kragen liegt auf dem Umhang
+        else if (o.Hat == ItemIds.LinenHood) // der Kragen liegt auf dem Umhang; ungebleicht, sonst ginge sie im Leinenhemd unter
+            Hood(b, f, o.Shoulder == 0 ? TorsoOver(o) : TorsoOver(o) + 0.03f, new Cloth(Tinted(o, HatSlot, HoodLinen), 1), new Cloth(Tinted(o, HatSlot, HoodLinen).Darkened(0.22f), 1));
+        else if (Core.Content.Wardrobe.Info(o.Hat) is { } garb) GarbHat(b, f, o, garb); // PlayerModel.Wardrobe.Head.cs
         else if (Core.Content.DecoJewels.Is(o.Hat)) Circlet(b, o.Hat); // Diadem, Krone (PlayerModel.Jewels.cs)
     }
 
@@ -113,10 +115,10 @@ internal static partial class PlayerShapes
     }
 
     /// <summary>Leinenkapuze (Gugel): rund um den Kopf, das Gesicht frei, mit Kragen über den Schultern und kurzem Zipfel.</summary>
-    private static void Hood(Builder b, Frame f, float over)
+    private static void Hood(Builder b, Frame f, float over, Cloth main, Cloth trim)
     {
-        var cloth = HoodLinen; // ungebleicht, sonst ginge sie im Leinenhemd unter
-        var edge = HoodLinen.Darkened(0.22f);
+        var cloth = main.Color;
+        var edge = trim.Color;
         const FigurePattern plain = FigurePattern.None;
         b.Round(cloth, 1, plain, Dome(Hug(1.815f, 0.2285f, 0.203f, 0.2145f), 1.95f, 2.4f));
         var wall = Hug(0, 0.2275f, 0.198f, 0.2135f);
@@ -155,6 +157,16 @@ internal static partial class PlayerShapes
         b.On(Bone.Body, Vector3.Zero);
         if (o.Coat == ItemIds.FurCoat) FurCoat(b, f, o);
         else if (o.Coat == ItemIds.Parka) Parka(b, f, o);
+        else if (Core.Content.Wardrobe.Info(o.Coat) is { } coat) // PlayerModel.Wardrobe.cs
+        {
+            if (coat.Has(Core.Content.Trimming.Open) && !Encased(o)) // vorn offen: darunter sieht man das Hemd
+            {
+                if (o.Shirt == ItemIds.LinenShirt) LinenShirt(b, f, o);
+                else if (o.Shirt == ItemIds.FurVest) FurVest(b, f, o);
+                else if (Core.Content.Wardrobe.Info(o.Shirt) is { } inner) GarbTop(b, f, o, inner, under: true);
+            }
+            GarbCoat(b, f, o, coat);
+        }
         if (o.Coat != 0) // der Mantel deckt das Hemd ganz; von der Imkerjacke bleiben die Handschuhe
         {
             if (o.Shirt == ItemIds.BeeJacket) BeeGloves(b, f, false);
@@ -165,6 +177,9 @@ internal static partial class PlayerShapes
             case ItemIds.LinenShirt: LinenShirt(b, f, o); break;
             case ItemIds.BeeJacket: BeeJacket(b, f, o); break;
             case ItemIds.FurVest: FurVest(b, f, o); break;
+            default:
+                if (Core.Content.Wardrobe.Info(o.Shirt) is { } garb) GarbTop(b, f, o, garb, under: false);
+                break;
         }
     }
 
@@ -194,19 +209,20 @@ internal static partial class PlayerShapes
     private static void LinenShirt(Builder b, Frame f, Outfit o)
     {
         const float g = 0.01f;
-        b.Mid(f.Hip + 0.012f, 0.836f, 0.921f, -(f.HipDeep + 0.012f), f.HipDeep + 0.012f, Linen);
-        Shell(b, f, g, 0.9f, Linen);
-        b.Mid(f.Hip + 0.016f, 0.874f, 0.906f, -(f.HipDeep + 0.016f), f.HipDeep + 0.016f, TrouserLinen.Darkened(0.25f), 0.6f);
-        Front(b, f, g, -0.022f, 0.022f, 1.2f, 1.384f, 0.004f, Linen.Darkened(0.16f));
+        var linen = Tinted(o, ShirtSlot, Linen);
+        b.Mid(f.Hip + 0.012f, 0.836f, 0.921f, -(f.HipDeep + 0.012f), f.HipDeep + 0.012f, linen);
+        Shell(b, f, g, 0.9f, linen);
+        if (o.Waist == 0) b.Mid(f.Hip + 0.016f, 0.874f, 0.906f, -(f.HipDeep + 0.016f), f.HipDeep + 0.016f, TrouserLinen.Darkened(0.25f), 0.6f);
+        Front(b, f, g, -0.022f, 0.022f, 1.2f, 1.384f, 0.004f, linen.Darkened(0.16f));
         foreach (float y in new[] { 1.232f, 1.29f, 1.348f }) Front(b, f, g, -0.034f, 0.034f, y, y + 0.01f, 0.009f, Leather, 0);
         float deep = f.ChestDeep + g;
-        if (!Encased(o)) b.Both(0.022f, 0.104f, 1.398f, 1.46f, -(deep + 0.004f), -f.ChestDeep + 0.04f, Linen.Lightened(0.1f));
+        if (!Encased(o)) b.Both(0.022f, 0.104f, 1.398f, 1.46f, -(deep + 0.004f), -f.ChestDeep + 0.04f, linen.Lightened(0.1f));
         for (int side = -1; side <= 1; side += 2)
         {
             OnArm(b, side);
-            Sleeve(b, f, SleeveThick(ItemIds.LinenShirt), Linen.Darkened(0.05f));
+            Sleeve(b, f, SleeveThick(ItemIds.LinenShirt), linen.Darkened(0.05f));
             if (ArmoredSleeves(o)) continue;
-            b.Mid(f.Arm + 0.012f, -0.503f, -0.452f, -(f.Arm + 0.016f), f.Arm - 0.004f, Linen.Darkened(0.2f));
+            b.Mid(f.Arm + 0.012f, -0.503f, -0.452f, -(f.Arm + 0.016f), f.Arm - 0.004f, linen.Darkened(0.2f));
         }
         b.On(Bone.Body, Vector3.Zero);
     }
@@ -283,8 +299,11 @@ internal static partial class PlayerShapes
             Front(b, f, g, -0.016f, 0.016f, 0.925f, 1.38f, 0.004f, Fur.Darkened(0.4f));
             foreach (float y in new[] { 1.0f, 1.11f, 1.22f }) Front(b, f, g, -0.042f, 0.042f, y, y + 0.02f, 0.011f, Horn, 0);
             float belt = f.HipDeep + g + 0.008f;
-            b.Mid(f.Hip + g + 0.006f, 0.866f, 0.93f, -belt, belt, Leather, 0.6f);
-            b.Mid(0.04f, 0.86f, 0.936f, -(belt + 0.01f), -belt + 0.008f, Brass, 0.3f);
+            if (o.Waist == 0) // sonst sitzt dort der eigene Gürtel
+            {
+                b.Mid(f.Hip + g + 0.006f, 0.866f, 0.93f, -belt, belt, Leather, 0.6f);
+                b.Mid(0.04f, 0.86f, 0.936f, -(belt + 0.01f), -belt + 0.008f, Brass, 0.3f);
+            }
         }
 
         var collar = FurTrim;
@@ -350,14 +369,18 @@ internal static partial class PlayerShapes
     {
         switch (o.Trousers)
         {
-            case ItemIds.LinenTrousers: Trousers(b, f, LegThick(o.Trousers), TrouserLinen, FigurePattern.None, Encased(o)); break;
+            case ItemIds.LinenTrousers: Trousers(b, f, LegThick(o.Trousers), Tinted(o, LegsSlot, TrouserLinen), FigurePattern.None, Encased(o)); break;
             case ItemIds.BeeTrousers: Trousers(b, f, LegThick(o.Trousers), Canvas.Darkened(0.05f), FigurePattern.None, Encased(o)); break;
             case ItemIds.FurLeggings: Trousers(b, f, LegThick(o.Trousers), Pelt, FigurePattern.Fur, Encased(o)); break;
             case ItemIds.GrassSkirt:
                 var thighs = o.Armor[ArmorSpot.Thighs]; // ganz umschlossene Schenkel: vom Rock bleibt nur das Band
                 GrassSkirt(b, f, Encased(o), thighs.Chain is not null || thighs.HasOuter && thighs.Plate is null or { Style: ToolStyle.Refined });
                 break;
+            default:
+                if (Core.Content.Wardrobe.Info(o.Trousers) is { } garb) GarbLegs(b, f, o, garb);
+                break;
         }
+        Skirts(b, f, o); // alle Säume der Garderobe, von innen nach außen (PlayerModel.Wardrobe.cs)
     }
 
     /// <summary>Hose bis zum Knöchel: aus Leinen mit Kordelzug, aus Fell mit Lederriemen um die Waden.</summary>
@@ -427,8 +450,14 @@ internal static partial class PlayerShapes
 
     private static void FootClothing(Builder b, Frame f, Outfit o)
     {
+        if (Core.Content.Wardrobe.Info(o.Shoes) is { } garb)
+        {
+            GarbFeet(b, f, o, garb);
+            return;
+        }
         float sw = f.Thigh - 0.011f, sd = f.ThighDeep - 0.012f;
         var (half, front, back) = FootOf(f);
+        var shoe = Tinted(o, FeetSlot, ShoeLinen);
         for (int side = -1; side <= 1; side += 2)
         {
             OnShin(b, f, side);
@@ -443,9 +472,9 @@ internal static partial class PlayerShapes
                     break;
 
                 case ItemIds.LinenShoes:
-                    Limb(b, f, side, half + 0.008f, 0.001f, 0.084f, -(front + 0.036f), back + 0.012f, ShoeLinen);
-                    Limb(b, f, side, sw + 0.004f, 0.07f, 0.155f, -(sd + 0.004f), sd + 0.004f, ShoeLinen.Lightened(0.08f));
-                    Limb(b, f, side, half + 0.011f, -0.004f, 0.014f, -(front + 0.039f), back + 0.015f, ShoeLinen.Darkened(0.32f), 0.6f);
+                    Limb(b, f, side, half + 0.008f, 0.001f, 0.084f, -(front + 0.036f), back + 0.012f, shoe);
+                    Limb(b, f, side, sw + 0.004f, 0.07f, 0.155f, -(sd + 0.004f), sd + 0.004f, shoe.Lightened(0.08f));
+                    Limb(b, f, side, half + 0.011f, -0.004f, 0.014f, -(front + 0.039f), back + 0.015f, shoe.Darkened(0.32f), 0.6f);
                     Limb(b, f, side, sw + 0.014f, 0.104f, 0.12f, -(sd + 0.014f), sd + 0.014f, Leather, 0.6f);
                     Limb(b, f, side, half - 0.022f, 0.074f, 0.092f, -(front - 0.03f), -(sd + 0.004f), Leather, 0.6f);
                     break;

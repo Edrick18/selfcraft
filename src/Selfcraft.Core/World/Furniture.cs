@@ -109,11 +109,12 @@ public static class Furniture
     // ---------------- Sitzen ----------------
 
     private static readonly SeatDef StumpSeat = new(7, 0, 1.1, Turns: true), FurSeat = new(7.8f, 0, 1.15, Turns: true), TripodSeat = new(7, 0, 1.15, Turns: true),
-        BenchSeat = new(7, 0, 1.2), ChairSeat = new(7.4f, -0.4f, 1.3), LeatherSeat = new(7, 0.6f, 1.5, Arms: 10.9f), TubeSeat = new(7, 0, 1.4),
+        BenchSeat = new(7, 0, 1.2), ChairSeat = new(7.4f, -0.4f, 1.3), LeatherSeat = new(7, 0.6f, 1.5, Arms: 10.9f), TubeSeat = new(7, 0, 1.4), CushionSeat = new(3.4f, 0, 1.2, Turns: true), PoufSeat = new(8.6f, 0, 1.3, Turns: true), // Paket Homeware
+       
         SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f);
 
     /// <summary>Der Sitzplatz dieses Blocks, null bei allem, worauf man nicht sitzt.</summary>
-    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : !Is(id) ? null : Modern.ItemOf(id) switch
+    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : !Is(id) ? null : Modern.ItemOf(id) switch
     {
         Stump => id == Stump ? StumpSeat : FurSeat,
         Tripod => TripodSeat,
@@ -132,8 +133,8 @@ public static class Furniture
     public static int SitFacing(IBlockAccess world, BlockPos p, ushort id, int look)
     {
         if (Content.TimberworkPack.IsChair(id)) return Content.TimberworkPack.ChairLooks(id);
-        if (Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
-        bool bench = Modern.ItemOf(id) == Bench;
+        if (!Content.HomeIds.IsSeat(id) && Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
+        bool bench = !Content.HomeIds.IsSeat(id) && Modern.ItemOf(id) == Bench;
         int[] ways = bench ? BenchWays(AxisOf(id), look) : [look & 3, look + 1 & 3, look + 3 & 3, look + 2 & 3];
         foreach (int f in ways)
             if (TableAt(world, p, f)) return f;

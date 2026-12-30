@@ -26,13 +26,17 @@ public static class SmokeTests
         }
         Rising(ItemIds.RawMeat, ItemIds.CookedMeat, ItemIds.SmokedMeat, ItemIds.SmokedHam);
         Rising(ItemIds.RawPoultry, ItemIds.CookedPoultry, ItemIds.SmokedPoultry);
-        // Räucherfisch hält wie in Vintage Story ein gutes Jahr und damit länger als geräuchertes Fleisch; über ihm steht nur der Schinken
+        // Geräuchertes hält wie in Vintage Story (fishfillet-smoked) so lang wie Gepökeltes; darüber steht nur, was beides ist
         Rising(ItemIds.RawFillet, ItemIds.FriedFillet, ItemIds.SmokedFish, ItemIds.SmokedHam);
         Rising(ItemIds.Cheese, ItemIds.SmokedCheese);
         Assert.True(Days(ItemIds.SmokedHam) > year, $"Schinken hält über ein Spieljahr ({year} Tage)");
-        Assert.True(Days(ItemIds.SmokedMeat) < year, "nur geräuchert reicht es nicht über ein ganzes Jahr");
+        foreach (ushort smoked in (ushort[])[ItemIds.SmokedMeat, ItemIds.SmokedPoultry, ItemIds.SmokedFish])
+            Assert.True(Farming.Perish(smoked) == (8760, 4380, 1), $"{ItemRegistry.Get(smoked).Name}: 8760 Stunden frisch, 4380 am Verderben");
+        foreach (ushort cured in (ushort[])[ItemIds.CuredMeat, ItemIds.CuredPoultry, ItemIds.CuredBushmeat, ItemIds.CuredFish])
+            Assert.True(Farming.Perish(cured) == (8760, 4380, 1), $"{ItemRegistry.Get(cured).Name}: 8760 Stunden frisch, 4380 am Verderben");
+        Assert.True(Farming.Perish(ItemIds.SmokedHam) == (10920, 5460, 1), "gepökelt und geräuchert: 10920 und 5460 Stunden");
         Assert.Equal(Larder.SmokedCheeseTimes * Days(ItemIds.Cheese), Days(ItemIds.SmokedCheese), "Käse");
-        Rising(ItemIds.SmokedMeat, ItemIds.CuredMeat, ItemIds.SmokedHam);
+        Rising(ItemIds.CuredMeat, ItemIds.SmokedHam);
         foreach (var job in Larder.SmokeJobs)
         {
             Assert.True(ItemRegistry.Get(job.Smoked).Food is { Satiety: > 0 } && job.Hours > 0, $"{ItemRegistry.Get(job.Raw).Name}: wird im Rauch zu etwas Essbarem");

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Game;
@@ -27,7 +28,33 @@ public partial class AnvilPicker : CanvasLayer
         Layer = 6;
     }
 
-    public bool IsOpen => _root.Visible;
+    public bool IsOpen => _root.Visible && !_warming;
+
+    private bool _warming;
+    private Queue<SmithRecipe[]>? _warm;
+
+    /// <summary>
+    /// Beim Laden, in jedem Bild ein Schritt: die Wahl für jede Zahl von Vorlagen, die ein Metall hat, einmal durchsichtig zeigen. Danach sind Felder, Rahmen und
+    /// Schrift da, und das erste Öffnen hält das Bild nicht an. Falsch, wenn alles getan ist.
+    /// </summary>
+    public bool Warm()
+    {
+        if (IsOpen) return false;
+        _warm ??= new(Forging.All.Where(r => !r.FromBloom && !r.FromBlister).GroupBy(r => r.Metal).Select(g => g.ToArray()).DistinctBy(g => g.Length).OrderByDescending(g => g.Length));
+        if (!_warm.TryDequeue(out var recipes))
+        {
+            EndWarm();
+            return false;
+        }
+        (_warming, _root.Modulate, _root.Visible) = (true, Colors.Transparent, true);
+        Fill(recipes, pictures: false); // die entstehen nebenher (GameSession.Warm.cs)
+        return true;
+    }
+
+    private void EndWarm()
+    {
+        if (_warming) (_warming, _root.Visible, _root.Modulate) = (false, false, Colors.White);
+    }
 
     /// <summary>Das Lexikon liegt darüber: Solange hört dieses Fenster auf keine Taste (getippt wird in der Suche).</summary>
     public bool Covered { get; set; }
@@ -72,6 +99,7 @@ public partial class AnvilPicker : CanvasLayer
 
     public void Open()
     {
+        EndWarm();
         _root.Visible = true;
         _shownKey = "";
         Refresh();
@@ -94,14 +122,7 @@ public partial class AnvilPicker : CanvasLayer
         {
             _shownKey = key;
             _title.Text = $"Amboss: {ItemRegistry.Get(v.Item.Id).Name}";
-            var recipes = Forging.For(v.Item.Id).ToList();
-            _list.Begin(recipes.Count, _root);
-            foreach (var r in recipes)
-            {
-                int id = r.Id;
-                string cost = r.FromBloom || r.FromBlister ? "Schlacke abschlagen" : $"{r.Volume} Würfel, {r.Ingots} Barren{(Forging.NeedsHandle(r.Output.Id) ? ", 1 Stock" : "")}";
-                _list.Add(r.Name, cost, r.Output.Id, id, () => Choose(id), count: r.Output.Count);
-            }
+            Fill([.. Forging.For(v.Item.Id)]);
         }
         if (v.Metal is { } m)
         {
@@ -111,6 +132,17 @@ public partial class AnvilPicker : CanvasLayer
             _heat.AddThemeColorOverride("font_color", v.Workable ? UiTheme.Gold : UiTheme.WarnLight);
         }
         else _heat.Text = "";
+    }
+
+    private void Fill(SmithRecipe[] recipes, bool pictures = true)
+    {
+        _list.Begin(recipes.Length, _root);
+        foreach (var r in recipes)
+        {
+            int id = r.Id;
+            string cost = r.FromBloom || r.FromBlister ? "Schlacke abschlagen" : $"{r.Volume} Würfel, {r.Ingots} Barren{(Forging.NeedsHandle(r.Output.Id) ? ", 1 Stock" : "")}";
+            _list.Add(r.Name, cost, pictures ? r.Output.Id : (ushort)0, id, () => Choose(id), count: r.Output.Count);
+        }
     }
 
     public override void _Input(InputEvent e)

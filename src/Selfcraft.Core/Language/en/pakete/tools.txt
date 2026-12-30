@@ -8,8 +8,6 @@ Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.
 	Made from sandstone or claystone with a chisel. The stone of the grinding wheel.
 Braucht Kraft von einer Welle. Ein hauendes oder stechendes Werkzeug aus Metall davor gehalten wird geschliffen.
 	Needs power from a shaft. A cutting or piercing metal tool held against it gets sharpened.
-Da steht jemand im Weg.
-	Someone is in the way.
 Das Schleifrad steht. Es braucht Kraft über eine Welle.
 	The grinding wheel stands still. It needs power from a shaft.
 Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.
@@ -38,6 +36,8 @@ Schleifstein
 	Grindstone
 Sie schneidet Laub. Mit dem abgebauten Block gehen bis zu fünf weitere Laubblöcke ringsum mit, die nächsten zuerst, mit den gewöhnlichen Funden. Jeder Block nutzt sie einmal ab.
 	They cut leaves. Up to five more leaf blocks around the one you break come with it, the nearest first, with the usual finds. Each block wears them once.
+So herum ist nicht genug Platz.
+	There is not enough room that way around.
 Zum Grunzen braucht es einen Stock in der Nebenhand.
 	Grunting needs a stick in the off hand.
 # {0} m.Name

@@ -151,9 +151,9 @@ public static partial class ChunkMesher
     private static bool GrassStepOfTwo(LightRegion region, ushort id, int x, int y, int z, int nx, int nz)
     {
         var b = region.Blocks;
-        if (Soil.IsGrass(id))
-            return !BlockRegistry.Get(b[I(x + nx, y - 1, z + nz)]).Opaque && Soil.IsGrass(b[I(x + nx, y - 2, z + nz)]);
-        return Soil.IsDirt(id) && Soil.IsGrass(b[I(x, y + 1, z)]) && Soil.IsGrass(b[I(x + nx, y - 1, z + nz)]);
+        if (BlockIds.IsSward(id))
+            return !BlockRegistry.Get(b[I(x + nx, y - 1, z + nz)]).Opaque && BlockIds.IsSward(b[I(x + nx, y - 2, z + nz)]);
+        return Soil.IsDirt(id) && BlockIds.IsSward(b[I(x, y + 1, z)]) && BlockIds.IsSward(b[I(x + nx, y - 1, z + nz)]);
     }
 
     private static int I(int x, int y, int z) => ((y + Off) * R + (z + Off)) * R + (x + Off);
@@ -172,6 +172,7 @@ public static partial class ChunkMesher
         var blocks = region.Blocks;
         var shapes = source.GetChunk(pos)?.Shapes; // Umbau Schritt 7: Formen der gemeißelten Blöcke
         var wet = source.GetChunk(pos)?.Wet;       // Teil 4: Wasser in ihnen
+        var overlays = stage >= StageHorizon ? null : source.GetChunk(pos)?.AllOverlays; // Auflagen auf Blockflächen (ChunkMesher.Overlays.cs)
         var climate = source.GetChunk(pos)?.Climate; // Grafik-Plan, Teil 4: Klima je Säule für Gras und Laub
 
         // Ohne sichtbare Fläche (Luft über dem Land, Stein tief unten) braucht es kein Licht.
@@ -188,7 +189,7 @@ public static partial class ChunkMesher
             var def = BlockRegistry.Get(id);
             if (far && TooSmallFar(id, def)) continue;
             if (sides is not null && TooSmallForHorizon(id, def, blocks[I(x, y - 1, z)])) continue;
-            int firstOpaque = opaque.VertexCount, firstLiquid = liquid.VertexCount, firstFringe = -1;
+            int firstOpaque = opaque.VertexCount, firstLiquid = liquid.VertexCount, firstFringe = -1, firstFace = firstOpaque;
             Decorate(opaque, firstOpaque, def, x, y, z, climate, build: false, pos);
             switch (def.Render)
             {
@@ -214,6 +215,7 @@ public static partial class ChunkMesher
                         }
                         if (Models.OvenDressing(id, near) is { } dress) Models.Emit(opaque, dress, x, y, z, ModelLight(region, x, y, z));
                     }
+                    firstFace = opaque.VertexCount;
                     for (int f = 0; f < 6; f++)
                     {
                         var face = Faces[f];
@@ -362,10 +364,14 @@ public static partial class ChunkMesher
                     break;
                 }
             }
+            if (overlays is not null && opaque.VertexCount > firstFace && overlays.TryGetValue(Chunk.Index(x, y, z), out var six))
+                AddOverlays(opaque, firstFace, firstFringe >= 0 ? firstFringe : opaque.VertexCount, region, six, x, y, z, reliefs: !far);
             // Schmuck: unter einem Möbel läuft der Teppich ringsum im Bild weiter
-            if (def.Render is RenderKind.Model or RenderKind.Pipe or RenderKind.Box or RenderKind.Torch && !Decor.IsRug(id)
-                && Near(blocks, x, y, z) is var around && Decor.RugAt(around, 0, 0) is var rug and not BlockIds.Air)
-                Models.Emit(opaque, Models.Connected(rug, Decor.RugMask(rug, around)), x, y, z, ModelLight(region, x, y, z));
+            if (def.Render is RenderKind.Model or RenderKind.Pipe or RenderKind.Box or RenderKind.Torch && !Decor.IsRug(id) && !Content.HomeIds.IsRug(id) && Near(blocks, x, y, z) is var around)
+            {
+                if (Decor.RugAt(around, 0, 0) is var rug and not BlockIds.Air) Models.Emit(opaque, Models.Connected(rug, Models.ConnectMask(rug, around)), x, y, z, ModelLight(region, x, y, z));
+                else if (Decor.StandsOnRug(id) && Content.HomeShapes.CarpetUnder(around) is var carpet and not 0) Models.Emit(opaque, Models.Block(carpet)!, x, y, z, ModelLight(region, x, y, z));
+            }
             Decorate(opaque, firstOpaque, def, x, y, z, climate, build: true, pos);
             if (region.Cool is not null)
             {
@@ -549,7 +555,8 @@ public static partial class ChunkMesher
     public static bool IsGrassLike(BlockDef def) => def.Id is BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.Fern
         or >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue
         or >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds // Teil 11: Farn und Blumen wie Gras verschieden hoch und gedreht
-        or >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count;
+        or >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count
+        or >= BlockIds.Herb0 and < BlockIds.Herb0 + Content.Herbs.Count;
 
     /// <summary>Wie stark Laub im Wind schwingt; Pflanzen schwingen nach der Höhe über ihrem Fuß bis <see cref="PlantWind"/>.</summary>
     public const float LeafWind = 0.3f, PlantWind = 1f;
@@ -570,7 +577,7 @@ public static partial class ChunkMesher
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
             && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)
@@ -722,19 +729,21 @@ public static partial class ChunkMesher
         ushort ore = def.Id;
         int cover = Minerals.Cover(ore); // Erz: die Fläche entsteht wie die des Gesteins ringsum, das Erz liegt darüber
         if (cover > 0) def = BlockRegistry.Get(HostRock(region.Blocks, x, y, z));
+        else if (CarvedLogs.Is(ore)) cover = CarvedLogs.Cover(ore, f); // geschnitzter Stamm: das Muster liegt auf dem Holz
         else if (WildStuffs.IsResinLog(ore)) cover = WildStuffs.ResinCover(ore, f, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
         int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide;
         int laid = 0; // liegender Stamm: Ringe an den Enden, die Rinde längs
         if (LaidLogs.Lies(def.Id)) (tile, laid) = LaidLogs.Face(def.Id, f);
         else if (Content.TrophyIds.IsLaidHay(def.Id)) (tile, laid) = Content.TrophyIds.HayFace(def, f); // Paket Deko
         else if (Nature.IsHay(def.Id)) (tile, laid) = Nature.HayFace(def, f); // altes Heu
+        else if (CarvedLogs.Is(def.Id)) (tile, laid) = CarvedLogs.Face(def, f);
         else if (MoreWoods.IsTurned(def.Id)) (tile, laid) = MoreWoods.Face(def, f); // gedrehte Bretter, liegende Säulen
         else if (Content.TimberworkPack.IsLaidTimber(def.Id)) (tile, laid) = Content.TimberworkPack.TimberFace(def, f); // Paket Timberwork
         // Grafik-Plan, Teil 34: Seite einer einblockhohen Grasstufe (davor eins tiefer wieder Gras) ganz bewachsen
         bool sward = false; // Moos, Heide, dürres Gras: ihre Stufen sind ebenso bewachsen, in der eigenen Farbe
         if (face.Ny == 0 && BlockIds.IsTurf(def.Id) && BlockIds.IsLandCover(region.Blocks[I(x + face.Nx, y - 1, z + face.Nz)]))
         {
-            sward = !Soil.IsGrass(def.Id);
+            sward = !BlockIds.IsSward(def.Id);
             tile = sward ? def.TileTop : BlockRegistry.TileGrassBank;
         }
         // Teil 36: auch zweiblockhohe Grasstufen sind ganz bewachsen (oben der Grasblock, darunter die Erde unter ihm), erst ab drei
@@ -807,6 +816,7 @@ public static partial class ChunkMesher
             AddVertex(m, px, py, pz, nx, ny, nz, su, sv, tile, def.SeasonTinted || moss || bank && !sward, // Teil 42: auch die Erde unter einer Grasstufe
                 side * AoLevels[ao[c]], sky, blk);
         }
+        if (Meadow.IsFloor(ore)) cover = Meadow.FloorCover(ore, f, bank); // Laub und Nadeln über dem Gras; am Horizont malt allein der Shader die Streu
         if (cover == 0 && f == 0 && useAo) cover = DriftAt(region.Blocks, x, y, z, ore); // Seegrund: Sand und Kies laufen ineinander
         if (cover > 0) AddCover(m, baseIndex, cover);
 

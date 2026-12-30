@@ -56,8 +56,9 @@ public sealed partial class PlayerModel
             _bones[(int)skirt].Position = PlayerShapes.JointAt(skirt, Look.Build) with { Y = hip };
             _bones[(int)thigh].Basis = new Basis(Vector3.Back, side * 0.5f) * new Basis(Vector3.Right, 1.15f);
             _bones[(int)knee].Rotation = new Vector3(-1.25f, 0, 0);
-            _bones[(int)skirt].Rotation = new Vector3(1.05f, 0, 0);
+            _bones[(int)skirt].Basis = new Basis(Vector3.Back, side * 0.5f) * new Basis(Vector3.Right, 1.05f); // spreizt mit dem Schenkel
         }
+        DrapeCloak(hip);
         Hand(ShoulderRight, 0, new System.Numerics.Vector3(0.14f, hip + 0.2f, -0.34f), 1, Selfcraft.Core.World.BoatDrive.Paddle);
         Hand(ShoulderLeft, 1, new System.Numerics.Vector3(-0.14f, hip + 0.2f, -0.34f), -1, Selfcraft.Core.World.BoatDrive.Paddle);
     }

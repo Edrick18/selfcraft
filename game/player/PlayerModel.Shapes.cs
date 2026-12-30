@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Players;
+using Selfcraft.Core.World;
 using Selfcraft.Game.World;
 
 namespace Selfcraft.Game.Player;
 
 /// <summary>Woran ein Klötzchen der Figur hängt. Die Knie hängen an den Hüften, alles andere am Rumpf (die Rockbahnen an eigenen Gelenken neben den Hüften).</summary>
-internal enum Bone { Body, ShoulderRight, ShoulderLeft, HipRight, HipLeft, KneeRight, KneeLeft, SkirtRight, SkirtLeft }
+internal enum Bone { Body, ShoulderRight, ShoulderLeft, HipRight, HipLeft, KneeRight, KneeLeft, SkirtRight, SkirtLeft, CloakRight, CloakLeft, CloakSeat }
 
 /// <summary>
 /// Ein Klötzchen der Figur; die Ecken im Rahmen seines Gelenks. Mit einer <paramref name="Shape"/> ist es kein Quader, sondern ein rundes
@@ -19,19 +20,33 @@ internal readonly record struct Cuboid(Bone Bone, Vector3 Min, Vector3 Max, Colo
 
 /// <summary>Was die Figur trägt: Kleidung als Kennung (Felder von <see cref="ArmorRules"/>), Rüstung je Stelle und Schicht aus ihren Teilen.</summary>
 internal readonly record struct Outfit(ushort Hat, ushort Shirt, ushort Trousers, ushort Shoes, ArmorSet Armor, ushort Lamp = 0,
-    ushort Hands = 0, ushort Coat = 0, ushort Shoulder = 0, ushort Face = 0, ushort Neck = 0, ushort Wrist = 0)
+    ushort Hands = 0, ushort Coat = 0, ushort Shoulder = 0, ushort Face = 0, ushort Neck = 0, ushort Wrist = 0, ushort Waist = 0, ushort Emblem = 0)
 {
+    /// <summary>Farbe gefärbter Leinenstücke je Feld, null: keines ist gefärbt.</summary>
+    public Dye?[]? Dyes { get; init; }
+
+    public Dye? DyeAt(int slot) => Dyes?[slot];
+
     public static Outfit Of(IReadOnlyList<ushort>? worn, IReadOnlyList<ItemStack>? parts = null)
     {
-        ushort At(int slot) => worn is not null && slot < worn.Count ? worn[slot] : (ushort)0;
+        Dye?[]? dyes = null;
+        ushort At(int slot)
+        {
+            if (worn is null || slot >= worn.Count) return 0;
+            var (id, dye) = Core.Content.Wardrobe.FromLook(worn[slot]);
+            if (dye is not null) (dyes ??= new Dye?[ArmorRules.Slots])[slot] = dye;
+            return id;
+        }
         ushort Cloth(ArmorPiece piece) => At(ArmorRules.ClothingFirst + (int)piece);
         ushort shirt = Cloth(ArmorPiece.Chest), coat = At(Garments.CoatSlot), shoulder = At(Garments.ShoulderSlot);
         // Mantel und Grasumhang liegen in eigenen Feldern; wer sie noch im Feld des Hemds führt (Händler), trägt sie genauso
         if (shirt == ItemIds.FurCoat && coat == 0) (coat, shirt) = (shirt, 0);
         if (shirt == ItemIds.GrassCape && shoulder == 0) (shoulder, shirt) = (shirt, 0);
-        return new Outfit(Cloth(ArmorPiece.Helmet), shirt, Cloth(ArmorPiece.Legs), Cloth(ArmorPiece.Boots), ArmorSet.Of(parts),
+        var o = new Outfit(Cloth(ArmorPiece.Helmet), shirt, Cloth(ArmorPiece.Legs), Cloth(ArmorPiece.Boots), ArmorSet.Of(parts),
             At(Selfcraft.Core.World.Outfit.HeadlampSlot), At(Garments.HandsSlot), coat, shoulder, At(Garments.FaceSlot),
-            At(Core.Content.DecoJewels.NeckSlot), At(Core.Content.DecoJewels.WristSlot));
+            At(Core.Content.DecoJewels.NeckSlot), At(Core.Content.DecoJewels.WristSlot),
+            At(Core.Content.Wardrobe.WaistSlot), At(Core.Content.Wardrobe.EmblemSlot));
+        return o with { Dyes = dyes };
     }
 }
 
@@ -84,9 +99,10 @@ internal static partial class PlayerShapes
         {
             Bone.ShoulderRight => new Vector3(f.ShoulderX, ShoulderHeight, 0),
             Bone.ShoulderLeft => new Vector3(-f.ShoulderX, ShoulderHeight, 0),
-            Bone.HipRight or Bone.SkirtRight => new Vector3(f.HipX, HipHeight, 0),
-            Bone.HipLeft or Bone.SkirtLeft => new Vector3(-f.HipX, HipHeight, 0),
+            Bone.HipRight or Bone.SkirtRight or Bone.CloakRight => new Vector3(f.HipX, HipHeight, 0),
+            Bone.HipLeft or Bone.SkirtLeft or Bone.CloakLeft => new Vector3(-f.HipX, HipHeight, 0),
             Bone.KneeRight or Bone.KneeLeft => new Vector3(0, -KneeBelowHip, 0),
+            Bone.CloakSeat => new Vector3(0, HipHeight, 0),
             _ => Vector3.Zero,
         };
     }
@@ -117,9 +133,11 @@ internal static partial class PlayerShapes
         FootClothing(b, f, o);
         BodyArmor(b, f, o);
         LegArmor(b, f, o);
+        WaistWear(b, f, o); // PlayerModel.Wardrobe.Over.cs: Gürtel und Schürzen
         ShoulderWear(b, f, o); // PlayerModel.Garments.cs: außen über allem
         HandWear(b, f, o);
         Jewels(b, f, o); // PlayerModel.Jewels.cs: Hals und Handgelenk
+        EmblemWear(b, f, o); // PlayerModel.Wardrobe.Over.cs: Anstecker, zuoberst
         return Separate(b.List, look.Build);
     }
 
@@ -311,6 +329,10 @@ internal static partial class PlayerShapes
 
     private static void OnSkirt(Builder b, Frame f, int side) =>
         b.On(side > 0 ? Bone.SkirtRight : Bone.SkirtLeft, new Vector3(side * f.HipX, HipHeight, 0));
+
+    /// <summary>Der lange Teil eines Umhangs: geht wie ein Rock mit, legt sich beim Sitzen aber nicht unter die Schenkel (PlayerModel.Wardrobe.Pose.cs).</summary>
+    private static void OnCloak(Builder b, Frame f, int side) =>
+        b.On(side > 0 ? Bone.CloakRight : Bone.CloakLeft, new Vector3(side * f.HipX, HipHeight, 0));
 
     private static void OnArm(Builder b, int side) => b.On(side > 0 ? Bone.ShoulderRight : Bone.ShoulderLeft, Vector3.Zero);
 

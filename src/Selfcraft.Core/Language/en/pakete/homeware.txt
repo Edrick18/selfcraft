@@ -1,0 +1,234 @@
+Auf einer Treppe läuft es an den Seiten schräg mit und schließt oben und unten an.
+	On stairs it slopes along the sides and joins up at the top and bottom.
+Aus blankem Holz
+	Plain wood
+Aus jedem Holz und aus Eisen. Es steht am Rand eines Blocks: Ziele dicht an die Kante, an die es soll, sonst kommt es an die hintere.
+	Made of any wood and of iron. It stands at the edge of a block: aim close to the edge you want, otherwise it goes to the far one.
+Aus jedem Holz; Eiche, Purpurherz und Ebenholz halten etwas länger, alte Bretter viel kürzer.
+	Made of any wood; oak, purpleheart and ebony last a little longer, aged planks much less.
+Baumschild
+	Tree shield
+Beim Luxushändler zu kaufen.
+	Sold by the luxury trader.
+Bemalt
+	Painted
+Beschlagene Rundschilde
+	Banded round shields
+Bildteppiche
+	Patterned carpets
+# {0} HomeIds.WoodName(w)
+Blumenkasten aus {0}
+	{0} flower box
+Blumenkästen
+	Flower boxes
+Bretter mit Metallreif, das Bild ist mit zwei Farben aufgemalt.
+	Planks with a metal rim, the picture is painted on in two colors.
+Bretter mit Reif und Buckel aus Metall. Je besser das Metall, desto länger hält er.
+	Planks with a metal rim and boss. The better the metal, the longer it lasts.
+Da steht jemand im Weg.
+	Someone is in the way.
+# {0} Rope.MaxLength:0
+Das ist zu weit: Ein Trageseil reicht höchstens {0} Blöcke.
+	That is too far: a support rope reaches {0} blocks at most.
+Dickes Trageseil
+	Thick support rope
+Die Stange trägt bis zu drei Blöcke weit über eine Öffnung ohne Glas.
+	The rod carries up to three blocks across an opening without glass.
+Dünnes Trageseil
+	Thin support rope
+Eberschild
+	Boar shield
+Ein Blumenkasten hängt an einer Wand, etwa unter einem Fenster.
+	A flower box hangs on a wall, for example under a window.
+Ein Fensterladen braucht eine Wand oder ein Fenster hinter sich.
+	A shutter needs a wall or a window behind it.
+Ein Geländer steht auf festem Boden oder auf einer Treppe.
+	A railing stands on solid ground or on stairs.
+Ein Vorhang braucht eine Wand oder ein Fenster hinter sich oder einen gleichen Vorhang über sich.
+	A curtain needs a wall or a window behind it, or the same curtain above it.
+Eisengeländer
+	Iron railing
+# {0} Rope.MaxLength:0, {1} Rope.PerPiece:0
+Es reicht höchstens {0} Blöcke, je angefangene {1} Blöcke braucht es ein Stück. Dazwischen darf kein Block stehen.
+	It reaches {0} blocks at most and takes one piece for every {1} blocks or part of them. No block may stand in between.
+# {0} HomeIds.WoodName(w)
+Fensterladen aus {0}
+	{0} shutter
+Fensterläden
+	Shutters
+Geländer
+	Railings
+# {0} HomeIds.WoodName(s)
+Geländer aus {0}
+	{0} railing
+Geländer, Fensterläden und Blumenkästen
+	Railings, shutters and flower boxes
+Gemusterte Teppiche
+	Patterned carpets and runners
+Gespannte Seile in drei Dicken, als Schmuck für Brücken, Kräne, Zelte und Dachstühle. Sie tragen nichts und halten niemanden auf.
+	Taut ropes in three thicknesses, as decoration for bridges, cranes, tents and roof trusses. They carry nothing and stop nobody.
+Geteilter Rundschild
+	Halved round shield
+Gevierter Rundschild
+	Quartered round shield
+Gewebtes Bild für einen Block Boden.
+	A woven picture for one block of floor.
+# {0} big.Wide, {1} big.Deep
+Gewebtes Bild, {0} mal {1} Blöcke. Möbel dürfen darauf stehen, er läuft darunter weiter.
+	A woven picture, {0} by {1} blocks. Furniture may stand on it, it continues underneath.
+# {0} h.Shows
+Gewebtes Bild: {0}. Braucht eine Wand hinter jedem Block.
+	Woven picture: {0}. Needs a wall behind every block.
+# {0} h.Shows, {1} h.Wide, {2} h.High
+Gewebtes Bild: {0}. {1} Blöcke breit, {2} hoch. Braucht eine Wand hinter jedem Block.
+	Woven picture: {0}. {1} blocks wide, {2} high. Needs a wall behind every block.
+Großer Teppich „Königsgarten“
+	Large carpet "Royal Garden"
+Großer Teppich „Medaillon“
+	Large carpet "Medallion"
+Großer Teppich „Waldlichtung“
+	Large carpet "Forest Glade"
+Hier hält ein Seil nicht.
+	A rope does not hold here.
+Hier hängt schon ein Seil.
+	A rope already hangs here.
+Hängt an der Wand, etwa unter einem Fenster. Rechtsklick pflanzt bis zu drei Blumen, Kräuter, Pilze oder Setzlinge hinein, mit leerer Hand nimmst du sie wieder heraus.
+	Hangs on the wall, for example under a window. Right-click plants up to three flowers, herbs, mushrooms or saplings in it, with an empty hand you take them out again.
+Hängt vor einem Fenster. Zwei nebeneinander werden ein Paar, mit Umschalt bleibt jeder für sich. Rechtsklick klappt alle auf oder zu, die zusammengehören.
+	Hangs in front of a window. Two side by side become a pair, with Shift each stays on its own. Right-click opens or closes all that belong together.
+Hängt vor Wand oder Fenster. Rechtsklick zieht ihn auf und zu, die ganze Reihe zieht mit. Weitere darunter machen ihn länger.
+	Hangs in front of a wall or window. Right-click draws it open and closed, the whole row moves along. More of them below make it longer.
+Kleine sind einen Block groß, mittlere zwei breit, große drei mal zwei. Sie liegen in Blickrichtung. Ein großer braucht so viel freien, festen Boden, Tisch und Stuhl darfst du danach daraufstellen.
+	Small ones cover one block, medium ones are two wide, large ones three by two. They lie the way you look. A large one needs that much free, solid ground; table and chair may be put on it afterwards.
+Kleiner Teppich „Brunnen“
+	Small carpet "Well"
+Kleiner Teppich „Bärentatze“
+	Small carpet "Bear Paw"
+Kleiner Teppich „Distel“
+	Small carpet "Thistle"
+Kleiner Teppich „Granatapfel“
+	Small carpet "Pomegranate"
+Kleiner Teppich „Kleeblatt“
+	Small carpet "Clover"
+Kleiner Teppich „Nachtgarten“
+	Small carpet "Night Garden"
+Kleiner Teppich „Sonnenrad“
+	Small carpet "Sun Wheel"
+Kleiner Teppich „Welle“
+	Small carpet "Wave"
+Leder fängt noch etwas mehr ab.
+	Leather absorbs a little more.
+Mehrere nebeneinander werden ein großer Teppich mit einer Bordüre ringsum.
+	Several side by side become one large carpet with a border all around.
+Mit Leder bespannt
+	Covered with leather
+Mit Leder bespannt fängt er etwas mehr ab und hält länger als blankes Holz.
+	Covered with leather it absorbs a little more and lasts longer than plain wood.
+Neben den einfarbigen Teppichen gibt es gewebte mit Bildern, Rautenteppiche in allen Farben und schmale Läufer. Wer darauf baut, bekommt den Teppich zurück.
+	Besides the plain rugs there are woven ones with pictures, diamond rugs in every color and narrow runners. If you build on one, you get it back.
+Noch ein Klick auf dieselbe Stelle lässt das Seil wieder los.
+	Another click on the same spot lets go of the rope.
+Noch eines auf denselben Block gibt eine zweite Seite, so entstehen Ecken. Beim Abbauen kommen alle zurück.
+	Another one on the same block adds a second side, that is how corners are made. Breaking it returns them all.
+Rabenschild
+	Raven shield
+Rautenteppiche und Läufer
+	Diamond rugs and runners
+Rautenteppiche wachsen nach allen Seiten zusammen, Läufer der Länge nach.
+	Diamond rugs join on every side, runners lengthwise.
+Rechtsklick auf die erste Stelle, Rechtsklick auf die zweite: Das Seil hängt dazwischen, waagerecht, senkrecht oder schräg.
+	Right-click the first spot, right-click the second: the rope hangs between them, level, upright or slanted.
+Rechtsklick klappt beide Flügel um, auch alle gleichen darüber und darunter. Offen liegen sie an der Wand; ist dort kein Platz, stehen sie ab.
+	Right-click swings both leaves, and all matching ones above and below. Open, they lie against the wall; if there is no room there, they stick out.
+Rechtsklick mit einem Messer auf das Seil schneidet es ab, alle Stücke kommen zurück. Verschwindet der Block an einem Ende, fällt es herunter.
+	Right-clicking the rope with a knife cuts it off, all pieces come back. If the block at one end disappears, it falls down.
+Rechtsklick setzt dich darauf, du erholst dich dort schneller. Steht ein Tisch daneben, sitzt du zu ihm.
+	Right-click sits you down on it, you recover faster there. If a table stands beside it, you face it.
+Rechtsklick zieht alles auf oder zu, was zusammenhängt. Offen rafft er sich an den beiden Enden, das Fenster dazwischen ist frei.
+	Right-click opens or closes everything that is connected. Open, it gathers at both ends and leaves the window between them free.
+Rechtsklick: hinsetzen. Man sitzt nach allen Seiten.
+	Right-click: sit down. You can face any way.
+Rosa Polsterhocker
+	Pink pouf
+Rosa Sitzkissen
+	Pink cushion
+Rosa Vorhang
+	Pink curtain
+# {0} HomeIds.WoodName(w), {1} name
+Rundschild aus {0} mit {1}beschlag
+	{0} round shield with {1} fittings
+Schmaler Teppich für Flure. Hintereinander gelegt werden mehrere eine Bahn mit Fransen an beiden Enden.
+	A narrow carpet for hallways. Laid one after another, several become a single strip with fringes at both ends.
+# {0} Rope.MaxLength:0, {1} Rope.PerPiece:0
+Schmuck, trägt nichts: Rechtsklick auf zwei Stellen spannt es dazwischen, auch schräg, höchstens {0} Blöcke. Je {1} Blöcke kosten ein Stück. Rechtsklick mit einem Messer schneidet es ab.
+	Decoration, carries nothing: right-click two spots to stretch it between them, slanted too, {0} blocks at most. Every {1} blocks cost one piece. Right-click with a knife cuts it off.
+Sie hängen an der Wand, am schönsten unter einem Fenster. Rechtsklick pflanzt hinein, was auch in einen Blumentopf passt, bis zu drei Pflanzen; mit leerer Hand kommt die letzte wieder heraus.
+	They hang on the wall, at their best under a window. Right-click plants whatever fits a flower pot, up to three plants; with an empty hand the last one comes out again.
+Sitzkissen und Polsterhocker
+	Cushions and poufs
+# {0} cost
+So weit braucht es {0} Stück Seil.
+	That far takes {0} pieces of rope.
+Sonnenschild
+	Sun shield
+Sparrenschild
+	Chevron shield
+Steht an der Kante eines Blocks: dort, wohin du zielst. Bis zu vier Seiten passen in einen Block, an Treppen läuft es schräg mit.
+	Stands at the edge of a block, where you aim. Up to four sides fit into one block, on stairs it slopes along.
+Sternschild
+	Star shield
+Teppich „Rautenband“
+	Carpet "Diamond Band"
+Teppich „Schilfufer“
+	Carpet "Reed Shore"
+Teppich „Sternenpaar“
+	Carpet "Pair of Stars"
+Teppich „Zwei Teiche“
+	Carpet "Two Ponds"
+Trageseil
+	Support rope
+Trageseile
+	Support ropes
+Vor ein Fenster setzen. Einer allein hat zwei schmale Flügel, zwei nebeneinander werden ein Paar. Mit Umschalt bleibt jeder für sich.
+	Place it in front of a window. A single one has two narrow leaves, two side by side become a pair. With Shift each stays on its own.
+Vor eine Wand oder ein Fenster setzen. Gleiche nebeneinander teilen sich eine Stange, gleiche darunter verlängern den Vorhang bis zum Boden.
+	Place it in front of a wall or a window. The same ones side by side share a rod, the same ones below lengthen the curtain down to the floor.
+Vorhänge
+	Curtains
+Vorhänge, Kissen und Hocker
+	Curtains, cushions and poufs
+Wellenschild
+	Wave shield
+Wirbelradschild
+	Whirling wheel shield
+Wolfsschild
+	Wolf shield
+Zwischen dem einfachen Holzschild und dem aus vollem Metall: Bretter mit einem Reif und einem Buckel aus Bronze, Eisen oder Stahl. Eisen hält länger als Bronze, Stahl am längsten.
+	Between the simple wooden shield and the one of solid metal: planks with a rim and a boss of bronze, iron or steel. Iron lasts longer than bronze, steel longest.
+# {0} LeatherName(l), {1} name
+{0} bespannter Rundschild mit {1}beschlag
+	{0} leather round shield with {1} fittings
+# {0} def.Name, {1} def.Wide, {2} def.Deep
+{0} braucht {1} mal {2} freie Blöcke auf festem Boden.
+	{0} needs {1} by {2} free blocks on solid ground.
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name
+{0} ist im Weg.
+	{0} is in the way.
+# {0} Designs[d].Name, {1} name
+{0} mit {1}beschlag
+	{0} with {1} fittings
+# {0} Dyes.Adjective(dye)
+{0}er Läufer
+	{0} runner
+# {0} Dyes.Adjective((Dye)c)
+{0}er Polsterhocker
+	{0} pouf
+# {0} Dyes.Adjective(dye)
+{0}er Rautenteppich
+	{0} diamond rug
+# {0} Dyes.Adjective((Dye)c)
+{0}er Vorhang
+	{0} curtain
+# {0} Dyes.Adjective((Dye)c)
+{0}es Sitzkissen
+	{0} cushion

@@ -39,6 +39,7 @@ public sealed partial class GameServer
         if (FurnishIds.IsTroughRight(b)) return FurnishIds.TroughOther(pos, b);
         if (FurnishIds.IsDummyTop(b)) return pos.Offset(0, -1, 0);
         if (Hangings.Is(b)) return Hangings.Group(pos, b).First().Pos; // jeder Teil des Bilds gehört zum ersten
+        if (HomeIds.IsCarpet(b)) return Carpets.Group(pos, b).First().Pos;
         if (Stainless.IsFreezerRight(b)) return Stainless.FreezerOther(pos, b);
         if (Decor.IsWidePicture(b) && Decor.OtherHalf(pos, b) is var half && Decor.IsWidePicture(_world.GetBlock(half)))
             return (half.X, half.Z).CompareTo((pos.X, pos.Z)) < 0 ? half : pos;

@@ -233,11 +233,11 @@ public static partial class Larder
 
     // ---------------- Haltbarkeit ----------------
 
-    /// <summary>So viele Spieltage hält Geräuchertes (bei Raumluft); der Käse doppelt so lang wie vorher.</summary>
-    public const double SmokedMeatDays = 60;
-
-    /// <summary>Räucherfisch wie in Vintage Story (fishfillet-smoked): so viele Spielstunden frisch und am Verderben.</summary>
-    public const double SmokedFishKeepsHours = 8760, SmokedFishTurnsHours = 4380;
+    /// <summary>
+    /// Geräuchertes wie in Vintage Story (fishfillet-smoked), so lang wie Gepökeltes: so viele Spielstunden frisch und am Verderben. Geräuchertes Fleisch
+    /// gibt es dort nicht, für uns gilt dieselbe Zahl. Der Käse hält doppelt so lang wie vorher.
+    /// </summary>
+    public const double SmokedKeepsHours = 8760, SmokedTurnsHours = 4380;
 
     /// <summary>Schinken ist erst gepökelt, dann geräuchert, wie in Vintage Story (fishfillet-cured-smoked): Er hält länger als alles andere.</summary>
     public const double SmokedHamKeepsHours = 10920, SmokedHamTurnsHours = 5460;
@@ -246,12 +246,9 @@ public static partial class Larder
 
     private static (double FreshHours, double TransitionHours, double Rot)? SmokeKeeps(ushort item)
     {
-        // das letzte Sechstel über wird es zusehends schlechter
-        static (double, double, double) Days(double days) => (days * 20, days * 4, 1);
         switch (item)
         {
-            case ItemIds.SmokedMeat or ItemIds.SmokedPoultry: return Days(SmokedMeatDays);
-            case ItemIds.SmokedFish: return (SmokedFishKeepsHours, SmokedFishTurnsHours, 1);
+            case ItemIds.SmokedMeat or ItemIds.SmokedPoultry or ItemIds.SmokedFish: return (SmokedKeepsHours, SmokedTurnsHours, 1);
             case ItemIds.SmokedHam: return (SmokedHamKeepsHours, SmokedHamTurnsHours, 1);
             case ItemIds.SmokedCheese:
                 var (fresh, transition, rot) = Farming.Perish(ItemIds.Cheese);

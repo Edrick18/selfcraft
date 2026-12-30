@@ -203,6 +203,7 @@ internal sealed class Reach
         // Paket Explore: nur aus den Krügen verschütteter Anlagen
         new("Krug in einer verschütteten Anlage zerschlagen", [Core.Content.Explore.ExploreIds.GliderPlan, Core.Content.Explore.ExploreIds.TreasureMap, Core.Content.Explore.ExploreIds.ResonanceCore,
             .. Core.Content.DecoJewels.TreasureLoot.Concat(Core.Content.DecoJewels.SupplyLoot).Select(l => l.Item)]),
+        new("morschen Kleiderschrank einer Ruine zerlegen", [.. Core.Content.Wardrobe.ClosetItems.Where(id => !Core.Content.Wardrobe.IsSewn(id))]),
         // Paket Trade: nur, was man nirgends selbst macht; alles andere muss seinen eigenen Weg haben
         new("beim Händler kaufen", [.. Core.Content.Trade.TraderLists.All.SelectMany(t => t.Selling).Select(w => w.Item).Distinct()
             // Farbglas vom Händler hat nur das Rezept zurück aus seinen Halbblöcken; das ist kein eigener Weg
@@ -236,6 +237,7 @@ internal sealed class Reach
         new("Bienen aus dem Korb in die Bienengranate fangen", [Core.Content.Thrown.ThrownItems.Beenade], [Core.Content.Thrown.ThrownItems.BeenadeOpen], [BlockIds.SkepBees]),
         new("melken", [ItemIds.MilkLiquid, ItemIds.BucketMilk], [ItemIds.Bucket]),
         new("Milch im Fass stehen lassen", [ItemIds.Quark], [ItemIds.BucketMilk], [ItemIds.PickledVegetables, ItemIds.Sauerkraut], [BlockIds.Barrel]),
+        new("Milch im Butterfass stampfen", [MeadowItems.Butter], [ItemIds.BucketMilk], [BlockIds.Churn]),
         new("im Keller reifen lassen", [ItemIds.Cheese], [ItemIds.CheeseYoung]),
         new("Käse räuchern", [ItemIds.SmokedCheese], [ItemIds.Cheese], [BlockIds.SmokeRack], [ItemIds.Firewood]),
         // Paket Forage: wie der Käse in Keller und Höhle reift
@@ -266,6 +268,7 @@ internal sealed class Reach
         .. Trees.All.Where(t => Boards.OfLog(t.Log) != 0).Select(t => new Deed("am liegenden Stamm Bretter sägen", [Boards.OfLog(t.Log)], [t.Log], Kind(ToolKind.Saw))),
         new("am liegenden Stamm Feuerholz hacken", [ItemIds.Firewood], [.. Trees.All.Select(t => t.Log)], Kind(ToolKind.Axe)),
         .. Trees.All.Where(t => LaidLogs.Peeled(t.Log) != 0).Select(t => new Deed("liegenden Stamm schälen", LaidLogs.HasBark(t.Log) ? [ItemIds.OakBark, LaidLogs.Peeled(t.Log)] : [LaidLogs.Peeled(t.Log)], [t.Log], Kind(ToolKind.Knife))),
+        new("geschälten Stamm beschnitzen", [.. CarvedLogs.Items], LaidLogs.PeeledItems, Kind(ToolKind.Knife)),
         .. GroundWork.All.Select(t => new Deed($"am Boden {t.Verb}", [t.Output.Id], [t.Input], t.Held != 0 ? [t.Held] : Kind(t.Tool))), // Käse, Klumpen und Kristallerz, Fisch, Brot, Haut
         new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
     ];

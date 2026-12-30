@@ -22,9 +22,9 @@ public partial class GameSession
     public BenchPicker BenchPicker => _benchPicker;
     public GunWindow GunWindow => _gunWindow;
 
-    private bool GunWindowsOpen => _benchPicker.IsOpen || _gunWindow.IsOpen;
+    private bool GunWindowsOpen => _benchPicker.IsOpen || _gunWindow.IsOpen || _wallPicker.IsOpen;
 
-    private bool GunWindowsCovered { set => _benchPicker.Covered = _gunWindow.Covered = value; }
+    private bool GunWindowsCovered { set => _benchPicker.Covered = _gunWindow.Covered = _wallPicker.Covered = value; }
 
     /// <summary>Nach den Teilchen und den Mitspielern, vor den Fenstern.</summary>
     private void ConnectGuns()
@@ -37,12 +37,14 @@ public partial class GameSession
         AddChild(_benchPicker = new BenchPicker(_client));
         AddChild(_gunWindow = new GunWindow(_client));
         _player.RefitRequested += () => OpenGunWindow(null);
+        ConnectWalls(); // Muster für Wände (content/Walls.cs)
     }
 
     private void CloseGunWindows()
     {
         _benchPicker.Close();
         _gunWindow.Close();
+        _wallPicker.Close();
     }
 
     private void OpenGunWindow(BlockPos? bench)

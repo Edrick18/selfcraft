@@ -96,7 +96,7 @@ public sealed partial class FurnishPack : ContentPack
             yield return Make((ushort)(FurnishIds.Scrap + s), wall ? $"scrap_heap_wall_{f + 1}" : ScrapKey[kind], ScrapNames[kind], BlockIds.Air, false, 1.2f, rust, box, BlockMaterial.Stone)
                 with { NeedsSupport = true };
         }
-        foreach (var h in Hangings.All)
+        foreach (var h in Hangings.Old)
         for (int cell = 0; cell < h.Cells; cell++)
         for (int f = 0; f < 4; f++)
         {
@@ -153,7 +153,7 @@ public sealed partial class FurnishPack : ContentPack
     [
         (8, [FurnishIds.SpurGear, FurnishIds.LargeTrough, .. new[] { DummyPart.Head, DummyPart.Torso, DummyPart.Legs, DummyPart.Whole }.Select(p => FurnishIds.DummyId(p)),
             FurnishIds.BrassHolder]),
-        (16, [FurnishIds.Scrap, FurnishIds.Scrap + 1, FurnishIds.Scrap + 2, FurnishIds.Scrap + 3, .. Hangings.All.Select(h => h.First)]),
+        (16, [FurnishIds.Scrap, FurnishIds.Scrap + 1, FurnishIds.Scrap + 2, FurnishIds.Scrap + 3, .. Hangings.Old.Select(h => h.First)]),
     ];
 
     public override IEnumerable<ushort> WholeStacks() =>
@@ -212,9 +212,9 @@ public sealed partial class FurnishPack : ContentPack
             else yield return new(no + 40 + m, made, [metal == Metal.Brass ? brass : Forging.Plate(metal), nails]) { Shape = "#/#" };
         }
         // Wandteppiche: Leinen in zwei Farben an einer Stange; je Block Fläche zwei Leinen
-        for (int i = 0; i < Hangings.All.Length; i++)
+        for (int i = 0; i < Hangings.Old.Length; i++)
         {
-            var h = Hangings.All[i];
+            var h = Hangings.Old[i];
             if (!h.Cloth) continue;
             var (ground, figure) = HangingArt.Dyes(h.Key);
             yield return new(no + 100 + i, new ItemStack(h.First, 1), [stick, ItemIds.DyeOf(ground), ItemIds.Linen, ItemIds.DyeOf(figure)])

@@ -330,7 +330,7 @@ public sealed partial class GameServer
         var tool = box.Slots[Cells.CrafterToolSlot];
         var left = box.Slots.Select(IceCream.Remainder).Where(b => !b.IsEmpty).ToList(); // vom Eimer Milch oder Wasser wird nur etwas gebraucht
         if (job.Recipe.Back is > 0 and var cloth) left.Add(new ItemStack(cloth, 1));
-        var made = Clays.Crafted(ForageCrafted(job.Recipe.Recipe.Output with { Id = job.Recipe.Output }, box.Slots), box.Slots); // Paket Forage: der Käse behält sein Alter
+        var made = Content.Wardrobe.Crafted(Clays.Crafted(ForageCrafted(job.Recipe.Recipe.Output with { Id = job.Recipe.Output }, box.Slots), box.Slots), box.Slots); // Paket Forage: der Käse behält sein Alter
         System.Array.Fill(box.Slots, ItemStack.Empty);
         for (int i = 0; i < left.Count; i++) box.Slots[1 + i] = left[i];
         box.Slots[0] = made;

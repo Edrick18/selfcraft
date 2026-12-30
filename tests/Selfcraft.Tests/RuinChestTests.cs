@@ -85,6 +85,9 @@ public static class RuinChestTests
             Assert.True(coarse.Length > 0 && !Enumerable.Range(0, coarse.Length / 4).Any(i => coarse[i * 4] == 255 && coarse[i * 4 + 1] == 0 && coarse[i * 4 + 2] == 255 && coarse[i * 4 + 3] == 255),
                 $"Kachel {tile}: Magenta im groben Bild");
         }
+        // feuchter Kies ist derselbe Kies, nur mit dunklerem Farbton
+        int wet = Overlays.Looks.First(l => l.Key == "pebbles_wet").First, dry = Overlays.Looks.First(l => l.Key == "pebbles").First;
+        for (int v = 0; v < 2; v++) Assert.True(twins.Remove($"{Overlays.Tile(wet + v)} wie {Overlays.Tile(dry + v)}"), "feuchter Kies sieht aus wie trockener");
         Assert.Equal("", string.Join(", ", twins), "zwei gleiche Bilder");
 
         // anders als die gewöhnliche Truhe

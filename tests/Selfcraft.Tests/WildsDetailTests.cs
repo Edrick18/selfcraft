@@ -167,6 +167,7 @@ public static class WildsDetailTests
             {
                 int h = gen.FinishedGroundAt(x, z).Height; // an einem Ausweg aus einer Grube liegt derselbe Boden versetzt
                 ushort real = land[x, h, z], expected = gen.TopAt(x, z);
+                if (Soil.IsGrass(expected) && gen.ForestFloorAt(x, z, gen.SurfaceHeight(x, z)) is var floor && floor == real && floor != BlockIds.Air) continue; // Laub und Nadeln kommen spät, TopAt nennt das Gras darunter
                 if (MoreSands.IsSand(real)) real = BlockIds.Sand; // TopAt rechnet mit gewöhnlichem Sand, die Sorte kommt zuletzt
                 // Ton, Torf, Kies unter Wänden, offenes Steinsalz in der Wüste, Höhlen, Erz im Fels, Bauwerke und Holz (ein Baum am Hang ragt in den Boden) kommen erst danach
                 if (real == expected || MoreSands.IsGravel(real) || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Peat or BlockIds.SparsePeat or MoreEarth.MuddyGravel or MoreEarth.FireClay or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;

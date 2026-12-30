@@ -110,6 +110,8 @@ public static class HandFed
                 return HearthView.BloomeryText(shown);
             case ContainerKind.Forge: // hat ein Fenster, zeigt aber auch so, was darin liegt
                 return HearthView.ForgeText(shown);
+            case ContainerKind.Churn: // ohne Fenster: was darin ist und wie weit es gestampft ist
+                return Churning.Line(Churning.View(shown));
             default:
                 return null;
         }

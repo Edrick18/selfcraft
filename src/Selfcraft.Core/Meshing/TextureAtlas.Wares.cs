@@ -11,7 +11,7 @@ public static partial class TextureAtlas
     {
         int k = tile - BlockRegistry.TileWares0;
         if (k < 0 || k >= WareTiles.Count) return null;
-        if (k < WareTiles.Clay0) return InWood(RoofBoard(k, x, y), k, x, y);
+        if (k < WareTiles.Clay0) return InWood(RoofBoard(k, x, y), k, x, y, 2);
         if (WareTiles.Source(k) is var (plain, hue)) return InClay(plain, x, y, hue);
         if (k >= WareTiles.Lantern0) return k < WareTiles.Jar0 ? LanternMetal(k - WareTiles.Lantern0, x, y) : JarClay(k - WareTiles.Jar0, x, y);
         return ClayTexel(k, x, y);

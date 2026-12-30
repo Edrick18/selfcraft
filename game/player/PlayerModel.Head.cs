@@ -29,7 +29,7 @@ internal static partial class PlayerShapes
                 ItemIds.FurHat => new(1.76f, 1.70f, true, false, 1.785f),
                 ItemIds.StrawHat or ItemIds.BeeHat or Core.Content.Forage.ForageIds.Conehat or Core.Content.Forage.ForageIds.LargeConehat => new(1.8f, 1.8f, false, false, 1.806f),
                 ItemIds.LinenHood => new(1.795f, 1.0f, true, false, 1.822f),
-                _ => new(9, 9, false, false),
+                _ => Core.Content.Wardrobe.Info(o.Hat) is { } g ? GarbCover(g) : new(9, 9, false, false),
             };
         // Schuppen-, Lamellenhelm, Brigantinenkappe und Lederhaube sitzen tief über Ohren und Nacken, das Gesicht bleibt frei
         HeadCover cover = helm.Form != ArmorForm.Plate && helm.HasOuter ? new(1.75f, 1.56f, true, false, 1.77f) : helm.Plate?.Style switch

@@ -185,7 +185,7 @@ public static class DecoShelfTests
         Assert.Equal(9, recipes.Length, "neun Rezepte");
         Assert.Equal(9, recipes.Select(r => $"{r.Shape}|{string.Join(',', r.Inputs)}|{r.Tool}").Distinct().Count(), "jedes anders");
         Assert.Equal((byte)0, DecoBlankets.Code(ItemStack.Empty), "keine Decke");
-        Assert.True(DecoBlankets.ByCode(0) is null && DecoBlankets.ByCode(11) is null, "unbekannte Zahl zeigt nichts");
+        Assert.True(DecoBlankets.ByCode(0) is null && DecoBlankets.ByCode(21) is null, "unbekannte Zahl zeigt nichts");
         Assert.True(Tacks.IsGearSlot(ContainerKind.SaddleBags, Mounts.BlanketSlot), "„Alles nehmen“ und Sortieren lassen sie liegen");
         Assert.Equal(Mounts.LanternSlot + 1, ContainerRules.SlotCount(ContainerKind.SaddleBags), "Decke, Medaillon, Sitz und Laterne hinter der Ladung");
     }

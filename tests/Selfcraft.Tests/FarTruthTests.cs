@@ -300,7 +300,7 @@ public static class FarTruthTests
                         for (int c = 0; c < cell * cell; c++)
                         {
                             int bx = x0 + x + c % cell, bz = z0 + z + c / cell;
-                            if (Solid(bx, y, bz) && !(Solid(bx + 1, y, bz) && Solid(bx - 1, y, bz) && Solid(bx, y, bz + 1) && Solid(bx, y, bz - 1))) real.Add(Block(bx, y, bz));
+                            if (Solid(bx, y, bz) && !(Solid(bx + 1, y, bz) && Solid(bx - 1, y, bz) && Solid(bx, y, bz + 1) && Solid(bx, y, bz - 1))) real.Add(Grassy(gen, Block(bx, y, bz), bx, bz));
                         }
                         if (real.Count == 0 || real.Contains(BlockIds.Firn)) continue;
                         heights++;
@@ -351,9 +351,12 @@ public static class FarTruthTests
             int y = tree ? c.Ground : c.Top, water = 0;
             if (Wet(At(y))) water = y;
             while (y > 0 && (Wet(At(y)) || !BlockRegistry.IsSolid(At(y)))) y--;
-            into[(cz * 32 + (i >> 5)) * Wide + cx * 32 + (i & 31)] = new Real(y, water, At(y), tree && c.Top > y + 1 ? c.Top - y : 0, seen);
+            into[(cz * 32 + (i >> 5)) * Wide + cx * 32 + (i & 31)] = new Real(y, water, Grassy(gen, At(y), (x0 >> 5) * 32 + cx * 32 + (i & 31), (z0 >> 5) * 32 + cz * 32 + (i >> 5)), tree && c.Top > y + 1 ? c.Top - y : 0, seen);
         }
     }
+
+    /// <summary>Waldboden ist in der Ferne das Gras darunter: Laub und Nadeln malt dort die Streu.</summary>
+    private static ushort Grassy(TerrainGenerator gen, ushort id, int x, int z) => Meadow.IsFloor(id) ? gen.TopAt(x, z) : id;
 
     private static bool Wet(ushort id) => BlockRegistry.IsLiquid(id) || BlockIds.IsIce(id);
 

@@ -226,8 +226,11 @@ public static partial class Lexicon
         if (id == BlockIds.CharcoalPitLit || Piles.Is(id)) return BlockIds.FirewoodPile;
 
         if (Soil.IsGrass(id) || Soil.IsFarmland(id)) return Soil.Dirt(Soil.Tier(id));
+        if (Meadow.IsFloor(id)) return Soil.Dirt(Meadow.FloorTier);
+        if (Meadow.IsElevatorPart(id)) return Meadow.ElevatorItem(id);
         if (Anvils.Is(id)) return Anvils.Base(id);
         if (Content.FurnishIds.Is(id)) return Content.FurnishIds.ItemOf(id); // Paket Furnish
+        if (Content.HomeIds.Is(id)) return Content.HomeIds.ItemOf(id); // Paket Homeware
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);

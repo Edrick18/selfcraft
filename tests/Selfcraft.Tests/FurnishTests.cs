@@ -150,14 +150,14 @@ public static class FurnishTests
         foreach (var h in Hangings.All)
         for (int cell = 0; cell < h.Cells; cell++)
         {
-            int tile = FurnishPack.Tile(h.Tile + cell);
+            int tile = Hangings.TileOf(h, cell);
             var hash = new HashCode();
             var colors = new HashSet<(byte, byte, byte)>();
             int clear = 0;
             for (int y = 0; y < 32; y++)
             for (int x = 0; x < 32; x++)
             {
-                var c = FurnishPack.OwnTexel(tile, x, y)!.Value;
+                var c = (FurnishPack.OwnTexel(tile, x, y) ?? HomePack.OwnTexel(tile, x, y))!.Value;
                 hash.Add(c);
                 colors.Add((c.R, c.G, c.B));
                 if (c.A == 0) clear++;

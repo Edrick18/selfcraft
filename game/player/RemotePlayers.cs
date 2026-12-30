@@ -336,7 +336,7 @@ public partial class RemotePlayers : Node3D
         }
         else
         {
-            f.Node.Position = _renderer.ToLocal(f.Current);
+            f.Node.Position = _renderer.ToLocal(DeckOf?.Invoke(f.Current) ?? f.Current); // Aufzug
             f.Node.Rotation = Vector3.Zero;
             f.Body.Rotation = new Vector3(0, f.Yaw, 0);
             f.Label.Position = new Vector3(0, 2.16f, 0); // über den höchsten Frisuren
@@ -582,6 +582,7 @@ public partial class RemotePlayers : Node3D
         public SeatDef? Chair { get; set; }
 
         public void Sit(SeatDef seat, bool handsFree) => _model.PoseChair(seat, handsFree);
+        public void SitInTub(SeatDef seat, bool handsFree) => _model.PoseTub(seat, handsFree);
         public void SitOnGround(bool handsFree) => _model.PoseFloor(handsFree);
         public void Sit(BoatDrive drive, bool driver, float stroke, float rudder) => _model.PoseSeat(drive, driver, stroke, rudder);
         public void SitInCrow(float turn) => _model.PoseCrow(turn);

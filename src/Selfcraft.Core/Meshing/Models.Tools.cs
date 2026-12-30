@@ -78,6 +78,7 @@ public static partial class Models
         if (itemId == ItemIds.ButterflyNet) // Paket Wildlife: Kescher (Models.Butterflies.cs)
             return ButterflyNetBody(Content.ContentPacks.Of(Content.ContentId.Wildlife).FirstTile + Entities.Butterflies.All.Length);
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
+        if (CrowbarBody(itemId, tempered) is { } bar) return bar; // Brechstange (Models.Meadow.cs)
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)
         if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);

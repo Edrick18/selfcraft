@@ -234,6 +234,7 @@ public static partial class Forging
             Id = BlockIds.CokeOvenDoor, Metal = Metal.Iron, Output = new ItemStack(BlockIds.CokeOvenDoor, 1),
             Heights = Parse(["2222222222", "2111111112", "2111111112", "2111111112", "2111121112", "2111111112", "2111111112", "2111111112", "2111111112", "2222222222"]),
         };
+        foreach (var r in Crowbars.Forgings(Parse)) yield return r; // Brechstangen, ebenso
         foreach (var r in Content.ProtectionItems.Forgings(Parse)) yield return r; // Paket Schutz: Vorhängeschlösser und Nägel aus Gold, Silber …
     }
 

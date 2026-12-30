@@ -22,10 +22,13 @@ public static partial class BlockIds
     public static bool IsClimateGround(ushort id) => id >= StonySand && id <= DryTurf;
 
     /// <summary>Bewachsener Boden: Gras, Heide, Moos, Flechte, dürres Gras, bewachsener Torf. Einblockhohe Stufen darin sind ganz bewachsen.</summary>
-    public static bool IsTurf(ushort id) => Soil.IsGrass(id) || id >= HeathSoil && id <= DryTurf || id == SparsePeat;
+    public static bool IsTurf(ushort id) => IsSward(id) || id >= HeathSoil && id <= DryTurf || id == SparsePeat;
+
+    /// <summary>Grasnarbe: Gras jeder Stufe und Waldboden, der unter Laub und Nadeln daraus besteht.</summary>
+    public static bool IsSward(ushort id) => Soil.IsGrass(id) || Meadow.IsFloor(id);
 
     /// <summary>Boden, vor dem eine Stufe bewachsen aussieht: <see cref="IsTurf"/>, die kahlen Böden der Klimazonen und Torf.</summary>
-    public static bool IsLandCover(ushort id) => Soil.IsGrass(id) || IsClimateGround(id) || IsPeat(id);
+    public static bool IsLandCover(ushort id) => IsSward(id) || IsClimateGround(id) || IsPeat(id);
 
     /// <summary>
     /// Fruchtbarkeitsstufe der Klimaböden (<see cref="Soil.Percent"/>), −1 für alles andere. Nach den Stufen aus Vintage Story: Heide, Flechte
@@ -35,7 +38,7 @@ public static partial class BlockIds
     {
         HeathSoil or LichenGround or CrackedEarth => 0,
         MossGround or DryTurf => 1,
-        _ => -1,
+        _ => Meadow.IsFloor(id) ? Meadow.FloorTier : -1,
     };
 
     /// <summary>Eis über Wasser: aufgehackt wird es wieder Wasser.</summary>

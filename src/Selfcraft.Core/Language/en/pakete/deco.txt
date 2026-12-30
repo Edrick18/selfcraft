@@ -1,5 +1,7 @@
 Adelskette
 	Noble necklace
+Alchemisten-Satteldecke
+	Alchemist's saddle blanket
 Alles ist an der Figur zu sehen, auch für die anderen.
 	Everything shows on your figure, for the others too.
 Am Boden zeigt ihr Gesicht zu dem, der sie aufstellt.
@@ -317,8 +319,8 @@ Ein roher Fisch zieht 18 Stunden mit einem Liter Boraxlösung im Fass. Danach h�
 	A raw fish soaks for 18 hours with a litre of borax solution in the barrel. After that it keeps forever and keeps its size.
 Eine andere Figur tauscht man genauso, die alte kommt zurück.
 	Swap in another figure the same way, the old one comes back.
-Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Neun kannst du selbst nähen, die Wolldecke gibt es beim Kleiderhändler.
-	A saddle blanket lies under the saddle and is purely decorative. Nine you can sew yourself, the woollen one is sold by the clothing trader.
+Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die Wolldecke gibt es beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler.
+	A saddle blanket lies under the saddle and is purely decorative. Most of them you sew yourself, the woollen one is sold by the clothing trader, those of prince, king, high noble and alchemist by the luxury trader.
 Einen ganzen Gesteinsblock bekommst du, wenn du beim Abbauen schleichst.
 	You get a whole rock block if you sneak while mining.
 Eisenblock
@@ -356,6 +358,8 @@ Färbebad in Rosa (Liter)
 # {0} DyeItems.Hours:0, {1} DyeItems.LitersPerLinen
 Gebeiztes Leinen {0} Spielstunden ins rosa Färbebad legen, {1} l je Stück
 	Leave mordanted linen in the pink dye bath for {0} game hours, {1} L per piece
+Geflickte Satteldecke
+	Patched saddle blanket
 Gefärbtes Leder
 	Dyed leather
 Gelber Lehmputzblock
@@ -435,6 +439,8 @@ Heuballen
 	Hay bale
 Hier ist alles voll.
 	There is no room left here.
+Hochadels-Satteldecke
+	High noble's saddle blanket
 Händleramulett
 	Merchant amulet
 Händlerarmband
@@ -485,8 +491,14 @@ In der Brenngrube brennt blauer Ton blau, roter Erdorange, Feuerton hell.
 	In the pit kiln blue clay fires blue, red clay earthy orange, fire clay pale.
 Jagdbeute und Waffen, die man nicht mehr braucht, schmücken die Wand.
 	Hunting spoils and weapons no longer needed decorate the wall.
+Jäger-Satteldecke
+	Hunter's saddle blanket
+Kaufmanns-Satteldecke
+	Merchant's saddle blanket
 Keramikfliesen
 	Ceramic tiles
+Knappen-Satteldecke
+	Squire's saddle blanket
 Korallenarmband
 	Coral bracelet
 Kupferarmband
@@ -497,8 +509,14 @@ Kupferhalsreif
 	Copper torc
 Kupfernickelblock
 	Cupronickel block
+Kurier-Satteldecke
+	Courier's saddle blanket
+Königs-Satteldecke
+	King's saddle blanket
 Königskragen
 	Royal collar
+Lakaien-Satteldecke
+	Lackey's saddle blanket
 # {0} DyeItems.Hours:0, {1} GlazeIds.LitersPerLeather
 Leder kommt für {0} Spielstunden in ein Färbebad, {1} l je Stück. Braun braucht man nicht zu färben, so ist es ja. Gefärbtes Leder gibt bunte Bücher, auch ohne Farbpulver.
 	Leather goes into a dye bath for {0} game hours, {1} L per piece. There is no need to dye it brown, that is how it already is. Dyed leather makes colored books, even without dye powder.
@@ -538,6 +556,8 @@ Orange|Bauxit mit Ton
 	Orange|Bauxite with clay
 Perlenkette
 	Pearl necklace
+Prinzen-Satteldecke
+	Prince's saddle blanket
 Rauchquarzkristalle
 	Smoky quartz crystals
 # {0} TerrainGenerator.CrystalDepth

@@ -54,6 +54,7 @@ public static class BodyIcons
         if (Clutter.PieceOf(id) is { } thing) // Ruinen-Zierat: jedes Stück in seiner Form; nur bei Lampen sieht man, ob sie heil sind
             return Clutter.Make(Clutter.IndexOf(id), thing.Light == 0 || Clutter.IsRepaired(id));
         if (LaidLogs.Is(id) || LaidLogs.IsPeeled(id)) return LaidLogs.ItemOf(id); // liegender Stamm: derselbe Gegenstand
+        if (CarvedLogs.Is(id)) return CarvedLogs.ItemOf(id);
         if (Blazes.Is(id)) return BlockIds.Blaze; // an welcher Seite es brennt, sieht man in der Welt
         if (Hives.IsTop(id)) return BlockIds.MagazineHive; // die obere Hälfte hat keine eigene Form
         if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
@@ -76,6 +77,9 @@ public static class BodyIcons
 
     /// <summary>Das fertige Bild (<see cref="Render"/>), einmal gezeichnet und behalten. Nicht verändern.</summary>
     public static byte[] Image(ushort itemId) => Images.GetOrAdd(itemId, id => new(() => Render(id))).Value;
+
+    /// <summary>Ist dieses Bild schon gezeichnet? Dann kostet <see cref="Image"/> nichts mehr.</summary>
+    public static bool IsDrawn(ushort itemId) => Images.TryGetValue(itemId, out var image) && image.IsValueCreated;
 
     /// <summary>Zeichnet alle Bilder im Voraus (im Hintergrund), sonst stockte der erste Blick in den Rucksack.</summary>
     public static void Prepare()
@@ -109,6 +113,8 @@ public static class BodyIcons
         itemId = HiveLooks.ItemOf(itemId);
         if (GunState.Has(itemId) || GunParts.Of(itemId) is not null) return new(45, 0); // schon richtig gedreht (Models.GunIcon)
         if (Decor.IsOnWall(itemId)) return new(32, 18); // hängt flach an der Wand: fast von vorn
+        if (Content.Wardrobe.Info(itemId) is { Slot: Content.Wardrobe.EmblemSlot } pin) return pin.Cut == Content.GarbCut.Butterfly ? new(45, 76, Tip: 90) : new(40, 12); // Anstecker von vorn
+        if (Content.Wardrobe.Info(itemId) is { Slot: Content.Wardrobe.WaistSlot }) return new(25, 28);
         if (Entities.Butterflies.SpeciesOf(itemId) is not null) return new(45, 76, Tip: 90); // ein Falter von oben, die Flügel ausgebreitet
         if (BigGates.Is(itemId)) return new(32, 18); // das Blatt fast von vorn, über Eck wäre ein hohes Tor nur ein Strich
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
@@ -147,7 +153,7 @@ public static class BodyIcons
     /// Das Bild eines bestimmten Stücks: eine Schusswaffe mit ihren Teilen, ein Schaft in seinem Holz, ein volles Rähmchen (<see cref="HeldLook"/>). Wird nicht behalten.
     /// </summary>
     public static byte[] Render(ItemStack s, GunBook? book) =>
-        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.WoodOf(s) > 0 || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
+        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.WoodOf(s) > 0 || Content.Wardrobe.DyeOf(s) is not null || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
 
     internal static byte[] Render(ushort itemId, View view) => Render(itemId, view, Models.IconBody(itemId));
 
@@ -214,6 +220,11 @@ public static class BodyIcons
                     if (rgba[s + 3] < 128) continue; // Lücke im Laub
                     near[at] = d;
                     for (int k = 0; k < 3; k++) color[at * 4 + k] = rgba[s + k] * light;
+                    if (a < mesh.Covers.Count && mesh.Covers[a] is > 0 and var over) // geschnitzter Stamm: das Muster liegt darüber
+                    {
+                        if (!tiles.TryGetValue((int)over, out var laid)) tiles[(int)over] = laid = TextureAtlas.BuildTileRgba((int)over);
+                        for (int k = 0; k < 3; k++) color[at * 4 + k] += (laid[s + k] * light - color[at * 4 + k]) * laid[s + 3] / 255;
+                    }
                     color[at * 4 + 3] = 1;
                 }
             }

@@ -105,12 +105,15 @@ public sealed partial class TimberworkPack : ContentPack
         (16, [.. Enumerable.Range(0, PalisadeWoods.Length).SelectMany(k => new[] { PalisadeId(k, 0), PalisadeId(k, 1) }),
             .. Enumerable.Range(0, Banners.Length).Select(d => BannerId(d, 0))]),
         (32, [.. Enumerable.Range(0, TimberWoods.Length).SelectMany(k => new[] { TimberId(k, 0, 0), TimberId(k, 1, 0) })]),
+        (16, [.. CarvedLogs.Items]), // geschnitzte Stämme wie Stämme
+        (1, [OverlayItems.TrackStamp]),
     ];
 
     public override IEnumerable<ushort> WholeStacks() =>
     [
         .. Enumerable.Range(0, Woods.Length).Select(w => BeamId(w, Post)), .. Enumerable.Range(0, Covers.Length).Select(k => CoverId(k, 0)),
         .. Enumerable.Range(0, Marbles.Length).Select(TableId), ChairId(0),
+        .. OverlayItems.Ids.Where(i => i != OverlayItems.TrackStamp),
     ];
 
     // ---------------- Rezepte ----------------
@@ -184,10 +187,10 @@ public sealed partial class TimberworkPack : ContentPack
         : IsCover(id) ? "Eine dünne Schicht, die an einer Wand klebt. In Zimmerecken legt sie sich von selbst um die zweite Wand."
         : IsTable(id) ? "Holztisch mit polierter Marmorplatte, gemeißelt aus dem Block und aufgelegt."
         : IsChair(id) ? "Stuhl mit rosa Kissen. Rechtsklick setzt dich hin."
-        : null;
+        : WallSource(id);
 
     public override bool Explains(ushort id) => IsBeam(id) && BeamPart(id) == 0 || IsTimber(id) && TimberAxis(id) == 0 || IsPalisade(id)
-        || IsBanner(id) && BannerState(id) == 0 || IsCover(id) && CoverFacing(id) == 0 || IsTable(id) || id == ChairId(0);
+        || IsBanner(id) && BannerState(id) == 0 || IsCover(id) && CoverFacing(id) == 0 || IsTable(id) || id == ChairId(0) || WallSource(id) is not null;
 
     public override IEnumerable<LexiconPage> Pages()
     {
@@ -198,6 +201,11 @@ public sealed partial class TimberworkPack : ContentPack
                 "Mit Umschalt: eine schräge Strebe, die von der angeklickten Seite wegsteigt. Unter einem Balken reicht sie bis zu ihm.",
                 "Balken und Pfosten greifen von selbst ineinander und bekommen Holznägel."),
             LexiconPart.Recipes(BeamId(0, 0)),
+            LexiconPart.Heading("Brechstange"),
+            LexiconPart.Text("Rechtsklick auf einen Balken nimmt ihn heil ab und legt ihn ins Gepäck. Auf einen Block geklickt, an dem mehrere sitzen, nimmt sie zuerst den, der zuletzt gesetzt wurde. "
+                + "Mit der linken Taste hebelt sie Bretter, Balken und Kisten schneller los als das Beil. Stämme spaltet sie nicht."),
+            LexiconPart.Text("In Ruinen zerfallen morsche Kisten, Fässer und Möbel sonst zu nichts. Die Brechstange holt alte Bretter heraus. Wer das Stück ganz haben will, stellt es vorher mit Pechleim wieder her."),
+            LexiconPart.Recipes(Crowbars.Of(Metal.Copper)),
             LexiconPart.Heading("Viertelstämme und Kanthölzer"),
             LexiconPart.Text("Aus allen zwölf Hölzern: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm. "
                 + "Eckstämme schließen Wände daraus wie beim Blockhaus, mit überstehenden Enden."),
@@ -218,6 +226,7 @@ public sealed partial class TimberworkPack : ContentPack
             LexiconPart.Heading("Marmortische und rosa Stuhl"),
             LexiconPart.Show([TableId(0), TableId(1), TableId(2), ChairId(0)]),
             LexiconPart.Recipes(TableId(0), ChairId(0)),
-            LexiconPart.See("guide:holzbau", "guide:moebel"));
+            LexiconPart.See("guide:holzbau", "guide:moebel", "guide:wandspuren"));
+        yield return WallPage(); // TimberworkPack.Walls.cs
     }
 }

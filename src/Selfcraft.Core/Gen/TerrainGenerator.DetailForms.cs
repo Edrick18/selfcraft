@@ -28,7 +28,7 @@ public sealed partial class TerrainGenerator
     /// Rechnet die Formen eines Felds, nur aus Startzahl und Stelle. Alles bleibt im Feld, darum braucht kein Feld seine Nachbarn, und
     /// Formen überschneiden sich nie.
     /// </summary>
-    private sealed class DetailCell(TerrainGenerator gen, int cx, int cz)
+    private sealed partial class DetailCell(TerrainGenerator gen, int cx, int cz)
     {
         private const int Size = DetailCellSize, Reach = 5;
 
@@ -46,6 +46,7 @@ public sealed partial class TerrainGenerator
                 for (int attempt = 0; attempt < 8 && !DriftLog(attempt); attempt++) { }
             if (Roll(400, 0) < MoleShare)
                 for (int attempt = 0; attempt < 2 && !Molehills(attempt); attempt++) { }
+            BeachFinds(); // Walgerippe, Bootswracks und einzelnes Strandgut (TerrainGenerator.BeachFinds.cs)
             return _forms.ToArray();
         }
 

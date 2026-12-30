@@ -63,13 +63,14 @@ public static partial class TextureAtlas
         if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return true; // Glut- und Anlassfarben sind für sich abgestimmt
         if (Peat.IsTile(tile) || ShroomParts.IsTile(tile) || BerryTiles.IsTile(tile)) return true; // Naturboden, Pilze in den Farben ihrer Art, Sträucher und Beeren
         if (GrassTufts.IsTile(tile)) return true; // färbt der Shader
-        if (Clutter.IsTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
-        if (Content.FurnishPack.KeepsColor(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln
+        if (tile >= BlockRegistry.TileOverlay0 && tile < BlockRegistry.TileOverlay0 + Overlays.TileCount) return true; // Auflagen: von vornherein matt gemalt
+        if (Clutter.IsTile(tile) || Clutter.IsFindTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
+        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
         return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile) || MoreBlocks.KeepsColor(tile)
             || tile >= Waterlife.Tile(0) && tile < Waterlife.Tile(Modern.GroupTiles) // Wasserwelt: von vornherein matt gemalt
-            || Nature.IsTile(tile) // ebenso matt gemalt
+            || Nature.IsTile(tile) || Meadow.IsTile(tile) // ebenso matt gemalt
             || Content.StoneWalls.KeepsColor(tile); // Paket Masonry: Steine in den Farben ihres Felsens
     }
 

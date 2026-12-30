@@ -74,6 +74,7 @@ public sealed partial class GameServer
     {
         StowageRemoved(pos, removed);
         DropFurnishFrom(pos);
+        DropHomeFrom(pos);
         TrophyRemoved(pos);
         TimberRemoved(pos, removed);
     }

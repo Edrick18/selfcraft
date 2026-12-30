@@ -86,6 +86,8 @@ Aluminium
 # {0} Forging.PlateletsPerIngot
 Am Amboss aus einem Barren dieses Metalls geschmiedet ({0} Bund), auch im Hammerwerk. Im Raster werden daraus Schuppen und Lamellen
 	Forged on the anvil from one ingot of this metal ({0} {0?bundle|bundles}), also in the trip hammer. In the crafting grid they become scale and lamellar parts
+Am Amboss aus einem Barren. Rechtsklick auf einen Stützbalken, oder auf einen Block, an dem welche sitzen, nimmt den zuletzt gesetzten heil ab.
+	Made at the anvil from one ingot. Right-click a support beam, or a block that carries some, to take off the last one placed in one piece.
 # {0} Forging.IngotsPerChainRings
 Am Amboss aus {0} Barren dieses Metalls geschmiedet (ein Bund), auch im Hammerwerk. Im Raster werden daraus mit Leder die Kettenteile: je Feld ein Bund, in der Form des Teils
 	Forged on the anvil from {0} ingots of this metal (one bundle), also in the trip hammer. In the crafting grid, together with leather, they become the mail parts: one bundle per slot, laid out in the shape of the part
@@ -136,6 +138,9 @@ An der Wand oder am Boden; heizt einen geschlossenen Raum auf {0} °C, braucht {
 # {0} Estate.MinTarget, {1} Estate.MaxTarget, {2} Estate.ClimateMaxWatts:0
 An der Wand oder am Boden; hält einen geschlossenen Raum auf {0} bis {1} °C, braucht bis {2} W
 	On the wall or on the floor; keeps an enclosed room at {0} to {1} °C, needs up to {2} W
+# {0} Elevators.SwitchReach
+An eine Wand neben dem Schacht setzen, höchstens {0} Blöcke neben der Plattform. Rechtsklick ruft sie her: Sie hält bündig mit dem Boden unter dem Schalter.
+	Place it on a wall beside the shaft, at most {0} blocks from the platform. Right-click calls it: it stops flush with the floor below the switch.
 # {0} Mechanics.Demand(stove.First)
 An einer Welle (Rückseite oder Seiten, Kraft {0}) kocht er von allein, ohne Kraft bedient man ihn von Hand.
 	On a shaft (at the back or sides, shaft power {0}) it cooks by itself; without shaft power you work it by hand.
@@ -176,6 +181,8 @@ Ans Ufer in Erde setzen: Nach einigen warmen Tagen steht dort eine neue Teichbin
 	Plant in soil on the shore: after a few warm days a new tule stands there
 ansetzen
 	prepare
+Anstecker
+	Pin
 Anthrazit
 	Anthracite
 Anthrazit abbauen: tiefschwarze, glänzende Flöze tief im Berg; braucht eine Bronzespitzhacke
@@ -232,10 +239,11 @@ Armbrustsäule
 	Crossbow stock
 Arme kürzen
 	Shorten the limbs
-arrow
-	=
 arrowhead
 	=
+# {0} How
+Asche und Fusseln, als hätte hier lange niemand gewischt.{0} Geht mit der bloßen Hand wieder ab.
+	Ash and fluff, as if nobody had swept here in ages.{0} Comes off again with your bare hand.
 Auch aus einem ganzen Fisch: auf dem Boden, einem Tisch oder dem Brotbrett mit dem Messer zerlegen. Roh essbar, ab 150 °C gebraten doppelt so satt; in Eintopf und Pastete am meisten.
 	Also from a whole fish: cut it up with the knife on the ground, on a table or on the breadboard. Edible raw; roasted at 150 °C or more it fills twice as much, and most in stews and pies.
 Auch aus Reuse und Schleppnetz. Ab 150 °C gegart macht er satt, roh taugt er als Köder.
@@ -286,12 +294,17 @@ Auf Seen und Teichen, etwa jede fünfte Seerose blüht; schwimmt auf jedem ruhig
 # {0} PerPigment, {1} PickedColor(id)
 Auf Wiesen und am Waldrand pflücken, mit der Hand oder dem Messer; zwei geben mit Ton {0} Schälchen {1} Farbe. Auf Erde oder Gras kann man sie wieder einpflanzen
 	Pick them in meadows and at the edge of the forest, by hand or with the knife; two of them with clay make {0} bowls of {1} paint. You can plant them again on soil or grass
+# {0} HerbBundles.Portions
+Aufgehängt und getrocknet. Im Raster zerrieben gibt es {0} Portionen getrocknete Kräuter; als Schmuck bleibt es hängen.
+	Hung up and dried. Crumbled in the grid it gives {0} portions of dried herbs; as decoration it stays where it hangs.
 Aufgeklappt und an der Luft getrocknet, aus Filets oder aus einem ganzen Fisch, der dann so viele Stücke gibt, wie er Filets hat.
 	Split open and dried in the air, from fillets or from a whole fish, which then gives as many pieces as it has fillets.
 Aufgeklappt zielt man genauer als über die Kimme, dafür dauert das Anlegen etwas länger
 	Folded up, they let you aim more precisely than with the open sights, but aiming takes a little longer
 aufkohlen
 	carburize
+Aufs Brot, als ein Feld in den Kochtopf und in Pasteten
+	On bread, as one slot in the cooking pot, and in pies
 Aufs Brotbrett 2 Mehl, dann ein Ei, zweimal Obst und zuletzt Milch aus dem Eimer; mit leerer Hand nehmen
 	On the breadboard: 2 flour, then an egg, fruit twice and finally milk from the bucket; take it with an empty hand
 Aufs Brotbrett 2 Teig, dann 4 Schichten Füllung zu je 2 Stück, Deckel aus 1 Teig wahlweise; mit leerer Hand nehmen
@@ -300,6 +313,9 @@ Aufs Brotbrett eine Brotscheibe legen, bis zu drei Beläge dazu und mit leerer H
 	Put a slice of bread on the breadboard, add up to three toppings and take it with an empty hand
 Aufs Brotbrett eine Brotscheibe, bis zu drei Beläge oder das Rührei aus der Schüssel, eine zweite Scheibe; mit leerer Hand nehmen
 	On the breadboard: a slice of bread, up to three toppings or the scrambled eggs from the bowl, a second slice; take it with an empty hand
+# {0} How
+Aus Bart- oder Spitzenflechte gezupft oder mit dem Messer vom Stein gekratzt.{0} Graugrün, gelb oder orange.
+	Plucked from beard or lace lichen, or scraped off stone with a knife.{0} Grey-green, yellow or orange.
 # {0} ItemRegistry.Get((ushort)(id - 2)).Name
 Aus dem Dampfherd: {0}
 	From the steam stove: {0}
@@ -321,14 +337,33 @@ Aus dem Walzwerk, Programm „{0}“: {1} aus einem Eisen- oder Stahlbarren
 # {0} Soil.Percent(Soil.Tiers - 1), {1} Nutrients.MadeMax:0
 Aus der besten Erde ({0} %), Kompost, Holzkohle und Knochenmehl gemischt; mit der Hacke wird sie zu Acker, der mit Dünger bis {1} % trägt
 	Mixed from the best soil ({0}%), compost, charcoal and bone meal; the hoe turns it into farmland that reaches up to {1}% with fertilizer
+# {0} Churning.Liters
+Aus einem Fass, Brettern, Leder und Harz mit Hammer und Säge. Milch aus dem Eimer hineingießen (bis {0} l), dann mit leerer Hand die rechte Taste halten und stampfen.
+	Made from a barrel, boards, leather and resin with hammer and saw. Pour in milk from the bucket (up to {0} l), then hold the right button with an empty hand to churn.
+Aus einem ganzen Block Kreide geschlagen, den man im Schleichen mit der Spitzhacke herausbricht. Malt weiß: Rechtsklick auf Stein, Holz oder Ziegel, F wählt das Bild. Holzkohle, Hämatit und Limonit malen ebenso.
+	Struck from a whole block of chalk, which you break out with a pickaxe while sneaking. Paints white: right-click on stone, wood or brick, F picks the picture. Charcoal, hematite and limonite paint the same way.
+Aus einem getrockneten Bündel Fingerhut zerrieben. Giftig.
+	Crumbled from a dried bundle of foxglove. Poisonous.
+Aus einem getrockneten Bündel Kamille zerrieben. Verdirbt nicht.
+	Crumbled from a dried bundle of chamomile. Does not spoil.
+Aus einem getrockneten Bündel Minze zerrieben. Verdirbt nicht.
+	Crumbled from a dried bundle of mint. Does not spoil.
 Aus Filets oder aus einem ganzen Fisch, der dann so viele Stücke gibt, wie er Filets hat. Fisch ist schneller fertig als Fleisch.
 	From fillets or from a whole fish, which then gives as many pieces as it has fillets. Fish is done faster than meat.
 Aus Flachszwirn gedreht. Regen macht ihr nichts aus
 	Twisted from flax twine. Rain does it no harm
+Aus getrockneten Bündeln von Basilikum, Koriander, Majoran, Safran, Salbei, Thymian, Engelwurz, Chicorée, Rosmarin, Borretsch oder Beifuß zerrieben. Verdirbt nicht.
+	Crumbled from dried bundles of basil, coriander, marjoram, saffron, sage, thyme, angelica, chicory, rosemary, borage or mugwort. Does not spoil.
+Aus getrockneten Bündeln von Huflattich oder Andorn zerrieben. Verdirbt nicht.
+	Crumbled from dried bundles of coltsfoot or horehound. Does not spoil.
+Aus getrockneten Bündeln von Ringelblume, Arnika, Zistrose, Schafgarbe oder Lavendel zerrieben. Verdirbt nicht.
+	Crumbled from dried bundles of marigold, arnica, rockrose, yarrow or lavender. Does not spoil.
 Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
 	From glass batch (sand and wood ash): melt it in a crucible in the forge and pour it into the pane mold, later in the electric furnace. For windows, roofs and devices
 Aus klarem Quarz an der Drehbank rund geschliffen, für Visiere
 	Clear quartz, ground round on the lathe, for sights
+Aus Milch im Butterfass gestampft.
+	Churned from milk in the butter churn.
 Aus Muschelbänken am Grund von Meer, Fluss und See. Braten, in den Eintopf geben oder als Köder nehmen.
 	From mussel beds at the bottom of seas, rivers and lakes. Roast it, add it to a stew or use it as bait.
 # {0} GluePerHide
@@ -686,6 +721,8 @@ Brauner Bambussetzling
 	Brown bamboo sapling
 Braunkohle
 	Lignite
+Brechstange
+	Crowbar
 Brei
 	Porridge
 # {0} StaveHours:0
@@ -778,6 +815,16 @@ Buschig verzweigt, in ruhigem Süßwasser. Wächst auch im eigenen Teich.
 	Bushy and branched, in calm fresh water. Also grows in your own pond.
 Buschiger als das ährige, ebenfalls in Seen und Teichen bis acht Blöcke tief.
 	Bushier than the spiked kind, also in lakes and ponds down to eight blocks deep.
+Butter
+	=
+Butter mit frischen oder getrockneten Würzkräutern verknetet.
+	Butter kneaded with fresh or dried seasoning herbs.
+Butter mit Salz verknetet. Hält doppelt so lange wie ungesalzene.
+	Butter kneaded with salt. Keeps twice as long as unsalted.
+Butterbrot
+	Buttered bread
+Butterkuchen
+	Butter cake
 Bänke auf dem Grund kühler Meere. Abgebaut geben sie Muschelfleisch, manchmal auch Kalk aus den Schalen.
 	Beds on the bottom of cool seas. Broken up, they give mussel meat, sometimes also lime from the shells.
 Bänke hintereinander wachsen zu einer langen Bank zusammen. Neben einem Tisch stellt sie sich längs davor
@@ -1028,6 +1075,8 @@ Druckluftharpune
 	Air harpoon gun
 Druckrohr einspannen
 	Clamp the pressure tube in place
+Drückt Fußspuren in den Boden: Schuhe, bloße Füße und Tiere. Rechtsklick setzt die Spur in deiner Blickrichtung, F wählt sie. Nutzt sich nicht ab.
+	Presses footprints into the ground: shoes, bare feet and animals. Right-click sets the track in the direction you are looking, F picks it. Never wears out.
 Du hast keine Betäubungspfeile.
 	You have no tranquilizer darts.
 Du hast keine Bolzen.
@@ -1170,6 +1219,9 @@ Ein Liter füllt eine Öllampe: Leere Lampe in die Hand und auf das Fass oder di
 # {0} Cables.FittingMaxWatts:0
 Ein Mauerblock, durch den ein Kabel geht: führt Strom ohne Verlust durch die Wand, bis {0} W
 	A wall block with a cable running through it: carries power through the wall without loss, up to {0} W
+# {0} How
+Ein paar Hände voll Erde zum Verstreuen.{0} Geht mit der bloßen Hand wieder ab.
+	A few handfuls of soil to scatter.{0} Comes off again with your bare hand.
 ein Pilz
 	a mushroom
 # {0} Icebox.CabinetSlots, {1} Icebox.CabinetTemperature:0
@@ -1220,6 +1272,9 @@ Eine Gelkompresse, die im Kühlschrank kalt geworden ist. Im Kühlschrank hält 
 # {0} WeakHours / 24:0
 Eine geschabte Haut {0} Spieltage in schwache Gerbbrühe legen
 	Put a scraped hide in weak tanning liquor for {0} game days
+# {0} How
+Eine Handvoll kleiner Steine zum Verstreuen, trocken oder feucht.{0} Geht mit der bloßen Hand wieder ab.
+	A handful of small stones to scatter, dry or damp.{0} Comes off again with your bare hand.
 Eine lange Stange aus Eisen, noch ohne Bohrung. Auf der Waffenbank wird sie zum Lauf
 	A long iron rod, not yet bored. On the gunsmith's bench it becomes the barrel
 Eine Portion Marmelade, aus dem Kochtopf oder Steintopf geschöpft. Sie hält viel länger als jede andere Mahlzeit.
@@ -1357,6 +1412,11 @@ Erde oder Grasboden in feuchten Gegenden und nah am Wasser abbauen
 # {0} Soil.Percent(0)
 Erde oder Grasboden in trockenen Gegenden abbauen (sehr arm, {0} %: ohne Dünger wächst darauf fast nichts)
 	Dig soil or grass in dry regions (very poor, {0}%: without fertilizer almost nothing grows on it)
+# {0} How
+Erde und Asche, gut verrieben: Ränder und Schlieren an alten Wänden.{0} Geht mit der bloßen Hand wieder ab.
+	Soil and ash, well rubbed together: stains and streaks on old walls.{0} Comes off again with your bare hand.
+Erdkrümel
+	Soil crumbs
 Erdnusssaat
 	Peanut seeds
 Erdnüsse
@@ -1467,6 +1527,8 @@ Fenster mit zwei Flügeln: Rechtsklick öffnet und schließt sie, sie schlagen v
 	Window with two casements: right-click opens and closes them, they swing away from you. Closed, it seals the room; open, it does not
 Ferrochrom
 	Ferrochrome
+Fertig Gebratenes mit einem Würzkraut eingerieben; macht etwas satter.
+	Finished roast rubbed with a seasoning herb; a little more filling.
 Fest verleimt, für Kompositbogen, Reiterbogen und Flaschenzugbogen
 	Firmly glued, for the composite bow, rider's bow and compound bow
 Feste Erztasche
@@ -1516,8 +1578,10 @@ Feuertonerde abbauen: helle Nester in Sand und Kies aus Bauxit (4–5 Klumpen je
 	Dig fire clay soil: pale pockets in bauxite sand and gravel (4–5 lumps per block)
 Feuerziegel
 	Firebrick
-Fisch
-	Fish
+Fingerhut
+	Foxglove
+Fingerhut ist giftig und gehört in keinen Tee.
+	Foxglove is poisonous and does not belong in any tea.
 Fischbrot
 	Open fish sandwich
 Fischeintopf
@@ -1548,6 +1612,8 @@ Flachszwirn
 	Flax twine
 Flaschenzugbogen
 	Compound bow
+Flechte
+	Lichen
 Flechtzaun mit Lehmputz bestreichen (Rechtsklick): erst 6, dann zweimal je 1
 	Coat a wattle fence with clay plaster (right-click): first 6, then 1 each for two more coats
 Fleisch
@@ -1698,6 +1764,8 @@ Für sehr weite Schüsse, am besten mit Zielfernrohr und Zweibein. Schwer und la
 	For very long shots, best with a scope and bipod. Heavy and slow
 Für Suppe fehlt ein Eimer Wasser, für Eintopf ein zweites Feld Gemüse.
 	Soup needs a bucket of water, stew needs a second slot of vegetables.
+Für Umschlag und Wundsalbe statt Schafgarbe
+	For poultices and wound salve in place of yarrow
 # {0} hides, {1} hides
 Für {0} Felle braucht der Eimer {1} l Wasser.
 	For {0} {0?hide|hides} the bucket needs {1} l of water.
@@ -1750,6 +1818,8 @@ Gebratenes Fischfilet
 	Roasted fish fillet
 Gebratenes Fleisch
 	Roasted meat
+Gebratenes Fleisch, Geflügel oder Fisch mit ausgelassenem Fett und Beeren zu einem Riegel gestampft. Am Trockengestell hält er wochenlang.
+	Cooked meat, poultry or fish pounded into a bar with rendered fat and berries. Dried on the drying rack it keeps for weeks.
 Gebratenes Geflügel
 	Roasted poultry
 Gebratenes Muschelfleisch
@@ -1839,6 +1909,12 @@ Gerät für ein Boot ab dem {0}. Am Steuer angebaut zeigt es den Grund unter dem
 	Device for a boat, from the {0} upward. Mounted at the helm, it shows the bottom under the boat and the fish above it.
 Geröstete Körner
 	Roasted grain
+Gesalzene Butter
+	Salted butter
+Gesalzener Pemmikan
+	Salted pemmican
+Gesalzener Pemmikan (roh)
+	Salted pemmican (raw)
 Geschabte Haut
 	Scraped hide
 Geschlossen: Regen löscht ihn nicht, und die Glut hält das Essen warm.
@@ -1855,6 +1931,18 @@ Getreide
 	Grain
 Getrennt: keine eingerückte Kupplung daneben
 	Disconnected: no engaged clutch next to it
+Getrocknete Hustenkräuter
+	Dried cough herbs
+Getrocknete Kamille
+	Dried chamomile
+Getrocknete Küchenkräuter
+	Dried kitchen herbs
+Getrocknete Minze
+	Dried mint
+Getrocknete Wundkräuter
+	Dried wound herbs
+Getrockneter Fingerhut
+	Dried foxglove
 Getrockneter Tang
 	Dried kelp
 Gewachster Verband
@@ -1892,6 +1980,9 @@ Giftig, roh wie gekocht: Er nimmt {0} Leben in {1} Sekunden
 # {0} effect.Harm:0.#, {1} Mushrooms.EffectSeconds:0
 Giftig, roh wie gekocht: Er nimmt {0} Leben in {1} Sekunden und steigt zu Kopf
 	Poisonous, raw or cooked: it takes {0} health in {1} seconds and goes to your head
+# {0} FoxgloveHarm:0
+Giftig: Eine Portion, in die er gerät, kostet {0} Leben. In den Tee gehört er nicht
+	Poisonous: a serving with it in costs {0} health. It does not belong in tea
 Glasgemenge
 	Glass mix
 # {0} GlassMelts:0, {1} Heat.FuelTemperature(ItemIds.Charcoal) + Heat.ForgeBonus:0
@@ -2003,6 +2094,8 @@ Gussform ({0})
 	{0} mold
 Guter Schalldämpfer
 	Good silencer
+Gürtel
+	Belt
 haarfein
 	hair-fine
 Hacke
@@ -2049,8 +2142,6 @@ Hals
 Haltbarkeit {0}
 	Durability {0}
 hammer
-	=
-Hand
 	=
 handbeil
 	hatchet
@@ -2103,6 +2194,8 @@ Heilkräuter und Wasser gehören nur zusammen in den Tee.
 	Healing herbs and water only go together in the tea.
 Heilkräutertee
 	Healing herb tea
+Heilkräutertee im Kochtopf
+	Healing herb tea in the cooking pot
 # {0} h.Instant:0.#
 heilt {0} sofort
 	heals {0} at once
@@ -2209,6 +2302,10 @@ Hornplatten
 # {0} Apiary.Guard(id) * 100:0
 Hose aus hellem Leinen. Hält {0} % der Bienenstiche ab
 	Pants of light-colored linen. Keep off {0}% of bee stings
+Hustentee
+	Cough tea
+Hustentee im Kochtopf
+	Cough tea in the cooking pot
 Hält alle drei Schadensarten (Hieb, Stich, Wucht) ähnlich gut aus
 	Withstands all three types of damage (slash, pierce, blunt) about equally well
 Hält am Boden, an der Wand und an der Decke
@@ -2313,6 +2410,8 @@ Im Elektroofen: {0} Stahlbarren und ein Ferrochrom geben {1} Edelstahlbarren. F�
 # {0} Cooking.TeaHerbsPerCup, {1} TeaHerbs, {2} Cooking.PotMinTemperature:0, {3} Cooking.TeaSeconds:0, {4} Cooking.TeaSecondsPerCup:0
 im Kochtopf auf Feuerstelle oder Herd: in die vier Felder unter dem Topf je Becher {0} Heilkräuter ({1}) und einen Eimer mit Wasser (1 l je Becher), ab {2} °C zieht der Tee in {3} Sekunden plus {4} je Becher
 	in the cooking pot on the campfire or stove: put {0} healing herbs ({1}) per cup and a bucket of water (1 l per cup) in the four slots below the pot; from {2} °C the tea steeps in {3} seconds plus {4} per cup
+Im Kochtopf je Becher zwei Kräuter und ein Liter Wasser aus dem Eimer, dann mit dem leeren Tonbecher schöpfen.
+	In the cooking pot, two herbs and one litre of water from the bucket per cup, then ladle with the empty clay cup.
 # {0} Cooking.TeaHerbsPerCup
 Im Kochtopf mit Wasser aus dem Eimer ziehen sie Heilkräutertee (je Becher {0} Kräuter und 1 l Wasser); im Raster geben vier Schafgarben (oder drei und ein Lavendel) mit zwei Schilfhalmen zwei Umschläge (Kräuterumschlag)
 	Steeped in the cooking pot with water from the bucket, they make healing herb tea ({0} herbs and 1 l of water per cup); in the crafting grid, four yarrow (or three and one lavender) with two reed stalks give two poultices (herbal poultice)
@@ -2322,6 +2421,8 @@ im offenen Land
 	in open country
 im offenen Land und im lichten Wald
 	in open country and in sparse forests
+Im Raster zwei mit Ton: gelbe Farbe
+	Two with clay in the grid: yellow dye
 Im Steintopf
 	In the crock
 im Tiegel erhitzen
@@ -2439,12 +2540,18 @@ Kaktusfeige
 	Prickly pear fruit
 Kalium
 	Potassium
+Kalkputz, mit dem Hammer zerschlagen. An der Wand sieht es aus, als wäre der Putz schon halb heruntergekommen: Rechtsklick bringt ihn an, F wählt die Form.
+	Lime plaster, broken up with a hammer. On a wall it looks as if the plaster had half come off already: right-click applies it, F picks the shape.
 Kalkstein abbauen: helle Schichten in Tafel, Becken und Karst; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
 	Mine limestone: pale layers in platform, basin and karst; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Kalkwasser
 	Limewater
 Kalkwasser (Liter)
 	Limewater (liters)
+Kamillentee
+	Chamomile tea
+Kamillentee im Kochtopf
+	Chamomile tea in the cooking pot
 Kammer treiben
 	Hammer out the chamber
 Kammerverschluss
@@ -2648,10 +2755,10 @@ Kochtopf mit Heilkräutertee
 # {0} MealNames[i]
 Kochtopf mit {0}
 	Cooking pot with {0}
-# {0} MealNames[(int)MealKind.HerbTea], {1} Servings(meal), {2} fresh
+# {0} MeadowItems.TeaName(TeaIn(meal)), {1} Servings(meal), {2} fresh
 Kochtopf mit {0} ({1} Portionen, {2}; mit dem leeren Tonbecher schöpfen)
 	Cooking pot with {0} ({1} {1?serving|servings}, {2}; ladle out with the empty clay cup)
-# {0} MealNames[(int)MealKind.HerbTea], {1} Servings(meal)
+# {0} MeadowItems.TeaName(TeaIn(meal)), {1} Servings(meal)
 Kochtopf mit {0} ({1} Portionen; mit dem leeren Tonbecher schöpfen)
 	Cooking pot with {0} ({1} {1?serving|servings}; ladle out with the empty clay cup)
 Kohl abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 14 Tagen
@@ -2667,6 +2774,8 @@ Kohlsamen
 # {0} ItemRegistry.Get(coal).Name, {1} Smithing.CokeMinTemperature:0, {2} Smithing.CokeHours:0, {3} 64 / Smithing.CokeCoalPerBatch * Smithing.CokePerBatch(coal), {4} Heat.FuelTemperature(ItemIds.Coke):0
 Koksofen: ein Würfel aus 3 × 3 × 3 Feuerziegelmauern (26), die Mitte bleibt leer, die Koksofentür sitzt mitten in einer Seite. {0} in die Tür legen und anzünden; ab {1} °C wird sie in {2} Spielstunden zu Koks (64 Kohle geben {3}). Liegt danach noch genug Kohle darin, brennt er gleich weiter. Koks brennt mit {4} °C.
 	Coke oven: a cube of 3 × 3 × 3 firebrick walls (26), the middle stays empty, and the coke oven door sits in the center of one side. Put {0} in the door and light it; from {1} °C it turns into coke in {2} game hours (64 coal give {3}). If there is enough coal left in it afterward, it goes straight on burning. Coke burns at {4} °C.
+Kommt an eine feste Wand. Wer mit Schienen in der Hand auf eine Schiene klickt, verlängert sie nach oben, sonst nach unten; vier Blöcke weit trägt sie sich ohne Wand dahinter selbst.
+	Goes on a solid wall. Clicking a rail with rails in hand extends it upward, or else downward; it carries itself for four blocks without a wall behind it.
 # {0} Hives.MaxMagazines, {1} Hives.FramesPerMagazine
 Kommt auf eine Magazinbeute, bis {0} übereinander. Mehr Platz für Bienen und {1} weitere Rähmchen
 	Goes on top of a box hive, up to {0} high. More room for bees and {1} more frames
@@ -2723,6 +2832,8 @@ Krebs
 	Crab
 Krebs an der Feuerstelle oder auf dem Herd gegart.
 	Crab cooked at the campfire or on the stove.
+Kreidestück
+	Piece of chalk
 Kriechen über den Grund von Seen und Meer. Ihre Häuser geben manchmal Kalk.
 	Crawl across the bottom of lakes and the sea. Their shells sometimes give lime.
 # {0} Ores.GradeName(grade)
@@ -2738,6 +2849,18 @@ Krug mit Gegorenem
 	Jug of fermented drink
 Krug mit Saft
 	Jug of juice
+Kräuterbraten
+	Herb roast
+Kräuterbutter
+	Herb butter
+Kräuterbutterbrot
+	Herb-buttered bread
+Kräuterfisch
+	Herb fish
+Kräuterhähnchen
+	Herb chicken
+Kräutern
+	herbs
 Kräutertinktur
 	Herbal tincture
 Kräuterumschlag
@@ -2965,6 +3088,8 @@ Leine aufspulen
 	Wind up the line
 Leinen
 	Linen
+Leinen (jede Farbe)
+	Linen (any color)
 Leinen mit Leiterbahnen aus Kupfer; am Lötplatz werden Chips aufgelötet
 	Linen with copper tracks; chips are soldered onto it at the soldering table
 # {0} Hours:0, {1} LitersPerLinen
@@ -3005,6 +3130,8 @@ Lianen abschneiden: In warmen, feuchten Wäldern hängen sie unter den Kronen, s
 	Cut lianas: in warm, damp forests they hang below the treetops, elsewhere now and then on old walls. Whatever hangs below the cut falls down with it
 Lianenstrang
 	Liana strand
+Liegt angeschwemmt am Meeresstrand, selten; herstellen kann man ihn nicht. Was man findet, ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen
+	Washed up on the seashore, rare; it cannot be crafted. What you find is brittle and crumbles when broken: restore it with pitch glue first (right-click), then take it down
 Liegt auf dem Meeresgrund, oft bei den Muscheln.
 	Lies on the sea floor, often near seashells.
 Liegt grau und modrig in alten Ruinen. An eine Seite gesetzt liegt der Ballen.
@@ -3110,6 +3237,8 @@ Löschkalk (Liter)
 # {0} Barrels.BucketLiters, {1} Barrels.BucketLiters
 Löschkalk aus dem Eimer in ein Fass mit gleich viel Wasser gießen, oder umgekehrt: Aus beidem zusammen wird sofort Kalkwasser. Es muss für alles im Fass reichen, auf einmal also höchstens {0} l und {1} l.
 	Pour slaked lime from the bucket into a barrel with the same amount of water, or the other way around: together they turn into limewater immediately. There must be enough for everything in the barrel, so at most {0} l and {1} l at a time.
+Löst Bretter, Balken und Kisten schneller als das Beil. Aus morschen Kisten, Möbeln und Trümmern der Ruinen holt sie alte Bretter
+	Pries off boards, beams and crates faster than the axe. From rotten crates, furniture and rubble in ruins it recovers old boards
 löten
 	solder
 Lötet Steuerplatinen von allein aus Platinen, Chips und Zinn, braucht Strom
@@ -3145,6 +3274,12 @@ Mahlt von Hand (rechte Maustaste oben auf dem Läuferstein halten) oder mit Kraf
 	Grinds by hand (hold the right mouse button on top of the upper stone) or with {0} shaft power through an axle from above or below; right-click on the side to open it
 Malachitbrocken
 	Malachite chunk
+Malt an Wände (goldgelb, als gelber Ocker): Rechtsklick auf Stein, Holz oder Ziegel, F wählt das Bild
+	Paints on walls (golden yellow, as yellow ochre): right-click on stone, wood or brick, F picks the picture
+Malt an Wände (rostrot, als roter Ocker): Rechtsklick auf Stein, Holz oder Ziegel, F wählt das Bild
+	Paints on walls (rust red, as red ochre): right-click on stone, wood or brick, F picks the picture
+Malt an Wände (schwarz): Rechtsklick auf Stein, Holz oder Ziegel, F wählt das Bild
+	Paints on walls (black): right-click on stone, wood or brick, F picks the picture
 Malz
 	Malt
 Malz und Wasser im Fass als Würze gären lassen, dann mit dem Tonbecher Rechtsklick auf das Fass
@@ -3223,6 +3358,10 @@ Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {0} Spielstu
 # {0} tool.Name, {1} tier
 Mindestens {0} (Stufe {1})
 	At least {0:a} (tier {1})
+Minztee
+	Mint tea
+Minztee im Kochtopf
+	Mint tea in the cooking pot
 mit
 	with
 # {0} LiquidName(r.Liquid), {1} per, {2} r.ItemsPerLiter, {3} NameOf(r.Item), {4} After(r.Hours), {5} LiquidName(r.OutLiquid), {6} r.OutPerLiter, {7} CapacityOf(r.Liquid), {8} LiquidName(r.Liquid)
@@ -3306,8 +3445,13 @@ Mit Kupfer und Zinkblende im Tiegel wird daraus Wismutbronze, ganz ohne Zinn ({0
 	With copper and sphalerite in the crucible it makes bismuth bronze, without any tin ({0} zinc, {1} bismuth; one chunk is {2} units). With copper alone it makes brass ({3} zinc). It cannot be cast on its own
 Mit Linksklick wieder mitnehmen.
 	Left-click to pick it up again.
+# {0} How
+Mit Messer oder Schaufel von einem Moosboden abgehoben oder in alten Ruinen von den Mauern gekratzt.{0} Mit dem Messer lässt es sich wieder abnehmen.
+	Lifted off mossy ground with a knife or shovel, or scraped off the walls of old ruins.{0} A knife takes it off again.
 mit Pechleim wiederherstellen
 	restore with pitch glue
+Mit Rechtsklick an eine Aufzugsschiene hängen. Sie braucht davor und daneben zwei mal zwei freie Felder. Am Pfosten sind zwei Hebel, einer hinauf und einer hinab.
+	Hang it on an elevator rail with right-click. It needs two by two free spaces in front of and beside the rail. The post has two levers, one for up and one for down.
 Mit seinem Schnabel schabt er an den Korallen.
 	It scrapes at the corals with its beak.
 # {0} Outfit.HeatBedWatts:0, {1} Outfit.HeatedWarmth:0
@@ -3336,6 +3480,8 @@ Mittelstück treiben
 	Hammer out the middle section
 Moderne Pistole
 	Modern pistol
+Moospolster
+	Moss cushion
 Morsch: zerfällt beim Abbauen
 	Brittle: crumbles when broken
 MP-Magazin
@@ -3386,6 +3532,8 @@ Neben eine Übertragung stellen; Rechtsklick rückt sie ein (die Übertragung ve
 	Place it next to a transmission; right-click to engage it (the transmission connects) or disengage it (disconnected)
 Neben einen Amboss setzen (der Kopf am langen Stiel dreht sich zum Amboss) und quer über die Nockenwelle mit einer Achse antreiben; vier Schläge je Umdrehung, also schneller, je schneller die Welle dreht. Mehrere Hammerwerke können an einer Welle hängen. Schlägt eine glühende Luppe zum Eisenbarren, Blasenstahl zum Stahlbarren, Blech (Vorlage „Blech“ wählen, zwei Barren), Kettenringe und Metallplättchen (je ein Barren). Das Ergebnis bleibt glühend auf dem Amboss
 	Place it next to an anvil (the head on the long handle turns toward the anvil) and drive it with an axle, crosswise through the camshaft; four blows per turn, so the faster the shaft turns, the faster it strikes. Several trip hammers can share one shaft. It hammers a glowing bloom into an iron ingot and blister steel into a steel ingot, and it makes sheet (choose the “Sheet” pattern, two ingots), mail rings and metal platelets (one ingot each). The result stays on the anvil, still glowing
+Neben oder über eine Schiene des Aufzugs setzen, die Welle an eine Achse. Dreht sie sich, fährt die Plattform mehr als viermal so schnell wie von Hand gekurbelt.
+	Place it beside or above an elevator rail, with its shaft against an axle. While it turns, the platform moves more than four times as fast as when cranked by hand.
 Nester in den Quarzgängen tief im Gestein: selten, nur mit einer Spitzhacke ab Eisen. Gibt Golderzbrocken und manchmal Quarz
 	Pockets in the quartz veins deep in the rock: rare, only with a pickaxe of iron or better. Gives gold ore chunks and sometimes quartz
 neu
@@ -3428,6 +3576,10 @@ Nur ein Eimer Honig.
 	Only one bucket of honey.
 Nur ein Eimer Wasser.
 	Only one bucket of water.
+Nur ein Feld Butter.
+	Only one slot of butter.
+Nur ein Feld Kräuter.
+	Only one slot of herbs.
 Nur eine Sorte
 	Only one kind
 nur für Gestein, Erz, Mineralien und Metall
@@ -3508,6 +3660,8 @@ Paddel
 	Paddle
 Pandabärenfell
 	Panda bear fur
+Papierfetzen
+	Paper scraps
 # {0} GunsFor(id), {1} ItemRegistry.Get(a.Case).Name
 Passt nur in: {0}. Ein einziges schweres Geschoss: weiter und genauer als Schrot. Die {1} bleibt übrig
 	Fits only: {0}. A single heavy projectile: flies farther and straighter than shot. The {1} is left over
@@ -3539,8 +3693,10 @@ Pechleim
 	Pitch glue
 Pelzmantel
 	Fur coat
-Pfeil
-	Arrow
+Pemmikan
+	Pemmican
+Pemmikan (roh)
+	Pemmican (raw)
 pfeil
 	arrow
 Pfeil mit Feuersteinspitze
@@ -3643,6 +3799,9 @@ Purpurherzschote
 	Purpleheart pod
 Purpurherzsetzling
 	Purpleheart sapling
+# {0} Dyes.Adjective(dye).ToLowerInvariant()
+Putzbrocken, {0}
+	Plaster lumps, {0}
 Pyrit gehört allein in den Tiegel.
 	Pyrite must be alone in the crucible.
 Pyritbrocken
@@ -3693,6 +3852,8 @@ Rechtsklick auf eine Bandrolle, dann auf eine zweite in gerader Linie: zieht das
 # {0} WildStuffs.ResinHours / 24:0
 Rechtsklick auf eine Kiefer, an der Harz herunterläuft (etwa einer von hundert Stammblöcken); es braucht kein Werkzeug. Nach {0} Tagen ist es wieder da
 	Right-click a pine with resin running down it (about one in a hundred logs); no tool needed. After {0} days it is back
+Rechtsklick auf eine Seite eines Blocks bringt es an, F wählt das Muster.
+	Right-click on a side of a block applies it, F picks the pattern.
 # {0} Apiary.CalmHours:0
 Rechtsklick auf einen Bienenstock beruhigt das Volk für {0} Spielstunden, so lange sticht keine Biene. Jedes Mal verschwelt ein Trockengras
 	Right-click a beehive to calm the colony for {0} game hours; during that time no bee stings. Each time uses up one dry grass
@@ -3798,8 +3959,12 @@ Rohen Maniok im Fass mit Wasser einweichen (1 Liter je Stück); das Messer darü
 	Soak raw cassava in a barrel of water (1 liter per piece); in the crafting grid, a knife above it peels it
 Roher
 	Raw
+Roher gesalzener Pemmikan, zwei Spieltage am Trockengestell. Hält doppelt so lange wie ungesalzener.
+	Raw salted pemmican, two game days on the drying rack. Keeps twice as long as unsalted.
 Roher Maniok
 	Raw cassava
+Roher Pemmikan, zwei Spieltage am Trockengestell. Ein Riegel macht mehr als halb satt und hält sich auf langen Reisen.
+	Raw pemmican, two game days on the drying rack. One bar fills you more than halfway and keeps on long journeys.
 Roher Rührkuchen
 	Raw cake
 Rohes Fischfilet
@@ -3848,6 +4013,8 @@ Rollen lagern
 	Mount the pulleys
 Rosa und weiß gebändertes Gestein in flachen Lagern zwischen den Schichten, in trockenen Gegenden offen als weiße Fläche. Braucht eine Kupferspitzhacke und gibt Brocken
 	Rock with pink and white bands, in flat deposits between the layers; in dry regions it lies open as a white surface. Needs a copper pickaxe and gives chunks
+Rostflocken
+	Rust flakes
 rote
 	red
 Roten Ton abbauen: Flecken unter der Grasnarbe im Land, nicht in Wüste und Kälte (4–5 Klumpen je Block); formt sich wie blauer Ton
@@ -3907,6 +4074,8 @@ Salpetergestein abbauen (weiße Krusten an Höhlenwänden, vor allem in Kalkstei
 	Mine saltpeter rock (white crusts on cave walls, mostly in limestone, chalk and sandstone); needs a copper pickaxe
 salt
 	=
+Salzbutter
+	Salted butter
 Salzwasser aus dem Fass, zum Einlegen von Gemüse
 	Salt water from the barrel, for pickling vegetables
 Sand (beliebig)
@@ -3972,6 +4141,8 @@ Schilf und Rohrkolben am Ufer abschneiden
 	Cut reeds and cattails on the shore
 Schilfhalm
 	Reed stalk
+Schimmel
+	Mould
 Schlacke aus dem Hochofen, in der Mühle gemahlen; auf den Acker gestreut füllt es Phosphor auf
 	Slag from the blast furnace, ground in the mill; spread on farmland, it replenishes phosphorus
 Schleppnetz
@@ -4035,6 +4206,10 @@ Schmilzt ohne Feuer, Tiegel und Brennstoff, solange genug Strom ankommt. Braucht
 	Melts without fire, crucible or fuel, as long as it gets enough power. Needs {0} W
 Schmuck für das Handgelenk.
 	Jewelry for the wrist.
+Schmuck unter Decken und Balken
+	Decoration under ceilings and beams
+Schmutz
+	Grime
 Schnee
 	Snow
 schneiden
@@ -4178,6 +4353,8 @@ See
 	Lake
 Seen
 	lakes
+Seepockenkruste
+	Barnacle crust
 Segeltuch
 	Sailcloth
 Sehnen auflegen
@@ -4244,6 +4421,9 @@ Siliziumscheibe
 	Silicon wafer
 Siliziumscheibe mit Beinchen aus Golddraht, wird auf eine Platine gelötet
 	Silicon wafer with little legs of gold wire, soldered onto a circuit board
+# {0} How
+Sitzen auf Muscheln und Steinen am Meer.{0}
+	Sit on shells and stones by the sea.{0}
 Sitzt auf dem Meeresgrund zwischen Tang und Korallen.
 	Sits on the seabed between kelp and corals.
 Sitzt in warmem Meer zwischen Korallen und wiegt ihre Fangarme.
@@ -4310,6 +4490,8 @@ Sprühverband
 	Spray bandage
 Spulen
 	Coils
+Spurenstempel
+	Track stamp
 Stachlige Rosetten, die auf Teichen und Seen schwimmen. Untergegraben düngen sie mit Stickstoff.
 	Spiky rosettes that float on ponds and lakes. Dug into the soil, they add nitrogen.
 Stahlarmbrust
@@ -4338,6 +4520,8 @@ stainless
 	=
 Stamm (beliebig)
 	Log (any)
+stampfen
+	churn
 Stangen und Verschluss, die der Vorderschaft bewegt. Von der Fräsmaschine
 	Rods and bolt, moved by the forend. Made on the milling machine
 Stangenschaft
@@ -4350,6 +4534,8 @@ starke Gerbbrühe
 	strong tanning liquor
 Starke Gerbbrühe (Liter)
 	Strong tanning liquor (liters)
+Staub
+	Dust
 Stauchen hoch
 	Upset up
 Stauchen links
@@ -4817,11 +5003,19 @@ Versprüht {0} l/min
 	Sprinkling {0} l/min
 Verteilt die Kraft ohne Übersetzung auf alle sechs Seiten: das Tellerrad oben greift in vier Räder an den Seiten, die Welle läuft oben und unten durch. So treibt eine Dampfmaschine mehrere Maschinen, die nur hinten oder oben Kraft annehmen
 	Passes shaft power on to all six sides without changing the speed: the crown gear at the top meshes with four gears at the sides, and the shaft runs through from top to bottom. This way one steam engine drives several machines that only take shaft power at the back or on top
+# {0} How
+Vertrocknete Baumpilze auf morschem Holz.{0}
+	Dried-up bracket fungi on rotten wood.{0}
 Verwelkt
 	Withered
 # {0} Yields(id)
 Verwittertes Bleierz, weiß und seidig. Nur mit dem Befehl /gib, beim Abbauen gibt es einen Weißbleierzklumpen für {0} Brocken, je nach Güte
 	Weathered lead ore, white and silky. Only with the /give command; when broken it gives a cerussite lump for {0} chunks, depending on the grade
+# {0} HerbBundles.DryHours:0
+Vier frische Kräuter mit Schnur gebunden. Unter eine Decke, einen Balken oder Laub gehängt trocknet es in {0} Spielstunden (bei 15 °C; Wärme macht es schneller), am Trockengestell ebenso.
+	Four fresh herbs tied with string. Hung under a ceiling, a beam or leaves it dries in {0} game hours (at 15 °C; warmth speeds it up), and likewise on the drying rack.
+Vier mit Schnur zum Bündel binden und trocknen
+	Tie four into a bundle with string and dry it
 # {0} Dyes.Adjective(dye).ToLowerInvariant()
 Vier weißer Kalkputz und {0}e Farbe, oder weißen Kalkputz an der Wand streichen. Lässt sich meißeln
 	Four white lime plaster and {0} paint, or paint white lime plaster on the wall. Can be chiseled
@@ -4959,6 +5153,8 @@ Wie Brot in der Nachhitze garen, bis zu {0} Filets je Backplatz.
 	Cook like bread in the remaining heat, up to {0} fillets per baking spot.
 Wie der gemischte Dünger, nur ohne Mist und Knochenmehl: Aus dem Verdorbenen der Vorratskammer wird wieder guter Boden. 16 Kompost in den Ecken, 8 Knochenmehl an den Seiten und 8 Holzkohle in der Mitte geben im Raster einen Block reiche Erde
 	Like mixed fertilizer, only without dung and bone meal: what spoils in the larder turns back into good soil. 16 compost in the corners, 8 bone meal on the sides and 8 charcoal in the middle give a block of rich soil in the grid
+Wie gewöhnlicher Pemmikan, aber aus Gepökeltem. Am Trockengestell hält er monatelang.
+	Like ordinary pemmican, but made from cured meat. Dried on the drying rack it keeps for months.
 Wiesen auf Sand im flachen Meer, in kühlem und in warmem Wasser.
 	Meadows on sand in shallow seas, in cool water and warm.
 Wiesenhonig
@@ -5040,6 +5236,8 @@ worm
 	=
 Wucht
 	Blunt
+Wundkraut (beliebig)
+	Wound herb (any)
 Wundsalbe
 	Wound salve
 Wurfarme einspannen
@@ -5058,6 +5256,9 @@ Wächst (Stufe {0} von {1})
 # {0} stage, {1} crop.Stages
 Wächst (Stufe {0} von {1}), Acker trocknet aus
 	Growing (stage {0} of {1}), farmland is drying out
+# {0} How
+Wächst auf Verdorbenem und in feuchten Ruinen.{0}
+	Grows on spoiled food and in damp ruins.{0}
 # {0} SeedName(kind), {1} ripe, {2} warm
 Wächst aus einem gepflanzten Samen ({0}) oder ausgraben und auf Erde neu setzen: {1}; {2}
 	Grows from a planted seed ({0}), or dig it up and place it on dirt again: {1}; {2}
@@ -5082,6 +5283,9 @@ wächst nur, solange es mindestens {0} °C warm ist
 	only grows as long as it is at least {0} °C
 wächst wild auf Wiesen und am Waldrand, dort in Blumenfeldern; im dichten Wald, in der Steppe, in der Kälte und im Regenwald steht sie kaum. Abbauen (mit der Hand oder dem Messer) gibt ein bis zwei Kräuter, die Pflanze ist dann weg
 	grows wild in meadows and at the forest edge, where it forms flower fields; hardly found in dense forest, on the steppe, in the cold or in the rainforest. Breaking it (by hand or with a knife) gives one or two herbs, and then the plant is gone
+# {0} h.Where, {1} h.Look
+Wächst wild {0}. {1} Abgebaut gibt sie sich selbst; man kann sie wieder einpflanzen oder in Topf und Schale stellen.
+	Grows wild {0}. {1} Breaking it gives the plant itself; it can be replanted or put in a pot or bowl.
 Wächst zu einem Strauch mit denselben Eigenschaften wie der, von dem er stammt
 	Grows into a bush with the same traits as the one it came from
 # {0} Where(m), {1} Climate(m)
@@ -5102,6 +5306,11 @@ Würze (Liter)
 # {0} Drinks.AleHours / 24:0, {1} Drinks.AleLiters
 Würze (Wasser und Malz im Fass) {0} Spieltage stehen lassen: je {1} l wird 1 l Bier. Mit dem Tonbecher schöpfen. Es steigt leicht zu Kopf.
 	Leave wort (water and malt in the barrel) for {0} game days: every {1} l becomes 1 l of beer. Ladle it out with the clay cup. It goes to your head a little.
+Würzkraut (beliebig)
+	Seasoning herb (any)
+# {0} SeasonBonus * 100:0
+Würzt: Ein Feld davon im Kochtopf macht Eintopf, Suppe, Brei und Rührei um {0} % nahrhafter; im Raster auf Gebratenes oder in Butter
+	Seasons: one slot of it in the cooking pot makes stew, soup, porridge and scrambled eggs {0}% more filling; in the grid it goes on roasts or into butter
 Zahnrad
 	Gear
 Zahnrad (Holz oder Gusseisen)
@@ -5141,8 +5350,14 @@ zerlegen
 	cut up
 zerschlagen
 	smash
+# {0} How
+Zerschnittenes Pergament.{0}
+	Cut-up parchment.{0}
 zerstoßen
 	crush
+# {0} How
+Zerstoßener Brauneisenstein.{0} Flächig, tropfend oder als lange Fahne über drei Blöcke.
+	Crushed limonite.{0} As patches, dripping, or as a long streak across three blocks.
 Ziegel
 	Brick
 ziehen
@@ -5160,6 +5375,8 @@ Zielglas einsetzen
 	Insert the sight glass
 Zier
 	Crest
+Zierde für Beet und Blumentopf
+	Decoration for beds and flower pots
 Zink und Wismut lassen sich ohne Kupfer nicht zusammen gießen, nur einzeln oder mit Kupfer als Bronze.
 	Zinc and bismuth cannot be cast together without copper, only separately or with copper as bronze.
 Zinkblende
@@ -5520,6 +5737,9 @@ Zündhütchen
 # {0} v.Tenths / 10
 {0} l im Kessel
 	{0} l in the drum
+# {0} Churning.Liters, {1} Churning.ButterFrom(Churning.Liters, false), {2} Churning.CreamHours:0, {3} Churning.ButterFrom(Churning.Liters, true)
+{0} l Milch geben {1} Butter. Steht sie vorher {2} Spielstunden, schwimmt Rahm oben: Dann sind es {3}, und es geht doppelt so schnell
+	{0} l of milk give {1} butter. If it stands for {2} game hours first, cream rises to the top: then it is {3}, and it goes twice as fast
 # {0} MilkLiters
 {0} l Milch, Honig und Obst, in der Schüssel verrührt. In der Gefriertruhe wird daraus Speiseeis
 	{0} l of milk, honey and fruit, stirred together in the bowl. The freezer turns it into ice cream
@@ -5817,12 +6037,24 @@ Zündhütchen
 # {0} text, {1} h.Uses - used, {2} h.Uses
 {0}; noch {1} von {2} Anwendungen
 	{0}; {1} of {2} uses left
+# {0} TeaBrew
+{0}Aus Kamille allein. Heilt langsam, dafür am meisten von allen Tees.
+	{0}From chamomile alone. Heals slowly, but the most of all teas.
+# {0} TeaBrew
+{0}Aus Minze allein. Hilft schnell und wärmt kaum.
+	{0}From mint alone. Helps quickly and hardly warms.
+# {0} TeaBrew
+{0}Aus Thymian, Salbei, Huflattich oder Andorn. Heilt langsam, wärmt aber doppelt so gut wie Heilkräutertee.
+	{0}From thyme, sage, coltsfoot or horehound. Heals slowly, but warms twice as well as healing herb tea.
 # {0} m.Name
 {0}beil
 	{0} axe
 # {0} m.Name
 {0}beil mit Knochenstiel
 	{0} axe with a bone handle
+# {0} m.Name
+{0}brechstange
+	{0} crowbar
 # {0} Dyes.Adjective(d)
 {0}e Farbe
 	{0} paint

@@ -10,8 +10,8 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Paket Tools (3): Schere, Schraubenschlüssel, Schleifstein und Schleifrad, Wurmgrunzstock, Lot und Winkel. Das Brecheisen fehlt: Es nimmt
-/// in Vintage Story nur Stützbalken heraus, und die gibt es nicht. Baulisten: items.md 1. Kennungen in <see cref="ToolItems"/>.
+/// Paket Tools (3): Schere, Schraubenschlüssel, Schleifstein und Schleifrad, Wurmgrunzstock, Lot und Winkel. Die Brechstange steht
+/// in <see cref="Crowbars"/>. Baulisten: items.md 1. Kennungen in <see cref="ToolItems"/>.
 /// </summary>
 public sealed class ToolsPack : ContentPack
 {

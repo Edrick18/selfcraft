@@ -20,6 +20,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         _ when Deed.Length > 0 => Deed,
         ContainerKind.PitKiln or ContainerKind.BeehiveKiln => "brennen",
         ContainerKind.FruitPress => "pressen",
+        ContainerKind.Churn => "stampfen",
         ContainerKind.Still => "brennen",
         ContainerKind.SaltPan => "sieden",
         ContainerKind.Smelter => "schmelzen und gießen",
@@ -122,6 +123,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Knapping or ContainerKind.ClayForming or ContainerKind.GroundStorage => BlockIds.Air,
         ContainerKind.Barrel => BlockIds.Barrel,
         ContainerKind.FruitPress => BlockIds.FruitPress,
+        ContainerKind.Churn => BlockIds.Churn,
         ContainerKind.Still => BlockIds.Still, // steht auf einer brennenden Feuerstelle
         ContainerKind.SaltPan => Larder.CopperPan, // ebenso
         ContainerKind.FirewoodPile => BlockIds.FirewoodPile,
@@ -139,7 +141,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
 
     /// <summary>Wird mit dem Feuerbohrer angezündet?</summary>
     public bool NeedsFire => Station is not (ContainerKind.Anvil or ContainerKind.Knapping or ContainerKind.ClayForming or ContainerKind.GroundStorage
-        or ContainerKind.Barrel or ContainerKind.FruitPress or ContainerKind.SolderTable or ContainerKind.SolderRobot or ContainerKind.RollingMill or ContainerKind.Freezer or ContainerKind.WeaponBench) && !ContainerRules.IsMachine(Station)
+        or ContainerKind.Barrel or ContainerKind.FruitPress or ContainerKind.Churn or ContainerKind.SolderTable or ContainerKind.SolderRobot or ContainerKind.RollingMill or ContainerKind.Freezer or ContainerKind.WeaponBench) && !ContainerRules.IsMachine(Station)
         && MachineTools.ToolOf(Station) is null;
 }
 
@@ -194,6 +196,7 @@ public static partial class ItemCatalog
         // Vintage-Treue 8, Teil 5: Metallstiefel gibt es nicht mehr (alte werden zu Blechen); seit dem Rüstungs-Baukasten auch keine
         // Metallrüstung aus einem Stück mehr (alte Helme, Brustpanzer und Beinschienen kann man noch tragen)
         if (ArmorRules.IsOldMetalArmor(id)) return true;
+        if (CarvedLogs.Is(id)) return id != CarvedLogs.ItemOf(id); // geschnitzte Stämme: liegend nur in der Welt
         if (LaidLogs.IsPeeled(id)) return id != LaidLogs.ItemOf(id); // geschälte Stämme sind ein eigener Gegenstand, liegend nur in der Welt
         if (id is BlockIds.CementationFurnace or BlockIds.FurnaceHatch) return true; // alte Zementierkiste: nicht mehr zu bauen, stehende arbeiten weiter
         if (ShroomBeds.IsBed(id)) return true; // Pilzzucht: Das Strohbeet legt man aus Trockengras aus
@@ -208,7 +211,9 @@ public static partial class ItemCatalog
         if (!ItemRegistry.IsBlockId(id)) return false;
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
         if (Content.FurnishIds.Is(id)) return id != Content.FurnishIds.ItemOf(id); // Paket Furnish: Richtungen, Hälften und Zustände
+        if (Content.HomeIds.Is(id)) return id != Content.HomeIds.ItemOf(id); // Paket Homeware ebenso
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
+        if (Meadow.WorldOnly(id)) return true; // Gruppe Wiese: Waldboden
         if (Nature.WorldOnly(id)) return true; // Gruppe Natur: im Wasser, geschnitten, gedreht, verzweigtes Laub
         if (Content.FloraIds.WorldOnly(id)) return true; // Paket Flora: Baumfarn, Saguaro, Gerippe, Stoppeln
         if (Content.WritingIds.IsSignpost(id)) return id != Content.WritingIds.Signpost; // Paket Writing: Teile mit Brettern nur in der Welt
@@ -564,7 +569,10 @@ public static partial class ItemCatalog
         if (ContentPacks.Owner(id)?.Source(id) is { } own) return own; // Inhaltspakete
         if (id == OreIds.ObsidianChunk) return ContentPacks.Of(ContentId.Ores).Source(id)!; // Kennung der Steinzeit-Werkstoffe, der Text steht im Paket Ores
         if (Clutter.Is(id))
-            return "Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, "
+            return Clutter.PieceOf(id)!.In == ClutterPlace.Beach
+                ? "Liegt angeschwemmt am Meeresstrand, selten; herstellen kann man ihn nicht. Was man findet, "
+                   + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen"
+                : "Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, "
                    + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen";
         if (Healing.Source(id) is { } healing) return healing;
         if (IceItems.Source(id) is { } frozen) return frozen;

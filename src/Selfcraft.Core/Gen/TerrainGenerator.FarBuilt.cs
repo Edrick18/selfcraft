@@ -124,6 +124,7 @@ public sealed partial class TerrainGenerator
             ushort top = real.Top[now.Spot];
             if (top == FarScan.Natural && sameCrown && now.Ground == was.Ground && now.Water == was.Water) continue;
             var (oldTop, oldFlank, _) = FarSurface(natural.X0 + was.Spot % natural.Side, natural.Z0 + was.Spot / natural.Side, natural.Ground[was.Spot], natural.Drop(was.Spot));
+            if (Meadow.IsFloor(top)) top = Soil.IsGrass(oldTop) ? oldTop : Soil.Grass(Meadow.FloorTier); // Laub und Nadeln malt in der Ferne die Streu, darunter ist es Gras
             bool same = top == FarScan.Natural || top == oldTop || oldTop == BlockIds.Stone && BlockRegistry.IsRock(top)
                 || top == BlockIds.Firn && now.Ground <= was.Ground; // Firn hängt am Tag; was darunter liegt, weiß nur die Erzeugung
             if (same && sameCrown && now.Water == was.Water && System.Math.Abs(now.Ground - was.Ground) <= FarSameGround) continue;

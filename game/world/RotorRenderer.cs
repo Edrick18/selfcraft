@@ -77,7 +77,7 @@ public partial class RotorRenderer : Node3D
     private const float BellowsSpin = 2.2f;
 
     /// <summary>Hat dieser Block hier ein eigenes Teil (dreht oder wird bewegt)? Danach sucht <see cref="BlockWatch"/> in jedem neuen Chunk.</summary>
-    public static bool Wants(ushort id) => PowerNet.Spins(id) || Facings.Base(id) == BlockIds.Bellows;
+    public static bool Wants(ushort id) => PowerNet.Spins(id) || Facings.Base(id) == BlockIds.Bellows || Meadow.IsChurn(id);
 
     /// <summary>
     /// Eine Bahn aus Bändern und Rollen in einer Reihe: Alle Stücke teilen sich diesen Winkel und diese Drehzahl, damit die Leisten über die
@@ -129,6 +129,10 @@ public partial class RotorRenderer : Node3D
     /// <summary>Alle Honigschleudern; Korb und Kurbel zeichnet <see cref="HiveRenderer"/>.</summary>
     public IReadOnlySet<BlockPos> Extractors => _extractors;
     private readonly HashSet<BlockPos> _extractors = new();
+
+    /// <summary>Alle Butterfässer; ihren Stößel zeichnet <see cref="ChurnRenderer"/>.</summary>
+    public IReadOnlySet<BlockPos> Churns => _churns;
+    private readonly HashSet<BlockPos> _churns = new();
 
     /// <summary>Eine drehende Handmühle hat sich ein Stück weiter gedreht (ob sie dabei mahlt, weiß der Empfänger). Wahr: Der letzte Reibelaut klingt gerade aus.</summary>
     public event Action<BlockPos, bool>? QuernTurned;
@@ -218,6 +222,8 @@ public partial class RotorRenderer : Node3D
         else _mills.Remove(pos);
         if (Hives.IsExtractor(id)) _extractors.Add(pos);
         else _extractors.Remove(pos);
+        if (Meadow.IsChurn(id)) _churns.Add(pos);
+        else _churns.Remove(pos);
         r.Light = (-1, -1);
         Rebuild(pos, r);
         if (neighbours && (wasLane || Belt.IsLane(id))) RefreshRollersAround(pos);
@@ -243,6 +249,7 @@ public partial class RotorRenderer : Node3D
         _works.Remove(pos);
         _mills.Remove(pos);
         _extractors.Remove(pos);
+        _churns.Remove(pos);
         foreach (var (node, _) in r.Parts) node.QueueFree();
         foreach (var (node, _) in r.Driven) node.QueueFree();
         r.Frame?.QueueFree();

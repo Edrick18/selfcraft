@@ -450,7 +450,9 @@ public sealed partial class GameServer
                 || c.Speed != 0 && _tickCount - sent.Tick >= WagonBeat || c.Speed == 0 && (e.Body.Position - sent.At).Length > 0.001;
             if (stale) break;
         }
-        if (!stale) return;
+        // Nach einem Stocken: erst aufholen, dann melden. Sonst ginge eine Stelle von vorhin hinaus, und der Zug spränge im Bild zurück.
+        // Kommt der Server gar nicht mehr nach, gilt das nicht lange.
+        if (!stale || _lateTicks is > 0 and <= TicksPerSecond) return;
         foreach (var c in t.Cars)
             if (_entities.Get(c.Id) is { Wagon: { } ride } e) ride.MoveSent = (e.Body.Position, c.Odo, c.Speed, _tickCount);
         WagonMoveMsg? msg = null;

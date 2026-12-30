@@ -353,6 +353,8 @@ public static class LeadSulfurTests
                         ushort now = a.Get(x, y, z), before = b.Get(x, y, z);
                         if (now == before) continue;
                         if (BlockIds.IsDripstone(now) && BlockIds.IsDripstone(before)) continue; // am Schlot hat er dessen Farbe
+                        // Sand und Kies nehmen ganz zuletzt die Sorte des Gesteins darunter an: Über einem Lager, das sein eigenes mitbringt, wechseln sie sie
+                        if (MoreSands.IsSand(now) && MoreSands.IsSand(before) || MoreSands.IsGravel(now) && MoreSands.IsGravel(before)) continue;
                         bool lump = now is Minerals.LooseCerussite or Minerals.LoosePyrite;
                         Assert.True(lump ? before is BlockIds.Air or BlockIds.SnowLayer || BlockRegistry.Get(before) is { Solid: false, Material: BlockMaterial.Plant } : BlockRegistry.IsRock(before)
                             && (BlockRegistry.IsRock(now) || now == Minerals.SulfurCrust || Ores.Of(now) is { Kind: Ores.Lead or Ores.Pyrite }), $"{seed}, Chunk {pos}: aus {BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");

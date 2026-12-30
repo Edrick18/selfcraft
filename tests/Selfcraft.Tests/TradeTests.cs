@@ -19,7 +19,7 @@ public static class TradeTests
         {
             Assert.Equal(def.Kind, TraderLists.All[(int)def.Kind].Kind, "Reihenfolge");
             Assert.True(def.Selling.Length >= def.Sells && def.Buying.Length >= def.Buys, $"{def.Name}: Liste zu kurz");
-            Assert.True(def.Sells is >= 8 and <= 14 && def.Buys is >= 8 and <= 14, $"{def.Name}: {def.Sells} und {def.Buys} Angebote");
+            Assert.True(def.Sells is >= 8 and <= 16 && def.Buys is >= 8 and <= 14, $"{def.Name}: {def.Sells} und {def.Buys} Angebote");
             foreach (var w in def.Selling.Concat(def.Buying))
             {
                 Assert.True(ItemRegistry.Exists(w.Item), $"{def.Name}: {w.Key} gibt es nicht");

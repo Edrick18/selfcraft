@@ -110,6 +110,7 @@ public enum Sound : ushort
     DartShot, BenchTap, // Betäubungsgewehr; der kleine Hammer an der Waffenbank
     FoxBark = 1040, HyenaLaugh, WapitiBugle, // Paket Wildlife: Fuchs, Hyäne, Röhren des Wapitibullen (Content/Wildlife)
     FluteCall = 1020, // Knochenflöte (Content/Riding)
+    ChurnStroke = 1060, ElevatorStop, // Gruppe Wiese: ein Stoß im Butterfass, die Plattform des Aufzugs rastet ein (Synth.Meadow.cs)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -293,6 +294,7 @@ public static partial class Sounds
         Sound.FoxBark => new(3, 30),
         Sound.HyenaLaugh => new(3, 48),
         Sound.WapitiBugle => new(3, 96),
+        Sound.ChurnStroke or Sound.ElevatorStop => Synth.MeadowInfo(s),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
@@ -322,12 +324,14 @@ public static partial class Sounds
         if (id == BlockIds.StonySand || MoreSands.IsSand(id)) return SoundGround.Sand;
         if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
-        if (Decor.IsSoft(id) || Content.TimberworkPack.IsCover(id)) return SoundGround.Cloth;
+        if (Decor.IsSoft(id) || Content.HomeIds.IsSoft(id) || Content.TimberworkPack.IsCover(id)) return SoundGround.Cloth;
+        if (Clutter.PieceOf(id) is { Stuff: ClutterStuff.Metal or ClutterStuff.Glass or ClutterStuff.Cloth } made) // Zierat klingt nach seinem Stoff
+            return made.Stuff == ClutterStuff.Metal ? SoundGround.Metal : made.Stuff == ClutterStuff.Glass ? SoundGround.Glass : SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;
         if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
             || id is BlockIds.Clay or BlockIds.RedClay or MoreEarth.FireClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
-        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
+        if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || Content.HomeIds.IsRailing(id) && Content.HomeIds.RailingStuff(id) == Content.HomeIds.IronRailing || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
             return SoundGround.Metal;
@@ -391,7 +395,7 @@ public static partial class Sounds
         bool rustle = here != BlockIds.Air && BlockRegistry.Get(here).Render == RenderKind.Plant;
         if (SnowLayers.Is(here)) return (SoundGround.Snow, false);
         if (Paths.IsWood(here)) return (SoundGround.Wood, false);
-        if (Decor.IsRug(here)) return (SoundGround.Cloth, false);
+        if (Decor.IsRug(here) || Content.HomeIds.IsRug(here)) return (SoundGround.Cloth, false);
         if (Rails.Is(here)) return (SoundGround.Gravel, false); // zwischen den Schwellen knirscht der Schotter
         foreach (var (dx, dz) in Corners)
         {

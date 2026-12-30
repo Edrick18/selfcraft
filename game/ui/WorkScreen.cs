@@ -84,6 +84,9 @@ public partial class WorkScreen : CanvasLayer
         _root.Visible = true;
     }
 
+    /// <summary>Beim Laden: Platz für die meisten Vorlagen, die ein Werkstück hat.</summary>
+    public void Warm() => _recipeList.Warm(Workpieces.All.Select(r => r.Kind).Distinct().Max(k => Workpieces.For(k).Count()));
+
     /// <summary>Vorlage wählen (auch für den Probelauf).</summary>
     public void Choose(int recipe)
     {

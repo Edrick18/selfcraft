@@ -203,9 +203,12 @@ public static partial class Models
         return s.Done();
     }
 
+    /// <summary>Boden der Wanne (Pixel über dem Gleisboden); darauf stehen die Füße des Mitfahrers (<see cref="Figures.SitMotion.Tub"/>).</summary>
+    public static float CartFloor => TipFloor;
+
     /// <summary>
-    /// Zwei Bretter quer in der Wanne, solange jemand mitfährt: eins zum Sitzen, eins für die Füße. Sie liegen so hoch, dass Hüfte und Beine zwischen
-    /// die schrägen Wände passen (<see cref="Wagons.Cart"/>, Platz des Mitfahrers).
+    /// Ein Brett quer in der Wanne, solange jemand mitfährt. Es liegt so hoch, dass die Hüfte zwischen die schrägen Wände passt und die Knie nicht über den
+    /// Rand ragen, wenn die Füße auf dem Boden stehen (<see cref="Wagons.Cart"/>, Platz des Mitfahrers).
     /// </summary>
     public static IReadOnlyList<ModelBox> CartBench => field ??= BuildCartBench();
 
@@ -213,7 +216,6 @@ public static partial class Models
     {
         var s = new WagonShop();
         s.Box(-4.6f, 12.35f, 1.3f, 4.6f, 13.15f, 5.7f, WagonTiles.Beam, WagonTiles.BeamEnd, grain: 0);
-        s.Box(-3.6f, 9.5f, -5.7f, 3.6f, 10.2f, -1, WagonTiles.Beam, WagonTiles.BeamEnd, grain: 0);
         return s.Done();
     }
 

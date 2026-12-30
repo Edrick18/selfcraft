@@ -123,7 +123,8 @@ public sealed partial class GameServer
     public void SetArmorForTest(string name, int slot, ushort id) => RunOnTick(() =>
     {
         if (_players.Values.FirstOrDefault(p => p.Name == name) is not { } s) return;
-        s.Armor[slot] = id == 0 ? ItemStack.Empty : new ItemStack(id, 1);
+        var (piece, dye) = Content.Wardrobe.FromLook(id); // auch als Aussehen-Kennung eines gefärbten Stücks
+        s.Armor[slot] = piece == 0 ? ItemStack.Empty : dye is { } color ? Content.Wardrobe.Dyed(new ItemStack(piece, 1), color) : new ItemStack(piece, 1);
         SendInventory(s);
     });
 

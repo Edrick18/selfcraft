@@ -20,7 +20,7 @@ public static partial class Models
         if (ItemRegistry.Shield(itemId) is not { } info) return null;
         lock (Lock)
         {
-            if (!ShieldCache.TryGetValue(itemId, out var boxes)) ShieldCache[itemId] = boxes = Separate(BuildShield(info));
+            if (!ShieldCache.TryGetValue(itemId, out var boxes)) ShieldCache[itemId] = boxes = Separate(Content.HomeShields.Is(itemId) ? HomeShield(itemId) : BuildShield(info));
             return boxes;
         }
     }

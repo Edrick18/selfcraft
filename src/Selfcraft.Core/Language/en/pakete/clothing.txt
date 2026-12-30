@@ -1,21 +1,68 @@
+Abgetragen in morschen Kleiderschränken alter Ruinen
+	Worn, in the rotten wardrobes of old ruins
 abgewetzt
 	shabby
 Abnutzung
 	Wear
+Adel
+	Nobility
+Ankernadel
+	Anchor pin
+# {0} s.Name
+Anstecker „{0}“
+	“{0}” pin
+Arbeitsstiefel
+	Work boots
+Augenklappe
+	Eye patch
 Aus einem Bärenpelz mit dem Messer zugeschnitten; daraus werden Rüstungsteile
 	Cut from a bear pelt with a knife; armor parts are made from it
+Aus einem gefangenen Falter, mit Harz auf eine Nadel gesetzt. Die Flügel behalten die Farben seiner Art
+	Made from a caught butterfly, set on a pin with resin. The wings keep the colors of its species
+Aus gefärbtem Leinen genäht ist das Kleidungsstück gleich farbig. Liegen verschiedene Farben im Raster, gewinnt die häufigste.
+	Sewn from dyed linen, the garment is colored right away. If different colors lie in the grid, the most frequent one wins.
 Aus gegerbtem Leder und Zwirn. Wärmt wenig, aber die Hände bleiben frei von Kälte
 	Of tanned leather and cord. Gives little warmth, but keeps the cold off your hands
 Aus Rohfell und Zwirn: die warmen Fäustlinge für den Winter
 	Of rawhide and cord: the warm mittens for winter
+Bauchbinde
+	Cloth belt
+Bauer
+	Peasant
+Bauernhose
+	Peasant trousers
+Bauernkittel
+	Peasant smock
+Bauernschürze
+	Peasant apron
+Beide haben ein eigenes Feld im Charakterfenster (~character~). Der Werkzeuggürtel ist etwas anderes: Er ist eine Tasche und kommt in ein Taschenfeld. Aus jedem gefangenen Schmetterling wird mit Harz und Nägeln ein Anstecker, der die Farben seiner Art behält.
+	Both have their own slot in the character window (~character~). The tool belt is something else: it is a bag and goes into a bag slot. With resin and nails every caught butterfly becomes a pin that keeps the colors of its species.
 Beim Zerlegen eines erlegten Braunbären (mit dem Messer am Kadaver)
 	When butchering a slain brown bear (use a knife on the carcass)
 Beim Zerlegen eines erlegten Eisbären (mit dem Messer am Kadaver)
 	When butchering a slain polar bear (use a knife on the carcass)
 Beim Zerlegen eines erlegten Schwarzbären (mit dem Messer am Kadaver)
 	When butchering a slain black bear (use a knife on the carcass)
+Beinlinge
+	Hose
 Bis sie halb abgenutzt ist, wärmt sie voll, danach immer weniger; Imkerkleidung hält dann auch weniger Stiche ab.
 	Until it is half worn out it keeps you fully warm, after that less and less; the beekeeping clothes then also stop fewer stings.
+Blumenanstecker
+	Flower pin
+Blütenkranz
+	Flower wreath
+Breiter Ledergürtel
+	Broad leather belt
+Brille
+	Spectacles
+Bronzefibel
+	Bronze fibula
+Brosche mit grünem Stein
+	Brooch with a green stone
+Brosche mit rotem Stein
+	Brooch with a red stone
+Bundhaube
+	Coif
 # {0} PiecesPerPelt
 Der Behelfspanzer aus Holzscheiten, Trockengras und Zwirn ist die erste Rüstung, Holzlamellen decken alle Stellen. Beim Zerlegen eines erwachsenen Bären fällt ein Pelz an; mit dem Messer wird er zu {0} Fellstücken, daraus näht man die Teile der Fellrüstung. Fellteile und Behelfspanzer brauchen kein Polster darunter, Holzlamellen schon. Fellrüstung wärmt.
 	The makeshift armor of firewood, dry grass and cord is the first armor; wooden lamellae cover every spot. Butchering an adult bear yields a pelt; with a knife it becomes {0} pieces of fur, from which you sew the parts of the fur armor. Fur parts and makeshift armor need no padding underneath, wooden lamellae do. Fur armor keeps you warm.
@@ -31,8 +78,47 @@ Ein Umhang für die Schulter, über Kleidung und Rüstung
 	A cape for the shoulders, over clothing and armor
 Eine Maske aus Birkenholz mit Sehschlitzen, darunter ein Tuch
 	A birch wood mask with slits to see through, with a cloth underneath
+Eulenmaske
+	Owl mask
+Falkennadel
+	Falcon pin
+Federanstecker
+	Feather pin
+Feld|Stücke
+	Slot|Pieces
 Fellfäustlinge
 	Fur mittens
+# {0} DyeItems.LitersPerLinen, {1} DyeItems.Hours:0
+Fertige Leinenkleider färbst du im Fass: {0} l Färbebad je Stück, {1} Spielstunden. Eine Beize braucht das nicht, und der Zustand bleibt.
+	You dye finished linen clothes in the barrel: {0} l of dye bath per piece, {1} game hours. This needs no mordant, and the condition stays the same.
+Festkleid
+	Gala dress
+Filzhut
+	Felt hat
+Frostjägerfäustlinge
+	Frost hunter mittens
+Frostjägerhemd
+	Frost hunter shirt
+Frostjägerhose
+	Frost hunter trousers
+Frostjägermantel
+	Frost hunter coat
+Frostjägermütze
+	Frost hunter cap
+Frostjägerstiefel
+	Frost hunter boots
+Fuchsmaske
+	Fox mask
+Färben
+	Dyeing
+Försterhut
+	Forester hat
+Garderobe, Trachten und Anstecker
+	Wardrobe, costumes and pins
+Geldgürtel
+	Money belt
+Gelehrtenrobe
+	Scholar robe
 Gesichtstuch
 	Face cloth
 getragen
@@ -40,42 +126,213 @@ getragen
 # {0} Garments.WearHours:0
 Getragene Kleidung wird mit der Zeit fadenscheinig: nach {0} Spielstunden ist sie ganz abgetragen. Treffer nutzen sie zusätzlich ab.
 	Clothing you wear gets threadbare over time: after {0} game hours it is completely worn out. Hits wear it down too.
+Goldene Festmaske
+	Golden festival mask
+Goldener Gliedergürtel
+	Golden chain belt
 gut erhalten
 	in good shape
+Gürtel und Anstecker
+	Belts and pins
+Halbschuhe
+	Low shoes
+Halskrause
+	Ruff
+Halstuch
+	Neckerchief
+Hasenmaske
+	Hare mask
+Hermelinmantel
+	Ermine cloak
+Hirschmaske
+	Stag mask
+Hirte
+	Shepherd
+Hirtenhose
+	Shepherd trousers
+Hirtenkapuze
+	Shepherd cowl
+Hirtentunika
+	Shepherd tunic
 Holz und Bärenfell
 	Wood and bear fur
+Holzschuhe
+	Wooden clogs
 in Fetzen
 	in tatters
-Kleidung hat acht Felder im Charakterfenster (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter und Gesicht. Der Mantel kommt über das Hemd, der Umhang oder Überwurf über Kleidung und Rüstung.
-	Clothing has eight slots in the character window (~character~): head, torso, legs, feet, hands, coat, shoulder and face. The coat goes over the shirt, the cape or wrap over clothing and armor.
+Jedes Stück lässt sich mit jedem anderen tragen. Zusammen gedacht sind:
+	Every piece can be worn with any other. These belong together:
+Jäger der Kälte
+	Frost hunter
+Kaufmann
+	Merchant
+Kaufmannsbarett
+	Merchant beret
+Kaufmannsschaube
+	Merchant gown
+Kaufmannswams
+	Merchant doublet
+Kleidung hat neun Felder im Charakterfenster (~character~): Kopf, Oberkörper, Gürtel, Beine, Füße, Hände, Mantel, Schulter und Gesicht; dazu kommt Schmuck an Hals, Handgelenk und Brust. Der Mantel kommt über das Hemd, der Umhang oder Überwurf über Kleidung und Rüstung.
+	Clothing has nine slots in the character window (~character~): head, torso, belt, legs, feet, hands, coat, shoulder and face; on top of that there is jewelry for neck, wrist and chest. The coat goes over the shirt, the cape or wrap over clothing and armor.
 Kleidung zerfällt nie: Auch ein Fetzen lässt sich noch flicken.
 	Clothing never falls apart: even a rag can still be mended.
 Kleidung, Flicken und Fellrüstung
 	Clothing, mending and fur armor
+Kopftuch
+	Headscarf
+Kopfverband
+	Head bandage
+Ledergürtel
+	Leather belt
 Lederhandschuhe
 	Leather gloves
+Lederkappe
+	Leather cap
+Lederschuhe
+	Leather shoes
+Lederweste
+	Leather vest
+Leinen, Leder und Fell nähst du selbst. Wollsachen verkauft der Kleiderhändler, Feines der Luxushändler; beides hängt auch abgetragen in den morschen Kleiderschränken alter Ruinen: Reiß einen ab, dann fallen ein bis drei Stücke heraus. In Schatzkrügen liegen manchmal Seide, Samt und Broschen.
+	You sew linen, leather and fur yourself. The clothing trader sells woolens, the luxury trader fine things; both also hang, worn, in the rotten wardrobes of old ruins: tear one down and one to three pieces fall out. Treasure jars sometimes hold silk, velvet and brooches.
+Leinenkleid
+	Linen dress
+Leinenmanschetten
+	Linen cuffs
+Leinenrock
+	Linen skirt
+Leinentunika
+	Linen tunic
 Leinenumhang
 	Linen cape
+Liliennadel
+	Lily pin
+Lodenumhang
+	Loden cloak
+# {0} DyeItems.LitersPerLinen, {1} DyeItems.Hours:0
+Lässt sich im Fass färben, auch getragen und mehrmals: {0} l Färbebad, {1} Spielstunden.
+	Can be dyed in the barrel, even when worn and more than once: {0} l of dye bath, {1} game hours.
 # {0} Garments.MendShare * 100:0, {1} Garments.MendStrength(ItemIds.Linen) * 100:0, {2} Garments.MendStrength(ItemIds.Cordage) * 100:0
 Mit dem Flickzeug am Mauszeiger auf das Kleidungsstück klicken, im Inventar oder am Körper; es wird dabei verbraucht. Nähzeug bessert den Zustand um {0} % aus, Leinen um {1} %, Flachszwirn um {2} %. Rüstung flickt man weiter am Rüstungsständer.
 	With the mending material on the cursor, click the piece of clothing, in the inventory or on your body; it is used up. A sewing kit repairs {0} % of its condition, linen {1} %, flax twine {2} %. Armor is still mended at the armor stand.
+Münztuch
+	Coin scarf
+Narr
+	Jester
+Narrenhose
+	Jester hose
+Narrenkappe
+	Jester cap
+Narrenwams
+	Jester doublet
 Parka
 	=
 Pelzüberwurf
 	Fur wrap
 Poncho
 	=
+Prunkschärpe
+	Grand sash
+Reiserobe
+	Travel robe
+Reiseumhang
+	Travel cape
+Reithose
+	Riding breeches
+Rezepte
+	Recipes
+Riemensandalen
+	Strap sandals
+Ringelhemd
+	Striped shirt
 Rüstung|Schutz|Schutzstufe|Treffer je Teil
 	Armor|Protection|Protection level|Hits per part
+Samtbarett
+	Velvet beret
+Samtkniehose
+	Velvet breeches
+Schellenkragen
+	Bell collar
+Schlaghose
+	Bell-bottoms
+Schmiedebrille
+	Smith goggles
+Schmiedeschürze
+	Smith apron
+Schnabelschuhe
+	Pointed shoes
+Schnallenschuhe
+	Buckled shoes
+Schneebrille aus Knochen
+	Bone snow goggles
 Schneemaske
 	Snow mask
+Schultertuch
+	Shawl
+Seemann
+	Sailor
+Seestiefel
+	Sea boots
+Seidenhandschuhe
+	Silk gloves
+Seidenhemd
+	Silk shirt
+Selten in Schatzkrügen und in morschen Kleiderschränken alter Ruinen
+	Rare, in treasure jars and in the rotten wardrobes of old ruins
+Silberfibel
+	Silver fibula
+Silberstern
+	Silver star
+Sonnennadel
+	Sun pin
+Strickgürtel
+	Rope belt
+Strickmütze
+	Knit cap
+Strumpfhose
+	Tights
+Stulpenhandschuhe
+	Gauntlet gloves
+Stulpenstiefel
+	Cuffed boots
 Stück|Feld|wärmt|Haltbarkeit
 	Piece|Slot|warms|Durability
+Südwester
+	Southwester
+Trachten
+	Costumes
+Umfärben geht jederzeit in einem anderen Bad. Leder, Fell, Wolle und Seide nehmen keine Farbe an.
+	You can redye at any time in another bath. Leather, fur, wool and silk take no color.
+Walkjacke
+	Boiled wool jacket
+Wolfsmaske
+	Wolf mask
+Wollenes Halswärmertuch
+	Woolen face warmer
+Wollfäustlinge
+	Wool mittens
+Wollhemd
+	Wool shirt
+Wollhose
+	Wool trousers
+Wollschal
+	Wool scarf
+Wollweste
+	Wool vest
 zerschlissen
 	ragged
+# {0} string.Join(", ", traders)
+Zu kaufen: {0}
+	For sale: {0}
+# {0} ArmorRules.SlotName(g.Slot)
+Zum Schmuck: Umschalt+Klick oder ins Feld „{0}“. Nutzt sich nicht ab.
+	For decoration: Shift+click or into the slot “{0}”. Does not wear out.
+Zunftsiegel
+	Guild seal
 # {0} bear.Name
 {0}enfellstück
 	{0} fur piece
 # {0} bear.Name
 {0}enpelz
 	{0} pelt
+Ölmantel
+	Oilskin coat

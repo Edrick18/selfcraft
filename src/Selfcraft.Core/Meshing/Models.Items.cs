@@ -89,9 +89,11 @@ public static partial class Models
                     : ArmorStands.Is(itemId) ? ArmorStandItem()
                     : itemId == BlockIds.Construct ? ConstructFrame()
                     : Content.FurnishIds.Is(itemId) && FurnishItem(itemId) is { } furnish ? furnish // Paket Furnish
+                    : Content.HomeIds.Is(itemId) && HomeItem(itemId) is { } home ? home // Paket Homeware
                     : Gates.Is(itemId) ? GateItem(itemId)
                     : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
                     : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
+                    : Meadow.Is(itemId) && ItemForm(itemId) is { } meadow ? meadow // Gruppe Wiese: Bündel wie ein Strauß, Butterfass samt Stößel
                     : Modern.Is(itemId) ? ModernItem(itemId)
                     : Lamps.Is(itemId) ? LampItem(itemId)
                     : itemId == BlockIds.OilLamp ? OilLampItem
@@ -104,7 +106,7 @@ public static partial class Models
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId) || Nature.Is(itemId)) FitInBlock(m, 0.78f);
-                if (Content.FurnishIds.Is(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
+                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -113,6 +115,7 @@ public static partial class Models
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
                 if (itemId == BlockIds.TripHammer || Shelves.Is(itemId) || World.Rails.IsSlope(itemId) || World.Shapes.IsChimney(itemId) || Waterlife.Is(itemId) || Waterlife.IsAfloat(itemId) || Wrecks.Is(itemId) || Content.Orchard.FruitTrees.IsWood(itemId) || Content.TimberworkPack.IsCorner(itemId)) FitInBlock(m); // Wasserpflanzen neigen sich weit hinaus, der Hammer schlägt vor dem Block auf den Amboss, Ablagen hängen an der Wand statt in der Mitte, eine Steigung führt über den Block hinaus, ein Kranz steht vor
                 if (itemId is BlockIds.SkepBees or BlockIds.SkepFull) Emit(m, SkepBeesItem, -0.5f, -0.5f, -0.5f, 1, 0);
+                if (World.Clutter.PieceOf(itemId) is { Over.Any: true }) FitInBlock(m); // große Funde ragen weit über ihren Block
                 if (World.Clutter.Is(itemId) && Flames.Of(itemId).Count > 0) // Zierat-Lampen: Flamme wie an der Öllampe, in Hand und Fach
                 {
                     Emit(m, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
@@ -132,6 +135,8 @@ public static partial class Models
                 var def = BlockRegistry.Get(itemId);
                 var (x0, y0, z0, x1, y1, z1) = def.Render == RenderKind.Box ? def.Box : (0, 0, 0, 16, 16, 16);
                 Emit(m, [new ModelBox(x0, y0, z0, x1, y1, z1, def.TileSide, TopTile: def.TileTop)], -0.5f, -0.5f, -0.5f, 1, 0);
+                if (CarvedLogs.Is(itemId)) // geschnitzter Stamm: das Muster auf den vier Seiten, wie in der Welt
+                    for (int i = 0; i < m.VertexCount; i++) m.Covers.Add(m.Normals[i * 3 + 1] == 0 ? CarvedLogs.PatternTile(CarvedLogs.PatternOf(itemId)) : 0);
                 break;
             }
             default:

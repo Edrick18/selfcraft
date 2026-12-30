@@ -35,7 +35,7 @@ public partial class RemotePlayers
         {
             f.Label.Position = new Vector3(0, 2.16f - Core.Figures.SitMotion.EyeDrop(PlayerController.TubSeat), 0);
             bool free = f.Main.Shown == 0 && f.Off.Shown == 0;
-            f.Sit(PlayerController.TubSeat, free);
+            f.SitInTub(PlayerController.TubSeat, free);
             if (free) f.Grasp(TubRim, TubRim with { X = -TubRim.X });
             else
                 foreach (var (arm, side) in new[] { (f.Main, 1), (f.Off, -1) })

@@ -66,11 +66,10 @@ public sealed record TradeCamp(int CellX, int CellZ, CampType Type, TraderKind K
 /// Die Bauten der Händlerlager in Planungskoordinaten (siehe <see cref="StructureContext"/>): y = 0 ist der Boden, vorn (zum Kunden) ist Süden (+z).
 /// Der Händler steht bei (0, Boden, 0), der Tresen vor ihm bei (0, Boden, 1). Eigene Entwürfe.
 /// </summary>
-public static class CampBuilds
+public static partial class CampBuilds
 {
     private const int R = TradeCamp.Radius;
 
-    public static StructureDef Def(CampType type) => Defs[(int)type];
 
     private static readonly StructureDef[] Defs =
     [

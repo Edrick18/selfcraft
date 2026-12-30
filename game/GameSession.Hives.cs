@@ -11,12 +11,22 @@ public partial class GameSession
 {
     private HiveRenderer _hives = null!;
 
+    /// <summary>Stößel der Butterfässer.</summary>
+    public ChurnRenderer Churns { get; private set; } = null!;
+
+    /// <summary>Plattformen der Aufzüge.</summary>
+    public ElevatorRenderer Elevators { get; private set; } = null!;
+
     /// <summary>Für den Probelauf.</summary>
     public HiveRenderer Hives => _hives;
 
     private void ConnectHives()
     {
         AddChild(_hives = new HiveRenderer(_client, _renderer, _rotors));
+        AddChild(Churns = new ChurnRenderer(_client, _renderer, _rotors));
+        AddChild(Elevators = new ElevatorRenderer(_client, _renderer));
+        _ambient.Sources.Add(() => Elevators.Running);
+        Churns.Struck += pos => _audio.Play(Selfcraft.Core.Audio.Sound.ChurnStroke, pos.Center);
         _ambient.Sources.Add(() => _hives.Humming);
         _ambient.Sources.Add(() => _entities.BeeHum); // Bienenvolk aus der Bienengranate (Content/Thrown)
     }

@@ -21,6 +21,8 @@ internal static partial class ShelfArt
                 if (edge) return b.Hem;
                 float dx = System.MathF.Abs((u - 0.08f) % 0.21f - 0.105f), dy = System.MathF.Abs(v - 0.48f);
                 return dx + dy < 0.11f || v is > 0.72f and < 0.77f ? b.Trim : b.Body;
+            case > BlanketLook.Fringed:
+                return MorePattern(b, u, v, x, y); // Content/Homeware
             default:
                 return v is > 0.26f and < 0.34f or > 0.5f and < 0.56f ? b.Hem : v is > 0.34f and < 0.5f ? b.Trim : b.Body;
         }

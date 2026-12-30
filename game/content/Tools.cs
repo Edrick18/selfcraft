@@ -12,7 +12,9 @@ namespace Selfcraft.Game.Player
     {
         partial void ToolsClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
         {
+            if (creature is null && ElevatorClick(held, hit)) { done = true; return; } // PlayerController.Elevator.cs
             if (creature is not null || hit is not { } h) return;
+            if (CrowbarClick(held, h)) { done = true; return; } // Crowbar.cs
             ushort block = _client.World.GetBlock(h.Block);
             bool sneak = KeyMap.Held(GameAction.Sneak);
             if (ToolItems.IsWrench(held.Id) && ToolRules.CanTurn(block))

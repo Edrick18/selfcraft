@@ -101,7 +101,7 @@ public sealed class PlayerData
         foreach (var a in Armor ?? [])
         {
             if (!ItemRegistry.Exists(a.Id)) continue;
-            var stack = ItemRegistry.Upgrade(new ItemStack(a.Id, 1, a.Data, a.Extra)); // Extra: Nummer eines zusammengebauten Stücks
+            var stack = ItemRegistry.Upgrade(new ItemStack(a.Id, 1, a.Data, a.Extra) { Hue = a.Hue }); // Extra: Nummer eines zusammengebauten Stücks; Hue: gefärbtes Leinen
             int slot = ArmorRules.SlotOf(stack.Id);
             if (slot < 0 && stack.Id == a.Id) continue;
             if (slot >= 0 && slot < armor.Length && armor[slot].IsEmpty) armor[slot] = stack;

@@ -100,7 +100,7 @@ public partial class PlayerController
         own.Visible = true;
         own.Transform = seat.At;
         own.Sunk = OwnTrunk;
-        own.PoseChair(TubSeat, handsFree: false);
+        own.PoseTub(TubSeat, handsFree: false);
         own.SetBrightness(_heldBright);
         own.ShoulderRight.Visible = own.ShoulderLeft.Visible = false;
         return true;

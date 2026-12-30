@@ -27,6 +27,15 @@ public static class SitMotion
     public static SeatPose Floor() =>
         new(FloorHip, -0.08f, 0, new(0.17f, FloorHip + 0.14f, -0.3f), new(-0.17f, FloorHip + 0.14f, -0.3f), new(0.14f, 0.02f, -0.62f), new(-0.14f, 0.02f, -0.6f), false);
 
+    /// <summary>
+    /// In der Lore auf dem Brett (<see cref="Meshing.Models.CartBench"/>): die Füße stehen vorn auf dem Boden der Wanne, tiefer als bei einem Stuhl. So
+    /// ragen die Knie nicht über den Rand. Die Füße stehen eng beisammen, denn unten ist die Wanne schmal.
+    /// </summary>
+    public static SeatPose Tub(SeatDef seat) => Pose(seat) with { FootRight = new(0.1f, TubFoot, -0.375f), FootLeft = new(-0.1f, TubFoot, -0.36f), Splay = -0.1f };
+
+    /// <summary>So hoch liegen die Füße gegen den Platz des Mitfahrers (<see cref="WagonDef.Seat"/>); etwas Luft, denn sie stehen schräg.</summary>
+    public static readonly float TubFoot = Meshing.Models.CartFloor / 16 - (float)Wagons.Cart.Seat.Y + 0.07f;
+
     /// <summary>Beine angewinkelt, die Hände auf den Schenkeln oder auf den Armlehnen; im Sessel lehnt man sich zurück.</summary>
     public static SeatPose Pose(SeatDef seat)
     {

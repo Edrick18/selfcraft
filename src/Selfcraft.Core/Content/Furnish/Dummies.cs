@@ -13,7 +13,7 @@ public static class Dummies
     {
         DummyPart.Head => OnHead,
         DummyPart.Legs => OnLegs,
-        DummyPart.Torso => [Garments.ShoulderSlot, Garments.CoatSlot, 1, DecoJewels.NeckSlot, DecoJewels.WristSlot, Garments.HandsSlot, 4],
+        DummyPart.Torso => [Garments.ShoulderSlot, Garments.CoatSlot, 1, DecoJewels.NeckSlot, Wardrobe.EmblemSlot, Wardrobe.WaistSlot, DecoJewels.WristSlot, Garments.HandsSlot, 4],
         _ => [.. Slots(DummyPart.Head), .. Slots(DummyPart.Torso), .. Slots(DummyPart.Legs)],
     };
 
@@ -28,7 +28,9 @@ public static class Dummies
         Garments.FaceSlot => 1.65,
         DecoJewels.NeckSlot => 1.42,
         Garments.ShoulderSlot => 1.35,
+        Wardrobe.EmblemSlot => 1.28,
         1 or 4 or Garments.CoatSlot => 1.15,
+        Wardrobe.WaistSlot => 0.95,
         Garments.HandsSlot or DecoJewels.WristSlot => 0.75,
         2 or 5 => 0.5,
         _ => 0.08,

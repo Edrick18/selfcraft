@@ -112,7 +112,7 @@ public sealed partial class FloraPack : ContentPack
         yield return new Recipe(FirstRecipe, new ItemStack(ItemIds.Rope, 1), [FloraIds.WildVine, FloraIds.WildVine, FloraIds.WildVine]) { Shape = "###" };
     }
 
-    public override IEnumerable<ProcessRecipe> Processes() => AllShells().Select(id => new ProcessRecipe(ContainerKind.Mill, id, ItemIds.Lime, 1, 2));
+    public override IEnumerable<ProcessRecipe> Processes() => [.. AllShells().Select(id => new ProcessRecipe(ContainerKind.Mill, id, ItemIds.Lime, 1, 2)), .. MeadowProcesses()];
 
     /// <summary>Jede Muschel gibt in der Handmühle 2 Kalk (Vintage Story: seashell.json).</summary>
     public static IEnumerable<MachineRecipe> MillRecipes() => AllShells().Select(id => new MachineRecipe(ContainerKind.Mill, id, ItemIds.Lime, 2, 4));
@@ -123,12 +123,12 @@ public sealed partial class FloraPack : ContentPack
     [
         FloraIds.TallFern, FloraIds.Rafflesia, FloraIds.RafflesiaBrown, .. Enumerable.Range(0, FloraIds.CrotonColours).Select(FloraIds.Croton), FloraIds.SilverTorch,
         FloraIds.CowSkull, .. AllShells(), FloraIds.WildVine, FloraIds.Papyrus, FloraIds.GlacierIce, FloraIds.PackedGlacierIce,
-        .. NatureStacks(),
+        .. NatureStacks(), .. MeadowStacks(),
     ];
 
     public override string? Source(ushort id)
     {
-        if (!FloraIds.Is(id)) return NatureItems.Help(id);
+        if (!FloraIds.Is(id)) return MeadowItems.Help(id) ?? NatureItems.Help(id);
         if (FloraIds.IsCroton(id)) return "Im Unterholz feucht-heißer Wälder (25 bis 40 °C im Jahresmittel), in Flecken einer Farbe";
         if (FloraIds.IsShell(id))
         {
@@ -158,11 +158,11 @@ public sealed partial class FloraPack : ContentPack
         FloraIds.IsShell(id) ? "Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen"
         : id == FloraIds.WildVine ? "Drei nebeneinander geben ein Seil; an Wände hängen"
         : id == FloraIds.Papyrus ? "Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach"
-        : NatureItems.UsesOf(id);
+        : MeadowItems.UsesOf(id) ?? NatureItems.UsesOf(id);
 
-    public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants(), FloraPages.Nature()];
+    public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants(), FloraPages.Nature(), .. MeadowPages.All()];
 
-    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => FloraIds.Is(id) ? Models.Flora(id, 0) : Nature.Is(id) ? Models.NatureForm(id, 0) : null;
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => FloraIds.Is(id) ? Models.Flora(id, 0) : Nature.Is(id) ? Models.NatureForm(id, 0) : Models.MeadowForm(id);
 
-    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UseFlora(player, pos, block);
+    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UseFlora(player, pos, block) || server.UseElevator(player, pos, block);
 }

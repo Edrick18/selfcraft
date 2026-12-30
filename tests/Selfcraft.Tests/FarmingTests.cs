@@ -113,11 +113,16 @@ public static class FarmingTests
                 var p = feet.Offset(dx, dy, dz);
                 ushort above = a.World.GetBlock(p.Offset(0, 1, 0));
                 ushort here = a.World.GetBlock(p);
-                if (Soil.IsGrass(here) && Soil.Tier(here) > 0 && (above == BlockIds.Air || above == BlockIds.TallGrass) && !Farming.IsHydrated(a.World, p)) soil = p;
+                if ((Soil.IsGrass(here) && Soil.Tier(here) > 0 || Meadow.IsFloor(here)) && (above == BlockIds.Air || above == BlockIds.TallGrass) && !Farming.IsHydrated(a.World, p)) soil = p;
             }
             Assert.True(soil is not null, "Grasboden gefunden");
             var field = soil!.Value;
             var plant = field.Offset(0, 1, 0);
+            if (Meadow.IsFloor(a.World.GetBlock(field))) // Waldboden hackt man nicht (wie in Vintage Story), man gräbt ihn ab: hier steht dann Gras
+            {
+                server.SetBlocks((field, Soil.Grass(1)));
+                Assert.Eventually(() => Soil.IsGrass(a.World.GetBlock(field)), Pump, "Gras statt Waldboden");
+            }
 
             a.SelectSlot(SlotOf(ItemIds.FlintHoe));
             Pump();

@@ -89,7 +89,7 @@ public sealed partial class GameClient
                 break;
             case WagonMoveMsg m:
                 foreach (var p in m.Cars)
-                    if (Wagons.TryGetValue(p.Id, out var moved)) moved.Hear(World, p);
+                    if (Wagons.TryGetValue(p.Id, out var moved)) moved.Hear(World, p, _conn.Waited);
                 break;
             case WagonSeatMsg m:
                 (_wagonSeat, _wish) = (m.WagonId, 0);

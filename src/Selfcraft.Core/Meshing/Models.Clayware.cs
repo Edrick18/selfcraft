@@ -49,7 +49,7 @@ public static partial class Models
         _ when Stowage.RawWare(id) is var jug and not 0 => jug, // Paket Chests
         _ when Content.WaterCans.RawWare(id) is var can and not 0 => can, // Paket Water
         ItemIds.RawCrucible or ItemIds.Crucible or ItemIds.CrucibleMolten => ItemIds.RawCrucible,
-        ItemIds.RawCup or ItemIds.Cup or ItemIds.HerbTea => ItemIds.RawCup,
+        ItemIds.RawCup or ItemIds.Cup or ItemIds.HerbTea or MeadowItems.ChamomileTea or MeadowItems.MintTea or MeadowItems.CoughTea => ItemIds.RawCup,
         ItemIds.RawOilLamp or ItemIds.OilLampEmpty or BlockIds.OilLamp => ItemIds.RawOilLamp,
         ItemIds.RawFlowerPot or Decor.FlowerPot => ItemIds.RawFlowerPot,
         ItemIds.RawFlowerBowl or Decor.FlowerBowl => ItemIds.RawFlowerBowl,
@@ -175,6 +175,7 @@ public static partial class Models
         if (id == Content.WaterCans.Full) return (VT(VesselForms.Water), 6.6f); // Paket Water: Wasser steht bis unter den Rand
         if (Cooking.IsPotMeal(id)) return (MealSurface(Cooking.MealOf(id)), 5.6f);
         if (Cooking.IsBowlMeal(id)) return (MealSurface(Cooking.MealOf(id)), 1.75f);
+        if (MeadowItems.IsTeaCup(id)) return (ItemRegistry.Get(id).Tile, CupFull);
         if (id == ItemIds.HerbTea) return (HealingParts.Tile(HealingParts.TeaSurface), CupFull);
         if (id == ItemIds.Tincture) return (HealingParts.Tile(HealingParts.TinctureSurface), CupFull);
         if (id == ItemIds.HealingDraught) return (HealingParts.Tile(HealingParts.DraughtSurface), CupFull);

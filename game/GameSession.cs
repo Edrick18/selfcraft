@@ -80,6 +80,7 @@ public partial class GameSession : Node3D
     public WorkpieceRenderer Workpieces => _workpieces;
     public RotorRenderer RotorView => _rotors;
     private WireRenderer _wires = null!;
+    private RopeRenderer _ropes = null!;
     public WireRenderer WireView => _wires;
     private EstateRenderer _estate = null!;
     public EstateRenderer EstateView => _estate;
@@ -132,6 +133,7 @@ public partial class GameSession : Node3D
         AnimalMeshes.Prepare();
         _ = System.Threading.Tasks.Task.Run(() =>
         {
+            DrawPickerIcons(); // GameSession.Warm.cs
             Selfcraft.Core.Meshing.ModePictures.Prepare();
             Selfcraft.Core.Meshing.BodyIcons.Prepare();
         });
@@ -152,6 +154,7 @@ public partial class GameSession : Node3D
         _entities.HandOf = id => id != _client.PlayerId ? _others.HandAt(id) : (_player.SeenFromOutside ? _mirror.HandAt(id) : null) ?? _player.LineHand;
         _entities.LeadHandOf = id => id != _client.PlayerId ? _others.LeadHand(id) : (_player.SeenFromOutside ? _mirror.LeadHand(id) : null) ?? _player.WireHand;
         AddChild(_wires);
+        AddChild(_ropes = new RopeRenderer(_client, _renderer) { Hand = _wires.Hand }); // Paket Homeware
         _estate = new EstateRenderer(_client, _renderer);
         AddChild(_estate);
         _displays = new DisplayRenderer(_client, _renderer);
@@ -472,10 +475,11 @@ public partial class GameSession : Node3D
             var feet = _player.WorldPosition.ToBlockPos();
             // Fertig, wenn der Chunk an den Füßen und der darunter gebaut sind. Wer in einem Boot sitzt oder schwebt, hat um sich vielleicht nur Luft.
             var here = feet.Chunk;
-            _loaded = _renderer.IsMeshed(here) && (here.Y <= 0 || _renderer.IsMeshed(here.Offset(0, -1, 0)));
+            _loaded = _windowsWarm && _renderer.IsMeshed(here) && (here.Y <= 0 || _renderer.IsMeshed(here.Offset(0, -1, 0)));
             _hud.SetLoading(!_loaded);
         }
         FollowOptions(); // GameSession.Options.cs
+        WarmWindows(); // GameSession.Warm.cs
         _player.ControlsActive = _loaded && !_hud.ChatOpen && !WindowOpen;
         LetWalk(); // GameSession.Windows.cs
         bool under = EyeUnderwater();
@@ -867,7 +871,8 @@ public partial class GameSession : Node3D
         if (_inventory.IsOpen) item = _inventory.HoveredItem;
         else if (!_pause.Visible)
         {
-            if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
+            if (_player.AimedElevator is not null) item = Selfcraft.Core.Items.MeadowItems.ElevatorPlatform;
+            else if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
             {
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart) item = ItemIds.Cart;
                 else if (e.Kind == Selfcraft.Core.Entities.EntityKind.Boat) item = Boats.Get((BoatKind)e.ItemId).Item;
@@ -1001,6 +1006,11 @@ public partial class GameSession : Node3D
                 _hud.SetLookAt(null);
                 return;
             }
+            if (_player.AimedElevator is { } lift)
+            {
+                _hud.SetLookAt("Aufzugsplattform", BlockMaterials.Icon(Selfcraft.Core.Items.MeadowItems.ElevatorPlatform), state: _player.ElevatorState(lift)); // PlayerController.Elevator.cs
+                return;
+            }
             if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
             {
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart)
@@ -1095,6 +1105,7 @@ public partial class GameSession : Node3D
             if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
             if (OrchardLine(hit.Block, id) is { Length: > 0 } fruit) state = fruit; // Obstbaum (content/Orchard.cs)
             if (ReinforcementLine(hit.Block) is { Length: > 0 } guard) state = guard + (state.Length > 0 ? "\n" + state : ""); // content/Protection.cs
+            if (OverlayLine(hit) is { Length: > 0 } laidOn) state = laidOn + (state.Length > 0 ? "\n" + state : ""); // content/Walls.cs
             ushort pictured = Selfcraft.Core.World.BigGates.Seen(_client.World, hit.Block, id); // großes Tor: Name und Bild vom Angelblock
             _hud.SetLookAt(BlockRegistry.Get(pictured).Name, BlockMaterials.Icon(pictured), need, state);
 

@@ -49,7 +49,7 @@ internal static partial class PlayerShapes
             Core.Content.Forage.ForageIds.Conehat => Circle(1.874f, 0.215f),
             Core.Content.Forage.ForageIds.LargeConehat => Circle(1.874f, 0.27f),
             ItemIds.LinenHood => Hug(1.818f, 0.2365f, 0.2125f, 0.2235f),
-            _ => Hug(1.77f, 0.2085f, 0.2055f, 0.2075f),
+            _ => GarbStrap(o.Hat) ?? Hug(1.77f, 0.2085f, 0.2055f, 0.2075f),
         };
     }
 

@@ -558,3 +558,5 @@ Schneehase
 	Mountain hare
 Wildkaninchen
 	Wild rabbit
+Geschnitzter {0}: {1}
+	Carved {0}: {1}

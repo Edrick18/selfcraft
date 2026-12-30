@@ -280,7 +280,7 @@ public sealed class SwimPace
     public double Value = 1;
 }
 
-public sealed class EntityBody(double halfWidth, double height)
+public sealed partial class EntityBody(double halfWidth, double height)
 {
     /// <summary>Für Tiere und Monster: Im Wasser gehen sie mit diesem Faktor voran.</summary>
     public SwimPace? Swimming { get; init; }
@@ -370,12 +370,13 @@ public sealed class EntityBody(double halfWidth, double height)
         if (jump && Blocked && AtWater) vy = System.Math.Max(vy, Physics.PlayerBody.ClimbOutSpeed); // am Ufer hinauf
 
         MoveAxis(world, 1, vy * dt, out bool hitY);
+        hitY |= HeldByDeck(vy); // Aufzug
         OnGround = hitY && vy < 0;
         if (hitY) vy = 0;
         bool walks = OnGround && StepHeight > 0 && (wishX != 0 || wishZ != 0);
         MoveAxis(world, 0, vx * dt, out bool hitX, walks);
         MoveAxis(world, 2, vz * dt, out bool hitZ, walks);
-        if (walks) StepDown(world);
+        if (walks && Deck is null) StepDown(world);
         Blocked = hitX || hitZ;
         if (hitX) vx = 0;
         if (hitZ) vz = 0;

@@ -16,7 +16,7 @@ public static class WagonServerTests
     private const ushort X = WagonTests.X, Z = WagonTests.Z;
 
     /// <summary>Ein ebener Hof aus Stein, 28 Blöcke lang; die Gleise liegen auf Höhe der Füße.</summary>
-    private sealed class Game : IDisposable
+    internal sealed class Game : IDisposable
     {
         public readonly string Dir;
         public readonly GameServer Server;

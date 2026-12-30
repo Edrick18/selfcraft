@@ -20,8 +20,6 @@ Auf Wiesen, in Wäldern und im Gebirge stehen Blumen in Flecken einer Art. Jede 
 	Flowers grow in patches of one kind in meadows, forests and mountains. Each has its climate: to find one, go where it is as warm, as wet and as wooded as it likes.
 Aus Ton geformt; in der Brenngrube wird sie dicht.
 	Formed from clay; a pit kiln makes it watertight.
-Beifuß
-	Mugwort
 Bienen sammeln daran wie an jeder Blume
 	Bees gather from it as from any flower
 Blaue Lupine
@@ -85,8 +83,6 @@ Im Raster {0} Schachtelhalme und {1} Schilfhalme: {2} Kräuterumschläge
 	In the grid, {0} horsetails and {1} reed stalks: {2} herbal poultices
 in großen Feldern auf offenen Wiesen
 	in large fields on open meadows
-in heißen, trockenen Gegenden
-	in hot, dry country
 in warmer, feuchter Gegend nahe am Wasser
 	near water in warm, humid country
 Katzenminze
@@ -148,9 +144,6 @@ wo es warm und feucht ist (um 23 °C)
 # {0} f.Where, {1} f.Look
 Wächst wild {0}. {1}
 	Grows wild {0}. {1}
-# {0} f.Where, {1} f.Look
-Wächst wild {0}. {1} Abgebaut gibt sie sich selbst; man kann sie wieder einpflanzen oder in Topf und Schale stellen.
-	Grows wild {0}. {1} Breaking it gives the plant itself; it can be replanted or put in a pot or bowl.
 Zwei breite Blätter und ein Bogen kleiner weißer Glöckchen.
 	Two broad leaves and an arc of small white bells.
 # {0} ItemRegistry.Get(Full).Name, {1} (s.Data + 9) / 10

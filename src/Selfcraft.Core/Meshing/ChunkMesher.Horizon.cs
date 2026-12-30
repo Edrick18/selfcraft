@@ -28,6 +28,7 @@ public static partial class ChunkMesher
     private static bool TooSmallForHorizon(ushort id, BlockDef def, ushort below)
     {
         if (SnowLayers.Is(id)) return BlockRegistry.IsOpaque(below);
+        if (Clutter.PieceOf(id) is { } piece) return (piece.In & ClutterPlace.Beach) == 0; // Hausrat in Ruinen; Wale und Wracks am Strand bleiben stehen
         if (def.Render == RenderKind.Plant) return IsGrassLike(def) || BlockIds.IsMushroom(id) || id is BlockIds.Shrub or BlockIds.Vine or BlockIds.BigLeaf or BlockIds.Bromeliad or Content.JoineryIds.Cobweb || BerryBushes.Is(id);
         if (!BlockIds.IsWild(id) || def.Render != RenderKind.Model) return BlockIds.IsRubble(id) || WildStuffs.IsCutCattail(id);
         return !(id is >= BlockIds.CactusStem and <= BlockIds.OrganCactus or >= BlockIds.FallenLog0 and < BlockIds.Stump0 || BlockIds.IsRounded(id));
@@ -57,6 +58,7 @@ public static partial class ChunkMesher
         BlockIds.CattailCut => 0.4f,
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => 0.6f,
         >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count => 0.6f,
+        >= BlockIds.Herb0 and < BlockIds.Herb0 + Content.Herbs.Count => 0.6f,
         _ => 0,
     };
 

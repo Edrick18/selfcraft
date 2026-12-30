@@ -261,12 +261,12 @@ public partial class EntityRenderer : Node3D
             else if (v.IsItem)
             {
                 // Schwebt leicht auf und ab und dreht sich (Teil 7: als 3D-Form).
-                v.Node.Position = _renderer.ToLocal(v.Current) + new Vector3(0, 0.2f + 0.05f * (float)Math.Sin(_time * 2.5 + id), 0);
+                v.Node.Position = _renderer.ToLocal(_client.OnElevator(v.Current)) + new Vector3(0, 0.2f + 0.05f * (float)Math.Sin(_time * 2.5 + id), 0);
                 v.Node.Rotation = new Vector3(0, (float)(_time * 1.2 + id), 0);
             }
             else
             {
-                v.Node.Position = _renderer.ToLocal(v.Current);
+                v.Node.Position = _renderer.ToLocal(own ? v.Current : _client.OnElevator(v.Current));
                 v.Node.Rotation = new Vector3(0, v.Yaw, 0);
                 double dx = v.Current.X - before.X, dz = v.Current.Z - before.Z;
                 double speed = Math.Sqrt(dx * dx + dz * dz) / Math.Max(delta, 1e-4);

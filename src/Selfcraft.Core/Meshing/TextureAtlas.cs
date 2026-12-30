@@ -45,11 +45,15 @@ public static partial class TextureAtlas
     public static (byte R, byte G, byte B, byte A) Pixel(int tile, int x, int y)
     {
         tile = BaseTile(tile); // Abwandlungen (Teil 5) haben die Grundzeichnung ihres Grundbilds
-        if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood, x, y); // Möbel in anderen Hölzern
+        if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood, x * 2, y * 2, GrainOf(oak)); // Möbel in anderen Hölzern
+        if (MeadowTexel(tile, x * 2, y * 2) is { } meadow) return meadow; // Kräuter, Waldboden (TextureAtlas.Meadow.cs)
         if (WareTexel(tile, x * 2, y * 2) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
+        if (OverlayTexel(tile, x * 2, y * 2) is { } over) return over; // Auflagen auf Blockflächen (TextureAtlas.Overlays.cs)
+        if (FindTexel(tile, x * 2, y * 2) is { } find) return find; // weiterer Zierat (TextureAtlas.ClutterFinds.cs)
         if (BigGates.IsIconTile(tile)) return ModelIconCoarse(tile, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete
         if (FurnishPack.OwnTexel(tile, x * 2, y * 2) is { } furnish) return furnish; // Möbel und Metall
+        if (HomePack.OwnTexel(tile, x * 2, y * 2) is { } home) return home; // Textilien und Einrichtung
         if (NatureCoarse(tile, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         double n = Hashing.Unit(tile * 7919, x, y, 1) * 2 - 1;      // -1..1 pro Pixel
         double n2 = Hashing.Unit(tile * 7919, x / 2, y / 2, 2) * 2 - 1; // gröber

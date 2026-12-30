@@ -25,7 +25,7 @@ public partial class DisplayRenderer
         s.Stand.Position = new Vector3(0.5f, Models.DummyLift(FurnishIds.PartOf(block)) / 16f, 0.5f);
         s.Stand.Rotation = new Vector3(0, Mathf.Pi - FurnishIds.Facing(block) * Mathf.Pi / 2, 0); // sie schaut den an, der sie hingestellt hat
         s.Stand.SetBrightness(StandBrightness(s.Light));
-        s.Stand.SetWorn([.. items.Take(ArmorRules.Slots).Select(i => i.Id)], [.. items.Skip(ArmorRules.Slots)]);
+        s.Stand.SetWorn([.. items.Take(ArmorRules.Slots).Select(Core.World.Outfit.WornId)], [.. items.Skip(ArmorRules.Slots)]);
         s.Parts = s.Stand.PieceCount;
         s.Node.Mesh = null;
         s.Node.Position = _renderer.ToLocal(pos);

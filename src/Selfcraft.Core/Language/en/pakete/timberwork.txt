@@ -1,9 +1,24 @@
+Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken und Papier bekommt man dabei zurück und kann sie woanders ansetzen.
+	Everything else is scraped off with a knife or chisel. Moss, lichen, mould, fungi, barnacles and paper come back to you that way, ready to be put somewhere else.
+Alte Zeichen
+	Old symbols
 An eine Seite geklickt: ein waagerechter Balken, der von der Fläche wegläuft. Über festem Boden liegt er unten, sonst oben unter der Decke.
 	Clicked on a side: a horizontal beam running away from that face. Above solid ground it lies at the bottom, otherwise at the top under the ceiling.
 Angespitzte Stämme als Wehrzaun. Palisaden schließen von selbst an ihre Nachbarn an, auch um Ecken, und wachsen übereinander zu höheren Wänden.
 	Sharpened trunks as a defensive wall. Palisades connect to their neighbours on their own, around corners too, and stack into higher walls.
 Auf Boden oder Decke geklickt: ein Pfosten.
 	Clicked on floor or ceiling: a post.
+Auf jede Seite eines Blocks passt eine Auflage: Moos, Schmutz, abgebröckelter Putz, eine Zeichnung. Sie nimmt keinen Platz weg, Möbel stehen einfach davor. Auf Treppen, Halbblöcken und gemeißelten Blöcken folgt sie der Form. Fällt der Block, ist sie weg.
+	Every side of a block can carry one covering: moss, grime, crumbling plaster, a drawing. It takes up no space, furniture simply stands in front of it. On stairs, slabs and chiselled blocks it follows the shape. When the block goes, so does the covering.
+# {0} BlockRegistry.Get(block).Name
+Auf {0} hält das nicht.
+	That does not stick to {0}.
+# {0} BlockRegistry.Get(block).Name
+Auf {0} hält keine Farbe.
+	Paint does not stick to {0}.
+# {0} six[f]
+Auflage {0} gibt es nicht
+	There is no covering {0}
 Aus allen zwölf Hölzern: voller Block, aus vier gespaltenen Vierteln gefügt, mit oder ohne Rinde. Er legt sich wie ein Stamm. Eckstämme schließen Wände daraus wie beim Blockhaus, mit überstehenden Enden.
 	From all twelve woods: a full block joined from four split quarters, with or without bark. It lies down like a log. Corner logs close walls made of them like a log cabin, with the ends sticking out.
 Aus Eiche und Kiefer. Sie schließen an Palisaden und feste Blöcke an und bilden auch Ecken. Übereinander gestapelt wird die Wand höher, nur die oberste Lage hat Spitzen.
@@ -18,22 +33,46 @@ Banner
 	Banners
 Banner, Tapeten und schöne Möbel
 	Banners, wallpaper and fine furniture
+Bemalen, Bewuchs und Reliefs
+	Painting, growth and reliefs
+Bewuchs und Spuren
+	Growth and tracks
 Blaues Turmbanner
 	Blue tower banner
 Blümchentapete
 	Flower wallpaper
+Da ist keine Wand.
+	There is no wall there.
+Da ist schon etwas: erst abwischen oder abkratzen.
+	Something is there already: wipe or scrape it off first.
+Da steht ein Block davor.
+	There is a block in front of it.
 Damasttapete
 	Damask wallpaper
 Das Banner braucht eine Wand oder festen Boden.
 	The banner needs a wall or solid ground.
+Das gehört jemand anderem.
+	That belongs to someone else.
 Die Tapete braucht eine feste Wand.
 	Wallpaper needs a solid wall.
+# {0} cost
+Dieses Muster kostet {0} Stück.
+	This pattern uses up {0} pieces.
 Dünne Schichten auf einer Wand, nicht auf Boden und Decke. In einer Zimmerecke zeigt die Ecke beide Wände. Abgeschlagen kommt die Bahn zurück; fällt die Wand, fällt auch sie.
 	Thin layers on a wall, not on floor or ceiling. In a room corner the corner shows both walls. Broken off, the sheet comes back; if the wall goes, it falls too.
+Ein Relief braucht einen vollen Block aus Stein.
+	A relief needs a full block of stone.
+Ein Relief glättet nur der Meißel.
+	Only a chisel can smooth a relief.
 Ein Stamm und die Säge geben drei Balken. An den Boden oder die Decke gesetzt steht er als Pfosten, an eine Seite gesetzt liegt er waagerecht. Mit Umschalt wird es eine schräge Strebe.
 	One log and the saw give three beams. Set on floor or ceiling it stands as a post, set on a side it lies flat. With sneak it becomes a slanted brace.
 Eine dünne Schicht, die an einer Wand klebt. In Zimmerecken legt sie sich von selbst um die zweite Wand.
 	A thin layer that sticks to a wall. In room corners it wraps around the second wall on its own.
+Fundorte
+	Where to find them
+# {0} look.Wide, {1} look.High, {2} why
+Für dieses Bild ist hier kein Platz: Es braucht {0} × {1} freie Felder. {2}
+	There is no room for this picture here: it needs {0} × {1} free faces. {2}
 Gesteppte Leinenbespannung
 	Quilted linen lining
 Gestreifte Tapete
@@ -42,19 +81,39 @@ Grünes Baumbanner
 	Green tree banner
 Holztisch mit polierter Marmorplatte, gemeißelt aus dem Block und aufgelegt.
 	Wooden table with a polished marble top, chiselled from the block and laid on.
+Höhlenmalerei
+	Cave painting
+In alten Ruinen wachsen Moos, Flechten und Schimmel an den Mauern, es hängen Rostfahnen und Papierfetzen daran, und jemand hat Tage gezählt. Selten steht man tief in einer Höhle vor Malereien aus Ocker und Kohle.
+	In old ruins moss, lichen and mould grow on the walls, streaks of rust and scraps of paper hang there, and someone has counted days. Rarely, deep in a cave, you find yourself in front of paintings in ochre and charcoal.
+In Ruinen zerfallen morsche Kisten, Fässer und Möbel sonst zu nichts. Die Brechstange holt alte Bretter heraus. Wer das Stück ganz haben will, stellt es vorher mit Pechleim wieder her.
+	In ruins, rotten crates, barrels and furniture otherwise crumble to nothing. The crowbar recovers old boards. To keep the piece whole, restore it with pitch glue first.
 # {0} wood.Name
 Kanthölzer aus {0}
 	{0} squared timbers
 Karotapete
 	Plaid wallpaper
+Kreide malt weiß, Holzkohle schwarz, Hämatit rostrot, Limonit goldgelb. Nimm eines davon in die Hand, wähle mit F ein Bild und klicke mit der rechten Maustaste auf Stein, Holz oder Ziegel. Große Bilder reichen über mehrere Blöcke, dafür muss die Wand dort frei sein. Nur manchmal ist danach ein Stück aufgebraucht.
+	Chalk paints white, charcoal black, hematite rust red, limonite golden yellow. Take one of them in your hand, pick a picture with F and right-click on stone, wood or brick. Large pictures span several blocks, so the wall has to be free there. Only now and then does it use up a piece.
+Kritzeleien
+	Scribbles
 Leinenbespannung
 	Linen lining
 Lila Kronenbanner
 	Purple crown banner
+Malen
+	Painting
 Marmortische und rosa Stuhl
 	Marble tables and pink chair
+Meißel in die Hand, Hammer in die Nebenhand: Umschalt und F öffnet die Reliefs, Rechtsklick schlägt das gewählte in einen vollen Block aus Stein. Es hat die Farbe des Gesteins. Mit der linken Taste meißelst du wie immer Würfel heraus.
+	Chisel in hand, hammer in the off hand: Shift and F opens the reliefs, right-click carves the chosen one into a full block of stone. It has the colour of the rock. The left button still chisels out cubes as always.
+Mit dem Messer in einen geschälten Stamm geschnitten: Rechtsklick auf den stehenden oder liegenden Stamm, F wählt das Muster. Ein geschnitzter Stamm lässt sich noch einmal anders schnitzen.
+	Cut into a stripped log with a knife: right-click on the standing or lying log, F picks the pattern. A carved log can be carved again with a different one.
+Mit dem Messer schnitzt du in geschälte Stämme zehn Muster, vom Säulenfuß bis zum Säulenkopf: F wählt, Rechtsklick schnitzt.
+	With a knife you carve ten patterns into stripped logs, from column base to column capital: F picks, right-click carves.
 Mit Umschalt: eine schräge Strebe, die von der angeklickten Seite wegsteigt. Unter einem Balken reicht sie bis zu ihm.
 	With sneak: a slanted brace rising away from the clicked side. Under a beam it reaches up to it.
+Moos, Flechten, Schimmel, tote Pilze und Seepocken, dazu Schmutz, Erde, Kiesel, Staub, Rost, Papier und Putz in zehn Farben: in die Hand nehmen, mit F das Muster wählen, Rechtsklick. Der Spurenstempel drückt Fußspuren in den Boden.
+	Moss, lichen, mould, dead fungi and barnacles, plus grime, soil, pebbles, dust, rust, paper and plaster in ten colours: take it in your hand, pick the pattern with F, right-click. The track stamp presses footprints into the ground.
 # {0} wood.Name
 Palisade aus {0}
 	{0} palisade
@@ -65,6 +124,10 @@ Palisaden
 	Palisades
 Rankentapete
 	Vine wallpaper
+Rechtsklick auf einen Balken nimmt ihn heil ab und legt ihn ins Gepäck. Auf einen Block geklickt, an dem mehrere sitzen, nimmt sie zuerst den, der zuletzt gesetzt wurde. Mit der linken Taste hebelt sie Bretter, Balken und Kisten schneller los als das Beil. Stämme spaltet sie nicht.
+	Right-click a beam to take it off in one piece and put it in your pack. Clicked on a block that carries several, it takes the last one placed first. With the left button it pries boards, beams and crates loose faster than the axe. It does not split logs.
+Reliefs und geschnitzte Stämme
+	Reliefs and carved logs
 Rosa Stuhl
 	Pink chair
 Rotes Sonnenbanner
@@ -95,6 +158,8 @@ Tisch mit weißer Marmorplatte
 	Table with white marble top
 Tuch in zwei Farben an einer Stange. Auf den Boden gestellt oder an eine Wand gehängt.
 	Cloth in two colours on a pole. Stand it on the floor or hang it on a wall.
+Verstärkte Blöcke lassen sich nicht beschnitzen.
+	Reinforced blocks cannot be carved.
 # {0} wood.Name
 Viertelstämme aus {0}
 	{0} quarter logs
@@ -102,3 +167,7 @@ Viertelstämme und Kanthölzer
 	Quarter logs and squared timbers
 Weißes Rautenbanner
 	White lozenge banner
+Wieder abmachen
+	Taking it off again
+Zeichnungen, Schmutz, Staub, Erde, Kiesel und Fußspuren wischt ein Linksklick mit der leeren Hand weg.
+	A left click with an empty hand wipes away drawings, grime, dust, soil, pebbles and footprints.

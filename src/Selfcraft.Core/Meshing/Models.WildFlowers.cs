@@ -13,7 +13,7 @@ public static partial class Models
 
     private static int Wf(Swatch s) => WaterArt.Tile(s);
 
-    private static List<ModelBox> WildFlowerBoxes(WildFlower f) => f.Form switch
+    private static List<ModelBox> WildFlowerBoxes(WildFlower f) => Herbs.Is(f.Id) ? HerbBoxes(f) : f.Form switch
     {
         FlowerForm.Catmint => WfCatmintForm(),
         FlowerForm.Forgetmenot => WfForgetmenotForm(),

@@ -1,5 +1,3 @@
-Erde
-	Soil
 Bauen mit Erde
 	Building with earth
 Ein festes Haus am ersten Tag: Aus Erde, Sand und Stöcken baust du Wände, Schornstein und Dach, ohne Werkzeug und ohne Metall.

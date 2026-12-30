@@ -313,7 +313,7 @@ public partial class PlayerController
         {
             var worn = new ushort[_mirrorArmor.Length];
             var builds = new int[ArmorRules.ArmorSlots];
-            for (int i = 0; i < worn.Length; i++) worn[i] = _mirrorArmor[i].Id;
+            for (int i = 0; i < worn.Length; i++) worn[i] = Core.World.Outfit.WornId(_mirrorArmor[i]);
             for (int i = 0; i < builds.Length; i++) builds[i] = ArmorParts.IsAssembled(worn[i]) ? _mirrorArmor[i].Extra : 0;
             mirror.SetWorn(me, worn, builds);
         }

@@ -1,0 +1,16 @@
+anbringen
+	apply
+Auflage abwischen
+	wipe off covering
+malen
+	paint
+mit Umschalt Relief wählen
+	hold Shift to pick a relief
+Muster wählen
+	pick pattern
+Relief meißeln
+	carve relief
+Schnitzen
+	Carving
+schnitzen
+	carve

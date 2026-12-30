@@ -591,6 +591,8 @@ public static class MotionTests
         {
             ToolKind.Scythe => 0.95f,
             ToolKind.Hoe or ToolKind.Axe or ToolKind.Pickaxe or Selfcraft.Core.Content.OreIds.ProspectingPick => 0.75f,
+            _ when MoreCrystals.Is(id) => 0.62f, // Kristallgruppen: schräge Spitzen
+            var kind when kind == Crowbars.Kind => 0.75f, // Gruppe Wiese: lang wie ein Hackenstiel
             _ => 0.6f,
         };
         var tooBig = new List<string>(); // alle auf einmal nennen, nicht nur den ersten

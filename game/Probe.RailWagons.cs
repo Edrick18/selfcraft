@@ -500,7 +500,11 @@ public partial class Probe
         {
             var train = await MakeTrain(s, feet, -8);
             await Until(() => bernd.Wagons.Count == 4, 8, "Bernd sieht den Zug");
-            bernd.SendMove(train[0].ToWorld(new Vec3d(-1.6, 0, 0.4)) with { Y = feet.Y }, 0, 0);
+            var beside = train[0].ToWorld(new Vec3d(-1.6, 0, 0.4)) with { Y = feet.Y };
+            double far = (beside - bernd.StartPosition).Length;
+            Note($"Bernd kommt {far:0} Blöcke entfernt an");
+            for (int step = 1, steps = (int)Math.Ceiling(far / 30); step <= steps; step++) // in Schritten: Der Server nimmt keinen Sprung über 40 Blöcke an
+                bernd.SendMove(bernd.StartPosition + (beside - bernd.StartPosition) * ((double)step / steps), 0, 0);
             await Seconds(0.3);
             bernd.UseEntity(train[0].Id, true);
             await Until(() => bernd.Riding?.Id == train[0].Id, 5, "Bernd steht auf der Lok");
@@ -512,6 +516,13 @@ public partial class Probe
             s.Player.Body.Pitch = -0.1;
             await Seconds(0.8);
             Shot("lore_mit_1_hinter_bernd");
+            foreach (var (name, pitch) in new[] { ("lore_mit_1b_knie", -0.6), ("lore_mit_1c_knie_steil", -1.1) }) // ohne Trichter darüber
+            {
+                s.Player.Body.Pitch = pitch;
+                await Seconds(0.4);
+                Shot(name);
+            }
+            s.Player.Body.Pitch = -0.1;
             await WagonShot(s, train[0], new Vec3d(-2.3, 1.5, -0.6), new Vec3d(0, 0.9, 0.3), "lore_mit_2_bernd_links");
             await WagonShot(s, train[0], new Vec3d(2.1, 1.7, 0.9), new Vec3d(0, 0.8, 0.2), "lore_mit_3_bernd_rechts");
             _mateDrive = 1;
@@ -558,7 +569,7 @@ public partial class Probe
     {
         if (_boatMate is null) return;
         _boatMate.DriveWagon(_mateDrive);
-        _boatMate.GlideWagons(Math.Min(GetProcessDeltaTime(), 0.1));
+        _boatMate.GlideWagons(Math.Min(GetProcessDeltaTime(), 0.5)); // wie im Spiel (PlayerController.LongestFrame), sonst verlöre er in jedem langen Bild Strecke
     }
 
     private async Task WagonPages(GameSession s)

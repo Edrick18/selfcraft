@@ -45,8 +45,6 @@ breit
 	{0} shaft power
 Maschine
 	Machine
-Antrieb
-	Drive
 zwei Blöcke
 	Two blocks
 Genau arbeiten

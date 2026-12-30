@@ -36,6 +36,9 @@ public sealed partial class PlayerModel : Node3D
         Joint(Bone.KneeLeft, Joint(Bone.HipLeft, this));
         Joint(Bone.SkirtRight, this); // Rockbahnen des Kittels
         Joint(Bone.SkirtLeft, this);
+        Joint(Bone.CloakRight, this);
+        Joint(Bone.CloakLeft, this);
+        Joint(Bone.CloakSeat, this); // der Umhang unter der Hüfte, nur im Stehen und Gehen
         Apply(look);
     }
 
@@ -110,6 +113,7 @@ public sealed partial class PlayerModel : Node3D
         CarryBags(true);
         Swing(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, angle);
         Swing(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, -angle);
+        WalkCloak(angle);
     }
 
     public void SetBrightness(float brightness)

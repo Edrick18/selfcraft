@@ -403,8 +403,17 @@ public static partial class BlockMaterials
         }
         """;
 
+    /// <summary>Farbtöne der Auflagen im Shader (<see cref="Overlays.HueRgb"/>), umgerechnet wie die Kacheln beim Lesen.</summary>
+    private static string OverlayHues()
+    {
+        static double Linear(byte v) => v / 255.0 is var s && s <= 0.04045 ? s / 12.92 : System.Math.Pow((s + 0.055) / 1.055, 2.4);
+        var hues = Enumerable.Range(0, Overlays.HueCount).Select(Overlays.HueRgb)
+            .Select(c => System.FormattableString.Invariant($"vec3({Linear(c.R):0.00000}, {Linear(c.G):0.00000}, {Linear(c.B):0.00000})"));
+        return $"const vec3 OVERLAY_HUES[{Overlays.HueCount}] = {{ {string.Join(", ", hues)} }};\n";
+    }
+
     /// <summary>Was Chunks und Fernland beim Festen gemeinsam haben, damit man ihre Grenze nicht sieht: gemaltes Gras, Nässe und das Licht der Sonne.</summary>
-    private static readonly string Ground = System.FormattableString.Invariant($"const float GROWTH_FROM = {ChunkMesher.GrowthFrom}.0, GROWTH_STEPS = {ChunkMesher.GrowthSteps}.0, GROWTH_HIDES = {ChunkMesher.GrowthHides:0.000}, TUFT_GREENEST = {TextureAtlas.TuftGreenest}.0, TUFT_RIPENS = {TextureAtlas.TuftRipens:0.000};\n") + """
+    private static readonly string Ground = OverlayHues() + System.FormattableString.Invariant($"const float GROWTH_FROM = {ChunkMesher.GrowthFrom}.0, GROWTH_STEPS = {ChunkMesher.GrowthSteps}.0, GROWTH_HIDES = {ChunkMesher.GrowthHides:0.000}, OVERLAY_FROM = {ChunkMesher.OverlayFrom}.0, OVERLAY_TILE = {BlockRegistry.TileOverlay0}.0, TUFT_GREENEST = {TextureAtlas.TuftGreenest}.0, TUFT_RIPENS = {TextureAtlas.TuftRipens:0.000};\n") + """
         uniform vec4 growth_look; // hohes Gras: mittlere Farbe der Halme und welchen Teil eines Blocks eine Fläche des Büschels füllt (GrowthLook)
         uniform float growth_ripe; // welcher Teil davon mitten im Herbst strohig ist
         const float TUFT_VIVID = 0.055; // so viel mehr Farbkraft als der Rasen (green_keep) haben die Spitzen hohen Grases
@@ -432,6 +441,19 @@ public static partial class BlockMaterials
             float seen = 1.0 - exp(-dense * GROWTH_HIDES * growth_look.a * sqrt(1.0 - rise * rise) / rise);
             grown = mix(step(block_hash(vec3(floor(world_pos.xz * 2.0), 61.0)), seen), seen, coarse);
             return mix(albedo, strawy(tinted_as(growth_look.rgb, tint, TUFT_VIVID * 0.5, coarse), growth_ripe * ripening(tint) / TUFT_RIPENS), grown);
+        }
+
+        // Auflage auf einer Blockfläche (ChunkMesher.Overlays.cs): Bild, Farbton und Lage stecken in einer Zahl
+        vec4 overlay_on(vec2 uv, float code) {
+            float k = floor(code - OVERLAY_FROM + 0.5);
+            float pose = mod(k, 8.0);
+            k = floor(k / 8.0);
+            int hue = int(mod(k, 16.0) + 0.5);
+            if (pose > 3.5) uv.x = 1.0 - uv.x;
+            float turn = mod(pose, 4.0);
+            uv = turn < 0.5 ? uv : turn < 1.5 ? vec2(uv.y, 1.0 - uv.x) : turn < 2.5 ? 1.0 - uv : vec2(1.0 - uv.y, uv.x);
+            vec4 over = tile_color(clamp(uv, 0.001, 0.999), OVERLAY_TILE + floor(k / 16.0));
+            return vec4(over.rgb * OVERLAY_HUES[hue], over.a);
         }
 
         // Teil 9: nass unter freiem Himmel: dunkler und satter, Oberseiten stärker
@@ -508,14 +530,20 @@ public static partial class BlockMaterials
             vec3 albedo = tinted_as(c.rgb, UV2.y, tuft ? TUFT_VIVID * plant_v : plant_v, coarse);
             if (tuft && autumn > 0.0) albedo = strawy(albedo, step(1.0 - ripening(UV2.y), (c.a * 255.0 - TUFT_GREENEST) / (255.0 - TUFT_GREENEST)));
             // Erz liegt durchsichtig auf dem Gestein, in dem es steckt (ChunkMesher.Minerals.cs)
-            if (block_tone.z > 0.5 && block_tone.z < GROWTH_FROM - 0.5) {
+            float laid = 0.0;
+            if (block_tone.z > 0.5 && block_tone.z < OVERLAY_FROM - 0.5) {
                 vec4 ore = tile_color(UV, block_tone.z);
                 albedo = mix(albedo, ore.rgb, ore.a);
+                laid = ore.a;
+            }
+            else if (block_tone.z > 0.5 && block_tone.z < GROWTH_FROM - 0.5) {
+                vec4 over = overlay_on(UV, block_tone.z);
+                albedo = mix(albedo, over.rgb, over.a);
             }
             // Teil 29: Laubstreu nur auf Oberseiten von Blöcken (nicht auf Pflanzen, Laub oder Halmen)
             float lit = litter_of(UV2.y);
             if (lit > 0.0 && leaf_v < 0.5 && plant_v < 0.001 && world_normal.y > 0.9 && abs(fract(world_pos.y + 0.5) - 0.5) < 0.02)
-                albedo = litter_on(albedo, c.rgb, lit, coarse);
+                albedo = mix(litter_on(albedo, c.rgb, lit, coarse), albedo, laid); // was als Waldboden gemalt ist, bleibt (Meadow.FloorCover)
             float grown = 0.0;
             if (block_tone.z > GROWTH_FROM - 0.5) albedo = growth_on(albedo, (block_tone.z - GROWTH_FROM) / GROWTH_STEPS, UV2.y, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
             albedo = wet_on(albedo, col.g);
@@ -1162,7 +1190,7 @@ public static partial class BlockMaterials
         if (mipmaps)
         {
             img.GenerateMipmaps();
-            if (!Minerals.IsCoverTile(tile)) KeepCoverage(img); // Erz auf Gestein wird gemischt, nicht ausgeschnitten
+            if (!Minerals.IsCoverTile(tile) && !Overlays.IsCoverTile(tile)) KeepCoverage(img); // Erz auf Gestein wird gemischt, nicht ausgeschnitten
         }
         return img;
     }

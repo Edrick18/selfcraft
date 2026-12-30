@@ -19,6 +19,9 @@ Leben in den ersten 10 s (eine Anwendung) und Leben/s in Dauerfolge (20 s lang o
 | Kräuterumschlag | Steinzeit | 2 | 3 | 20 | 2,5 | 5 | 3,1 | 1,1 | 0,5 | 4 Schafgarbe (oder 3 und 1 Lavendel) und 2 Schilfhalme geben 2 |
 | Leinenverband | Kupferzeit | 3 | 3,5 | 16 | 2,3 | 6,5 | 4,7 | 1,8 | 1 | 1 Leinen gibt 4, mit dem Messer geschnitten |
 | Heilkräutertee | Kupferzeit | 0 | 5 | 30 | 1,5 | 5 | 1,4 | 0,4 | 0,4 | 2 Kräuter, 1 l Wasser; wärmt um 1,5 °C |
+| Kamillentee | Kupferzeit | 0 | 6 | 48 | 1,5 | 6 | 1,1 | 0,3 | 0,4 | 2 Kamille, 1 l Wasser; wärmt um 1,5 °C |
+| Minztee | Kupferzeit | 0 | 5 | 16 | 1,5 | 5 | 2,7 | 0,8 | 0,4 | 2 Minze, 1 l Wasser; wärmt um 0,5 °C |
+| Hustentee | Kupferzeit | 0 | 5 | 45 | 1,5 | 5 | 1,0 | 0,3 | 0,4 | 2 Thymian, Salbei, Huflattich oder Andorn, 1 l Wasser; wärmt um 3 °C |
 | Wundsalbe | Bronzezeit | 2 | 6 | 30 | 3 | 8 | 3,4 | 1,0 | 3,7 | Schüssel (bleibt), Talg, Schafgarbe, Wachs |
 | Honigverband | Bronzezeit | 3,5 | 4 | 15 | 2,1 | 7,5 | 5,6 | 2,3 | 3 | Leinenverband, Honigwabe |
 | Kräutertinktur | Bronzezeit | 3,5 | 4 | 14 | 1,8 | 7,5 | 5,8 | 2,7 | 6,2 | 1 l Wodka und 2 Kräuter geben 2 Becher; Rausch 0,08 |

@@ -74,7 +74,7 @@ public static class GroundPiles
     public static bool IsGoods(ushort item) => FireRules.GroundLayout(item).Spots == 0 && Layout(item).Spots > 0;
 
     /// <summary>Liegt es als sein Körper am Boden (<c>Models.EmitGoods</c>)? Volle Becher stehen dagegen wie die leeren (<c>Models.Shown</c>).</summary>
-    public static bool LiesDown(ushort item) => IsGoods(item) && Drinks.ByCup(item) is null && HealingTinctures.ByCup(item) is null && item != ItemIds.HerbTea;
+    public static bool LiesDown(ushort item) => IsGoods(item) && Drinks.ByCup(item) is null && HealingTinctures.ByCup(item) is null && item != ItemIds.HerbTea && !MeadowItems.IsTeaCup(item);
 
     /// <summary>
     /// Alles, was kein Block ist. Ausgenommen ist, was mit Umschalt und Rechtsklick schon etwas anderes tut: Taschen und Eimer stehen für sich, Trockengras

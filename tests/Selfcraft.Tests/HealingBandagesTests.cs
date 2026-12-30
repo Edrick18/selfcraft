@@ -70,10 +70,13 @@ public static class HealingBandagesTests
         Assert.True(CostPerUse(ItemIds.WoundSalve) > CostPerUse(ItemIds.LinenBandage), "Salbe kostet mehr als der Leinenverband");
     }
 
+    /// <summary>Das Rezept der Reihe; Umschlag und Salbe gehen auch mit Ringelblume, Arnika und Zistrose (<see cref="MeadowItems"/>).</summary>
+    private static Recipe Way(ushort id) => Recipes.All.Single(r => r.Output.Id == id && r.Id < MeadowItems.FirstRecipe);
+
     /// <summary>Preis eines Stücks in Rohstoffen: Verbände der Reihe zählen mit dem, was in ihnen steckt; der Kasten geteilt durch seine Anwendungen.</summary>
     private static float CostPerUse(ushort id)
     {
-        var recipe = Recipes.All.Single(r => r.Output.Id == id);
+        var recipe = Way(id);
         float units = 0;
         for (int i = 0; i < recipe.Inputs.Length; i++)
             units += recipe.Amount(i) * (All.Contains(recipe.Inputs[i]) ? CostPerUse(recipe.Inputs[i]) : 1);
@@ -88,17 +91,17 @@ public static class HealingBandagesTests
         foreach (ushort id in All) Assert.Equal(1, mine.Count(r => r.Output.Id == id), $"{Name(id)}: genau ein Rezept");
         Recipes.CheckDistinct(); // keine gleichen Zutaten wie ein anderes Rezept
 
-        bool Has(ushort id, params ushort[] inputs) => inputs.All(i => Recipes.All.Single(r => r.Output.Id == id).Inputs.Contains(i));
+        bool Has(ushort id, params ushort[] inputs) => inputs.All(i => Way(id).Inputs.Contains(i));
         Assert.True(Has(ItemIds.LinenBandage, ItemIds.Linen), "Leinenverband aus Leinen");
         Assert.True(Has(ItemIds.WoundSalve, ItemIds.Bowl, ItemIds.Tallow, ItemIds.HerbYarrow, ItemIds.Beeswax), "Wundsalbe: Schüssel, Fett, Schafgarbe, Bienenwachs");
         Assert.True(Has(ItemIds.HoneyBandage, ItemIds.LinenBandage, ItemIds.Honeycomb), "Honigverband: Leinenverband und Honigwabe");
-        var waxed = Recipes.All.Single(r => r.Output.Id == ItemIds.WaxedBandage);
+        var waxed = Way(ItemIds.WaxedBandage);
         Assert.True(Has(ItemIds.WaxedBandage, ItemIds.Linen, ItemIds.Beeswax) && waxed.Tool == ToolKind.Needle, "Gewachster Verband: Leinen, Wachs und Nähzeug");
-        var kit = Recipes.All.Single(r => r.Output.Id == ItemIds.FirstAidKit);
+        var kit = Way(ItemIds.FirstAidKit);
         Assert.True(Has(ItemIds.FirstAidKit, ItemIds.IronPlate, ItemIds.WaxedBandage) && kit.Amount(Array.IndexOf(kit.Inputs, ItemIds.WaxedBandage)) == 8,
             "Verbandskasten: Eisenblech und acht Gewachste Verbände");
         Assert.True(!kit.Inputs.Contains(ItemIds.CopperPlate) && !kit.Inputs.Contains(ItemIds.BronzePlate), "Kupfer und Bronze reichen für den Kasten nicht");
-        var sterile = Recipes.All.Single(r => r.Output.Id == ItemIds.SterileBandage);
+        var sterile = Way(ItemIds.SterileBandage);
         Assert.True(Has(ItemIds.SterileBandage, ItemIds.WaxedBandage, ItemIds.CupVodka) && sterile.Output.Count == 2
             && sterile.Amount(Array.IndexOf(sterile.Inputs, ItemIds.WaxedBandage)) == 2 && sterile.Amount(Array.IndexOf(sterile.Inputs, ItemIds.CupVodka)) == 1,
             "Steriler Verband: zwei Gewachste Verbände und ein Becher Wodka geben zwei");
@@ -118,7 +121,7 @@ public static class HealingBandagesTests
     {
         foreach (ushort id in All)
         {
-            var recipe = Recipes.All.Single(r => r.Output.Id == id);
+            var recipe = Way(id);
             var grid = Grid(recipe);
             var found = Recipes.Match(grid, out int toolSlot, out int[] take);
             Assert.True(found is not null && found.Id == recipe.Id, $"{Name(id)}: das Raster ergibt das Rezept");
@@ -129,18 +132,18 @@ public static class HealingBandagesTests
             else Assert.True(toolSlot == recipe.ToolCell && take[toolSlot] == 0, $"{Name(id)}: das Werkzeug bleibt liegen");
         }
         // wie in Vintage Story: ein Leinen gibt vier Verbände, geschnitten mit dem Messer
-        Assert.True(Recipes.All.Single(r => r.Output.Id == ItemIds.LinenBandage) is { Output.Count: 4, Tool: ToolKind.Knife, Inputs.Length: 1 } cut && cut.Amount(0) == 1, "vier Leinenverbände aus einem Leinen");
+        Assert.True(Way(ItemIds.LinenBandage) is { Output.Count: 4, Tool: ToolKind.Knife, Inputs.Length: 1 } cut && cut.Amount(0) == 1, "vier Leinenverbände aus einem Leinen");
         // Verbandskasten fängt voll an
-        Assert.Equal(0, Recipes.All.Single(r => r.Output.Id == ItemIds.FirstAidKit).Output.Data, "der Kasten ist voll");
+        Assert.Equal(0, Way(ItemIds.FirstAidKit).Output.Data, "der Kasten ist voll");
         // Ohne Nähzeug und mit zu wenig Leinen gibt es keinen Gewachsten Verband
-        var noNeedle = Grid(Recipes.All.Single(r => r.Output.Id == ItemIds.WaxedBandage));
+        var noNeedle = Grid(Way(ItemIds.WaxedBandage));
         noNeedle[Array.FindIndex(noNeedle, s => s.Id == ItemIds.SewingKit)] = ItemStack.Empty;
         Assert.True(Recipes.Match(noNeedle) is null || Recipes.Match(noNeedle)!.Output.Id != ItemIds.WaxedBandage, "ohne Nähzeug kein Gewachster Verband");
-        var oneLinen = Grid(Recipes.All.Single(r => r.Output.Id == ItemIds.WaxedBandage));
+        var oneLinen = Grid(Way(ItemIds.WaxedBandage));
         int linen = Array.FindIndex(oneLinen, s => s.Id == ItemIds.Linen);
         oneLinen[linen] = oneLinen[linen] with { Count = 1 };
         Assert.True(Recipes.Match(oneLinen) is null, "ein Leinen reicht nicht");
-        var fewBandages = Grid(Recipes.All.Single(r => r.Output.Id == ItemIds.FirstAidKit));
+        var fewBandages = Grid(Way(ItemIds.FirstAidKit));
         int waxedSlot = Array.FindIndex(fewBandages, s => s.Id == ItemIds.WaxedBandage);
         fewBandages[waxedSlot] = fewBandages[waxedSlot] with { Count = 4 };
         Assert.True(Recipes.Match(fewBandages) is null, "vier Verbände füllen den Kasten nicht");

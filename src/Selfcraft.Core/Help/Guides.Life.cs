@@ -125,7 +125,7 @@ public static partial class Lexicon
 
         // ---------------- Wetter, Kälte und Kleidung ----------------
         // alles für die Kleidungsfelder (alte Metallstiefel haben keines), nach Feld und darin nach Wärme
-        var clothes = ItemRegistry.All.Where(d => d.Armor is not null && ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst)
+        var clothes = ItemRegistry.All.Where(d => d.Armor is not null && ArmorRules.SlotOf(d.Id) >= ArmorRules.ClothingFirst && !Content.Wardrobe.Is(d.Id)) // die Garderobe hat ihre eigene Seite
             .OrderBy(d => ArmorRules.SlotOf(d.Id)).ThenBy(d => d.Armor!.Warmth).Select(d => d.Id).ToArray();
         var clothRows = clothes
             .Select(c => $"{N(c)}|{ArmorRules.SlotName(ArmorRules.SlotOf(c))}|{ItemRegistry.Armor(c)!.Warmth:0.#} °C|{ItemRegistry.Armor(c)!.Cooling:0.#} °C|{WearRules.Lasts(ItemRegistry.Armor(c)!.Durability)}|{Recipes.All.First(r => r.Output.Id == c).InputText}")
@@ -174,9 +174,9 @@ public static partial class Lexicon
                     "Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.",
                     $"Nass frierst du eher: Durchnässt fühlt es sich bis zu {WetRules.Chill(1):0.#} °C kälter an, beim Trocknen immer weniger.",
                     $"Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {WetRules.DryHours:0} Spielstunde trocken, am Feuer doppelt so schnell.",
-                    $"Kleidung hält Regen ab, das beste Stück zählt: {string.Join(", ", new[] { ItemIds.Poncho, ItemIds.StrawHat, ItemIds.BeeHat, ItemIds.LinenCape, ItemIds.FurWrap, ItemIds.FurHat, ItemIds.LinenHood, ItemIds.GrassCape }.Select(i => $"{N(i)} {WetRules.RainProtection(i) * 100:0} %"))}.",
+                    $"Kleidung hält Regen ab, das beste Stück zählt: {string.Join(", ", new[] { Content.Wardrobe.Of("southwester"), ItemIds.Poncho, ItemIds.StrawHat, ItemIds.BeeHat, ItemIds.LinenCape, ItemIds.FurWrap, ItemIds.FurHat, ItemIds.LinenHood, ItemIds.GrassCape }.Select(i => $"{N(i)} {WetRules.RainProtection(i) * 100:0} %"))}.",
                     "Wie nass du bist, steht im Charakterfenster (~character~)."),
-                LexiconPart.See("guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
+                LexiconPart.See("guide:garderobe", "guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
             ],
             clothes);
     }

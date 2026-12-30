@@ -73,6 +73,8 @@ public sealed class StructurePlan
         Seed = seed;
         _heights = new Lazy<int[]>(ComputeHeights);
         _build = new Lazy<(StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged)>(Compute);
+        _walls = new Lazy<Dictionary<BlockPos, ushort[]>>(() => IsRuin
+            ? RuinWalls.Of(Seed, Def.Epoch, GroundY, Build().Blocks, Local, p => p.Y > Height(p.X, p.Z)) : []);
     }
 
     public Epoch Epoch => Def.Epoch;
@@ -121,6 +123,14 @@ public sealed class StructurePlan
         if (IsRuin)
             foreach (var (p, id) in _build.Value.Aged) Sink(p.X, p.Y, p.Z, id);
     }
+
+    private readonly Lazy<Dictionary<BlockPos, ushort[]>> _walls;
+
+    /// <summary>Was an den Wänden wächst und klebt (<see cref="RuinWalls"/>), je Block sechs Einträge.</summary>
+    public IReadOnlyDictionary<BlockPos, ushort[]> Walls => _walls.Value;
+
+    /// <summary>Trägt es in diesen Chunk ein, nach <see cref="Apply"/>.</summary>
+    public void DressWalls(Chunk chunk) => RuinWalls.Apply(chunk, _walls.Value);
 
     /// <summary>Weltkoordinaten (x, z) zurück in Planungskoordinaten (Gegenstück zu <see cref="StructureContext.World"/>).</summary>
     internal (int X, int Z) Local(int wx, int wz) => Rotation switch

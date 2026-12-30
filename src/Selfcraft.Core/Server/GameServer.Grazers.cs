@@ -75,7 +75,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Fels und Erde, wie sie gewachsen sind: Daran klettern Ziegen hinauf, an Mauern nicht.</summary>
-    private static bool IsCrag(ushort id) => BlockRegistry.IsRock(id) || Rocks.IsErratic(id) || BlockIds.IsClimateGround(id) || Soil.IsDirt(id) || Soil.IsGrass(id);
+    private static bool IsCrag(ushort id) => BlockRegistry.IsRock(id) || Rocks.IsErratic(id) || BlockIds.IsClimateGround(id) || Soil.IsDirt(id) || BlockIds.IsSward(id);
 
     /// <summary>
     /// So hoch (Blöcke) muss es springen, um auf den Fels zu kommen, an dem es gerade anstößt. 0: Das kann es nicht, es ist keine natürliche Stufe, oder es ist

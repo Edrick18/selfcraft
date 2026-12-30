@@ -98,7 +98,7 @@ public static class Weather
     {
         if (SnowLayers.Is(id) || id is BlockIds.Air or BlockIds.BerryBush or BlockIds.BerryBushRipe or BlockIds.GrapeVine or BlockIds.GrapeVineRipe or BlockIds.Shrub || BerryBushes.Is(id) || BlockRegistry.IsLiquid(id)) return false;
         if (BlockIds.IsIce(below)) return false; // Schilf ragt aus dem Eis
-        if (Decor.IsRug(id)) return false; // ein Teppich käme beim Tauen nicht wieder
+        if (Decor.IsRug(id) || Content.HomeIds.IsRug(id)) return false; // ein Teppich käme beim Tauen nicht wieder
         if (Blazes.Is(id)) return false; // auf Feuer bleibt nichts liegen, auch nicht von der Schaufel
         if (Items.Farming.CropOf(id) is not null && Soil.IsFarmland(below)) return false;
         var def = BlockRegistry.Get(id);

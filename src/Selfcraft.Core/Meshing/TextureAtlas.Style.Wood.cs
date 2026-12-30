@@ -39,8 +39,13 @@ public static partial class TextureAtlas
         }
 
         // ---------------- Bretter ----------------
-        for (int i = 0; i < PlankTones.Length; i++) Planks(BlockRegistry.TilePlanks1 + i, PlankTones[i]);
-        m[BlockRegistry.TilePlanks1 + PlankTones.Length] = StackedBamboo;
+        for (int i = 1; i < WoodFigures.Length; i++)
+        {
+            int tile = BlockRegistry.TilePlanks1 + i - 1;
+            var figure = WoodFigures[i];
+            m[tile] = (x, y) => WoodBoard(tile * 101, x, y, figure, figure.Tone);
+        }
+        m[BlockRegistry.TilePlanks1 + WoodFigures.Length - 1] = StackedBamboo;
         m[BlockRegistry.TileGreenBambooSide] = (x, y) => BambooCane(5501, x, y, (143, 154, 84));
         m[BlockRegistry.TileBrownBambooSide] = (x, y) => BambooCane(5502, x, y, (166, 138, 91));
         m[BlockRegistry.TileGreenBambooTop] = (x, y) => BambooEnd(5503, x, y, (143, 154, 84));
@@ -400,16 +405,6 @@ public static partial class TextureAtlas
     }
 
     // ---------------- Bretter ----------------
-
-    /// <summary>
-    /// Bretter ab <see cref="BlockRegistry.TilePlanks1"/>, abgelagert und so weit auseinander, dass man sie nebeneinander erkennt: Birke, Kiefer, Ahorn,
-    /// Lärche, Walnuss, Akazie, Sumpfzypresse, Mammutbaum, Kapok, Ebenholz, Purpurherz (dahinter der Bambus).
-    /// </summary>
-    private static readonly (int R, int G, int B)[] PlankTones =
-    [
-        (184, 172, 148), (192, 153, 102), (178, 146, 116), (164, 121, 94), (102, 85, 72), (136, 90, 74),
-        (150, 142, 120), (108, 77, 71), (208, 201, 182), (68, 62, 60), (114, 92, 105),
-    ];
 
     /// <summary>Gestapelter Bambus: liegende Rohre, jedes mit eigenem Ton, rund im Licht, mit Knoten in ungleichem Abstand.</summary>
     private static Texel StackedBamboo(int px, int py)

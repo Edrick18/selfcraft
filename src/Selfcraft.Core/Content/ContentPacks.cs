@@ -30,6 +30,7 @@ public static class ContentPacks
         new FloraPack(),
         new TimberworkPack(),
         new FurnishPack(),
+        new HomePack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -80,7 +81,10 @@ public static class ContentPacks
         id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowFrom + ItemPacks * ItemsPerPack ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
         : FurnishIds.Is(id) || id is >= FurnishIds.FirstItem and < FurnishIds.EndItem ? Of(ContentId.Furnish)
-        : Nature.Is(id) || NatureItems.Is(id) ? Of(ContentId.Flora)
+        : HomeIds.Is(id) || HomeIds.IsItem(id) ? Of(ContentId.Homeware)
+        : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) ? Of(ContentId.Flora)
+        : Wardrobe.Is(id) ? Of(ContentId.Clothing)
+        : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)
         : null;
 
     // ---------------- Sammeln ----------------

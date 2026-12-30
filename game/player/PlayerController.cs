@@ -382,6 +382,7 @@ public partial class PlayerController : Node3D
         {
             if (HaulLine() || PullTrigger() || AimingAtBench(out _)) { } // Schuss und Arbeit an der Waffenbank: PlayerController.Guns.cs
             else if (_playerAim >= 0) TryAttack(); // ein Mitspieler steht davor (content/Protection.cs)
+            else if (ScrapeWall()) { } // Auflage abwischen oder abkratzen (content/Walls.cs)
             else if (PlumbStrike()) { } // Lot und Winkel nehmen die Verstärkung ab
             else if (AimingAtWork(out _) && !KeyMap.Held(GameAction.Sneak))
             {
@@ -403,6 +404,7 @@ public partial class PlayerController : Node3D
             _client.Drop(wholeStack: KeyMap.Pressed(GameAction.DropStack, e));
         else if (BoatKey(e) || WagonKey(e) || MountKey(e) || GunKey(e)) { }
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWorkMode()) { } // Werkstück und Amboss (PlayerController.WorkModes.cs)
+        else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWallLook()) { } // Muster für die Wand (content/Walls.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldsGun) RefitRequested?.Invoke();
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldingChisel)
             ChiselWidth = Chiseled.Widths[(Array.IndexOf(Chiseled.Widths, ChiselWidth) + 1) % Chiseled.Widths.Length];
@@ -523,7 +525,7 @@ public partial class PlayerController : Node3D
     private void FollowWorn()
     {
         for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++)
-            if (_client.Armor[i].Id != _dressed[i] || i < _builds.Length && BuildOf(i) != _builds[i])
+            if (Core.World.Outfit.WornId(_client.Armor[i]) != _dressed[i] || i < _builds.Length && BuildOf(i) != _builds[i])
             {
                 DressArms();
                 return;
@@ -534,7 +536,7 @@ public partial class PlayerController : Node3D
 
     private void DressArms()
     {
-        for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++) _dressed[i] = _client.Armor[i].Id;
+        for (int i = 0; i < _dressed.Length && i < _client.Armor.Length; i++) _dressed[i] = Core.World.Outfit.WornId(_client.Armor[i]);
         for (int i = 0; i < _builds.Length; i++) _builds[i] = BuildOf(i);
         _burden = ArmorRules.BurdenOf(_client.Armor, _client.Builds);
         var dress = PlayerShapes.Forearm(GameSettings.Look, _dressed, ArmorRules.Parts(_client.Armor, _client.Builds));
@@ -659,7 +661,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
-        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
         bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
@@ -675,7 +677,7 @@ public partial class PlayerController : Node3D
         }
         if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
         if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
-        if (Decor.HasBody(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
+        if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
         if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
         if (Selfcraft.Core.World.Roofs.Is(id))
         {
@@ -707,6 +709,19 @@ public partial class PlayerController : Node3D
             float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + (Larder.IsPan(id) ? 0.115f : pan ? 0.1f : 0.085f);
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
+        }
+        if (Clutter.Is(id))
+        {
+            // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
+            var box = ItemMeshes.Get(id).GetAabb();
+            float wide = MathF.Max(box.Size.X, MathF.Max(box.Size.Y, box.Size.Z));
+            bool lies = box.Size.Y < 0.4f * MathF.Max(box.Size.X, box.Size.Z);
+            float size = MathF.Min(0.27f, 0.2f / wide);
+            var facing = (new Basis(Vector3.Right, Mathf.DegToRad(lies ? 38 : 12)) * new Basis(Vector3.Up, Mathf.DegToRad(-28 * side))).Scaled(new Vector3(size, size, size));
+            var turned = new Transform3D(facing, Vector3.Zero) * box;
+            float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.055f;
+            var middle = turned.GetCenter();
+            return wristRest.AffineInverse() * new Transform3D(facing, new Vector3(0.3f * side - middle.X, bottom - turned.Position.Y, -0.63f - middle.Z));
         }
         // Gegenstände mit eigener Form aus Quadern (Heilmittel, Nahrung, Gefäße, Stoffe, Rüstung, Pflanzen): ihre Maße liegen um 0,4 bis 0,9 Block, sie sind dicker
         // als ein ausgestanztes Bild und kürzer als dessen 16 Bildpunkte; kleiner halten und mit der Mitte etwas über der Faust, sonst hängen sie unten aus dem Bild
@@ -1512,6 +1527,12 @@ public partial class PlayerController : Node3D
             pos = t.Block;
             return true;
         }
+        if (Meadow.IsChurn(_client.World.GetBlock(t.Block))) // Butterfass: stampfen, solange Milch darin ist
+        {
+            if (!Churning.HasWork(Churning.View(_client.Displays.GetValueOrDefault(t.Block)))) return false;
+            pos = t.Block;
+            return true;
+        }
         if (ContainerRules.KindOf(_client.World.GetBlock(t.Block)) != ContainerKind.FruitPress
             || !_client.Displays.TryGetValue(t.Block, out var items) || items.Length < Drinks.Slots
             || Drinks.CanPress(items[Drinks.FruitSlot], items[Drinks.BucketSlot]) == 0) return false;
@@ -1710,7 +1731,7 @@ public partial class PlayerController : Node3D
         else _eatProgress = 0;
 
         // Umbau Schritt 7: mit dem Meißel wiederholt Linksklick halten
-        if (KeyMap.Held(GameAction.Attack) && AimingAtChisel(out _))
+        if (KeyMap.Held(GameAction.Attack) && !_aloneHeld && AimingAtChisel(out _))
         {
             _chiselTimer -= delta;
             if (_chiselTimer <= 0)
@@ -1822,7 +1843,7 @@ public partial class PlayerController : Node3D
         if (!Fences.IsPart(stack.Id) && (alone ? PlayerBody.IntersectsShape(_body.Position, pos, Shapes.PlacedAt(_client.World, pos, stack.Id, look, face < 0 ? 255 : face, spot, sneak))
             : !Bulk.FindsPlace(stack.Id) && PlayerBody.InWayOf(_body.Position, pos, MachineFacings.Placed(stack.Id, look)))) return; // Lampen: an der Wand stören sie nicht, das weiß der Server
         // Aufrecht oder nicht (Halbblock, Stamm), entscheidet der Server danach, ob man schleicht. Er muss es vor dem Setzen wissen, auch wenn man Umschalt eben erst drückt
-        if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id) || MoreWoods.CanLay(stack.Id)) && sneak != _lastSentSneak)
+        if ((Shapes.IsSlab(stack.Id) || LaidLogs.CanLay(stack.Id) || MoreWoods.CanLay(stack.Id) || CarvedLogs.Is(stack.Id)) && sneak != _lastSentSneak)
         {
             _sendTimer = 0;
             SendMove(0, sneak);
@@ -1875,6 +1896,7 @@ public partial class PlayerController : Node3D
         if (_camera is null) return;
         FollowOptions();
         PlaceCamera(); // PlayerController.View.cs
+        ShowWallGhost(); // Vorschau des gewählten Musters (content/Walls.cs)
         if (Target is { } hit)
         {
             _selection.Visible = true;

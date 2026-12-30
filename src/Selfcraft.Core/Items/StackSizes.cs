@@ -163,6 +163,7 @@ public static class StackSizes
         : Rotors.Is(id) ? Rotors.ItemOf(id)
         : Stowage.Is(id) ? Stowage.ItemOf(id) // Paket Chests
         : Content.FurnishIds.Is(id) ? Content.FurnishIds.ItemOf(id) // Paket Furnish
+        : Content.HomeIds.Is(id) ? Content.HomeIds.ItemOf(id) // Paket Homeware
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

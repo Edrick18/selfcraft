@@ -132,8 +132,8 @@ public sealed partial class GameServer
     /// <summary>Auf einem Teppich steht jetzt etwas anderes: Wer es setzte, hat ihn wieder in der Hand; im Feuer ist er weg, sonst liegt er da.</summary>
     private void RugLost(BlockPos pos, ushort rug, ushort now)
     {
-        if (Blazes.Is(now)) return;
-        var back = new ItemStack(Modern.ItemOf(rug), 1);
+        if (Blazes.Is(now) || CarpetStays(pos, rug)) return;
+        var back = new ItemStack(Content.HomeIds.Is(rug) ? Content.HomeIds.ItemOf(rug) : Modern.ItemOf(rug), 1);
         if (_builder is { } s) GiveOrDrop(s, back, pos.Center);
         else DropFromBlock(pos, back);
     }

@@ -99,7 +99,7 @@ public static class BulkTests
                 for (int mask = 0; mask < forms.Length; mask++)
                 {
                     if (Draft.IsFlume(d.Id) && (mask & 0b1100) != 0 || StorageParts.Is(d.Id) && (mask >> StorageParts.Face(d.Id) & 1) != 0) continue;
-                    var (x0, y0, z0, x1, y1, z1) = Models.Bounds(Models.Connected(d.Id, mask));
+                    var (x0, y0, z0, x1, y1, z1) = Models.Bounds(Models.Connected(d.Id, Selfcraft.Core.Content.HomeIds.IsRailing(d.Id) ? mask << 8 : mask)); // Geländer: je Richtung der Treppe darunter
                     foreach (var b in forms[mask]) Compare($"{d.Key} verbunden {mask:b6}", b, (x0 * 16, y0 * 16, z0 * 16, x1 * 16, y1 * 16, z1 * 16));
                 }
         }
@@ -153,7 +153,7 @@ public static class BulkTests
         int bodies = 0;
         foreach (var d in BlockRegistry.All)
         {
-            if (!Bulk.Has(d.Id) || Ladders.Is(d.Id)) continue; // in der Leiter steigt man hoch, daneben geht man vorbei (LadderTests)
+            if (!Bulk.Has(d.Id) || Ladders.Is(d.Id) || Selfcraft.Core.Content.HomeIds.IsRailing(d.Id)) continue; // in der Leiter steigt man hoch, daneben geht man vorbei (LadderTests); das Geländer steht nur an der Kante (HomewareTests)
             map.SetBlock(At, d.Id);
             var boxes = Bulk.Boxes(map, At.X, At.Y, At.Z, d.Id);
             if (!seen.Add(string.Join("|", boxes.Select(Of)))) continue; // dieselbe Form schon gelaufen
@@ -168,6 +168,8 @@ public static class BulkTests
                     climbs &= b.Y1 / 16.0 <= top + PlayerBody.StepHeight;
                     top = System.Math.Max(top, b.Y1 / 16.0);
                 }
+                // was an einer Wand hängt, hält erst dort auf, wo es anfängt
+                double stop = boxes is [var only] ? System.Math.Max(-0.3, (dx > 0 ? only.X0 : dx < 0 ? 16 - only.X1 : dz > 0 ? only.Z0 : 16 - only.Z1) / 16.0 - 0.5 - 0.29) : -0.3;
                 var body = new PlayerBody { Position = new Vec3d(At.X + 0.5 - dx * 1.5, At.Y, At.Z + 0.5 - dz * 1.5) };
                 double highest = 0;
                 bool inside = false;
@@ -182,7 +184,7 @@ public static class BulkTests
                 string from = $"{d.Key} ({string.Join(" | ", boxes.Select(Of))}), Richtung {dx}/{dz}";
                 if (inside) wrong.Add($"{from}: steht im Körper");
                 if (climbs) { if (way < 0.8 || System.Math.Abs(highest - top) > 0.01) wrong.Add($"{from}: steigt nicht darüber (Weg {way:0.00}, Höhe {highest:0.00} statt {top:0.00})"); }
-                else if (way > -0.3) wrong.Add($"{from}: kommt hindurch (Weg {way:0.00})");
+                else if (way > stop) wrong.Add($"{from}: kommt hindurch (Weg {way:0.00})");
                 // zurück geht es immer
                 Walk(map, body, yaw + System.Math.PI, 2.5);
                 if ((body.Position.X - At.X - 0.5) * dx + (body.Position.Z - At.Z - 0.5) * dz > -0.9) wrong.Add($"{from}: kommt nicht zurück ({body.Position})");

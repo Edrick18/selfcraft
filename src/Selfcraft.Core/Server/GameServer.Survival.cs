@@ -299,7 +299,7 @@ public sealed partial class GameServer
             s.FallStartY = null;
             return;
         }
-        bool grounded = PlayerBody.Collides(_world, p with { Y = p.Y - 0.06 });
+        bool grounded = PlayerBody.Collides(_world, p with { Y = p.Y - 0.06 }) || OnElevator(p);
         if (grounded)
         {
             if (s.FallStartY is { } top)
@@ -406,6 +406,7 @@ public sealed partial class GameServer
         if (!ClaimAllows(s, pos, Content.ClaimRight.All)) UseOnly(s, pos, id, sneak); // fremdes Land: nur benutzen (Content/Protection)
         else if (ProtectionUse(s.Id, pos, id, sneak)) { } // Lot und Winkel, Vorhängeschloss: vor allem, was der Block selbst täte
         else if (UseBag(s, pos, id, sneak)) { } // Tasche hinstellen, öffnen, aufnehmen (GameServer.Bags.cs)
+        else if (UseCrowbar(s, pos, id)) { } // Brechstange: Stützbalken abnehmen (GameServer.Crowbar.cs)
         else if (UseClutter(s, pos, id)) { } // Ruinen-Zierat mit Pechleim wiederherstellen (GameServer.Clutter.cs)
         else if (!sneak && BlockRegistry.IsLoose(id)) PickUpLoose(s, pos, id);
         else if (UseContent(s, pos, id, sneak)) { } // Inhaltspakete (GameServer.Content.cs)
@@ -589,6 +590,7 @@ public sealed partial class GameServer
         else if (Blazes.Is(id)) { if (!_blazes.ContainsKey(pos)) PutOutBlaze(pos); } // vergessene Flamme, etwa nach einem Absturz
         // Samen keimt, Setzling wächst, Fackel brennt ab, Gras wächst nach: nach Zeitgeber (Spielstunden), hier nur nachträglich anlegen
         else if (TreeSeeds.IsSapling(id) || TreeSeeds.IsSeedling(id) || id == BlockIds.TallGrassCut || Lamps.TorchState(id) == BlockIds.Torch) EnsureBlockTimer(pos, id);
+        else if (Meadow.IsFreshBundle(id)) EnsureBlockTimer(pos, id); // aufgehängte Kräuter
         else if (WildStuffs.Regrows(id)) EnsureBlockTimer(pos, id); // abgesammeltes Harz, geschnittener Rohrkolben
         else if (Content.FloraIds.Grows(id) || Content.FloraIds.IsWildVine(id)) FloraTick(pos, id); // Paket Flora
         else if (id == BlockIds.BerryBush)

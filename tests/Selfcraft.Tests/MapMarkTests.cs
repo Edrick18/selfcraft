@@ -118,6 +118,7 @@ public static class MapMarkTests
         ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus, Selfcraft.Core.Content.FloraIds.SilverTorch]),
         ("Zierpflanzen und Ranken der Tropen stehen in großen Flecken", [Selfcraft.Core.Content.FloraIds.TallFern,
             .. Run(Selfcraft.Core.Content.FloraIds.Croton0, Selfcraft.Core.Content.FloraIds.CrotonColours), .. Run(Selfcraft.Core.Content.FloraIds.WildVine, 4)]),
+        ("Waldboden liegt unter jedem Wald, getrocknete Bündel hat jemand aufgehängt", [.. BlockRegistry.All.Where(d => Meadow.IsFloor(d.Id) || Meadow.IsBundle(d.Id) && !Meadow.IsFreshBundle(d.Id)).Select(d => d.Id)]),
         ("Flechten hängen in ganzen Wäldern, altes Heu liegt nur in Ruinen", [BlockIds.BeardLichen, BlockIds.LaceLichen, .. Run(BlockIds.OldHay, 3)]),
         ("Gletschereis bedeckt ganze Berge", [Selfcraft.Core.Content.FloraIds.GlacierIce, Selfcraft.Core.Content.FloraIds.PackedGlacierIce]),
         ("gewöhnlicher Boden, auch der mit 65 %: er bedeckt ein Drittel des Landes", [.. Enumerable.Range(0, MarkRules.RichTier).SelectMany(t => (ushort[])[Soil.Dirt(t), Soil.Grass(t)]),
@@ -148,7 +149,7 @@ public static class MapMarkTests
     {
         var made = Recipes.All.Select(r => r.Output.Id).ToHashSet();
         var reasons = Unnamed.SelectMany(u => u.Ids).ToHashSet();
-        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || made.Contains(Selfcraft.Core.Content.TimberworkPack.ItemOf(id)) || Selfcraft.Core.Content.FurnishIds.Is(id) && made.Contains(Selfcraft.Core.Content.FurnishIds.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
+        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || made.Contains(Selfcraft.Core.Content.TimberworkPack.ItemOf(id)) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.FurnishIds.Is(id) && made.Contains(Selfcraft.Core.Content.FurnishIds.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
         bool Wild(BlockDef d) => !Built(d.Id) && (d.Material is BlockMaterial.Plant or BlockMaterial.Leaves or BlockMaterial.Soil || d.Render == RenderKind.Plant
             || BlockIds.IsWildOnly(d.Id) || BlockRegistry.IsLoose(d.Id)
             || d.Material == BlockMaterial.Stone && d.Render == RenderKind.Opaque);
@@ -229,7 +230,8 @@ public static class MapMarkTests
         var named = ItemRegistry.All.Where(i => i.Name.Contains("karte", StringComparison.OrdinalIgnoreCase) || i.Name.Contains("zirkel", StringComparison.OrdinalIgnoreCase)
             || i.Key.Split('_').Any(w => w is "map" or "compass" or "compasses"))
             .Where(i => i.Id != Selfcraft.Core.Content.Explore.ExploreIds.TreasureMap) // die Schatzkarte ist eine Beute, nicht die Karte des Spielers
-            .Where(i => Butterflies.SpeciesOf(i.Id) is null); // „Landkärtchen“ (map butterfly, african map) sind Falterarten
+            .Where(i => !Clutter.Is(i.Id)) // Zierat: die Seekarten im Wrack und die Auslage des Händlers liest niemand
+            .Where(i => Butterflies.SpeciesOf(i.Id) is null && !i.Name.StartsWith("Anstecker")); // „Landkärtchen“ (map butterfly, african map) sind Falterarten
         Assert.Equal("", string.Join(", ", named.Select(i => i.Name)), "kein Gegenstand heißt so");
         Assert.True(ItemRegistry.All.All(i => i.Id is < 2770 or > 2779), "2770–2779 sind frei");
         Assert.True(Recipes.All.All(r => r.Id is < 1750 or > 1759), "1750–1759 sind frei");

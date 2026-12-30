@@ -49,6 +49,7 @@ public sealed partial class GameServer
         {
             ushort next = ToolRules.Turned(block, step);
             if (SomeoneIn(pos, next)) return Reply(s, "Da steht jemand im Weg.");
+            if (!ClutterFits(pos, next)) return Reply(s, "So herum ist nicht genug Platz."); // große Zierstücke ragen über ihren Block hinaus
             _world.SetByPlayer(pos, next);
             BroadcastBlock(pos, next);
         }

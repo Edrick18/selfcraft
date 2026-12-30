@@ -64,6 +64,7 @@ public sealed partial class PlayerModel
         var seat = new Vector3(0, pose.HipHeight - Sunk, 0);
         _trunk.Transform = new Transform3D(turn, seat - turn * new Vector3(0, hip, 0));
 
+        TuckCloak();
         Leg(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, pose.FootRight, pose.Kneel, drop, pose.Splay);
         Leg(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, pose.FootLeft, pose.Kneel, drop, pose.Splay);
         Hand(ShoulderRight, 0, pose.HandRight, 1, drive);
@@ -105,7 +106,7 @@ public sealed partial class PlayerModel
         float side = rest.X > 0 ? 1 : -1;
         _bones[(int)hip].Basis = new Basis(Vector3.Up, -side * splay) * new Basis(Vector3.Right, thigh);
         _bones[(int)knee].Rotation = new Vector3(bend, 0, 0);
-        _bones[(int)skirt].Rotation = new Vector3(thigh * 0.92f, 0, 0);
+        _bones[(int)skirt].Basis = new Basis(Vector3.Up, -side * splay) * new Basis(Vector3.Right, thigh * 0.92f); // auch gespreizt, etwa im Sattel
     }
 
     /// <summary>Den Arm so knicken, dass die Faust an <paramref name="target"/> (im Rahmen der Füße) liegt; ohne Ziel ruht sie auf dem Schenkel.</summary>

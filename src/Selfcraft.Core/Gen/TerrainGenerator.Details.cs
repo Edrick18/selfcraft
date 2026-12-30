@@ -10,6 +10,9 @@ public enum DetailKind : byte
     FallenLog, // umgestürzter Stamm, manchmal mit Wurzelteller oder Stumpf
     DriftLog,  // angeschwemmter Stamm am Strand
     Molehills, // eine Gruppe Maulwurfshügel
+    Whale,     // Gerippe eines gestrandeten Wals
+    Shipwreck, // Bootswrack am Strand
+    Flotsam,   // ein einzelnes Stück Strandgut
 }
 
 /// <summary>Ein Block einer Form; Luft räumt die Stelle (Grube unter einem Wurzelteller).</summary>

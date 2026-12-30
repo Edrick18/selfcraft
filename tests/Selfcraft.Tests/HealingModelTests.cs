@@ -55,6 +55,8 @@ public static class HealingModelTests
         foreach (var d in ItemRegistry.All.Where(d => d.Heal is not null))
             if (Modern.GroupOf(d.Id) is not null) // Strom und Moderne: Form wie bei den anderen Dingen der Moderne
                 Assert.True(Models.Item(d.Id).VertexCount >= 24 * 8, $"{d.Name}: hat eine eigene Form aus mehreren Quadern");
+            else if (MeadowItems.IsTeaCup(d.Id)) // Tees der Gruppe Wiese: Form aus ihrem Paket (Models.Meadow.cs)
+                Assert.True(Models.ItemForm(d.Id) is { Count: >= 8 }, $"{d.Name}: Becher, Dampf und Kraut");
             else Assert.True(Models.HealingFormIds.Contains(d.Id), $"{d.Name}: hat eine eigene Form");
         Assert.True(Models.HealingFormIds.Contains(ItemIds.HerbTeaPot), "der Topf mit Tee auch");
         Assert.Equal(13, Models.HealingFormIds.Count, "zwölf Heilmittel und der Topf");

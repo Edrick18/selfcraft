@@ -44,7 +44,7 @@ public partial class DisplayRenderer : Node3D
     private readonly Queue<BlockPos> _first = new(), _waiting = new(); // Neues und Geändertes zuerst; dahinter die Runde durch alle
     private readonly HashSet<ChunkPos> _asked = new();
     private readonly ConcurrentQueue<(ChunkPos Chunk, Dictionary<BlockPos, (int Sky, int Block)> Light)> _told = new();
-    private readonly Dictionary<(ushort Item, int Count, (int Sky, int Block) Light), ArrayMesh> _heaps = new();
+    private readonly Dictionary<(ushort Item, int Count, byte Look, (int Sky, int Block) Light), ArrayMesh> _heaps = new();
     private double _relight;
 
     public DisplayRenderer(GameClient client, WorldRenderer renderer)
@@ -257,7 +257,7 @@ public partial class DisplayRenderer : Node3D
         s.Node.VisibilityRangeEnd = !ground ? 0 : GroundPiles.Is(block) ? HeapSeen : SmallSeen;
         s.Node.Position = _renderer.ToLocal(pos);
         bool heap = ground && !GroundPiles.IsLeaning(block) && GroundPiles.IsHeap(items) && System.Linq.Enumerable.Count(items, i => !i.IsEmpty) == 1;
-        var same = (items[0].Id, items[0].Count, light);
+        var same = (items[0].Id, items[0].Count, Selfcraft.Core.Items.Hardening.Look(items[0]), light); // glühende Barren sehen anders aus
         if (heap && _heaps.TryGetValue(same, out var known))
         {
             s.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;

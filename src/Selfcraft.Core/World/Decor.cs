@@ -188,6 +188,7 @@ public static class Decor
         _ when TreeSeeds.IsSapling(block) || TreeSeeds.IsSeedling(block) => TreeSeeds.SeedOf(TreeSeeds.KindOf(block)!.Value),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => block,
         >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count => block,
+        >= BlockIds.Herb0 and < BlockIds.Herb0 + Content.Herbs.Count => block,
         BlockIds.Fern or BlockIds.BigLeaf or BlockIds.Bromeliad or BlockIds.BarrelCactus or BlockIds.PricklyPear => block,
         >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue => block, // Paket Joinery
         BlockIds.Heather or BlockIds.Broom or BlockIds.CottonGrass or BlockIds.SilverGrass => block,
@@ -209,18 +210,21 @@ public static class Decor
     public static ushort RugAt(Func<int, int, int, ushort> near, int dx, int dz)
     {
         ushort here = near(dx, 0, dz);
-        if (IsRug(here)) return here;
+        if (Spreads(here)) return here;
         if (here == BlockIds.Air) return here;
         Span<ushort> around = [near(dx + 1, 0, dz), near(dx - 1, 0, dz), near(dx, 0, dz + 1), near(dx, 0, dz - 1)];
         for (int i = 0; i < 3; i++)
-            if (IsRug(around[i]))
+            if (Spreads(around[i]))
                 for (int k = i + 1; k < 4; k++)
                     if (around[k] == around[i]) return StandsOnRug(here) ? around[i] : BlockIds.Air;
         return BlockIds.Air;
     }
 
+    /// <summary>Teppiche, die mit ihresgleichen zusammenwachsen; Rautenteppich und Läufer (Paket Homeware) ebenso.</summary>
+    private static bool Spreads(ushort id) => IsRug(id) || Content.HomeIds.IsDiamond(id) || Content.HomeIds.IsRunner(id);
+
     /// <summary>Steht der Block auf dem Boden und lässt ihn ringsum frei (Tisch, Truhe, Lampe)? Volle Blöcke, Bauteile, Türen und Pflanzen nicht.</summary>
-    private static bool StandsOnRug(ushort id)
+    internal static bool StandsOnRug(ushort id)
     {
         var def = BlockRegistry.Get(id);
         return def.Render is RenderKind.Model or RenderKind.Pipe or RenderKind.Box or RenderKind.Torch && (def.Solid || def.NeedsSupport) && def.Material is not (BlockMaterial.Plant or BlockMaterial.Soil)

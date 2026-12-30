@@ -27,7 +27,7 @@ public static class Motion
     /// <summary>Welche Schlagbewegung ein Werkzeug macht; ohne Werkzeug (null) der einfache Stoß.</summary>
     public static SwingStyle StyleOf(ToolKind? kind) => kind switch
     {
-        ToolKind.Axe => SwingStyle.Chop,
+        ToolKind.Axe or Items.Crowbars.Kind => SwingStyle.Chop,
         ToolKind.Pickaxe or Content.OreIds.ProspectingPick => SwingStyle.Pick,
         ToolKind.Shovel or Content.WeatherPack.ShovelKind => SwingStyle.Dig,
         ToolKind.Hoe => SwingStyle.Pull,
@@ -108,6 +108,7 @@ public static class Motion
         ToolKind.Crossbow => new(-1.3f, 3.0f, 0.2f, 0.36f), // ungeladen: nach vorn, die Arme quer
         ToolKind.Needle or ToolKind.BenchTool => new(-1.05f, 0.4f, 0.2f),
         Content.ToolItems.ShearsKind or Content.ToolItems.WrenchKind => new(-1.05f, 0.35f, 0.2f),
+        Items.Crowbars.Kind => new(-0.75f, 2.0f, 0.2f, 0.38f),
         Content.ToolItems.GrunterKind => new(-0.6f, 2.7f, 0.22f), // ein Stab, den man in den Boden stößt
         Content.WritingIds.SieveKind => new(-1.35f, 0.1f, 0.15f), // flach wie beim Schütteln
         ToolKind.None => new(-1.0f, 0.35f, 0.15f),          // Kescher: der Reif liegt flach nach vorn

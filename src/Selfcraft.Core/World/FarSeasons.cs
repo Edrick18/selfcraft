@@ -66,7 +66,8 @@ public static class FarSeasons
             }
             int h = tile.Ground[i];
             double above = h - line - ((code >> 8) / (Lines - 1.0) * 2 - 1) * MostOff;
-            if (above > 0) top[i] = BlockIds.Firn;
+            bool glacier = tile.Top[i] == Content.FloraIds.GlacierIce; // darauf liegt nur eine Schicht Schnee, an den Seiten schaut das Eis heraus
+            if (above > 0) top[i] = glacier ? BlockIds.SnowLayer : BlockIds.Firn;
             else if (above > -(code & 255) / (Patches - 1.0) * TerrainGenerator.SnowPatches || air - Climate.HeightCooling(h + 1) <= Weather.MeltAbove) top[i] = BlockIds.SnowLayer;
         }
     }

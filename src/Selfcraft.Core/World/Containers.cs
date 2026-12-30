@@ -149,6 +149,7 @@ public enum ContainerKind : byte
     LargeChest = 232,   // Paket Chests (232–234, Stowage): große Truhe, zwei Blöcke; der Inhalt liegt in der linken Hälfte
     Crate = 233,        // Kiste: nur eine Sorte; Setting2 = Etikett
     MoldRack = 234,     // Formenständer: Gussformen und Schilde; ohne Fenster
+    Churn = 246,        // Gruppe Wiese (246–249): Butterfass: Milch, Butter; Progress = gestampft, Timer = seit wann die Milch steht; ohne Fenster
 
     TrophyMount = 139,  // Paket Deko: Geweihhalterung, ein Stück daran; ohne Fenster
     TrophyFigure = 138, // Paket Deko: Galionsfigur am Boden, ohne Inhalt; Setting = Richtung + 1
@@ -253,7 +254,9 @@ public static class ContainerRules
         _ when GroundPiles.IsPlace(blockId) => ContainerKind.GroundStorage,
         _ when Stowage.Is(blockId) => Stowage.KindOf(blockId), // Paket Chests
         _ when Content.FurnishIds.Is(blockId) => Content.FurnishIds.KindOf(blockId), // Paket Furnish
+        _ when Content.HomeIds.Is(blockId) => Content.HomeIds.KindOf(blockId), // Paket Homeware
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
+        _ when Meadow.IsChurn(blockId) => ContainerKind.Churn, // Gruppe Wiese
         _ when Content.TrophyIds.IsMount(blockId) => ContainerKind.TrophyMount, // Paket Deko
         _ when Content.TrophyIds.IsFigurehead(blockId) => ContainerKind.TrophyFigure,
         _ when RuinChests.Is(blockId) => ContainerKind.Chest,
@@ -381,6 +384,7 @@ public static class ContainerRules
         ContainerKind.LogHive => Hives.LogCombs,
         ContainerKind.MagazineHive => Hives.MagazineSlots,
         ContainerKind.Extractor => Extracting.Slots,
+        ContainerKind.Churn => Churning.Slots,
         ContainerKind.AutoHive => AutoHives.Slots,
         ContainerKind.Swarm => 1, // unbelegt wie beim Korb
         _ when Bags.Is(kind) => Bags.All.Where(b => b.Container == kind).Max(b => b.Slots), // die größte; das Fenster zeigt die Felder der Tasche
@@ -500,6 +504,7 @@ public static class ContainerRules
         ContainerKind.LogHive => "Klotzbeute",
         ContainerKind.MagazineHive => "Magazinbeute",
         ContainerKind.Extractor => "Honigschleuder",
+        ContainerKind.Churn => "Butterfass",
         ContainerKind.AutoHive => "Automatikbeute",
         ContainerKind.Swarm => "Bienenschwarm",
         ContainerKind.Bag => "Tasche", // das Fenster nimmt den Namen vom Block
@@ -639,7 +644,7 @@ public static class ContainerRules
             or ContainerKind.BreadBoard or ContainerKind.FruitPress or ContainerKind.Still or ContainerKind.Skep
             or ContainerKind.SmokeRack or ContainerKind.SmokePan or ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
-            or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.AutoHive or ContainerKind.Swarm
+            or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.Churn or ContainerKind.AutoHive or ContainerKind.Swarm
             or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.TrophyMount or ContainerKind.TrophyFigure
             or ContainerKind.Dummy or ContainerKind.Gomoku => false,
         ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),

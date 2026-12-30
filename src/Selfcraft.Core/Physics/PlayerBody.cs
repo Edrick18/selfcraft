@@ -14,7 +14,7 @@ public readonly record struct MoveInput(double Forward, double Strafe, bool Jump
 /// Körper des Spielers: Quader 0,6 × 1,8 m, Schwerkraft, Springen, Schwimmen und Zusammenstöße mit Blöcken.
 /// Position ist die Mitte der Fußfläche.
 /// </summary>
-public sealed class PlayerBody
+public sealed partial class PlayerBody
 {
     public const double HalfWidth = 0.3;
     public const double Height = 1.8;
@@ -186,6 +186,7 @@ public sealed class PlayerBody
             return;
         }
         if (WorkFree(world, dt)) return;
+        RideDeck(world); // Aufzug (MovingDeck.cs)
         StepOut(world);
 
         InWater = IsInLiquid(world);
@@ -264,6 +265,7 @@ public sealed class PlayerBody
         var before = Position;
         MoveAxis(world, 1, vy * dt, out bool hitY);
         OnGround = hitY && vy < 0 || climbing;
+        FindDeck();
         if (hitY) vy = 0;
 
         double dx = vx * dt, dz = vz * dt;
@@ -473,7 +475,7 @@ public sealed class PlayerBody
     /// <summary>Würde der Körper an dieser Stelle einen festen Block berühren?</summary>
     public static bool Collides(IBlockAccess world, Vec3d pos) => Touches(world, pos, true);
 
-    private bool Hits(IBlockAccess world, Vec3d pos) => Touches(world, pos, !_through);
+    private bool Hits(IBlockAccess world, Vec3d pos) => Touches(world, pos, !_through) || HitsDeck(pos);
 
     private static bool Touches(IBlockAccess world, Vec3d pos, bool bulk)
     {
@@ -505,6 +507,7 @@ public sealed class PlayerBody
 
     /// <summary>Nimmt dieser Block dem Körper an <paramref name="pos"/> den Platz, wenn er nach <paramref name="block"/> kommt? Alles, was aufhält, setzt man nicht auf jemanden.</summary>
     public static bool InWayOf(Vec3d pos, BlockPos block, ushort id) => Ladders.Is(id) ? IntersectsLadder(pos, block, Ladders.Facing(id))
+        : Content.HomeIds.IsRailing(id) ? Content.HomeShapes.BoxesOf(id, -1).Any(b => Gates.Touches(b, block.X, block.Y, block.Z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth)) // dünn an der Kante
         : (BlockRegistry.IsSolid(id) || Bulk.Has(id)) && Intersects(pos, block);
 
     /// <summary>Die Leiter ist dünn: In ihr Feld darf man sie setzen, solange man nicht genau an der Wand steht.</summary>

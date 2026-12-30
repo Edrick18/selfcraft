@@ -91,13 +91,13 @@ public static class HealingBalanceTests
     {
         if (Raw.TryGetValue(id, out double raw)) return raw;
         if (id == ItemIds.CoolPad) return Effort(ItemIds.GelPad); // der Kühlschrank macht den Rest
-        if (id == ItemIds.HerbTea) return Cooking.TeaHerbsPerCup * Raw[ItemIds.HerbYarrow]; // Wasser und Feuer kosten nichts
+        if (id == ItemIds.HerbTea || MeadowItems.IsTeaCup(id)) return Cooking.TeaHerbsPerCup * Raw[ItemIds.HerbYarrow]; // Wasser und Feuer kosten nichts
         // ein Liter Wodka mit seinen Kräutern gibt mehrere Becher Tinktur: der Aufwand teilt sich; Honig und Lavendel kommen je Liter, also je Becher dazu
         double tincture = (Raw[ItemIds.CupVodka] + HealingTinctures.HerbsPerLiter * Raw[ItemIds.HerbYarrow]) / HealingTinctures.YieldPerLiter;
         if (id == ItemIds.Tincture) return tincture;
         if (id == ItemIds.HealingDraught)
             return tincture + HealingTinctures.CombsPerLiter * Raw[ItemIds.Honeycomb] + HealingTinctures.LavenderPerLiter * Raw[ItemIds.HerbLavender];
-        var recipe = Recipes.All.FirstOrDefault(r => r.Output.Id == id) ?? throw new Exception($"{Name(id)}: kein Rezept und kein Rohstoff, der Aufwand ist unbekannt");
+        var recipe = Recipes.All.FirstOrDefault(r => r.Output.Id == id && r.Id is < MeadowItems.FirstRecipe or > MeadowItems.FirstRecipe + 499) ?? throw new Exception($"{Name(id)}: kein Rezept und kein Rohstoff, der Aufwand ist unbekannt");
         double sum = recipe.Tool switch { ToolKind.None => 0, ToolKind.Knife => KnifeWear, _ => NeedleWear };
         for (int i = 0; i < recipe.Inputs.Length; i++) sum += recipe.Amount(i) * Effort(recipe.Inputs[i]);
         return sum / recipe.Output.Count / System.Math.Max(1, Healing.Of(id)?.Uses ?? 1);

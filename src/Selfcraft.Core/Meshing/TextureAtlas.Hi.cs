@@ -60,6 +60,7 @@ public static partial class TextureAtlas
     {
         tile = BaseTile(tile);
         if (RockTurns(tile) is { } rock) return rock; // Gestein, Erze und Gänge
+        if (Meadow.Turns(tile) is { } litter) return litter; // Streu des Waldbodens
         if (System.Array.IndexOf(VariedTiles, tile) >= 0) return 2;
         if (World.Larder.RockSaltTurns(tile) is { } turns) return turns; // Vorrat: Steinsalz
         if (StoneWalls.Turns(tile) is { } set) return set; // Paket Masonry
@@ -86,14 +87,18 @@ public static partial class TextureAtlas
     private static (byte R, byte G, byte B, byte A) Drawn(int tile, int x, int y)
     {
         int b = BaseTile(tile);
-        if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood, x, y); // Möbel in anderen Hölzern
+        if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood, x, y, GrainOf(oak)); // Möbel in anderen Hölzern
         if (World.BigGates.IsIconTile(b)) return ModelIconPixel(b, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
         if (FurnishPack.OwnTexel(b, x, y) is { } furnish) return furnish; // Möbel und Metall
+        if (HomePack.OwnTexel(b, x, y) is { } home) return home; // Textilien und Einrichtung
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
         if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         if (WareTexel(b, x, y) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
+        if (OverlayTexel(b, x, y) is { } over) return over; // Auflagen auf Blockflächen (TextureAtlas.Overlays.cs)
+        if (MeadowTexel(b, x, y) is { } meadow) return meadow; // Kräuter, Waldboden (TextureAtlas.Meadow.cs)
+        if (FindTexel(b, x, y) is { } find) return find; // weiterer Zierat (TextureAtlas.ClutterFinds.cs)
         if (Styled(b, x, y) is { } styled) return styled; // Vintage-Ton: neu gezeichnete Blöcke (TextureAtlas.Style.cs)
         if (ArmorTexel(b, x, y) is { } armor) return armor; // Rüstungs-Baukasten (TextureAtlas.ArmorParts.cs)
         if (HealingTexel(b, x, y) is { } healing) return healing; // Heilmittel (TextureAtlas.Healing*.cs), ganz hinten
@@ -332,7 +337,7 @@ public static partial class TextureAtlas
             case BlockRegistry.TileLogTop:
                 return LogCut(seed, x, y, (172, 138, 88), (92, 70, 44));
             case BlockRegistry.TilePlanks:
-                return Board(seed, px, py, Seasoned((168, 130, 80)), 8);
+                return WoodBoard(seed, px, py, WoodFigures[0], Seasoned((168, 130, 80)));
         }
         // Teil 6: Gras und Sträucher feiner
         switch (tile)

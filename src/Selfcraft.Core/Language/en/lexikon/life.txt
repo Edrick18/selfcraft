@@ -216,7 +216,7 @@ Nass frierst du eher: Durchnässt fühlt es sich bis zu {0} °C kälter an, beim
 # {0} WetRules.DryHours:0
 Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {0} Spielstunde trocken, am Feuer doppelt so schnell.
 	You dry even while it is raining. With nothing new soaking you, you are dry after about {0} game hour, twice as fast by a fire.
-# {0} string.Join(", ", new[] { ItemIds.Poncho, ItemIds.StrawHat, …
+# {0} string.Join(", ", new[] { Content.Wardrobe.Of("southwester")…
 Kleidung hält Regen ab, das beste Stück zählt: {0}.
 	Clothing keeps off rain, the best piece counts: {0}.
 Wie nass du bist, steht im Charakterfenster (~character~).

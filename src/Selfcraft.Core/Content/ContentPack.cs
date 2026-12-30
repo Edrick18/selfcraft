@@ -43,6 +43,7 @@ public enum ContentId : byte
     Flora,      // Pflanzen, Strand- und Wüstenfunde (nur Blöcke)
     Timberwork, // Holzbau und Wandschmuck (nur Blöcke)
     Furnish,    // Möbel, Bilder und Metall (eigene Bereiche: FurnishIds)
+    Homeware,   // Textilien, Schilde und Einrichtung (eigene Bereiche: HomeIds)
 }
 
 /// <summary>

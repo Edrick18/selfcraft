@@ -52,6 +52,7 @@ public static class FireRules
         _ when LaidLogs.IsPeeled(id) => LogSeconds(LaidLogs.LogOf(id)), // ohne Rinde brennt er genauso
         _ when Trees.IsPlanks(id) || Content.JoineryIds.IsOldPlanks(id) || MoreWoods.IsOldPlanks(id) => 20, // jede Holzart, auch alt oder verbrannt
         _ when MoreWoods.IsColumn(id) => LogSeconds(BlockIds.AcaciaLog),
+        _ when CarvedLogs.Is(id) => LogSeconds(LaidLogs.LogOf(CarvedLogs.LogOf(id))),
         MoreWoods.ThinCypress => 48, // Vintage Story: lognarrow
         _ when Boards.Is(id) => 6,
         ItemIds.Firewood => 24,

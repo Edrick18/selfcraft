@@ -10,7 +10,7 @@ namespace Selfcraft.Core.Content;
 /// Pelzmantel als Überzieher, Umhang, Poncho und Pelzüberwurf, Gesichtsschutz, Bärenpelze samt Bärenfell- und Holzrüstung im Baukasten,
 /// Kleidung, die sich beim Tragen abnutzt und geflickt wird. Die Teile der Holz- und Fellrüstung melden <see cref="ArmorParts"/>-Regeln.
 /// </summary>
-public sealed class ClothingPack : ContentPack
+public sealed partial class ClothingPack : ContentPack
 {
     public override ContentId Id => ContentId.Clothing;
 
@@ -47,13 +47,13 @@ public sealed class ClothingPack : ContentPack
     }
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
-        [(8, [ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt])];
+        [(8, [ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt]), (1, [.. Wardrobe.Ids.Where(id => Wardrobe.Info(id)!.Durability == 0)])]; // Gürtel und Anstecker einzeln
 
     public override IEnumerable<ushort> WholeStacks() => [ItemIds.BrownBearPiece, ItemIds.BlackBearPiece, ItemIds.PolarBearPiece];
 
     public override IEnumerable<Recipe> Recipes()
     {
-        ushort cord = ItemIds.Cordage, leather = ItemIds.Leather, linen = ItemIds.Linen, hide = ItemIds.Hide;
+        ushort cord = ItemIds.Cordage, leather = ItemIds.Leather, linen = ItemIds.Linen, anyLinen = Selfcraft.Core.Items.Recipes.AnyLinen, hide = ItemIds.Hide;
         int n = FirstRecipe;
         static Recipe Shaped(int id, ushort output, string shape, params (ushort Item, int Count)[] cells) =>
             new(id, new ItemStack(output, 1), [.. cells.Select(c => c.Item)]) { Shape = shape, Amounts = [.. cells.Select(c => c.Count)] };
@@ -64,11 +64,11 @@ public sealed class ClothingPack : ContentPack
         // Mantel: Parka aus Fellen, Leder innen (Vintage Story: die wärmste Überschicht)
         yield return Shaped(n++, ItemIds.Parka, "###/#_#", (hide, 3), (leather, 3), (hide, 3), (cord, 2), (cord, 2));
         // Schulter
-        yield return Shaped(n++, ItemIds.LinenCape, "_#_/###", (cord, 1), (linen, 2), (linen, 2), (linen, 2));
+        yield return Shaped(n++, ItemIds.LinenCape, "_#_/###", (cord, 1), (anyLinen, 2), (anyLinen, 2), (anyLinen, 2));
         yield return Shaped(n++, ItemIds.Poncho, "#_#/_#_/#_#", (linen, 1), (linen, 1), (cord, 2), (linen, 1), (linen, 1));
         yield return Shaped(n++, ItemIds.FurWrap, "###/_#_", (hide, 2), (hide, 2), (hide, 2), (cord, 1));
         // Gesicht: ein Tuch mit Band (schräg übereck); die Maske aus Birkenholz mit Sehschlitzen
-        yield return Shaped(n++, ItemIds.FaceCloth, "#_/_#", (cord, 1), (linen, 1));
+        yield return Shaped(n++, ItemIds.FaceCloth, "#_/_#", (cord, 1), (anyLinen, 1));
         yield return new Recipe(n++, new ItemStack(ItemIds.SnowMask, 1), [World.BlockIds.BirchLog, ItemIds.LinenOf(World.Dye.Red)]) { Shape = "##", Exact = true };
 
         // Bärenpelz zuschneiden
@@ -146,11 +146,12 @@ public sealed class ClothingPack : ContentPack
         ItemIds.FaceCloth => "Ein Tuch vor Mund und Nase gegen Kälte",
         ItemIds.SnowMask => "Eine Maske aus Birkenholz mit Sehschlitzen, darunter ein Tuch",
         ItemIds.BrownBearPiece or ItemIds.BlackBearPiece or ItemIds.PolarBearPiece => "Aus einem Bärenpelz mit dem Messer zugeschnitten; daraus werden Rüstungsteile",
-        _ => null,
+        _ => Wardrobe.Source(id),
     };
 
     public override IEnumerable<LexiconPage> Pages()
     {
+        yield return WardrobePage();
         ushort[] garments =
         [
             ItemIds.LeatherGloves, ItemIds.FurMittens, ItemIds.Parka, ItemIds.FurCoat, ItemIds.LinenCape, ItemIds.GrassCape, ItemIds.Poncho,
@@ -172,7 +173,7 @@ public sealed class ClothingPack : ContentPack
 
         yield return new LexiconPage("guide:kleidung", Lexicon.Craft, "Kleidung, Flicken und Fellrüstung",
         [
-            LexiconPart.Text("Kleidung hat acht Felder im Charakterfenster (~character~): Kopf, Oberkörper, Beine, Füße, Hände, Mantel, Schulter und Gesicht. "
+            LexiconPart.Text("Kleidung hat neun Felder im Charakterfenster (~character~): Kopf, Oberkörper, Gürtel, Beine, Füße, Hände, Mantel, Schulter und Gesicht; dazu kommt Schmuck an Hals, Handgelenk und Brust. "
                 + "Der Mantel kommt über das Hemd, der Umhang oder Überwurf über Kleidung und Rüstung."),
             LexiconPart.Table(rows),
             LexiconPart.Recipes(garments),
@@ -192,7 +193,7 @@ public sealed class ClothingPack : ContentPack
                 + "und Behelfspanzer brauchen kein Polster darunter, Holzlamellen schon. Fellrüstung wärmt."),
             LexiconPart.Table(armorRows),
             LexiconPart.Recipes([.. wood, ItemIds.BrownBearPiece, .. pelt]),
-            LexiconPart.See("guide:ruestung", "guide:wetter"),
+            LexiconPart.See("guide:garderobe", "guide:ruestung", "guide:wetter"),
         ],
             [.. garments, ItemIds.BrownBearPelt, ItemIds.BlackBearPelt, ItemIds.PolarBearPelt, ItemIds.PandaPelt, ItemIds.SunBearPelt,
                 ItemIds.BrownBearPiece, ItemIds.BlackBearPiece, ItemIds.PolarBearPiece, ItemIds.PandaPiece, ItemIds.SunBearPiece]);

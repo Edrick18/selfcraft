@@ -28,7 +28,7 @@ public static partial class TextureAtlas
     {
         ushort planks = Trees.All.First(t => t.Kind == kind).Planks;
         int at = planks - BlockIds.BirchPlanks;
-        var c = kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo ? (186, 164, 108) : at >= 0 && at < PlankTones.Length ? PlankTones[at] : FrameOak;
+        var c = kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo ? (186, 164, 108) : at >= 0 && at < WoodFigures.Length - 1 ? WoodFigures[at + 1].Tone : FrameOak;
         double mean = (c.Item1 + c.Item2 + c.Item3) / 3.0;
         int Oiled(double v, double warm) => (int)System.Math.Clamp((mean + (v - mean) * 1.5) * 0.88 * warm, 0, 255);
         var tone = (Oiled(c.Item1, 1.12), Oiled(c.Item2, 0.97), Oiled(c.Item3, 0.84));

@@ -33,6 +33,9 @@ public sealed class Chunk
     /// <summary>Konstruktionsblöcke mit Verkleidung oder Kabel (Index → Eintrag, siehe <see cref="Constructs"/>), Kopie beim Schreiben.</summary>
     private Dictionary<int, byte>? _inlays;
 
+    /// <summary>Auflagen auf Blockflächen (Index → sechs Einträge, siehe <see cref="Overlays"/>), Kopie beim Schreiben; auch die sechs Einträge ändern sich nie.</summary>
+    private Dictionary<int, ushort[]>? _overlays;
+
     public Chunk(ChunkPos pos, ushort fill = BlockIds.Air)
     {
         Pos = pos;
@@ -69,17 +72,14 @@ public sealed class Chunk
         if (_blocks is null)
         {
             if (id == _uniform) return;
-            var blocks = NewBlocks();
-            Array.Fill(blocks, _uniform);
-            _tops = new byte[S * S];
-            if (BlockRegistry.Opacity(_uniform) > 0) Array.Fill(_tops, (byte)S);
-            _blocks = blocks;
+            Unfold();
         }
-        _blocks[Index(x, y, z)] = id;
+        _blocks![Index(x, y, z)] = id;
         Changes++;
         if (_shapes is not null && !Chiseled.Is(id) && _shapes.ContainsKey(Index(x, y, z))) SetShape(x, y, z, null);
         if (_wet is not null && !Chiseled.Is(id) && _wet.ContainsKey(Index(x, y, z))) SetWater(x, y, z, -1);
         if (_inlays is not null && _inlays.ContainsKey(Index(x, y, z)) && !Constructs.Keeps(id)) SetInlay(x, y, z, 0);
+        if (_overlays is not null && _overlays.TryGetValue(Index(x, y, z), out var over)) KeepOverlays(x, y, z, over, id);
 
         // Säulenhöhe nachführen
         int col = z * S + x;
@@ -94,6 +94,16 @@ public sealed class Chunk
             while (ny >= 0 && BlockRegistry.Opacity(_blocks[Index(x, ny, z)]) == 0) ny--;
             _tops[col] = (byte)(ny + 1);
         }
+    }
+
+    /// <summary>Legt das Feld der Blöcke an.</summary>
+    private void Unfold()
+    {
+        var blocks = NewBlocks();
+        Array.Fill(blocks, _uniform);
+        _tops = new byte[S * S];
+        if (BlockRegistry.Opacity(_uniform) > 0) Array.Fill(_tops, (byte)S);
+        _blocks = blocks;
     }
 
     /// <summary>Form des gemeißelten Blocks an der Stelle (Bits nach <see cref="Chiseled.Index"/>), null = keine (voller Block).</summary>
@@ -143,6 +153,51 @@ public sealed class Chunk
         _inlays = inlays.Count == 0 ? null : inlays;
     }
 
+    /// <summary>Die sechs Auflagen des Blocks an der Stelle, null = keine. Nur lesen.</summary>
+    public ushort[]? OverlaysAt(int x, int y, int z) => _overlays?.GetValueOrDefault(Index(x, y, z));
+
+    /// <summary>Alle Auflagen dieses Chunks (Index nach <see cref="Index"/>), null = keine. Nur lesen.</summary>
+    public IReadOnlyDictionary<int, ushort[]>? AllOverlays => _overlays;
+
+    /// <summary>Setzt die sechs Auflagen des Blocks an der Stelle (null entfernt sie). Das Feld wird übernommen und darf danach nicht mehr verändert werden.</summary>
+    public void SetOverlays(int x, int y, int z, ushort[]? six)
+    {
+        bool none = six is null || Array.TrueForAll(six, e => e == 0);
+        if (none && _overlays is null) return;
+        if (_blocks is null) Unfold(); // ein Chunk mit Auflagen wird nie gleichförmig gespeichert
+        var overlays = _overlays is null ? [] : new Dictionary<int, ushort[]>(_overlays);
+        if (none) overlays.Remove(Index(x, y, z));
+        else overlays[Index(x, y, z)] = six!;
+        _overlays = overlays.Count == 0 ? null : overlays;
+        Changes++;
+    }
+
+    /// <summary>Setzt eine Auflage (0 entfernt sie); die Seite zählt wie in <see cref="Overlays"/>.</summary>
+    public void SetOverlay(int x, int y, int z, int face, ushort entry)
+    {
+        var six = OverlaysAt(x, y, z) is { } old ? (ushort[])old.Clone() : new ushort[Overlays.Faces];
+        six[face] = entry;
+        SetOverlays(x, y, z, six);
+    }
+
+    /// <summary>Weltentstehung: alle Auflagen auf einmal, statt je Fläche das Wörterbuch abzuschreiben. Was schon da ist, bleibt.</summary>
+    public void AddOverlays(Dictionary<int, ushort[]> more)
+    {
+        if (more.Count == 0) return;
+        if (_blocks is null) Unfold();
+        if (_overlays is not null)
+            foreach (var (index, six) in _overlays) more[index] = six;
+        _overlays = more;
+        Changes++;
+    }
+
+    /// <summary>Hier steht jetzt ein anderer Block: Es bleibt, was er trägt.</summary>
+    private void KeepOverlays(int x, int y, int z, ushort[] six, ushort id)
+    {
+        if (Array.TrueForAll(six, e => e == 0 || Overlays.Holds(id, e))) return;
+        SetOverlays(x, y, z, Array.ConvertAll(six, e => e != 0 && Overlays.Holds(id, e) ? e : (ushort)0));
+    }
+
     /// <summary>1 + höchste Stelle (0–31) eines Blocks in der Säule, der Licht schluckt; 0, wenn keiner da ist.</summary>
     public int TopLightBlocker(int x, int z)
     {
@@ -175,7 +230,7 @@ public sealed class Chunk
     /// <summary>Fasst den Chunk wieder zusammen, wenn alle Blöcke gleich sind.</summary>
     public void Compact()
     {
-        if (_blocks is null || _shapes is not null || _inlays is not null) return;
+        if (_blocks is null || _shapes is not null || _inlays is not null || _overlays is not null) return;
         ushort first = _blocks[0];
         if (_blocks.AsSpan().IndexOfAnyExcept(first) < 0)
         {
@@ -187,7 +242,7 @@ public sealed class Chunk
 
     public Chunk Clone()
     {
-        var c = new Chunk(Pos, _uniform) { Modified = Modified, _shapes = _shapes, _wet = _wet, _inlays = _inlays };
+        var c = new Chunk(Pos, _uniform) { Modified = Modified, _shapes = _shapes, _wet = _wet, _inlays = _inlays, _overlays = _overlays };
         if (_blocks is not null)
         {
             c._blocks = (ushort[])_blocks.Clone();
@@ -203,6 +258,7 @@ public sealed class Chunk
     private const byte FormatDeflateShapes = 3; // Umbau Schritt 7: nach den Blöcken die Formen der gemeißelten Blöcke
     private const byte FormatDeflateShapesWater = 4; // Teil 4: danach das Wasser in ihnen
     private const byte FormatDeflateAll = 5; // danach die Konstruktionsblöcke; Formen und Wasser dürfen dann auch leer sein
+    private const byte FormatDeflateOverlays = 6; // danach die Auflagen auf den Blockflächen; alles davor darf leer sein
 
     /// <summary>Schreibt den Inhalt kompakt (gleichförmig oder komprimiert).</summary>
     public byte[] Serialize()
@@ -220,11 +276,12 @@ public sealed class Chunk
         var shapes = _shapes;
         var wet = _wet;
         var inlays = _inlays;
-        ms.WriteByte(inlays is not null ? FormatDeflateAll : shapes is null ? FormatDeflate : wet is null ? FormatDeflateShapes : FormatDeflateShapesWater);
+        var overlays = _overlays;
+        ms.WriteByte(overlays is not null ? FormatDeflateOverlays : inlays is not null ? FormatDeflateAll : shapes is null ? FormatDeflate : wet is null ? FormatDeflateShapes : FormatDeflateShapesWater);
         using (var z = new ZLibStream(ms, CompressionLevel.Fastest, leaveOpen: true))
         {
             z.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(_blocks.AsSpan()));
-            if (shapes is not null || inlays is not null)
+            if (shapes is not null || inlays is not null || overlays is not null)
             {
                 using var w = new BinaryWriter(z, System.Text.Encoding.UTF8, leaveOpen: true);
                 w.Write(shapes?.Count ?? 0);
@@ -233,8 +290,9 @@ public sealed class Chunk
                     w.Write(index);
                     w.Write(bits);
                 }
-                if (wet is not null || inlays is not null) WriteBytes(w, wet);
-                if (inlays is not null) WriteBytes(w, inlays);
+                if (wet is not null || inlays is not null || overlays is not null) WriteBytes(w, wet);
+                if (inlays is not null || overlays is not null) WriteBytes(w, inlays);
+                if (overlays is not null) WriteOverlays(w, overlays);
             }
         }
         return ms.ToArray();
@@ -248,6 +306,44 @@ public sealed class Chunk
             w.Write(index);
             w.Write(value);
         }
+    }
+
+    /// <summary>Je Block die Stelle, welche Seiten belegt sind, und deren Einträge.</summary>
+    private static void WriteOverlays(BinaryWriter w, Dictionary<int, ushort[]> overlays)
+    {
+        w.Write(overlays.Count);
+        foreach (var (index, six) in overlays)
+        {
+            byte sides = 0;
+            for (int f = 0; f < six.Length; f++)
+                if (six[f] != 0) sides |= (byte)(1 << f);
+            w.Write((ushort)index);
+            w.Write(sides);
+            foreach (ushort entry in six)
+                if (entry != 0) w.Write(entry);
+        }
+    }
+
+    private static Dictionary<int, ushort[]>? ReadOverlays(BinaryReader r, ushort[] blocks)
+    {
+        int count = r.ReadInt32();
+        var overlays = new Dictionary<int, ushort[]>();
+        for (int i = 0; i < count; i++)
+        {
+            int index = r.ReadUInt16(), sides = r.ReadByte();
+            var six = new ushort[Overlays.Faces];
+            bool any = false;
+            for (int f = 0; f < six.Length; f++)
+            {
+                if ((sides >> f & 1) == 0) continue;
+                ushort entry = r.ReadUInt16();
+                if (index >= blocks.Length || !Overlays.IsEntry(entry) || !Overlays.Holds(blocks[index], entry)) continue;
+                six[f] = entry;
+                any = true;
+            }
+            if (any) overlays[index] = six;
+        }
+        return overlays.Count == 0 ? null : overlays;
     }
 
     /// <summary>Liest, was <see cref="WriteBytes"/> schrieb, und behält nur Gültiges; null, wenn nichts bleibt.</summary>
@@ -277,6 +373,7 @@ public sealed class Chunk
             case FormatDeflateShapes:
             case FormatDeflateShapesWater:
             case FormatDeflateAll:
+            case FormatDeflateOverlays:
             {
                 var blocks = NewBlocks();
                 var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(blocks.AsSpan());
@@ -288,7 +385,7 @@ public sealed class Chunk
                     if (!BlockRegistry.Exists(blocks[i])) blocks[i] = Stoves.Retired(blocks[i]) ?? BlockIds.Stone; // alte Herde bleiben Herde
                 }
                 var c = new Chunk(pos) { _blocks = blocks, _tops = ComputeTops(blocks) };
-                if (data[0] is FormatDeflateShapes or FormatDeflateShapesWater or FormatDeflateAll)
+                if (data[0] is FormatDeflateShapes or FormatDeflateShapesWater or FormatDeflateAll or FormatDeflateOverlays)
                 {
                     using var r = new BinaryReader(z, System.Text.Encoding.UTF8, leaveOpen: true);
                     int count = r.ReadInt32();
@@ -302,7 +399,8 @@ public sealed class Chunk
                     }
                     if (shapes.Count > 0) c._shapes = shapes;
                     if (data[0] != FormatDeflateShapes) c._wet = ReadBytes(r, (index, level) => shapes.ContainsKey(index) && level <= BlockIds.WaterFlowLevels);
-                    if (data[0] == FormatDeflateAll) c._inlays = ReadBytes(r, (index, inlay) => Constructs.IsInlay(inlay) && Constructs.Keeps(blocks[index]));
+                    if (data[0] is FormatDeflateAll or FormatDeflateOverlays) c._inlays = ReadBytes(r, (index, inlay) => Constructs.IsInlay(inlay) && Constructs.Keeps(blocks[index]));
+                    if (data[0] == FormatDeflateOverlays) c._overlays = ReadOverlays(r, blocks);
                 }
                 return c;
             }

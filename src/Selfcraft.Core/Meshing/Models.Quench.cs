@@ -23,7 +23,7 @@ public static partial class Models
     private static int HardTile(Items.Metal metal, int which) => BlockRegistry.TileQuench0 + which * 2 + (metal == Items.Metal.Steel ? 1 : 0);
 
     private static Items.Metal? ToolMetal(ushort id) => Content.ToolHeads.ToolOf(id) is var whole and not 0 ? ToolMetal(whole)
-        : ToolMaterials.Of(id)?.Metal ?? ProspectItems.HammerMetal(id) ?? Boards.SawMetal(id) ?? PackToolMetal(id);
+        : ToolMaterials.Of(id)?.Metal ?? ProspectItems.HammerMetal(id) ?? Boards.SawMetal(id) ?? PackToolMetal(id) ?? Crowbars.MetalOf(id);
 
     /// <summary>Form eines Werkzeugs in diesem Zustand, gedreht wie <see cref="Tool(ushort)"/>.</summary>
     public static IReadOnlyList<ModelBox>? Tool(ushort itemId, byte look)
@@ -51,6 +51,9 @@ public static partial class Models
         lock (Lock) LookItems[(itemId, look)] = m;
         return m;
     }
+
+    /// <summary>Ein Haufen heißer Barren, Bleche oder Rohre glüht als Ganzes wie das einzelne Stück.</summary>
+    private static MeshData Heated(MeshData heap, ItemStack goods) => Hardening.SplitLook(Hardening.Look(goods)).Glow is > 0 and var glow ? Glowing(heap, GlowTile(glow)) : heap;
 
     private static MeshData Glowing(MeshData body, int tile)
     {

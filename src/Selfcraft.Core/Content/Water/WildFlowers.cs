@@ -3,7 +3,9 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>Gestalt einer Wildblume: bestimmt Kachel (<see cref="WaterArt"/>) und Körper (<c>Models.WildFlowers.cs</c>).</summary>
-public enum FlowerForm : byte { Catmint, Forgetmenot, Edelweiss, Horsetail, Mallow, Chervil, Poppy, Lily, Woad, Grass, Bluebell, Pipe, Daffodil, Mugwort, Lupine }
+public enum FlowerForm : byte { Catmint, Forgetmenot, Edelweiss, Horsetail, Mallow, Chervil, Poppy, Lily, Woad, Grass, Bluebell, Pipe, Daffodil, Mugwort, Lupine,
+    // Kräuter der Gruppe Wiese (Content/Flora/Herbs.cs)
+    Basil, Chamomile, Cilantro, Marjoram, Mint, Saffron, Sage, Thyme, Angelica, Arnica, Chicory, Coltsfoot, Foxglove, Horehound, Marigold, Rockrose, Rosemary, Borage, Bellflower }
 
 /// <summary>
 /// Eine Wildblume des Pakets Water: Aussehen und Lebensraum. Temperatur ist das Jahresmittel in °C, Regen und Wald gehen von 0 bis 1
@@ -159,7 +161,8 @@ public static class WildFlowers
         Lupine(WhiteLupine, "lupine_white", "Weiße Lupine", 0, "Weiß"),
     ];
 
-    public static bool Is(ushort block) => block >= First && block < First + Count;
+    /// <summary>Eine Wildblume, auch ein Kraut (<see cref="Herbs"/>).</summary>
+    public static bool Is(ushort block) => block >= First && block < First + Count || Herbs.Is(block);
 
-    public static WildFlower? Of(ushort block) => Is(block) ? All[block - First] : null;
+    public static WildFlower? Of(ushort block) => Herbs.Of(block) ?? (Is(block) ? All[block - First] : null);
 }

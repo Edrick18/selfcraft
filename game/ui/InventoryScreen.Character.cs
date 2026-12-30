@@ -143,10 +143,10 @@ public partial class InventoryScreen
         // die Stirnlampe über Mütze und Kleidung, wie an der Figur
         var clothing = Column("Kleidung");
         const int lamp = Selfcraft.Core.World.Outfit.HeadlampSlot;
-        foreach (int i in Enumerable.Range(ArmorRules.ClothingFirst, lamp - ArmorRules.ClothingFirst).Prepend(lamp))
+        foreach (int i in new[] { lamp, 3, 4, Selfcraft.Core.Content.Wardrobe.WaistSlot, 5, 6 })
             cells[i] = Cell(clothing, ArmorRules.SlotName(i), SlotArea.Armor, i);
-        var extra = Column("Zubehör"); // Gesicht, Hals, Schulter, Mantel, Handgelenk, Hände: von oben nach unten wie am Körper
-        foreach (int i in new[] { Garments.FaceSlot, Selfcraft.Core.Content.DecoJewels.NeckSlot, Garments.ShoulderSlot, Garments.CoatSlot,
+        var extra = Column("Zubehör"); // Gesicht, Hals, Anstecker, Schulter, Mantel, Handgelenk, Hände: von oben nach unten wie am Körper
+        foreach (int i in new[] { Garments.FaceSlot, Selfcraft.Core.Content.DecoJewels.NeckSlot, Selfcraft.Core.Content.Wardrobe.EmblemSlot, Garments.ShoulderSlot, Garments.CoatSlot,
             Selfcraft.Core.Content.DecoJewels.WristSlot, Garments.HandsSlot })
             cells[i] = Cell(extra, ArmorRules.SlotName(i), SlotArea.Armor, i);
         _armor.AddRange(cells); // die Liste zählt wie die Felder am Körper

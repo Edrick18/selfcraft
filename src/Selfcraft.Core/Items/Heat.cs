@@ -157,7 +157,7 @@ public static class Heat
         ItemIds.Anthracite => 1345, // Vintage Story 1200; damit käme der Hochofen nicht auf seine Hitze, und mit Anthrazit wurde wirklich Eisen erblasen
         _ when Trees.DefOf(fuel)?.Kind is TreeKind.GreenBamboo or TreeKind.BrownBamboo && Trees.IsLog(fuel) => 700,
         _ when Trees.IsLog(fuel) => 800, // jede Baumart
-        _ when LaidLogs.IsPeeled(fuel) => 800,
+        _ when LaidLogs.IsPeeled(fuel) || CarvedLogs.Is(fuel) => 800,
         ItemIds.PeatPiece => Peat.BurnTemperature,
         ItemIds.Firewood or ItemIds.Stick => 700,
         _ when Boards.Is(fuel) => 700,

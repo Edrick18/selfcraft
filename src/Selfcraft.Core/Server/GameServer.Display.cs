@@ -130,7 +130,7 @@ public sealed partial class GameServer
             // Block ersetzt, Behälter noch nicht aufgeräumt: nichts mehr zeigen
             var items = ContainerRules.KindOf(_world.GetBlock(pos)) == c.Kind ? c.Kind == ContainerKind.Crafter ? CrafterDisplay(c)
                 : c.Kind is ContainerKind.Crate or ContainerKind.MoldRack ? StowageDisplay(c) : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)
-                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : DisplayOf(c) : [];
+                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : DisplayOf(c) : [];
             bool had = _shown.TryGetValue(pos, out var old);
             if (items.Length == 0 && !had || had && SameDisplay(old!, items)) continue;
             if (items.Length == 0) _shown.Remove(pos);

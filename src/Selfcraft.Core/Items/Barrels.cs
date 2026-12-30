@@ -80,7 +80,7 @@ public static partial class Barrels
         tank.IsEmpty || Array.Find(Blends, b => b.Tank == tank.Id && b.Pour == carried) is not { } blend ? 0 : tank.Count * blend.PerLiter;
 
     /// <summary>Das Rezept für diese Flüssigkeit (0 = trockenes Fass) und Zutat, oder null.</summary>
-    public static Recipe? For(ushort liquid, ushort item) => item == 0 ? null : Array.Find(All, r => r.Liquid == liquid && Takes(r, item));
+    public static Recipe? For(ushort liquid, ushort item) => item == 0 ? null : Array.Find(All, r => r.Liquid == liquid && Takes(r, item)) ?? Content.Wardrobe.Bath(liquid, item); // zuletzt: Leinenkleider färben
 
     /// <summary>Ist das die Zutat? Mörtel nimmt Sand jeder Sorte.</summary>
     private static bool Takes(Recipe r, ushort item) => r.Item == item || r.Item == BlockIds.Sand && MoreSands.IsSand(item);
@@ -97,7 +97,7 @@ public static partial class Barrels
         return Liters / growth;
     }
 
-    public static bool IsIngredient(ushort item) => item != 0 && All.Any(r => Takes(r, item));
+    public static bool IsIngredient(ushort item) => item != 0 && (All.Any(r => Takes(r, item)) || Content.Wardrobe.Carries(item));
 
     /// <summary>
     /// So viele Stück dieser Zutat fasst das Fass: einen Stapel. Reichte der nicht einmal für einen Eimer voll (Honigwaben in der Honigtinktur), so viele, wie ein volles

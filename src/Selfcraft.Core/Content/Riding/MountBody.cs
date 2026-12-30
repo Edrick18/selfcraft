@@ -10,7 +10,7 @@ public readonly record struct MountInput(double Forward, double Turn, bool Fast,
 /// Körper eines Reittiers mit Reiter: Er nimmt Stufen bis zu einem Block im Gang, springt gut einen Block hoch und schwimmt. Ungeladene Blöcke sind für ihn
 /// eine Wand, so überholt auch der Galopp das Nachladen nicht. Er rechnet im Spiel des Reiters; der Server prüft nach.
 /// </summary>
-public sealed class MountBody
+public sealed partial class MountBody
 {
     public const double HalfWidth = 0.45, Height = 2.45, Gravity = 28, JumpSpeed = 9, StepUp = 1.05, MaxFall = 50;
     private const double Accel = 10, Brake = 16, TurnSlow = 2.4, TurnFast = 1.7, Slice = 0.2;
@@ -63,7 +63,7 @@ public sealed class MountBody
         Blocked = Speed != 0 && !x && !z;
         if (Blocked) Speed = System.Math.Clamp(Speed, -1.5, 1.5);
         // bergab am Boden bleiben, statt an jeder Stufe zu fliegen
-        if (grounded && !OnGround && Rise <= 0 && !InWater && !input.Jump && Lower(world, 1.05) is var down && down > 0)
+        if (grounded && !OnGround && _deck is null && Rise <= 0 && !InWater && !input.Jump && Lower(world, 1.05) is var down && down > 0)
         {
             OnGround = true;
             Lag = System.Math.Clamp(Lag + down, -1.1, 1.1);

@@ -12,7 +12,7 @@ public sealed class Connection : IDisposable
     private readonly TcpClient _client;
     private readonly NetworkStream _stream;
     private readonly BlockingCollection<byte[]> _outgoing = new(new ConcurrentQueue<byte[]>());
-    private readonly ConcurrentQueue<IMessage> _incoming = new();
+    private readonly ConcurrentQueue<(IMessage Msg, long At)> _incoming = new();
     private readonly Thread _sendThread;
     private readonly Thread _receiveThread;
     private int _closed;
@@ -112,7 +112,17 @@ public sealed class Connection : IDisposable
     public long SentMessages { get; private set; }
     public long SentBytes { get; private set; }
 
-    public bool TryReceive(out IMessage msg) => _incoming.TryDequeue(out msg!);
+    public bool TryReceive(out IMessage msg)
+    {
+        bool any = _incoming.TryDequeue(out var next);
+        (msg, _arrived) = (next.Msg, next.At);
+        return any;
+    }
+
+    private long _arrived;
+
+    /// <summary>So lange lag die zuletzt abgeholte Nachricht schon da (Sekunden): In einem langen Bild kommt manches früh und wird erst danach gelesen.</summary>
+    public double Waited => System.Diagnostics.Stopwatch.GetElapsedTime(_arrived).TotalSeconds;
 
     /// <summary>Schließt nach dem Senden aller wartenden Nachrichten.</summary>
     public void Close(string reason)
@@ -167,7 +177,7 @@ public sealed class Connection : IDisposable
                 // Chunks schickt nur der Server, und sie werden beim Lesen ausgepackt: Von einem Spiel nimmt er keine an
                 if (_serverSide && frame[0] == (byte)MessageType.ChunkData) throw new InvalidDataException("Unerwartete Nachricht vom Spiel");
                 if (_incoming.Count >= _maxQueued) throw new InvalidDataException("Zu viele Nachrichten auf einmal");
-                _incoming.Enqueue(Protocol.Decode(frame));
+                _incoming.Enqueue((Protocol.Decode(frame), System.Diagnostics.Stopwatch.GetTimestamp()));
             }
         }
         catch (EndOfStreamException)

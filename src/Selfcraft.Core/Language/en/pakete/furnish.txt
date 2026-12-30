@@ -35,36 +35,62 @@ Der große Futtertrog braucht zwei freie Blöcke nebeneinander auf festem Boden.
 	The large trough needs two free blocks side by side on solid ground.
 Der Kopf nimmt Helm, Kopfbedeckung und Gesichtsschmuck, die Beine nehmen Hose, Schuhe und Beinschutz, der Rumpf den Rest.
 	The head takes helmet, headwear and face ornaments, the legs take trousers, shoes and leg armor, the torso takes the rest.
+derselbe Baum im Frühling, Sommer, Herbst und Winter
+	the same tree in spring, summer, autumn and winter
 Die Puppe trägt nur Kleidung und Rüstung.
 	The dummy only wears clothing and armor.
 Die Schneiderpuppe braucht zwei freie Blöcke übereinander.
 	The tailor's dummy needs two free blocks on top of each other.
 Die Tafel braucht eine Wand.
 	The plaque needs a wall.
+drei Bänder, die sich zu einem Zopf flechten
+	three ribbons woven into a braid
+drei Fliegenpilze im Moos
+	three fly agarics in the moss
+drei gestufte Rauten in fünf Farben
+	three stepped diamonds in five colors
 ein alter Turm über den Wolken
 	an old tower above the clouds
 ein Baum voller Vögel und Früchte
 	a tree full of birds and fruit
 Ein Brettspiel für zwei. Jeder nimmt Steine aus einem Metall, gesetzt wird abwechselnd auf die Kreuzungen der Linien. Wer zuerst fünf eigene Steine in einer Reihe hat, waagerecht, senkrecht oder schräg, gewinnt.
 	A board game for two. Each player takes stones of one metal and they take turns placing them where the lines cross. The first to have five of their own stones in a row, across, down or diagonally, wins.
+ein Bär, der sich zwischen Tannen aufrichtet
+	a bear rearing up between fir trees
+ein Dorf mit Kirchturm vor verschneiten Bergen
+	a village with a steeple in front of snowy mountains
+ein Falter mit ausgebreiteten Flügeln
+	a butterfly with its wings spread
 ein Fluss zwischen Hügeln
 	a river between hills
 ein Hirsch zwischen Eichen
 	a stag between oaks
+ein Igel mit einem Apfel auf dem Rücken
+	a hedgehog with an apple on its back
 ein Kranz aus Ähren
 	a wreath of grain ears
 ein Leuchtturm im Abendlicht
 	a lighthouse in the evening light
+ein Pfau, der sein Rad schlägt
+	a peacock fanning its tail
 ein Reiher im Schilf
 	a heron in the reeds
 ein Schiff mit gestreiftem Segel auf den Wellen
 	a ship with a striped sail on the waves
 ein springender Fuchs
 	a leaping fox
+ein steigender Löwe unter einer Krone
+	a rampant lion beneath a crown
+ein Stern aus vielen Sternen
+	a star made of many stars
+ein Strohkorb, um den Bienen fliegen
+	a straw skep with bees flying around it
 ein Wal taucht zwischen Eisbergen auf
 	a whale surfacing between icebergs
 ein Wasserfall in der Schlucht
 	a waterfall in a gorge
+ein Weinstock am Spalier, darunter der volle Korb
+	a grapevine on a trellis, the full basket beneath it
 ein weißes Pferd auf der Koppel
 	a white horse in the paddock
 eine Eule vor dem Vollmond
@@ -210,22 +236,54 @@ Trägt Kleidung und Rüstung. Rechtsklick mit einem Kleidungsstück zieht es ihr
 	Wears clothing and armor. Right-click with a piece of clothing puts it on, with an empty hand takes it off. It only takes what belongs to its part of the body.
 Umschalt + Rechtsklick mit leerer Hand: das ganze Brett abräumen.
 	Shift + right-click with an empty hand: clear the whole board.
+Wandteppich „Bergdorf“
+	Tapestry "Mountain Village"
+Wandteppich „Bienenkorb“
+	Tapestry "Bee Skep"
+Wandteppich „Bär“
+	Tapestry "Bear"
 Wandteppich „Das Schiff“
 	Tapestry "The Ship"
 Wandteppich „Fische“
 	Tapestry "Fishes"
+Wandteppich „Flechtband“
+	Tapestry "Braid"
+Wandteppich „Fliegenpilze“
+	Tapestry "Fly Agarics"
 Wandteppich „Fuchs“
 	Tapestry "Fox"
+Wandteppich „Hasen im Blumengarten“
+	Tapestry "Hares in the Flower Garden"
 Wandteppich „Hirsch“
 	Tapestry "Stag"
+Wandteppich „Igel“
+	Tapestry "Hedgehog"
+Wandteppich „Jagdzug“
+	Tapestry "The Hunt"
 Wandteppich „Kranichzug“
 	Tapestry "Flight of Cranes"
 Wandteppich „Lebensbaum“
 	Tapestry "Tree of Life"
+Wandteppich „Löwenwappen“
+	Tapestry "Lion Crest"
+Wandteppich „Pfau“
+	Tapestry "Peacock"
 Wandteppich „Rosenranke“
 	Tapestry "Climbing Rose"
+Wandteppich „Schmetterling“
+	Tapestry "Butterfly"
+Wandteppich „Schwäne“
+	Tapestry "Swans"
 Wandteppich „Sonne und Mond“
 	Tapestry "Sun and Moon"
+Wandteppich „Sternrose“
+	Tapestry "Star Rose"
+Wandteppich „Stufenrauten“
+	Tapestry "Stepped Diamonds"
+Wandteppich „Vier Jahreszeiten“
+	Tapestry "Four Seasons"
+Wandteppich „Weinlese“
+	Tapestry "Grape Harvest"
 Wandteppich „Ährenkranz“
 	Tapestry "Wreath of Grain"
 Winziger Schrotthaufen
@@ -238,6 +296,12 @@ Zwei Blöcke breit, für Schweine, Schafe, Ziegen, Rinder und Reittiere. Hühner
 	Two blocks wide, for pigs, sheep, goats, cattle and mounts. It is too high for chickens and hares. Right-click puts feed in.
 zwei Fische zwischen Wasserpflanzen
 	two fishes between water plants
+zwei Hasen zwischen lauter Blumen
+	two hares among a wealth of flowers
+zwei Reiter und ihre Hunde hinter einem Hirsch
+	two riders and their hounds chasing a stag
+zwei Schwäne auf dem Teich
+	two swans on the pond
 # {0} h.Wide, {1} h.High
 {0} Blöcke breit, {1} hoch.
 	{0} blocks wide, {1} high.

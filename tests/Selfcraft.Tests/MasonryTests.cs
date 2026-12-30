@@ -352,7 +352,7 @@ public static class MasonryTests
         foreach (var d in Dyes.All)
         {
             var ways = Recipes.All.Where(r => r.Output.Id == ItemIds.DyeOf(d)).ToList();
-            Assert.True(ways.Count > 0 && ways.All(r => (r.Id is >= 2300 and < 2350 or 10801 or 10802 || d == Dye.White) && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
+            Assert.True(ways.Count > 0 && ways.All(r => (r.Id is >= 2300 and < 2350 or 10801 or 10802 or >= 47000 and < 47500 || d == Dye.White) && r.Tool == ToolKind.None), $"{Dyes.Noun(d)}: Rezept im eigenen Bereich, ohne Werkzeug");
             foreach (ushort pigment in DyeItems.PigmentsOf(d))
                 foreach (ushort clay in new[] { ItemIds.ClayBall, ItemIds.RedClayBall })
                     Assert.True(Crafted(pigment, pigment, clay)?.Output == S(ItemIds.DyeOf(d), DyeItems.PerPigment), $"zwei {ItemRegistry.Get(pigment).Name} und Ton geben {Dyes.Noun(d)}");

@@ -107,6 +107,7 @@ public static class MealTests
             "Blauschimmelkäse", // 96
             "Pökelgeflügel", "Raubtierfleisch", "Raubtierpökelfleisch", "eingelegtem Soja", // Speisen der zweiten Reihe, 97 bis 100
             "Saguarofrüchten", // Paket Flora, 101
+            "Kräutern", "Fingerhut", "Butter", // Gruppe Wiese, 102 bis 104
         ];
         using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;

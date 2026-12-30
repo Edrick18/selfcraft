@@ -231,6 +231,13 @@ public static class ContentPackTests
         {
             var p = ContentPacks.All[i];
             Assert.Equal((ContentId)i, p.Id, "Reihenfolge");
+            if (p.Id == ContentId.Homeware) // ebenso
+            {
+                Assert.True(p is { FirstItem: 27300, ItemSpan: 300, FirstBlock: 52000, BlockSpan: 3000, FirstRecipe: 46000, RecipeSpan: 1000, FirstProbe: 9200 }, "Homeware: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Homeware: alles darin");
+                continue;
+            }
             if (p.Id == ContentId.Furnish) // hat eigene, größere Bereiche hinter allen anderen
             {
                 Assert.True(p is { FirstItem: 25300, ItemSpan: 300, FirstBlock: 42000, BlockSpan: 2000, FirstRecipe: 41000, RecipeSpan: 1000, FirstProbe: 8500 }, "Furnish: Bereiche");

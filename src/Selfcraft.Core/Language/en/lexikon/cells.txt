@@ -3,8 +3,6 @@ Speicherzellen und Laufwerk
 # {0} Cells.CellPieces, {1} Cells.CellKinds
 Eine Speicherzelle fasst {0} Stück aus bis zu {1} Sorten. Sie arbeitet in einem Laufwerk, das Strom hat und am Lager hängt.
 	A storage cell holds {0} items of up to {1} types. It works in a drive that has power and is connected to the storage.
-Aufbauen
-	Setting up
 Das Laufwerk verbindet sich mit Truhen, Lagerleitungen und Fertigern, wenn sie Seite an Seite stehen. Auch ein Funkbrett findet es.
 	The drive connects to chests, storage lines and crafters when they stand side by side. A radio board finds it, too.
 # {0} Cells.DriveSlots

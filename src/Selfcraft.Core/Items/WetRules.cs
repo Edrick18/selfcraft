@@ -28,7 +28,7 @@ public static class WetRules
         Content.Forage.ForageIds.LargeConehat or ItemIds.Poncho => 0.9,
         ItemIds.LinenCape or ItemIds.FurWrap => 0.8,
         ItemIds.FurHat or ItemIds.LinenHood or ItemIds.GrassCape => 0.5,
-        _ => 0,
+        _ => Content.Wardrobe.Rain(item),
     };
 
     /// <summary>Wie im Charakterfenster.</summary>

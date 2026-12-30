@@ -311,12 +311,13 @@ public static partial class Models
     /// Gewebter Teppich: in der Mitte das Feld, an jedem freien Rand die Bordüre, an freien Ecken ein Eckstück (auch dort, wo zwei Ränder nach
     /// innen aufeinandertreffen) und an den beiden Enden Fransen.
     /// </summary>
-    private static List<ModelBox> WovenRug(ushort id, int mask)
+    private static List<ModelBox> WovenRug(ushort id, int mask) => WovenRug(Decor.DyeOf(id), (id - Decor.Rug0) % 2 == 0, DT(Decor.TileRug + (int)Decor.DyeOf(id)), mask);
+
+    /// <summary><paramref name="ends"/>: Fransen im Norden und Süden, sonst im Westen und Osten; <paramref name="field"/> ist die Kachel in der Mitte.</summary>
+    private static List<ModelBox> WovenRug(Dye dye, bool ends, int field, int mask)
     {
         const float border = 4, fringe = 1.5f;
-        var dye = Decor.DyeOf(id);
-        bool ends = (id - Decor.Rug0) % 2 == 0; // Fransen im Norden und Süden, sonst im Westen und Osten
-        int field = DT(Decor.TileRug + (int)dye), edge = DT(Decor.TileRugEdge + (int)dye / 2), tassels = DT(Decor.TileFringe);
+        int edge = DT(Decor.TileRugEdge + (int)dye / 2), tassels = DT(Decor.TileFringe);
         float strip = (int)dye % 2 * 0.25f; // Reihe der Bordüre in der Kachel, ebenso Spalte der Ecke
         var list = new List<ModelBox>();
 

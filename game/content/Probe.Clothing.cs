@@ -16,7 +16,12 @@ namespace Selfcraft.Game
 {
     public partial class Probe
     {
-        partial void ClothingSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("Kleidungspaket", ClothingPackLook));
+        partial void ClothingSteps(List<(string Step, Func<GameSession, Task> Run)> steps)
+        {
+            steps.Add(("Kleidungspaket", ClothingPackLook));
+            steps.Add(("GarderobeFiguren", WardrobeFigures)); // Probe.Wardrobe.cs
+            steps.Add(("GarderobeDinge", WardrobeThings));
+        }
 
         /// <summary>
         /// Die neuen Stücke an zehn Figuren, von vorn, hinten und der Seite, in Kombinationen mit Mantel und Rüstung; dann die eigene Hand, das

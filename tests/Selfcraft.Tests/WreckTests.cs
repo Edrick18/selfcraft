@@ -37,6 +37,7 @@ public static class WreckTests
         || Selfcraft.Core.Content.JoineryIds.IsOldPlanks(item) // Paket Joinery: alte Bretter sind Bretter
         || MoreBlocks.Is(item) // Baustoffe alter Ruinen: Bretter, schmutziger Kies, Knochenerde, Schädelbruchstein, Säulen
         || Enumerable.Range(0, Selfcraft.Core.Content.StoneWalls.Worked).Any(r => item == Selfcraft.Core.Content.StoneWalls.Aged(r) || item == Selfcraft.Core.Content.StoneWalls.Cracked(r) || item == Selfcraft.Core.Content.StoneWalls.AgedPolished(r)) // alte Quader und Platten
+        || Selfcraft.Core.Content.Wardrobe.ClosetItems.Contains(item) // alte Kleider aus dem Schrank: kein Werkzeug, kein Material
         || Corroded.Is(item); // verrostete Metallblöcke: reiner Schmuck, aus ihnen wird nie wieder Metall
 
     /// <summary>Warum der Block nicht in eine Ruine gehört, oder null.</summary>

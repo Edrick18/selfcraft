@@ -20,7 +20,7 @@ public static partial class Models
             : FurnishIds.IsPlaque(id) ? PlaqueShape(FurnishIds.PlaqueIndex(id))
             : FurnishIds.IsScrap(id) ? ScrapHeap(FurnishIds.ScrapKind(id))
             : Hangings.Is(id) ? HangingCell(Hangings.Of(id), Hangings.CellOf(id)) : null;
-        return shape is null ? null : WreckQuarter(shape, FurnishIds.Facing(id));
+        return shape is null ? null : Hangings.Is(id) ? PictureTurn(shape, FurnishIds.Facing(id)) : WreckQuarter(shape, FurnishIds.Facing(id));
     }
 
     /// <summary>Form in Hand, Fach und am Boden; null nimmt die des Blocks.</summary>
@@ -518,7 +518,7 @@ public static partial class Models
     /// <summary>Eine Zelle an der Stelle (x, y, z), <paramref name="size"/> Pixel breit; Rahmen und Stange nur an den Außenkanten.</summary>
     private static void HangingParts(List<ModelBox> l, HangingDef h, int col, int row, float x, float y, float z, float size)
     {
-        int tile = FurnishPack.Tile(h.Tile + row * h.Wide + col);
+        int tile = Hangings.TileOf(h, row * h.Wide + col);
         float k = size / 16, zoom = 16 / size;
         bool left = col == 0, right = col == h.Wide - 1, top = row == 0, bottom = row == h.High - 1;
         ModelBox Sheet(float x0, float y0, float x1, float y1, float back, float front) => new(x + x0 * k, y + y0 * k, z + back * k, x + x1 * k, y + y1 * k, z + front * k, tile,

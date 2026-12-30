@@ -79,6 +79,8 @@ Auftrag abbrechen
 	Cancel order
 Aufträge
 	Orders
+Aufzugsplattform
+	Elevator platform
 Aus
 	Off
 aus
@@ -236,6 +238,8 @@ Eigene Regeln
 	Custom rules
 Ein Makro kann kein anderes starten.
 	A macro cannot start another one.
+einpflanzen
+	plant
 Einstellungen
 	Settings
 Ernährung
@@ -340,6 +344,10 @@ Größere kleine Karte
 	Larger minimap
 Größeres Fenster
 	Larger window
+Hebel: hinab
+	Lever: down
+Hebel: hinauf
+	Lever: up
 Heizt
 	Heating
 Heizt mit Strom
@@ -589,6 +597,8 @@ Passwort (leer: keins)
 	Password (empty: none)
 Pause
 	Paused
+Pflanze herausnehmen
+	Take plant out
 # {0} Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)
 Pinsel {0}
 	Brush {0}
@@ -648,6 +658,12 @@ Schnellleiste
 	Hotbar
 Schwefel ab
 	sulfur from
+Seil abschneiden
+	Cut rope
+Seil festmachen
+	Tie rope
+Seil spannen
+	Stretch rope
 # {0} _page + 1, {1} pages
 Seite {0} von {1}
 	Page {0} of {1}
@@ -731,6 +747,8 @@ Ton setzen
 	add clay
 Ton wegnehmen
 	remove clay
+Umschalt und Rechtsklick nimmt sie ab
+	Shift and right-click takes it down
 und
 	and
 Unter Dampf

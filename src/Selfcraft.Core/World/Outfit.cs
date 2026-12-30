@@ -106,8 +106,8 @@ public static class Outfit
     /// <summary>Licht am Kopf aus dem, was getragen wird (0 = keine Stirnlampe oder aus).</summary>
     public static int HeadLight(IReadOnlyList<ItemStack> worn) => worn.Count > HeadlampSlot && LampOn(worn[HeadlampSlot]) ? HeadlampLight : 0;
 
-    /// <summary>Kennung, unter der andere Spieler das Getragene sehen: Die leuchtende Stirnlampe hat eine eigene (<see cref="ItemIds.HeadlampLit"/>).</summary>
-    public static ushort WornId(ItemStack s) => s.IsEmpty ? (ushort)0 : LampOn(s) ? ItemIds.HeadlampLit : s.Id;
+    /// <summary>Kennung, unter der andere Spieler das Getragene sehen: Die leuchtende Stirnlampe hat eine eigene (<see cref="ItemIds.HeadlampLit"/>), gefärbtes Leinen auch (<see cref="Content.Wardrobe.LookOf"/>).</summary>
+    public static ushort WornId(ItemStack s) => s.IsEmpty ? (ushort)0 : LampOn(s) ? ItemIds.HeadlampLit : Content.Wardrobe.LookOf(s);
 
     // ---------------- Fernwaffen ----------------
 

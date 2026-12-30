@@ -172,6 +172,9 @@ internal static partial class PlayerShapes
             case ItemIds.Poncho: Poncho(b, f, o); break;
             case ItemIds.FurWrap: FurWrapCloth(b, f, o); break;
             case Selfcraft.Core.Content.Explore.ExploreIds.Glider: PackedGlider(b, f, o); break;
+            default:
+                if (Core.Content.Wardrobe.Info(o.Shoulder) is { } garb) GarbShoulder(b, f, o, garb); // PlayerModel.Wardrobe.Over.cs
+                break;
         }
         b.On(Bone.Body, Vector3.Zero);
     }
@@ -190,8 +193,8 @@ internal static partial class PlayerShapes
     /// <summary>Leinenumhang: über die Schultern, hinten in Falten bis an die Schenkel, vorn mit Messingschließe.</summary>
     private static void LinenCape(Builder b, Frame f, Outfit o)
     {
-        var cloth = HoodLinen;
-        var fold = HoodLinen.Darkened(0.17f);
+        var cloth = Tinted(o, Garments.ShoulderSlot, HoodLinen);
+        var fold = cloth.Darkened(0.17f);
         float deep = ShoulderDeep(f, o);
         bool pauldrons = o.Armor[ArmorSpot.Shoulders].Any;
         float half = pauldrons ? f.Yoke : f.ShoulderX + f.Arm * 0.35f;
@@ -202,7 +205,7 @@ internal static partial class PlayerShapes
         b.Mid(f.Chest - 0.02f, 1.39f, 1.405f, -(deep + 0.01f), -(deep - 0.004f), Leather, 0.5f);
         b.Mid(0.028f, 1.38f, 1.418f, -(deep + 0.018f), -(deep - 0.004f), Brass, 0.3f);
         // der Rücken in drei Bahnen, jede ein wenig weiter hinten und breiter
-        float low = f.HipDeep + LegThick(o.Trousers) + CoatLift(o) + 0.026f;
+        float low = MathF.Max(f.HipDeep + LegThick(o.Trousers) + CoatLift(o) + 0.026f, new Tape(b, f).Rear(-f.Hip, f.Hip, 0.7f, 0.95f) + 0.022f); // auch über Gürtel und Rock
         (float From, float To, float Half, float Z)[] rows =
         [
             (1.19f, 1.446f, f.Chest + 0.05f, deep),
@@ -278,6 +281,11 @@ internal static partial class PlayerShapes
     private static void HandWear(Builder b, Frame f, Outfit o)
     {
         if (o.Hands == 0 || o.Armor[ArmorSpot.Forearms].Plate is { Style: ToolStyle.Refined }) return;
+        if (Core.Content.Wardrobe.Info(o.Hands) is { } garb)
+        {
+            GarbHands(b, f, o, garb);
+            return;
+        }
         bool mittens = o.Hands == ItemIds.FurMittens;
         bool cuff = !ArmoredSleeves(o) && o.Coat == 0;
         for (int side = -1; side <= 1; side += 2)
@@ -307,9 +315,15 @@ internal static partial class PlayerShapes
     private static void FaceWear(Builder b, Outfit o)
     {
         if (o.Face == 0) return;
+        if (Core.Content.Wardrobe.Info(o.Face) is { } garb)
+        {
+            GarbFace(b, o, garb);
+            return;
+        }
         b.On(Bone.Body, new Vector3(0, -HeadRise, 0));
         bool mask = o.Face == ItemIds.SnowMask;
-        var cloth = mask ? FaceLinen.Darkened(0.14f) : FaceLinen;
+        var linen = Tinted(o, Garments.FaceSlot, FaceLinen);
+        var cloth = mask ? FaceLinen.Darkened(0.14f) : linen;
         float upper = mask ? 1.632f : 1.628f;
         b.Mid(0.17f, 1.525f, upper, -0.216f, -0.172f, cloth, 0.9f);
         b.Mid(0.128f, 1.492f, 1.527f, -0.214f, -0.172f, cloth.Darkened(0.04f), 0.9f);

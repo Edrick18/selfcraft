@@ -96,12 +96,14 @@ public sealed partial class TerrainGenerator
         {
             if (plan.MaxY + StructurePlan.ClearAbove < o.Y || plan.MinY >= o.Y + S) continue; // auch die Luft, die Pad über dem Bauwerk von Baumkronen räumt
             plan.Apply(chunk);
+            if (!Distant) plan.DressWalls(chunk); // Moos, Rost und Kritzeleien an den Mauern (RuinWalls)
             placed = true;
         }
         placed |= ApplyTradeCamps(chunk); // Händlerlager (Content/Trade)
         placed |= ApplyOrchards(chunk); // wilde Obstbäume (Content/Orchard)
         placed |= ApplyForage(chunk); // Termitenhügel, morsche Stämme, Bambusschösslinge (Content/Forage)
         placed |= ApplyExplore(chunk); // verschüttete Anlagen, Gewölbe und Krüge in Höhlen (Content/Explore)
+        PaintCaves(chunk); // Höhlenmalerei (TerrainGenerator.CaveArt.cs)
         if (placed) chunk.Compact();
         return chunk;
     }
@@ -252,6 +254,7 @@ public sealed partial class TerrainGenerator
         PlaceGeothermal(chunk, x0, y0, z0, ground); // Paket Modes: heiße Quellen und Lava, nur in Welten mit Erdwärme
         PlaceStoneBeds(chunk, x0, y0, z0, ground); // Bauen und Deko: Linsen aus Travertin, Tuff, Schieferton und Schlackegestein, nur an Stelle ihrer Wirte
         PlaceNature(chunk, x0, y0, z0, ground); // Gruppe Natur: hängende Flechten in Luft, Rinnsale an Hang und Fels
+        PlaceForestFloor(chunk, x0, y0, z0, ground); // Gruppe Wiese: Laub und Nadeln, nur an Stelle von Gras
         SortSands(chunk, x0, y0, z0, ground); // Sand und Kies nach dem Gestein: ganz zuletzt, alles davor rechnet mit den gewöhnlichen
         chunk.Compact();
         return chunk;

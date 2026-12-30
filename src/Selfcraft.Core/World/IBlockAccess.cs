@@ -158,6 +158,28 @@ public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, 
         return true;
     }
 
+    /// <summary>Die Auflagen des Blocks an der Stelle (<see cref="Overlays"/>), null = keine oder Chunk fehlt.</summary>
+    public ushort[]? OverlaysAt(BlockPos p)
+    {
+        if (!WorldConstants.IsInsideHeight(p.Y)) return null;
+        const int m = WorldConstants.ChunkMask;
+        return GetChunk(p.Chunk)?.OverlaysAt(p.X & m, p.Y & m, p.Z & m);
+    }
+
+    /// <summary>Auflage auf einer Seite des Blocks, 0 = keine.</summary>
+    public ushort OverlayAt(BlockPos p, int face) => OverlaysAt(p) is { } six ? six[face] : (ushort)0;
+
+    /// <summary>Setzt die sechs Auflagen des Blocks (null entfernt sie). Falsch, wenn der Chunk fehlt.</summary>
+    public bool SetOverlays(BlockPos p, ushort[]? six)
+    {
+        if (!WorldConstants.IsInsideHeight(p.Y)) return false;
+        var c = GetChunk(p.Chunk);
+        if (c is null) return false;
+        const int m = WorldConstants.ChunkMask;
+        c.SetOverlays(p.X & m, p.Y & m, p.Z & m, six);
+        return true;
+    }
+
     /// <summary>Umbau Schritt 7, Teil 4: Wasserstufe im gemeißelten Block (−1 = trocken).</summary>
     public int ShapeWaterAt(BlockPos p)
     {

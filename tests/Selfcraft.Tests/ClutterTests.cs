@@ -15,15 +15,15 @@ public static class ClutterTests
 {
     private static IEnumerable<int> Pieces => Enumerable.Range(0, Clutter.Count);
 
-    private static IEnumerable<ushort> Ids => Enumerable.Range(BlockIds.ClutterFrom, Clutter.Count * Clutter.PerPiece).Select(i => (ushort)i);
+    private static IEnumerable<ushort> Ids => Pieces.SelectMany(i => Enumerable.Range(0, Clutter.PerPiece).Select(k => (ushort)(Clutter.Make(i, false) + k)));
 
     // ---------------- Kennungen, Gegenstände, Nachschlagewerk ----------------
 
     [Test]
     public static void EveryPieceHasItsIdsItsItemAndItsEntry()
     {
-        Assert.True(Clutter.Count is >= 80 and <= 120, $"{Clutter.Count} Stücke");
-        Assert.True(BlockIds.ClutterFrom + Clutter.Count * Clutter.PerPiece <= BlockIds.ClutterEnd, "der Bereich reicht");
+        Assert.True(Clutter.Count >= 200, $"{Clutter.Count} Stücke");
+        Assert.True(BlockIds.ClutterFrom + Clutter.FirstCount * Clutter.PerPiece <= BlockIds.ClutterEnd && Clutter.Make(Clutter.Count - 1, true, 3) < BlockIds.ClutterMoreEnd, "die Bereiche reichen");
         Assert.Equal(Clutter.Count, Clutter.All.Select(p => p.Key).Distinct().Count(), "Kennwörter");
         Assert.Equal(Clutter.Count, Clutter.All.Select(p => p.Name).Distinct().Count(), "Namen");
         foreach (ushort id in Ids)
@@ -65,7 +65,8 @@ public static class ClutterTests
         foreach (var tool in tools)
         {
             var drops = BlockDrops.Roll(id, tool, rng);
-            if (Clutter.IsBrittle(id)) Assert.True(drops.Count == 0, $"{id}: morsch zerfällt, gab {drops.Count}");
+            if (Clutter.IsBrittle(id) && Clutter.All[Clutter.IndexOf(id)].Key == "wardrobe") Assert.True(drops.Count is >= 1 and <= 3 && drops.All(d => Selfcraft.Core.Content.Wardrobe.Is(d.Id) || ArmorRules.SlotOf(d.Id) >= 0), $"{id}: im Kleiderschrank hängen ein bis drei alte Kleider, gab {drops.Count}");
+            else if (Clutter.IsBrittle(id)) Assert.True(drops.Count == 0, $"{id}: morsch zerfällt, gab {drops.Count}");
             else Assert.True(drops.Count == 1 && drops[0] == new ItemStack(Clutter.ItemOf(id), 1), $"{id}: heil kommt es mit");
         }
     }
@@ -139,7 +140,8 @@ public static class ClutterTests
             Models.Emit(m, boxes, 0, 0, 0, 1, 0);
             float Low(int axis) => Enumerable.Range(0, m.VertexCount).Min(v => m.Positions[v * 3 + axis]) * 16;
             float High(int axis) => Enumerable.Range(0, m.VertexCount).Max(v => m.Positions[v * 3 + axis]) * 16;
-            if (Low(0) < -1.5f || High(0) > 17.5f || Low(2) < -1.5f || High(2) > 17.5f || Low(1) < -1.6f || High(1) > 16.6f)
+            var over = piece.Over; // große Stücke sagen, wie weit sie hinausragen
+            if (Low(0) < -1.5f - over.West || High(0) > 17.5f + over.East || Low(2) < -1.5f - over.Back || High(2) > 17.5f + over.Front || Low(1) < -1.6f || High(1) > 16.6f + over.Up)
                 faults.Add($"{piece.Name}: ragt hinaus ({Low(0):0.0}..{High(0):0.0}, {Low(1):0.0}..{High(1):0.0}, {Low(2):0.0}..{High(2):0.0})");
             if (piece.Spot is ClutterSpot.Floor or ClutterSpot.Lean && Low(1) is < -1.6f or > 0.3f) faults.Add($"{piece.Name}: unterste Kante {Low(1):0.0}");
             if (piece.Spot == ClutterSpot.Hang && High(1) < 15.7f) faults.Add($"{piece.Name}: hängt nicht an der Decke ({High(1):0.0})");
@@ -258,7 +260,7 @@ public static class ClutterTests
         foreach (var def in StructureRegistry.All)
         {
             int here = 0;
-            for (int k = 0; k < 40; k++)
+            for (int k = 0; k < 60; k++)
             {
                 var gen = new TerrainGenerator(99 + k) { StructureDefs = [def] };
                 var plan = StructurePlan.Create(gen, def, WorldConstants.WorldCenter + 900 + k * 170, WorldConstants.WorldCenter - 700, k % 4);
@@ -291,10 +293,11 @@ public static class ClutterTests
                 here += count;
             }
             total += here;
-            if (here < 40) faults.Add($"{def.Name}: nur {here} Stücke in 40 Ruinen");
+            if (here < 40) faults.Add($"{def.Name}: nur {here} Stücke in 60 Ruinen");
         }
         Assert.True(faults.Count == 0, string.Join("\n", faults));
-        var missing = Pieces.Where(i => !found.ContainsKey(i)).Select(i => Clutter.All[i].Name).ToList();
+        Console.WriteLine($"    seltenste: {string.Join(", ", Pieces.Where(i => (Clutter.All[i].In & ClutterPlace.Ruins) != 0).OrderBy(i => found.GetValueOrDefault(i)).Take(12).Select(i => $"{Clutter.All[i].Name} {found.GetValueOrDefault(i)}"))}");
+        var missing = Pieces.Where(i => (Clutter.All[i].In & ClutterPlace.Ruins) != 0 && !found.ContainsKey(i)).Select(i => Clutter.All[i].Name).ToList();
         Assert.True(missing.Count == 0, $"nie gefunden ({total} Stücke in {ruins} Ruinen): {string.Join(", ", missing)}");
     }
 

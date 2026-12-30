@@ -46,6 +46,12 @@ public sealed partial class GameServer
             refusal = "Die Tafel braucht eine Wand.";
             return HoldsFlat(Behind(pos, wall), wall) ? FurnishIds.PlaqueId(FurnishIds.PlaqueIndex(item), wall) : null;
         }
+        return HangingPlaceFor(pos, item, wall, out refusal);
+    }
+
+    /// <summary>Ein Gemälde oder Wandteppich an der Wand in Richtung <paramref name="wall"/>; auch die des Pakets Homeware.</summary>
+    private ushort? HangingPlaceFor(BlockPos pos, ushort item, int wall, out string refusal)
+    {
         var def = Hangings.Of(item);
         refusal = def.Cells == 1 ? "Das braucht eine Wand." : $"{def.Name} ist {def.Wide} breit und {def.High} hoch und braucht so viel freie Wand.";
         for (int row = def.High - 1; row >= 0; row--) // am liebsten steht die Stelle unten links
@@ -79,7 +85,7 @@ public sealed partial class GameServer
     /// <summary>Der Block steht; was dazugehört, kommt dazu.</summary>
     private void FurnishPlaced(PlayerSession s, BlockPos pos, ushort id)
     {
-        if (!FurnishIds.Is(id)) return;
+        if (!FurnishIds.Is(id) && !Hangings.Is(id)) return;
         if (FurnishIds.IsLargeTrough(id))
         {
             SetSteamBlock(FurnishIds.TroughOther(pos, id), FurnishIds.TroughId(FurnishIds.Facing(id), !FurnishIds.IsTroughRight(id)));
@@ -101,7 +107,7 @@ public sealed partial class GameServer
     /// <summary>Die andere Hälfte geht mit, ohne eigenen Fund; was darin lag, fällt heraus.</summary>
     private void RemoveFurnishPartner(BlockPos pos, ushort removed)
     {
-        if (!FurnishIds.Is(removed)) return;
+        if (!FurnishIds.Is(removed) && !Hangings.Is(removed)) return;
         if (FurnishIds.IsLargeTrough(removed))
         {
             var other = FurnishIds.TroughOther(pos, removed);
@@ -131,11 +137,11 @@ public sealed partial class GameServer
             var (x, z) = Facings.Dir(facing);
             var at = wall.Offset(-x, 0, -z);
             ushort id = _world.GetBlock(at);
-            if (!FurnishIds.IsPlaque(id) && !Hangings.Is(id) || FurnishIds.Facing(id) != facing || HoldsFlat(wall, facing)) continue;
+            if (!FurnishIds.IsPlaque(id) && !Hangings.Is(id) || (Hangings.Is(id) ? Hangings.FacingOf(id) : FurnishIds.Facing(id)) != facing || HoldsFlat(wall, facing)) continue;
             SetSteamBlock(at, BlockIds.Air);
             DropContainerContents(at);
             RemoveFurnishPartner(at, id);
-            DropFromBlock(at, new ItemStack(FurnishIds.ItemOf(id), 1));
+            DropFromBlock(at, new ItemStack(Hangings.Is(id) ? Hangings.ItemOf(id) : FurnishIds.ItemOf(id), 1));
         }
     }
 

@@ -79,12 +79,12 @@ public static class Smithing
 /// <summary>
 /// Rüstung und Kleidung (seit Vintage-Treue 8, Teil 5 wie in Vintage Story getrennt): Felder 0–2 Rüstung (Kopf, Körper, Beine),
 /// 3–6 Kleidung darunter (Kopf, Oberkörper, Beine, Füße), 7 die Stirnlampe (<see cref="World.Outfit.HeadlampSlot"/>), 8–11 Hände, Mantel,
-/// Schulter und Gesicht (<see cref="Garments"/>). Bei einem Treffer
+/// Schulter und Gesicht (<see cref="Garments"/>), 12 und 13 Schmuck, 14 Gürtel, 15 Anstecker (<see cref="Content.Wardrobe"/>). Bei einem Treffer
 /// schützt nur, was an der getroffenen Stelle sitzt (<see cref="GuardAt"/>); Wärme kommt aus allen Feldern.
 /// </summary>
 public static class ArmorRules
 {
-    public const int Slots = 14;
+    public const int Slots = 16;
     public const int ArmorSlots = 3, ClothingFirst = 3;
 
     /// <summary>
@@ -198,6 +198,8 @@ public static class ArmorRules
         Garments.FaceSlot => "Gesicht",
         Content.DecoJewels.NeckSlot => "Hals",
         Content.DecoJewels.WristSlot => "Handgelenk",
+        Content.Wardrobe.WaistSlot => "Gürtel",
+        Content.Wardrobe.EmblemSlot => "Anstecker",
         _ => "Füße",
     };
 

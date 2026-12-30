@@ -23,7 +23,7 @@ public sealed record HangingDef(string Key, string Name, int Wide, int High, boo
 /// </summary>
 public static class Hangings
 {
-    public static readonly HangingDef[] All = Number(
+    public static readonly HangingDef[] Old = Number(
     [
         new("painting_lighthouse", "Gemälde „Leuchtturm“", 1, 1, false, "ein Leuchtturm im Abendlicht"),
         new("painting_owl", "Gemälde „Nachteule“", 1, 1, false, "eine Eule vor dem Vollmond"),
@@ -48,18 +48,50 @@ public static class Hangings
         new("tapestry_vine", "Wandteppich „Rosenranke“", 1, 3, true, "eine Rose, die sich nach oben windet"),
         new("tapestry_cranes", "Wandteppich „Kranichzug“", 4, 1, true, "Kraniche auf dem Weg nach Süden"),
         new("tapestry_fishes", "Wandteppich „Fische“", 2, 1, true, "zwei Fische zwischen Wasserpflanzen"),
-    ]);
+    ], FurnishIds.Hanging, 0);
 
-    /// <summary>Hinter der letzten belegten Kennung.</summary>
-    public static readonly ushort End = (ushort)(All[^1].First + All[^1].Cells * 4);
+    /// <summary>So viele Kacheln haben die Motive des Pakets Furnish zusammen.</summary>
+    public static readonly int Tiles = Old.Sum(h => h.Cells);
 
-    /// <summary>So viele Kacheln haben alle Motive zusammen.</summary>
-    public static readonly int Tiles = All.Sum(h => h.Cells);
+    /// <summary>Die Wandteppiche des Pakets Homeware: eigene Kennungen und Kacheln, sonst alles wie bei den anderen.</summary>
+    public static readonly HangingDef[] More = Number(
+    [
+        new("tapestry_hedgehog", "Wandteppich „Igel“", 1, 1, true, "ein Igel mit einem Apfel auf dem Rücken"),
+        new("tapestry_beehive", "Wandteppich „Bienenkorb“", 1, 1, true, "ein Strohkorb, um den Bienen fliegen"),
+        new("tapestry_butterfly", "Wandteppich „Schmetterling“", 1, 1, true, "ein Falter mit ausgebreiteten Flügeln"),
+        new("tapestry_mushrooms", "Wandteppich „Fliegenpilze“", 1, 1, true, "drei Fliegenpilze im Moos"),
+        new("tapestry_bear", "Wandteppich „Bär“", 2, 2, true, "ein Bär, der sich zwischen Tannen aufrichtet"),
+        new("tapestry_hares", "Wandteppich „Hasen im Blumengarten“", 2, 2, true, "zwei Hasen zwischen lauter Blumen"),
+        new("tapestry_hunt", "Wandteppich „Jagdzug“", 4, 2, true, "zwei Reiter und ihre Hunde hinter einem Hirsch"),
+        new("tapestry_village", "Wandteppich „Bergdorf“", 3, 2, true, "ein Dorf mit Kirchturm vor verschneiten Bergen"),
+        new("tapestry_vintage", "Wandteppich „Weinlese“", 1, 2, true, "ein Weinstock am Spalier, darunter der volle Korb"),
+        new("tapestry_peacock", "Wandteppich „Pfau“", 2, 2, true, "ein Pfau, der sein Rad schlägt"),
+        new("tapestry_lion", "Wandteppich „Löwenwappen“", 1, 2, true, "ein steigender Löwe unter einer Krone"),
+        new("tapestry_mandala", "Wandteppich „Sternrose“", 2, 2, true, "ein Stern aus vielen Sternen"),
+        new("tapestry_kelim", "Wandteppich „Stufenrauten“", 2, 1, true, "drei gestufte Rauten in fünf Farben"),
+        new("tapestry_seasons", "Wandteppich „Vier Jahreszeiten“", 4, 1, true, "derselbe Baum im Frühling, Sommer, Herbst und Winter"),
+        new("tapestry_swans", "Wandteppich „Schwäne“", 2, 1, true, "zwei Schwäne auf dem Teich"),
+        new("tapestry_braid", "Wandteppich „Flechtband“", 1, 3, true, "drei Bänder, die sich zu einem Zopf flechten"),
+    ], HomeIds.Hanging, Tiles);
 
-    private static HangingDef[] Number(HangingDef[] all)
+    /// <summary>So viele Kacheln haben die Motive des Pakets Homeware zusammen.</summary>
+    public static readonly int MoreTiles = More.Sum(h => h.Cells);
+
+    /// <summary>Alle Bilder, nach Kennung und nach Kachel geordnet.</summary>
+    public static readonly HangingDef[] All = [.. Old, .. More];
+
+    /// <summary>Hinter der letzten belegten Kennung beider Bereiche.</summary>
+    private static readonly ushort OldEnd = EndOf(Old), MoreEnd = EndOf(More);
+
+    private static ushort EndOf(HangingDef[] all) => (ushort)(all[^1].First + all[^1].Cells * 4);
+
+    /// <summary>Die Kachel einer Zelle im Atlas.</summary>
+    public static int TileOf(HangingDef h, int cell) => h.Tile < Tiles ? FurnishPack.Tile(h.Tile + cell) : HomePack.Tile(h.Tile - Tiles + cell);
+
+    private static HangingDef[] Number(HangingDef[] all, ushort first, int tiles)
     {
-        ushort at = FurnishIds.Hanging;
-        int tile = 0;
+        ushort at = first;
+        int tile = tiles;
         for (int i = 0; i < all.Length; i++)
         {
             all[i] = all[i] with { First = at, Tile = tile };
@@ -69,7 +101,7 @@ public static class Hangings
         return all;
     }
 
-    public static bool Is(ushort id) => id >= FurnishIds.Hanging && id < End;
+    public static bool Is(ushort id) => id >= FurnishIds.Hanging && id < OldEnd || id >= HomeIds.Hanging && id < MoreEnd;
 
     public static HangingDef Of(ushort id)
     {

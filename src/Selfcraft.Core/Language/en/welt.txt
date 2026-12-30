@@ -97,14 +97,24 @@ Alse
 	Alewife
 Alte Akazienbretter
 	Aged acacia planks
+Alte Arzneien
+	Old medicines
 Alte Ebenholzbretter
 	Aged ebony planks
 Alte Feuerschale
 	Old brazier
+Alte Fischreuse
+	Old fish trap
+Alte Flaschen
+	Old bottles
 Alte Gebeine
 	Old remains
 Alte Hängelaterne
 	Old hanging lantern
+Alte Kesseltür
+	Old boiler door
+Alte Krippe
+	Old manger
 Alte Marktstandtheke
 	Old market counter
 Alte Marktwaage
@@ -117,8 +127,14 @@ Alte Sitzbank
 	Old bench
 Alte Spieldose
 	Old music box
+Alte Spielzeugkiste
+	Old toy chest
+Alte Tonfiguren
+	Old clay figurines
 Alte Truhe
 	Old chest
+Alte Wandhaken
+	Old wall hooks
 Alte Wandlaterne
 	Old wall lantern
 Alte Wiege
@@ -133,6 +149,8 @@ alten Brettern
 	aged plank
 alten Ebenholzbrettern
 	aged ebony plank
+Alter Anker
+	Old anchor
 Alter Brunnen
 	Old well
 Alter Eimer
@@ -147,12 +165,18 @@ Alter Kies aus Ruinen, voll Erde; rutscht wie Kies, ist aber zu schmutzig zum Ve
 	Old gravel from ruins, full of soil; it slides like gravel but is too dirty for building and panning
 Alter Kleiderschrank
 	Old wardrobe
+Alter Kupferrohrbogen
+	Old copper pipe elbow
 Alter Küchenschrank
 	Old kitchen dresser
 Alter Langtisch
 	Old long table
 Alter Lehnstuhl
 	Old armchair
+Alter Metallstuhl
+	Old metal chair
+Alter Metalltisch
+	Old metal table
 Alter Pranger
 	Old pillory
 Alter Sackstapel
@@ -171,24 +195,52 @@ Alter Standleuchter
 	Old floor candlestick
 Alter Stuhl
 	Old chair
+Alter Tonkessel
+	Old clay kettle
 Alter Warentisch
 	Old trestle table
 Alter Zeichentisch
 	Old drafting table
 Altes Bretterdach
 	Aged board roof
+Altes Eisenrohr
+	Old iron pipe
+Altes Fischernetz
+	Old fishing net
 Altes Heu
 	Old hay
 Altes Himmelbett
 	Old four-poster bed
+Altes Holzspielzeug
+	Old wooden toys
+Altes Kupferrohr
+	Old copper pipe
+Altes Kupfersteigrohr
+	Old copper standpipe
+Altes Metallregal
+	Old metal shelf
+Altes Nähzeug
+	Old sewing things
+Altes Schaukelpferd
+	Old rocking horse
 Altes Scheibenrad
 	Old plank wheel
 Altes Speichenrad
 	Old spoked wheel
+Altes Steuerrad
+	Old ship's wheel
 Altes Strohdach
 	Aged thatched roof
 Altes Strohlager
 	Old straw bed
+Altes Tischgeschirr
+	Old tableware
+Altes Tongeschirr
+	Old clay dishes
+Altes Ventil
+	Old valve
+Altes Waschbrett
+	Old washboard
 Altes Zapffass
 	Old tapped cask
 # {0} string.Join(", ", parts)
@@ -232,12 +284,18 @@ Angehalten:
 	Paused:
 Angelehnte Leiter
 	Leaning ladder
+Angelehnte Ruder
+	Leaning oars
 Angelstock
 	Stick rod
 Angeschwemmter Stamm
 	Washed-up log
 angesengten schmalen Brettern
 	scorched narrow plank
+Angespülte Kiste
+	Washed-up crate
+Angespültes Fass
+	Washed-up barrel
 Angoraziege
 	Angora goat
 Annahmetruhe
@@ -260,6 +318,8 @@ Armillarsphäre
 	Armillary sphere
 Armleuchteralgen
 	Stonewort
+arrow
+	=
 Aschewald
 	Ash Forest
 Astrolabium
@@ -282,6 +342,16 @@ Aufgerolltes Seil
 	Coil of rope
 Aufgeschlagenes Buch
 	Open book
+Aufgeschossenes Ankertau
+	Coiled mooring rope
+Aufgespanntes Tierfell
+	Stretched animal pelt
+Aufzugsschiene
+	Elevator rail
+Aufzugswinde
+	Elevator winch
+Auge
+	Eye
 Augen im Dunkeln
 	Eyes in the dark
 Augenfarbe
@@ -299,6 +369,42 @@ Ausbeute
 	Yield
 Ausgabetruhe
 	Output chest
+Auslage: Bretter und Balken
+	Display: planks and beams
+Auslage: Erze und Barren
+	Display: ores and ingots
+Auslage: Feldfrüchte
+	Display: crops
+Auslage: Fundstücke
+	Display: curiosities
+Auslage: Häute und Fasern
+	Display: hides and fibers
+Auslage: Hüte und Schuhe
+	Display: hats and shoes
+Auslage: Karten
+	Display: maps
+Auslage: Kleider
+	Display: clothes
+Auslage: Kunsthandwerk
+	Display: crafts
+Auslage: Lampen und Rahmen
+	Display: lamps and frames
+Auslage: Möbel
+	Display: furniture
+Auslage: Reisebedarf
+	Display: travel supplies
+Auslage: Saatgut
+	Display: seeds
+Auslage: Schmuck
+	Display: jewelry
+Auslage: Teppiche
+	Display: rugs
+Auslage: Töpferwaren
+	Display: pottery
+Auslage: Waffen und Schilde
+	Display: weapons and shields
+Auslage: Ziegel und Steine
+	Display: bricks and stones
 Austernseitling
 	Oyster mushroom
 Automatikbeute
@@ -326,6 +432,8 @@ Bambuszauntor
 	Bamboo fence gate
 Bank
 	Bench
+Barfuß
+	Bare feet
 Barrakuda
 	Barracuda
 Barsch
@@ -507,8 +615,16 @@ Bock
 	Billy goat
 Boden
 	Ground
+Bogenschütze
+	Archer
 Boot
 	Boat
+Bootswrack, Bug
+	Boat wreck, bow
+Bootswrack, Heck
+	Boat wreck, stern
+Bootswrack, Mitte
+	Boat wreck, middle
 Brasilianisches Tausendblatt
 	Parrot feather
 Braucht Messer
@@ -608,10 +724,16 @@ Brot und Krug
 	Bread and jug
 Brotbrett
 	Breadboard
+Brustkorb eines Tiers
+	Animal rib cage
 Buckellachs
 	Pink salmon
+Bullauge
+	Porthole
 Burgruine
 	Castle ruin
+Butterfass
+	Butter churn
 Bär
 	Bear
 # {0} wood
@@ -643,6 +765,9 @@ Bücherregal mit vier Fächern aus {0}
 	{0} bookshelf with four compartments
 Bücherstapel
 	Stack of books
+# {0} b.Name
+Bündel {0}
+	Bundle of {0}
 Büste auf Sockel
 	Bust on a plinth
 Chips
@@ -736,6 +861,8 @@ Der Trog ist voll
 	The trough is full
 Destille
 	Still
+Destillierkolben
+	Alembic
 Dezember
 	December
 Dickhornlamm
@@ -790,6 +917,8 @@ Dreibein-Hocker
 # {0} System.Math.Floor(pressure * 100 + 1e-6):0
 Druck {0} %
 	Pressure {0}%
+Druckmesser
+	Pressure gauge
 dunkel
 	dark
 Dunkel mit weißem Fleck an der Kehle.
@@ -932,6 +1061,8 @@ Eingestürzte Esse
 	Collapsed forge
 Eingestürzter Lehmofen
 	Collapsed clay furnace
+Einzelner Walwirbel
+	Single whale vertebra
 Eis
 	Ice
 # {0} LastsText(v.Hours)
@@ -1008,6 +1139,8 @@ Erdbeersteckling
 	Strawberry cutting
 Erddach
 	Sod roof
+Erde
+	Soil
 # {0} Soil.Percent(tier)
 Erde ({0} %)
 	Soil ({0}%)
@@ -1095,12 +1228,16 @@ Feigenkaktus
 	Prickly pear
 Feile
 	File
+Feinmessgerät
+	Precision instruments
 Feld
 	Field
 Feldschiene
 	Field rail
 Fellschlafsack
 	Fur sleeping bag
+Fellstapel
+	Stack of pelts
 Fellteppich
 	Fur rug
 Fenchel
@@ -1183,10 +1320,24 @@ First (Bretterdach, {0})
 # {0} inner
 First ({0})
 	Ridge ({0})
+Fisch
+	Fish
+Fischgräte
+	Fish bones
 Fischkutter
 	Fishing trawler
+Fischschuppen
+	Fish scales
 Flachs
 	Flax
+Flechtband
+	Braid
+Flechten, gelb
+	Lichen, yellow
+Flechten, graugrün
+	Lichen, grey-green
+Flechten, orange
+	Lichen, orange
 Flechtenboden
 	Lichen ground
 Flechtwerk mit frischem Lehmputz
@@ -1201,6 +1352,8 @@ Fliegenpilz
 	Fly agaric
 Fließendes Wasser
 	Flowing water
+Flossenknochen eines Wals
+	Whale flipper bones
 Floß
 	Raft
 Flunder
@@ -1306,6 +1459,12 @@ Gebläse
 	Blower
 Geborstener Rennofen
 	Burst bloomery
+Gebrochene Rohre
+	Broken pipes
+Gebrochener Mast
+	Broken mast
+Gebrochenes Ruder
+	Broken oar
 Gebüsch
 	Shrub
 gedreht oder gepresst
@@ -1326,6 +1485,10 @@ Gehäuse treiben
 	Beat the casing into shape
 Gehöft
 	Farmstead
+Gekritzel
+	Scrawl
+Gekritzel, wild
+	Scrawl, wild
 Gelb
 	Yellow
 gelb
@@ -1351,6 +1514,8 @@ Gepflanzter Eichensamen
 	Planted acorn
 Geradeaus
 	Straight ahead
+Gerippe auf dem Strohlager
+	Skeleton on a straw bed
 Gerissenes Förderband
 	Torn conveyor belt
 Geröll aus grünem Marmor
@@ -1365,6 +1530,8 @@ Geschnittener Rohrkolben
 	Cut cattail
 Geschnittenes Gras
 	Cut grass
+Geschriebenes
+	Writing
 geschwärzten Brettern
 	blackened plank
 # {0} logName
@@ -1384,6 +1551,9 @@ Gestapelter Bambus
 	Stacked bamboo
 gesund
 	healthy
+# {0} b.Name
+Getrocknetes Bündel {0}
+	Dried bundle of {0}
 Geweihhalterung
 	Antler mount
 Geweihkoralle, altrosa
@@ -1432,6 +1602,8 @@ Glasscheibe
 	Glass pane
 Glasschwamm
 	Glass sponge
+Glastank
+	Glass tank
 Glattschwamm
 	Smooth sponge
 Glatze
@@ -1558,8 +1730,14 @@ Große Truhe
 # {0} Names[type].Name
 Große {0}gruppe
 	Large {0} cluster
+Großer alter Kessel
+	Large old boiler
 Großer Futtertrog
 	Large trough
+Großer Glastank
+	Large glass tank
+Großer Kreis
+	Great circle
 Großer trockener Kadaver
 	Large dry carcass
 Großer Windrotor
@@ -1574,6 +1752,10 @@ Großer {0}kristall
 	Large {0} crystal
 Großes Lagerfass
 	Large storage cask
+Großes Tierfell
+	Large animal pelt
+Großes Tiergerippe
+	Large animal skeleton
 Großes Wasserrad (5 × 5)
 	Large water wheel (5 × 5)
 # {0} s.Level, {1} LargeWheelStages
@@ -1629,6 +1811,8 @@ Hahn
 	Rooster
 Hahnenfuß
 	Buttercup
+Halb vergrabener Anker
+	Half-buried anchor
 # {0} name
 Halbblock aus {0}
 	{0} slab
@@ -1650,6 +1834,10 @@ Hammer
 	=
 Hammerwerk
 	Trip hammer
+Hand
+	=
+Hand, umsprüht
+	Hand, sprayed outline
 Handbohrer
 	Hand drill
 Handmühle
@@ -1658,6 +1846,8 @@ Hase
 	Hare
 Haufen
 	Pile
+Haus
+	House
 Hautfarbe
 	Skin color
 Hebel
@@ -1724,6 +1914,8 @@ Hering
 	Herring
 Herrschaftstisch
 	Lord's table
+Herz
+	Heart
 Hier gestorben
 	Died here
 Hier lagerte jemand vor langer Zeit: kalte Feuerstelle, Trockengestelle und ein Windschirm aus Flechtwerk; in der Hütte liegt oft eine Truhe mit Feuersteinwerkzeugen und Fellen.
@@ -1749,6 +1941,8 @@ Hirnkoralle, oliv
 	Brain coral, olive
 Hirnkoralle, sandfarben
 	Brain coral, sand
+Hirsch
+	Stag
 Hirschkalb
 	Red deer calf
 Hirschkuh
@@ -1929,6 +2123,8 @@ Jungkaninchen
 	Young rabbit
 Juni
 	June
+Jäger mit Speeren
+	Hunters with spears
 Kabel
 	Cable
 Kabeldurchführung
@@ -2040,6 +2236,8 @@ keiner
 	none
 Kelchschwamm
 	Vase sponge
+Kerbschrift
+	Notched script
 Kerze
 	Candle
 Kerzenhalter
@@ -2058,6 +2256,8 @@ Kettenhecht
 	Chain pickerel
 Kiefer
 	Pine
+Kieferbogen eines Wals
+	Whale jaw arch
 Kiefern
 	Pine
 Kiefernbretter
@@ -2078,6 +2278,8 @@ Kiefernzweig
 	Pine Branch
 Kies
 	Gravel
+Kies, feucht
+	Gravel, damp
 Kiesel
 	Pebbles
 Kimberlit
@@ -2086,6 +2288,8 @@ Kimberlitgeröll
 	Kimberlite rubble
 Kinnbart
 	Goatee
+Kissenhaufen
+	Pile of cushions
 Kiste
 	crate
 # {0} wood
@@ -2101,8 +2305,12 @@ Klappbett
 	Folding bed
 Klapperschlange
 	Rattlesnake
+Klappsonnenuhr
+	Folding sundial
 Klares Glas in Bleiruten mit einem Holzrahmen. Mehrere nebeneinander und übereinander teilen sich den Rahmen. Lässt Tageslicht durch und schließt einen Raum ab
 	Clear glass in lead cames with a wooden frame. Several next to and above each other share the frame. Lets daylight through and closes a room
+Kleiderstapel
+	Stack of clothes
 Kleiderständer
 	Coat stand
 Kleine alte Kiste
@@ -2115,6 +2323,10 @@ Kleine {0}kristalle
 	Small {0} crystals
 Kleiner trockener Kadaver
 	Small dry carcass
+Kleines Tierfell
+	Small animal pelt
+Kleines Tiergerippe
+	Small animal skeleton
 Kleines Wasserrad (3 × 3)
 	Small water wheel (3 × 3)
 # {0} s.Level - 1, {1} SmallStages.Length
@@ -2209,8 +2421,12 @@ Kreidegeröll
 	Chalk rubble
 Kreidequadern
 	Chalk ashlar
+Kreis und Dreieck
+	Circle and triangle
 Kreolen-Lippfisch
 	Creole wrasse
+Kreuz
+	Cross
 Krustenkorallen
 	Crust corals
 kräftig
@@ -2274,6 +2490,12 @@ Kürzen
 	Shorten
 l Honig
 	l of honey
+Laborgerät
+	Laboratory equipment
+Labyrinth
+	Maze
+Labyrinth, klein
+	Maze, small
 Lachs
 	Salmon
 Laderaum
@@ -2381,9 +2603,13 @@ Liane
 	Liana
 Lichtfühler
 	Light sensor
+Liegender Metalltank
+	Horizontal metal tank
 # {0} name
 Liegender {0}stamm
 	Fallen {0} log
+Liegendes Gerippe
+	Lying skeleton
 # {0} Names[id - Sand0].Of
 Liegt an Ufern, am Grund und in Wüsten, wo {0} der Fels ist. Taugt überall, wo Sand gebraucht wird
 	Found on shores, on the bottom of waters and in deserts where the rock is {0}. Works wherever sand is needed
@@ -2400,6 +2626,8 @@ Liegt in regenreichen Gegenden am Grund von Seen und Meeren, wo das Wasser tiefe
 	Found in rainy regions on the bottom of lakes and seas where the water is deeper; slides like gravel
 Limonit
 	Limonite
+Linsengestell
+	Lens stand
 Lore
 	Mine cart
 Lose Braunkohle
@@ -2492,6 +2720,8 @@ Makrele
 	Mackerel
 Malachit
 	Malachite
+Mammut
+	Mammoth
 Mammutbaum
 	Redwood
 Mammutbaumbretter
@@ -2506,6 +2736,10 @@ Mandelegerling
 	Almond mushroom
 Maniok
 	Cassava
+Mantel am Haken
+	Coat on a hook
+Mantelständer
+	Coat rack
 Margerite
 	Daisy
 Marktstandtheke mit Tuch
@@ -2544,6 +2778,8 @@ Messing-Fackelhalter
 	Brass torch holder
 Messinglaterne
 	Brass lantern
+Metalltank
+	Metal tank
 # {0} Of(ore, FullMeteor)
 Meteoreisen: {0}
 	Meteoric iron: {0}
@@ -2588,10 +2824,16 @@ Moltebeersteckling
 	Cloudberry cutting
 Molybdochalkoslaterne
 	Molybdochalkos lantern
+Mond und Sterne
+	Moon and stars
 Mondnacht
 	Moonlit night
 Moos
 	Moss
+Moos, dicht
+	Moss, dense
+Moos, fleckig
+	Moss, patchy
 Moosbeeren
 	Cranberries
 Moosbeersteckling
@@ -2764,6 +3006,14 @@ Pandabärin
 	Female panda
 Papageifisch
 	Parrotfish
+Papier, abgelöst
+	Paper, peeling
+Papier, abgerissen
+	Paper, torn off
+Papier, Fetzen
+	Paper, scraps
+Papier, vergilbt
+	Paper, yellowed
 Pastinake
 	Parsnip
 Patina
@@ -2780,6 +3030,10 @@ Peridotitgeröll
 	Peridotite rubble
 Peridotitquadern
 	Peridotite ashlar
+Pfeil
+	Arrow
+Pferd
+	Horse
 Pferdeschwanz
 	Ponytail
 Pfifferling
@@ -2891,6 +3145,8 @@ Pumpe
 	Pump
 Pumpwerk und Röhre einsetzen
 	Fit the pump action and the tube
+Punkte
+	Dots
 Purpurherz
 	Purpleheart
 Purpurherzbretter
@@ -2901,11 +3157,27 @@ Purpurherzlaub
 	Purpleheart leaves
 Purpurherzstamm
 	Purpleheart log
+Putz, abgebrochen
+	Plaster, broken off
+Putz, bröckelnd
+	Plaster, crumbling
+Putz, glatt
+	Plaster, smooth
+Putz, große Löcher
+	Plaster, large holes
+Putz, nur am Rand
+	Plaster, edges only
+Putz, nur unten
+	Plaster, bottom only
+Putz, rissig
+	Plaster, cracked
 Pyrit
 	Pyrite
 # {0} RockNames[i]
 Quadermauer aus {0}
 	{0} ashlar wall
+Quadrate
+	Squares
 Qualle
 	Jellyfish
 Quarz
@@ -2918,6 +3190,8 @@ Quarzkristalle
 	Quartz crystals
 Quastenflosser
 	Coelacanth
+Quecksilber
+	Mercury
 Quellmoos
 	Water moss
 Radkranz
@@ -2926,15 +3200,21 @@ Radleuchter
 	Wheel chandelier
 Rammler
 	Buck
+Ranke
+	Vine
 Rauchquarz
 	Smoky quartz
 Rauchquarzglas
 	Smoky quartz glass
 Raureif
 	Hoarfrost
+Rauten
+	Diamonds
 # {0} wood
 Rautenförmige Geweihhalterung aus {0}
 	{0} diamond antler mount
+Reagenzien
+	Reagents
 Rechenbrett
 	Abacus
 Regal
@@ -2982,6 +3262,36 @@ Reisebündel
 	Travel bedroll
 Reisighaufen
 	Brushwood pile
+Relief: Baum
+	Relief: Tree
+Relief: Blatt
+	Relief: Leaf
+Relief: Fisch
+	Relief: Fish
+Relief: Flechtband
+	Relief: Braid
+Relief: Gesicht
+	Relief: Face
+Relief: Hirsch
+	Relief: Stag
+Relief: Knoten
+	Relief: Knot
+Relief: Mäander
+	Relief: Meander
+Relief: Rahmen
+	Relief: Frame
+Relief: Ranke
+	Relief: Vine
+Relief: Rosette
+	=
+Relief: Schlange
+	Relief: Snake
+Relief: Sonne
+	Relief: Sun
+Relief: Spirale
+	Relief: Spiral
+Relief: Vogel
+	Relief: Bird
 Rennofen
 	Bloomery
 Rennofen-Kamin
@@ -3058,8 +3368,16 @@ Rohlinge verbinden
 	Join the blanks
 Rohr
 	Pipe
+Rohrbogen
+	Pipe elbow
 Rohrkolben
 	Cattail
+Rohrkrümmer
+	Pipe bend
+Rohrlampe
+	Pipe lamp
+Rohrverzweigung
+	Pipe junction
 Rollenrute
 	Reel rod
 Rolltor
@@ -3080,8 +3398,14 @@ Rosenseitling
 	Pink oyster mushroom
 rosig
 	rosy
+Rost, flächig
+	Rust, patches
+Rost, tropfend
+	Rust, dripping
 rostbraun
 	rust brown
+Rostfahne, drei hoch
+	Rust streak, three high
 Rostige Eisentonne
 	Rusty iron drum
 Rostige Hängekette
@@ -3146,6 +3470,8 @@ Rottilapia
 	Red tilapia
 Ruderboot
 	Rowboat
+Rufschalter
+	Call switch
 ruhig
 	calm
 Ruht: Es gibt nichts zu tun
@@ -3252,6 +3578,8 @@ Schaufeln
 	Paddles
 Schaufelräder
 	Paddle wheels
+Schauglas
+	Sight glass
 Scheibe
 	Pane
 Schellfisch
@@ -3283,6 +3611,12 @@ Schilf
 	Reed
 Schilfmatte
 	Reed mat
+Schimmel, dicht
+	Mould, dense
+Schimmel, fleckig
+	Mould, patchy
+Schimmel, spärlich
+	Mould, sparse
 Schindeldach
 	Shingle roof
 Schlacke
@@ -3330,6 +3664,12 @@ Schmiedeeisernes Gitter
 	Wrought-iron railing
 schmilzt nicht
 	does not melt
+Schmutz, oben
+	Grime, top
+Schmutz, unten
+	Grime, bottom
+Schmutz, überall
+	Grime, all over
 Schmutziger Kies
 	Dirty gravel
 # {0} said[t]
@@ -3380,6 +3720,8 @@ Schraubenziege
 	Markhor
 Schreibtisch
 	Desk
+Schreibzeug
+	Writing set
 Schreinerzeug
 	Joiner's tools
 Schriftrollen
@@ -3389,9 +3731,15 @@ Schriftrollenregal
 # {0} wood
 Schriftrollenregal aus {0}
 	{0} scroll rack
+Schriftzug
+	Lettering
 # {0} v.Step + 1, {1} plan.Steps.Length, {2} step.Name, {3} WeaponBench.ToolName(step.Tool)
 Schritt {0} von {1}: {2} ({3})
 	Step {0} of {1}: {2} ({3})
+Schuhe
+	Shoes
+Schuhhaufen
+	Pile of shoes
 schulterlang
 	shoulder-length
 Schuppiger Porling
@@ -3402,6 +3750,8 @@ schwache Wurzeln
 	weak roots
 Schwamm
 	Sponge
+Schwanzwirbel eines Wals
+	Whale tail bones
 Schwarz
 	Black
 schwarz
@@ -3488,6 +3838,8 @@ Seehecht
 	Hake
 Seeigel
 	Sea urchin
+Seekarten und Kompass
+	Sea charts and compass
 Seelachs
 	Pollock
 Seepocken
@@ -3510,6 +3862,8 @@ sehr hell
 	very light
 sehr viel
 	a great deal
+Seilhaufen
+	Heap of rope
 Seilhängematte
 	Rope hammock
 Seilleiter
@@ -3551,6 +3905,8 @@ Sirenen-Galionsfigur aus {0}
 	{0} siren figurehead
 Sirohi
 	=
+Sitzendes Gerippe
+	Sitting skeleton
 Sojabohne
 	Soybean
 Solarzelle
@@ -3559,6 +3915,8 @@ Soldatensack
 	Soldier's sleeping bag
 Sommer
 	Summer
+Sonne
+	Sun
 Sonnenblume
 	Sunflower
 Sonnenbär
@@ -3571,6 +3929,8 @@ Sozius
 	Pillion
 Spanten
 	Ribs
+Spanten eines Wracks
+	Ribs of a wreck
 Speichen
 	Spokes
 Speisemorchel
@@ -3579,10 +3939,14 @@ Speitäubling
 	Sickener
 Spiegellampe
 	Mirror lamp
+Spielfeld
+	Game board
 Spießhirschkitz
 	Brocket fawn
 Spießhirschkuh
 	Brocket doe
+Spirale
+	Spiral
 Spitzenflechte
 	Lace lichen
 Spitzkegeliger Kahlkopf
@@ -3621,6 +3985,12 @@ Starkstromkabel
 	Heavy-duty cable
 Statur
 	Build
+Staub, dick
+	Dust, thick
+Staub, dünn
+	Dust, thin
+Staub, Fusseln
+	Dust, fluff
 Steckling
 	Cutting
 # {0} days
@@ -3650,8 +4020,12 @@ Steht still: keine Schaufel in fließendem Wasser
 # {0} GinTrouble(trouble)
 Steht still: {0}
 	Stopped: {0}
+Steigrohr
+	Standpipe
 Stein
 	Stone
+Steinbock
+	Ibex
 Steinerne Statue
 	Stone statue
 Steingeiß
@@ -3694,6 +4068,8 @@ Steppenwolfwelpe
 	Steppe wolf pup
 Steppenwölfin
 	Steppe she-wolf
+Stern
+	Star
 Steuerkasten
 	Control box
 Steuerplatine fertig
@@ -3709,6 +4085,10 @@ Stockbett
 	Wooden bunk bed
 Stockleiter
 	Stick ladder
+Stoffballen
+	Bolts of fabric
+Stoffstapel
+	Stack of fabric
 Stollen
 	Mine tunnel
 stone
@@ -3735,6 +4115,10 @@ Streben
 	Braces
 Streifen-Doktorfisch
 	Lined surgeonfish
+Strichliste
+	Tally marks
+Strichliste, lang
+	Tally marks, long
 Strohbeet
 	Straw bed
 Strohbett
@@ -3861,12 +4245,16 @@ Tiegel und Gussform
 	Crucible and mold
 Tier
 	Animal
+Tiergerippe
+	Animal skeleton
 Tischkoralle
 	Table coral
 Tod
 	Death
 Ton
 	Clay
+Tonpferd
+	Clay horse
 # {0} Kinds[k].Colour
 Tonschindeln ({0})
 	Clay shingles ({0})
@@ -3894,6 +4282,8 @@ Tote Geweihkoralle
 	Dead staghorn coral
 Tote Hirnkoralle
 	Dead brain coral
+Tote Pilze
+	Dead fungi
 Tote Röhrenkoralle
 	Dead tube coral
 Tote Strauchkoralle
@@ -3967,6 +4357,8 @@ Trümmerschutt
 	Mixed debris
 Tuffquadern
 	Tuff ashlar
+Tänzer
+	Dancer
 Töpferstand
 	Potter's stall
 # {0} wood
@@ -3980,6 +4372,10 @@ Türkis
 	Turquoise
 Uhrwerklampe
 	Clockwork lamp
+Umgefallener Kleiderständer
+	Toppled coat stand
+Umgekippter Metallstuhl
+	Toppled metal chair
 Umgekippter Stuhl
 	Toppled chair
 Umspanner
@@ -4014,6 +4410,8 @@ uralten Brettern
 	very aged plank
 Ventil offen
 	valve open
+Verbogenes Metallregal
+	Bent metal shelf
 Verdichtete Erde
 	Packed earth
 verdichteter Erde
@@ -4123,6 +4521,8 @@ Violetter Dickfuß
 	Violet webcap
 Vitrine
 	Display case
+Vogel
+	Bird
 # {0} Colony.StrengthName(view.Strength)
 Volk: {0}
 	Colony: {0}
@@ -4164,6 +4564,10 @@ Waffenbank
 	Gunsmith's bench
 Wal
 	Whale
+Waldboden mit Laub
+	Forest floor with leaves
+Waldboden mit Nadeln
+	Forest floor with needles
 Wallburg
 	Hillfort
 Walliser Schwarzhals
@@ -4178,6 +4582,12 @@ Walnusslaub
 	Walnut leaves
 Walnussstamm
 	Walnut log
+Walrippen
+	Whale ribs
+Walschädel
+	Whale skull
+Walwirbel
+	Whale spine
 Walzwerk
 	Rolling mill
 Wandbett
@@ -4188,8 +4598,20 @@ Wandgeweih
 	Wall antlers
 Wandleuchter
 	Wall sconce
+Wandregal mit Flaschen
+	Wall shelf with bottles
+Wandregal mit Kleidern
+	Wall shelf with clothes
 Wandregal mit Krügen
 	Wall shelf with jars
+Wandregal mit Messgerät
+	Wall shelf with instruments
+Wandregal mit Reagenzien
+	Wall shelf with reagents
+Wandregal mit Schuhen
+	Wall shelf with shoes
+Wandregal mit Spielzeug
+	Wall shelf with toys
 Warmer Schlot
 	Warm vent
 Wartet: Ergebnisfeld voll.
@@ -4198,6 +4620,8 @@ Warzenbache
 	Warthog sow
 Warzenkeiler
 	Warthog boar
+Waschbrett mit Zuber
+	Washtub with washboard
 Waschpfanne mit Knochenerde
 	Panning dish with bony soil
 Wasser
@@ -4316,6 +4740,8 @@ Windrotor mit {0} ({1} × {2})
 	Wind rotor with {0} ({1} × {2})
 Windrotor ohne Segel
 	Wind rotor without sails
+Windung
+	Coil
 Winkelgetriebe
 	Angled gear
 # {0} PowerNet.DirName(a), {1} PowerNet.DirName(b)
@@ -4334,6 +4760,8 @@ Winterruhe, treibt ab {0} °C aus
 	dormant, sprouts from {0} °C
 Winziger trockener Kadaver
 	Tiny dry carcass
+Winziges Tiergerippe
+	Tiny animal skeleton
 # {0} Facings.Name(Facings.Of(id))
 Wirft nach {0} aus
 	Ejects to the {0}
@@ -4360,6 +4788,8 @@ Wollgras
 	Cotton grass
 Wrackbarsch
 	Wreckfish
+Wrackteile
+	Wreck debris
 Wurzelteller
 	Upturned roots
 # {0} string.Concat(places)
@@ -4388,6 +4818,8 @@ zehrt 30 % mehr vom Boden
 	takes 30% more from the soil
 zehrt 30 % weniger vom Boden
 	takes 30% less from the soil
+Zeichengerät
+	Drafting tools
 zeigt
 	on the clock
 Zeit der Mechanik
@@ -4402,8 +4834,16 @@ Zementierkiste
 	Cementation chest
 Zerborstene Kiste
 	Smashed crate
+Zerbrochene Pumpe
+	Broken pump
+Zerbrochener Brustkorb
+	Broken rib cage
+Zerbrochener Glastank
+	Broken glass tank
 Zerbrochener Grabstein
 	Broken headstone
+Zerbrochener großer Glastank
+	Broken large glass tank
 Zerbrochener Tisch
 	Broken table
 Zerbrochenes Zahnrad
@@ -4414,6 +4854,8 @@ Zerlegen
 	Take apart
 Zerschlagene Statue
 	Shattered statue
+Zerschlagenes Laborgerät
+	Smashed laboratory equipment
 Zerschlissener Blasebalg
 	Torn bellows
 Zersprungener Amboss
@@ -4452,10 +4894,16 @@ Ziegelverband mit liegenden Ziegeln: aus vier Ziegelmauern derselben Farbe, oder
 	Brickwork with lying bricks: from four brick walls of the same colour, or from two header or soldier courses laid side by side
 Zierat: Gelehrtenkram
 	Decor: scholar's things
+Zierat: Gerippe und Knochen
+	Decor: skeletons and bones
+Zierat: Händlerauslagen
+	Decor: trader displays
 Zierat: Ketten, Statuen, Gräber
 	Decor: chains, statues, graves
 Zierat: Kisten und Töpfe
 	Decor: crates and pots
+Zierat: Kleider, Geschirr, Spielzeug
+	Decor: clothes, dishes, toys
 Zierat: Lampen und Leuchter
 	Decor: lamps and candlesticks
 Zierat: Markt
@@ -4464,6 +4912,10 @@ Zierat: Möbel
 	Decor: furniture
 Zierat: Schutt
 	Decor: rubble
+Zierat: Strandgut und Wracks
+	Decor: flotsam and wrecks
+Zierat: Tanks, Rohre, Kessel
+	Decor: tanks, pipes, boilers
 Zierat: Werkstatt
 	Decor: workshop
 Zink
@@ -4476,6 +4928,8 @@ Zinnerner Fackelhalter
 	Tin torch holder
 Zinnerz
 	Tin ore
+Zirkelschlag
+	Compass drawing
 Zopf
 	Braid
 Zu
@@ -4506,6 +4960,8 @@ Zuhause
 	Home
 Zunderschwamm
 	Tinder fungus
+Zusammengekauertes Gerippe
+	Curled-up skeleton
 Zuschlag
 	Flux
 Zutat
@@ -4524,12 +4980,18 @@ Züge ziehen
 	Cut the rifling
 Zündhütchen setzen
 	Fit the primer
+# {0} v.Percent
+{0} % gestampft
+	{0}% churned
 # {0} kind.Name
 {0} (an)
 	{0} (on)
 # {0} kind.Name
 {0} (brennt)
 	{0} (burning)
+# {0} look.Name
+{0} (gelber Ocker)
+	{0} (yellow ochre)
 # {0} TreeSeedItems.SeedName(kind)
 {0} (gepflanzt)
 	{0} (planted)
@@ -4539,6 +5001,12 @@ Zündhütchen setzen
 # {0} stove.Name
 {0} (heiß)
 	{0} (hot)
+# {0} look.Name
+{0} (Holzkohle)
+	{0} (charcoal)
+# {0} look.Name
+{0} (Kreide)
+	{0} (chalk)
 # {0} p.Name
 {0} (kurz, normal oder lang)
 	{0} (short, normal or long)
@@ -4551,6 +5019,9 @@ Zündhütchen setzen
 # {0} name
 {0} (reif)
 	{0} (ripe)
+# {0} look.Name
+{0} (roter Ocker)
+	{0} (red ochre)
 # {0} name
 {0} (siedet)
 	{0} (boiling)
@@ -4578,6 +5049,9 @@ Zündhütchen setzen
 # {0} name, {1} left
 {0} breitet sich aus, {1}
 	{0} is spreading, {1}
+# {0} v.Butter
+{0} Butter
+	{0} butter
 # {0} eggs
 {0} Eier
 	{0} eggs
@@ -4629,6 +5103,12 @@ Zündhütchen setzen
 # {0} water, {1} left
 {0} l Meerwasser, {1}
 	{0} l of seawater, {1}
+# {0} v.Liters
+{0} l Milch
+	{0} l of milk
+# {0} v.Liters
+{0} l Milch mit Rahm
+	{0} l of milk with cream
 # {0} liquid.Count, {1} Barrels.LiquidName(liquid.Id)
 {0} l {1}
 	{0} l of {1}
@@ -4787,6 +5267,8 @@ Zündhütchen setzen
 	{0}Curing needs {1} more salt.
 Ähriges Tausendblatt
 	Spiked milfoil
+Äquatorialsonnenuhr
+	Equatorial sundial
 Ölbaumtrichterling
 	Jack-o'-lantern
 Öllampe

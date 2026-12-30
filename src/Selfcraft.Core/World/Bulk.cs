@@ -39,6 +39,7 @@ public static class Bulk
         new("Gefäße und Körbe", id => Clays.Base(id) is BlockIds.Vessel or BlockIds.ReedBasket, id => One(Fit(id))),
         new("Bienenkörbe und wilde Stöcke", id => Facings.Base(id) is BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull, id => One(Fit(id))),
         new("Trog und Legenest", id => MachineFacings.Base(id) == BlockIds.Trough || id == BlockIds.Henbox, id => One(Fit(id))),
+        new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
         new("Kristalle", BlockIds.IsCrystal, id => One(Fit(id))),
@@ -51,6 +52,8 @@ public static class Bulk
         new("Großes Zahnrad", id => id == BlockIds.LargeGear, _ => One(new(6, 0, 6, 10, 16, 10), new(0, 10, 0, 16, 14, 16))), // Welle und Scheibe; das Rad ist drei Blöcke breit, aufhalten kann nur sein eigener
         new("Getriebe, Bremse, Kupplung und Übertragung", id => PowerNet.IsGear(id) || id == BlockIds.Distributor || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id) || PowerNet.IsClutch(id),
             id => One(Fit(id))),
+        new("Polsterhocker und Blumenkästen", id => Content.HomeIds.IsPouf(id) || Content.HomeIds.IsFlowerBox(id), id => One(Fit(id))), // Paket Homeware
+        new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
         new("Lagerleitung und Wasserrohr", id => id is BlockIds.StoragePipe or BlockIds.WaterPipe, _ => Pipe(2, Every)),
         new("Lagerleitung mit Platte", StorageParts.Is, id => Pipe(2, Every, Clip(Plate(StorageParts.Face(id)), Seen(id)))),
@@ -69,6 +72,8 @@ public static class Bulk
         new("Steinsargdeckel", id => id == Content.OreIds.StoneCoffinLid, id => One(BoxOf(id))),
         new("Leitern", Ladders.Is, id => One(BoxOf(id))), // Vintage Story: 3 dick an der Wand, oben darauf steht man, klettern geht davor (Ladders)
 
+        new("Aufzugsschienen und Rufschalter", Meadow.OnElevatorWall, null, OnWall),
+
         // ---------------- fest, aber kleiner als ein Block ----------------
         new("Bambusrohr", id => id is BlockIds.GreenBamboo or BlockIds.BrownBamboo, _ => One(new GateBox(2, 0, 2, 14, 16, 14))) { Solid = true }, // Vintage Story: 12 breit
         new("Feuerholz und Holzkohle", id => Charring.HeightOf(id) > 0, id => One(new GateBox(0, 0, 0, 16, (byte)Charring.HeightOf(id), 16))) { Solid = true }, // so hoch, wie sie liegen
@@ -85,6 +90,7 @@ public static class Bulk
         new("Muscheln, Schädel und Gerippe (Paket Flora)", id => Content.FloraIds.IsShell(id) || Content.FloraIds.FacingBase(id) is Content.FloraIds.CowSkull or Content.FloraIds.Ribcage, null, Loose),
         new("Obstlaub, Stecklinge und Edelreiser", Content.Orchard.FruitTrees.Is, null, "Laub und junges Holz streift man"),
         new("Flechten und Teichbinse (Gruppe Natur)", id => Nature.IsLichen(id) || Nature.IsTule(id) || id == BlockIds.TuleRoot, null, Growth),
+        new("Kräuter und ihre Bündel (Gruppe Wiese)", id => Content.Herbs.Is(id) || Meadow.IsBundle(id), null, Growth),
         new("Tote Korallen und trockene Kadaver (Gruppe Natur)", id => Nature.IsDead(id) || Nature.IsCarcass(id), null, Loose),
         new("Bambusschösslinge", Content.Forage.ForageIds.IsShoot, null, Growth),
         new("Feuerstellen", id => id is BlockIds.Campfire or BlockIds.CampfireLit or BlockIds.CampfireEmbers || Firepits.BuildStage(id) >= 0, null,
@@ -114,6 +120,8 @@ public static class Bulk
         new("Teppiche, Bilder und Wandschmuck", Decor.HasBody, null, OnWall),
         new("Schild an der Wand", Shelves.IsSign, null, OnWall),
         new("Metalltafeln, Gemälde und Wandteppiche", id => Content.FurnishIds.IsPlaque(id) || Content.Hangings.Is(id), null, OnWall),
+        new("Gewebte Teppiche, Vorhänge und Fensterläden", id => Content.HomeIds.IsRug(id) || Content.HomeIds.IsCurtain(id) || Content.HomeIds.IsShutter(id), null, OnWall), // Paket Homeware
+        new("Sitzkissen", Content.HomeIds.IsCushion, null, Loose),
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),
         new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork
         new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
@@ -170,7 +178,7 @@ public static class Bulk
     private static GateBox[] At(IBlockAccess world, int x, int y, int z, ushort id)
     {
         var forms = Forms[id]!.Boxes;
-        return forms.Length == 1 ? forms[0] : forms[Joins(world, x, y, z, id)];
+        return forms.Length == 1 ? forms[0] : forms[Content.HomeIds.IsRailing(id) ? Content.HomeShapes.Climb(world.GetBlock(x, y - 1, z)) + 1 : Joins(world, x, y, z, id)];
     }
 
     /// <summary>Zu welchen Seiten ein Rohr weitergeht (Reihenfolge wie <see cref="PowerNet.Dirs"/> und <see cref="Models.ConnectSides"/>).</summary>
@@ -197,7 +205,7 @@ public static class Bulk
     public static bool InWay(ushort id) => Has(id) && Forms[id]!.Boxes[0].Any(b => b.Y1 > Physics.PlayerBody.StepHeight * 16);
 
     /// <summary>Sucht sich dieses Ding beim Setzen selbst Boden, Wand oder Decke? Ob es dort aufhält, steht erst danach fest.</summary>
-    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item);
+    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item);
 
     /// <summary>Oberkante des Körpers in der Mitte dieses Blocks, 0 ohne Körper; die Leiter steht nur am Rand.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>

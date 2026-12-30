@@ -33,7 +33,7 @@ public static partial class Models
                 if (count > 1) Copy(m, GroundHeaps.Of(id, count - 1) == heap ? HeapMesh(id, count - 1) : BuildHeap(id, count - 1, 0, heap), sky, light);
                 EmitWorked(m, top, BuildHeap(id, count, count - 1), () => Lying(GroundWork.For(id)!.Output, 0, guns), sky, light);
             }
-            else Copy(m, HeapMesh(id, count), sky, light);
+            else Copy(m, Heated(HeapMesh(id, count), items[0]), sky, light);
             return;
         }
         bool pairs = GroundPiles.InPairs(items), single = items.Take(ContainerRules.GroundSlots).Count(s => !s.IsEmpty) == 1;

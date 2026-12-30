@@ -9,7 +9,7 @@ public static partial class BlockIds
 }
 
 /// <summary>Zu welcher Sorte ein Stück Zierat gehört; im Nachschlagewerk steht je Sorte eine Seite.</summary>
-public enum ClutterGroup : byte { Market, Light, Furniture, Storage, Scholar, Workshop, Monument, Rubble }
+public enum ClutterGroup : byte { Market, Light, Furniture, Storage, Scholar, Workshop, Monument, Rubble, Bones, Shore, Machine, Household, Wares }
 
 /// <summary>Wo ein Stück in einer Ruine zu liegen kommt.</summary>
 public enum ClutterSpot : byte
@@ -24,7 +24,7 @@ public enum ClutterSpot : byte
 }
 
 /// <summary>Woraus es ist: danach richten sich Härte und Werkzeug.</summary>
-public enum ClutterStuff : byte { Wood, Stone, Metal, Ceramic, Cloth, Paper }
+public enum ClutterStuff : byte { Wood, Stone, Metal, Ceramic, Cloth, Paper, Bone, Glass }
 
 /// <summary>Eine Flamme eines Stücks, in Pixeln bei Blickrichtung 0.</summary>
 public readonly record struct ClutterFlame(float X, float Y, float Z, float Width = 1.5f, float Height = 2.6f);
@@ -39,6 +39,12 @@ public sealed record ClutterPiece(string Key, string Name, ClutterGroup Group, C
     public byte Light { get; init; }
 
     public ClutterFlame[] Flames { get; init; } = [];
+
+    /// <summary>Wo man es findet; die älteren Stücke liegen in jeder Ruine.</summary>
+    public ClutterPlace In { get; init; } = ClutterPlace.Ruins;
+
+    /// <summary>Wie weit es über seine Zelle hinausragt.</summary>
+    public ClutterReach Over { get; init; }
 }
 
 /// <summary>
@@ -47,9 +53,9 @@ public sealed record ClutterPiece(string Key, string Name, ClutterGroup Group, C
 /// wiederhergestellt lässt es sich abbauen und woanders aufstellen.
 ///
 /// Je Stück acht Kennungen: zuerst morsch (vier Blickrichtungen), dann wiederhergestellt (vier). Der Gegenstand ist die wiederhergestellte erste
-/// Blickrichtung. Modelle: Models.Clutter.cs, Kacheln: TextureAtlas.Clutter.cs.
+/// Blickrichtung. Modelle: Models.Clutter.cs, Kacheln: TextureAtlas.Clutter.cs. Die Stücke ab Stelle 120 stehen in Clutter.Finds.cs.
 /// </summary>
-public static class Clutter
+public static partial class Clutter
 {
     public const int PerPiece = 8;
 
@@ -208,29 +214,37 @@ public static class Clutter
         Small("cloth_pile", "Lumpenhaufen", Ru, Cl, E0, Fl, B(2, 0, 2, 14, 5, 14)),
         Small("bone_pile", "Knochenhaufen", Ru, Sn, E0, Fl, B(2, 0, 2, 14, 6, 14)),
         Small("trash", "Unrat", Ru, Cl, E0, Fl, B(1, 0, 1, 15, 4, 15)),
+        .. Finds(),
     ];
 
     // ---------------- Kennungen ----------------
 
     public static int Count => All.Length;
 
-    public static bool Is(ushort id) => id >= BlockIds.ClutterFrom && id < BlockIds.ClutterFrom + All.Length * PerPiece;
+    public static bool Is(ushort id) => id >= BlockIds.ClutterFrom && id < BlockIds.ClutterFrom + FirstCount * PerPiece
+        || id >= BlockIds.ClutterMoreFrom && id < BlockIds.ClutterMoreFrom + (All.Length - FirstCount) * PerPiece;
+
+    /// <summary>Fortlaufend über beide Bereiche: Stelle des Stücks mal acht und sein Zustand.</summary>
+    private static int Offset(ushort id) => id >= BlockIds.ClutterMoreFrom ? id - BlockIds.ClutterMoreFrom + FirstCount * PerPiece : id - BlockIds.ClutterFrom;
+
+    /// <summary>Erste Kennung des Stücks an dieser Stelle.</summary>
+    private static int First(int index) => index < FirstCount ? BlockIds.ClutterFrom + index * PerPiece : BlockIds.ClutterMoreFrom + (index - FirstCount) * PerPiece;
 
     /// <summary>Stelle des Stücks in <see cref="All"/>.</summary>
-    public static int IndexOf(ushort id) => (id - BlockIds.ClutterFrom) / PerPiece;
+    public static int IndexOf(ushort id) => Offset(id) / PerPiece;
 
     public static ClutterPiece? PieceOf(ushort id) => Is(id) ? All[IndexOf(id)] : null;
 
     /// <summary>Blickrichtung (0 Norden, wie <see cref="Facings"/>).</summary>
-    public static int FacingOf(ushort id) => Is(id) ? (id - BlockIds.ClutterFrom) % 4 : 0;
+    public static int FacingOf(ushort id) => Is(id) ? Offset(id) % 4 : 0;
 
     /// <summary>Mit Pechleim wiederhergestellt (oder selbst aufgestellt)? Nur dann lässt es sich abbauen und mitnehmen.</summary>
-    public static bool IsRepaired(ushort id) => Is(id) && (id - BlockIds.ClutterFrom) % PerPiece >= 4;
+    public static bool IsRepaired(ushort id) => Is(id) && Offset(id) % PerPiece >= 4;
 
     /// <summary>Morsch: so steht es in den Ruinen.</summary>
     public static bool IsBrittle(ushort id) => Is(id) && !IsRepaired(id);
 
-    public static ushort Make(int index, bool repaired, int facing = 0) => (ushort)(BlockIds.ClutterFrom + index * PerPiece + (repaired ? 4 : 0) + (facing & 3));
+    public static ushort Make(int index, bool repaired, int facing = 0) => (ushort)(First(index) + (repaired ? 4 : 0) + (facing & 3));
 
     /// <summary>Stelle des Stücks mit diesem Kennwort.</summary>
     public static int Find(string key) => Array.FindIndex(All, p => p.Key == key);
@@ -266,7 +280,8 @@ public static class Clutter
     private static readonly string[] GroupNames =
     [
         "Zierat: Markt", "Zierat: Lampen und Leuchter", "Zierat: Möbel", "Zierat: Kisten und Töpfe", "Zierat: Gelehrtenkram", "Zierat: Werkstatt",
-        "Zierat: Ketten, Statuen, Gräber", "Zierat: Schutt",
+        "Zierat: Ketten, Statuen, Gräber", "Zierat: Schutt", "Zierat: Gerippe und Knochen", "Zierat: Strandgut und Wracks", "Zierat: Tanks, Rohre, Kessel",
+        "Zierat: Kleider, Geschirr, Spielzeug", "Zierat: Händlerauslagen",
     ];
 
     public static string GroupName(ClutterGroup g) => GroupNames[(int)g];
@@ -286,24 +301,26 @@ public static class Clutter
         ClutterStuff.Metal => 1.4f,
         ClutterStuff.Ceramic => 0.5f,
         ClutterStuff.Cloth => 0.4f,
+        ClutterStuff.Bone => 0.6f,
+        ClutterStuff.Glass => 0.4f,
         _ => 0.3f,
     };
 
     public static BlockMaterial Material(ClutterStuff s) => s switch
     {
         ClutterStuff.Wood => BlockMaterial.Wood,
-        ClutterStuff.Stone or ClutterStuff.Metal or ClutterStuff.Ceramic => BlockMaterial.Stone,
+        ClutterStuff.Stone or ClutterStuff.Metal or ClutterStuff.Ceramic or ClutterStuff.Glass => BlockMaterial.Stone,
         _ => BlockMaterial.None,
     };
 
     /// <summary>Fest: Man stößt daran (<see cref="Bodies"/>). Sonst geht man hindurch.</summary>
     public static bool HasBody(ushort id) => Is(id) && All[IndexOf(id)].Solid;
 
-    private static readonly GateBox[]?[] Framed = new GateBox[]?[BlockIds.ClutterEnd - BlockIds.ClutterFrom];
+    private static readonly GateBox[]?[] Framed = new GateBox[]?[MostPieces * PerPiece];
 
     /// <summary>Die Kästen des Stücks, mit seiner Blickrichtung gedreht.</summary>
     public static IReadOnlyList<GateBox> Boxes(ushort id) =>
-        Framed[id - BlockIds.ClutterFrom] ??= [.. All[IndexOf(id)].Boxes.Select(b => Turn(b, FacingOf(id)))];
+        Framed[Offset(id)] ??= [.. All[IndexOf(id)].Boxes.Select(b => Turn(b, FacingOf(id)))];
 
     /// <summary>Ein Kasten, um Viertel im Uhrzeigersinn um die Blockmitte gedreht (Norden wird Osten).</summary>
     public static GateBox Turn(GateBox b, int turns)
@@ -331,7 +348,7 @@ public static class Clutter
         TileStripeBlue = 19, TileStraw = 20, TileFur = 21, TileLeather = 22, TileSpines = 23, TilePaper = 24, TileBone = 25, TileRope = 26, TileGlass = 27,
         TileGlow = 28, TileGlobe = 29, TileRubble = 30, TileBrick = 31, TileAsh = 32, TileEmber = 33, TileGreens = 34, TileFruit = 35, TileCount = 36;
 
-    public static int Tile(int k) => BlockRegistry.TileClutter0 + k;
+    public static int Tile(int k) => k >= FindTile0 ? k == TileClear ? Glazing.Tile(Glazing.TileClear) : BlockRegistry.TileFinds0 + k - FindTile0 : BlockRegistry.TileClutter0 + k;
 
     public static bool IsTile(int tile) => tile >= BlockRegistry.TileClutter0 && tile < BlockRegistry.TileClutter0 + TileCount;
 
@@ -342,14 +359,14 @@ public static class Clutter
 public static partial class BlockRegistry
 {
     /// <summary>Der Zierat in der Reihenfolge seiner Kennungen: je Stück morsch und wiederhergestellt, je vier Blickrichtungen.</summary>
-    private static IEnumerable<BlockDef> ClutterBlocks()
+    private static IEnumerable<BlockDef> ClutterBlocks(int from, int to)
     {
-        for (int i = 0; i < Clutter.Count; i++)
+        for (int i = from; i < to; i++)
         for (int k = 0; k < Clutter.PerPiece; k++)
         {
             var piece = Clutter.All[i];
             bool repaired = k >= 4;
-            ushort id = (ushort)(BlockIds.ClutterFrom + i * Clutter.PerPiece + k);
+            ushort id = Clutter.Make(i, repaired, k);
             var frame = piece.Boxes.Select(b => Clutter.Turn(b, k % 4)).ToList();
             int tile = Clutter.Tile(piece.Stuff switch
             {
@@ -358,6 +375,8 @@ public static partial class BlockRegistry
                 ClutterStuff.Ceramic => Clutter.TileTerra,
                 ClutterStuff.Cloth => Clutter.TileCanvas,
                 ClutterStuff.Paper => Clutter.TilePaper,
+                ClutterStuff.Bone => Clutter.TileBone,
+                ClutterStuff.Glass => Clutter.TileGlass,
                 _ => Clutter.TileOak,
             });
             string key = k == 4 ? $"clutter_{piece.Key}" : $"clutter_{piece.Key}_{(repaired ? 1 : 0)}{k % 4}";

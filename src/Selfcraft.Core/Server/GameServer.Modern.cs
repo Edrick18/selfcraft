@@ -70,6 +70,7 @@ public sealed partial class GameServer
         || UseAutoHive(s, pos, id)
         || UseSwarm(s, pos, id)
         || UseExtractor(s, pos, id)
+        || UseChurn(s, pos, id) // GameServer.Churn.cs
         || UseIcebox(s, pos, id)
         || UseBench(s, pos, id, sneak)
         || UseMachineTool(s, pos, id, sneak);
@@ -126,6 +127,7 @@ public sealed partial class GameServer
     {
         StowagePlaced(pos, id); // Paket Chests
         FurnishPlaced(s, pos, id); // Paket Furnish
+        HomePlaced(pos, id); // Paket Homeware
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         SmokePlaced(pos, id);
@@ -164,6 +166,7 @@ public sealed partial class GameServer
     {
         StowageRemoved(pos, removed); // Paket Chests
         DropFurnishFrom(pos); // Paket Furnish: Tafeln und Bilder an dieser Wand
+        DropHomeFrom(pos); // Paket Homeware: Vorhänge, Läden, Blumenkästen
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser

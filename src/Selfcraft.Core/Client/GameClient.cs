@@ -319,7 +319,7 @@ public sealed partial class GameClient : IDisposable
     public Recipe? GridRecipe => Recipes.Match(Grid);
 
     /// <summary>Was dabei herauskommt, Töpferware in der Farbe der Zutat; leer ohne Rezept.</summary>
-    public ItemStack GridOutput => GridRecipe is { } r ? Clays.Crafted(r.Output, Grid) : ItemStack.Empty;
+    public ItemStack GridOutput => GridRecipe is { } r ? Content.Wardrobe.Crafted(Clays.Crafted(r.Output, Grid), Grid) : ItemStack.Empty;
 
     /// <summary>
     /// Verbindet und meldet an. Wirft eine Ausnahme mit verständlichem Text, wenn es nicht klappt; <see cref="JoinPasswordException"/>, wenn es am Passwort
@@ -460,6 +460,16 @@ public sealed partial class GameClient : IDisposable
                     if (h.Blocking) _othersBlocking.Add(h.PlayerId); else _othersBlocking.Remove(h.PlayerId);
                     onEvent(new ClientEvent.PlayerHeld(h.PlayerId, h.Main, h.Off, h.Blocking, h.Look, h.OffLook));
                     break;
+                case Content.OverlayMsg laid:
+                {
+                    // Auflagen auf einem Block: das Netz des Chunks neu bauen, der Block bleibt derselbe
+                    if (World.SetOverlays(laid.Pos, laid.Sides))
+                    {
+                        ushort id = World.GetBlock(laid.Pos);
+                        onEvent(new ClientEvent.BlockChanged(laid.Pos, id, id));
+                    }
+                    break;
+                }
                 case ContentMsg own:
                     ContentPacks.Of(own.Pack).Apply(this, own);
                     onEvent(new ClientEvent.ContentNews(own));

@@ -427,6 +427,9 @@ public static class FarMesher
     /// <summary>So viele Blöcke Firn liegen an steilen Stellen auf dem Fels (<c>TerrainGenerator.ClimateGround</c>).</summary>
     private const int FirnOnRock = 2;
 
+    /// <summary>So viele Blöcke dick liegt Gletschereis (<c>TerrainGenerator.GlacierGround</c>).</summary>
+    private const int GlacierDeep = 5;
+
     private static void CloseWalls(FarTile tile, Scratch s, MeshData m, int f, int line, int along, bool all)
     {
         for (int k = s.Walls.Count - 1; k >= 0; k--)
@@ -438,17 +441,18 @@ public static class FarMesher
         }
     }
 
-    private enum SideKind { Rock, Bank, Firn }
+    private enum SideKind { Rock, Bank, Firn, Ice }
 
-    /// <summary>Was zeigt die Seite einer Zelle zu ihrer Nachbarin? <see cref="SideKind.Bank"/>: Grasböschung.</summary>
+    /// <summary>Was zeigt die Seite einer Zelle zu ihrer Nachbarin? <see cref="SideKind.Bank"/>: Grasböschung, <see cref="SideKind.Ice"/>: Gletscher, nur an hohen Wänden kommt der Fels darunter heraus.</summary>
     private static SideKind SideOf(FarTile tile, Scratch s, int i, int n, int cell)
     {
         int drop = s.Ground[i] - s.Ground[n];
+        if (tile.Top[i] == Content.FloraIds.GlacierIce && drop <= System.Math.Max(GlacierDeep, 2 * cell)) return SideKind.Ice;
         // Firn liegt nur zwei, drei Blöcke dick, aus höheren Stufen schaut der Fels. Wie oft, ist an fertigen Hängen gemessen: mit jedem Block Gefälle je Block
         // öfter und in großen Zellen, die Stufen verbergen, auch. Hohe Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
         if (s.Block[i] == BlockIds.Firn && !(cell <= 2 * FirnOnRock && drop >= 2 * FirnOnRock && tile.LayersAt(i).Length > 0))
             return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < 0.3 * drop / cell + 0.1 * (System.Numerics.BitOperations.Log2((uint)cell) - 1) ? SideKind.Rock : SideKind.Firn;
-        return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (Soil.IsGrass(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;
+        return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (BlockIds.IsSward(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;
     }
 
     /// <summary>Je Block Höhe eine eigene Stufe, solange der Hang nicht steiler ist; an Wänden ist nur der Fuß dunkler.</summary>
@@ -469,7 +473,7 @@ public static class FarMesher
         else
         {
             var kind = SideOf(tile, s, i, n, cell);
-            Paint(tile, s, i, cx, cz, kind == SideKind.Firn ? BlockIds.Firn : kind == SideKind.Bank ? tile.Top[i] : tile.Flank[i], top: false, out look, kind == SideKind.Bank);
+            Paint(tile, s, i, cx, cz, kind == SideKind.Firn ? BlockIds.Firn : kind is SideKind.Bank or SideKind.Ice ? tile.Top[i] : tile.Flank[i], top: false, out look, kind == SideKind.Bank);
             look.Shade *= FootShade(cell, s.Ground[i] - s.Ground[n]); // was die Zelle an dieser Kante wirklich fällt; Schürzen darunter sieht niemand
         }
         look.Sky *= light;
@@ -597,7 +601,7 @@ public static class FarMesher
             return;
         }
         if (id == BlockIds.SnowLayer) (look.Tile, tinted) = (Snow, false);
-        else if (bank) (look.Tile, tinted) = Soil.IsGrass(id) ? (BlockRegistry.TileGrassBank, true) : (def.TileTop, false);
+        else if (bank) (look.Tile, tinted) = BlockIds.IsSward(id) ? (BlockRegistry.TileGrassBank, true) : (def.TileTop, false);
         else if (RockOf[id] is > 0 and var rock)
         {
             // Fels unter freiem Himmel ist verwittert, nach denselben Regeln wie nahebei bemoost (AddFace)
@@ -666,7 +670,7 @@ public static class FarMesher
     /// </summary>
     private static float Growth(FarTile tile, Scratch s, int i, int cell, ushort id)
     {
-        if (!Soil.IsGrass(id)) return 0.06f;
+        if (!BlockIds.IsSward(id)) return 0.06f;
         float rain = tile.Rain[i] / 255f, y = s.Ground[i];
         float open = 0.44f + 0.2f * System.Math.Clamp((0.32f - rain) / 0.16f, 0, 1) + 0.22f * System.Math.Clamp((rain - 0.76f) / 0.08f, 0, 1);
         float drop = System.Math.Max(System.Math.Max(MathF.Abs(s.Ground[i + 1] - y), MathF.Abs(s.Ground[i - 1] - y)), System.Math.Max(MathF.Abs(s.Ground[i + Row] - y), MathF.Abs(s.Ground[i - Row] - y)));

@@ -117,6 +117,7 @@ public static partial class Larder
         new(BlockIds.SugarKelp, ItemIds.DriedKelp, WaterlifeItems.KelpDryHours),
         new(ItemIds.DampPowder, ItemIds.DryPowder, GunItems.DryHours), // Fernwaffen: Pulverkuchen auf einem Brettchen
         .. Bowyer.DryJobs, // Bogenbau: geschnitzte Stäbe und geleimte Arme
+        .. MeadowItems.DryJobs, // Wiese: Kräuterbündel und Pemmikan
     ];
 
     private static readonly Dictionary<ushort, DryJob> DryJobOf = DryJobs.ToDictionary(j => j.Raw);
@@ -137,7 +138,7 @@ public static partial class Larder
 
     private static (double FreshHours, double TransitionHours, double Rot)? DryKeeps(ushort item) => item switch
     {
-        // das letzte Sechstel über wird es zusehends schlechter, wie beim Geräucherten
+        // das letzte Sechstel über wird es zusehends schlechter
         ItemIds.DriedMeat => (DriedMeatDays * 20, DriedMeatDays * 4, 1),
         ItemIds.DriedFish => (DriedFishDays * 20, DriedFishDays * 4, 1),
         _ => null,

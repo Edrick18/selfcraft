@@ -1,5 +1,3 @@
-Trocknen
-	Drying
 An der Luft wird Fleisch und Fisch haltbar, ganz ohne Feuer und Salz. Das geht schon in der Steinzeit: Häng es über ein Gestell und warte ein paar Tage.
 	Air alone preserves meat and fish, with no fire and no salt. You can do this as early as the Stone Age: hang them on a rack and wait a few days.
 gar nicht
@@ -155,8 +153,8 @@ Stunden und Tage im Spiel. Die Haltbarkeit gilt im Gepäck; kühl gelagert hält
 	{0} is made from cured meat. It keeps for {1} days, longer than anything else.
 Vorrat für den Winter
 	Stocking up for winter
-Im Winter wächst nichts, und frisches Fleisch hält nur wenige Tage. Trocknen, Räuchern und Pökeln machen es haltbar, jedes länger als das davor:
-	Nothing grows in winter, and fresh meat keeps for only a few days. Drying, smoking and curing preserve it, each for longer than the one before:
+Im Winter wächst nichts, und frisches Fleisch hält nur wenige Tage. Trocknen, Räuchern und Pökeln machen es haltbar, Getrocknetes für Wochen, Geräuchertes und Gepökeltes für Jahre:
+	Nothing grows in winter, and fresh meat keeps for only a few days. Drying, smoking and curing preserve it, dried food for weeks, smoked and cured food for years:
 Trocknen und Räuchern haben eigene Artikel. Hier geht es um das Salz: Fleisch und Fisch pökelst du trocken, Gemüse legst du in Lake ein.
 	Drying and smoking have their own articles. This one is about salt: meat and fish are cured dry, vegetables are pickled in brine.
 # {0} Farming.ShelfLifeDays(Cooking.CrockMeal(MealKind.MeatStew, s…

@@ -42,6 +42,22 @@ public static partial class HangingArt
         "tapestry_ship" => (Dye.Blue, Dye.Red),
         "tapestry_vine" => (Dye.White, Dye.Red),
         "tapestry_cranes" => (Dye.Orange, Dye.White),
+        "tapestry_hedgehog" => (Dye.Yellow, Dye.Brown),
+        "tapestry_beehive" => (Dye.Green, Dye.Brown),
+        "tapestry_butterfly" => (Dye.Black, Dye.Orange),
+        "tapestry_mushrooms" => (Dye.Brown, Dye.Red),
+        "tapestry_bear" => (Dye.Red, Dye.Black),
+        "tapestry_hares" => (Dye.Red, Dye.Orange),
+        "tapestry_hunt" => (Dye.Green, Dye.Red),
+        "tapestry_village" => (Dye.Blue, Dye.White),
+        "tapestry_vintage" => (Dye.White, Dye.Purple),
+        "tapestry_peacock" => (Dye.Black, Dye.Blue),
+        "tapestry_lion" => (Dye.Yellow, Dye.Black),
+        "tapestry_mandala" => (Dye.Purple, Dye.Yellow),
+        "tapestry_kelim" => (Dye.Orange, Dye.Brown),
+        "tapestry_seasons" => (Dye.White, Dye.Green),
+        "tapestry_swans" => (Dye.Gray, Dye.White),
+        "tapestry_braid" => (Dye.Brown, Dye.White),
         _ => (Dye.Blue, Dye.Orange),
     };
 
@@ -72,7 +88,8 @@ public static partial class HangingArt
             case "tapestry_ship": Ship(c); break;
             case "tapestry_vine": RoseVine(c); break;
             case "tapestry_cranes": Cranes(c); break;
-            default: Fishes(c); break;
+            case "tapestry_fishes": Fishes(c); break;
+            default: PaintMore(c, h.Key); break;
         }
         var done = c.Finish();
         if (h.Cloth) Weave(done, h.Wide * 32, h.High * 32, no);

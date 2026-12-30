@@ -21,11 +21,14 @@ public partial class GameSession
         _others.FloorOf = _mirror.FloorOf = _client.FloorSitters.Contains;
         _player.GripOf = _others.GripOf = _mirror.GripOf = _entities.GripOf; // die Hände am Pflug
         _player.PlowOnRay = _entities.PlowOnRay;
+        _others.DeckOf = _client.OnElevator; // Aufzug
     }
 
     private void MoveBoats(double delta)
     {
         long begin = Stopwatch.GetTimestamp();
+        _client.GlideElevators(delta); // Aufzug: erst fährt die Plattform, dann bewegt sich, wer darauf steht
+        _player.BoardElevators();
         _player.SteerBoat(delta);
         _player.SteerWagon(delta);
         _entities.ShowBoats(delta);

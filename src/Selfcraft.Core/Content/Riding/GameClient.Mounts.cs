@@ -82,7 +82,11 @@ public sealed partial class GameClient
             input = new MountInput(1, _mountTurn, _mountFast, _mountRng.NextDouble() < 0.03);
         }
         int steps = System.Math.Max(1, (int)System.Math.Ceiling(dt * 60 - 1e-6));
-        for (int i = 0; i < steps; i++) MountBody.Step(World, input, dt / steps);
+        for (int i = 0; i < steps; i++)
+        {
+            MountBody.Step(World, input, dt / steps);
+            MountBody.RideDecks(World, dt / steps); // Aufzug
+        }
         (e.Position, e.Yaw) = (MountBody.Position, (float)MountBody.Yaw);
         _mountSend -= dt;
         _mountIdle += dt;

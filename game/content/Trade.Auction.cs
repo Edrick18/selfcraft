@@ -169,7 +169,8 @@ public partial class TradeWindow
     }
 
     /// <summary>Name des Stücks, Töpferware mit ihrer Tonfarbe.</summary>
-    private static string NameOf(ItemStack s) => Selfcraft.Core.World.Clays.Named(s, ItemRegistry.Get(s.Id).Name);
+    private static string NameOf(ItemStack s) =>
+        Selfcraft.Core.Content.Wardrobe.Named(s, Selfcraft.Core.World.Clays.Named(s, ItemRegistry.Get(s.Id).Name));
 
     private Control AuctionRow(AuctionEntry e, string verb, bool enabled, Action act)
     {

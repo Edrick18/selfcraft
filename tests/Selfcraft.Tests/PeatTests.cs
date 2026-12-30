@@ -55,7 +55,7 @@ public static class PeatTests
             {
                 ushort now = with[k], before = without[k];
                 if (now == before) continue;
-                bool top = Soil.IsGrass(before);
+                bool top = Soil.IsGrass(before) || Meadow.IsFloor(before); // Waldboden legt sich erst nach dem Torf auf das Gras
                 Assert.True(BlockIds.IsPeat(now) && (top || Soil.IsDirt(before)), $"{BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");
                 Assert.True(now == BlockIds.Peat || top, "bewachsen ist nur der oberste Block");
                 if (now == BlockIds.SparsePeat) grown++; else if (top) bare++; else below++;

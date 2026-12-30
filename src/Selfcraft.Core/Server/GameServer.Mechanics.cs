@@ -131,6 +131,10 @@ public sealed partial class GameServer
                 case ContainerKind.Extractor: // Kurbel oder Welle (GameServer.Extractor.cs)
                     if (ContainerAt(p) is { } spun) TickExtractor(spun, dt * System.Math.Max(WorksRate(p), HandTurned(p) ? 1 : 0));
                     break;
+                case ContainerKind.Churn: // nur von Hand (GameServer.Churn.cs)
+                    if (ContainerAt(p) is { } churn) TickChurn(churn, HandTurned(p) ? dt : 0);
+                    if (!HandTurned(p)) _active.Remove(p);
+                    break;
                 case ContainerKind.Lathe or ContainerKind.CasePress when MachineTools.IsMain(id): // GameServer.MachineTools.cs
                     if (ContainerAt(p) is { } lathe)
                     {
@@ -178,7 +182,7 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, m.Pos)) return;
         ushort block = _world.GetBlock(m.Pos);
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress) { CrankPress(m.Pos); return; } // Getränke: Spindel drehen
-        if (block != BlockIds.Millstone && !Hives.IsExtractor(block)) return;
+        if (block != BlockIds.Millstone && !Hives.IsExtractor(block) && !Meadow.IsChurn(block)) return;
         _handTurned[m.Pos] = _workTick;
         _active.Add(m.Pos);
     }
@@ -303,6 +307,7 @@ public sealed partial class GameServer
     private bool WantsPower(BlockPos p, ushort id)
     {
         if (Mechanics.Demand(id) == 0) return false;
+        if (Meadow.IsElevatorWinch(id)) return WinchWorks(p);
         var kind = ContainerRules.KindOf(id);
         if (kind == ContainerKind.TripHammer) return TripHammerState(p) == TripState.Works;
         if (ContainerRules.IsMachine(kind))
@@ -613,7 +618,7 @@ public sealed partial class GameServer
     });
 
     /// <summary>Für Tests: einen Gegenstand fallen lassen; mit <paramref name="sinks"/> geht er im Wasser unter und bleibt am Grund.</summary>
-    public void DropItemForTest(Vec3d at, ItemStack stack) => RunOnTick(() => _entities.SpawnItem(at, stack, Vec3d.Zero, 0));
+    public void DropItemForTest(Vec3d at, ItemStack stack, double pickupAfter = 0) => RunOnTick(() => _entities.SpawnItem(at, stack, Vec3d.Zero, pickupAfter));
 
     /// <summary>Für den Probelauf: alles Lose wegräumen.</summary>
     public void ClearItemsForTest() => RunOnTick(() =>

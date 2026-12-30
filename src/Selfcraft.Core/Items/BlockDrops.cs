@@ -29,7 +29,7 @@ public static class BlockDrops
     public static bool WearsBreaking(ToolKind kind) =>
         kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Hoe or ToolKind.Sword or ToolKind.Hammer
             or ToolKind.Scythe or ToolKind.Saw or ToolKind.GeoHammer || kind == Content.OreIds.ProspectingPick
-        || kind == ToolItems.ShearsKind || kind == ToolItems.WrenchKind || kind == Content.WeatherPack.ShovelKind;
+        || kind == ToolItems.ShearsKind || kind == ToolItems.WrenchKind || kind == Crowbars.Kind || kind == Content.WeatherPack.ShovelKind;
 
     /// <summary>Passt das Werkzeug zum Block (schneller, und es nutzt sich ab)? Bei Erzen muss auch die Stufe reichen.</summary>
     public static bool Suits(BlockDef block, ToolInfo? tool) =>
@@ -39,6 +39,7 @@ public static class BlockDrops
             || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood
             || tool.Kind == Content.WeatherPack.ShovelKind && SnowLayers.Is(block.Id)
             || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
+            || tool.Kind == Crowbars.Kind && Crowbars.Pries(block.Id)
             || tool.Kind == Content.OreIds.ProspectingPick && block.Material == BlockMaterial.Stone); // Paket Erze: wie in Vintage Story eine Spitzhacke
 
     /// <summary>
@@ -113,7 +114,10 @@ public static class BlockDrops
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
         if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
         if (NatureItems.Roll(blockId, rng) is { } natural) return natural; // Natur: Korallenfels, Teichbinse, verzweigtes Laub
-        if (Clutter.Is(blockId)) return Clutter.Drops(blockId); // Ruinen-Zierat: morsch zerfällt er
+        if (tool?.Kind == Crowbars.Kind && Crowbars.Salvage(blockId, rng) is { Count: > 0 } pried) return [.. pried, .. Clutter.Is(blockId) ? Content.Wardrobe.ClosetDrops(blockId, rng) : []]; // Brechstange: Bretter aus morschem Holz
+        if (Clutter.Is(blockId)) return [.. Clutter.Drops(blockId), .. Content.Wardrobe.ClosetDrops(blockId, rng)]; // Ruinen-Zierat: morsch zerfällt er, im Kleiderschrank hängt noch etwas
+        if (blockId == BlockIds.MossGround && tool?.Kind is ToolKind.Knife or ToolKind.Shovel) return [new ItemStack(def.Drop, 1), new ItemStack(OverlayItems.Moss, OverlayItems.MossPerBlock)]; // das Moos liegt obenauf
+        if (Content.HomeIds.IsRailing(blockId)) return [new ItemStack(def.Drop, System.Numerics.BitOperations.PopCount((uint)Content.HomeIds.RailingSides(blockId)))]; // jede Seite war ein Stück
         if (Content.FurnishIds.IsScrap(blockId)) // Schrotthaufen: je größer, desto mehr Schrott, dazu ein Metallteil
             return [new ItemStack(Content.FurnishIds.MetalScrap, Content.FurnishIds.ScrapKind(blockId) + 1), new ItemStack(Content.FurnishIds.MetalParts, 1)];
         if (Wrecks.Is(blockId)) return Wrecks.Drops(blockId, tool?.Kind == ToolKind.Axe, rng); // Trümmer: Feuerholz, lose Steine oder nichts

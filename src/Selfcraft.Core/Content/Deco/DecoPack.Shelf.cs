@@ -146,9 +146,9 @@ public sealed partial class DecoPack
             LexiconPart.Show(shelves),
             LexiconPart.Recipes(shelves));
 
-        ushort[] blankets = [.. Enumerable.Range(0, DecoBlankets.Count).Select(DecoBlankets.Of)];
+        ushort[] blankets = [.. DecoBlankets.Every];
         yield return new LexiconPage("guide:satteldecken", Lexicon.Craft, "Satteldecken",
-            LexiconPart.Text("Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Neun kannst du selbst nähen, die Wolldecke gibt es beim Kleiderhändler."),
+            LexiconPart.Text("Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die Wolldecke gibt es beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler."),
             LexiconPart.List(
                 "Mit der Decke in der Hand das zahme Reittier rechts anklicken, auch ohne Sattel.",
                 "Sie liegt am Tier in ihrem eigenen Feld, neben Sattel, Zaumzeug und Taschen, und lässt sich dort jederzeit wieder nehmen."),
