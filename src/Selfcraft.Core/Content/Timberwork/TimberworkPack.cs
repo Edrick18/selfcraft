@@ -178,6 +178,11 @@ public sealed partial class TimberworkPack : ContentPack
 
     // ---------------- Texte ----------------
 
+    /// <summary>In welcher Reihenfolge die Balken stehen (<c>GameServer.Crowbar.cs</c>).</summary>
+    public override System.Text.Json.Nodes.JsonNode? SaveWorld(Server.GameServer server) => server.SaveBeams();
+
+    public override void LoadWorld(Server.GameServer server, System.Text.Json.JsonElement data) => server.LoadBeams(data);
+
     public override string? Source(ushort id) =>
         IsBeam(id) ? "Ein Stamm und die Säge geben drei Balken. An den Boden oder die Decke gesetzt steht er als Pfosten, an eine Seite gesetzt liegt er waagerecht. Mit Umschalt wird es eine schräge Strebe."
         : IsTimber(id) ? TimberDebarked(id) ? "Von Viertelstämmen die Rinde mit dem Messer abziehen. Setzen wie einen Stamm: an die Seite legt er sich hin."

@@ -837,6 +837,7 @@ public static class CellsTests
         g.Put(y.Chest, 14, S(Birch, 60));
         g.Put(y.Chest, 13, Saw);
         g.Put(y.Chest, 12, Saw);
+        g.Put(y.Chest, 11, S(Nails.Of(Metal.Copper), 18)); // je Truhe eine Lage Nägel und Bänder
         g.OpenBoard(y.Board);
         g.Server.StateForTest("Anna"); // setzt den längsten Takt zurück
         g.Server.LongestCellsTickForTest();

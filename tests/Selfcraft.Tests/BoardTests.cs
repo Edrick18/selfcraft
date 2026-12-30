@@ -42,8 +42,8 @@ public static class BoardTests
         Assert.True(ItemCatalog.Listed.Any(d => d.Id == BlockIds.BreadBoard), "im Nachschlagewerk");
 
         var toppings = ItemRegistry.All.Where(d => Sandwiches.IsTopping(d.Id)).ToList();
-        // alle Beeren sehen auf dem Brot gleich aus, die Speisen der zweiten Reihe wie ihre Verwandten
-        var others = toppings.Where(d => (!BerryItems.IsBerry(d.Id) || d.Id == ItemIds.Berries) && !FareItems.Ids.Contains(d.Id)).ToList();
+        // alle Beeren sehen auf dem Brot gleich aus, die Speisen der zweiten Reihe wie ihre Verwandten, Kräuterbraten wie Braten
+        var others = toppings.Where(d => (!BerryItems.IsBerry(d.Id) || d.Id == ItemIds.Berries) && !FareItems.Ids.Contains(d.Id) && MeadowItems.PlainOf(d.Id) == 0).ToList();
         Assert.True(others.Count >= Sandwiches.ToppingCount && others.Select(d => Sandwiches.ToppingTile(d.Id)).Where(t => t >= 0).Distinct().Count() == others.Count, "für jeden Belag eine eigene Kachel");
         Assert.True(BerryItems.Berries.All(id => Sandwiches.ToppingTile(id) == Sandwiches.ToppingTile(ItemIds.Berries)), "jede Beere liegt wie Beeren darauf");
         foreach (var d in toppings)

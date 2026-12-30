@@ -230,7 +230,7 @@ public static partial class MeadowItems
         if (Meadow.IsDriedBundle(id)) return $"Aufgehängt und getrocknet. Im Raster zerrieben gibt es {HerbBundles.Portions} Portionen getrocknete Kräuter; als Schmuck bleibt es hängen.";
         return id switch
         {
-            KitchenHerbs => "Aus getrockneten Bündeln von Basilikum, Koriander, Majoran, Safran, Salbei, Thymian, Engelwurz, Chicorée, Rosmarin, Borretsch oder Beifuß zerrieben. Verdirbt nicht.",
+            KitchenHerbs => "Aus getrockneten Bündeln von Basilikum, Koriander, Majoran, Safran, Salbei, Thymian, Engelwurz, Wegwarte, Rosmarin, Borretsch oder Beifuß zerrieben. Verdirbt nicht.",
             DriedChamomile => "Aus einem getrockneten Bündel Kamille zerrieben. Verdirbt nicht.",
             DriedMint => "Aus einem getrockneten Bündel Minze zerrieben. Verdirbt nicht.",
             CoughHerbs => "Aus getrockneten Bündeln von Huflattich oder Andorn zerrieben. Verdirbt nicht.",

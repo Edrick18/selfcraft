@@ -59,7 +59,7 @@ public static class Hangings
         new("tapestry_hedgehog", "Wandteppich „Igel“", 1, 1, true, "ein Igel mit einem Apfel auf dem Rücken"),
         new("tapestry_beehive", "Wandteppich „Bienenkorb“", 1, 1, true, "ein Strohkorb, um den Bienen fliegen"),
         new("tapestry_butterfly", "Wandteppich „Schmetterling“", 1, 1, true, "ein Falter mit ausgebreiteten Flügeln"),
-        new("tapestry_mushrooms", "Wandteppich „Fliegenpilze“", 1, 1, true, "drei Fliegenpilze im Moos"),
+        new("tapestry_mushrooms", "Wandteppich „Hexenring“", 1, 1, true, "drei rote Pilze im Moos"),
         new("tapestry_bear", "Wandteppich „Bär“", 2, 2, true, "ein Bär, der sich zwischen Tannen aufrichtet"),
         new("tapestry_hares", "Wandteppich „Hasen im Blumengarten“", 2, 2, true, "zwei Hasen zwischen lauter Blumen"),
         new("tapestry_hunt", "Wandteppich „Jagdzug“", 4, 2, true, "zwei Reiter und ihre Hunde hinter einem Hirsch"),

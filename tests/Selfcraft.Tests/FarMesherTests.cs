@@ -328,9 +328,14 @@ public static class FarMesherTests
                     if (!face || y > tile.Ground[FarTile.At(x, z)] || layers.Length == 0) continue;
                     ushort block = layers[^1].Block;
                     for (int k = layers.Length - 1; k >= 0 && y >= layers[k].Low; k--) block = layers[k].Block;
-                    // Firn deckt die obersten zwei Blöcke, manche flache Stufe ganz
-                    var firn = BlockRegistry.Get(BlockIds.Firn);
-                    if (tile.Top[FarTile.At(x, z)] == firn.Id && (y > tile.Ground[FarTile.At(x, z)] - 2 || tile.Ground[FarTile.At(x, z)] - tile.Ground[FarTile.At(x + dx, z + dz)] < 4 && shown == firn.TileSide)) block = firn.Id;
+                    // Im Schnee: an Wänden oben zwei Blöcke Firn, sonst Fels oder Firn, nie der Sommerboden
+                    if (tile.Top[FarTile.At(x, z)] == BlockIds.Firn)
+                    {
+                        int firn = BlockRegistry.Get(BlockIds.Firn).TileSide, ground = tile.Ground[FarTile.At(x, z)];
+                        if (y > ground - 2 && ground - tile.Ground[FarTile.At(x + dx, z + dz)] >= 4) Assert.Equal(firn, shown, $"{seed}: Firn auf der Wand, Seite {f} bei {x}, {z}, {y}");
+                        Assert.True(kinds.All(k => BlockRegistry.Get(k).TileSide != shown), $"{seed}: kein Sommerboden im Schnee, Seite {f} bei {x}, {z}, {y}");
+                        continue;
+                    }
                     Assert.Equal(BlockRegistry.Get(block).TileSide, shown, $"{seed}: Schicht auf Seite {f} bei {x}, {z}, {y}");
                 }
             }

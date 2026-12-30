@@ -26,7 +26,7 @@ public static class MeadowPages
             LexiconPart.List(
                 $"Ein Feld Würzkraut im Kochtopf macht Eintopf, Suppe, Brei und Rührei um {MeadowItems.SeasonBonus * 100:0} % nahrhafter. Mehr als ein Feld gehört nicht hinein.",
                 "Fertig Gebratenes reibt man im Raster damit ein. Mit Butter verknetet gibt es Kräuterbutter.",
-                "Würzkräuter sind Basilikum, Koriander, Majoran, Minze, Safran, Salbei, Thymian, Engelwurz, Chicorée, Rosmarin, Borretsch und Beifuß."),
+                "Würzkräuter sind Basilikum, Koriander, Majoran, Minze, Safran, Salbei, Thymian, Engelwurz, Wegwarte, Rosmarin, Borretsch und Beifuß."),
             LexiconPart.Heading("Tee und Umschläge"),
             LexiconPart.Table(["Tee|Aus|Wirkung",
                 "Kamillentee|Kamille|heilt langsam, dafür am meisten", "Minztee|Minze|hilft schnell, wärmt kaum", "Hustentee|Thymian, Salbei, Huflattich, Andorn|wärmt doppelt so gut, heilt dafür langsam",

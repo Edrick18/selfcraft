@@ -324,7 +324,7 @@ public partial class Probe
             if (name == "Herd") Shot("mend_9_ofen");
             s.SetInventoryOpen(false);
             await Seconds(0.4);
-            if (open > 40) Fail($"{name}: das Bild steht {open:0} ms");
+            if (open > 30) Fail($"{name}: das Bild steht {open:0} ms");
         }
     }
 }

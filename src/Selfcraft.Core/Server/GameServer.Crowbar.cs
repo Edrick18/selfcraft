@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
@@ -9,10 +11,11 @@ namespace Selfcraft.Core.Server;
 /// <summary>Brechstange (<see cref="Crowbars"/>): Stützbalken heil abnehmen, den zuletzt gesetzten zuerst.</summary>
 public sealed partial class GameServer
 {
-    /// <summary>In welcher Reihenfolge Balken gesetzt wurden. Gilt, solange der Server läuft: Danach nimmt die Brechstange den nächstbesten.</summary>
+    /// <summary>In welcher Reihenfolge Balken gesetzt wurden. Steht im Spielstand.</summary>
     private readonly Dictionary<BlockPos, long> _beamOrder = new();
 
-    private const int BeamsRemembered = 20000;
+    /// <summary>Von so vielen Balken ist die Reihenfolge höchstens bekannt; dann fällt die ältere Hälfte weg.</summary>
+    internal const int BeamsRemembered = 8000;
 
     private long _beamCount;
 
@@ -22,8 +25,31 @@ public sealed partial class GameServer
     private void RememberBeam(BlockPos pos, ushort id)
     {
         if (!TimberworkPack.IsBeam(id)) return;
-        if (_beamOrder.Count >= BeamsRemembered) _beamOrder.Clear();
+        if (_beamOrder.Count >= BeamsRemembered)
+            foreach (var old in _beamOrder.OrderBy(b => b.Value).Take(BeamsRemembered / 2).Select(b => b.Key).ToList()) _beamOrder.Remove(old);
         _beamOrder[pos] = ++_beamCount;
+    }
+
+    /// <summary>Die Balken vom ältesten zum jüngsten, je x, y, z hintereinander.</summary>
+    internal JsonNode? SaveBeams()
+    {
+        if (_beamOrder.Count == 0) return null;
+        var list = new JsonArray();
+        foreach (var (pos, _) in _beamOrder.OrderBy(b => b.Value))
+        {
+            if (Loaded(pos) && !TimberworkPack.IsBeam(_world.GetBlock(pos))) continue; // längst abgebaut
+            list.Add(pos.X);
+            list.Add(pos.Y);
+            list.Add(pos.Z);
+        }
+        return list.Count == 0 ? null : new JsonObject { ["beams"] = list };
+    }
+
+    internal void LoadBeams(JsonElement data)
+    {
+        if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("beams", out var list) || list.ValueKind != JsonValueKind.Array) return;
+        var at = list.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+        for (int i = 0; i + 2 < at.Length; i += 3) _beamOrder[new BlockPos(at[i], at[i + 1], at[i + 2])] = ++_beamCount;
     }
 
     private bool UseCrowbar(PlayerSession s, BlockPos pos, ushort id)

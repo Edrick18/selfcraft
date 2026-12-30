@@ -387,7 +387,8 @@ public static class FarMesher
         bool any = layers.Length > 0 && SideOf(tile, s, i, n, cell) is SideKind.Rock;
         for (int k = 0; k < s.Walls.Count; k++) CollectionsMarshal.AsSpan(s.Walls)[k].Goes = false;
         // Der Firn von heute liegt auf dem Fels, die Schichten kennen ihn nicht
-        int top = any && s.Block[i] == BlockIds.Firn && cell <= 2 * FirnOnRock ? ground - FirnOnRock : int.MaxValue;
+        bool snowy = any && s.Block[i] == BlockIds.Firn;
+        int top = snowy && SnowyWall(tile, s, i, n, cell) ? ground - FirnOnRock : int.MaxValue;
         if (top < ground) Layer(BlockIds.Firn, top, ground, bank: false);
         for (int k = 0; any && k < layers.Length; k++)
         {
@@ -395,7 +396,8 @@ public static class FarMesher
             int bottom = k == layers.Length - 1 ? 0 : Rounded(layers[k].Low, CrownGrain(cell));
             if (bottom >= top) continue;
             // Gras mitten in der Wand sind kleine Stufen, ganz oben und einen Block hoch ist es die Kante einer Wiese
-            Layer(layers[k].Block, bottom, top, BlockIds.IsTurf(layers[k].Block) && (k > 0 || bottom < ground - 1));
+            ushort block = snowy ? UnderFirn(tile, i, layers[k].Block) : layers[k].Block;
+            Layer(block, bottom, top, BlockIds.IsTurf(block) && (k > 0 || bottom < ground - 1));
             top = bottom;
         }
         CloseWalls(tile, s, m, f, line, along, all: false);
@@ -448,11 +450,40 @@ public static class FarMesher
     {
         int drop = s.Ground[i] - s.Ground[n];
         if (tile.Top[i] == Content.FloraIds.GlacierIce && drop <= System.Math.Max(GlacierDeep, 2 * cell)) return SideKind.Ice;
-        // Firn liegt nur zwei, drei Blöcke dick, aus höheren Stufen schaut der Fels. Wie oft, ist an fertigen Hängen gemessen: mit jedem Block Gefälle je Block
-        // öfter und in großen Zellen, die Stufen verbergen, auch. Hohe Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
-        if (s.Block[i] == BlockIds.Firn && !(cell <= 2 * FirnOnRock && drop >= 2 * FirnOnRock && tile.LayersAt(i).Length > 0))
-            return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < 0.3 * drop / cell + 0.1 * (System.Numerics.BitOperations.Log2((uint)cell) - 1) ? SideKind.Rock : SideKind.Firn;
+        // Aus Stufen ab drei Blöcken schaut der Fels, auf allen anderen liegt Firn bis zum Fuß. Wie oft das ist, zählt FarSnowTests an fertigen Hängen: am
+        // flachen Hang selten, in großen Zellen, die Stufen verbergen, öfter. Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
+        if (s.Block[i] == BlockIds.Firn && !SnowyWall(tile, s, i, n, cell))
+        {
+            double steep = drop / (double)cell, bare = 0.055 * tile.Key.Level - 0.02 + 0.16 * steep + 0.5 * System.Math.Max(0, steep - 1.25);
+            return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < System.Math.Min(System.Math.Max(0.82, 0.2 * steep), bare) ? SideKind.Rock : SideKind.Firn;
+        }
         return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (BlockIds.IsSward(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;
+    }
+
+    /// <summary>Verschneite Wand, deren Schichten die Kachel kennt: oben zwei Blöcke Firn, darunter Fels.</summary>
+    private static bool SnowyWall(FarTile tile, Scratch s, int i, int n, int cell) =>
+        cell <= 2 * FirnOnRock && s.Ground[i] - s.Ground[n] >= System.Math.Max(2 * FirnOnRock, 2 * cell) && tile.LayersAt(i).Length > 0;
+
+    /// <summary>
+    /// Was an einem verschneiten Hang herausschaut, wo der Firn nicht hinkommt. Die Kachel kennt den Boden im Sommer; Erde und Gras liegen dort aber immer
+    /// unter Firn, frei steht nur Fels: der eigene oder der einer Nachbarin. Ohne Fels ringsum bleibt es weiß.
+    /// </summary>
+    private static ushort UnderFirn(FarTile tile, int i, ushort block)
+    {
+        if (Bare(block)) return block;
+        foreach (var layer in tile.LayersAt(i))
+            if (Bare(layer.Block)) return layer.Block;
+        int x = i % Row, z = i / Row;
+        for (int reach = 0; reach <= 3; reach++)
+        for (int dz = -reach; dz <= reach; dz++)
+        for (int dx = -reach; dx <= reach; dx++)
+        {
+            if (System.Math.Max(System.Math.Abs(dx), System.Math.Abs(dz)) != reach || (uint)(x + dx) >= Row || (uint)(z + dz) >= Row) continue;
+            if (tile.Flank[(z + dz) * Row + x + dx] is var near && Bare(near)) return near;
+        }
+        return BlockIds.Firn;
+
+        static bool Bare(ushort id) => id == BlockIds.Stone || BlockRegistry.IsRock(id);
     }
 
     /// <summary>Je Block Höhe eine eigene Stufe, solange der Hang nicht steiler ist; an Wänden ist nur der Fuß dunkler.</summary>
@@ -473,7 +504,7 @@ public static class FarMesher
         else
         {
             var kind = SideOf(tile, s, i, n, cell);
-            Paint(tile, s, i, cx, cz, kind == SideKind.Firn ? BlockIds.Firn : kind is SideKind.Bank or SideKind.Ice ? tile.Top[i] : tile.Flank[i], top: false, out look, kind == SideKind.Bank);
+            Paint(tile, s, i, cx, cz, kind == SideKind.Firn ? BlockIds.Firn : kind is SideKind.Bank or SideKind.Ice ? tile.Top[i] : s.Block[i] == BlockIds.Firn ? UnderFirn(tile, i, tile.Flank[i]) : tile.Flank[i], top: false, out look, kind == SideKind.Bank);
             look.Shade *= FootShade(cell, s.Ground[i] - s.Ground[n]); // was die Zelle an dieser Kante wirklich fällt; Schürzen darunter sieht niemand
         }
         look.Sky *= light;

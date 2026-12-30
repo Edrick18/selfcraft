@@ -45,10 +45,10 @@ Die Tafel braucht eine Wand.
 	The plaque needs a wall.
 drei Bänder, die sich zu einem Zopf flechten
 	three ribbons woven into a braid
-drei Fliegenpilze im Moos
-	three fly agarics in the moss
 drei gestufte Rauten in fünf Farben
 	three stepped diamonds in five colors
+drei rote Pilze im Moos
+	three red mushrooms in the moss
 ein alter Turm über den Wolken
 	an old tower above the clouds
 ein Baum voller Vögel und Früchte
@@ -248,12 +248,12 @@ Wandteppich „Fische“
 	Tapestry "Fishes"
 Wandteppich „Flechtband“
 	Tapestry "Braid"
-Wandteppich „Fliegenpilze“
-	Tapestry "Fly Agarics"
 Wandteppich „Fuchs“
 	Tapestry "Fox"
 Wandteppich „Hasen im Blumengarten“
 	Tapestry "Hares in the Flower Garden"
+Wandteppich „Hexenring“
+	Tapestry "Fairy Ring"
 Wandteppich „Hirsch“
 	Tapestry "Stag"
 Wandteppich „Igel“

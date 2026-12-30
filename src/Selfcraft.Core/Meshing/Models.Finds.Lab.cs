@@ -356,7 +356,7 @@ public static partial class Models
         for (int i = 0; i < 6; i++)
         {
             float a = i * MathF.PI / 3 + 0.26f, p = u + (r - 0.55f) * MathF.Cos(a), q = v + (r - 0.55f) * MathF.Sin(a);
-            const float s = 0.3f, o = 0.22f;
+            const float s = 0.3f, o = 0.32f; // die Köpfe stehen vor allen Lagen des Kranzes, die gegen Flimmern auseinanderrücken
             if (axis == 0) Cb(l, at - o, p - s, q - s, at + 0.9f + o, p + s, q + s, Clutter.TileIron);
             else if (axis == 1) Cb(l, p - s, at - o, q - s, p + s, at + 0.9f + o, q + s, Clutter.TileIron);
             else Cb(l, p - s, q - s, at - o, p + s, q + s, at + 0.9f + o, Clutter.TileIron);

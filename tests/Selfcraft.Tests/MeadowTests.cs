@@ -285,6 +285,42 @@ public static class MeadowTests
         rig.Until(() => rig.Anna.Inventory.CountOf(TimberworkPack.ItemOf(beam)) == 2 && rig.Anna.Inventory[1].Data > 0, "beide heil, die Stange nutzt sich ab");
     });
 
+    [Test]
+    public static void CrowbarStillKnowsTheLastBeamAfterARestart() => SmokeTests.In(dir =>
+    {
+        // Oben sucht die Brechstange zuerst: Dort steht darum der ältere Balken
+        ushort beam = TimberworkPack.BeamId(0, TimberworkPack.Post), bar = Crowbars.Of(Metal.Iron);
+        BlockPos post, first, second;
+        using (var rig = new SmokeTests.Rig(dir))
+        {
+            rig.Clear();
+            post = rig.Feet.Offset(2, 1, 0);
+            (first, second) = (post.Offset(0, 1, 0), post.Offset(0, 0, 1));
+            rig.Server.SetBlocks((rig.Feet.Offset(2, 0, 0), BlockIds.Stone), (post, BlockIds.Stone));
+            rig.Until(() => rig.Anna.World.GetBlock(post) == BlockIds.Stone, "Pfeiler");
+            rig.Server.ClearInventoryForTest("Anna");
+            rig.Server.SetSlotForTest("Anna", 0, S(TimberworkPack.ItemOf(beam), 2));
+            rig.Until(() => !rig.Anna.Inventory[0].IsEmpty, "Balken in der Hand");
+            rig.Anna.SelectSlot(0);
+            foreach (var at in (BlockPos[])[first, second])
+            {
+                rig.Anna.RequestPlace(at);
+                rig.Until(() => TimberworkPack.IsBeam(rig.Anna.World.GetBlock(at)), "Balken steht");
+            }
+        }
+        using (var rig = new SmokeTests.Rig(dir))
+        {
+            rig.Until(() => TimberworkPack.IsBeam(rig.Anna.World.GetBlock(first)) && TimberworkPack.IsBeam(rig.Anna.World.GetBlock(second)), "beide stehen noch");
+            rig.Server.ClearInventoryForTest("Anna");
+            rig.Server.SetSlotForTest("Anna", 1, S(bar));
+            rig.Until(() => rig.Anna.Inventory[1].Id == bar, "Brechstange");
+            rig.Anna.SelectSlot(1);
+            rig.Anna.UseBlock(post);
+            rig.Until(() => rig.Anna.World.GetBlock(second) == BlockIds.Air, "der zuletzt gesetzte zuerst, auch nach dem Neustart");
+            Assert.True(TimberworkPack.IsBeam(rig.Server.BlockForTest(first)), "der ältere bleibt");
+        }
+    });
+
     // ---------------- Butterfass ----------------
 
     [Test]

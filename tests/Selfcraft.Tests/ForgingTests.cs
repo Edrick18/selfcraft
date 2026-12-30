@@ -24,8 +24,8 @@ public static class ForgingTests
         }
         ushort cu = Metals.Ingot(Metal.Copper);
         // dazu je Werkzeug eine zweite Form, die schwere Zange und der schwere Meißel (Werkzeug-Varianten), die Kriegswaffen, der Geologenhammer, das Sägeblatt und die Nägel
-        Assert.Equal(Metals.ToolCount + 14 + ToolForms.MetalForms.Length + 2 + ToolForms.WarForms.Length, Forging.For(cu).Count(),
-            "aus Kupfer: sieben Werkzeuge, ein Blech, die Sense, die Zange, der Meißel, Pfeilspitzen, ein Speer, Kettenringe, Plättchen, die zweiten Formen, die Kriegswaffen, der Geologenhammer, das Sägeblatt, die Nägel, die Schere, der Schraubenschlüssel und die Prospektierhacke");
+        Assert.Equal(Metals.ToolCount + 14 + ToolForms.MetalForms.Length + 3 + ToolForms.WarForms.Length, Forging.For(cu).Count(),
+            "aus Kupfer: sieben Werkzeuge, ein Blech, die Sense, die Zange, der Meißel, Pfeilspitzen, ein Speer, Kettenringe, Plättchen, die zweiten Formen, die Kriegswaffen, der Geologenhammer, das Sägeblatt, die Nägel, die Schere, der Schraubenschlüssel, die Prospektierhacke und die Brechstange");
         Assert.True(!Forging.For(Metals.Ingot(Metal.Tin)).Any() && !Forging.IsSmithable(Metals.Ingot(Metal.Tin)), "Zinn schmiedet man nicht");
         Assert.True(Forging.For(ItemIds.Bloom).Single().Output.Id == Metals.Ingot(Metal.Iron), "aus der Luppe wird ein Eisenbarren");
         Assert.True(Forging.For(ItemIds.BlisterSteel).Single().Output.Id == Metals.Ingot(Metal.Steel), "aus Blasenstahl wird ein Stahlbarren");

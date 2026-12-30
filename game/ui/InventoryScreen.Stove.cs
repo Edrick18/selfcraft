@@ -34,7 +34,7 @@ public partial class InventoryScreen
 
     /// <summary>Der Herd, dessen Fenster offen ist, sonst null (solange der Block fehlt, bleibt der zuletzt gezeigte).</summary>
     private StoveKind? StationOf(ContainerMsg? c) =>
-        c is { Kind: ContainerKind.Stove } ? Stoves.Of(_client.World.GetBlock(c.Pos)) ?? _shownStation : null;
+        c is { Kind: ContainerKind.Stove } ? _warmStove ?? Stoves.Of(_client.World.GetBlock(c.Pos)) ?? _shownStation : null;
 
     /// <summary>Kommt beim Dampfherd Dampf an? Dann steht in der Welt seine „brennende“ Kennung.</summary>
     private bool UnderSteam(ContainerMsg c) => c.Lit || Stoves.IsLit(_client.World.GetBlock(c.Pos));

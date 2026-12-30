@@ -76,8 +76,6 @@ Butter verwenden
 	Using butter
 Buttern
 	Churning
-Chicorée
-	Chicory
 cinnamon
 	=
 Der Saguaro wird bis zu sechs Blöcke hoch. An seiner Spitze blüht er, dann trägt er rote Früchte: Rechtsklick erntet sie, und nach einigen warmen Tagen blüht er wieder.
@@ -306,7 +304,7 @@ Silberkerzenkaktus
 	Silver torch cactus
 Sonnenuhrschnecke
 	Sundial snail
-Sparrige, fast kahle Stängel mit himmelblauen Strahlenblüten; die Wegwarte.
+Sparrige, fast kahle Stängel mit himmelblauen Strahlenblüten.
 	Wiry, almost bare stems with sky-blue ray flowers; wild chicory.
 Strand
 	Beach
@@ -351,6 +349,8 @@ Was abgestorben ist, bleibt bleich und hält für immer. Man stellt es an Land a
 	What has died stays pale and lasts forever. You can set it up on land or in the water.
 Wasserpflanzen
 	Water plants
+Wegwarte
+	Chicory
 Weißfilzige Stängel mit runzligen runden Blättern und dichten weißen Blütenquirlen in jeder Achsel.
 	White, felted stems with wrinkled round leaves and dense white whorls of flowers at every joint.
 Wilde Ranke
@@ -365,7 +365,7 @@ Wo sie wachsen
 	Where they grow
 Würzen
 	Seasoning
-Würzkräuter sind Basilikum, Koriander, Majoran, Minze, Safran, Salbei, Thymian, Engelwurz, Chicorée, Rosmarin, Borretsch und Beifuß.
+Würzkräuter sind Basilikum, Koriander, Majoran, Minze, Safran, Salbei, Thymian, Engelwurz, Wegwarte, Rosmarin, Borretsch und Beifuß.
 	Seasoning herbs are basil, coriander, marjoram, mint, saffron, sage, thyme, angelica, chicory, rosemary, borage and mugwort.
 Wüste
 	Desert

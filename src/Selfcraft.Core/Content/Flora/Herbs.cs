@@ -68,10 +68,10 @@ public static class Herbs
             Temp = (-4, 10), Rain = (0.3, 0.85), Forest = (0, 0.6), Weight = 2.2, Radius = 5, Density = 0.09, Mountain = true, Height = 0.55, MapColor = "Orange",
             Look = "Ein einzelner Stängel über einer flachen Blattrosette, obenauf eine zerzauste dottergelbe Strahlenblüte.", Where = "nur auf Bergwiesen in kühler Gegend",
         },
-        new(Chicory, "chicory", "Chicorée", FlowerForm.Chicory)
+        new(Chicory, "chicory", "Wegwarte", FlowerForm.Chicory)
         {
             Temp = (6, 21), Rain = (0.25, 0.7), Forest = (0, 0.5), Weight = 1, Radius = 6, Density = 0.09, Height = 0.8, MapColor = "Blau",
-            Look = "Sparrige, fast kahle Stängel mit himmelblauen Strahlenblüten; die Wegwarte.", Where = "auf offenen Wiesen in milder Gegend",
+            Look = "Sparrige, fast kahle Stängel mit himmelblauen Strahlenblüten.", Where = "auf offenen Wiesen in milder Gegend",
         },
         new(Coltsfoot, "coltsfoot", "Huflattich", FlowerForm.Coltsfoot)
         {

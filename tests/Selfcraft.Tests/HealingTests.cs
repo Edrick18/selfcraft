@@ -87,7 +87,7 @@ public static class HealingTests
         {
             count++;
             var h = def.Heal!;
-            Assert.True(def.Id >= ItemIds.HealFrom && def.Id <= ItemIds.HealTo || h.Epoch >= Epoch.Electric && OutfitItems.Ids.Contains(def.Id), $"{def.Name}: Kennung {def.Id} im Heilmittel-Bereich");
+            Assert.True(def.Id >= ItemIds.HealFrom && def.Id <= ItemIds.HealTo || MeadowItems.Is(def.Id) || h.Epoch >= Epoch.Electric && OutfitItems.Ids.Contains(def.Id), $"{def.Name}: Kennung {def.Id} im Heilmittel-Bereich");
             Assert.True(seen.Add(def.Id), $"{def.Name}: Kennung doppelt");
             Assert.True(h.Instant >= 0 && h.Over >= 0 && h.Total > 0, $"{def.Name}: bringt Leben");
             Assert.True(h.Over == 0 || h.Seconds > 0, $"{def.Name}: Heilung über Zeit braucht eine Dauer");
