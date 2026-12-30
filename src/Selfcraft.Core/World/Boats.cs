@@ -59,6 +59,9 @@ public sealed record BoatDef(BoatKind Kind, string Name, Epoch Epoch, BoatDrive 
     /// <summary>Platz oben im Mast, nur mit Webleinen (<see cref="BoatFlags.Ratlines"/>); er zählt nach den anderen.</summary>
     public Vec3d? Crow { get; init; }
 
+    /// <summary>Wo die Laterne am Mast leuchtet (<see cref="Meshing.Models.LanternOnMast"/>); null: kein Platz für eine (Vintage Story: nur das Segelboot).</summary>
+    public Vec3d? Lantern { get; init; }
+
     public int Places => Seats.Length + (Crow is null ? 0 : 1);
 
     public Vec3d Place(int seat) => Crow is { } crow && seat >= Seats.Length ? crow : Seats[System.Math.Clamp(seat, 0, Seats.Length - 1)];
@@ -115,6 +118,7 @@ public static class Boats
         {
             Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
             Crow = new Vec3d(0.15, 5.45, -0.625), // auf der Saling, über dem Mast geht der Blick frei
+            Lantern = new Vec3d(0, 5.2, -1.24), // vorn am Topp: Weiter unten schwingen Baum und Fock, dahinter steht der Ausguck
             Storage = 12,
             // Vintage Story (Segelboot): 298 Bretter, 45 Stützbalken (hier als 15 Stämme in Spanten und Mast), 27 Seile und 21 Leinen
             Steps = [new("Spanten", Recipes.AnyLog, 9), new("Planken", Recipes.AnyBoard, 298, 10), new("Abdichten", ItemIds.Tallow, 4), new("Mast", Recipes.AnyLog, 6),

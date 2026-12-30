@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Math;
@@ -39,6 +40,7 @@ public partial class EntityRenderer
             rig.Apply(new BoatLook(b.Step, b.Added, b.Flags, (float)b.Speed, (float)b.Stroke, (float)b.Rudder, b.Power, (float)wind.From(b.Yaw), (float)wind.Strength,
                 b.Fuel, b.Load), delta);
             rig.ShowFigurehead(_client.Figureheads.TryGetValue(b.Id, out ushort figure) ? figure : (ushort)0); // Paket Deko
+            rig.ShowLantern(_client.BoatLanterns.GetValueOrDefault(b.Id)); // BoatRig.Lantern.cs
             KeepFloesOut(b, rig);
             ShowSounder(b, rig, delta);
         }

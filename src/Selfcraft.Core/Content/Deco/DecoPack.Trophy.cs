@@ -242,11 +242,17 @@ public sealed partial class DecoPack
     private IReadOnlyList<ModelBox>? TrophyBlockModel(ushort id) =>
         TrophyIds.IsMount(id) ? Models.TrophyMountModel(id) : TrophyIds.IsFigurehead(id) ? Models.FigureheadStand() : null;
 
-    private ContentMsg? TrophyReadMessage(byte kind, BinaryReader r) => kind == FigureheadMsg.Number ? FigureheadMsg.Read(r) : null;
+    private ContentMsg? TrophyReadMessage(byte kind, BinaryReader r) => kind switch
+    {
+        FigureheadMsg.Number => FigureheadMsg.Read(r),
+        BoatLanternMsg.Number => BoatLanternMsg.Read(r),
+        _ => null,
+    };
 
     private void TrophyApply(GameClient client, ContentMsg msg)
     {
         if (msg is FigureheadMsg figure) client.Figureheads[figure.Entity] = figure.Item;
+        else if (msg is BoatLanternMsg lamp && Selfcraft.Core.World.Lanterns.Is(lamp.Item)) client.BoatLanterns[lamp.Entity] = lamp.Item;
     }
 
     private bool TrophyUseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) =>

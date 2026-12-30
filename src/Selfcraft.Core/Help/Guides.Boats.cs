@@ -42,7 +42,8 @@ public static partial class Lexicon
                     "Woher der Wind kommt, siehst du am Gras, am Laub und an den Wolken: Sie ziehen mit ihm. Er dreht im Lauf des Tages, wird stärker und schwächer. Bei Regen weht er kräftiger.",
                     "Am schnellsten bist du, wenn er von der Seite oder schräg von hinten kommt.",
                     "Gegen den Wind schlägt das Tuch nur und zieht nicht. Willst du dorthin, fahr im Zickzack oder hol das Segel ein.",
-                    "Bei Flaute und mit eingeholtem Segel bewegst du das Boot mit W und S langsam von Hand."),
+                    "Bei Flaute und mit eingeholtem Segel bewegst du das Boot mit W und S langsam von Hand.",
+                    "Am Mast ist Platz für eine Laterne, groß oder klein: mit der Laterne in der Hand Rechtsklick auf das fertige Segelboot. Eine andere tauscht man genauso, beim Zerlegen kommt sie zurück."),
                 LexiconPart.Heading("Laderaum"),
                 LexiconPart.List(
                     $"R im Sitzen oder Umschalt+Rechtsklick auf das Boot öffnet den Laderaum. {ListNames(Boats.All.Where(b => b.Storage == 0))} haben keinen.",

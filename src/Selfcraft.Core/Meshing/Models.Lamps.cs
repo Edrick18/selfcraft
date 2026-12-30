@@ -290,6 +290,28 @@ public static partial class Models
     private static readonly (float X, float Z)[] ChandelierCandles = // erst die vier Speichenenden, dann die Ecken des Reifs
         [(8, 2.5f), (13.5f, 8), (8, 13.5f), (2.5f, 8), (2.5f, 2.5f), (13.5f, 2.5f), (13.5f, 13.5f), (2.5f, 13.5f)];
 
+    /// <summary>Kleine feste Flamme auf einem Docht, wo das Spiel keine bewegte zeichnet: in der Hand, am Boden, am Mast.</summary>
+    private static IEnumerable<ModelBox> StillFlame(FireSpot f)
+    {
+        float w = f.Width * 0.35f;
+        yield return new ModelBox(f.X - w, f.Y, f.Z - w, f.X + w, f.Y + f.Height * 0.55f, f.Z + w, BlockRegistry.TileLampFlame);
+        yield return new ModelBox(f.X - w / 2, f.Y + f.Height * 0.55f, f.Z - w / 2, f.X + w / 2, f.Y + f.Height, f.Z + w / 2, BlockRegistry.TileLampFlame);
+    }
+
+    /// <summary>
+    /// Die Laterne vorn am Mast des Segelboots, in Pixeln des Boots: wie an der Wand, der Mast (Halbmesser 1,15 um z = −14) ist die Wand. Sie hängt über
+    /// dem Vorstag und unter dem Wimpel (<see cref="Rig"/>), dort kommt kein Segel vorbei.
+    /// </summary>
+    public static IReadOnlyList<ModelBox> LanternOnMast(ushort item)
+    {
+        ushort id = Lamps.Make(Lamps.Of(item)!, Mount.Wall, 2);
+        const float up = 76, back = -31.1f; // tiefer steckte sie im Vorstag, höher streifte sie der Wimpel, der bei Flaute hängt
+        return Separate([.. Lamp(id).Concat(LampFlames(id).SelectMany(StillFlame)).Select(b => b with
+        {
+            X0 = b.X0 - 8, X1 = b.X1 - 8, Y0 = b.Y0 + up, Y1 = b.Y1 + up, Z0 = b.Z0 + back, Z1 = b.Z1 + back,
+        })]);
+    }
+
     /// <summary>
     /// Form des Gegenstands in der Hand und am Boden: die ganze Lampe in die Mitte gerückt und, weil die meisten schmal und niedrig sind,
     /// vergrößert (sonst verdeckt die Hand sie).
@@ -298,12 +320,7 @@ public static partial class Models
     {
         var item = LampWhole(Lamps.Of(id)!).ToList();
         // In der Hand und am Boden gibt es keine bewegten Flammen: kleine feste Flammen auf den Dochten
-        foreach (var f in LampWholeFlames(Lamps.Of(id)!))
-        {
-            float w = f.Width * 0.35f;
-            item.Add(new ModelBox(f.X - w, f.Y, f.Z - w, f.X + w, f.Y + f.Height * 0.55f, f.Z + w, BlockRegistry.TileLampFlame));
-            item.Add(new ModelBox(f.X - w / 2, f.Y + f.Height * 0.55f, f.Z - w / 2, f.X + w / 2, f.Y + f.Height, f.Z + w / 2, BlockRegistry.TileLampFlame));
-        }
+        foreach (var f in LampWholeFlames(Lamps.Of(id)!)) item.AddRange(StillFlame(f));
         // Die Flammen zählen mit, sonst ragten sie vergrößert über den Block hinaus und bekämen fremde Kacheln
         float x0 = item.Min(b => b.X0), x1 = item.Max(b => b.X1), y0 = item.Min(b => b.Y0), y1 = item.Max(b => b.Y1),
             z0 = item.Min(b => b.Z0), z1 = item.Max(b => b.Z1);

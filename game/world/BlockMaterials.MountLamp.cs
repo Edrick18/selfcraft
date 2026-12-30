@@ -2,7 +2,7 @@ using Godot;
 
 namespace Selfcraft.Game.World;
 
-/// <summary>Licht der nächsten Laterne an einem Reittier (Content/Riding): rundum wie eine Fackel in der Hand, nur dort, wo das Tier steht.</summary>
+/// <summary>Licht der nächsten Laterne an einem Reittier (Content/Riding) oder am Mast eines Segelboots: rundum wie eine Fackel in der Hand, nur dort, wo sie hängt.</summary>
 public static partial class BlockMaterials
 {
     private const string MountLampCode = """

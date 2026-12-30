@@ -285,6 +285,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(MapMarks))) await MapMarks(s);
             if (s.Server is not null && Want(nameof(BoatsLook))) await BoatsLook(s);
             if (s.Server is not null && Want(nameof(BoatParade))) await BoatParade(s);
+            if (s.Server is not null && Only is not null && Want(nameof(BoatLantern))) await BoatLantern(s); // Probe.BoatLantern.cs: Laterne am Mast
             if (s.Server is not null && Want(nameof(AnglingLook))) await AnglingLook(s);
             if (s.Server is not null && Want(nameof(FishesLook))) await FishesLook(s);
             if (s.Server is not null && Want(nameof(SpeciesLook))) await SpeciesLook(s);

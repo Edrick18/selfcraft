@@ -32,7 +32,7 @@ public partial class EntityRenderer
 
     private bool _mountLampLit;
 
-    /// <summary>Die Laternen an den Reittieren: Sie beleuchten Figuren, die nächste auch das Gelände.</summary>
+    /// <summary>Die Laternen an den Reittieren und an den Masten der Segelboote: Sie beleuchten Figuren, die nächste auch das Gelände.</summary>
     public void ShowMountLanterns(Vec3d eye)
     {
         int level = 0;
@@ -41,14 +41,21 @@ public partial class EntityRenderer
         foreach (var (id, state) in _client.MountStates)
         {
             if (_client.MountLanterns.GetValueOrDefault(id) is not (> 0 and var lantern) || !_visuals.TryGetValue(id, out var v) || !v.IsAlive) continue;
-            var at = Mounts.LanternAt(v.Current, v.Yaw);
+            Shine(Mounts.LanternAt(v.Current, v.Yaw), lantern);
+        }
+        foreach (var b in _client.Boats.Values)
+            if (b.Def.Lantern is { } place && _client.BoatLanterns.GetValueOrDefault(b.Id) is > 0 and var lantern)
+                Shine(Boats.ToWorld(b.Position, b.Yaw, place), lantern);
+        if (near is null && !_mountLampLit) return;
+        _mountLampLit = near is not null;
+        BlockMaterials.SetMountLamp(near is { } lamp ? _renderer.ToLocal(lamp) : Vector3.Zero, near is null ? 0 : level);
+
+        void Shine(Vec3d at, ushort lantern)
+        {
             int light = BlockRegistry.Emission(lantern);
             HandLights.Add((at, light));
             if ((at - eye).Length is var far && far < best) (near, best, level) = (at, far, light);
         }
-        if (near is null && !_mountLampLit) return;
-        _mountLampLit = near is not null;
-        BlockMaterials.SetMountLamp(near is { } lamp ? _renderer.ToLocal(lamp) : Vector3.Zero, near is null ? 0 : level);
     }
 
     private void ShowTack()

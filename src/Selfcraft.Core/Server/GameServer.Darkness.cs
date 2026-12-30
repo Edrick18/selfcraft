@@ -64,6 +64,7 @@ public sealed partial class GameServer
                     System.Math.Max(BlockRegistry.Emission(s.Inventory.SelectedStack.Id), BlockRegistry.Emission(s.OffHand.Id))) is > 0 and var level)
                 _handLights.Add((s.Position, level));
         _handLights.AddRange(MountLanterns()); // Content/Riding
+        _handLights.AddRange(BoatLanterns()); // GameServer.Boats.Lantern.cs
         if (_tickCount % (10 * TicksPerSecond) != 0) return;
         foreach (var (key, patch) in _lightPatches.ToList())
             if (_tickCount - patch.Used > 10 * TicksPerSecond) _lightPatches.Remove(key);
@@ -466,6 +467,18 @@ public sealed partial class GameServer
             result = (WorldLight(p), Darkness.Light(sky, _calendar.Daylight, block));
         });
         return result;
+    }
+
+    /// <summary>Für Tests: das Licht, in dem ein Körper hier stünde, mit allem, was Spieler, Reittiere und Boote an Laternen tragen.</summary>
+    public double BodyLightForTest(Vec3d feet)
+    {
+        double light = 0;
+        RunOnTick(() =>
+        {
+            RefreshDarkness();
+            light = BodyLight(feet, PlayerBody.EyeHeight);
+        });
+        return light;
     }
 
     /// <summary>Für Tests: wo ein Monster steht, in welchem Licht (mit den Fackeln in den Händen der Spieler), wen es jagt und ob es flieht.</summary>

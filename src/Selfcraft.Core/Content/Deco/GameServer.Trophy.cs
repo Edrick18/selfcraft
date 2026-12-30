@@ -79,31 +79,36 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is { Kind: ContainerKind.TrophyFigure } c) c.Setting = (facing & 3) + 1;
     });
 
-    /// <summary>Wem welche Figur an welchem Boot schon gemeldet ist.</summary>
-    private Dictionary<(int Player, int Entity), ushort> _figureheadsSent = new();
+    /// <summary>Wem welche Figur und welche Laterne an welchem Boot schon gemeldet ist.</summary>
+    private Dictionary<(int Player, int Entity, bool Lantern), ushort> _boatDressSent = new();
 
     /// <summary>
-    /// Sagt jedem, der ein Boot mit Figur kennt, welche es ist: beim Anbringen, und wenn das Boot neu in Sicht kommt. Die Bootsmeldung selbst bleibt,
-    /// wie sie ist (kein neues Netzprotokoll).
+    /// Sagt jedem, der ein Boot mit Figur oder Laterne kennt, welche es ist: beim Anbringen, und wenn das Boot neu in Sicht kommt. Die Bootsmeldung selbst
+    /// bleibt, wie sie ist.
     /// </summary>
     internal void TrophyTick()
     {
         if (_tickCount % 10 != 0) return;
-        var now = new Dictionary<(int, int), ushort>();
+        var now = new Dictionary<(int, int, bool), ushort>();
         foreach (var e in _entities.All)
         {
             if (e is not { Removed: false, Boat: { } ride }) continue;
-            int at = ride.Parts.FindIndex(p => TrophyIds.IsFigurehead(p.Id));
-            if (at < 0) continue;
-            ushort item = ride.Parts[at].Id;
+            ushort figure = ride.Parts.Find(p => TrophyIds.IsFigurehead(p.Id)).Id, lantern = LanternOf(ride); // GameServer.Boats.Lantern.cs
+            if (figure == 0 && lantern == 0) continue;
             foreach (var s in _players.Values)
             {
                 if (!s.KnownEntities.Contains(e.Id)) continue;
-                now[(s.Id, e.Id)] = item;
-                if (_figureheadsSent.GetValueOrDefault((s.Id, e.Id)) != item) s.Conn.Send(new FigureheadMsg(e.Id, item));
+                if (figure != 0 && Fresh((s.Id, e.Id, false), figure)) s.Conn.Send(new FigureheadMsg(e.Id, figure));
+                if (lantern != 0 && Fresh((s.Id, e.Id, true), lantern)) s.Conn.Send(new BoatLanternMsg(e.Id, lantern));
             }
         }
-        _figureheadsSent = now;
+        _boatDressSent = now;
+
+        bool Fresh((int, int, bool) key, ushort item)
+        {
+            now[key] = item;
+            return _boatDressSent.GetValueOrDefault(key) != item;
+        }
     }
 
     /// <summary>Mit einem passenden Stück in der Hand hängt man es auf, mit leerer Hand nimmt man es wieder herunter.</summary>
