@@ -27,6 +27,7 @@ public static partial class Lexicon
                     "Strohdach|Trockengras und Stöcke|ja",
                     "Schindeldach|Holzschindeln und Stöcke|ja",
                     "Bretterdach in zwölf Hölzern|nur Bretter einer Holzart|ja",
+                    "Altes Bretterdach|alte Bretter aus Ruinen|ja",
                     "Ziegeldach|Dachziegel und Bretter|nein",
                     "Schieferdach|Schieferplatten und Ton|nein",
                     "Kupferdach|Kupferblech und Bretter|nein",

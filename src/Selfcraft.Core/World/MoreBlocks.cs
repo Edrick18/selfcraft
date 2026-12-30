@@ -4,7 +4,7 @@ namespace Selfcraft.Core.Items
 {
     public static partial class ItemIds
     {
-        /// <summary>Gegenstände der weiteren Baustoffe (25000–25299): 0–6 Fliesen (<see cref="World.MoreTiles"/>), 7 die Waschpfanne mit Knochenerde.</summary>
+        /// <summary>Gegenstände der weiteren Baustoffe (25000–25299): 0–6 Fliesen (<see cref="World.MoreTiles"/>), 7 die Waschpfanne mit Knochenerde, 8 und 9 altes und uraltes Brett (<see cref="OldBoard0"/>).</summary>
         public const ushort MoreFrom = 25000, WashPanBones = MoreFrom + 7;
     }
 }
@@ -18,7 +18,7 @@ namespace Selfcraft.Core.World
         /// Weitere Baustoffe aus Stein, Erde und Holz (40000–41999): die übrigen Gesteine (<see cref="MoreRocks"/>, 40000–40199),
         /// Sand und Kies je Gestein (<see cref="MoreSands"/>, 40200–40299), Fliesen (<see cref="MoreTiles"/>, 40300–40399), alte Böden und
         /// Schädelbruchstein (<see cref="MoreEarth"/>, 40400–40499), Kristalle (<see cref="MoreCrystals"/>, 40500–40599)
-        /// und Weiteres aus Holz (<see cref="MoreWoods"/>, 40600–40711).
+        /// und Weiteres aus Holz (<see cref="MoreWoods"/>, 40600–40711), dahinter die Stücke aus alten Brettern (<see cref="WoodVariants.OldFirst"/>, 40800–40969).
         /// </summary>
         public const ushort MoreFrom = 40000, MoreEnd = 42000;
     }
@@ -29,7 +29,7 @@ namespace Selfcraft.Core.World
     /// </summary>
     public static class MoreBlocks
     {
-        /// <summary>Erste Rezeptnummer: 0–39 Gesteine, 40–69 Fliesen, 70 Strohboden, 80–84 Holz.</summary>
+        /// <summary>Erste Rezeptnummer: 0–39 Gesteine, 40–69 Fliesen, 70 Strohboden, 80–87 Holz, 90–97 alte Bretter (<see cref="Boards"/>).</summary>
         public const int FirstRecipe = 40000;
 
         // ---------------- Kacheln ----------------
@@ -98,6 +98,7 @@ namespace Selfcraft.Core.World
         public static IEnumerable<ItemDef> Items() => 
         [
             .. MoreTiles.ItemDefs(),
+            .. Boards.OldDefs(),
             new ItemDef(ItemIds.WashPanBones, "wash_pan_bony_soil", "Waschpfanne mit Knochenerde", BlockRegistry.TileWashPanGravel, Tool: new(ToolKind.Pan, 1f, Panning.Passes, ItemRegistry.FistDamage)),
         ];
 

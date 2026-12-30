@@ -86,7 +86,7 @@ public static partial class TextureAtlas
     private static (byte R, byte G, byte B, byte A) Drawn(int tile, int x, int y)
     {
         int b = BaseTile(tile);
-        if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood); // Möbel in anderen Hölzern
+        if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood, x, y); // Möbel in anderen Hölzern
         if (World.BigGates.IsIconTile(b)) return ModelIconPixel(b, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
         if (FurnishPack.OwnTexel(b, x, y) is { } furnish) return furnish; // Möbel und Metall

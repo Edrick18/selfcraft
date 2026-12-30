@@ -152,7 +152,7 @@ public static partial class ItemCatalog
     /// <summary>Blöcke, die es nur in der Welt gibt und die man nicht bekommt (Wasser, brennende Feuer, Pflanzenstufen …).</summary>
     private static bool Hidden(ushort id)
     {
-        if (Lanterns.Has(id)) return true; // alle Laternen stehen bei der eisernen
+        if (Lanterns.Has(id)) return id != Lanterns.EntryOf(id); // alle Laternen stehen bei der eisernen, die kleinen bei der kleinen
         if (Clays.Of(id) > 0) return true; // farbige Töpferware steht beim Eintrag der bisherigen
         if (WoodVariants.Of(id) > 0) return true; // Möbel in anderen Hölzern stehen beim Eintrag der Eiche (Family)
         if (id == ItemIds.FlintPickaxe) return true; // gibt es nicht mehr; alte Spielstände machen Feuerstein daraus
@@ -266,16 +266,17 @@ public static partial class ItemCatalog
     /// Der Eintrag in Liste und Lexikon, unter dem ein Gegenstand steht: er selbst, bei Treppen, Halbblöcken und Schornsteinen der erste
     /// Baustoff, bei Zäunen und Zauntoren aus Holz das erste Holz. Sonst stünden dort dreißigmal fast gleiche Einträge.
     /// </summary>
-    public static ushort EntryOf(ushort id) => Clutter.Is(id) ? Clutter.EntryOf(id) : Lanterns.Has(id) ? Lanterns.Items.First() : Clays.Of(id) > 0 ? EntryOf(Clays.Base(id)) : WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
+    public static ushort EntryOf(ushort id) => Clutter.Is(id) ? Clutter.EntryOf(id) : Lanterns.Has(id) ? Lanterns.EntryOf(id) : Clays.Of(id) > 0 ? EntryOf(Clays.Base(id)) : WoodVariants.Of(id) > 0 ? EntryOf(WoodVariants.Oak(id)) : Shapes.IsStair(id) ? Shapes.Stair(0) : Shapes.IsSlab(id) ? Shapes.Slab(0)
         : Shapes.IsChimney(id) ? Shapes.Chimney(Shapes.ChimneyMaterials[0]) : Built.Is(id) ? Built.ItemOf(id) : Fences.IsPart(id) ? FenceEntry(id)
         : MoreSands.Is(id) ? MoreSands.IsSand(id) ? BlockIds.Sand : BlockIds.Gravel : id;
 
     /// <summary>Alle Gegenstände, die sich einen Eintrag teilen, nach Baustoff geordnet; leer, wenn er nur für sich selbst steht.</summary>
     public static IEnumerable<ushort> Family(ushort id) =>
         Clutter.PieceOf(id) is { } clutter ? Clutter.Members(clutter.Group)
+        : Lanterns.IsSmall(id) ? Lanterns.SmallItems.Contains(id) ? Lanterns.SmallItems : []
         : Lamps.Is(id) && Lanterns.Items.Contains(id) ? Lanterns.Items
         : Clays.Kin(id).Any() && !Lamps.IsOilMounted(id) ? Clays.Kin(id)
-        : WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Family12(id)
+        : WoodVariants.HasVariants(WoodVariants.Oak(id)) ? WoodVariants.Kin(id)
         : Fences.IsPart(id) ? FenceFamily(id)
         : MoreSands.IsSand(id) ? MoreSands.Sands : MoreSands.IsCleanGravel(id) ? MoreSands.Gravels
         : Shapes.IsChimney(id) ? Shapes.ChimneyMaterials.Select(Shapes.Chimney)
@@ -283,7 +284,7 @@ public static partial class ItemCatalog
             .Select(m => Shapes.IsStair(id) ? Shapes.Stair(m) : Shapes.Slab(m)) : [];
 
     /// <summary>So heißt der Eintrag: „Treppe“ statt „Treppe aus Eichenholz“.</summary>
-    public static string EntryName(ushort id) => Clutter.PieceOf(id) is { } clutter ? Clutter.GroupName(clutter.Group) : Lanterns.Is(id) ? "Laterne" : Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
+    public static string EntryName(ushort id) => Clutter.PieceOf(id) is { } clutter ? Clutter.GroupName(clutter.Group) : Lanterns.IsSmall(id) ? "Kleine Laterne" : Lanterns.Is(id) ? "Laterne" : Shapes.IsStair(id) ? "Treppe" : Shapes.IsSlab(id) ? "Halbblock" : Shapes.IsChimney(id) ? "Schornstein" : Fences.IsPart(id) ? FenceEntryName(id) : ItemRegistry.Get(id).Name;
 
     /// <summary>
     /// Die Liste zu einem Suchtext. Steht ein Eintrag für viele Baustoffe, zeigt er den, nach dem gesucht wird.
@@ -749,7 +750,7 @@ public static partial class ItemCatalog
             BlockIds.CoalOre => "Nur mit dem Befehl /gib, Kohle gibt beim Abbauen Steinkohle",
             _ when Sleeping.Of(id) is { Epoch: > 0 } bed => SleepHelp(bed),
             _ when Gratings.Help(id) is { } grating => grating,
-            _ when Lamps.Of(id) is { Shape: LampKind.Lantern } lantern => LanternHelp(lantern),
+            _ when Lamps.Of(id) is { Shape: LampKind.Lantern or LampKind.SmallLantern } lantern => LanternHelp(lantern),
             _ when Lamps.Of(id) is { } lamp => LampHelp(lamp),
             _ when Stoves.Of(id) is { } stove => StoveHelp(stove),
             _ when ElectricHelp(id) is { Length: > 0 } electric => electric, // Strom (ItemCatalog.Electric.cs)
@@ -882,9 +883,9 @@ public static partial class ItemCatalog
     }
 
     private static string LanternHelp(LampKind lantern) => lantern.Lining == Lining.None
-        ? $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {LightRegion.MaxLight} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
+        ? $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {System.Math.Min((int)lantern.Light, LightRegion.MaxLight)} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
           + "Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum legt die gesetzte Laterne aus: Dann reicht ihr Licht einen Block weiter"
-        : $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {LightRegion.MaxLight} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
+        : $"Steht auf dem Boden oder hängt an der Wand oder von der Decke; Licht {System.Math.Min((int)lantern.Light, LightRegion.MaxLight)} von 15, hält Monster im Umkreis von {lantern.SafeRadius} Blöcken fern. Brennt ewig, auch in der Hand. "
           + "Das Futterblech wirft das Licht zurück, es reicht einen Block weiter";
 
     /// <summary>Kochherde je Epoche: was der Herd kann, aus seinen Werten.</summary>

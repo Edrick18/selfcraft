@@ -185,18 +185,19 @@ public static class MoreWoods
     // ---------------- Rezepte und Texte ----------------
 
     /// <summary>
-    /// Rezepte 40080–40089. Alte Bretter selbst gibt es nur zu finden; was in Vintage Story gleich als Zaun und Tor in den Ruinen steht, zimmert man hier aus ihnen.
+    /// Rezepte 40080–40089, wie bei den anderen Hölzern (FenceItems, Holzweg). Alte Bretter selbst gibt es nur zu finden; was in Vintage Story gleich als Zaun und Tor in den Ruinen steht, zimmert man hier aus ihnen.
     /// </summary>
     internal static IEnumerable<Recipe> Recipes()
     {
         const int no = MoreBlocks.FirstRecipe + 80;
         for (int age = 0; age < FenceKinds; age++)
         {
-            ushort old = PlanksOf(age), stick = ItemIds.Stick;
-            yield return new(no + age * 2, new ItemStack(Fence(age), 8), [old, stick, old]) { Shape = "###", Exact = true };
-            yield return new(no + age * 2 + 1, new ItemStack(Gate(age), 2), [stick, old, stick]) { Shape = "###", Exact = true };
+            ushort old = Boards.Of(WoodVariants.Aged + age), stick = ItemIds.Stick;
+            yield return new(no + age * 2, new ItemStack(Fence(age), 8), [old, stick, old, old, stick, old]) { Shape = "###/###", Exact = true };
+            yield return new(no + age * 2 + 1, new ItemStack(Gate(age), 1), [stick, old, stick, stick, old, stick]) { Shape = "###/###", Exact = true };
         }
         yield return new(no + 4, new ItemStack(ItemIds.Firewood, ThinFirewood), [ThinCypress], ToolKind.Axe) { Shape = "T/#", Exact = true };
+        yield return new(no + 5, new ItemStack(Paths.Aged, 1), [Boards.Of(WoodVariants.Aged)], ToolKind.Saw) { Shape = "T#", Amounts = [2], Exact = true };
     }
 
     internal static string? Source(ushort id) => id switch
@@ -204,6 +205,7 @@ public static class MoreWoods
         OldAcacia or OldEbony => "In alten Ruinen abbauen (nur dort zu finden, seltener als gewöhnliche alte Bretter)",
         RottenEbony => "In alten Ruinen abbauen (nur dort zu finden, am seltensten von allen alten Brettern)",
         ThinCypress => "Eine Mittelmeerzypresse mit dem Beil fällen. Setzen wie einen Stamm: an die Seite legt er sich hin, mit dem Beil gespalten gibt er Brennholz",
+        Paths.Aged => WeatherPack.WoodPathText,
         _ when IsColumn(id) => "In den alten Anlagen tief unter der Erde abbauen, dort tragen Säulen die Decke der Schatzkammer. Setzen wie einen Stamm: an die Seite legen sie sich hin",
         _ when IsFence(id) => "Aus alten Brettern und Stöcken. Niemand springt hinüber, weder Mensch noch Tier",
         _ when IsGate(id) => "Gatter zum Bretterzaun aus alten Brettern: Rechtsklick öffnet und schließt es",

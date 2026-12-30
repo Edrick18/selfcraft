@@ -85,12 +85,13 @@ public static class StackSizes
     /// <summary>Dinge, die absichtlich bei <see cref="ItemStack.MaxStack"/> bleiben. Bei Blöcken gilt das ohne Eintrag, außer sie arbeiten oder fassen etwas.</summary>
     public static readonly IReadOnlyList<ushort> Whole =
     [
+        Lanterns.SmallFirst, // wie die große; die übrigen Metalle folgen ihr
         .. Every(id => MoreCrystals.Is(id) && !MoreCrystals.Hangs(id)), // ganze Kristalle
         // Rohstoffe
         ItemIds.Stick, ItemIds.Flint, ItemIds.FlintPickaxe, ItemIds.FlintPowder, ItemIds.CalcinedFlint, ItemIds.StoneChunk, ItemIds.DryGrass, ItemIds.ReedStalk,
         ItemIds.PlantFiber, ItemIds.FlaxFibers, ItemIds.SyntheticFiber, ItemIds.VineStrand, ItemIds.OakBark, ItemIds.Feather, ItemIds.Bone, ItemIds.BoneMeal, ItemIds.FishBones,
         ItemIds.Leather, ItemIds.Tallow, ItemIds.RenderedFat, ItemIds.HideGlue, ItemIds.HornPlates, ItemIds.RawSinew, ItemIds.Pitch, ItemIds.LinseedOil, ItemIds.Thorn, ItemIds.ClayBall,
-        ItemIds.RedClayBall, ItemIds.FireClay, ItemIds.Daub, ItemIds.WoodShingle, ItemIds.SlatePlate, .. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood)), ..
+        ItemIds.RedClayBall, ItemIds.FireClay, ItemIds.Daub, ItemIds.WoodShingle, ItemIds.SlatePlate, .. Boards.All, ..
         Dyes.All.Select(ItemIds.DyeOf),
         // Erz, Brennstoff, Pulver, Ziegel
         ItemIds.CopperNugget, ItemIds.Cassiterite, ItemIds.IronOreChunk, ItemIds.MalachiteChunk, ItemIds.LimoniteChunk, ItemIds.MagnetiteChunk, ItemIds.Sphalerite,
@@ -145,11 +146,12 @@ public static class StackSizes
                 sizes[id] = sizes[id] == 0 || sizes[id] == size ? size : throw new InvalidOperationException($"{ItemRegistry.Get(id).Name} steht zweimal in der Tabelle der Stapelgrößen: {sizes[id]} und {size}");
         for (int id = 1; id < sizes.Length; id++)
             if (sizes[id] == 0 && BlockRegistry.Exists((ushort)id)) sizes[id] = sizes[ItemOf((ushort)id)];
-        for (ushort id = WoodVariants.First; id < WoodVariants.End; id++)
-            if (WoodVariants.Of(id) > 0) sizes[id] = sizes[WoodVariants.Oak(id)]; // jedes Holz stapelt wie Eiche
+        for (int id = WoodVariants.First; id < WoodVariants.OldEnd; id = id + 1 == WoodVariants.End ? WoodVariants.OldFirst : id + 1)
+            if (WoodVariants.Of((ushort)id) > 0) sizes[id] = sizes[WoodVariants.Oak((ushort)id)]; // jedes Holz stapelt wie Eiche
         for (ushort id = Clays.First; id < Clays.End; id++)
             if (Clays.Of(id) > 0) sizes[id] = sizes[Clays.Base(id)]; // jede Tonfarbe wie die bisherige
         for (ushort id = Lanterns.First; id < Lanterns.End; id++) sizes[id] = sizes[Lamps.ByKey(LampKind.Lantern).First]; // jede Laterne wie die eiserne
+        for (ushort id = Lanterns.SmallFirst; id < Lanterns.SmallEnd; id++) sizes[id] = sizes[Lanterns.SmallFirst];
         for (int tier = 1; tier <= Content.OreIds.RefractoryTiers; tier++) sizes[Gratings.Of(tier)] = sizes[Content.OreIds.FireGrating];
         return sizes;
     }

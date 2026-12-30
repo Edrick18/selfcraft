@@ -84,8 +84,11 @@ public static partial class Lexicon
                 LexiconPart.Heading("Laternen aus anderen Metallen"),
                 LexiconPart.List(
                     "Laternen gibt es aus Kupfer, Bronze, Wismutbronze, Schwarzbronze, Messing, Eisen, Meteoreisen, Stahl, Silber, Gold, Elektrum, Wismut und Molybdochalkos, alle gleich hell. Gebaut werden sie wie die Eisenlaterne, mit dem Blech und den Nägeln ihres Metalls. Wo es davon kein Blech gibt, braucht es zwei Barren, und wo keine Nägel, irgendwelche.",
-                    "Mit Futterblech reicht das Licht einen Block weiter: Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum auf eine gesetzte Laterne legt sie aus. Es geht auch gleich beim Bauen, mit dem Blech unter der Laterne. Das Futter bleibt darin."),
-                LexiconPart.Show(Lanterns.Of(Metal.Copper).First, Lanterns.Of(Metal.Brass).First, Lanterns.Of(Metal.Silver).First, Lanterns.Of(Metal.Iron, Lining.Gold).First),
+                    "Mit Futterblech reicht das Licht einen Block weiter: Rechtsklick mit einem Blech aus Silber oder Gold oder mit zwei Barren Elektrum auf eine gesetzte Laterne legt sie aus. Es geht auch gleich beim Bauen, mit dem Blech unter der Laterne. Das Futter bleibt darin.",
+                    $"Die kleine Laterne gibt es in denselben Metallen. Sie braucht zwei Scheiben Glas oder Quarz statt vier und keine Nägel, leuchtet aber zwei Stufen dunkler (Licht {Lanterns.SmallLight}). Auch sie lässt sich auslegen.",
+                    "Ein Reittier trägt jede Laterne am Hals: mit der Laterne in der Hand Rechtsklick auf das Tier."),
+                LexiconPart.Show(Lanterns.Of(Metal.Copper).First, Lanterns.Of(Metal.Brass).First, Lanterns.Of(Metal.Silver).First, Lanterns.Of(Metal.Iron, Lining.Gold).First,
+                    Lanterns.Of(Metal.Copper, small: true).First, Lanterns.Of(Metal.Gold, Lining.Silver, true).First),
                 LexiconPart.Recipes([BlockIds.OilLamp, .. lampItems]),
                 LexiconPart.See("guide:feuerstelle", "guide:stromgeraete", "guide:stirnlampe", "guide:leitern", "guide:schlafen", "guide:wetter", "guide:ruinen"),
             ],

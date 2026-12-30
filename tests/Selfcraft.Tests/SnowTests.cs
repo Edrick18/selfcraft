@@ -34,7 +34,7 @@ public static class SnowTests
         Assert.True(material >= 0 && Footing.PaceOf(Shapes.Stair(material)) == 1.3 && Footing.PaceOf(Shapes.Slab(material)) == 1.3, "Treppen und Halbblöcke daraus sind Weg");
         Assert.True(BlockRegistry.Get(Shapes.Stair(material)).Name.Contains("Steinweg"), "Treppe heißt nach dem Weg");
 
-        for (int w = 0; w < Paths.Woods; w++)
+        foreach (int w in Enumerable.Range(0, Paths.Woods).Append(WoodVariants.Aged))
         {
             ushort path = Paths.Wood(w);
             Assert.True(Models.Block(path) is [{ Y1: 1, X1: 16 }] && Models.Tool(path) is null && ItemRegistry.Tool(path) is null,
@@ -87,6 +87,10 @@ public static class SnowTests
         grid[0] = new ItemStack(Boards.SawOf(Metal.Copper), 1);
         grid[1] = new ItemStack((ushort)(board + 1), 2);
         Assert.True(Recipes.Match(grid) is { } made && made.Output.Id == Paths.Wood(1) && made.Output.Count == 1, "Holzweg aus Birkenbrettern mit der Säge");
+        grid[1] = new ItemStack(ItemIds.OldBoard0, 2);
+        Assert.Equal(new ItemStack(Paths.Wood(WoodVariants.Aged), 1), Recipes.Match(grid)?.Output ?? default, "und aus alten Brettern");
+        grid[1] = new ItemStack(ItemIds.OldBoard0 + 1, 2);
+        Assert.True(Recipes.Match(grid) is null, "uralte Bretter taugen dafür nicht");
     }
 
     /// <summary>Boden aus <paramref name="ground"/> auf y = 99, darauf <paramref name="cover"/>.</summary>

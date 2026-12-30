@@ -31,7 +31,7 @@ public sealed class WeatherPack : ContentPack
     [
         ("oak", "Eichenholz"), ("birch", "Birkenholz"), ("pine", "Kiefernholz"), ("maple", "Ahornholz"), ("larch", "Lärchenholz"),
         ("walnut", "Walnussholz"), ("acacia", "Akazienholz"), ("bald_cypress", "Sumpfzypressenholz"), ("redwood", "Mammutbaumholz"),
-        ("kapok", "Kapokholz"), ("ebony", "Ebenholz"), ("purpleheart", "Purpurherzholz"),
+        ("kapok", "Kapokholz"), ("ebony", "Ebenholz"), ("purpleheart", "Purpurherzholz"), (WoodVariants.KeyOfWood(WoodVariants.Aged), WoodVariants.NameOfWood(WoodVariants.Aged)),
     ];
 
     // ---------------- Kacheln ----------------
@@ -109,20 +109,26 @@ public sealed class WeatherPack : ContentPack
         yield return new BlockDef(Paths.Stone, "stone_path", "Steinweg", RenderKind.Opaque, true, 1.2f, Paths.Stone, top, side, side)
             { Material = BlockMaterial.Stone, ItemTile = top };
         for (int wood = 0; wood < Paths.Woods; wood++)
-        {
-            var (key, name) = Woods[wood];
-            int tile = wood == 0 ? BlockRegistry.TilePlanks : BlockRegistry.TilePlanks1 + wood - 1;
-            foreach (bool turned in new[] { false, true })
-                yield return new BlockDef(Paths.Wood(wood, turned), turned ? $"{key}_path_turned" : $"{key}_path", $"Holzweg aus {name}", RenderKind.Model, false, 0.5f,
-                    Paths.Wood(wood), tile, tile, tile)
-                {
-                    Material = BlockMaterial.Wood, Box = (0, 0, 0, 16, 1, 16), NeedsSupport = true, ItemTile = tile,
-                };
-        }
+            foreach (var path in PathsOf(wood)) yield return path;
     }
 
+    private static IEnumerable<BlockDef> PathsOf(int wood)
+    {
+        var (key, name) = Woods[wood];
+        int tile = BuildBlocks.PlanksTile(wood);
+        foreach (bool turned in new[] { false, true })
+            yield return new BlockDef(Paths.Wood(wood, turned), turned ? $"{key}_path_turned" : $"{key}_path", $"Holzweg aus {name}", RenderKind.Model, false, 0.5f,
+                Paths.Wood(wood), tile, tile, tile)
+            {
+                Material = BlockMaterial.Wood, Box = (0, 0, 0, 16, 1, 16), NeedsSupport = true, ItemTile = tile,
+            };
+    }
+
+    /// <summary>Der Holzweg aus alten Brettern; er steht außerhalb des Pakets hinter den übrigen Stücken daraus (<see cref="WoodVariants.OldEnd"/>).</summary>
+    internal static IEnumerable<BlockDef> AgedPaths() => PathsOf(WoodVariants.Aged);
+
     /// <summary>Holzwege stapeln wie in Vintage Story zu 64.</summary>
-    public override IEnumerable<ushort> WholeStacks() => Enumerable.Range(0, Paths.Woods).Select(wood => Paths.Wood(wood));
+    public override IEnumerable<ushort> WholeStacks() => Enumerable.Range(0, Paths.Woods).Append(WoodVariants.Aged).Select(wood => Paths.Wood(wood));
 
     public override IEnumerable<Recipe> Recipes()
     {
@@ -140,19 +146,24 @@ public sealed class WeatherPack : ContentPack
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id)
     {
         if (SnowLayers.Deep(id)) return [new ModelBox(0, 0, 0, 16, SnowLayers.Of(id) * 2, 16, BlockRegistry.TileSnow)];
-        if (!Paths.IsWood(id)) return null;
-        int wood = Paths.WoodOf(id), tile = wood == 0 ? BlockRegistry.TilePlanks : BlockRegistry.TilePlanks1 + wood - 1;
-        var plank = new ModelBox(0, 0, 0, 16, 1, 16, tile);
+        return Paths.IsWood(id) ? PathModel(id) : null;
+    }
+
+    internal static IReadOnlyList<ModelBox> PathModel(ushort id)
+    {
+        var plank = new ModelBox(0, 0, 0, 16, 1, 16, BuildBlocks.PlanksTile(Paths.WoodOf(id)));
         return [Paths.IsTurned(id) ? plank with { RotY = 90, Ox = 8, Oz = 8 } : plank];
     }
 
     // ---------------- Texte ----------------
 
+    internal const string WoodPathText = "Auf ihm läufst du 12 % schneller. Die Bohlen liegen quer zu der Richtung, in die du beim Setzen schaust.";
+
     public override string? Source(ushort id) =>
         id == Shovel ? "Linksklick oder Rechtsklick auf Schnee schiebt ihn einen Block weit vor dir her, statt ihn zu zerstören. Wo sich acht Schichten häufen, wird ein Schneeblock daraus."
         : id == SnowLayers.SnowBlock ? $"Entsteht, wo die Schneeschaufel acht Schichten zusammenschiebt. Von Hand abgebaut bleibt er ein Block, eine Schaufel holt {SnowLayers.Full * IceItems.SnowPerLayer} Schnee heraus."
         : id == Paths.Stone ? "Auf ihm läufst du 30 % schneller, auch auf Treppen und Halbblöcken daraus."
-        : Paths.IsWood(id) ? "Auf ihm läufst du 12 % schneller. Die Bohlen liegen quer zu der Richtung, in die du beim Setzen schaust."
+        : Paths.IsWood(id) ? WoodPathText
         : null;
 
     public override bool Explains(ushort id) => id == Shovel || id == SnowLayers.SnowBlock || id == Paths.Stone || Paths.IsWood(id);

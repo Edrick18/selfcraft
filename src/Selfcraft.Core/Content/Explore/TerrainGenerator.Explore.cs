@@ -274,7 +274,7 @@ public sealed partial class TerrainGenerator
             }
             // eine Leiter an der Grubenwand: wer überlebt, kommt wieder hinauf
             var (lx, lz) = facing == 0 ? (px, pz - 1) : (px - 1, pz);
-            for (int wy = y - 5; wy <= y - 1; wy++) b.Set(lx, wy, lz, Ladders.Make(LadderKind.Wood, facing));
+            for (int wy = y - 5; wy <= y - 1; wy++) b.Set(lx, wy, lz, RuinDecay.OldWood(Ladders.Make(LadderKind.Wood, facing), Seed, lx, lz));
             // im Gang bleibt neben der Leiter ein Steg stehen: Sonst käme man oben nur mit einem Sprung aus dem Stand weg und fiele zurück in die Spitzen
             if (!inCorridor) continue;
             var (ax, az) = facing == 0 ? (1, 0) : (0, 1);
@@ -355,7 +355,7 @@ public sealed partial class TerrainGenerator
             int x = start.X + sx * (start.HalfX - inset), z = start.Z + sz * start.HalfZ;
             if (ShaftGround(x, z) is not { } top) continue;
             int back = facing == 0 ? -1 : 1; // die Seite der Wand
-            ushort ladder = Ladders.Make(LadderKind.Wood, facing);
+            ushort ladder = RuinDecay.OldWood(Ladders.Make(LadderKind.Wood, facing), Seed, x, z);
             for (int wy = y; wy < y + start.Height; wy++) b.Set(x, wy, z, ladder);
             for (int wy = y + start.Height; wy <= top; wy++)
                 for (int dz = -1; dz <= 1; dz++)

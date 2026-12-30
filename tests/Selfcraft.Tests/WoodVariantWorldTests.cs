@@ -29,7 +29,7 @@ public static class WoodVariantWorldTests
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
         var up = pos.Offset(0, 1, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodVariantTests.WoodsOf(Shelves.Cupboard))
         {
             ushort cupboard = WoodVariants.In(Shelves.Cupboard, w);
             Place(g, new ItemStack(cupboard, 1), pos, b => Shelves.IsCupboard(b) && Modern.ItemOf(b) == cupboard);
@@ -54,7 +54,7 @@ public static class WoodVariantWorldTests
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
         int label = Stowage.Drawn(ItemIds.Stick);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodVariantTests.WoodsOf(Stowage.Crate))
         {
             ushort crate = WoodVariants.In(w % 2 == 0 ? Stowage.Crate : Stowage.CrateOpen, w);
             Place(g, new ItemStack(crate, 1, label), pos, b => Stowage.IsCrate(b) && Stowage.ItemOf(b) == crate);
@@ -122,7 +122,7 @@ public static class WoodVariantWorldTests
         var pos = g.Feet.Offset(3, 0, 0);
         var wall = pos.Offset(1, 0, 0);
         ushort fish = TrophyIds.StuffedOf(FishKind.Pike);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodVariantTests.WoodsOf(TrophyIds.Mount))
         {
             g.Server.SetBlocks([(wall, BlockIds.Planks)]);
             g.Wait(() => g.Block(wall) == BlockIds.Planks, "Wand");
@@ -154,7 +154,7 @@ public static class WoodVariantWorldTests
         ushort[] oaks = [BlockIds.WoodDoor, BlockIds.WoodHatch, Ladders.ItemOf(LadderKind.Wood), Stowage.Crate, Shelves.Cupboard, DecoShelf.ScrollRack0, TrophyIds.MountOf(1), TrophyIds.Figurehead];
         var placed = new List<(BlockPos Pos, ushort Id)>();
         for (int k = 0; k < oaks.Length; k++)
-        for (int w = 1; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodVariantTests.WoodsOf(oaks[k]).Skip(1))
             placed.Add((g.Feet.Offset(-6 + w, Ladders.Is(oaks[k]) ? 0 : 2, -4 + k), WoodVariants.In(oaks[k], w))); // Leitern stehen auf dem Boden
         g.Server.SetBlocks([.. placed]);
         g.Wait(() => placed.All(p => g.Block(p.Pos) == p.Id), "gesetzt");
@@ -246,7 +246,7 @@ public static class WoodVariantWorldTests
             using (var g = new Game(dir))
             {
                 g.Fresh();
-                var ids = Enumerable.Range(WoodVariants.First, WoodVariants.End - WoodVariants.First).Select(i => (ushort)i).ToArray();
+                var ids = WoodVariants.OakStates.SelectMany(o => WoodVariants.Kin(o).Skip(1)).ToArray();
                 var rungs = ids.Where(Ladders.Is).ToArray(); // Leitern brauchen Halt: sie stehen auf dem Boden, alles andere in der Luft
                 placed.AddRange(ids.Where(id => !Ladders.Is(id)).Select((id, i) => (g.Feet.Offset(-6 + i % 13, 3 + i / 169, -6 + i / 13 % 13), id)));
                 placed.AddRange(rungs.Select((id, i) => (g.Feet.Offset(-6 + i % 11, 0, 3 + i / 11), id)));
@@ -255,7 +255,7 @@ public static class WoodVariantWorldTests
                 g.Server.SetBlocks([.. placed]);
                 g.Wait(() => placed.All(p => g.Block(p.Pos) == p.Id), "gesetzt");
                 foreach (var oak in oaks[3..8])
-                for (int w = 1; w < WoodVariants.Woods; w++)
+                foreach (int w in WoodVariantTests.WoodsOf(oak).Skip(1))
                 {
                     var at = placed.First(p => p.Id == WoodVariants.In(oak, w)).Pos;
                     var inside = TrophyIds.IsMount(WoodVariants.In(oak, w)) ? new ItemStack(TrophyIds.StuffedOf(FishKind.Pike), 1, 0, FishItems.Huge)

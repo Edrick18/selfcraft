@@ -17,14 +17,19 @@ public static class Paths
     /// <summary>Zahl der Holzarten mit eigenen Brettern (<see cref="Trees.AllPlanks"/>).</summary>
     public const int Woods = 12;
 
-    public static bool IsWood(ushort id) => (uint)(id - WoodFrom) < Woods * 2;
+    /// <summary>Der Holzweg aus alten Brettern (Vintage Story „woodenpath-aged“) in seinen zwei Richtungen; <see cref="WoodOf"/> nennt ihn <see cref="WoodVariants.Aged"/>.</summary>
+    public const ushort Aged = WoodVariants.OldEnd;
+
+    private static bool IsAged(ushort id) => id is Aged or Aged + 1;
+
+    public static bool IsWood(ushort id) => (uint)(id - WoodFrom) < Woods * 2 || IsAged(id);
 
     /// <summary>Nach Osten oder Westen gelegt: Den Gegenstand gibt es nur einmal.</summary>
-    public static bool IsTurned(ushort id) => IsWood(id) && ((id - WoodFrom) & 1) != 0;
+    public static bool IsTurned(ushort id) => IsWood(id) && (id - (IsAged(id) ? Aged : WoodFrom) & 1) != 0;
 
-    public static ushort Wood(int wood, bool turned = false) => (ushort)(WoodFrom + wood * 2 + (turned ? 1 : 0));
+    public static ushort Wood(int wood, bool turned = false) => (ushort)((wood == WoodVariants.Aged ? Aged : WoodFrom + wood * 2) + (turned ? 1 : 0));
 
-    public static int WoodOf(ushort id) => (id - WoodFrom) / 2;
+    public static int WoodOf(ushort id) => IsAged(id) ? WoodVariants.Aged : (id - WoodFrom) / 2;
 
     /// <summary>Der Holzweg quer zum Blick (<paramref name="facing"/> wie <see cref="Doors.FacingFromYaw"/>: 1 Osten, 3 Westen).</summary>
     public static ushort Turned(ushort id, int facing) => Wood(WoodOf(id), facing is 1 or 3);

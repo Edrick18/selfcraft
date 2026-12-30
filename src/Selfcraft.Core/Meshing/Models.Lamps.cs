@@ -48,6 +48,32 @@ public static partial class Models
         Candle(list, 8, y + 1, cz, 2.6f); // niedrig, sonst steckt die Flamme im Deckel
     }
 
+    /// <summary>
+    /// Kleine Laterne: Fußring, schmale Bodenplatte, vier dünne Stäbe mit einem Reif auf halber Höhe, gestuftes Dach mit Rauchloch. Sechseinhalb Pixel hoch.
+    /// </summary>
+    private static void SmallLantern(List<ModelBox> list, float y, float cz, int metal, Lining lining)
+    {
+        Slab(list, 6.7f, y, cz - 1.3f, 9.3f, y + 0.5f, cz + 1.3f, metal);
+        Slab(list, 6, y + 0.5f, cz - 2, 10, y + 1.2f, cz + 2, metal);
+        Cage(list, 6.1f, y + 1.2f, cz - 1.9f, 9.9f, y + 4.6f, cz + 1.9f, metal, 0.45f);
+        foreach (float z in new[] { cz - 1.95f, cz + 1.65f }) Slab(list, 6.55f, y + 2.9f, z, 9.45f, y + 3.2f, z + 0.3f, metal); // Reif
+        foreach (float x in new[] { 6.05f, 9.65f }) Slab(list, x, y + 2.9f, cz - 1.45f, x + 0.3f, y + 3.2f, cz + 1.45f, metal);
+        Slab(list, 5.7f, y + 4.6f, cz - 2.3f, 10.3f, y + 5.2f, cz + 2.3f, metal);
+        Slab(list, 6.6f, y + 5.2f, cz - 1.4f, 9.4f, y + 5.9f, cz + 1.4f, metal);
+        Slab(list, 7.3f, y + 5.9f, cz - 0.7f, 8.7f, y + 6.5f, cz + 0.7f, metal);
+        if (lining != Lining.None)
+        {
+            // Futterblech: innen am Boden, als niedriger Rand und unter dem Dach
+            int sheet = Lanterns.TileOf(Lanterns.MetalOf(lining));
+            Slab(list, 6.6f, y + 1.2f, cz - 1.4f, 9.4f, y + 1.4f, cz + 1.4f, sheet);
+            foreach (float z in new[] { cz - 1.8f, cz + 1.5f }) Slab(list, 6.6f, y + 1.2f, z, 9.4f, y + 2.3f, z + 0.3f, sheet);
+            foreach (float x in new[] { 6.2f, 9.5f }) Slab(list, x, y + 1.2f, cz - 1.4f, x + 0.3f, y + 2.3f, cz + 1.4f, sheet);
+            Slab(list, 6.6f, y + 4.3f, cz - 1.4f, 9.4f, y + 4.6f, cz + 1.4f, sheet);
+            Slab(list, 6.9f, y + 5.9f, cz - 1.1f, 9.1f, y + 6.15f, cz + 1.1f, sheet);
+        }
+        Candle(list, 8, y + 1.2f, cz, 1.3f, 1.4f);
+    }
+
     /// <summary>Grubenlampe: Ölbehälter, enges Schutzgitter, Kamin; der Docht kommt aus dem Behälter.</summary>
     private static void MinerLamp(List<ModelBox> list, float y, float cz, int metal)
     {
@@ -168,6 +194,24 @@ public static partial class Models
             case ("iron_lantern", _):
                 Lantern(list, 4, 8, metal, kind.Lining);
                 Slab(list, 7.6f, 13, 7.6f, 8.4f, 16, 8.4f, metal);
+                break;
+
+            case (LampKind.SmallLantern, Mount.Floor):
+                SmallLantern(list, 0, 8, metal, kind.Lining);
+                foreach (var x in new[] { 6.7f, 8.9f }) Slab(list, x, 5.9f, 7.8f, x + 0.4f, 8, 8.2f, metal); // Bügel
+                Slab(list, 6.7f, 8, 7.8f, 9.3f, 8.4f, 8.2f, metal);
+                break;
+
+            case (LampKind.SmallLantern, Mount.Wall):
+                Slab(list, 7, 9.4f, 0, 9, 12.8f, 0.6f, metal);
+                Slab(list, 7.6f, 11.4f, 0.6f, 8.4f, 12.1f, 4.4f, metal); // Arm
+                Slab(list, 7.7f, 9.8f, 3.6f, 8.3f, 11.4f, 4.2f, metal);
+                SmallLantern(list, 3.4f, 3.9f, metal, kind.Lining);
+                break;
+
+            case (LampKind.SmallLantern, _):
+                SmallLantern(list, 6.5f, 8, metal, kind.Lining);
+                Slab(list, 7.7f, 13, 7.7f, 8.3f, 16, 8.3f, metal);
                 break;
 
             case ("chandelier", _):
@@ -318,6 +362,12 @@ public static partial class Models
                 Mount.Floor => [Spot(8, 4.3f, 8)],
                 Mount.Wall => [Spot(8, 7.3f, 5)],
                 _ => [Spot(8, 8.3f, 8)],
+            },
+            LampKind.SmallLantern => mount switch
+            {
+                Mount.Floor => [Spot(8, 3, 8, 1, 1.7f)],
+                Mount.Wall => [Spot(8, 6.4f, 3.9f, 1, 1.7f)],
+                _ => [Spot(8, 9.5f, 8, 1, 1.7f)],
             },
             "chandelier" => [.. ChandelierCandles.Take(Lamps.CandlesOn(id)).Select(c => Spot(c.X, 11.7f, c.Z))],
             "reflector_lamp" => [Spot(8, 8.9f, 5.8f, 2.2f, 4)],

@@ -14,8 +14,11 @@ public static class WoodVariantTests
 {
     private static IEnumerable<(ushort Oak, ushort Id, int Wood)> Variants() =>
         from oak in WoodVariants.OakStates
-        from wood in Enumerable.Range(1, WoodVariants.Woods - 1)
+        from wood in WoodsOf(oak).Skip(1)
         select (oak, WoodVariants.In(oak, wood), wood);
+
+    /// <summary>Die Hölzer, in denen es das Stück gibt, Eiche zuerst, alte und uralte Bretter zuletzt.</summary>
+    internal static IEnumerable<int> WoodsOf(ushort oak) => WoodVariants.Kin(oak).Select(WoodVariants.Of);
 
     /// <summary>Die Gegenstände der Familien in Eiche.</summary>
     private static ushort[] OakItems() => [.. WoodVariants.OakStates.Where(o => ItemCatalog.Listed.Any(d => d.Id == o) || o == Stowage.CrateOpen)];
@@ -41,6 +44,19 @@ public static class WoodVariantTests
         Assert.Equal((ushort)30747, WoodVariants.In((ushort)(TrophyIds.MountEnd - 1), 11), "letzte Halterung");
         Assert.Equal((ushort)30748, WoodVariants.In(TrophyIds.Figurehead, 1), "Galionsfiguren ab 30748");
         Assert.Equal((ushort)30802, WoodVariants.In((ushort)(TrophyIds.FigureheadEnd - 1), 11), "letzte Galionsfigur");
+        Assert.Equal((ushort)40800, WoodVariants.In(BlockIds.WoodDoor, WoodVariants.Aged), "Tür aus alten Brettern");
+        Assert.Equal((ushort)40831, WoodVariants.In(BlockIds.WoodDoor + 15, WoodVariants.VeryAged), "letzte Tür aus uralten");
+        Assert.Equal((ushort)40832, WoodVariants.In(BlockIds.WoodHatch, WoodVariants.Aged), "Falltüren ab 40832");
+        Assert.Equal((ushort)40864, WoodVariants.In(Ladders.ItemOf(LadderKind.Wood), WoodVariants.Aged), "Leitern ab 40864");
+        Assert.Equal((ushort)40880, WoodVariants.In(Shelves.Cupboard, WoodVariants.Aged), "Schränke ab 40880");
+        Assert.Equal((ushort)40896, WoodVariants.In(DecoShelf.BookShelf0, WoodVariants.Aged), "Bücherregale ab 40896");
+        Assert.Equal((ushort)40928, WoodVariants.In(DecoShelf.ScrollRack0, WoodVariants.Aged), "Rollenregale ab 40928");
+        Assert.Equal((ushort)40936, WoodVariants.In(TrophyIds.Mount, WoodVariants.Aged), "Halterungen ab 40936");
+        Assert.Equal((ushort)40960, WoodVariants.In(Stowage.Crate, WoodVariants.Aged), "Kisten ab 40960");
+        Assert.Equal((ushort)40967, WoodVariants.In(Stowage.CrateOpen + 3, WoodVariants.Aged), "letzte Kiste");
+        Assert.True(WoodVariants.In(Stowage.Crate, WoodVariants.VeryAged) == Stowage.Crate && WoodVariants.In(TrophyIds.Figurehead, WoodVariants.Aged) == TrophyIds.Figurehead,
+            "wie in Vintage Story: keine Kiste aus uralten Brettern, keine Galionsfigur aus alten");
+        Assert.True(Variants().Select(v => v.Id).Distinct().Count() == Variants().Count(), "keine Kennung doppelt");
         foreach (var (oak, id, wood) in Variants())
             Assert.True(BlockRegistry.Exists(id) && WoodVariants.Oak(id) == oak && WoodVariants.Of(id) == wood && WoodVariants.Of(oak) == 0, $"{id}: hin und zurück");
         var trees = Trees.AllPlanks.ToArray();
@@ -111,7 +127,7 @@ public static class WoodVariantTests
         foreach (var r in Recipes.All.Where(r => r.Id < 30000 && OakItems().Contains(r.Output.Id)).ToArray())
         {
             if (!r.Inputs.Contains(Recipes.AnyBoard)) continue;
-            for (int w = 0; w < WoodVariants.Woods; w++)
+            foreach (int w in WoodsOf(r.Output.Id))
             {
                 var made = Recipes.Match(Grid(r, _ => boards[w]))?.Output ?? default;
                 Assert.Equal(WoodVariants.In(r.Output.Id, w), made.Id, $"Rezept {r.Id}, Holz {w}");
@@ -130,7 +146,7 @@ public static class WoodVariantTests
         foreach (ushort oak in OakItems())
         {
             var seen = new HashSet<string>();
-            for (int w = 0; w < WoodVariants.Woods; w++)
+            foreach (int w in WoodsOf(oak))
             {
                 ushort id = WoodVariants.In(oak, w);
                 var tiles = Models.Item(id).Layers.Select(l => (int)l).Distinct().OrderBy(t => t).ToArray();
@@ -172,7 +188,7 @@ public static class WoodVariantTests
         var pos = g.Feet.Offset(3, 0, 0);
         var floor = pos.Offset(0, -1, 0);
         var top = pos.Offset(0, 1, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(BlockIds.WoodDoor))
         {
             ushort door = WoodVariants.In(BlockIds.WoodDoor, w);
             foreach (var target in new[] { pos, top, floor }) // unten, oben, der Boden darunter
@@ -198,7 +214,7 @@ public static class WoodVariantTests
         using var g = new Game();
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(BlockIds.WoodHatch))
         {
             ushort hatch = WoodVariants.In(BlockIds.WoodHatch, w);
             Place(g, hatch, pos, b => Gates.Is(b) && Gates.ItemOf(b) == hatch);
@@ -220,7 +236,7 @@ public static class WoodVariantTests
         var up = pos.Offset(0, 1, 0);
         var floor = pos.Offset(0, -1, 0);
         var wall = pos.Offset(1, 0, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(Ladders.ItemOf(LadderKind.Wood)))
         {
             g.Server.SetBlocks([(floor, BlockIds.Planks), (wall, BlockIds.Planks), (wall.Offset(0, 1, 0), BlockIds.Planks)]);
             g.Wait(() => g.Block(wall) == BlockIds.Planks, "Wand");
@@ -248,7 +264,7 @@ public static class WoodVariantTests
         using var g = new Game();
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(Stowage.Crate))
         {
             ushort crate = WoodVariants.In(Stowage.Crate, w);
             Place(g, crate, pos, b => Stowage.IsCrate(b) && Stowage.ItemOf(b) == crate);
@@ -268,7 +284,7 @@ public static class WoodVariantTests
     {
         using var g = new Game();
         int label = Stowage.Drawn(ItemIds.Stick);
-        for (int w = 1; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(Stowage.Crate).Skip(1))
         {
             g.Fresh();
             ushort crate = WoodVariants.In(Stowage.Crate, w), open = WoodVariants.In(Stowage.CrateOpen, w);
@@ -293,7 +309,7 @@ public static class WoodVariantTests
         using var g = new Game();
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(Shelves.Cupboard))
         {
             ushort cupboard = WoodVariants.In(Shelves.Cupboard, w);
             Place(g, cupboard, pos, b => Shelves.IsCupboard(b) && Modern.ItemOf(b) == cupboard);
@@ -327,7 +343,7 @@ public static class WoodVariantTests
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
         ushort book = ItemRegistry.All.First(d => WritingIds.IsBook(d.Id)).Id;
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(DecoShelf.BookShelf0))
         {
             bool rack = w % 5 == DecoShelf.Types;
             ushort shelf = WoodVariants.In(rack ? DecoShelf.ScrollRack0 : DecoShelf.BookShelf(w % 5), w);
@@ -350,7 +366,7 @@ public static class WoodVariantTests
         g.Fresh();
         var pos = g.Feet.Offset(3, 0, 0);
         var wall = pos.Offset(1, 0, 0);
-        for (int w = 0; w < WoodVariants.Woods; w++)
+        foreach (int w in WoodsOf(TrophyIds.Mount))
         {
             g.Server.SetBlocks([(wall, BlockIds.Planks)]); // eine Wand, die auch die bloße Hand abbaut
             g.Wait(() => g.Block(wall) == BlockIds.Planks, "Wand");
@@ -414,11 +430,11 @@ public static class WoodVariantTests
         var wrong = new List<string>();
         foreach (var r in Recipes.All.Where(r => r.Id < 30000 && (r.Inputs.Contains(Recipes.AnyBoard) || r.Inputs.Contains(Recipes.AnyLog))))
         {
-            ItemStack[] With(int w) => Grid(r with { Inputs = [.. r.Inputs.Select(i => i == Recipes.AnyLog ? logs[w] : i)] }, _ => Boards.OfPlanks(planks[w]));
+            ItemStack[] With(int w) => Grid(r with { Inputs = [.. r.Inputs.Select(i => i == Recipes.AnyLog ? logs[w % logs.Length] : i)] }, _ => Boards.Of(w));
             ushort oak = Recipes.Match(With(0))?.Output.Id ?? 0;
-            for (int w = 1; w < WoodVariants.Woods; w++)
+            for (int w = 1; w < WoodVariants.AllWoods; w++)
             {
-                if (Recipes.Match(With(w)) is not { Id: >= 30000 and < 30000 + 11 * 50 } other || WoodVariants.Oak(other.Output.Id) == oak) continue;
+                if (Recipes.Match(With(w)) is not { Id: >= 30000 and < 30000 + 13 * 50 } other || WoodVariants.Oak(other.Output.Id) == oak) continue;
                 wrong.Add($"Rezept {r.Id}, Holz {w}: {oak} wird {other.Output.Id}");
                 break;
             }
@@ -454,7 +470,7 @@ public static class WoodVariantTests
             using (var g = new Game(dir))
             {
                 int x = -5;
-                for (int w = 1; w < WoodVariants.Woods; w++, x++)
+                for (int w = 1; w < WoodVariants.AllWoods; w++, x++)
                 {
                     var at = g.Feet.Offset(x, 0, 4);
                     ushort door = WoodVariants.In(BlockIds.WoodDoor, w);

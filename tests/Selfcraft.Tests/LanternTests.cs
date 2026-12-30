@@ -19,9 +19,11 @@ public static class LanternTests
     {
         Assert.Equal(51, Lanterns.Kinds.Length, "13 Metalle mal 4, die Eisenlaterne gab es schon");
         var iron = Lamps.ByKey(LampKind.Lantern);
-        Assert.Equal(52, Lanterns.Items.Select(Name).Distinct().Count(), "jede heißt anders");
-        foreach (var kind in Lanterns.Kinds)
+        Assert.Equal(52, Lanterns.SmallKinds.Length, "und ebenso viele kleine");
+        Assert.Equal(104, Lanterns.Items.Concat(Lanterns.SmallItems).Select(Name).Distinct().Count(), "jede heißt anders");
+        foreach (var kind in Lanterns.Kinds.Concat(Lanterns.SmallKinds))
         {
+            ushort entry = kind.Small ? Lanterns.SmallItems.First() : iron.First;
             Assert.Equal(6, kind.Variants, $"{kind.Name}: stehend, vier Wände, Decke");
             for (int n = 0; n < kind.Variants; n++)
             {
@@ -30,36 +32,83 @@ public static class LanternTests
                 var (mount, facing, top) = Lamps.Placement(id);
                 Assert.True(Lamps.Of(id) == kind && Lamps.Make(kind, mount, facing, top) == id && Lanterns.Is(id) && Tacks.IsLantern(id), $"{kind.Name} {n}: Tabelle");
                 Assert.True(def.Name == kind.Name && def.Drop == kind.First && !def.Solid && def.NeedsSupport == (mount == Mount.Floor), $"{kind.Name} {n}: Block");
-                Assert.Equal(kind.Lining == Lining.None ? LightRegion.MaxLight : LightRegion.MaxEmission, (int)def.LightEmission, $"{kind.Name} {n}: Licht");
+                Assert.Equal((kind.Lining == Lining.None ? LightRegion.MaxLight : LightRegion.MaxEmission) - (kind.Small ? 2 : 0), (int)def.LightEmission, $"{kind.Name} {n}: Licht");
                 var boxes = Models.Block(id);
                 Assert.True(boxes is { Count: > 0 } && boxes.All(b => b.X0 >= -0.01 && b.X1 <= 16.01 && b.Y0 >= -0.01 && b.Y1 <= 16.01 && b.Z0 >= -0.01 && b.Z1 <= 16.01), $"{kind.Name} {n}: Modell im Block");
                 Assert.True(Flames.Of(id).Count == Flames.Of((ushort)(iron.First + n)).Count && Flames.Of(id).Count > 0, $"{kind.Name} {n}: Flamme");
                 Assert.Equal(kind.First, PickBlock.Items(id).First(Selfcraft.Core.Content.Modes.CreativeItems.Offers), $"{kind.Name} {n}: Blockwahl");
             }
             Assert.Equal(ItemRegistry.MaxStack(iron.First), ItemRegistry.MaxStack(kind.First), $"{kind.Name}: Stapel");
-            Assert.True(!ItemCatalog.Listed.Any(d => d.Id == kind.First) && ItemCatalog.EntryOf(kind.First) == iron.First && ItemCatalog.Family(iron.First).Contains(kind.First), $"{kind.Name}: im Lexikon bei der eisernen");
+            Assert.True(ItemCatalog.Listed.Any(d => d.Id == kind.First) == (kind.First == entry) && ItemCatalog.EntryOf(kind.First) == entry && ItemCatalog.Family(entry).Contains(kind.First), $"{kind.Name}: im Lexikon bei der eisernen");
             Assert.True(Selfcraft.Core.Content.Modes.CreativeItems.Offers(kind.First), $"{kind.Name}: im Kreativinventar");
         }
         Assert.Equal(13, Lanterns.Metals.Select(m => Lanterns.TileOf(m.Metal)).Distinct().Count(), "jedes Metall sieht anders aus");
         // mit Futter ist innen das andere Blech zu sehen
         foreach (var (metal, _, name, _) in Lanterns.Metals)
-            Assert.Equal(4, Enum.GetValues<Lining>().Select(l => string.Join(",", Models.Block(Lanterns.Of(metal, l).First)!)).Distinct().Count(), $"{name}: jedes Futter anders");
+        foreach (bool small in (bool[])[false, true])
+            Assert.Equal(4, Enum.GetValues<Lining>().Select(l => string.Join(",", Models.Block(Lanterns.Of(metal, l, small).First)!)).Distinct().Count(), $"{name}: jedes Futter anders");
+        Assert.True(ItemCatalog.EntryName(Lanterns.SmallFirst) == "Kleine Laterne" && ItemCatalog.EntryName(iron.First) == "Laterne", "zwei Einträge");
+        Assert.True(ItemCatalog.Source(Lanterns.SmallFirst).Contains("Licht 13"), "ihr Licht steht dabei");
+    }
+
+    [Test]
+    public static void ItDependsOnWhichSheetLiesAbove()
+    {
+        foreach (var (body, lining, item) in new[] { (Metal.Silver, Lining.Gold, Metal.Gold), (Metal.Gold, Lining.Silver, Metal.Silver), (Metal.Electrum, Lining.Gold, Metal.Gold), (Metal.Gold, Lining.Electrum, Metal.Electrum) })
+        {
+            var grid = Enumerable.Repeat(ItemStack.Empty, 9).ToArray();
+            grid[0] = grid[2] = new ItemStack(ItemIds.Quartz, 1);
+            grid[1] = new ItemStack(Lamps.ByKey("candle").First, 1);
+            var ((outer, a), (inner, c)) = (Lanterns.Sheet(body), Lanterns.Sheet(item));
+            (grid[4], grid[7]) = (new ItemStack(outer, a), new ItemStack(inner, c));
+            Assert.Equal(Lanterns.Of(body, lining, true).First, Recipes.Match(grid)?.Output.Id ?? 0, $"{body} mit {lining}");
+        }
+    }
+
+    [Test]
+    public static void TheSmallLanternIsSmallerInEveryPlace()
+    {
+        static (float W, float H) Size(ushort id)
+        {
+            var m = Models.Block(id)!;
+            return (m.Max(b => b.X1) - m.Min(b => b.X0), m.Max(b => b.Y1) - m.Min(b => b.Y0));
+        }
+        foreach (var lining in Enum.GetValues<Lining>())
+            for (int n = 0; n < 6; n++)
+            {
+                ushort small = (ushort)(Lanterns.Of(Metal.Copper, lining, true).First + n), large = (ushort)(Lanterns.Of(Metal.Copper, lining).First + n);
+                var (s, l) = (Size(small), Size(large));
+                Assert.True(s.W < l.W && s.H < l.H, $"{lining} {n}: kleiner");
+                // Kasten und Flamme sitzen am Modell
+                var (box, boxes) = (BlockRegistry.Get(small).Box, Models.Block(small)!);
+                Assert.True(boxes.Min(b => b.X0) >= box.X0 - 0.01f && boxes.Max(b => b.X1) <= box.X1 + 0.01f && boxes.Min(b => b.Y0) >= box.Y0 - 0.01f && boxes.Max(b => b.Y1) <= box.Y1 + 0.01f
+                    && boxes.Min(b => b.Z0) >= box.Z0 - 0.01f && boxes.Max(b => b.Z1) <= box.Z1 + 0.01f, $"{lining} {n}: im Kasten");
+                var flame = Flames.Of(small).Single();
+                Assert.True(flame.X > box.X0 && flame.X < box.X1 && flame.Z > box.Z0 && flame.Z < box.Z1 && flame.Y > box.Y0 && flame.Y < box.Y1, $"{lining} {n}: Flamme darin");
+            }
+        for (int f = 0; f < 4; f++)
+        {
+            ushort wall = Lamps.Make(Lanterns.Of(Metal.Gold, small: true), Mount.Wall, f);
+            Assert.Equal(Lamps.Make(Lanterns.Of(Metal.Gold, Lining.Silver, true), Mount.Wall, f), Lanterns.Lined(wall, Lining.Silver) ?? 0, "ausgelegt bleibt sie klein und an ihrer Wand");
+        }
+        Assert.True(Lanterns.Lined(Lanterns.Of(Metal.Gold, Lining.Silver, true).First, Lining.Gold) is null, "das Futter bleibt darin");
     }
 
     [Test]
     public static void RecipesUseTheirOwnMetal()
     {
-        foreach (var kind in Lanterns.Kinds)
+        foreach (var kind in Lanterns.Kinds.Concat(Lanterns.SmallKinds))
         {
             var recipes = Recipes.All.Where(r => r.Output.Id == kind.First).ToList();
             Assert.Equal(2, recipes.Count, $"{kind.Name}: mit Glas oder Quarz");
             var (sheet, count) = Lanterns.Sheet(kind.Metal!.Value);
             foreach (var r in recipes)
             {
-                Assert.True(r.Id is >= 43024 and < 43126 && r.Output.Count == 1, $"{kind.Name}: Nummer");
+                Assert.True((kind.Small ? r.Id is >= 43130 and < 43234 : r.Id is >= 43024 and < 43126) && r.Output.Count == 1, $"{kind.Name}: Nummer");
                 int At(ushort id) => Enumerable.Range(0, r.Inputs.Length).Where(i => r.Inputs[i] == id).Sum(r.Amount);
                 Assert.True(ItemRegistry.Exists(sheet) && At(sheet) >= count && At(Lamps.ByKey("candle").First) == 1, $"{kind.Name}: Blech und Kerze");
-                Assert.Equal(4, At(Glazing.Pane) + At(ItemIds.Quartz), $"{kind.Name}: vier Scheiben");
+                Assert.Equal(kind.Small ? 2 : 4, At(Glazing.Pane) + At(ItemIds.Quartz), $"{kind.Name}: Scheiben");
+                Assert.True(!kind.Small || r.Inputs.Length == (kind.Lining == Lining.None ? 4 : 5), $"{kind.Name}: keine Nägel");
                 if (kind.Lining == Lining.None) continue;
                 var (inside, lining) = Lanterns.Sheet(Lanterns.MetalOf(kind.Lining));
                 Assert.True(r.Inputs[^1] == inside && r.Amount(r.Inputs.Length - 1) == lining, $"{kind.Name}: Futter");
@@ -68,7 +117,7 @@ public static class LanternTests
         var ids = Recipes.All.Where(r => r.Id is >= 43000 and < 44000).Select(r => r.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count(), "jede Rezeptnummer einmal");
         // Laternen verschiedener Metalle stören sich nicht: Aus denselben Zutaten wird immer dieselbe
-        foreach (var r in Recipes.All.Where(r => r.Id is >= 43024 and < 43129))
+        foreach (var r in Recipes.All.Where(r => r.Id is >= 43024 and < 43234))
         {
             var grid = new ItemStack[9];
             for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = new ItemStack(r.Inputs[i] == Recipes.AnyNails ? ItemIds.Nails0 : r.Inputs[i], r.Amount(i));
@@ -136,6 +185,15 @@ public static class LanternTests
         g.Set(0, new ItemStack(electrum, 3));
         g.A.UseBlock(at);
         g.Wait(() => g.Block(at) == Lanterns.Of(Metal.Brass, Lining.Electrum).First && g.A.Inventory[0].Count == 1, "zwei schon");
+
+        ushort little = Lamps.Make(Lanterns.Of(Metal.Copper, small: true), Mount.Ceiling);
+        g.Server.SetBlocks((at, little));
+        g.Wait(() => g.Block(at) == little, "kleine Kupferlaterne an der Decke");
+        g.Set(0, new ItemStack(silver, 1));
+        g.A.UseBlock(at);
+        g.Wait(() => g.Block(at) == Lamps.Make(Lanterns.Of(Metal.Copper, Lining.Silver, true), Mount.Ceiling) && g.A.Inventory[0].IsEmpty, "auch die kleine");
+        g.Server.SetBlocks((at, Lanterns.Of(Metal.Brass, Lining.Electrum).First));
+        g.Wait(() => g.Block(at) == Lanterns.Of(Metal.Brass, Lining.Electrum).First, "wieder die große");
         g.Fresh();
         g.A.RequestBreak(at);
         g.Wait(() => g.A.Inventory.CountOf(Lanterns.Of(Metal.Brass, Lining.Electrum).First) == 1 || g.Server.LooseItemCount(Lanterns.Of(Metal.Brass, Lining.Electrum).First) == 1, "abgebaut behält sie das Futter");
@@ -157,6 +215,15 @@ public static class LanternTests
             Assert.Equal(Models.Block(OreIds.FireGrating)!.Count, Models.Block(id)!.Count, $"{Name(id)}: Form");
         }
         Assert.Equal(4, Enumerable.Range(0, 4).Select(t => Models.Block(Gratings.Of(t))![0]).Distinct().Count(), "vier verschiedene Farben");
+        // auf einen Blick zu unterscheiden, nicht nur um Nuancen
+        var tints = Enumerable.Range(0, 4).Select(t => TextureAtlas.AverageColor(Models.Block(Gratings.Of(t))![0].Tile)).ToArray();
+        for (int a = 0; a < 4; a++)
+        for (int b = 0; b < a; b++)
+        {
+            int apart = System.Math.Abs(tints[a].R - tints[b].R) + System.Math.Abs(tints[a].G - tints[b].G) + System.Math.Abs(tints[a].B - tints[b].B);
+            Assert.True(apart > (b == 0 ? 35 : 60), // gegen den gewöhnlichen Feuerziegel hilft auch dessen anderes Muster
+                 $"Rost {b} und {a}: {tints[b]} gegen {tints[a]}");
+        }
 
         // Im Zementationsofen: gemischte Roste gelten, die schwächste Stufe zählt für die Kohle
         var world = new Dictionary<BlockPos, ushort>();
@@ -206,5 +273,10 @@ public static class LanternTests
         Assert.True(ExploreLoot.ItemsOf(JarKind.Farm, Epoch.Stone).Contains(ItemIds.CabbageSeeds), "Saat im Bauernkrug");
         var hunter = TraderLists.All.Single(t => t.Kind == TraderKind.TreasureHunter).Selling.Select(o => o.Item).ToHashSet();
         Assert.True(hunter.Contains(tool) && hunter.Contains(farm) && !hunter.Contains(ExploreIds.Jar(JarKind.Treasure)), "beim Schatzsucher wie in Vintage Story");
+        // der Rohstoffhändler kauft sie an, die mit Vorräten teurer; die beiden besonderen Krüge aus der Tiefe nicht
+        var dealer = TraderLists.Of(TraderKind.Commodities).Buying.Where(o => ExploreIds.IsJar(o.Item)).ToDictionary(o => ExploreIds.KindOf(o.Item));
+        Assert.True(dealer.Count == 5 && !dealer.ContainsKey(JarKind.Treasure) && !dealer.ContainsKey(JarKind.Tech), "fünf Krüge");
+        Assert.True(dealer.All(o => o.Value.Lot == 1 && o.Value.Stock == 4 && o.Value.Price == (o.Key == JarKind.Supply ? 11 : 9)), "Bedarf und Preis wie in Vintage Story");
+        Assert.True(TraderLists.Of(TraderKind.SurvivalGoods).Buying.Count(o => Lanterns.IsSmall(o.Item)) == 4 && TraderLists.Of(TraderKind.Luxuries).Selling.Count(o => Lanterns.IsSmall(o.Item)) == 1, "kleine Laternen im Handel");
     }
 }

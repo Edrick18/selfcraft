@@ -120,13 +120,13 @@ internal static partial class PlayerShapes
             }
             if (j.Style == JewelStyle.Seeds)
             {
-                Around(-0.51f, -0.5f, 0.002f, main);
+                Around(-0.488f, -0.478f, 0.006f, main); // auf dem Bündchen, nicht darunter: dort stünde der Faden frei um den Arm
                 float x = a - 0.004f + g + 0.006f, front = -(a + 0.006f + g + 0.006f), back = a - 0.016f + g + 0.006f;
                 foreach (float at in (float[])[-0.045f, 0, 0.045f])
                 {
-                    b.Box(at - 0.012f, at + 0.012f, -0.522f, -0.492f, front - 0.008f, front + 0.008f, accent, 0.3f);
-                    b.Box(at - 0.012f, at + 0.012f, -0.522f, -0.492f, back - 0.008f, back + 0.008f, accent, 0.3f);
-                    b.Box(side * x - 0.008f, side * x + 0.008f, -0.522f, -0.492f, at - 0.012f - 0.011f, at + 0.012f - 0.011f, accent, 0.3f);
+                    b.Box(at - 0.012f, at + 0.012f, -0.5f, -0.47f, front - 0.008f, front + 0.008f, accent, 0.3f);
+                    b.Box(at - 0.012f, at + 0.012f, -0.5f, -0.47f, back - 0.008f, back + 0.008f, accent, 0.3f);
+                    b.Box(side * x - 0.008f, side * x + 0.008f, -0.5f, -0.47f, at - 0.012f - 0.011f, at + 0.012f - 0.011f, accent, 0.3f);
                 }
                 continue;
             }

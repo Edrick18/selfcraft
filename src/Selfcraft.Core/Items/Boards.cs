@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -6,6 +7,9 @@ public static partial class ItemIds
 {
     /// <summary>Brett je Holzart, in der Reihenfolge von <see cref="Trees.AllPlanks"/> (1900–1911).</summary>
     public const ushort Board0 = 1900;
+
+    /// <summary>Altes und uraltes Brett (Vintage Story „plank-aged“, „plank-veryaged“), hinter der Waschpfanne.</summary>
+    public const ushort OldBoard0 = MoreFrom + 8;
 
     /// <summary>Sägeblätter (1912–1915) und Handsägen (1916–1919) aus Kupfer, Bronze, Eisen und Stahl.</summary>
     public const ushort SawBlade0 = 1912, HandSaw0 = 1916;
@@ -22,24 +26,29 @@ public static class Boards
     /// <summary>So viele Bretter gibt ein Stamm, und so viele stecken in einem Bretterblock, einer Treppe und einem Halbblock.</summary>
     public const int PerLog = 12, PerBlock = 4, PerStair = 3, PerSlab = 2;
 
-    private static readonly ushort[] Planks = [.. Trees.AllPlanks];
+    /// <summary>Die Bretterblöcke in der Reihenfolge der Hölzer, dahinter alte und uralte (<see cref="WoodVariants.Aged"/>).</summary>
+    private static readonly ushort[] Planks = [.. Trees.AllPlanks, .. MoreWoods.OldPlanks.Take(MoreWoods.FenceKinds).Select(p => p.Block)];
 
-    /// <summary>So viele Holzarten gibt es, Eiche zuerst.</summary>
-    public static int WoodCount => Planks.Length;
+    /// <summary>Das Brett dieser Holzart.</summary>
+    public static ushort Of(int wood) => (ushort)(wood < WoodVariants.Woods ? ItemIds.Board0 + wood : ItemIds.OldBoard0 + wood - WoodVariants.Woods);
 
-    /// <summary>Die Bretter aller Holzarten.</summary>
-    public static IEnumerable<ushort> All => Enumerable.Range(ItemIds.Board0, Planks.Length).Select(i => (ushort)i);
+    /// <summary>Die Bretter aller Holzarten, die alten zuletzt.</summary>
+    public static IEnumerable<ushort> All => Enumerable.Range(0, Planks.Length).Select(Of);
 
-    public static bool Is(ushort id) => id >= ItemIds.Board0 && id < ItemIds.Board0 + Planks.Length;
+    public static bool Is(ushort id) => WoodOf(id) >= 0;
+
+    /// <summary>Altes oder uraltes Brett?</summary>
+    public static bool IsOld(ushort id) => id is ItemIds.OldBoard0 or ItemIds.OldBoard0 + 1;
 
     /// <summary>Holzart eines Bretts (0 ist Eiche), −1 für alles andere.</summary>
-    public static int WoodOf(ushort board) => Is(board) ? board - ItemIds.Board0 : -1;
+    public static int WoodOf(ushort board) => board >= ItemIds.Board0 && board < ItemIds.Board0 + WoodVariants.Woods ? board - ItemIds.Board0
+        : IsOld(board) ? board - ItemIds.OldBoard0 + WoodVariants.Woods : -1;
 
     /// <summary>Der Bretterblock aus diesem Holz, 0, wenn es kein Brett ist.</summary>
-    public static ushort BlockOf(ushort board) => Is(board) ? Planks[board - ItemIds.Board0] : (ushort)0;
+    public static ushort BlockOf(ushort board) => WoodOf(board) is >= 0 and var wood ? Planks[wood] : (ushort)0;
 
     /// <summary>Das Brett zu einem Bretterblock, 0 für alles andere.</summary>
-    public static ushort OfPlanks(ushort planks) => System.Array.IndexOf(Planks, planks) is >= 0 and var i ? (ushort)(ItemIds.Board0 + i) : (ushort)0;
+    public static ushort OfPlanks(ushort planks) => System.Array.IndexOf(Planks, planks) is >= 0 and var i ? Of(i) : (ushort)0;
 
     /// <summary>Das Brett aus diesem Stamm (gewachsen oder gesetzt), 0, wenn er keine gibt.</summary>
     public static ushort OfLog(ushort log) => OfPlanks(Trees.PlanksOf(log));
@@ -83,19 +92,23 @@ public static class Boards
 
     // ---------------- Gegenstände, Rezepte, Vorlagen ----------------
 
-    /// <summary>„Eichenbretter“ wird zu „Eichenbrett“.</summary>
-    private static string NameOf(ushort planks) => BlockRegistry.Get(planks).Name is var n && n.EndsWith("bretter", StringComparison.Ordinal) ? n[..^2] : n;
+    /// <summary>„Eichenbretter“ wird zu „Eichenbrett“, „Alte Bretter“ zu „Altes Brett“.</summary>
+    private static string NameOf(ushort planks) => planks == JoineryIds.AgedPlanks ? "Altes Brett" : planks == JoineryIds.VeryAgedPlanks ? "Uraltes Brett" : BlockRegistry.Get(planks).Name is var n && n.EndsWith("bretter", StringComparison.Ordinal) ? n[..^2] : n;
 
     internal static IEnumerable<ItemDef> Defs()
     {
-        for (int i = 0; i < Planks.Length; i++)
+        for (int i = 0; i < WoodVariants.Woods; i++)
         {
             var block = BlockRegistry.Get(Planks[i]);
-            yield return new((ushort)(ItemIds.Board0 + i), i == 0 ? "oak_board" : block.Key.Replace("_planks", "_board"), NameOf(Planks[i]), block.TileSide);
+            yield return new(Of(i), i == 0 ? "oak_board" : block.Key.Replace("_planks", "_board"), NameOf(Planks[i]), block.TileSide);
         }
         for (int i = 0; i < FirstRowSaws; i++) yield return BladeDef(i);
         for (int i = 0; i < FirstRowSaws; i++) yield return SawDef(i);
     }
+
+    /// <summary>Altes und uraltes Brett; sie stehen bei den weiteren Baustoffen (<see cref="MoreBlocks.Items"/>).</summary>
+    internal static IEnumerable<ItemDef> OldDefs() => Enumerable.Range(WoodVariants.Woods, Planks.Length - WoodVariants.Woods)
+        .Select(i => new ItemDef(Of(i), i == WoodVariants.Aged ? "aged_board" : "very_aged_board", NameOf(Planks[i]), BlockRegistry.Get(Planks[i]).TileSide));
 
     private static ItemDef BladeDef(int i) => new(BladeOf(SawMetals[i]), $"{ToolMaterials.Get(SawMetals[i]).Key}_saw_blade",
         $"Sägeblatt aus {ToolMaterials.Get(SawMetals[i]).Name}", ToolMaterials.SurfaceTile(SawMetals[i]));
@@ -113,8 +126,8 @@ public static class Boards
         }
     }
 
-    /// <summary>Rezeptnummern: 3600 zusammennageln, 3612 zersägen, 3624 aus Treppen, 3636 aus Halbblöcken, 3648 die Sägen.</summary>
-    public const int JoinRecipe = 3600, SplitRecipe = 3612, StairRecipe = 3624, SlabRecipe = 3636, SawRecipe = 3648;
+    /// <summary>Rezeptnummern: 3600 zusammennageln, 3612 zersägen, 3624 aus Treppen, 3636 aus Halbblöcken, 3648 die Sägen; dieselben vier für alte und uralte Bretter ab 40090.</summary>
+    public const int JoinRecipe = 3600, SplitRecipe = 3612, StairRecipe = 3624, SlabRecipe = 3636, SawRecipe = 3648, OldRecipes = MoreBlocks.FirstRecipe + 90;
 
     public static IEnumerable<Recipe> Recipes()
     {
@@ -122,12 +135,13 @@ public static class Boards
 
         for (int i = 0; i < Planks.Length; i++)
         {
-            ushort board = (ushort)(ItemIds.Board0 + i), block = Planks[i];
+            ushort board = Of(i), block = Planks[i];
+            int No(int first) => i < WoodVariants.Woods ? first + i : OldRecipes + (i - WoodVariants.Woods) * 4 + (first - JoinRecipe) / WoodVariants.Woods;
             int m = System.Array.FindIndex(Shapes.Materials, x => x.Block == block);
-            yield return new(JoinRecipe + i, new ItemStack(block, 1), [board, board, board, board]) { Shape = "##/##", Exact = true };
-            yield return Sawn(SplitRecipe + i, board, PerBlock, block);
-            yield return Sawn(StairRecipe + i, board, PerStair, Shapes.Stair(m));
-            yield return Sawn(SlabRecipe + i, board, PerSlab, Shapes.Slab(m));
+            yield return new(No(JoinRecipe), new ItemStack(block, 1), [board, board, board, board]) { Shape = "##/##", Exact = true };
+            yield return Sawn(No(SplitRecipe), board, PerBlock, block);
+            yield return Sawn(No(StairRecipe), board, PerStair, Shapes.Stair(m));
+            yield return Sawn(No(SlabRecipe), board, PerSlab, Shapes.Slab(m));
         }
         for (int i = 0; i < FirstRowSaws; i++) yield return HandleSaw(SawRecipe + i, SawMetals[i]);
     }
@@ -159,5 +173,5 @@ public static class Boards
         return $"Sägt einen Stamm zu {PerLog} Brettern und zerlegt Bretterblöcke, Treppen und Halbblöcke wieder in Bretter. Am stehenden Baum nimmt sie nur einen Stamm heraus";
     }
 
-    public static string? Source(ushort id) => Is(id) ? $"Mit einer Säge aus Stämmen: {PerLog} aus einem Stamm" : null;
+    public static string? Source(ushort id) => IsOld(id) ? $"Mit einer Säge aus {MoreWoods.OldPlanks[WoodOf(id) - WoodVariants.Woods].Of}, die nur in Ruinen liegen: {PerBlock} aus einem Block" : Is(id) ? $"Mit einer Säge aus Stämmen: {PerLog} aus einem Stamm" : null;
 }

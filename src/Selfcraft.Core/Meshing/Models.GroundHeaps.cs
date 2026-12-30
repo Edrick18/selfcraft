@@ -276,7 +276,7 @@ public static partial class Models
     private static void BoardHeap(Heap heap, ushort item, int count, int size)
     {
         // Die Kachel des Bretterblocks zeigt vier Bretter übereinander, jedes mit einem Stoß: Jedes Stück ist genau eines davon, vom Stoß an
-        int tile = BlockRegistry.Get(Trees.AllPlanks.ElementAt(item - ItemIds.Board0)).TileSide, layers = size / 4;
+        int tile = BlockRegistry.Get(Boards.BlockOf(item)).TileSide, layers = size / 4;
         float tall = 16f / layers;
         for (int n = 0; n < count; n++)
         {

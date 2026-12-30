@@ -13,7 +13,7 @@ internal static class WoodRecipes
 
     private static readonly int[] Oak = [44, 1230, 711, 14150, 14151, 14152, 14153, 14154, 14100, 14101, 14102, 14105, 14106, 14107, 14108, 14109, 12201, 12202, 12203, 12204, 12205, 2453];
 
-    public static bool Is(int id) => id >= First && id < First + (WoodVariants.Woods - 1) * PerWood;
+    public static bool Is(int id) => id >= First && id < First + (WoodVariants.AllWoods - 1) * PerWood;
 
     /// <summary>Die Nummer des Eichenrezepts, aus dem dieses stammt; andere bleiben.</summary>
     public static int Base(int id) => Is(id) ? Oak[(id - First) % PerWood] : id;
@@ -22,21 +22,21 @@ internal static class WoodRecipes
     public static Recipe[] With(Recipe[] all) =>
     [
         .. all,
-        .. from wood in Enumerable.Range(1, WoodVariants.Woods - 1)
+        .. from wood in Enumerable.Range(1, WoodVariants.AllWoods - 1)
            from r in all
            let slot = System.Array.IndexOf(Oak, r.Id)
-           where slot >= 0 && WoodVariants.HasVariants(r.Output.Id)
+           where slot >= 0 && WoodVariants.In(r.Output.Id, wood) != r.Output.Id && (wood < WoodVariants.Woods || !r.Inputs.Contains(Recipes.AnyLog)) // alte Stämme gibt es nicht
            select Of(r, wood, First + (wood - 1) * PerWood + slot),
     ];
 
     private static Recipe Of(Recipe r, int wood, int id)
     {
-        ushort planks = Trees.AllPlanks.ElementAt(wood), log = Trees.All.First(t => t.Planks == planks).Log;
+        ushort board = Boards.Of(wood), log = wood < WoodVariants.Woods ? Trees.All.First(t => t.Planks == Boards.BlockOf(board)).Log : (ushort)0;
         return r with
         {
             Id = id,
             Output = r.Output with { Id = WoodVariants.In(r.Output.Id, wood) },
-            Inputs = [.. r.Inputs.Select(i => i == Recipes.AnyBoard ? Boards.OfPlanks(planks) : i == Recipes.AnyLog ? log : WoodVariants.In(i, wood))],
+            Inputs = [.. r.Inputs.Select(i => i == Recipes.AnyBoard ? board : i == Recipes.AnyLog ? log : WoodVariants.In(i, wood))],
             Exact = r.Shape is null, // ohne Form zählte sonst jedes Brett als „beliebig“
         };
     }

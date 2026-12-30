@@ -203,7 +203,7 @@ public static partial class Lexicon
     {
         if (WoodVariants.Of(id) > 0) return Canonical(WoodVariants.Oak(id)); // eine Seite für alle Hölzer
         if (Clays.Of(id) > 0) return Canonical(Clays.Base(id)); // und eine für alle Tonfarben
-        if (Lanterns.Has(id)) return Lanterns.Items.First(); // und eine für alle Laternen
+        if (Lanterns.Has(id)) return Lanterns.EntryOf(id); // und eine für alle Laternen, eine für die kleinen
         if (MoreSands.IsSand(id)) return BlockIds.Sand; // Sand und Kies: eine Seite für alle Gesteine
         if (MoreSands.IsCleanGravel(id)) return BlockIds.Gravel;
         if (!ItemRegistry.IsBlockId(id))

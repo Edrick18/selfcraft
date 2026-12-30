@@ -28,6 +28,8 @@ Bretterdach in zwölf Hölzern
 	Board roof in twelve woods
 nur Bretter einer Holzart
 	only boards of one kind of wood
+alte Bretter aus Ruinen
+	aged boards from ruins
 Dachziegel und Bretter
 	Roof tiles and planks
 Schieferplatten und Ton

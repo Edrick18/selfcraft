@@ -17,7 +17,7 @@ public static class RoofingItems
     /// <summary>Rezeptnummern: Schindeln, Schieferplatten, dann je Deckung Schräge und First.</summary>
     public const int ShingleRecipe = 2200, SlateRecipe = 2201, RoofRecipes = 2210;
 
-    /// <summary>Rezeptnummern der Bretterdächer (43000–43023), je Holz Schräge und First, und wie viele Bretter in jedem der drei Felder liegen.</summary>
+    /// <summary>Rezeptnummern der Bretterdächer (43000–43023; aus alten Brettern 40098 und 40099), je Holz Schräge und First, und wie viele Bretter in jedem der drei Felder liegen.</summary>
     public const int BoardRoofRecipes = 43000, BoardsPerField = 2;
 
     /// <summary>So viele Schindeln gibt ein Stamm, so viele Platten ein Block Schiefer (vorläufig).</summary>
@@ -91,12 +91,13 @@ public static class RoofingItems
             yield return new(RoofRecipes + 1 + 2 * i, new ItemStack(Roofs.Ridge(kind), made), [cover, cover, frame, cover, frame, frame])
                 { Shape = "_#_/###/#_#", Amounts = [n, n, wood, n, wood, wood] };
         }
-        for (int w = 0; w < Boards.WoodCount; w++) // wie in Vintage Story: nur Bretter, sechs je Dachstück
+        for (int w = 0; w < Roofs.Woods; w++) // wie in Vintage Story: nur Bretter, sechs je Dachstück
         {
-            ushort board = Boards.OfPlanks(Trees.AllPlanks.ElementAt(w));
-            yield return new(BoardRoofRecipes + 2 * w, new ItemStack(Roofs.Slope(Roofs.Wooden(w)), 1), [board, board, board])
+            ushort board = Boards.Of(w);
+            int no = w == WoodVariants.Aged ? MoreBlocks.FirstRecipe + 98 : BoardRoofRecipes + 2 * w;
+            yield return new(no, new ItemStack(Roofs.Slope(Roofs.Wooden(w)), 1), [board, board, board])
                 { Shape = "__#/_#_/#__", Amounts = [BoardsPerField, BoardsPerField, BoardsPerField], Exact = true };
-            yield return new(BoardRoofRecipes + 1 + 2 * w, new ItemStack(Roofs.Ridge(Roofs.Wooden(w)), 1), [board, board, board])
+            yield return new(no + 1, new ItemStack(Roofs.Ridge(Roofs.Wooden(w)), 1), [board, board, board])
                 { Shape = "_#_/#_#", Amounts = [BoardsPerField, BoardsPerField, BoardsPerField], Exact = true };
         }
     }
@@ -121,6 +122,7 @@ public static class RoofingItems
         RoofKind.Slate => "Dach aus dünnen Schieferplatten. Es brennt nicht",
         RoofKind.Earth => "Dach aus dunkler Erde auf Stöcken, das erste, das man sich leisten kann. Es brennt nicht",
         RoofKind.Copper => "Dach aus Kupferblech mit hohen Falzen, grün angelaufen. Es brennt nicht",
+        RoofKind.WoodAged => "Dach aus alten Brettern, verblichen und voller Wurmlöcher, wie an einem Haus, das schon lange steht. Es brennt",
         _ when Roofs.IsWooden(kind) => "Dach nur aus Brettern, über jeder Fuge liegt ein Deckbrett. Es brennt",
         _ when Roofs.IsCeramic(kind) => "Dach aus gebrannten Dachziegeln. Es brennt nicht",
         RoofKind.Bamboo => "Dach aus halben Bambusrohren, mit Querstangen festgebunden. Es brennt",

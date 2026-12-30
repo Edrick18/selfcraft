@@ -15,7 +15,7 @@ public static class WareTiles
 
     private const int FiredKinds = 12;
 
-    public const int Roofs0 = 0, Clay0 = Roofs0 + WoodVariants.Woods, RawRed = Clay0 + FiredKinds * (Clays.Hues - 1), Pots0 = RawRed + 1, Bowls0 = Pots0 + 2 * 10,
+    public const int Roofs0 = 0, Clay0 = Roofs0 + Roofs.Woods, RawRed = Clay0 + FiredKinds * (Clays.Hues - 1), Pots0 = RawRed + 1, Bowls0 = Pots0 + 2 * 10,
         Paintings0 = Bowls0 + 2 * 11, Lantern0 = Paintings0 + 2 * 34, Jar0 = Lantern0 + 6, Count = Jar0 + 2;
 
     public static int Tile(int k) => BlockRegistry.TileWares0 + k;

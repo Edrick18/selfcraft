@@ -28,10 +28,22 @@ public static partial class AnimalFigures
         Tack.Bridle => MakeHalter(k.Kind, k.Variant, k.Kind == EntityKind.Deer ? Breeds.RedDeer : (byte)0, bridle: true)?.Figure,
         Tack.Pillion => PillionFigure(k.Kind, k.Variant, sturdy: false),
         Tack.Pillion | Tack.SturdyPillion => PillionFigure(k.Kind, k.Variant, sturdy: true),
-        Tack.Lantern => LanternFigure(k.Kind, k.Variant),
+        Tack.Lantern => LanternFor(k.Kind, k.Variant, World.Lamps.ByKey(World.LampKind.Lantern).First),
         var medal when (medal & Tack.Medallion) != 0 => MedalFigure(k.Kind, k.Variant, Mounts.DesignOf(medal)),
         _ => null,
     });
+
+    private static readonly ConcurrentDictionary<(EntityKind Kind, byte Variant, ushort Lantern), Figure> Lanterns = new();
+
+    /// <summary>Diese Laterne am Hals des Tiers, in ihrem Metall und mit ihrem Futter.</summary>
+    public static Figure LanternFor(EntityKind kind, byte variant, ushort lantern) =>
+        Lanterns.GetOrAdd((kind, variant, World.Lamps.Of(lantern)!.First), k => LanternFigure(k.Kind, k.Variant, World.Lamps.Of(k.Lantern)!));
+
+    private static Paint Sheet(int tile)
+    {
+        var (r, g, b) = Meshing.TextureAtlas.AverageColor(tile);
+        return Cloth(r << 16 | g << 8 | b, 0.12f);
+    }
 
     private static Paint Cloth(int rgb, float grain) => (p, _) => Coat.Grain(Coat.Rgb(rgb), p, grain);
 
@@ -199,7 +211,7 @@ public static partial class AnimalFigures
         return b.Build(deer.Gait, deer.Scale);
     }
 
-    private static Figure LanternFigure(EntityKind kind, byte variant)
+    private static Figure LanternFigure(EntityKind kind, byte variant, World.LampKind lantern)
     {
         var (deer, b, _) = OnDeer(kind, variant);
         var (neck, head) = (deer.Gait.At(Joint.Neck), deer.Gait.At(Joint.Head));
@@ -208,22 +220,30 @@ public static partial class AnimalFigures
         var mid = Vector3.Lerp(neck, head, 0.42f);
         var cut = Cut(deer, Joint.Neck, mid, up);
         float wide = cut.Max(p => MathF.Abs(p.X)) + 0.006f, low = cut.Min(p => p.Y) - 0.006f, high = cut.Max(p => p.Y) + 0.006f;
-        var (leather, iron, glass) = (Cloth(0x50321C, 0.14f), Cloth(0x5C5E62, 0.12f), Cloth(0xFFD27A, 0.06f));
+        var (leather, metal, glass) = (Cloth(0x50321C, 0.14f), Sheet(World.Lamps.TileOf(lantern)), Cloth(0xFFD27A, 0.06f));
+        float size = lantern.Small ? 0.72f : 1;
         // Halsriemen
         foreach (float y in (float[])[low, high]) b.Cuboid(Joint.Neck, mid + up * y, Vector3.UnitX * wide, along * 0.022f, up * 0.006f, leather);
         foreach (int s in (int[])[-1, 1]) b.Cuboid(Joint.Neck, mid + up * ((low + high) / 2) + Vector3.UnitX * (wide * s), Vector3.UnitX * 0.006f, along * 0.022f, up * ((high - low) / 2), leather);
         // Laterne: hängt unter dem Riemen senkrecht
         var hang = mid + up * low;
-        Vector3 At(float x, float y, float z) => hang + new Vector3(x, y, z);
-        b.Box(Joint.Neck, At(0, -0.025f, 0), new(0.012f, 0.05f, 0.012f), iron);    // Bügel
-        b.Box(Joint.Neck, At(0, -0.055f, 0), new(0.09f, 0.022f, 0.09f), iron);     // Deckel
-        b.Box(Joint.Neck, At(0, -0.038f, 0), new(0.045f, 0.022f, 0.045f), iron);
-        b.Box(Joint.Neck, At(0, -0.175f, 0), new(0.085f, 0.018f, 0.085f), iron);   // Boden
+        void Part(float x, float y, float z, float wide, float tall, float deep, Paint paint) => b.Box(Joint.Neck, hang + new Vector3(x, y, z) * size, new Vector3(wide, tall, deep) * size, paint);
+        Part(0, -0.025f, 0, 0.012f, 0.05f, 0.012f, metal);    // Bügel
+        Part(0, -0.055f, 0, 0.09f, 0.022f, 0.09f, metal);     // Deckel
+        Part(0, -0.038f, 0, 0.045f, 0.022f, 0.045f, metal);
+        Part(0, -0.175f, 0, 0.085f, 0.018f, 0.085f, metal);   // Boden
         foreach (int sx in (int[])[-1, 1])
         foreach (int sz in (int[])[-1, 1])
-            b.Box(Joint.Neck, At(0.033f * sx, -0.115f, 0.033f * sz), new(0.012f, 0.105f, 0.012f), iron);
+            Part(0.033f * sx, -0.115f, 0.033f * sz, 0.012f, 0.105f, 0.012f, metal);
+        if (lantern.Lining != World.Lining.None)
+        {
+            var lining = Sheet(World.Lanterns.TileOf(World.Lanterns.MetalOf(lantern.Lining)));
+            Part(0, -0.158f, 0, 0.064f, 0.02f, 0.064f, lining);   // Rand am Boden
+            Part(0, -0.069f, 0, 0.064f, 0.008f, 0.064f, lining);  // unter dem Deckel
+            Part(0, -0.045f, 0, 0.056f, 0.006f, 0.056f, lining);  // Kappe
+        }
         b.Glow = 1;
-        b.Box(Joint.Neck, At(0, -0.115f, 0), new(0.056f, 0.1f, 0.056f), glass);
+        Part(0, -0.112f, 0, 0.056f, 0.09f, 0.056f, glass);
         b.Glow = 0;
         return b.Build(deer.Gait, deer.Scale);
     }

@@ -14,12 +14,18 @@ public sealed record LampKind(string Key, string Name, int Epoch, byte Light, bo
     /// <summary>Schlüssel der Eisenlaterne; ihre Form haben auch die aus anderen Metallen (<see cref="Lanterns"/>).</summary>
     public const string Lantern = "iron_lantern";
 
+    /// <summary>Form der kleinen Laterne, in jedem Metall.</summary>
+    public const string SmallLantern = "small_lantern";
+
     /// <summary>Metall und Futter der Laternen aus <see cref="Lanterns"/>, sonst null und ohne.</summary>
     public Items.Metal? Metal { get; init; }
     public Lining Lining { get; init; }
 
+    /// <summary>Die kleine Laterne (<see cref="Lanterns.SmallKinds"/>)?</summary>
+    public bool Small { get; init; }
+
     /// <summary>Schlüssel der Form (<c>Models.Lamp</c>).</summary>
-    public string Shape => Metal is null ? Key : Lantern;
+    public string Shape => Small ? SmallLantern : Metal is null ? Key : Lantern;
 
     /// <summary>Die erste Kennung; zugleich der Gegenstand (stehend, sonst an der Nordwand, sonst hängend).</summary>
     public ushort First { get; init; }
@@ -125,7 +131,7 @@ public static class Lamps
     {
         if (IsCandled(id)) return ByKey("chandelier");
         if (IsBunch(id)) return Kinds[0]; // die Kerze
-        if (Lanterns.Has(id)) return Lanterns.Kinds[(id - Lanterns.First) / 6];
+        if (Lanterns.Has(id)) return Lanterns.KindOf(id);
         if (!Is(id)) return null;
         foreach (var k in Kinds)
             if (id < k.First + k.Variants) return k;

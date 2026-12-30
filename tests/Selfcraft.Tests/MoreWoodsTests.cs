@@ -47,8 +47,9 @@ public static class MoreWoodsTests
         for (int age = 0; age < MoreWoods.FenceKinds; age++)
         {
             ushort old = MoreWoods.PlanksOf(age), fence = MoreWoods.Fence(age), gate = MoreWoods.Gate(age);
-            Assert.Equal(new ItemStack(fence, 8), Made(ToolKind.None, old, ItemIds.Stick, old), Name(fence));
-            Assert.Equal(new ItemStack(gate, 2), Made(ToolKind.None, ItemIds.Stick, old, ItemIds.Stick), Name(gate));
+            ushort board = Boards.OfPlanks(old);
+            Assert.Equal(new ItemStack(fence, 8), Made(ToolKind.None, board, ItemIds.Stick, board, board, ItemIds.Stick, board), Name(fence));
+            Assert.Equal(new ItemStack(gate, 1), Made(ToolKind.None, ItemIds.Stick, board, ItemIds.Stick, ItemIds.Stick, board, ItemIds.Stick), Name(gate));
             Assert.True(Fences.Is(fence) && Fences.GateOf(fence) == gate && Fences.KindOf(gate) == FenceKind.Board && Gates.IsFenceGate(gate), Name(fence));
             for (int state = 0; state < Gates.FenceGateStates; state++) Assert.Equal(gate, Gates.ItemOf((ushort)(gate + state)), "jeder Zustand gehört zum selben Tor");
             Assert.True(Models.Connected(fence, 3).All(b => b.Tile == MoreWoods.LathTile(age)), Name(fence) + " zeigt die alten Latten");
@@ -207,5 +208,28 @@ public static class MoreWoodsTests
         string told = string.Join(", ", count.Select(c => $"{Name(c.Key)} {c.Value}"));
         Assert.True(count.GetValueOrDefault(MoreWoods.OldAcacia) > 10 && count.GetValueOrDefault(MoreWoods.OldEbony) > 5 && count.GetValueOrDefault(MoreWoods.RottenEbony) > 2, told);
         Assert.True(count[JoineryIds.AgedPlanks] > 5 * count[MoreWoods.OldAcacia], "gewöhnliche alte Bretter überwiegen: " + told);
+    }
+
+    /// <summary>In Ruinen ab der Bronzezeit sind viele Leitern aus alten oder uralten Brettern, jede von unten bis oben gleich.</summary>
+    [Test]
+    public static void LaddersInRuinsHaveAged()
+    {
+        var gen = new TerrainGenerator(11);
+        var ages = new int[3];
+        foreach (var def in StructureRegistry.All)
+            for (int i = 0; i < 12; i++)
+            {
+                var plan = StructurePlan.Create(gen, def, 4000 + i * 300, -2500 + i * 170, i % 4);
+                var blocks = plan.Build().Blocks.ToDictionary(b => b.Key, b => b.Value);
+                foreach (var (p, id) in blocks)
+                {
+                    if (!Ladders.Is(id)) continue;
+                    int age = System.Math.Max(0, WoodVariants.Of(id) - WoodVariants.Aged + 1);
+                    ages[age]++;
+                    Assert.True(age == 0 || def.Epoch >= Epoch.Bronze, def.Key + ": davor gibt es keine Bretter");
+                    if (blocks.TryGetValue(p.Offset(0, 1, 0), out ushort up) && Ladders.Is(up)) Assert.Equal(WoodVariants.Of(id), WoodVariants.Of(up), def.Key + ": eine Leiter, ein Alter");
+                }
+            }
+        Assert.True(ages[0] > 0 && ages[1] > ages[2] && ages[2] > 0, $"frisch {ages[0]}, alt {ages[1]}, uralt {ages[2]}");
     }
 }

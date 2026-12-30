@@ -519,7 +519,7 @@ public static class RoofsTests
                 Assert.True(v >= m.Wind.Count || m.Wind[v] == 0, $"{kind}: nichts am Dach schwankt im Wind");
                 // Die Deckungen liegen in der Gruppe Deckstoffe, beim Erddach im Bauen mit Erde, die neuen im Paket Deko, die Bretterdächer in ihrer eigenen
                 int first = Roofs.IsWooden(kind) ? WareTiles.RoofBoards(0) : kind == RoofKind.Earth ? Modern.Tile(ModernGroup.Earthen, 0) : kind > RoofKind.Earth ? DecoRoofTiles.Tile(0) : Modern.Tile(ModernGroup.Roofing, 0);
-                int span = Roofs.IsWooden(kind) ? WoodVariants.Woods : kind > RoofKind.Earth ? DecoRoofTiles.Count : 64;
+                int span = Roofs.IsWooden(kind) ? Roofs.Woods : kind > RoofKind.Earth ? DecoRoofTiles.Count : 64;
                 if (m.Normals[v * 3 + 1] < 0.6f || (int)m.Layers[v] < first || (int)m.Layers[v] >= first + span) continue;
                 top++;
                 if (m.SkyLight[v] < 0.6f) dim.Add($"({m.Positions[v * 3]:0.00}, {y:0.00}, {m.Positions[v * 3 + 2]:0.00}): {m.SkyLight[v]:0.00}");
@@ -751,15 +751,15 @@ public static class RoofsTests
                 seen.Add(ridge);
             }
         Assert.Equal(Kinds.Length * Roofs.States, seen.Count, "jede Kennung einmal");
-        foreach (int id in (int[])[BlockIds.Roofs2From - 1, BlockIds.Roofs2From + Roofs.States, Roofs.Slope(RoofKind.WoodPurpleheart) + Roofs.PerKind, BlockIds.Roofs2End, BlockIds.BuiltEnd])
+        foreach (int id in (int[])[BlockIds.Roofs2From - 1, BlockIds.Roofs2From + Roofs.States, Roofs.Slope(RoofKind.WoodAged) + Roofs.PerKind, BlockIds.Roofs2End, BlockIds.BuiltEnd])
             Assert.True(!Roofs.Is((ushort)id), $"{id} ist kein Dach");
-        for (int w = 0; w < Boards.WoodCount; w++)
+        for (int w = 0; w < Roofs.Woods; w++)
         {
-            ushort board = Boards.OfPlanks(Trees.AllPlanks.ElementAt(w));
+            ushort board = Boards.Of(w);
             var r = Recipes.All.Single(r => r.Output.Id == Roofs.Slope(Roofs.Wooden(w)));
             Assert.True(r.Inputs.All(i => i == board) && r.Inputs.Select((_, i) => r.Amount(i)).Sum() == 6 && r.Output.Count == 1, $"{board}: sechs Bretter für ein Dach");
-            Assert.Equal(4, new[] { board, r.Output.Id, Roofs.Ridge(Roofs.Wooden(w)), Trees.AllPlanks.ElementAt(w) }.Distinct().Count(), "vier verschiedene Dinge");
-            Assert.True(ItemRegistry.Get(r.Output.Id).Name.Contains(WoodVariants.NameOfWood(w)), $"heißt nach {WoodVariants.NameOfWood(w)}");
+            Assert.Equal(4, new[] { board, r.Output.Id, Roofs.Ridge(Roofs.Wooden(w)), Boards.BlockOf(board) }.Distinct().Count(), "vier verschiedene Dinge");
+            Assert.True(ItemRegistry.Get(r.Output.Id).Name is var name && (w == WoodVariants.Aged ? name.StartsWith("Alte", StringComparison.Ordinal) : name.Contains(WoodVariants.NameOfWood(w))), $"{name} heißt nach {WoodVariants.NameOfWood(w)}");
         }
         // Zwei Hölzer nebeneinander: dichter Stoß, aber keine gemeinsame Deckung
         var p = new Plan { [0, 0, 0] = Roofs.Slope(Roofs.Wooden(0), 2), [1, 0, 0] = Roofs.Slope(Roofs.Wooden(1), 2), [2, 0, 0] = Roofs.Slope(RoofKind.Shingle, 2) };

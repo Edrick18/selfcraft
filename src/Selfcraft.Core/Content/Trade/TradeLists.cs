@@ -126,6 +126,8 @@ public static class TraderLists
             W("fur_hat", 1, 2, 1.5), W("straw_hat", 1, 2, 3), W("linen_hood", 1, 2, 1.5), W("linen_shirt", 1, 2, 1.5), W("linen_trousers", 1, 2, 1.5),
             W("tool_belt", 1, 2, 4), W("fur_rug", 1, 2, 3), W("fur_vest", 1, 2, 3), W("skep", 1, 2, 2), W("wood_shingle", 32, 3, 3), W("brick", 32, 3, 3),
             W("leather", 2, 4, 1), W("merchant_bracelet", 1, 1, 1), W("merchant_amulet", 1, 1, 1.5),
+            // Beutekrüge aus den Ruinen; in Vintage Story ebenfalls über dem Preis des Schatzsuchers: Wer sie hinträgt, verdient daran
+            W("explore_jar_supply", 1, 4, 11), W("explore_jar_craft", 1, 4, 9), W("explore_jar_ore", 1, 4, 9), W("explore_jar_tool", 1, 4, 9), W("explore_jar_farm", 1, 4, 9),
         ]),
         new(TraderKind.Furniture, "Möbelhändler", 25, 5, 14, 14,
         [
@@ -148,7 +150,7 @@ public static class TraderLists
         ]),
         new(TraderKind.Luxuries, "Luxushändler", 50, 10, 14, 14,
         [
-            W("chandelier", 1, 1, 17), W("gold_lantern", 1, 4, 18), W("glass_block", 4, 16, 1), W("glass_pane", 4, 16, 1), W("rug_blue", 1, 1, 10), W("rug_brown", 1, 1, 8),
+            W("chandelier", 1, 1, 17), W("small_gold_lantern", 1, 4, 18), W("glass_block", 4, 16, 1), W("glass_pane", 4, 16, 1), W("rug_blue", 1, 1, 10), W("rug_brown", 1, 1, 8),
             W("rug_red", 1, 1, 10), W("rug_purple", 1, 1, 10), W("picture_winter", 1, 1, 12), W("picture_herd", 1, 1, 12), W("candelabrum", 1, 2, 15),
             W("fur_hat", 1, 2, 9), W("bronze_tower_shield", 1, 1, 24), W("bronze_round_shield", 1, 1, 20), W("armor_forearms_leather_leather", 1, 2, 9),
             W("linen_bag", 1, 2, 7), W("sconce", 1, 2, 14), W("flower_pot", 1, 4, 6),
@@ -181,7 +183,7 @@ public static class TraderLists
         ],
         [
             W("tool_belt", 1, 1, 6), W("cordage", 8, 2, 1), W("feather", 32, 2, 1), W("charcoal", 12, 4, 1), W("leather", 2, 5, 1), W("loaf", 8, 5, 1),
-            W("bowl", 4, 3, 1), W("copper_lamp", 1, 2, 5), W("copper_lantern", 1, 2, 5), W("bronze_lantern", 1, 2, 7), W("iron_lantern", 1, 2, 7), W("copper_ingot", 1, 5, 1), W("tin_ingot", 1, 5, 2),
+            W("bowl", 4, 3, 1), W("copper_lamp", 1, 2, 5), W("small_copper_lantern", 1, 2, 5), W("small_bronze_lantern", 1, 2, 7), W("small_bismuth_bronze_lantern", 1, 2, 8), W("small_black_bronze_lantern", 1, 2, 9), W("copper_ingot", 1, 5, 1), W("tin_ingot", 1, 5, 2),
             W("steel_ingot", 1, 3, 3), W("sewing_kit", 1, 4, 1), W("torch", 16, 3, 1),
         ]),
         new(TraderKind.TreasureHunter, "Schatzsucher", 25, 5, 14, 14,

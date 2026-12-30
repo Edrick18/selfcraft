@@ -8,11 +8,18 @@ public enum Lining : byte { None, Silver, Gold, Electrum }
 /// <summary>
 /// Laternen aus allen Metallen (Vintage Story) neben der Eisenlaterne aus <see cref="Lamps.Kinds"/>, jede auch mit Futterblech aus Silber, Gold oder
 /// Elektrum: Es wirft das Licht zurück, sie leuchtet einen Block weiter. Rechtsklick mit dem Blech auf eine Laterne legt sie aus
-/// (GameServer.Lamps.cs). Form, Anbringung und Regeln sind die der Eisenlaterne (<see cref="LampKind.Shape"/>).
+/// (GameServer.Lamps.cs). Form, Anbringung und Regeln sind die der Eisenlaterne (<see cref="LampKind.Shape"/>). Dazu die kleine Laterne in denselben
+/// Metallen und Futtern: halb so viel Glas, keine Nägel, zwei Stufen dunkler.
 /// </summary>
 public static class Lanterns
 {
     public const ushort First = Clays.End, End = First + (13 * 4 - 1) * 6;
+
+    /// <summary>Die kleinen Laternen, 13 Metalle mal vier Futter, je sechs Kennungen.</summary>
+    public const ushort SmallFirst = 47040, SmallEnd = SmallFirst + 13 * 4 * 6;
+
+    /// <summary>Licht der kleinen ohne Futter: zwei Stufen unter der großen (Vintage Story: 18 gegen 20).</summary>
+    public const byte SmallLight = LightRegion.MaxLight - 2;
 
     /// <summary>Licht mit Futter: mehr als <see cref="LightRegion.MaxLight"/> heißt, dass es ringsum einen Block weiter reicht.</summary>
     public const byte LinedLight = LightRegion.MaxEmission;
@@ -39,20 +46,43 @@ public static class Lanterns
         { First = (ushort)(First + (i - 1) * 6), Metal = metal, Lining = lining };
     })];
 
-    /// <summary>Liegt die Kennung in diesem Bereich?</summary>
-    public static bool Has(ushort id) => id is >= First and < End;
+    /// <summary>Die kleinen Laternen nach Metall und Futter, die eiserne zuerst.</summary>
+    public static readonly LampKind[] SmallKinds = [.. Enumerable.Range(0, Metals.Length * 4).Select(i =>
+    {
+        var (metal, key, name, epoch) = Metals[i / 4];
+        var lining = (Lining)(i % 4);
+        return new LampKind($"small_{key}_lantern" + (lining == Lining.None ? "" : "_" + LiningKeys[i % 4]), lining == Lining.None ? $"Kleine {name}" : $"Kleine {name} ({LiningNames[i % 4]})", epoch,
+            lining == Lining.None ? SmallLight : (byte)(LinedLight - 2), true, true, true)
+        { First = (ushort)(SmallFirst + i * 6), Metal = metal, Lining = lining, Small = true };
+    })];
+
+    /// <summary>Liegt die Kennung in einem der beiden Bereiche?</summary>
+    public static bool Has(ushort id) => id is >= First and < End || IsSmall(id);
+
+    /// <summary>Eine kleine Laterne, stehend oder angebracht?</summary>
+    public static bool IsSmall(ushort id) => id is >= SmallFirst and < SmallEnd;
+
+    /// <summary>Die Art zu einer Kennung aus <see cref="Has"/>.</summary>
+    internal static LampKind KindOf(ushort id) => IsSmall(id) ? SmallKinds[(id - SmallFirst) / 6] : Kinds[(id - First) / 6];
 
     /// <summary>Eine Laterne, auch die eiserne, stehend oder angebracht?</summary>
     public static bool Is(ushort id) => Has(id) || Lamps.Of(id) is { Key: LampKind.Lantern };
 
-    public static LampKind Of(Metal metal, Lining lining = Lining.None)
+    public static LampKind Of(Metal metal, Lining lining = Lining.None, bool small = false)
     {
         int i = Array.FindIndex(Metals, m => m.Metal == metal) * 4 + (int)lining;
+        if (small) return SmallKinds[i];
         return i == 0 ? Lamps.ByKey(LampKind.Lantern) : Kinds[i - 1];
     }
 
-    /// <summary>Alle als Gegenstand, die Eisenlaterne zuerst.</summary>
+    /// <summary>Alle großen als Gegenstand, die Eisenlaterne zuerst.</summary>
     public static IEnumerable<ushort> Items => Kinds.Select(k => k.First).Prepend(Lamps.ByKey(LampKind.Lantern).First);
+
+    /// <summary>Ebenso alle kleinen.</summary>
+    public static IEnumerable<ushort> SmallItems => SmallKinds.Select(k => k.First);
+
+    /// <summary>Der Gegenstand, unter dem diese Laterne im Lexikon steht: die eiserne, die kleine für sich (Vintage Story ordnet sie ebenso).</summary>
+    public static ushort EntryOf(ushort id) => IsSmall(id) ? SmallFirst : Lamps.ByKey(LampKind.Lantern).First;
 
     /// <summary>
     /// Ein Blech dieses Metalls. Woraus man hier keins schlägt (Wismut, Molybdochalkos, Elektrum), davon zwei Barren: So viel steckt in Vintage Story in
@@ -76,7 +106,7 @@ public static class Lanterns
     {
         if (lining == Lining.None || !Is(id)) return null;
         var kind = Lamps.Of(id)!;
-        return kind.Lining != Lining.None ? null : (ushort)(Of(kind.Metal ?? Metal.Iron, lining).First + id - kind.First);
+        return kind.Lining != Lining.None ? null : (ushort)(Of(kind.Metal ?? Metal.Iron, lining, kind.Small).First + id - kind.First);
     }
 
     /// <summary>Kachel des Körpers: bei Werkzeugmetallen deren Fläche, sonst eine eigene.</summary>
@@ -91,16 +121,35 @@ public static class Lanterns
         _ => ToolMaterials.SurfaceTile(metal),
     };
 
-    internal static IEnumerable<BlockDef> Defs()
+    /// <summary>Kasten der kleinen Laterne in Pixeln.</summary>
+    public static (byte X0, byte Y0, byte Z0, byte X1, byte Y1, byte Z1) SmallBox(Mount mount, int facing) => mount switch
     {
-        foreach (var kind in Kinds)
+        Mount.Ceiling => (5, 6, 5, 11, 16, 11),
+        Mount.Floor => (5, 0, 5, 11, 9, 11),
+        _ => (facing & 3) switch
+        {
+            0 => (5, 3, 0, 11, 13, 7),
+            1 => (9, 3, 5, 16, 13, 11),
+            2 => (5, 3, 9, 11, 13, 16),
+            _ => (0, 3, 5, 7, 13, 11),
+        },
+    };
+
+    internal static IEnumerable<BlockDef> Defs() => Defs(Kinds);
+
+    /// <summary>Die kleinen, in ihrem eigenen Bereich.</summary>
+    internal static IEnumerable<BlockDef> SmallDefs() => Defs(SmallKinds);
+
+    private static IEnumerable<BlockDef> Defs(LampKind[] kinds)
+    {
+        foreach (var kind in kinds)
             for (int n = 0; n < kind.Variants; n++)
             {
                 ushort id = (ushort)(kind.First + n);
                 var (mount, facing, _) = Lamps.Placement(id);
                 int tile = Lamps.TileOf(kind);
                 yield return new BlockDef(id, n == 0 ? kind.Key : $"{kind.Key}_{n}", kind.Name, RenderKind.Model, false, 0.3f, kind.First, tile, tile, tile)
-                { LightEmission = kind.Light, NeedsSupport = mount == Mount.Floor, ItemTile = tile, Box = Lamps.Box(mount, facing) };
+                { LightEmission = kind.Light, NeedsSupport = mount == Mount.Floor, ItemTile = tile, Box = kind.Small ? SmallBox(mount, facing) : Lamps.Box(mount, facing) };
             }
     }
 }

@@ -28,6 +28,7 @@ public enum RoofKind : byte
     AgedThatch,
     // Zweiter Bereich (BlockIds.Roofs2From): Bretterdächer in den Hölzern, Reihenfolge wie Trees.AllPlanks
     WoodOak, WoodBirch, WoodPine, WoodMaple, WoodLarch, WoodWalnut, WoodAcacia, WoodBaldCypress, WoodRedwood, WoodKapok, WoodEbony, WoodPurpleheart,
+    WoodAged, // aus alten Brettern (wie WoodVariants.Aged)
 }
 
 /// <summary>
@@ -54,6 +55,7 @@ public static class Roofs
         Boarded("Eiche", "oak"), Boarded("Birke", "birch"), Boarded("Kiefer", "pine"), Boarded("Ahorn", "maple"), Boarded("Lärche", "larch"),
         Boarded("Walnuss", "walnut"), Boarded("Akazie", "acacia"), Boarded("Sumpfzypresse", "bald_cypress"), Boarded("Mammutbaum", "redwood"),
         Boarded("Kapok", "kapok"), Boarded("Ebenholz", "ebony"), Boarded("Purpurherz", "purpleheart"),
+        ("Altes Bretterdach", "boards_aged", BlockMaterial.Wood, 1.0f),
     ];
 
     private static (string Name, string Key, BlockMaterial Material, float Hardness) Boarded(string wood, string key) =>
@@ -67,12 +69,12 @@ public static class Roofs
     public static bool IsCeramic(RoofKind kind) => kind is RoofKind.Tile or >= RoofKind.TileBlack and <= RoofKind.TileTan;
 
     /// <summary>Bretterdach, gleich aus welchem Holz.</summary>
-    public static bool IsWooden(RoofKind kind) => kind is >= RoofKind.WoodOak and <= RoofKind.WoodPurpleheart;
+    public static bool IsWooden(RoofKind kind) => kind is >= RoofKind.WoodOak and <= RoofKind.WoodAged;
 
-    /// <summary>So viele Hölzer gibt es als Bretterdach.</summary>
-    public const int Woods = RoofKind.WoodPurpleheart - RoofKind.WoodOak + 1;
+    /// <summary>So viele Hölzer gibt es als Bretterdach, alte Bretter mitgezählt.</summary>
+    public const int Woods = RoofKind.WoodAged - RoofKind.WoodOak + 1;
 
-    /// <summary>Holz eines Bretterdachs (Reihenfolge wie <see cref="Trees.AllPlanks"/>).</summary>
+    /// <summary>Holz eines Bretterdachs (wie in <see cref="WoodVariants"/>).</summary>
     public static int WoodOf(RoofKind kind) => kind - RoofKind.WoodOak;
 
     /// <summary>Bretterdach aus diesem Holz.</summary>
@@ -443,7 +445,7 @@ public static class Roofs
             int tile = TileOf(KindOf(id));
             // "Ziegeldach (grau)" heißt als First "First (Ziegeldach, grau)"
             string inner = name.Replace(" (", ", ").TrimEnd(')');
-            string ridge = IsWooden(KindOf(id)) ? $"First (Bretterdach, {inner[(inner.LastIndexOf(' ') + 1)..]})" : $"First ({inner})";
+            string ridge = IsWooden(KindOf(id)) && KindOf(id) != RoofKind.WoodAged ? $"First (Bretterdach, {inner[(inner.LastIndexOf(' ') + 1)..]})" : $"First ({inner})";
             yield return new BlockDef(id, $"roof_{key}_{(IsRidge(id) ? "ridge" : "slope")}_{State(id)}", IsRidge(id) ? ridge : name, RenderKind.Pipe, true, hardness,
                 ItemOf(id), tile, tile, tile) { Material = material, LightOpacity = 15 };
         }

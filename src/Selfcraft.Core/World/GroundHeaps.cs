@@ -70,7 +70,7 @@ public static class GroundHeaps
             Content.OreIds.RawRedBrick, Content.OreIds.CreamBrick, Content.OreIds.GrayBrick, Content.OreIds.BlackBrick, Content.OreIds.ClinkerBrick,
             Content.OreIds.TanBrick, Content.OreIds.OrangeBrick, Content.OreIds.BrownBrick),
         new(PileShape.Bars, 32, 1, 4, ItemIds.PeatPiece),
-        new(PileShape.Boards, 48, 1, 4, [.. Trees.AllPlanks.Select((_, wood) => (ushort)(ItemIds.Board0 + wood))]),
+        new(PileShape.Boards, 48, 1, 4, [.. Items.Boards.All]),
         new(PileShape.Tiles, 64, 1, 16, [ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle, .. Content.DecoRoofIds.All]),
         new(PileShape.Tiles, 64, 4, 16, ItemIds.SlatePlate),
         new(PileShape.Tiles, 64, 1, 16, [.. Content.GlazeIds.RawTiles, .. MoreTiles.Items]) { Row = 2 }, // 7 × 6 groß: je Lage zwei mal zwei

@@ -131,6 +131,7 @@ public static class BuildBlocks
     /// <summary>Stirnholz dazu.</summary>
     public static int EndTile(int wood, int bare)
     {
+        if (wood >= WoodVariants.Aged) return WoodVariants.Tile(BlockRegistry.TileGateBoardEnd, wood); // alte Bretter: Stirnholz der Falltür
         int old = System.Array.IndexOf(TimberworkPack.TimberWoods, wood);
         return old >= 0 ? TimberworkPack.PackTile((bare == 0 ? TimberworkPack.TileBarkEnd : TimberworkPack.TileSmoothEnd) + old)
             : Tile(TileEnd + System.Array.IndexOf(TimberworkPack.MoreTimberWoods, wood) * 2 + bare);
@@ -139,7 +140,7 @@ public static class BuildBlocks
     /// <summary>Die Seite liegend gemasert, für die Eckstämme.</summary>
     public static int LaidTile(int wood, int bare) => Tile(TileLaid + wood * 2 + bare);
 
-    public static int PlanksTile(int wood) => wood == 0 ? BlockRegistry.TilePlanks : BlockRegistry.TilePlanks1 + wood - 1;
+    public static int PlanksTile(int wood) => wood == 0 ? BlockRegistry.TilePlanks : wood >= WoodVariants.Aged ? JoineryPack.OldPlanksTile(wood - WoodVariants.Aged) : BlockRegistry.TilePlanks1 + wood - 1;
 
     // ---------------- Blöcke ----------------
 

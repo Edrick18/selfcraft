@@ -81,7 +81,7 @@ public static class OreTiles
     /// <summary>Die blanke Fläche dieses Metalls im Spiel (Guss in der Form).</summary>
     public static int EdgeTileOf(Metal m) => ContentPacks.Of(ContentId.Ores).FirstTile + IngotEdge0 + System.Array.FindIndex(OreMetals.Plain, p => p.Metal == m);
 
-    private static readonly C[] TierColors = [new(206, 190, 158), new(182, 176, 150), new(150, 146, 148)];
+    private static readonly C[] TierColors = [new(222, 206, 168), new(192, 140, 74), new(150, 146, 148)]; // hell, ockerbraun, grau: auf einen Blick zu unterscheiden
 
     public static (byte R, byte G, byte B, byte A) Texel(int index, int x, int y)
     {

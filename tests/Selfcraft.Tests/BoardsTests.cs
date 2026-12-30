@@ -1,4 +1,5 @@
 using Selfcraft.Core.Effects;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
@@ -20,12 +21,11 @@ public static class BoardsTests
     [Test]
     public static void EveryWoodHasItsBoard()
     {
-        Assert.Equal(12, Boards.WoodCount, "zwölf Holzarten, die Nummern stehen in Spielständen");
-        Assert.True(Boards.All.SequenceEqual(Enumerable.Range(1900, 12).Select(i => (ushort)i)), "1900 bis 1911");
-        Assert.True(Boards.All.Select(Boards.BlockOf).SequenceEqual(Trees.AllPlanks), "in der Reihenfolge der Bretterblöcke");
+        Assert.True(Boards.All.SequenceEqual([.. Enumerable.Range(1900, 12).Select(i => (ushort)i), (ushort)25008, (ushort)25009]), "1900 bis 1911, dahinter altes und uraltes Brett; die Nummern stehen in Spielständen");
+        Assert.True(Boards.All.Select(Boards.BlockOf).SequenceEqual([.. Trees.AllPlanks, JoineryIds.AgedPlanks, JoineryIds.VeryAgedPlanks]), "in der Reihenfolge der Bretterblöcke");
         foreach (ushort board in Boards.All)
         {
-            Assert.True(Name(board).EndsWith("brett", StringComparison.Ordinal), $"Name in der Einzahl: {Name(board)}");
+            Assert.True(Name(board).EndsWith("brett", StringComparison.OrdinalIgnoreCase), $"Name in der Einzahl: {Name(board)}");
             Assert.Equal(board, Boards.OfPlanks(Boards.BlockOf(board)), $"{Name(board)}: hin und zurück");
             Assert.True(FireRules.FuelSeconds(board) > 0 && Heat.FuelTemperature(board) > 0, $"{Name(board)}: brennt");
         }
@@ -38,9 +38,9 @@ public static class BoardsTests
     public static void SawingAndNailingNeverGains()
     {
         ushort saw = Boards.SawOf(Metal.Copper);
-        for (int i = 0; i < Boards.WoodCount; i++)
+        foreach (ushort board in Boards.All)
         {
-            ushort board = (ushort)(ItemIds.Board0 + i), block = Boards.BlockOf(board);
+            ushort block = Boards.BlockOf(board);
             Assert.Equal(new ItemStack(block, 1), Recipes.Match(Grid((0, board), (1, board), (3, board), (4, board)))!.Output, $"{Name(block)}: aus {Boards.PerBlock} Brettern");
             var back = Recipes.Match(Grid((1, saw), (4, block)), out int tool);
             Assert.True(back!.Output == new ItemStack(board, Boards.PerBlock) && tool == 1, $"{Name(block)}: die Säge holt sie wieder heraus und bleibt liegen");

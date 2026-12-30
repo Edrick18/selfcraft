@@ -245,9 +245,11 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(BuildBlocksLook))) await BuildBlocksLook(s); // Probe.BuildBlocks.cs
             if (s.Server is not null && Only is not null && Want(nameof(Stone31Ruins))) await Stone31Ruins(s); // Probe.Stone31.cs: dasselbe in den Ruinen
             if (s.Server is not null && Only is not null && Want(nameof(Stone31Look))) await Stone31Look(s); // Probe.Stone31.cs: weitere Baustoffe aus Stein, Erde und Holz
+            if (s.Server is not null && Only is not null && Want(nameof(OldWoodLook))) await OldWoodLook(s); // Probe.OldWood.cs: Möbel, Weg und Dach aus alten Brettern
             if (s.Server is not null && Only is not null && Want(nameof(WareRoofs))) await WareRoofs(s); // Probe.Wares.cs
             if (s.Server is not null && Only is not null && Want(nameof(WareClays))) await WareClays(s); // Probe.Wares.cs
             if (s.Server is not null && Only is not null && Want(nameof(WareSmall))) await WareSmall(s); // Probe.Wares.cs
+            if (s.Server is not null && Only is not null && Want(nameof(WareLittle))) await WareLittle(s); // Probe.Wares.Little.cs: kleine Laternen, Roste, Reittiere, Korallenarmband
             if (s.Server is not null && Only is not null && Want(nameof(WoodLook))) await WoodLook(s); // Probe.WoodLook.cs: die Holzsorten-Möbel
             if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);

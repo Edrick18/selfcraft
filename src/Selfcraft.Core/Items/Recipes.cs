@@ -118,7 +118,7 @@ public static class Recipes
         .. SleepRecipes(),
         .. BigGateRecipes.All(), // große Holztore (Recipes.BigGates.cs)
         .. LampRecipes(),
-        .. LanternItems.Recipes(), // Laternen aus allen Metallen: Rezeptnummern 43024–43125
+        .. LanternItems.Recipes(), // Laternen aus allen Metallen: Rezeptnummern 43024–43125, kleine 43130–43233
         .. Gratings.Recipes(), // Schamotteroste: Rezeptnummern 43126–43128
         .. HolderRecipes(),
         .. StoveRecipes(),
@@ -802,7 +802,20 @@ public static class Recipes
 
     public static Recipe? Get(int id) => All_.FirstOrDefault(r => r.Id == id);
 
-    /// <summary>Prüft beim Start, dass keine zwei Rezepte dieselben Zutaten haben (sonst wäre unklar, was herauskommt).</summary>
+    /// <summary>
+    /// Woran man ein Rezept im Raster erkennt. Ohne Form zählen nur die Zutaten; mit Form auch, wo sie liegen, auch seitenverkehrt: Silber über Gold ist
+    /// die Silberlaterne mit Goldfutter, umgekehrt die Goldlaterne mit Silberfutter.
+    /// </summary>
+    public static string KeyOf(Recipe r)
+    {
+        string Laid(bool mirror) => string.Join(",", r.Inputs.Select((input, i) => (Cell: r.SlotOf(i), input))
+            .Select(x => (Cell: mirror ? x.Cell / 3 * 3 + 2 - x.Cell % 3 : x.Cell, x.input)).OrderBy(x => x.Cell).Select(x => x.input));
+        string inputs = r.Shape is null ? string.Join(",", r.Inputs.OrderBy(i => i)) : Laid(false);
+        if (r.Shape is not null && Laid(true) is var turned && string.CompareOrdinal(turned, inputs) < 0) inputs = turned;
+        return inputs + "|" + string.Join(",", r.Tools) + "|" + r.Shape + (r.ByAmount ? "|" + string.Join(",", r.Amounts!) : "");
+    }
+
+    /// <summary>Prüft beim Start, dass keine zwei Rezepte im Raster gleich aussehen (sonst wäre unklar, was herauskommt).</summary>
     public static void CheckDistinct()
     {
         var seen = new Dictionary<string, int>();
@@ -813,8 +826,7 @@ public static class Recipes
             if (r.Inputs.Length is 0 || r.Inputs.Length + r.Tools.Length > GridSize)
                 throw new InvalidOperationException($"Rezept {r.Id}: {r.Inputs.Length} Zutaten");
             _ = r.Cells; // prüft die Form
-            string key = string.Join(",", r.Inputs.OrderBy(i => i)) + "|" + string.Join(",", r.Tools) + "|" + r.Shape
-                         + (r.ByAmount ? "|" + string.Join(",", r.Amounts!) : "");
+            string key = KeyOf(r);
             if (!seen.TryAdd(key, r.Id)) throw new InvalidOperationException($"Rezepte {seen[key]} und {r.Id} haben dieselben Zutaten");
         }
     }

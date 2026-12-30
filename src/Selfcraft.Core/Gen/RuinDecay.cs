@@ -5,8 +5,8 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Gen;
 
 /// <summary>
-/// Was die Zeit an einer Ruine tut, nachdem ihr Plan gebaut ist (deterministisch aus der Startzahl und der Stelle): Ein Teil der Bretter ist alt oder uralt
-/// geworden (Vintage Story: alte Bretter gibt es nur in Ruinen), von den Mauern ab der Bronzezeit sind Quader übrig, verwittert oder
+/// Was die Zeit an einer Ruine tut, nachdem ihr Plan gebaut ist (deterministisch aus der Startzahl und der Stelle): Ein Teil der Bretter ist alt oder uralt, ab der Bronzezeit sind es auch
+/// die Leitern (Vintage Story: alte Bretter gibt es nur in Ruinen), von den Mauern ab der Bronzezeit sind Quader übrig, verwittert oder
 /// gerissen, der Boden ist zertrampelt und der Kies voll Erde, in den Winkeln hängen ein paar Spinnennetze, und ab der Kupferzeit stecken in den
 /// Mauern verrostete Metallplatten (<see cref="Corroded"/>).
 /// </summary>
@@ -37,6 +37,9 @@ internal static class RuinDecay
             var (x, z) = plan.Local(p.X, p.Z); // gewürfelt wird im Plan: gedreht altert dasselbe Brett
             if (Trees.IsPlanks(id) && Hashing.Unit(plan.Seed + 977, x, p.Y, z) < Aged)
                 changes.Add((p, OldPlank(plan, x, p.Y, z)));
+            else if (plan.Def.Epoch >= Items.Epoch.Bronze && Ladders.Is(id) && Ladders.KindOf(id) == LadderKind.Stick
+                     && OldWood(Ladders.Make(LadderKind.Wood, Ladders.Facing(id)), plan.Seed, x, z) is var ladder && WoodVariants.Of(ladder) > 0)
+                changes.Add((p, ladder));
         }
         changes.AddRange(Ground(plan, blocks));
         changes.AddRange(Stones(plan, blocks));
@@ -44,6 +47,13 @@ internal static class RuinDecay
         changes.AddRange(Metal(plan, blocks, chests));
         changes.AddRange(Webs(plan, blocks, chests, markers));
         return [.. changes];
+    }
+
+    /// <summary>Eine Leiter aus Holz, wie sie nach langer Zeit aussieht: meistens alt oder uralt, übereinander immer gleich.</summary>
+    internal static ushort OldWood(ushort id, long seed, int x, int z)
+    {
+        double age = Hashing.Unit(seed + 995, x, 0, z);
+        return age < Aged ? WoodVariants.In(id, age < VeryAged * Aged ? WoodVariants.VeryAged : WoodVariants.Aged) : id;
     }
 
     /// <summary>

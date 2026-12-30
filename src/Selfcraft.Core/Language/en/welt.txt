@@ -175,6 +175,8 @@ Alter Warentisch
 	Old trestle table
 Alter Zeichentisch
 	Old drafting table
+Altes Bretterdach
+	Aged board roof
 Altes Heu
 	Old hay
 Altes Himmelbett
@@ -2105,6 +2107,9 @@ Kleiderständer
 	Coat stand
 Kleine alte Kiste
 	Small old crate
+# {0} name, {1} LiningNames[i % 4]
+Kleine {0} ({1})
+	Small {0} ({1})
 # {0} Names[type].Name
 Kleine {0}kristalle
 	Small {0} crystals

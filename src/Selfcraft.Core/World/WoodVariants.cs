@@ -8,25 +8,36 @@ namespace Selfcraft.Core.World;
 /// wie Zustände in Eiche und in derselben Reihenfolge. Eiche behält ihre alten Kennungen. Regeln fragen mit <see cref="Oak"/>, und was sie als
 /// Kennung zurückgeben, geht durch <see cref="Like"/>. Holzart wie in <see cref="Trees.AllPlanks"/> (0 ist Eiche).
 /// Die Anfänge je Familie sind vergeben und ändern sich nie; neue Familien bekommen dahinter einen eigenen (frei ab 30979).
+/// Hinter den zwölf Hölzern stehen alte (<see cref="Aged"/>) und uralte Bretter (<see cref="VeryAged"/>) mit eigenem Bereich ab 40800; es gibt sie nur
+/// in den Familien, die Vintage Story auch daraus kennt.
 /// </summary>
 public static class WoodVariants
 {
     public const int Woods = 12;
     public const ushort First = 30000, End = 30979;
 
-    /// <summary>Erste Kennung in Eiche, Zahl der Zustände (lückenlos hintereinander) und Anfang der elf anderen Hölzer.</summary>
-    private readonly record struct Family(ushort Oak, int States, ushort Start);
+    /// <summary>Alte und uralte Bretter als Holzart; <see cref="AllWoods"/> zählt sie mit.</summary>
+    public const int Aged = Woods, VeryAged = Woods + 1, AllWoods = Woods + 2;
+
+    /// <summary>Kennungen der Stücke aus alten Brettern, dahinter der Holzweg daraus (<see cref="Paths.Aged"/>).</summary>
+    public const ushort OldFirst = 40800, OldEnd = 40968;
+
+    /// <summary>
+    /// Erste Kennung in Eiche, Zahl der Zustände (lückenlos hintereinander) und Anfang der elf anderen Hölzer; dazu, wo die Stücke aus alten Brettern
+    /// beginnen und wie viele es gibt (0 keine, 1 nur alte, 2 auch uralte).
+    /// </summary>
+    private readonly record struct Family(ushort Oak, int States, ushort Start, ushort OldStart = 0, int Olds = 0);
 
     private static readonly Family[] Families =
     [
-        new(BlockIds.WoodDoor, Doors.States, 30000),
-        new(BlockIds.WoodHatch, Gates.HatchStates, 30176),
-        new(Ladders.ItemOf(LadderKind.Wood), 4, 30352),
-        new(Stowage.Crate, 8, 30803),
-        new(Shelves.Cupboard, 8, 30891),
-        new(DecoShelf.BookShelf0, DecoShelf.Types * 4, 30396),
-        new(DecoShelf.ScrollRack0, 4, 30572),
-        new(TrophyIds.Mount, TrophyIds.Shapes * 4, 30616),
+        new(BlockIds.WoodDoor, Doors.States, 30000, 40800, 2),
+        new(BlockIds.WoodHatch, Gates.HatchStates, 30176, 40832, 2),
+        new(Ladders.ItemOf(LadderKind.Wood), 4, 30352, 40864, 2),
+        new(Stowage.Crate, 8, 30803, 40960, 1),
+        new(Shelves.Cupboard, 8, 30891, 40880, 2),
+        new(DecoShelf.BookShelf0, DecoShelf.Types * 4, 30396, 40896, 2),
+        new(DecoShelf.ScrollRack0, 4, 30572, 40928, 2),
+        new(TrophyIds.Mount, TrophyIds.Shapes * 4, 30616, 40936, 2),
         new(TrophyIds.Figurehead, TrophyIds.FigureheadEnd - TrophyIds.Figurehead, 30748),
     ];
 
@@ -35,6 +46,7 @@ public static class WoodVariants
     [
         ("birch", "Birke"), ("pine", "Kiefer"), ("maple", "Ahorn"), ("larch", "Lärche"), ("walnut", "Walnuss"), ("acacia", "Akazie"),
         ("bald_cypress", "Sumpfzypresse"), ("redwood", "Mammutbaum"), ("kapok", "Kapok"), ("ebony", "Ebenholz"), ("purpleheart", "Purpurherz"),
+        ("aged_planks", "alten Brettern"), ("very_aged_planks", "uralten Brettern"),
     ];
 
     /// <summary>Schlüssel und Name einer Holzart (0 = Eiche).</summary>
@@ -42,7 +54,7 @@ public static class WoodVariants
 
     public static string NameOfWood(int wood) => wood <= 0 ? "Eiche" : Others[wood - 1].Name;
 
-    private static readonly (ushort Oak, byte Wood)[] Table = BuildTable();
+    private static readonly (ushort Oak, byte Wood)[] Table = BuildTable(), OldTable = BuildOldTable();
 
     private static (ushort Oak, byte Wood)[] BuildTable()
     {
@@ -54,20 +66,35 @@ public static class WoodVariants
         return table;
     }
 
+    private static (ushort Oak, byte Wood)[] BuildOldTable()
+    {
+        var table = new (ushort, byte)[OldEnd - OldFirst];
+        foreach (var f in Families)
+            for (int k = 0; k < f.Olds; k++)
+                for (int s = 0; s < f.States; s++)
+                    table[f.OldStart - OldFirst + k * f.States + s] = ((ushort)(f.Oak + s), (byte)(Aged + k));
+        return table;
+    }
+
+    /// <summary>Eintrag einer Kennung in einem der beiden Bereiche; leer, wenn sie zu keinem gehört.</summary>
+    private static (ushort Oak, byte Wood) At(ushort id) =>
+        id >= First && id < End ? Table[id - First] : id >= OldFirst && id < OldEnd ? OldTable[id - OldFirst] : default;
+
     // ---------------- Fragen an eine Kennung ----------------
 
-    /// <summary>Holzart einer Sortenkennung (1–11); 0 bei Eiche und allem anderen.</summary>
-    public static int Of(ushort id) => id >= First && id < End ? Table[id - First].Wood : 0;
+    /// <summary>Holzart einer Sortenkennung (1–11, <see cref="Aged"/>, <see cref="VeryAged"/>); 0 bei Eiche und allem anderen.</summary>
+    public static int Of(ushort id) => At(id).Wood;
 
     /// <summary>Derselbe Zustand in Eiche; andere Kennungen bleiben.</summary>
-    public static ushort Oak(ushort id) => id >= First && id < End && Table[id - First].Wood > 0 ? Table[id - First].Oak : id;
+    public static ushort Oak(ushort id) => At(id) is var (oak, wood) && wood > 0 ? oak : id;
 
-    /// <summary>Die Eichenkennung in diesem Holz; was zu keiner Familie gehört (und Holz 0), bleibt.</summary>
+    /// <summary>Die Eichenkennung in diesem Holz; was zu keiner Familie gehört (und Holz 0) oder was es aus alten Brettern nicht gibt, bleibt.</summary>
     public static ushort In(ushort oak, int wood)
     {
         if (wood <= 0) return oak;
         foreach (var f in Families)
-            if (oak >= f.Oak && oak < f.Oak + f.States) return (ushort)(f.Start + (wood - 1) * f.States + oak - f.Oak);
+            if (oak >= f.Oak && oak < f.Oak + f.States)
+                return wood < Woods ? (ushort)(f.Start + (wood - 1) * f.States + oak - f.Oak) : wood - Aged < f.Olds ? (ushort)(f.OldStart + (wood - Aged) * f.States + oak - f.Oak) : oak;
         return oak;
     }
 
@@ -77,11 +104,11 @@ public static class WoodVariants
     /// <summary>Gibt es diese Eichenkennung auch in anderen Hölzern?</summary>
     public static bool HasVariants(ushort oak) => In(oak, 1) != oak;
 
-    /// <summary>Alle Hölzer zu einer Kennung, Eiche zuerst; leer, wenn sie zu keiner Familie gehört.</summary>
-    public static IEnumerable<ushort> Family12(ushort id)
+    /// <summary>Alle Hölzer zu einer Kennung, Eiche zuerst, alte Bretter zuletzt; leer, wenn sie zu keiner Familie gehört.</summary>
+    public static IEnumerable<ushort> Kin(ushort id)
     {
         ushort oak = Oak(id);
-        return HasVariants(oak) ? Enumerable.Range(0, Woods).Select(w => In(oak, w)) : [];
+        return HasVariants(oak) ? Enumerable.Range(0, AllWoods).Where(w => w < Woods || In(oak, w) != oak).Select(w => In(oak, w)) : [];
     }
 
     /// <summary>Die Eichenkennungen aller Zustände aller Familien.</summary>
@@ -123,23 +150,35 @@ public static class WoodVariants
             while (list.Count < f.Start) list.Add(gap);
             for (int w = 1; w < Woods; w++)
                 for (int s = 0; s < f.States; s++)
-                {
-                    var oak = all[f.Oak + s];
-                    var (key, name) = Others[w - 1];
-                    list.Add(oak with
-                    {
-                        Id = (ushort)list.Count,
-                        Key = $"{oak.Key}_{key}",
-                        Name = NameOf(oak.Name, name),
-                        Drop = In(oak.Drop, w),
-                        TileTop = Tile(oak.TileTop, w),
-                        TileSide = Tile(oak.TileSide, w),
-                        TileBottom = Tile(oak.TileBottom, w),
-                        ItemTile = Tile(oak.ItemTile, w),
-                    });
-                }
+                    list.Add(InWood(all[f.Oak + s], (ushort)list.Count, w));
         }
         return [.. list];
+    }
+
+    /// <summary>Hängt die Stücke aus alten Brettern an, hinter die weiteren Baustoffe.</summary>
+    internal static BlockDef[] AppendOld(BlockDef[] all, BlockDef gap)
+    {
+        if (all.Length > OldFirst) throw new InvalidOperationException($"Stücke aus alten Brettern ab {OldFirst} überschneiden sich");
+        var old = Enumerable.Repeat(gap, OldEnd - OldFirst).ToArray();
+        for (int i = 0; i < old.Length; i++)
+            if (OldTable[i] is var (oak, wood) && wood > 0) old[i] = InWood(all[oak], (ushort)(OldFirst + i), wood);
+        return [.. all, .. Enumerable.Repeat(gap, OldFirst - all.Length), .. old];
+    }
+
+    private static BlockDef InWood(BlockDef oak, ushort id, int wood)
+    {
+        var (key, name) = Others[wood - 1];
+        return oak with
+        {
+            Id = id,
+            Key = $"{oak.Key}_{key}",
+            Name = NameOf(oak.Name, name),
+            Drop = In(oak.Drop, wood),
+            TileTop = Tile(oak.TileTop, wood),
+            TileSide = Tile(oak.TileSide, wood),
+            TileBottom = Tile(oak.TileBottom, wood),
+            ItemTile = Tile(oak.ItemTile, wood),
+        };
     }
 
     // ---------------- Kacheln ----------------
@@ -170,7 +209,7 @@ public static class WoodVariants
     private static int CrateTile(int k) => ContentPacks.Of(ContentId.Chests).FirstTile + k;
 
     /// <summary>So viele Kacheln kommen für die Hölzer dazu.</summary>
-    public static int ExtraTiles => OakTiles.Length * (Woods - 1);
+    public static int ExtraTiles => OakTiles.Length * (AllWoods - 1);
 
     private static Dictionary<int, int>? _tileIndex;
 
@@ -178,7 +217,7 @@ public static class WoodVariants
     public static int Tile(int oakTile, int wood)
     {
         if (wood <= 0) return oakTile;
-        if (oakTile == BlockRegistry.TilePlanks) return BlockRegistry.TilePlanks1 + wood - 1;
+        if (oakTile == BlockRegistry.TilePlanks) return BuildBlocks.PlanksTile(wood);
         _tileIndex ??= OakTiles.Select((t, k) => (Tile: t(), k)).ToDictionary(x => x.Tile, x => x.k);
         return _tileIndex.TryGetValue(oakTile, out int at) ? BlockRegistry.TileWood0 + (wood - 1) * OakTiles.Length + at : oakTile;
     }

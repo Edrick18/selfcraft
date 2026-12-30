@@ -43,6 +43,8 @@ public static class TradeTests
         foreach (var b in buyer.Buying.Where(b => b.Item == s.Item))
         {
             double asks = (double)Round(s.Price - s.PriceVar) / s.Lot, pays = (double)Round(b.Price + b.PriceVar) / b.Lot;
+            // Beutekrüge kosten auch in Vintage Story beim Schatzsucher weniger, als der Rohstoffhändler dafür gibt: der Lohn für den Weg zwischen beiden
+            if (Selfcraft.Core.Content.Explore.ExploreIds.IsJar(s.Item) && seller.Kind == TraderKind.TreasureHunter && buyer.Kind == TraderKind.Commodities) continue;
             if (pays > asks) bad.Add($"{s.Key}: {buyer.Name} zahlt {pays:0.##}, {seller.Name} verlangt {asks:0.##}");
         }
         Assert.True(bad.Count == 0, string.Join("; ", bad));

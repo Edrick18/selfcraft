@@ -201,7 +201,8 @@ public sealed partial class GameServer
             if (e.Removed || MountOf(e) is not { } m) continue;
             var passenger = PassengerOf(e.Id)?.Id ?? 0;
             if (e.Loot is { } loot) loot.Setting = passenger == 0 ? 0 : 1; // besetzt: Der Sitz geht nicht ab (Tacks.Locked)
-            var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0, passenger, Content.DecoBlankets.Code(m.Slots[Mounts.BlanketSlot]));
+            var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0, passenger, Content.DecoBlankets.Code(m.Slots[Mounts.BlanketSlot]),
+                m.Slots[Mounts.LanternSlot] is { IsEmpty: false } lamp ? lamp.Id : (ushort)0);
             foreach (var p in _players.Values)
             {
                 if (!p.KnownEntities.Contains(e.Id)) { _mountSent.Remove((p.Id, e.Id)); continue; }
@@ -445,7 +446,7 @@ public sealed partial class GameServer
     // ---------------- Für Tests und den Probelauf ----------------
 
     /// <summary>Für Tests: die Nummer als Reittier machen (ausgewachsen, halb zahm), gezäumt und gesattelt nach Wunsch, zahm nach Wunsch.</summary>
-    public void MakeMountForTest(int entity, Tack tack) => RunOnTick(() =>
+    public void MakeMountForTest(int entity, Tack tack, ushort lantern = 0) => RunOnTick(() =>
     {
         if (_entities.Get(entity) is not { Brain: not null } e) return;
         var m = MountOf(e) ?? MakeMount(e);
@@ -455,7 +456,7 @@ public sealed partial class GameServer
         m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyBags) != 0 ? Content.Chemistry.ChemistryItems.SturdySaddlebags : Tacks.Saddlebags, 1);
         m.Slots[Mounts.MedallionSlot] = (tack & Tack.Medallion) == 0 ? ItemStack.Empty : new ItemStack(Tacks.Medal(Mounts.DesignOf(tack)), 1);
         m.Slots[Mounts.PillionSlot] = (tack & Tack.Pillion) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyPillion) != 0 ? Tacks.SturdyPillion : Tacks.Pillion, 1);
-        m.Slots[Mounts.LanternSlot] = (tack & Tack.Lantern) == 0 ? ItemStack.Empty : new ItemStack(Lamps.ByKey("iron_lantern").First, 1);
+        m.Slots[Mounts.LanternSlot] = (tack & Tack.Lantern) == 0 ? ItemStack.Empty : new ItemStack(lantern != 0 ? lantern : Lamps.ByKey(LampKind.Lantern).First, 1);
         m.Tamed = (tack & Tack.Tamed) != 0;
         ResendEntity(e);
         SendMounts();

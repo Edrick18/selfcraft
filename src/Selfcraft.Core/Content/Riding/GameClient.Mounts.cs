@@ -14,6 +14,9 @@ public sealed partial class GameClient
     /// <summary>Welche Satteldecke jedes Reittier trägt (<see cref="Content.DecoBlankets.Code"/>).</summary>
     public Dictionary<int, byte> MountBlankets { get; } = new();
 
+    /// <summary>Welche Laterne jedes Reittier am Hals trägt (0: keine).</summary>
+    public Dictionary<int, ushort> MountLanterns { get; } = new();
+
     /// <summary>Das eigene Reittier (0: keines) und ob es gerade mit einem durchgeht.</summary>
     public int MountId { get; private set; }
     public bool MountWild { get; private set; }
@@ -46,6 +49,7 @@ public sealed partial class GameClient
             case MountStateMsg m:
                 MountStates[m.Entity] = (m.Tack, m.Rider, m.Passenger);
                 MountBlankets[m.Entity] = m.Blanket;
+                MountLanterns[m.Entity] = Tacks.IsLantern(m.Lantern) ? m.Lantern : (ushort)0;
                 break;
             case MountMarkMsg m:
                 MountMark = m.Has ? (m.X, m.Z) : null;

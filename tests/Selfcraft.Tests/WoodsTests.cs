@@ -120,7 +120,7 @@ public static class WoodsTests
         trough[0] = trough[2] = new ItemStack(Boards.OfPlanks(BlockIds.EbonyPlanks), 1);
         trough[4] = new ItemStack(Boards.OfPlanks(BlockIds.BirchPlanks), 1);
         Assert.True(Recipes.Match(trough)?.Output.Id == BlockIds.Trough, "Trog aus gemischten Brettern");
-        Assert.True(Recipes.Variants(Recipes.AnyBoard).Count() == 12 && Recipes.IngredientName(Recipes.AnyBoard) == "Brett (beliebig)", "zwölf Hölzer");
+        Assert.True(Recipes.Variants(Recipes.AnyBoard).Count() == 14 && Recipes.IngredientName(Recipes.AnyBoard) == "Brett (beliebig)", "zwölf Hölzer, dazu alte und uralte Bretter");
         Assert.True(FireRules.FuelSeconds(BlockIds.KapokPlanks) == FireRules.FuelSeconds(BlockIds.Planks), "Kapokbretter brennen wie Eiche");
 
         // Gestapelter Bambus aus vier Bündeln Bambusstangen

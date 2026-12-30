@@ -46,6 +46,11 @@ public static class RidingExtrasTests
         foreach (var (kind, variant) in new[] { (EntityKind.Wapiti, Livestock.Female), (EntityKind.Wapiti, Livestock.Male), (EntityKind.Deer, Livestock.Female) })
             foreach (var part in new[] { Tack.Pillion, Tack.Pillion | Tack.SturdyPillion, Tack.Lantern, Tack.Medallion, Tack.Medallion | Mounts.WithDesign(3) })
                 Assert.True(Selfcraft.Core.Figures.AnimalFigures.TackFor(kind, variant, part) is { Positions.Length: > 40 }, $"{kind} {variant}: {part} am Tier");
+        // jede Laterne in ihrem Metall und mit ihrem Futter, die kleine kleiner
+        var hung = new[] { Lanterns.Of(Metal.Iron), Lanterns.Of(Metal.Gold), Lanterns.Of(Metal.Gold, Lining.Silver), Lanterns.Of(Metal.Gold, small: true) }
+            .Select(k => Selfcraft.Core.Figures.AnimalFigures.LanternFor(EntityKind.Wapiti, Livestock.Female, k.First)).ToArray();
+        Assert.True(!hung[0].Average.SequenceEqual(hung[1].Average) && hung[2].Positions.Length > hung[1].Positions.Length, "Metall und Futter sind zu sehen");
+        Assert.True(hung[3].Positions.Length == hung[1].Positions.Length && hung[3].Positions.Min(p => p.Y) > hung[1].Positions.Min(p => p.Y), "die kleine hängt weniger tief");
         // Das Medaillon bleibt an der Stirn, auch beim Hirsch mit seinen Augsprossen
         foreach (var variant in (byte[])[Livestock.Female, Livestock.Male])
         {
@@ -204,7 +209,12 @@ public static class RidingExtrasTests
         game.Idle();
         game.A.ClickSlot(SlotArea.Container, Mounts.PillionSlot, 2);
         game.Wait(() => (server.MountForTest(deer)!.Value.Tack & Tack.Pillion) == 0, "leer geht er ab");
+        Assert.True(game.A.MountLanterns[deer] == Lamps.ByKey(LampKind.Lantern).First && game.B.MountLanterns[deer] == game.A.MountLanterns[deer], "beide sehen die eiserne");
         game.A.ClickSlot(SlotArea.Container, Mounts.LanternSlot, 2);
         game.Wait(() => server.MountForTest(deer)!.Value.Tack == Ready, "Laterne ab");
+        game.Wait(() => game.B.MountLanterns[deer] == 0, "auch für Bea");
+        ushort small = Lanterns.Of(Metal.Gold, Lining.Silver, true).First;
+        server.MakeMountForTest(deer, Ready | Tack.Lantern, small);
+        game.Wait(() => game.A.MountLanterns[deer] == small && game.B.MountLanterns[deer] == small, "die kleine goldene mit Silberfutter");
     }
 }

@@ -45,7 +45,7 @@ public static partial class TextureAtlas
     public static (byte R, byte G, byte B, byte A) Pixel(int tile, int x, int y)
     {
         tile = BaseTile(tile); // Abwandlungen (Teil 5) haben die Grundzeichnung ihres Grundbilds
-        if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood); // Möbel in anderen Hölzern
+        if (WoodVariants.Source(tile) is var (oak, wood)) return InWood(Pixel(oak, x, y), wood, x, y); // Möbel in anderen Hölzern
         if (WareTexel(tile, x * 2, y * 2) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
         if (BigGates.IsIconTile(tile)) return ModelIconCoarse(tile, x, y); // Symbole der großen Holztore
         if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete

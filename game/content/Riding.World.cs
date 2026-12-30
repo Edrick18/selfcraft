@@ -35,15 +35,16 @@ public partial class EntityRenderer
     /// <summary>Die Laternen an den Reittieren: Sie beleuchten Figuren, die nächste auch das Gelände.</summary>
     public void ShowMountLanterns(Vec3d eye)
     {
-        int level = BlockRegistry.Emission(Lamps.ByKey("iron_lantern").First);
+        int level = 0;
         Vec3d? near = null;
         double best = double.MaxValue;
         foreach (var (id, state) in _client.MountStates)
         {
-            if ((state.Tack & Tack.Lantern) == 0 || !_visuals.TryGetValue(id, out var v) || !v.IsAlive) continue;
+            if (_client.MountLanterns.GetValueOrDefault(id) is not (> 0 and var lantern) || !_visuals.TryGetValue(id, out var v) || !v.IsAlive) continue;
             var at = Mounts.LanternAt(v.Current, v.Yaw);
-            HandLights.Add((at, level));
-            if ((at - eye).Length is var far && far < best) (near, best) = (at, far);
+            int light = BlockRegistry.Emission(lantern);
+            HandLights.Add((at, light));
+            if ((at - eye).Length is var far && far < best) (near, best, level) = (at, far, light);
         }
         if (near is null && !_mountLampLit) return;
         _mountLampLit = near is not null;
@@ -55,7 +56,7 @@ public partial class EntityRenderer
         foreach (var (id, state) in _client.MountStates)
             if (_visuals.TryGetValue(id, out var v) && v.Animal is { } animal && v.IsAlive)
             {
-                animal.Wear(state.Tack, _client.MountBlankets.GetValueOrDefault(id));
+                animal.Wear(state.Tack, _client.MountBlankets.GetValueOrDefault(id), _client.MountLanterns.GetValueOrDefault(id));
                 animal.Ridden = state.Rider != 0 || id == _client.MountId;
                 animal.Own = id == _client.MountId;
             }
@@ -73,7 +74,7 @@ internal sealed partial class AnimalRig
 
     private static readonly Tack[] Parts =
     [
-        Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags, Tack.Pillion, Tack.Pillion | Tack.SturdyPillion, Tack.Lantern,
+        Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags, Tack.Pillion, Tack.Pillion | Tack.SturdyPillion,
         .. Enumerable.Range(0, Selfcraft.Core.Content.Riding.Tacks.Medals.Length).Select(d => Tack.Medallion | Mounts.WithDesign(d)),
     ];
 
@@ -105,9 +106,10 @@ internal sealed partial class AnimalRig
     /// <summary>Welche Satteldecke zu sehen ist (0: keine).</summary>
     public byte Blanket { get; private set; }
 
-    public void Wear(Tack tack, byte blanket = 0)
+    public void Wear(Tack tack, byte blanket = 0, ushort lantern = 0)
     {
         if (blanket != Blanket) WearBlanket(blanket);
+        if (lantern != Lantern) WearLantern(lantern);
         tack &= ~Tack.Tamed;
         if (tack == Worn && (tack == Tack.None || _tack.Count > 0)) return;
         Worn = tack;
@@ -144,6 +146,24 @@ internal sealed partial class AnimalRig
         if (!BlanketMeshes.TryGetValue(key, out var entry))
             BlanketMeshes[key] = entry = AnimalFigures.BlanketFor(_who.Kind, _who.Variant, blanket) is { } figure ? AnimalMeshes.Build(figure) : null;
         if (entry is not null) _blanket = Dress(entry);
+    }
+
+    private static readonly Dictionary<(EntityKind Kind, byte Variant, ushort Lantern), AnimalMeshes.Entry> LanternMeshes = new();
+
+    private MeshInstance3D? _lantern;
+
+    /// <summary>Welche Laterne am Hals zu sehen ist (0: keine).</summary>
+    public ushort Lantern { get; private set; }
+
+    private void WearLantern(ushort lantern)
+    {
+        Lantern = lantern;
+        _lantern?.QueueFree();
+        _lantern = null;
+        if (lantern == 0) return;
+        var key = (_who.Kind, _who.Variant, lantern);
+        if (!LanternMeshes.TryGetValue(key, out var entry)) LanternMeshes[key] = entry = AnimalMeshes.Build(AnimalFigures.LanternFor(_who.Kind, _who.Variant, lantern));
+        _lantern = Dress(entry);
     }
 
     private static AnimalMeshes.Entry? TackMesh(EntityKind kind, byte variant, Tack part, bool onBlanket)

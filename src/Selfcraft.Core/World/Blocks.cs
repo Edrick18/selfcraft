@@ -1391,12 +1391,14 @@ public static partial class BlockRegistry
             .. Shapes.MoreDefs(all, BuildBlocks.Defs().Concat(MoreBlocks.Defs()).Concat(ContentPacks.All.SelectMany(p => p.Blocks())), gap)];
         all = BuildBlocks.Append(all, gap);
         all = MoreBlocks.Append(all, gap); // weitere Baustoffe aus Stein, Erde und Holz (40000–41999, World/MoreBlocks.cs)
+        all = [.. WoodVariants.AppendOld(all, gap), .. WeatherPack.AgedPaths()]; // Türen, Leitern, Regale und Holzweg aus alten Brettern (40800–40969)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Furnish)], all.Select(x => x.Key))) // Möbel und Metall (42000–43999, Content/Furnish)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = Nature.Append(all, gap); // Natur (44000–45999, World/Nature.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.Roofs2From - all.Length), .. Roofs.MoreDefs(gap)]; // zweiter Dachbereich (46000–46511)
         all = Clays.Append(all, gap); // farbige Keramik (46512–46719, World/Clays.cs)
         all = [.. all, .. Lanterns.Defs(), .. Gratings.Defs()]; // Laternen aus allen Metallen, mit Futter (46720–47025, World/Lanterns.cs), Schamotteroste (47026–47028, World/Gratings.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, Lanterns.SmallFirst - all.Length), .. Lanterns.SmallDefs()]; // kleine Laternen (47040–47351)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;

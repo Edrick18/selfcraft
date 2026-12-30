@@ -149,7 +149,8 @@ public static partial class TextureAtlas
     }
 
     /// <summary>Wo auf der Kachel eines Bretterblocks der Stoß dieses Bretts (von oben gezählt) liegt, in Bildpunkten.</summary>
-    public static int BoardJoint(int tile, int plank) => (int)(Hashing.Unit(tile * 101, plank, 0, 8) * 32);
+    public static int BoardJoint(int tile, int plank) => (int)(32 * (tile == Content.JoineryPack.OldPlanksTile(0) ? Hashing.Unit(13100, plank, 0, 1) // alte Bretter: OldPlank
+        : tile == Content.JoineryPack.OldPlanksTile(1) ? Hashing.Unit(13130, plank, 0, 1) : Hashing.Unit(tile * 101, plank, 0, 8)));
 
     /// <summary>
     /// Bretter nebeneinander: <paramref name="along"/> läuft mit der Faser, <paramref name="across"/> über die Bretter, jedes <paramref name="board"/> Bildpunkte
