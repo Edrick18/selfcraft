@@ -47,15 +47,17 @@ public sealed partial class GameServer
         if (crafters.Count > 0 && (view.Watch || view.Asked != 0))
         {
             var (stock, tools) = StockOf(net);
-            long sum = Checksum(stock, tools);
+            var machines = MachinesOf(net);
+            var kinds = machines.Keys.ToHashSet();
+            long sum = Checksum(stock, tools, machines);
             if (view.Asked != 0 && sum != view.MostStock)
             {
-                view.Most = (int)new CraftPlanner(stock, tools).Most(view.Asked, Cells.MaxAmount);
+                view.Most = (int)new CraftPlanner(stock, tools, kinds).Most(view.Asked, Cells.MaxAmount);
                 view.MostStock = sum;
             }
             if (view.Watch && sum != view.ListStock && view.Run is null)
             {
-                view.Run = (new CraftPlanner(stock, tools), new Queue<ushort>(CraftBook.Reachable(stock.Where(x => x.Value > 0).Select(x => x.Key), tools)), []);
+                view.Run = (new CraftPlanner(stock, tools, kinds), new Queue<ushort>(CraftBook.Reachable(stock.Where(x => x.Value > 0).Select(x => x.Key), tools, kinds)), []);
                 view.ListStock = sum;
             }
         }
@@ -63,7 +65,7 @@ public sealed partial class GameServer
         bool on = crafters.Any(p => Electrics.IsOn(_world.GetBlock(p)));
         var orders = _orders.Where(o => at.Contains(o.Home)).OrderBy(o => o.Keep).ThenBy(o => o.Id)
             .Select(o => new CraftOrderInfo(o.Id, o.Item, o.Wanted, (int)System.Math.Min(int.MaxValue, o.Keep ? CountIn(net, o.Item) : o.Done), o.Keep,
-                !on ? "Fertiger ohne Strom" : o.Info)).ToArray();
+                !on ? "Fertiger ohne Strom" : o.Shown)).ToArray();
         var msg = new CraftStateMsg(net.Cells.Count, crafters.Count, orders, crafters.Count == 0 ? (ushort)0 : view.Asked, view.Asked == 0 ? 0 : view.Most);
         if (!force && msg.Equals(view.Last)) return;
         view.Last = msg;
@@ -105,13 +107,13 @@ public sealed partial class GameServer
         var orders = _orders.Where(o => crafters.Contains(o.Home));
         switch (m.Action)
         {
-            case CraftAction.Ask when m.Item == 0 || CraftBook.CanMake(m.Item):
+            case CraftAction.Ask when m.Item == 0 || CanOrder(m.Item):
                 (view.Asked, view.MostStock) = (m.Item, -1);
                 break;
-            case CraftAction.Order when CraftBook.CanMake(m.Item) && m.Count is > 0 and <= Cells.MaxAmount:
+            case CraftAction.Order when CanOrder(m.Item) && m.Count is > 0 and <= Cells.MaxAmount:
                 AddOrder(crafters[0], m.Item, m.Count, keep: false);
                 break;
-            case CraftAction.Keep when CraftBook.CanMake(m.Item) && m.Count is >= 0 and <= Cells.MaxAmount:
+            case CraftAction.Keep when CanOrder(m.Item) && m.Count is >= 0 and <= Cells.MaxAmount:
                 if (orders.FirstOrDefault(o => o.Keep && o.Item == m.Item) is not { } rule)
                 {
                     if (m.Count > 0) AddOrder(crafters[0], m.Item, m.Count, keep: true);

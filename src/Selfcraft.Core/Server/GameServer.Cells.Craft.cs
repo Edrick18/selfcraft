@@ -57,6 +57,11 @@ public sealed partial class GameServer
 
         /// <summary>Was fehlt, leer, wenn nichts.</summary>
         public string Info { get; set; } = "";
+
+        /// <summary>Welche Maschine für ihn gerade steht, leer, wenn keine (GameServer.Cells.Machines.cs).</summary>
+        public string Halt { get; set; } = "";
+
+        public string Shown => Halt.Length > 0 ? Halt : Info;
     }
 
     private sealed record CraftJob(CraftRecipe Recipe, int Order, bool Final);
@@ -148,12 +153,18 @@ public sealed partial class GameServer
 
     private void TickCrafters()
     {
-        if (_orders.Count == 0 && _jobs.Count == 0 && _plans.Count == 0 && _workTick % (CrafterTicks * 10) != CrafterTicks / 2) return;
+        if (_orders.Count == 0 && _jobs.Count == 0 && _machineJobs.Count == 0 && _plans.Count == 0 && _workTick % (CrafterTicks * 10) != CrafterTicks / 2) return;
         foreach (var p in _jobs.Keys.Where(p => Loaded(p) && !Cells.IsCrafter(_world.GetBlock(p))).ToList()) _jobs.Remove(p);
         foreach (var o in _orders.ToList())
             if (Loaded(o.Home) && !Cells.IsCrafter(_world.GetBlock(o.Home))) MoveOrder(o);
+        foreach (var j in _machineJobs.Values.ToList()) // sein Fertiger ist weg: Der nächste, an dessen Lager die Maschine hängt, übernimmt sie; gibt es keinen, ist sie frei
+        {
+            if (!Loaded(j.Home) || !Loaded(j.Pos) || Cells.IsCrafter(_world.GetBlock(j.Home))) continue;
+            if (_active.Where(p => Cells.IsCrafter(_world.GetBlock(p)) && MachinesOf(CraftNetAt(p).Net).Values.Any(l => l.Contains(j.Pos))).Select(p => (BlockPos?)p).FirstOrDefault() is { } heir) j.Home = heir;
+            else Forget(j);
+        }
 
-        var homes = _orders.Select(o => o.Home).ToHashSet();
+        var homes = _orders.Select(o => o.Home).Concat(_machineJobs.Values.Select(j => j.Home)).ToHashSet();
         var busy = _active.Where(p => Cells.IsCrafter(_world.GetBlock(p)) && Loaded(p)
             && (homes.Contains(p) || _jobs.ContainsKey(p) || _containers.TryGetValue(p, out var c) && !c.IsEmpty)).OrderBy(p => (p.X, p.Y, p.Z)).ToList();
         var seen = new HashSet<BlockPos>();
@@ -185,6 +196,10 @@ public sealed partial class GameServer
             if (box.IsEmpty && Electrics.IsOn(_world.GetBlock(p))) free.Add(box);
         }
 
+        var machines = MachinesOf(net);
+        bool powered = crafters.Any(p => Electrics.IsOn(_world.GetBlock(p)));
+        if (powered) ServeMachines(net, crafters, machines);
+
         var at = crafters.ToHashSet();
         var orders = _orders.Where(o => at.Contains(o.Home)).OrderBy(o => o.Keep).ThenBy(o => o.Id).ToList();
         if (orders.Count == 0)
@@ -196,12 +211,14 @@ public sealed partial class GameServer
         if (plan.Run is not null) return; // wird gerade gerechnet
         plan.Steps.RemoveAll(s => s.Runs <= 0 || !_orders.Contains(s.Order));
         var (stock, tools) = StockOf(net);
+        if (powered) AssignMachines(net, crafters[0], plan, machines, stock, tools);
+        bool runs = _machineJobs.Values.Any(j => at.Contains(j.Home));
         while (!plan.Dirty && free.Count > 0 && plan.Steps.Count > 0)
         {
             var step = NextStep(plan.Steps, stock, tools);
             if (step is null)
             {
-                if (!crafters.Any(_jobs.ContainsKey)) plan.Dirty = true; // jemand hat etwas herausgenommen: neu überlegen
+                if (!runs && !crafters.Any(_jobs.ContainsKey)) plan.Dirty = true; // jemand hat etwas herausgenommen: neu überlegen
                 break;
             }
             var box = free[^1];
@@ -213,11 +230,13 @@ public sealed partial class GameServer
             }
             if (--step.Runs <= 0) plan.Steps.Remove(step);
         }
-        long sum = Checksum(stock, tools);
+        long sum = Checksum(stock, tools, machines);
         if (!plan.Dirty && (plan.Steps.Count > 0 || sum == plan.Stock) || _workTick - plan.At < ReplanTicks) return;
-        var planner = new CraftPlanner(stock, tools);
+        var planner = new CraftPlanner(stock, tools, machines.Keys.ToHashSet());
         foreach (var p in crafters)
             if (_jobs.TryGetValue(p, out var job)) planner.Add(job.Recipe.Output, job.Recipe.Count);
+        foreach (var j in _machineJobs.Values)
+            if (at.Contains(j.Home)) planner.Add(j.Recipe.Output, InMachine(j));
         plan.Run = new PlanRun(planner, orders);
         plan.Steps = [];
         plan.Dirty = false;
@@ -231,6 +250,7 @@ public sealed partial class GameServer
         PlannedStep? best = null;
         foreach (var s in steps)
         {
+            if (s.Step.Recipe.Way is not null) continue; // den macht eine Maschine
             if (best is not null && best.Order != s.Order) break; // die Schritte eines Auftrags liegen beieinander
             if (HasAll(s.Step, stock, tools)) best = s;
         }
@@ -381,8 +401,14 @@ public sealed partial class GameServer
 
     private void PlanOrder(PlanRun run, CraftOrder order)
     {
+        if (HasFarMachine(order)) // geplant wird, wenn sie wieder da ist: Dann zählt der Plan andere Maschinen und rechnet von selbst neu
+        {
+            order.Info = "";
+            return;
+        }
         long rest = order.Keep ? order.Wanted - run.Planner.Stock(order.Item)
-            : order.Wanted - order.Done - _jobs.Values.Where(j => j.Final && j.Order == order.Id).Sum(j => (long)j.Recipe.Count);
+            : order.Wanted - order.Done - _jobs.Values.Where(j => j.Final && j.Order == order.Id).Sum(j => (long)j.Recipe.Count)
+                - _machineJobs.Values.Where(j => j.Final && j.Order == order.Id).Sum(InMachine);
         order.Info = "";
         if (rest <= 0) return;
         var steps = new List<CraftStep>();
@@ -393,6 +419,9 @@ public sealed partial class GameServer
 
     // ---------------- Aufträge ----------------
 
+    /// <summary>Gibt es dafür einen Weg, im Raster oder an einer Maschine?</summary>
+    private static bool CanOrder(ushort item) => CraftBook.CanMake(item) || MachineBook.CanMake(item);
+
     private void AddOrder(BlockPos home, ushort item, int count, bool keep)
     {
         _orders.Add(new CraftOrder { Id = _nextOrder++, Item = item, Wanted = count, Keep = keep, Home = home });
@@ -402,6 +431,7 @@ public sealed partial class GameServer
     private void CancelOrder(CraftOrder order)
     {
         _orders.Remove(order);
+        RecallMachines(order.Id);
         foreach (var p in _jobs.Where(j => j.Value.Order == order.Id).Select(j => j.Key).ToList())
         {
             _jobs.Remove(p);
@@ -441,7 +471,7 @@ public sealed partial class GameServer
     {
         CraftBook.CanMake(0); // das Rezeptbuch jetzt aufstellen, nicht erst mitten im Spiel in einem Takt
         foreach (var o in storage.LoadOrders())
-            if (ItemRegistry.Known(o.Item) && CraftBook.CanMake(o.Item) && o.Wanted is > 0 and <= Cells.MaxAmount)
+            if (ItemRegistry.Known(o.Item) && CanOrder(o.Item) && o.Wanted is > 0 and <= Cells.MaxAmount)
                 _orders.Add(new CraftOrder { Id = _nextOrder++, Item = o.Item, Wanted = o.Wanted, Done = System.Math.Max(0, o.Done), Keep = o.Keep, Home = new(o.X, o.Y, o.Z) });
     }
 
@@ -454,7 +484,7 @@ public sealed partial class GameServer
     public (ushort Item, int Wanted, int Done, bool Keep, string Info)[] OrdersForTest()
     {
         (ushort, int, int, bool, string)[] result = [];
-        RunOnTick(() => result = [.. _orders.Select(o => (o.Item, o.Wanted, o.Done, o.Keep, o.Info))]);
+        RunOnTick(() => result = [.. _orders.Select(o => (o.Item, o.Wanted, o.Done, o.Keep, o.Shown))]);
         return result;
     }
 
@@ -478,4 +508,10 @@ public sealed partial class GameServer
 
     /// <summary>Für Tests und den Probelauf: Auftrag oder Vorrat am Lager, das an diesem Fertiger hängt.</summary>
     public void OrderForTest(BlockPos crafter, ushort item, int count, bool keep = false) => RunOnTick(() => AddOrder(crafter, item, count, keep));
+
+    /// <summary>Für Tests: alle Aufträge abbrechen.</summary>
+    public void CancelOrdersForTest() => RunOnTick(() =>
+    {
+        foreach (var order in _orders.ToList()) CancelOrder(order);
+    });
 }

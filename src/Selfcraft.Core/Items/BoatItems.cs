@@ -72,6 +72,7 @@ public static class BoatItems
         ItemIds.Sailcloth => "Festes, gefettetes Tuch aus Leinen für den Fischkutter.",
         ItemIds.TrawlNet => "Hängt am Heck des Fischkutters und fängt in Fahrt.",
         ItemIds.Propeller => "Treibt Elektroboot und Tragflügelboot an.",
+        Content.LateIds.RubberBoat => $"Zusammengepackt passt es in ein Feld. Im Wasser ist es gleich fertig und trägt {Boats.Get(BoatKind.Rubber).Seats.Length} Leute, die Riemen sind dran. Ein Linksklick packt es wieder ein.",
         _ when Boats.OfItem(id) is { } boat => KeelHelp(boat),
         _ => "",
     };

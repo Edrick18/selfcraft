@@ -10,6 +10,11 @@ Auf brennende Feuerstelle, Esse oder Brenngrube gegossen, geht das Feuer aus. Au
 	Poured on a burning campfire, forge or pit kiln, the fire goes out. It also puts out flames around.
 auf feuchten Wiesen und Lichtungen in milder Gegend
 	in damp meadows and clearings in mild country
+Auf fremdem Land lassen beide die Felder in Ruhe.
+	On other players' land both leave the fields alone.
+# {0} FieldMachines.TableSheaves
+Auf ihrem Tisch sammeln sich die Garben. Sind es {0}, wirft sie das Bündel hinter sich ab. Rechtsklick mit leerer Hand nimmt den Rest vom Tisch.
+	Sheaves collect on its table. When there are {0}, it drops the bundle behind it. Right-click with an empty hand takes the rest off the table.
 auf offenem, nicht zu nassem Land
 	on open land that is not too wet
 auf Wiesen in warmer, feuchter Gegend
@@ -20,6 +25,11 @@ Auf Wiesen, in Wäldern und im Gebirge stehen Blumen in Flecken einer Art. Jede 
 	Flowers grow in patches of one kind in meadows, forests and mountains. Each has its climate: to find one, go where it is as warm, as wet and as wooded as it likes.
 Aus Ton geformt; in der Brenngrube wird sie dicht.
 	Formed from clay; a pit kiln makes it watertight.
+# {0} FieldMachines.Rows, {1} FieldMachines.DrillUses
+Beide arbeiten {0} Felder breit und halten {1} Felder.
+	Both work {0} blocks wide and last for {1} blocks of field.
+Bienen in der Nähe machen das Feld dichter: Dann gibt eine Pflanze manchmal zwei Garben.
+	Bees nearby make the field denser: a plant then sometimes gives two sheaves.
 Bienen sammeln daran wie an jeder Blume
 	Bees gather from it as from any flower
 Blaue Lupine
@@ -28,8 +38,17 @@ Blume|Wächst
 	Flower|Grows
 Buschig, mit silbrig grünen, geschlitzten Blättern und Rispen kleiner bräunlicher Knospen.
 	Bushy, with silvery green cut leaves and sprays of small brownish buds.
+Die Garben liegen im Gestell der Winde. Rechtsklick mit leerer Hand oder ein Greifer nimmt sie; ist es voll, wartet sie.
+	The sheaves lie in the rack of the winch. Right-click with an empty hand or a grabber takes them; when it is full, the winch waits.
 Die rechte Taste gedrückt halten gießt: Das Feld unter dem Blick (oder unter der Pflanze) wird in zwei Sekunden ganz nass, die vier daneben dreimal so langsam.
 	Holding the right button pours: the field you look at (or the one under the plant) is fully wet after two seconds, the four next to it three times as slowly.
+# {0} Name(BlockIds.FieldWinch), {1} Name(BlockIds.RopeSheave), {2} FieldMachines.ShortestStrip, {3} FieldMachines.LongestStrip
+Die {0} mäht ohne Tier. Stell sie an den Rand des Felds, auf die Höhe der Pflanzen, und gegenüber eine {1}: {2} bis {3} Blöcke weit weg, dazwischen eben und frei.
+	The {0} reaps without an animal. Put it at the edge of the field, level with the plants, and a {1} opposite: {2} to {3} blocks away, with flat and clear ground in between.
+Dreschen
+	Threshing
+Durch die Rohre passt fast alles. Zu groß sind Maniok, Ananas und Kürbis.
+	Almost everything fits through the tubes. Cassava, pineapple and pumpkin are too big.
 Dünne Halme mit lockeren, rötlichen Rispen.
 	Thin stalks with loose, reddish plumes.
 Edelweiß
@@ -42,10 +61,20 @@ Ein gebogener Stängel mit hängenden blauvioletten Glocken über schmalen Blät
 	An arching stem with hanging violet-blue bells above narrow leaves.
 Ein hoher Stängel voller kleiner orangeroter Schalenblüten.
 	A tall stem full of small orange-red cup flowers.
+# {0} FieldMachines.ThreshSeconds:0, {1} Name(ItemIds.DryGrass)
+Eine Garbe braucht {0} Sekunden und gibt so viel wie die Pflanze von Hand, dazu Stroh ({1}); Flachs gibt Fasern.
+	A sheaf takes {0} seconds and gives as much as the plant does by hand, plus straw ({1}); flax gives fibers.
 Eine hohe Kerze aus kleinen Schmetterlingsblüten über gefingerten Blättern.
 	A tall spike of small pea flowers above fingered leaves.
+Feldmaschinen
+	Field machines
 Färberwaid
 	Woad
+Für ein breites Feld stehen mehrere Winden im Abstand von drei Blöcken an derselben Achse.
+	For a wide field, place several winches three blocks apart on the same axle.
+# {0} Name(BlockIds.Thresher), {1} FieldMachines.SheavesIn
+Garben kommen in die {0}: Rechtsklick legt bis zu {1} auf, eine Sorte zur Zeit.
+	Sheaves go into the {0}: right-click loads up to {1}, one kind at a time.
 Gegliederte grüne Halme mit dunklen Knoten und Quirlen dünner Äste, ohne Blüten.
 	Jointed green stalks with dark nodes and whorls of thin branches, without flowers.
 Geisterpfeife
@@ -64,6 +93,8 @@ Graugrüne Stängel mit runden Blättern und lockeren, blassvioletten Blütenqui
 	Grey-green stems with round leaves and loose whorls of pale violet flowers.
 Hasenglöckchen
 	Bluebell
+Hinter dem Rind
+	Behind the cattle
 Hoch, mit langen blaugrünen Blättern und Wolken kleiner gelber Blüten.
 	Tall, with long blue-green leaves and clouds of small yellow flowers.
 Hoch, mit lockeren Dolden aus winzigen weißen Blüten auf dünnen Strahlen.
@@ -89,6 +120,13 @@ Katzenminze
 	Catmint
 Maiglöckchen
 	Lily of the valley
+Mit Eisen und Zahnrädern wird aus Handarbeit eine Fahrt übers Feld: säen, mähen und dreschen.
+	Iron and gears turn hand work into a drive across the field: sowing, reaping and threshing.
+# {0} FieldMachines.ThresherDemand
+Mit leerer Hand die rechte Taste halten dreht die Kurbel. Eine Welle von links oder rechts ({0} Kraft) nimmt dir das ab; mehrere Maschinen stehen nebeneinander an derselben Achse.
+	Holding the right mouse button with an empty hand turns the crank. A shaft from the left or right ({0} shaft power) does it for you; several machines can stand side by side on the same axle.
+Mähen am Seil
+	Reaping on a rope
 Niedrig, mit vielen winzigen himmelblauen Blüten und gelbem Auge.
 	Low, with many tiny sky-blue flowers with a yellow eye.
 nur im Gebirge, in kühler Gegend
@@ -101,6 +139,11 @@ Osterglocke
 	Daffodil
 Rechte Taste halten gießt: Das Feld unter dem Blick wird in zwei Sekunden nass, die vier daneben langsamer. Löscht auch Feuer.
 	Holding the right button pours: the field you look at is wet after two seconds, the four next to it more slowly. Also puts out fire.
+# {0} Name(reaper)
+Rechtsklick mit der {0} hängt sie ans Seil.
+	Right-click with the {0} hangs it on the rope.
+Rechtsklick unten auf den Kasten nimmt Korn und Stroh heraus. Greifer und Trichter legen Garben nach und holen das Gedroschene ab.
+	Right-click the box at the bottom to take out grain and straw. Grabbers and hoppers add sheaves and collect what has been threshed.
 Rosa Geisterpfeife
 	Pink ghost pipe
 Rote Geisterpfeife
@@ -129,6 +172,9 @@ Vergissmeinnicht
 	Forget-me-not
 Violette Lupine
 	Purple lupine
+# {0} FieldMachines.WinchDemand
+Von der Seite kommt eine Welle, etwa von einer Dampfmaschine ({0} Kraft). Sobald in den drei Reihen etwas reif ist, fährt sie los, mäht bis zur Rolle und holt die Maschine zurück. In Ruhe braucht sie keine Kraft.
+	A shaft comes from the side, for example from a steam engine ({0} shaft power). As soon as something in the three rows is ripe, it sets off, reaps up to the sheave and brings the machine back. At rest it needs no power.
 Wachsbleiche Stängel mit je einer nickenden Blüte, ohne ein grünes Blatt; abgepflückt zerfällt sie.
 	Waxy pale stems, each with one nodding flower and not a single green leaf; it crumbles when picked.
 Weiße Lupine
@@ -149,3 +195,12 @@ Zwei breite Blätter und ein Bogen kleiner weißer Glöckchen.
 # {0} ItemRegistry.Get(Full).Name, {1} (s.Data + 9) / 10
 {0} (noch {1} s)
 	{0} ({1} s left)
+# {0} Name(drill), {1} Name(reaper), {2} Name(ItemIds.Plow)
+{0} und {1} hängst du wie den {2} mit Rechtsklick an ein Tier im Halfter und gehst hinterher. Sie sind schwer: Nur ein Rind zieht sie.
+	Hitch the {0} and the {1} to an animal in a halter with a right-click, like the {2}, and walk behind. They are heavy: only cattle can pull them.
+# {0} Name(drill), {1} FieldMachines.SeedBox
+{0}: Rechtsklick mit Saatgut füllt den Kasten, {1} Körner einer Sorte. Sie sät nur auf offenen Acker und nichts, was bei diesem Wetter erfriert oder verdorrt.
+	{0}: right-click with seed fills the box, {1} seeds of one kind. It only sows on open farmland, and nothing that would freeze or wither in this weather.
+# {0} Name(reaper)
+{0}: Sie schneidet nur, was reif ist und auf einem Halm steht. Rüben, Kohl und Kräuter lässt sie stehen, ebenso alles Unreife.
+	{0}: it only cuts what is ripe and stands on a stalk. It leaves root crops, cabbage and herbs standing, as well as anything unripe.

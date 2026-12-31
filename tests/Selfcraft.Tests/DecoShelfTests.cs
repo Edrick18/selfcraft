@@ -169,14 +169,14 @@ public static class DecoShelfTests
     [Test]
     public static void BlanketsAreSewnAndHaveAPlaceOfTheirOwn()
     {
-        Assert.Equal(10, DecoBlankets.Count, "neun zum Nähen, die Wolldecke vom Händler");
+        Assert.Equal(10, DecoBlankets.Count, "neun aus Leinen, die Wolldecke aus Wollstoff oder vom Händler");
         for (int k = 0; k < DecoBlankets.Count; k++)
         {
             ushort id = DecoBlankets.Of(k);
             Assert.True(ItemRegistry.Exists(id) && ItemRegistry.MaxStack(id) == DecoBlankets.Stack, $"{ItemRegistry.Get(id).Name}: acht im Stapel");
             Assert.True(Models.ItemForm(id) is { Count: > 0 }, "mit Form");
             Assert.Equal((byte)(k + 1), DecoBlankets.Code(new ItemStack(id, 1)), "Zahl für die Leitung");
-            Assert.Equal(k < 9, Recipes.All.Any(r => r.Output.Id == id), $"{ItemRegistry.Get(id).Name}: Rezept oder Handel");
+            Assert.True(Recipes.All.Any(r => r.Output.Id == id), $"{ItemRegistry.Get(id).Name}: lässt sich nähen");
             Assert.True(Tacks.Is(id) && Tacks.Fits(Mounts.BlanketSlot, id) && !Tacks.Fits(Mounts.SaddleSlot, id) && !Tacks.Fits(Mounts.BagsSlot, id), "nur ins eigene Feld");
             foreach (var kind in new[] { EntityKind.Wapiti, EntityKind.Deer })
                 Assert.True(AnimalFigures.BlanketFor(kind, Livestock.Female, DecoBlankets.Code(new ItemStack(id, 1))) is not null, "Figur für jedes Reittier");

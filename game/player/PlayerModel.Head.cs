@@ -36,6 +36,8 @@ internal static partial class PlayerShapes
         {
             ArmorForm.Welding => new(1.755f, 1.0f, true, false, 1.768f),
             ArmorForm.Splinter => new(1.75f, 1.64f, true, false, 1.768f),
+            ArmorForm.Diving => new(1.4f, 1.4f, true, true, 1.72f), // Content/Late: rundum geschlossen
+            ArmorForm.Titan => new(1.75f, 1.56f, true, false, 1.768f),
             _ => new(1.76f, 1.64f, true, false, 1.77f),
         } : helm.Form != ArmorForm.Plate && helm.HasOuter ? new(1.75f, 1.56f, true, false, 1.77f) : helm.Plate?.Style switch
         {

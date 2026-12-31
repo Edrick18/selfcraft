@@ -30,10 +30,10 @@ public static class DamageTypes
         if (tool is null) return DamageType.Blunt;
         return tool.Form switch
         {
-            ToolForm.Club or ToolForm.Mallet or ToolForm.Sledge or ToolForm.Mace => DamageType.Blunt,
+            ToolForm.Club or ToolForm.Mallet or ToolForm.Sledge or ToolForm.Mace or ToolForm.StunBaton => DamageType.Blunt,
             ToolForm.WarPick or ToolForm.Pike => DamageType.Pierce,
             ToolForm.BattleAxe or ToolForm.GreatAxe or ToolForm.Halberd or ToolForm.Longsword or ToolForm.Hatchet or ToolForm.Cleaver
-                or ToolForm.Sickle => DamageType.Slash,
+                or ToolForm.Sickle or ToolForm.Machete or ToolForm.FoldingSpade or ToolForm.TitanAxe => DamageType.Slash,
             _ => tool.Kind switch
             {
                 ToolKind.Sword or ToolKind.Axe or ToolKind.Knife or ToolKind.Scythe or ToolKind.Saw or Content.ToolItems.ShearsKind => DamageType.Slash,

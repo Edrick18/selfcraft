@@ -115,6 +115,8 @@ am Verderben, noch {0} Stunden, sättigt weniger
 	spoiling, {0} hours left, less filling
 Amaranthbrot
 	Amaranth bread
+Amaranthgarbe
+	Amaranth sheaf
 Amaranthkörner
 	Amaranth grain
 Amaranthmehl
@@ -337,9 +339,9 @@ Aus dem Walzwerk, Programm „{0}“: {1} aus einem Eisen- oder Stahlbarren
 # {0} Soil.Percent(Soil.Tiers - 1), {1} Nutrients.MadeMax:0
 Aus der besten Erde ({0} %), Kompost, Holzkohle und Knochenmehl gemischt; mit der Hacke wird sie zu Acker, der mit Dünger bis {1} % trägt
 	Mixed from the best soil ({0}%), compost, charcoal and bone meal; the hoe turns it into farmland that reaches up to {1}% with fertilizer
-# {0} Churning.Liters
-Aus einem Fass, Brettern, Leder und Harz mit Hammer und Säge. Milch aus dem Eimer hineingießen (bis {0} l), dann mit leerer Hand die rechte Taste halten und stampfen.
-	Made from a barrel, boards, leather and resin with hammer and saw. Pour in milk from the bucket (up to {0} l), then hold the right button with an empty hand to churn.
+# {0} Churning.Liters, {1} PowerNet.HandGearDemand
+Aus einem Fass, Brettern, Leder und Harz mit Hammer und Säge. Milch aus dem Eimer hineingießen (bis {0} l), dann mit leerer Hand die rechte Taste halten und stampfen. Eine Welle von der Seite ({1} Kraft) stampft auch allein.
+	Made from a barrel, boards, leather and resin with hammer and saw. Pour in milk from the bucket (up to {0} l), then hold the right button with an empty hand to churn. A shaft from the side ({1} shaft power) also churns on its own.
 Aus einem ganzen Block Kreide geschlagen, den man im Schleichen mit der Spitzhacke herausbricht. Malt weiß: Rechtsklick auf Stein, Holz oder Ziegel, F wählt das Bild. Holzkohle, Hämatit und Limonit malen ebenso.
 	Struck from a whole block of chalk, which you break out with a pickaxe while sneaking. Paints white: right-click on stone, wood or brick, F picks the picture. Charcoal, hematite and limonite paint the same way.
 Aus einem getrockneten Bündel Fingerhut zerrieben. Giftig.
@@ -1040,6 +1042,8 @@ Die zweite Hand hält besser: weniger Rückstoß und Streuung, dafür langsamer 
 	The second hand gets a better grip: less recoil and spread, but slower to aim
 Dinkelbrot
 	Spelt bread
+Dinkelgarbe
+	Spelt sheaf
 Dinkelkörner
 	Spelt grain
 Dinkelmehl
@@ -1075,6 +1079,8 @@ Drehverschluss
 # {0} BatchesPerPane
 Drei Teile Sand und ein Teil Holzasche. {0} geben im Tiegel eine Scheibe Glas
 	Three parts sand and one part wood ash. {0} give one sheet of glass in the crucible
+dreschen
+	thresh
 Druckluftharpune
 	Air harpoon gun
 Druckrohr einspannen
@@ -1624,6 +1630,8 @@ Flache Wanne auf der Feuerstelle: Aus Meerwasser wird Salz. Fasst {0} l; mit lee
 	Flat pan on the campfire: it turns seawater into salt. Holds {0} l; take the salt out with an empty hand
 Flachsfasern
 	Flax fibers
+Flachsgarbe
+	Flax sheaf
 Flachssamen
 	Flax seeds
 Flachszwirn
@@ -1844,6 +1852,8 @@ Gebratenes Muschelfleisch
 	Roasted mussel meat
 Gebratenes Raubtierfleisch
 	Cooked bushmeat
+Gebundene Halme von der Mähmaschine. Das Korn holt erst die Dreschmaschine heraus.
+	Bundled stalks from the reaper. It takes the threshing machine to get the grain out.
 Gebürstete Blechtafeln, an den Ecken vernietet
 	Brushed metal panels, riveted at the corners
 Gebürsteter Stahl auf Vierkantrohr. Tische nebeneinander wachsen zusammen, Beine stehen nur an den Ecken
@@ -2086,6 +2096,8 @@ Grüner Bambussetzling
 	Green bamboo sapling
 Gummiförderband
 	Rubber conveyor belt
+Gummituch
+	Rubberized cloth
 Gusseisen
 	Cast iron
 # {0} Casting.UnitsPerIngot, {1} Heat.MeltPoint(Metal.CastIron):0, {2} cost, {3} how
@@ -3139,6 +3151,9 @@ Leinöl
 	Linseed oil
 Leinöl (Liter)
 	Linseed oil (liters)
+# {0} Cables.MaxWatts(id):0
+Leitet Strom, bis {0} W, und verliert unterwegs nichts. Liegt am Boden, an der Wand oder an der Decke und verbindet sich von selbst mit allem Strom daneben
+	Carries electricity, up to {0} W, and loses nothing along the way. Lies on the floor, on the wall or on the ceiling and connects by itself to everything electric next to it
 # {0} Cables.MaxWatts(id):0, {1} Cables.Loss(id) * 100:0.#
 Leitet Strom, bis {0} W; je Block gehen {1} % verloren. Liegt am Boden, an der Wand oder an der Decke und verbindet sich von selbst mit allem Strom daneben
 	Carries power, up to {0} W; {1}% is lost per block. Lies on the floor, on the wall or on the ceiling and connects by itself to everything electric next to it
@@ -3528,6 +3543,8 @@ Muscheln vom Meeresstrand in der Mühle mahlen oder Riesenmuscheln im warmen Mee
 # {0} Outfit.GelHours:0
 Muss im Kühlschrank mit Strom {0} Stunden durchkühlen, dann ist sie eine Kühlkompresse; in der Gefriertruhe geht es schneller. So hilft sie noch nicht.
 	Has to chill for {0} hours in a powered fridge, then it is a cold compress; the freezer is faster. It does not help like this yet.
+Mähmaschine
+	Reaper
 Möhre
 	Carrot
 Möhren
@@ -3876,6 +3893,12 @@ Rauchgerät
 # {0} effect
 Rechtsklick auf den Acker: {0}
 	Right-click on farmland: {0}
+# {0} FieldMachines.SeedBox, {1} FieldMachines.Rows, {2} FieldMachines.DrillUses
+Rechtsklick auf ein Rind im Halfter hängt sie an, Rechtsklick mit Saatgut füllt den Kasten ({0} Körner). Geh hinterher: Sie sät {1} Reihen auf offenen Acker. Hält {2} Felder.
+	Right-click cattle in a halter to hitch it up, right-click with seed to fill the box ({0} seeds). Walk behind: it sows {1} rows on open farmland. Lasts for {2} blocks of field.
+# {0} FieldMachines.Rows, {1} FieldMachines.ReaperUses
+Rechtsklick auf ein Rind im Halfter hängt sie an. Geh hinterher: Sie schneidet reifes Korn {0} Felder breit und bindet es zu Garben. Auch die Feldwinde zieht sie. Hält {1} Felder.
+	Right-click cattle in a halter to hitch it up. Walk behind: it cuts ripe grain {0} blocks wide and binds it into sheaves. The field winch can pull it too. Lasts for {1} blocks of field.
 # {0} Draft.PlowRows(Entities.EntityKind.Cattle), {1} Draft.PlowUses
 Rechtsklick auf ein Tier im Halfter hängt ihn an, der nächste nimmt ihn wieder ab. Geh dahinter her: Das Tier läuft voraus, und unter der Schar wird der Boden zu Acker, hinter einem Rind {0} Felder breit. Hält {1} Felder.
 	Right-click an animal in a halter to hitch the plow to it, right-click again to unhitch it. Walk behind it: the animal goes ahead, and under the plowshare the ground becomes farmland, {0} blocks wide behind cattle. Lasts for {1} blocks.
@@ -3901,6 +3924,9 @@ Rechtsklick auf festen Boden stellt die Form ab; braucht {0} Einheiten flüssige
 # {0} Panning.Passes, {1} Panning.Seconds:0, {2} Panning.SatietyPerPass:0, {3} string.Join(", ", Panning.Table.Where(t => t.Chance >= 0.01)…
 Rechtsklick auf Sand, Kies oder Knochenerde füllt die Pfanne für {0} Durchgänge; je Durchgang im Wasser die rechte Maustaste {1} s halten (kostet {2} Sättigung). Überall zu finden: {3}. Je näher ein Lager liegt, desto mehr Erz ist im Sand. Danach zeigen farbige Körner am Boden der Pfanne, was es dort gibt, wo der Sand herkam. Nutzt sich nicht ab.
 	Right-click sand, gravel or bony soil to fill the dish for {0} passes; for each pass, stand in water and hold the right mouse button for {1} s (costs {2} satiety). Found everywhere: {3}. The closer a deposit is, the more ore is in the sand. Afterwards, colored grains on the bottom of the dish show what can be found where the sand came from. It does not wear out.
+# {0} FieldMachines.ThresherDemand
+Rechtsklick mit Garben legt sie auf. Drehen: Rechtsklick mit leerer Hand halten oder eine Welle von der Seite ({0} Kraft). Aus jeder Garbe fallen Korn, Samen und Stroh.
+	Right-click with sheaves to load them. To turn it: hold right-click with an empty hand or use a shaft from the side ({0} shaft power). Grain, seeds and straw fall out of every sheaf.
 # {0} OreScan.Range
 Rechtsklick schickt einen Ping in Blickrichtung. Der Schirm zeigt ungefähr, wo im Umkreis von {0} Blöcken Erz liegt. Wie weit oben oder unten, sagt er nicht. Lädt in der Ladestation.
 	Right-click to send a ping in the direction you are looking. The screen shows roughly where ore lies within {0} blocks. It does not say how far up or down. Charges in the charging station.
@@ -3939,6 +3965,8 @@ Reifes Süßholz ernten (9 bis 13), kurz vor reif 2 bis 4; warm (18 bis 36 °C),
 	Harvest ripe licorice (9 to 13), 2 to 4 shortly before it is ripe; warm (18 to 36 °C), rather dry; not edible, but a healing herb for tea
 Reisbrot
 	Rice bread
+Reisgarbe
+	Rice sheaf
 Reismehl
 	Rice flour
 Reissaat
@@ -3969,6 +3997,8 @@ Rings um heiße Quellen: innen, wo es am heißesten ist, gelb, nach außen orang
 	Around hot springs: yellow on the inside where it is hottest, then orange, rust brown and green further out. Use a shovel.
 Roggenbrot
 	Rye bread
+Roggengarbe
+	Rye sheaf
 Roggenkörner
 	Rye grains
 Roggenmehl
@@ -4489,12 +4519,16 @@ Sojabohnen abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 11
 	Pick soybeans (wild or from the field); sow on farmland, ripe after about 11 days
 Sojabohnen in Lake einlegen; eiweißreich, hält ein gutes halbes Jahr
 	Pickle soybeans in brine; rich in protein, keeps a good half year
+Sojagarbe
+	Soybean sheaf
 Sojasaat
 	Soybean seeds
 Sonnenblumen
 	Sunflowers
 Sonnenblumenbrot
 	Sunflower bread
+Sonnenblumengarbe
+	Sunflower sheaf
 Sonnenblumenkerne
 	Sunflower kernels
 Sonnenblumenmehl
@@ -4531,6 +4565,8 @@ Speicherzelle
 	Storage cell
 Spiegelei
 	Fried egg
+spinnen
+	spin
 Spitzhacke
 	Pickaxe
 spitzhacke
@@ -4612,6 +4648,8 @@ Steckt in einem Taschenplatz und bringt {0} Plätze mit, {1}
 	Goes into a bag slot and adds {0} slots, {1}
 steel
 	=
+Steht am anderen Ende des Felds und lenkt das Seil der Feldwinde um.
+	Stands at the far end of the field and turns the rope of the field winch around.
 # {0} ShorePower.Watts:0, {1} ShorePower.Reach:0
 Steht am Steg und hängt am Stromnetz; lädt mit bis zu {0} W ein Boot mit Akku, das höchstens {1} Blöcke daneben liegt
 	Stands on the jetty and is connected to the power grid; charges a boat that has a battery and lies no more than {1} blocks away, with up to {0} W
@@ -4734,6 +4772,8 @@ Streuung aus der Hüfte
 	Spread from the hip
 Streuung gezielt
 	Spread when aiming
+Stricknadeln
+	Knitting needles
 Stroh
 	Straw
 Strohdach, das im Wasserfass grau und moosig geworden ist, wie an einem Haus, das schon lange steht. Es brennt
@@ -4786,6 +4826,8 @@ sägen
 # {0} PerLog
 Sägt einen Stamm zu {0} Brettern und zerlegt Bretterblöcke, Treppen und Halbblöcke wieder in Bretter. Am stehenden Baum nimmt sie nur einen Stamm heraus
 	Saws a log into {0} planks and cuts plank blocks, stairs and slabs back into planks. On a standing tree it takes out just one log
+Sämaschine
+	Seed drill
 Säule schnitzen
 	Carve the stock
 Süßholzsamen
@@ -4794,6 +4836,8 @@ Talg im Kochtopf auslassen; hält sich und fettet rohe und gesalzene Häute ein
 	Render tallow in the cooking pot; it keeps and greases raw and salted hides
 Tang vom Trockengestell: knusprig, salzig und lange haltbar.
 	Kelp from the drying rack: crisp, salty and long-lasting.
+Taucheranzug
+	Diving suit
 Teichbinse am Ufer schneiden; jeder Horst gibt einen Bund.
 	Cut tule on the shore; each clump gives one bundle.
 # {0} Breads.Slices(Breads.KindOf(id))
@@ -4833,6 +4877,10 @@ Tisch mit Lötkolben: Platine, Chips und Zinn auflegen und die Lötstellen von H
 	Table with a soldering iron: lay out the circuit board, chips and tin and set the solder points by hand; needs power
 Tische nebeneinander wachsen zu einer langen Tafel zusammen, Beine stehen nur an den Ecken
 	Tables side by side join into one long table, with legs only at the corners
+Titan
+	Titanium
+Titanrüstung
+	Titanium armor
 Ton (blau oder rot)
 	Clay (blue or red)
 Ton formen
@@ -5174,6 +5222,8 @@ Wasser (Liter)
 # {0} Larder.LitersPerSalt
 Wasser ins Fass gießen und je {0} l ein Salz ins Feld „Salz“ legen. Es muss für die ganze Flüssigkeit reichen; dann wird sie sofort zu Lake.
 	Pour water into the barrel and put one salt per {0} l into the “Salt” slot. There must be enough for all of the liquid; then it turns into brine immediately.
+weben
+	weave
 # {0} LeadMelts:0, {1} BallsPerMold
 Weich und schwer; schmilzt schon ab {0} °C. In der Gussform (Kugeln) werden daraus {1} Bleikugeln
 	Soft and heavy; melts at just {0} °C. The bullet mold turns it into {1} lead bullets
@@ -5196,6 +5246,9 @@ Welle {0}–{1}
 # {0} LinkNote(world, pos, id)
 Welle: hinten oder seitlich{0}
 	Shaft: at the back or side{0}
+# {0} LinkNote(world, Content.Wool.WoolIds.Of(id).Row == 0 ? pos :…
+Welle: links oder rechts{0}
+	Shaft: left or right{0}
 # {0} PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id))) + LinkN…
 Welle: {0}
 	Shaft: {0}
@@ -5424,6 +5477,9 @@ Ziegel
 	Brick
 ziehen
 	draw
+# {0} FieldMachines.WinchDemand, {1} FieldMachines.Rows, {2} FieldMachines.LongestStrip
+Zieht an der Welle ({0} Kraft) eine Mähmaschine am Seil über {1} Reihen, bis {2} Blöcke weit. Gegenüber steht eine Umlenkrolle.
+	On the shaft ({0} shaft power) it pulls a reaper on a rope over {1} rows, up to {2} blocks far. A rope sheave stands opposite.
 Zieht auf der Waffenbank Züge in einen Lauf. Am Amboss aus Eisen geschmiedet
 	Cuts rifling into a barrel at the gunsmith's bench. Forged from iron on the anvil
 # {0} (int)info.Grade, {1} size, {2} drive
@@ -5512,6 +5568,9 @@ Zur Pottasche gehören nur Sylvin und Wasser.
 # {0} Metals.BronzeTinMin * 100:0, {1} Metals.BronzeTinMax * 100:0
 Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({0} bis {1} % Zinn)
 	Melted together with copper in the crucible, it makes bronze ({0} to {1}% tin)
+# {0} Boats.Get(BoatKind.Rubber).Seats.Length
+Zusammengepackt passt es in ein Feld. Im Wasser ist es gleich fertig und trägt {0} Leute, die Riemen sind dran. Ein Linksklick packt es wieder ein.
+	Packed up it fits into one slot. In the water it is ready at once and carries {0} people; the oars are attached. A left click packs it up again.
 # {0} inPot.Satiety:0, {1} ItemRegistry.FoodGroupNames[(int)inPot.Group]
 Zutat im Kochtopf: je Portion +{0} Sättigung ({1})
 	Ingredient for the cooking pot: +{0} satiety per serving ({1})
@@ -5631,6 +5690,12 @@ Zündhütchen
 # {0} ItemRegistry.Get(s.Id).Name, {1} percent
 {0} (zu {1} % geschmolzen)
 	{0} ({1}% melted)
+# {0} def.Name, {1} Content.Ladle.Units(s)
+{0} ({1} Barren, erstarrt)
+	{0} ({1} ingots, set)
+# {0} def.Name, {1} Content.Ladle.Units(s), {2} Heat.Text(Heat.Of(s))
+{0} ({1} Barren, {2})
+	{0} ({1} ingots, {2})
 # {0} NameOf(fish), {1} fillets
 {0} ({1} Filet)
 	{0} ({1} fillet)

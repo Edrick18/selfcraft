@@ -220,6 +220,7 @@ public sealed partial class GameServer
     /// </summary>
     private bool HandOver(BlockContainer c, MachineTool tool)
     {
+        if (WorksForStore(c.Pos)) return false; // das holt der Fertiger
         if (c.Slots[MachineTools.OutSlot].IsEmpty && c.Slots[MachineTools.SwarfSlot].IsEmpty) return false;
         var target = MachineTools.Outlet(c.Pos, _world.GetBlock(c.Pos));
         if (!Loaded(target) || _world.GetBlock(target) == BlockIds.Air) return false;

@@ -68,7 +68,7 @@ public static class WardrobeTests
     {
         Recipes.CheckDistinct();
         var own = Recipes.All.Where(r => Wardrobe.Is(r.Output.Id)).ToArray();
-        Assert.True(own.Length >= 60 + Butterflies.All.Length && own.All(r => r.Id is >= 44000 and < 45000 or >= Selfcraft.Core.Content.EpochIds.FirstRecipe and < Selfcraft.Core.Content.EpochIds.FirstRecipe + 1000), $"{own.Length} Rezepte im eigenen Bereich");
+        Assert.True(own.Length >= 60 + Butterflies.All.Length && own.All(r => r.Id is >= 44000 and < 45000 or >= Selfcraft.Core.Content.EpochIds.FirstRecipe and < Selfcraft.Core.Content.EpochIds.FirstRecipe + 1000 or >= Selfcraft.Core.Content.Wool.WoolIds.FirstRecipe and < Selfcraft.Core.Content.Wool.WoolIds.FirstRecipe + Selfcraft.Core.Content.Wool.WoolIds.Recipes), $"{own.Length} Rezepte im eigenen Bereich");
         foreach (var r in own)
         {
             var grid = Enumerable.Repeat(ItemStack.Empty, Recipes.GridSize).ToArray();

@@ -81,10 +81,17 @@ public static class BoatEngine
         return t * t * (3 - 2 * t);
     }
 
+    /// <summary>So viel vom vollen Verbrauch braucht das Gebläse eines Luftkissenboots, solange jemand am Steuer sitzt, auch im Stand.</summary>
+    public const double FanDraw = 0.3;
+
+    /// <summary>Leistung des Gebläses (Watt); 0 bei allen anderen Booten.</summary>
+    public static double FanWatts(BoatDef def) => def.Hovers ? Room(def) / CruiseSeconds * FanDraw : 0;
+
     /// <summary>Leistung aus den Akkus bei diesem Schub und Tempo (Watt).</summary>
     public static double Watts(BoatDef def, double push, double speed)
     {
         double full = Room(def) / CruiseSeconds;
+        if (def.Hovers) return push * full * (1 - FanDraw); // dazu kommt das Gebläse (FanWatts)
         return push * full * (def.Kind == BoatKind.Foil ? HullDraw + (1 - HullDraw) * Flying(def, speed) : 1);
     }
 

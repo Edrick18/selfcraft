@@ -23,6 +23,10 @@ public static partial class Lexicon
         ToolForm.GreatAxe => "Zweihandaxt",
         ToolForm.Halberd => "Hellebarde",
         ToolForm.Pike => "Pike",
+        ToolForm.StunBaton => "Elektroschlagstock",
+        ToolForm.Machete => "Machete",
+        ToolForm.FoldingSpade => "Klappspaten",
+        ToolForm.TitanAxe => "Titanbeil",
         ToolForm.Longsword => "Langschwert",
         ToolForm.Sledge => "Vorschlaghammer",
         ToolForm.Mallet => "Klöpfel und Schlägel",
@@ -92,7 +96,7 @@ public static partial class Lexicon
 
         // Rat: was gegen die Rüstung einer Bauart hilft
         ArmorForm[] forms = [ArmorForm.Padding, ArmorForm.Chain, ArmorForm.Plate, ArmorForm.Scale, ArmorForm.Lamellar, ArmorForm.Brigandine, ArmorForm.Leather,
-            ArmorForm.Pelt, ArmorForm.Makeshift, ArmorForm.Splinter, ArmorForm.Welding, ArmorForm.Ballistic];
+            ArmorForm.Pelt, ArmorForm.Makeshift, ArmorForm.Splinter, ArmorForm.Welding, ArmorForm.Ballistic, ArmorForm.Diving, ArmorForm.Titan];
         var adviceRows = forms.Select(f =>
                 $"{ArmorParts.FormName(f)}|{WeakAgainst(t => ArmorParts.Resist(f, t))}|{StrongAgainst(t => ArmorParts.Resist(f, t))}")
             .Prepend("Wer das trägt|Besser angreifen mit|Schlecht gegen").ToArray();

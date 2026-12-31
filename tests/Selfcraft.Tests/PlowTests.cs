@@ -19,17 +19,18 @@ public static class PlowTests
     private static ItemStack Plow(int worn = 0) => new(ItemIds.Plow, 1, worn);
 
     /// <summary>Eine Wiese mit Anna am westlichen Rand; vorn ist hier Osten (+X), quer dazu Z.</summary>
-    private sealed class Meadow : IDisposable
+    internal sealed class Meadow : IDisposable
     {
         public const float East = -MathF.PI / 2, West = MathF.PI / 2;
-        private readonly string _dir;
+        private readonly string _dir, _admin;
         public GameServer Server;
         public GameClient Anna;
         public BlockPos Feet;
         public readonly List<string> Said = [];
 
-        public Meadow(ushort ground = BlockIds.Grass)
+        public Meadow(ushort ground = BlockIds.Grass, string admin = "Anna")
         {
+            _admin = admin;
             _dir = MechanicsTests.TempDir();
             (Server, Anna) = Open();
             Feet = Anna.StartPosition.ToBlockPos();
@@ -50,7 +51,7 @@ public static class PlowTests
         {
             var server = new GameServer(new ServerOptions
             {
-                WorldDirectory = _dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 3, Admins = ["Anna"], SpawnCreatures = false,
+                WorldDirectory = _dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 3, Admins = [_admin], SpawnCreatures = false,
             });
             server.Start();
             return (server, GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10)));

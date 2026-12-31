@@ -239,6 +239,7 @@ public sealed partial class GameServer
         if (def.Milkable && b.Variant == Livestock.Female && Livestock.Lactating(now - b.LastBirth))
             state += Content.Animals.Fodder.MilkLiters(e.Nutrition) <= 0 ? ", zu schwach für Milch" : now - b.LastMilked < Livestock.MilkEveryHours ? ", heute schon gemolken" : ", gibt Milch";
         if (WastesAway(e, b)) state += ", magert ab";
+        if (Content.Wool.Fleece.Grows(e.Kind, b.Variant)) state += ", " + Content.Wool.Fleece.Describe(FleeceLength(e));
         s.Conn.Send(new ChatMsg(ChatKind.Reply, state + "."));
     }
 

@@ -34,7 +34,7 @@ public partial class InventoryScreen
     private string _craftShown = ""; // was das Raster „Herstellbar“ gerade zeigt: neu gebaut wird nur, wenn sich daran etwas ändert
 
     /// <summary>Alles, was ein Fertiger überhaupt herstellen kann (für die Suche).</summary>
-    private static ushort[] AllCraftable => _allCraftable ??= [.. CraftBook.All.Select(r => r.Output).Distinct()];
+    private static ushort[] AllCraftable => _allCraftable ??= [.. CraftBook.All.Concat(MachineBook.All).Select(r => r.Output).Distinct()];
     private static ushort[]? _allCraftable;
 
     private sealed class OrderRow

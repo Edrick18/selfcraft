@@ -118,6 +118,7 @@ public static partial class Larder
         new(ItemIds.DampPowder, ItemIds.DryPowder, GunItems.DryHours), // Fernwaffen: Pulverkuchen auf einem Brettchen
         .. Bowyer.DryJobs, // Bogenbau: geschnitzte Stäbe und geleimte Arme
         .. MeadowItems.DryJobs, // Wiese: Kräuterbündel und Pemmikan
+        new(ItemIds.Jelly, Content.LateIds.DriedJelly, Content.LateItems.JellyDryHours),
     ];
 
     private static readonly Dictionary<ushort, DryJob> DryJobOf = DryJobs.ToDictionary(j => j.Raw);

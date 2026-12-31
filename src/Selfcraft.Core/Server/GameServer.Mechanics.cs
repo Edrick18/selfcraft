@@ -128,12 +128,23 @@ public sealed partial class GameServer
                 case ContainerKind.RollingMill: // GameServer.Rolling.cs
                     if (ContainerAt(p) is { } mill) TickRollingMill(mill, dt * WorksRate(p));
                     break;
+                case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind when Content.SteelIds.IsMain(id): // Paket Steel
+                    if (ContainerAt(p) is { } works) TickSteel(works, dt);
+                    break;
                 case ContainerKind.Extractor: // Kurbel oder Welle (GameServer.Extractor.cs)
                     if (ContainerAt(p) is { } spun) TickExtractor(spun, dt * System.Math.Max(WorksRate(p), HandTurned(p) ? 1 : 0));
                     break;
-                case ContainerKind.Churn: // nur von Hand (GameServer.Churn.cs)
-                    if (ContainerAt(p) is { } churn) TickChurn(churn, HandTurned(p) ? dt : 0);
-                    if (!HandTurned(p)) _active.Remove(p);
+                case ContainerKind.Churn: // von Hand oder mit der Kurbelscheibe an der Welle (GameServer.Churn.cs)
+                    if (ContainerAt(p) is { } churn) TickChurn(churn, dt * System.Math.Max(WorksRate(p), HandTurned(p) ? 1 : 0));
+                    break;
+                case ContainerKind.Thresher: // Kurbel oder Welle (GameServer.Threshing.cs)
+                    if (ContainerAt(p) is { } drum) TickThresher(drum, dt * System.Math.Max(WorksRate(p), HandTurned(p) ? 1 : 0));
+                    break;
+                case ContainerKind.FieldWinch: // GameServer.FieldWinch.cs
+                    if (ContainerAt(p) is { } winch) TickWinch(winch, id, dt, WorksRate(p));
+                    break;
+                case ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine when Content.Wool.WoolIds.IsMain(id): // Paket Wool (GameServer.Wool.cs)
+                    TickWool(p, id, dt);
                     break;
                 case ContainerKind.Bellows: // von Hand (GameServer.Bellows.cs)
                     TickBellows(p, id, dt);
@@ -185,7 +196,13 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, m.Pos)) return;
         ushort block = _world.GetBlock(m.Pos);
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress) { CrankPress(m.Pos); return; } // Getränke: Spindel drehen
-        if (!Content.Querns.Is(block) && !Hives.IsExtractor(block) && !Meadow.IsChurn(block) && !Metalwork.IsHandBellows(block)) return;
+        bool stirs = Content.SteelIds.IsHearth(block) && s.Inventory.SelectedStack.Id == Content.SteelIds.Rabble; // Puddelofen: rühren
+        if (Content.Wool.WoolIds.Is(block)) // Spinnrad und Webstühle: gearbeitet wird am ganzen Gerät
+        {
+            if (Content.Wool.WoolIds.Of(block).Kind.HasShaft) return;
+            m = m with { Pos = Content.Wool.WoolIds.Main(m.Pos, block) };
+        }
+        else if (!stirs && !Content.Querns.Is(block) && !Hives.IsExtractor(block) && !Meadow.IsChurn(block) && !Metalwork.IsHandBellows(block) && !FieldMachines.IsThresher(block)) return;
         _handTurned[m.Pos] = _workTick;
         _active.Add(m.Pos);
     }
@@ -317,8 +334,14 @@ public sealed partial class GameServer
             return _containers.TryGetValue(p, out var c) && MachineRecipeNow(c) is not null;
         if (kind == ContainerKind.RollingMill) return _containers.TryGetValue(p, out var mill) && MillState(mill) == RollState.Works; // leer läuft es ohne Bedarf
         if (kind == ContainerKind.Extractor) return _containers.TryGetValue(p, out var spun) && Extracting.HasWork(spun.Slots);
+        if (kind == ContainerKind.TextileMachine) return WoolWorksAt(p, id);
+        if (kind == ContainerKind.Churn) return _containers.TryGetValue(p, out var churn) && Churning.HasWork(churn.Slots, Creamy(churn));
+        if (kind == ContainerKind.FruitPress) return _containers.TryGetValue(p, out var press) && Drinks.ShaftPresses(press.Slots[Drinks.FruitSlot], press.Slots[Drinks.BucketSlot]) > 0;
+        if (kind == ContainerKind.Thresher) return _containers.TryGetValue(p, out var drum) && FieldMachines.Threshes(drum.Slots);
+        if (kind == ContainerKind.FieldWinch) return WinchRuns(p);
         if (kind is ContainerKind.Lathe or ContainerKind.CasePress)
             return _containers.TryGetValue(p, out var t) && MachineTools.ToolOf(id) is { } tool && ToolStateOf(t, tool) == ToolState.Works;
+        if (Mechanics.IsBlower(id) && ConverterOfBlower(p) is { } vessel) return WantsWind(vessel); // Paket Steel
         if (Mechanics.IsBlower(id)) // Hochofen-Weg B, Teil 2: das Gebläse, solange der Herd, in den es bläst, brennt und Erz hat
             return HearthOfBlower(p) is { } h && _containers.TryGetValue(h, out var b) && b.Lit && !b.InputEmpty;
         if (kind == ContainerKind.Pump) return NextToLiquid(p);

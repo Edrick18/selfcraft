@@ -328,6 +328,7 @@ public static partial class Models
         }
         switch (kind)
         {
+            case 3: return SuperCoil();
             case 0:
             {
                 int wire = Electrics.TileCopperWire;

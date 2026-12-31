@@ -57,6 +57,7 @@ public sealed partial class GameServer
         if (ride.Still >= BoatRestTicks && (_tickCount + e.Id) % BoatLookTicks != 0) return;
         var hull = ride.Hull;
         var (at, yaw) = (hull.Position, hull.Yaw);
+        hull.Cushion = false; // ohne jemanden am Steuer steht das Gebläse
         hull.Step(_world, default(BoatInput) with { Drag = ride.Def.Trawls ? BoatNet.Drag(ride.Flags, ride.Load) : 0 }, Dt);
         if ((ride.Flags & BoatFlags.Anchor) != 0 && ride.Riders[0] == 0) // der Anker hält: Es wiegt sich nur noch auf und ab
         {
@@ -130,6 +131,7 @@ public sealed partial class GameServer
     private bool Believable(PlayerSession s, BoatRide ride, BoatMoveMsg m)
     {
         var hull = ride.Hull;
+        bool hovers = hull.Cushion = ride.Def.Hovers && ride.Power > 0; // Content/Late
         double top = BelievedTop(ride), way = Flat(m.Position - hull.Position);
         if (System.Math.Abs(m.Speed) > top || System.Math.Abs(m.Slide) > top || way > ride.Allowance) return false;
         // Ohne Paddel wird ein Floß nur langsamer
@@ -142,11 +144,14 @@ public sealed partial class GameServer
             for (int i = 1; i <= steps; i++)
             {
                 double t = (double)i / steps;
-                if (hull.Collides(_world, hull.Position + (m.Position - hull.Position) * t, hull.Yaw + System.Math.IEEERemainder(m.Yaw - hull.Yaw, 2 * System.Math.PI) * t)) return false;
+                var on = hull.Position + (m.Position - hull.Position) * t;
+                if (hovers) on = on with { Y = System.Math.Max(hull.Position.Y, m.Position.Y) }; // eine Stufe hinauf hebt er sich, bevor er darüber ist
+                if (hull.Collides(_world, on, hull.Yaw + System.Math.IEEERemainder(m.Yaw - hull.Yaw, 2 * System.Math.PI) * t)) return false;
             }
         }
         // Es schwimmt oder fällt, aber es steigt nicht aus dem Wasser
         if (m.Position.Y <= hull.Position.Y + 0.02) return m.Position.Y > -8;
+        if (hovers) return hull.CushionAt(_world, m.Position, m.Yaw) is { } floor && m.Position.Y <= floor + BoatLiftSlack;
         return hull.WaterAt(_world, m.Position, m.Yaw) is { } water && m.Position.Y <= water - ride.Def.Draft + BoatLiftSlack;
     }
 

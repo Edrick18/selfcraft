@@ -56,4 +56,25 @@ public partial class ParticleRenderer
     /// <summary>Gischt: vom Bug schräg nach außen, sie fällt neben dem Boot zurück.</summary>
     public void BowSpray(Vector3 at, Vector3 outward, Vector3 ahead, float pace, (byte Sky, byte Block) light) =>
         WaterDrop(at + ahead * R(-0.25f, 0.25f), outward * R(0.8f, 1.9f) + ahead * (pace * R(0.35f, 0.7f)) + Vector3.Up * R(1, 1.2f + pace * 0.11f), R(0.015f, 0.04f), 0.9f, light);
+
+    /// <summary>Was die Luft unter der Schürze eines Luftkissenboots hervorbläst: Wasserstaub oder Staub und Halme vom Boden.</summary>
+    public void SkirtBlow(Vector3 at, Vector3 outward, Vector3 pace, ushort ground, (byte Sky, byte Block) light)
+    {
+        if (BlockRegistry.IsLiquid(ground))
+        {
+            WaterDrop(at, outward * R(1.2f, 2.8f) + pace * 0.4f + Vector3.Up * R(0.5f, 1.5f), R(0.014f, 0.034f), 0.8f, light);
+            return;
+        }
+        var colors = ColorsOf(ground);
+        if (colors.Count == 0) return;
+        var (r, g, b) = colors[_rng.Next(colors.Count)];
+        bool dust = ParticleSim.IsDusty(ground) || _rng.Next(3) > 0;
+        var p = FromScene(at);
+        var v = outward * R(1, 2.4f) + pace * 0.3f + Vector3.Up * R(0.25f, 0.9f);
+        _sim.Add(new Particle
+        {
+            Kind = dust ? ParticleKind.Dust : ParticleKind.Chip, R = r, G = g, B = b, SkyLight = light.Sky, BlockLight = light.Block, X = p.X, Y = p.Y, Z = p.Z, Vx = v.X, Vy = v.Y, Vz = v.Z,
+            Life = dust ? R(0.6f, 1.3f) : R(0.5f, 1), Size = dust ? R(0.05f, 0.11f) : R(0.018f, 0.035f), Angle = R(0, MathF.Tau), Spin = R(-6, 6), Phase = R(0, MathF.Tau),
+        });
+    }
 }

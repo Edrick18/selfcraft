@@ -40,6 +40,7 @@ public static class BlockDrops
             || tool.Kind == Content.WeatherPack.ShovelKind && SnowLayers.Is(block.Id)
             || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
             || tool.Kind == Crowbars.Kind && Crowbars.Pries(block.Id)
+            || tool.Form == ToolForm.Machete && block.Material is (BlockMaterial.Leaves or BlockMaterial.Plant)
             || tool.Form == ToolForm.Driver && Content.EpochTools.Unscrews(block.Id)
             || tool.Kind == Content.OreIds.ProspectingPick && block.Material == BlockMaterial.Stone); // Paket Erze: wie in Vintage Story eine Spitzhacke
 

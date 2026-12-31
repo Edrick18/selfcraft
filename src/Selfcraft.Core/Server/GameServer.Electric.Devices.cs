@@ -16,13 +16,13 @@ public sealed partial class GameServer
     // ---------------- Elektroofen ----------------
 
     /// <summary>Strom braucht er nur, wenn er auch schmelzen kann: genug im Eingang und Platz im Ergebnis.</summary>
-    private double ElectricFurnaceWatts(BlockPos p) => ContainerAt(p) is { } c && MachineRecipeNow(c) is not null ? Electrics.FurnaceWatts : 0;
+    private double ElectricFurnaceWatts(BlockPos p) => ContainerAt(p) is { } c && (MachineRecipeNow(c) is not null || Reheats(c)) ? Electrics.FurnaceWatts : 0;
 
     /// <summary>Der Elektroofen schmilzt so schnell, wie Strom da ist.</summary>
     private void ServeElectricFurnace(BlockPos p, ushort id, GridShare share, double dt)
     {
         SetElectric(p, id, share.Want > 0 && share.Got > 0);
-        if (ContainerAt(p) is { } c && TickMachine(c, dt * share.Ratio)) UpdateViewers(c);
+        if (ContainerAt(p) is { } c && (TickMachine(c, dt * share.Ratio) | TickReheat(c, dt * share.Ratio))) UpdateViewers(c);
     }
 
     // ---------------- Kühlschrank ----------------
@@ -72,6 +72,7 @@ public sealed partial class GameServer
         int pots = 0;
         for (int pot = 0; pot < station.Pots; pot++)
             if (PotHeat(c, station, pot) is > 0 and <= Stoves.SteamTemperature) pots++;
+        if (HeatsStill(p)) pots++; // die Destille darauf
         return pots * station.WattsPerPot;
     }
 

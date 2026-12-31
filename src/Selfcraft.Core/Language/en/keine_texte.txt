@@ -156,3 +156,20 @@ PS3
 PS4
 PS5
 Sony
+# Teile von Konverter und Puddelofen, Felder im Spielstand (SteelRenderer.cs, GameServer.Cells.Machines.cs)
+cast{0}cl
+cast{0}cs
+cast{0}hl
+cast{0}hs
+lumpcold
+pighot
+poolcold
+rabble
+converter
+vesselbody
+hx
+hy
+ox
+oy
+oz
+recall

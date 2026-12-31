@@ -65,7 +65,7 @@ public static partial class TextureAtlas
         if (GrassTufts.IsTile(tile)) return true; // färbt der Shader
         if (tile >= BlockRegistry.TileOverlay0 && tile < BlockRegistry.TileOverlay0 + Overlays.TileCount) return true; // Auflagen: von vornherein matt gemalt
         if (Clutter.IsTile(tile) || Clutter.IsFindTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
-        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
+        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile) || Content.Wool.WoolTiles.IsTile(tile) || Content.LateTiles.IsTile(tile) || Content.SteelTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
         if (Content.HandcraftPack.KeepsColor(tile)) return true; // Paket Handcraft: Leder, Wurzel, Fisch, Getränke
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;

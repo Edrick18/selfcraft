@@ -59,6 +59,7 @@ public static class BodyIcons
         if (Blazes.Is(id)) return BlockIds.Blaze; // an welcher Seite es brennt, sieht man in der Welt
         if (Hives.IsTop(id)) return BlockIds.MagazineHive; // die obere Hälfte hat keine eigene Form
         if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
+        if (Content.SteelIds.Is(id) && Content.SteelIds.ItemOf(id) is var works && works != id) return works; // Puddelofen, Konverter, Kokille: heiß wie kalt
         if (!Is(id)) return 0;
         if (!BlockRegistry.Exists(id) || Models.LookOf(id) == ItemLook.Cube || BlockRegistry.IsLoose(id)) return id;
         var def = BlockRegistry.Get(id);
@@ -137,6 +138,7 @@ public static class BodyIcons
         if (itemId is ItemIds.WoodShingle or ItemIds.SlatePlate || Content.DecoRoofIds.IsRoofTile(itemId)) return new(25, 40, Tip: 90);
         // Pfeilspitzen mit dem Blatt zum Auge, sonst wären sie nur Stäbchen
         if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Arrowhead } || itemId is ItemIds.FlintArrowhead or ItemIds.StoneArrowhead) return new(40, 12);
+        if (itemId is FieldItems.Drill or FieldItems.Reaper) return new(14, 26); // breit, aber mit einem Rad zum Auge
         var at = Models.IconBody(itemId).Positions;
         float Span(int axis)
         {

@@ -73,8 +73,10 @@ public static class BlazeTests
             "Schädel-Galionsfigur", "Wolfs-Galionsfigur",
             // Flora: saftige Kakteen wie die übrigen
             "Saguaro", "Blühender Saguaro", "Silberkerzenkaktus",
-            "Stirnrad", "Aufzugswinde", // wie die übrigen Teile der Wellen
+            "Stirnrad", "Aufzugswinde", "Dreschmaschine", // wie die übrigen Teile der Wellen
             "Regentonne", // voll Wasser
+            "Walkmühle", // wie die übrigen Maschinen an der Welle
+            "Massagebett", "Luftmatratze", "Biwakzelt", "Leuchtfarbe", // wie die übrigen Betten ab Strom; die Farbe fällt mit ihrer Wand
         ];
         // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie, Pilze auch nicht
         bool Wet(ushort id) => Waterlife.Is(id) || Waterlife.IsAfloat(id) || Mushrooms.Is(id);

@@ -133,7 +133,7 @@ public sealed partial class BoatRig
     {
         float t = (float)_time, rate = MathF.Min(1, MathF.Abs(_speed) / (float)Def.Speed), size = 1.8f / (float)Def.HalfLength;
         float lift = 0, pitch = 0, roll = 0;
-        if (Afloat)
+        if (Afloat || Hovering)
         {
             pitch = (0.010f * MathF.Sin(t * 1.3f) + 0.006f * MathF.Sin(t * 2.1f + 1)) * size;
             roll = (0.014f * MathF.Sin(t * 1.05f + 0.6f) + 0.007f * MathF.Sin(t * 1.9f)) * size;
@@ -257,7 +257,7 @@ public sealed partial class BoatRig
         }
         if (_movers.TryGetValue(BoatMover.Propeller, out var screw))
         {
-            _screw = (_screw + (_speed * 2.2f + (lit ? look.Power * 9 : 0)) * dt) % MathF.Tau;
+            _screw = (_screw + (Def.Hovers ? FanTurn(look.Power, dt) : (_speed * 2.2f + (lit ? look.Power * 9 : 0)) * dt)) % MathF.Tau; // BoatRig.Hover.cs
             screw.Basis = new Basis(Vector3.Back, _screw);
             if (_movers.TryGetValue(BoatMover.PropellerLeft, out var other)) other.Basis = new Basis(Vector3.Back, -_screw);
         }

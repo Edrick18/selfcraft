@@ -51,7 +51,8 @@ public static class MeadowPages
                 $"Rechtsklick mit einem Eimer Milch füllt das Butterfass, bis zu {Churning.Liters} Liter. Mit leerer Hand die rechte Taste halten: Der Stößel geht auf und ab.",
                 $"Unter {Churning.LeastLiters} Litern ballt sich nichts zusammen. Ein volles Fass gibt {Churning.ButterFrom(Churning.Liters, false)} Butter.",
                 $"Milch, die {Churning.CreamHours:0} Spielstunden im Fass gestanden hat, rahmt auf: Das gibt {Churning.ButterFrom(Churning.Liters, true)} Butter in der halben Zeit.",
-                "Die fertige Butter liegt auf dem Deckel. Rechtsklick nimmt sie herunter."),
+                "Die fertige Butter liegt auf dem Deckel. Rechtsklick nimmt sie herunter, ein Greifer ebenso.",
+                $"Eine Welle an einer seiner vier Seiten ({PowerNet.HandGearDemand} Kraft) hebt den Stößel über eine Kurbelscheibe."),
             LexiconPart.Recipes(BlockIds.Churn),
             LexiconPart.Heading("Butter verwenden"),
             LexiconPart.List(

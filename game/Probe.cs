@@ -269,6 +269,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FloraLook))) await FloraLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(NatureLook))) await NatureLook(s); // Probe.Nature.cs: Riff, Ufer, Flechten, Funde
             if (s.Server is not null && Only is not null && Want(nameof(TimberworkLook))) await TimberworkLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(SteelThings))) await SteelThings(s); // Probe.Steel.cs: Puddelofen, Konverter, Supraleiterkabel
+            if (s.Server is not null && Only is not null && Want(nameof(SteelWork))) await SteelWork(s);
+            if (s.Server is not null && Only is not null && Want(nameof(SteelStore))) await SteelStore(s);
             if (s.Server is not null && Want(nameof(Mills))) await Mills(s);
             if (s.Server is not null && Want(nameof(Kitchen))) await Kitchen(s);
             if (s.Server is not null && Want(nameof(Oven))) await Oven(s);
@@ -447,6 +450,11 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(HandCuts))) await HandCuts(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandBeams))) await HandBeams(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandItems))) await HandItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LateThings))) await LateThings(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LateFigures))) await LateFigures(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LatePlaces))) await LatePlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LateBoats))) await LateBoats(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LateTexts))) await LateTexts(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseKitchen))) await HouseKitchen(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseBath))) await HouseBath(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseLiving))) await HouseLiving(s); // nur auf Wunsch
@@ -461,6 +469,11 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(EpochFigures))) await Tried(nameof(EpochFigures), () => EpochFigures(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochThings))) await Tried(nameof(EpochThings), () => EpochThings(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochWork))) await Tried(nameof(EpochWork), () => EpochWork(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WoolSheep))) await Tried(nameof(WoolSheep), () => WoolSheep(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WoolRoom))) await Tried(nameof(WoolRoom), () => WoolRoom(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WoolThings))) await Tried(nameof(WoolThings), () => WoolThings(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WoolWear))) await Tried(nameof(WoolWear), () => WoolWear(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WoolBook))) await Tried(nameof(WoolBook), () => WoolBook(s)); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);
@@ -590,6 +603,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(FarSight))) s = await FarSight(s); // nur auf Wunsch (Probe.FarSight.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(FieldThings))) await Tried(nameof(FieldThings), () => FieldThings(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FieldTeams))) await Tried(nameof(FieldTeams), () => FieldTeams(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(FieldWorks))) await Tried(nameof(FieldWorks), () => FieldWorks(s)); // nur auf Wunsch
 
             if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt
 

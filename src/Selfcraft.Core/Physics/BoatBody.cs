@@ -75,7 +75,7 @@ public sealed partial class BoatBody(BoatDef def)
         _through = Collides(world, Position, Yaw); // liegt es schon an oder in etwas, das nur einen eigenen Körper hat, kommt es davon los
 
         Feel(world, input, dt);
-        double? water = Float(world);
+        double? water = Hovers ? Ride(world) : Float(world); // Luftkissen: Content/Late/BoatBody.Hover.cs
         Afloat = water is { } w && Position.Y <= w - Def.Draft + 0.35;
         Lift(world, water, dt);
 
@@ -92,12 +92,12 @@ public sealed partial class BoatBody(BoatDef def)
         {
             // Widerstand wächst mit dem Tempo; der Schub ist so bemessen, dass er sich beim Reisetempo die Waage hält
             double top = Def.Speed, drag = 1 / Def.Coast, share = System.Math.Abs(Speed) / top;
-            double resist = drag * (0.35 + 0.65 * share) * (1 + System.Math.Max(0, input.Drag) + Floes * IceFloes.DragOf(Def));
+            double resist = drag * (0.35 + 0.65 * share) * (1 + System.Math.Max(0, input.Drag) + (Hovers ? 0 : Floes) * IceFloes.DragOf(Def));
             double thrust = works ? forward * input.Power * top * drag * pull * (forward < 0 ? 0.45 : 1) : 0;
             Speed += (thrust - Speed * resist) * dt;
             BrakeInIce(dt);
             if (!works) Speed -= System.Math.Clamp(Speed, -Settle * dt, Settle * dt); // die letzte Fahrt verliert sich, sonst kröche es minutenlang
-            Slide *= System.Math.Exp(-2.6 * dt);
+            Slide *= System.Math.Exp(-(Hovers ? DriftFade : 2.6) * dt);
             // Ein Ruder am Heck braucht Fahrt (aus dem Stand hilft man mit der Stange nach), mit Paddel und Riemen dreht man auch auf der Stelle
             double grip = ByHand ? 1 : System.Math.Clamp(System.Math.Abs(Speed) / (top * 0.35), PoleGrip, 1) * (Speed < -0.1 ? -1 : 1);
             double wish = works ? -turn * Def.Turn * grip * (ByHand ? 0.6 + 0.4 * pull : 1) * (1 - IceTurn * Breaking) : 0;
@@ -114,7 +114,9 @@ public sealed partial class BoatBody(BoatDef def)
         if (System.Math.Abs(Spin) < 0.002) Spin = 0;
 
         _awayFor -= dt;
+        double before = Yaw;
         TurnBy(world, Spin * dt);
+        if (Hovers) Drift(Yaw - before);
         MoveBy(world, dt);
         Carry(world, works, dt);
     }
@@ -128,7 +130,7 @@ public sealed partial class BoatBody(BoatDef def)
     /// </summary>
     private void Carry(IBlockAccess world, bool works, double dt)
     {
-        if (!Afloat || Wet < 1) return;
+        if (!Afloat || Wet < 1 || Hovers) return;
         var flow = (Waters.CurrentAt(world, Position + Forward * (Def.HalfLength * 0.6)) + Waters.CurrentAt(world, Position - Forward * (Def.HalfLength * 0.6))) * 0.5;
         if (flow.Length < 0.02 || !works && Speed == 0 && Slide == 0 && Moored(world)) return;
         var along = Position with { X = Position.X + flow.X * dt };
@@ -265,6 +267,7 @@ public sealed partial class BoatBody(BoatDef def)
             double sx = dx / steps, sz = dz / steps;
             var next = Position + new Vec3d(sx, 0, sz);
             if (!Collides(world, next, Yaw)) { Position = next; continue; }
+            if (ClimbTo(world, next)) continue;
             double hit = System.Math.Sqrt(Speed * Speed + Slide * Slide);
             TurnAway(world, hit);
             // an der Kante entlang gleiten: eine der beiden Richtungen geht meist noch, was quer dazu ging, ist weg

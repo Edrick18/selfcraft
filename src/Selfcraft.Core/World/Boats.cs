@@ -15,6 +15,8 @@ public enum BoatKind : byte
     Steamer = 5,   // Dampfboot (Industrie)
     Electric = 6,  // Elektroboot (Strom)
     Foil = 7,      // Tragflügelboot (Moderne)
+    Rubber = 8,    // Schlauchboot (Strom), Content/Late
+    Hover = 9,     // Luftkissenboot (Moderne), Content/Late
 }
 
 /// <summary>Was ein Boot antreibt.</summary>
@@ -100,7 +102,13 @@ public sealed record BoatDef(BoatKind Kind, string Name, Epoch Epoch, BoatDrive 
     public bool Quiet { get; init; }
 
     /// <summary>Der Gegenstand, mit dem es anfängt: das Floß selbst oder der Kiel.</summary>
-    public ushort Item => (ushort)(ItemIds.Raft + (int)Kind);
+    public ushort Item => FirstItem != 0 ? FirstItem : (ushort)(ItemIds.Raft + (int)Kind);
+
+    /// <summary>Nur für Boote, deren Gegenstand nicht in der Reihe von <see cref="BoatItems"/> steht.</summary>
+    public ushort FirstItem { get; init; }
+
+    /// <summary>Schwebt auf einem Luftkissen, auch über Land (<see cref="Physics.BoatBody.Cushion"/>).</summary>
+    public bool Hovers { get; init; }
 }
 
 /// <summary>
@@ -167,6 +175,7 @@ public static class Boats
             Steps = [new("Rumpf", ItemIds.SteelPlate, 10), new("Tragflügel", ItemIds.SteelPlate, 6), new("Motor", BlockIds.ElectricMotor, 2), new("Akku", BlockIds.Battery, 2),
                 new("Schraube", ItemIds.Propeller, 2), new("Scheibe", ItemIds.Glass, 4), new("Steuerung", ItemIds.ControlBoard, 1)],
         },
+        .. Content.LateBoats.Defs(),
     ];
 
     public static BoatDef Get(BoatKind kind) => All[(int)kind];

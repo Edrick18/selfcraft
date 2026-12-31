@@ -67,6 +67,21 @@ public static partial class Synth
                 }
                 return x;
             }
+            case Sound.StunZap:
+            {
+                // ein harter Knall, dann knattern die Funken mit der Frequenz des Zündtrafos und reißen ab
+                var x = Buf(0.5);
+                Mix(x, Env(Band(Noise(0.05, rng), 3200 * p, 0.8), 0.0005, 0.012), 0, 1.6);
+                for (int k = 0; k < 19; k++)
+                {
+                    double at = 0.01 + k * 0.0215 + rng.NextDouble() * 0.004;
+                    Mix(x, Env(Band(Noise(0.016, rng), (2600 + rng.NextDouble() * 3800) * p, 1.4), 0.0004, 0.0045), at, 1.3 * (1 - k * 0.035));
+                }
+                var arc = Hum(0.4, 96 * p, 1, 0.9, 0.7, 0.5, 0.4);
+                Swell(arc, 0.004, 0.16);
+                Mix(x, arc, 0, 0.22);
+                return x;
+            }
             case Sound.CoreGrind:
             {
                 // die Krone mahlt gleichmäßig, ohne Schläge; Schlamm gurgelt in der Rille

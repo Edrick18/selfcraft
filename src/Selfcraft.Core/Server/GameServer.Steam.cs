@@ -179,6 +179,7 @@ public sealed partial class GameServer
         ushort id = _world.GetBlock(p);
         if (Steam.IsHammer(id)) return SteamHammerState(p) == Items.TripState.Works ? Steam.HammerSteam : 0;
         if (Steam.IsRadiator(id)) return RadiatorWants(p) ? Steam.RadiatorSteam : 0;
+        if (Content.SteelIds.IsStand(id)) return StandSteam(p); // Wind für den Konverter
         if (Stoves.Of(id) is { Steam: true }) return Steam.StoveSteam;
         return _containers.TryGetValue(p, out var c) && c.Lit ? 0 : Steam.EngineSteam; // mit eigenem Feuer braucht die Maschine keinen
     }

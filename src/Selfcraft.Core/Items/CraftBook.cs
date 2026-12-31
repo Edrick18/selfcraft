@@ -12,6 +12,9 @@ public sealed record CraftRecipe(Recipe Recipe, ushort Output, CraftNeed[] Needs
 
     /// <summary>Diese Zutat ist nur Hilfsmittel: Ein Stück davon kommt nach der Arbeit ins Lager zurück. 0: keine.</summary>
     public ushort Back { get; init; }
+
+    /// <summary>Nicht im Raster, sondern an einer Maschine am Lager (<see cref="MachineBook"/>); null: der Fertiger macht es selbst.</summary>
+    public MachineWay? Way { get; init; }
 }
 
 /// <summary>
@@ -43,10 +46,11 @@ public static class CraftBook
 
     /// <summary>
     /// Was sich mit diesen Dingen und Werkzeugen überhaupt erreichen lässt, auch über Zwischenschritte, ohne auf Mengen zu achten: eine
-    /// billige Vorauswahl für <see cref="CraftPlanner.Fits"/>.
+    /// billige Vorauswahl für <see cref="CraftPlanner.Fits"/>. <paramref name="machines"/>: die Maschinen, die am Lager hängen.
     /// </summary>
-    public static List<ushort> Reachable(IEnumerable<ushort> items, IReadOnlySet<ToolKind> tools)
+    public static List<ushort> Reachable(IEnumerable<ushort> items, IReadOnlySet<ToolKind> tools, IReadOnlySet<ContainerKind>? machines = null)
     {
+        IReadOnlyList<CraftRecipe> all = machines is { Count: > 0 } ? [.. All, .. MachineBook.All.Where(r => MachineBook.Stands(r.Way!, machines))] : All;
         var have = new bool[ushort.MaxValue + 1];
         foreach (ushort id in items) have[id] = true;
         var made = new List<ushort>();
@@ -54,7 +58,7 @@ public static class CraftBook
         for (bool more = true; more;)
         {
             more = false;
-            foreach (var r in All)
+            foreach (var r in all)
             {
                 if (known[r.Output] || !r.Recipe.Tools.All(tools.Contains)) continue;
                 bool ok = true;

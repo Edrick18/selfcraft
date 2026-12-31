@@ -53,7 +53,7 @@ public static class HealingModelTests
     {
         // jedes Heilmittel der Welt hat eine Form, dazu der Topf mit Tee; das ausgestanzte Bild (zwei große Flächen und schmale Ränder) ist es nicht mehr
         foreach (var d in ItemRegistry.All.Where(d => d.Heal is not null))
-            if (Modern.GroupOf(d.Id) is not null) // Strom und Moderne: Form wie bei den anderen Dingen der Moderne
+            if (Modern.GroupOf(d.Id) is not null || Selfcraft.Core.Content.LateIds.IsItem(d.Id)) // Strom und Moderne: Form wie bei den anderen Dingen der Moderne
                 Assert.True(Models.Item(d.Id).VertexCount >= 24 * 8, $"{d.Name}: hat eine eigene Form aus mehreren Quadern");
             else if (MeadowItems.IsTeaCup(d.Id)) // Tees der Gruppe Wiese: Form aus ihrem Paket (Models.Meadow.cs)
                 Assert.True(Models.ItemForm(d.Id) is { Count: >= 8 }, $"{d.Name}: Becher, Dampf und Kraut");

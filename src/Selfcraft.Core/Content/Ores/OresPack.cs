@@ -474,7 +474,7 @@ public sealed partial class OresPack : ContentPack
             LexiconPart.Heading("Obsidian"),
             LexiconPart.Text("In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein."),
             LexiconPart.Show(OreIds.ObsidianChunk, StoneAgeMaterials.Id(StoneAgeStuff.Obsidian, StoneAgePart.Knife)),
-            LexiconPart.See("guide:legierungen", "guide:schamotte", "guide:prospektierhacke"));
+            LexiconPart.See("guide:legierungen", "guide:seltene_metalle", "guide:schamotte", "guide:prospektierhacke"));
 
         yield return new LexiconPage("guide:legierungen", Lexicon.Metals, "Legierungen im Tiegel",
             LexiconPart.Text("Mehrere Metalle im Tiegel werden nur dann zu etwas, wenn die Anteile stimmen. Geschmolzen wird erst, wenn das heißeste Metall darin flüssig ist."),
@@ -486,7 +486,8 @@ public sealed partial class OresPack : ContentPack
                 "Silberlot|40–50 % Silber, 50–60 % Zinn",
                 "Weichlot|45–55 % Blei, 45–55 % Zinn"),
             LexiconPart.Text("Ein Brocken sind 5 Einheiten, ein Barren 100. Schwarzbronze ist das beste Werkzeug vor dem Eisen."),
-            LexiconPart.Show(Metals.Ingot(Metal.BlackBronze), OreIds.ElectrumIngot, OreIds.CupronickelIngot, OreIds.MolybdochalkosIngot, OreIds.SilverSolder, OreIds.LeadSolder));
+            LexiconPart.Show(Metals.Ingot(Metal.BlackBronze), OreIds.ElectrumIngot, OreIds.CupronickelIngot, OreIds.MolybdochalkosIngot, OreIds.SilverSolder, OreIds.LeadSolder),
+            LexiconPart.See("guide:seltene_metalle"));
 
         yield return new LexiconPage("guide:schamotte", Lexicon.Metals, "Schamottesteine",
             LexiconPart.Text("Schamottesteine gibt es in drei Stufen. Sie bilden Mauern, die überall gelten, wo Feuerziegelmauern verlangt werden."),

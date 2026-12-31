@@ -238,6 +238,13 @@ public static class ContentPackTests
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Epochs: alles darin");
                 continue;
             }
+            if (p.Id == ContentId.Steel) // ebenso
+            {
+                Assert.True(p is { FirstItem: 29750, ItemSpan: 50, FirstBlock: 51300, BlockSpan: 200, FirstRecipe: 54400, RecipeSpan: 100, FirstProbe: 11000 }, "Steel: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Steel: alles darin");
+                continue;
+            }
             if (p.Id == ContentId.Animals) // ebenso
             {
                 Assert.True(p is { FirstItem: 29100, ItemSpan: 200, FirstBlock: 62000, BlockSpan: 500, FirstRecipe: 52000, RecipeSpan: 500, FirstProbe: 10000 }, "Animals: Bereiche");
@@ -256,6 +263,13 @@ public static class ContentPackTests
                 Assert.True(p is { FirstItem: 27900, ItemSpan: 300, FirstBlock: 57000, BlockSpan: 2000, FirstRecipe: 48000, RecipeSpan: 1000, FirstProbe: 9600 }, "House: Bereiche");
                 Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "House: alles darin");
+                continue;
+            }
+            if (p.Id == ContentId.Wool) // ebenso, dazu die Wollkleider ab 26432 im Bereich der Kleider
+            {
+                Assert.True(p is { FirstItem: 29650, ItemSpan: 50, FirstBlock: 51000, BlockSpan: 200, FirstRecipe: 54100, RecipeSpan: 200, FirstProbe: 10900 }, "Wool: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Wool: alles darin");
                 continue;
             }
             if (p.Id == ContentId.Garden) // ebenso

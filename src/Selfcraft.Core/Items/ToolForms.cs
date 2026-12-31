@@ -61,6 +61,7 @@ public static class ToolForms
         ToolForm.Sledge => 0.7,
         ToolForm.Mace or ToolForm.BattleAxe => 0.55,
         ToolForm.WarPick => 0.6,
+        ToolForm.StunBaton => 0.6,
         ToolForm.Pike => 0.8,
         ToolForm.Halberd or ToolForm.GreatAxe => 0.95,
         _ => 0.4,
@@ -102,6 +103,7 @@ public static class ToolForms
         ToolForm.Club => "Keule: billige Schlagwaffe ohne Schneide",
         ToolForm.Mallet => "Zum Meißeln und Zerkleinern; zum Schmieden braucht es einen Hammer aus Metall",
         ToolForm.Saw => $"Kurbelsäge: sägt Holz {AmongMetals(t, MaterialPart.Axe, "das Beil", "das")}, und fällt den ganzen Baum",
+        ToolForm.StunBaton or ToolForm.Machete or ToolForm.FoldingSpade or ToolForm.TitanAxe => Content.LateWeapons.Note(id),
         ToolForm.Drill => $"Brustbohrer: bohrt Gestein {AmongMetals(t, MaterialPart.Pickaxe, "die Spitzhacke", "die")}",
         _ => "",
     };

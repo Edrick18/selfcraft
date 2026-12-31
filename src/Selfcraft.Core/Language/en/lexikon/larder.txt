@@ -58,6 +58,8 @@ hielt (Tage)
 # {0} NameOf(ItemIds.DriedFish)
 Ein ganzer Fisch gibt so viele Stücke {0}, wie er Filets hat.
 	A whole fish gives as many pieces of {0} as it has fillets.
+Auch Quallen kannst du aufhängen. Sie bestehen fast nur aus Wasser: Es bleibt ein dünnes, salziges Blatt, das man essen kann.
+	You can hang up jellyfish too. They are almost all water: what remains is a thin, salty sheet that you can eat.
 Getrocknetes isst du ohne Feuer. Es macht etwas weniger satt als frisch Gebratenes.
 	You can eat dried food without cooking it. It is a little less filling than freshly roasted food.
 # {0} Days(ItemIds.SmokedMeat), {1} Days(ItemIds.CuredMeat)

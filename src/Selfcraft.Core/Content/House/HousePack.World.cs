@@ -60,7 +60,7 @@ public static class Laundry
     public const double Seconds = 40;
 
     /// <summary>Gefärbtes Leinen und alles Tragbare, das Farbe annimmt.</summary>
-    public static bool Washable(ushort id) => DyeItems.KindOf(id) == DyeItemKind.Linen || Wardrobe.Carries(id);
+    public static bool Washable(ushort id) => DyeItems.KindOf(id) == DyeItemKind.Linen || Wardrobe.Carries(id) && !Wool.WoolIds.IsColoured(id); // lose Wolle und Tuch gehören ins Fass
 
     /// <summary>Ist noch Farbe darin?</summary>
     public static bool IsDyed(ItemStack s) => !s.IsEmpty && (DyeItems.KindOf(s.Id) == DyeItemKind.Linen || Wardrobe.DyeOf(s) is not null);

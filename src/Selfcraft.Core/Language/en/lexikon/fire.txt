@@ -531,6 +531,9 @@ Mit leerer Hand die rechte Taste {0} Sekunden halten: pressen. {1} Früchte gebe
 	Hold the right mouse button with an empty hand for {0} seconds to press. {1} fruit give {2} {2?liter|liters}, {3} combs give 1 liter of honey and 1 beeswax per comb, and {4} linseed give 1 liter of linseed oil for the oil lamp.
 Mit Becher rechts klicken schöpft Saft; Umschalt + Rechtsklick mit leerer Hand nimmt Eimer oder Früchte zurück.
 	Right-click with a cup to scoop juice; Shift + right-click with an empty hand takes the bucket or the fruit back.
+# {0} PowerNet.HandGearDemand
+Eine senkrechte Welle von oben ({0} Kraft) dreht die Spindel ohne Hand, sobald eine ganze Ladung im Korb liegt. Greifer und Trichter legen Früchte und leere Eimer nach und nehmen den vollen Eimer; Wachs fällt daneben.
+	A vertical shaft from above ({0} shaft power) turns the screw without a hand as soon as a full load is in the basket. Grabbers and hoppers add fruit and empty buckets and take the full bucket; wax drops beside it.
 Eimer, Becher und Fass
 	Bucket, cup and barrel
 # {0} Recipes.CostOf(ItemIds.Bucket), {1} Barrels.BucketLiters
@@ -585,11 +588,11 @@ Verdorbenes in einem trockenen Fass wird {0} zu Kompost.
 	Spoiled food in a dry barrel turns into compost {0}.
 Gießt du nach, beginnt die Gärzeit teilweise von vorn.
 	If you pour in more, part of the fermenting time starts over.
-Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.
-	Place it on a campfire. Right-click with a bucket: beer, fruit wine or mead goes into the kettle, water into the cooling barrel.
+Auf eine Feuerstelle oder einen Kochherd setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.
+	Place it on a campfire or a cooking stove. Right-click with a bucket: beer, fruit wine or mead goes into the kettle, water into the cooling barrel.
 # {0} Distilling.SecondsPerLiter:0, {1} Distilling.BeerPerSpirit
-Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.
-	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters give 1 liter: beer gives vodka, a fruit wine gives its brandy, breadfruit wine gives breadfruit vodka, mead gives mead spirit and every flour beer gives its own spirit; only half as much without cooling water.
+Solange das Feuer darunter brennt oder der Herd heiß ist, destilliert sie: {0} Sekunden je Liter. {1} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.
+	As long as the fire burns underneath or the stove is hot, it distills: {0} seconds per liter. {1} liters give 1 liter: beer gives vodka, a fruit wine gives its brandy, breadfruit wine gives breadfruit vodka, mead gives mead spirit and every flour beer gives its own spirit; only half as much without cooling water.
 Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.
 	The kettle and the receiver hold only one kind at a time. Empty them first for another one.
 Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand.

@@ -667,6 +667,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
+        if (id is FieldItems.Drill or FieldItems.Reaper) return FieldGearHold(wristRest, side);
         if (Shelves.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.Cabinets.Is(id) || Selfcraft.Core.Content.HandIds.IsPaneDoor(id) || Selfcraft.Core.Content.Querns.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
@@ -681,7 +682,7 @@ public partial class PlayerController : Node3D
             var at0 = new Vector3(0.3f * side, fist.Y, -0.6f) - lean * new Vector3(0, box.Position.Y + box.Size.Y * 0.2f, 0);
             return wristRest.AffineInverse() * new Transform3D(lean, at0);
         }
-        if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
+        if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id) || Selfcraft.Core.Content.Wool.WoolIds.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
         if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
         if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldLow(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
         if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
@@ -716,7 +717,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();
@@ -1210,7 +1211,7 @@ public partial class PlayerController : Node3D
         if (TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var creature) && (creature.Kind == Selfcraft.Core.Entities.EntityKind.Chicken || Selfcraft.Core.Entities.Livestock.Is(creature.Kind)))
         {
             // Vintage-Treue 8, Teil 2: mit leerem Eimer wird gemolken (Halten, HandleButcher)
-            if (CanStartMilk(creature)) { _placeTimer = 1e9; return; }
+            if (CanStartMilk(creature) || CanStartShear(creature)) { _placeTimer = 1e9; return; }
             if (free) _press.Release(); // nur angesehen: Neben einem Tier darf man essen und sich verbinden
             UseAnimal(creature); // PlayerController.Plow.cs
             return;
@@ -1273,8 +1274,8 @@ public partial class PlayerController : Node3D
                 _placeTimer = 1e9;
                 return;
             }
-            // Destille: sie kommt immer oben auf die Feuerstelle, egal welche Seite man anklickt
-            if ((held.Id == BlockIds.Still || Larder.IsSaltPan(held.Id)) && ContainerRules.KindOf(id) == ContainerKind.Campfire
+            // Destille: sie kommt immer oben auf Feuerstelle oder Herd, egal welche Seite man anklickt
+            if ((held.Id == BlockIds.Still || Larder.IsSaltPan(held.Id)) && StillStand.Carries(held.Id, id)
                 && BlockRegistry.Get(_client.World.GetBlock(hit.Block.Offset(0, 1, 0))).Replaceable)
             {
                 _client.RequestPlace(hit.Block.Offset(0, 1, 0));
@@ -1334,7 +1335,7 @@ public partial class PlayerController : Node3D
             }
             if (PlantClick(held.Id, hit, id)) return; // Steckling in den Boden (PlayerController.Berries.cs)
             // Vintage Story: mit Umschalt abstellen (Töpferware), Feuerstelle (Trockengras) und Feuerholzstapel beginnen, nachlegen, Brenngrube aufbauen
-            if (KeyMap.Held(GameAction.Sneak) && SneakUse(id, held.Id, FaceOf(hit)))
+            if (KeyMap.Held(GameAction.Sneak) && (SneakUse(id, held.Id, FaceOf(hit)) || WoolSneakUse(hit.Block, id, held.Id)))
             {
                 _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), FaceOf(hit));
                 _placeTimer = 0.25;
@@ -1527,6 +1528,12 @@ public partial class PlayerController : Node3D
     private bool AimingAtCrank(out BlockPos pos)
     {
         if (AimingAtQuernTop(out pos)) return true;
+        if (TargetCreature is null && Target is { } stove && Selfcraft.Core.Content.SteelIds.IsHearth(_client.World.GetBlock(stove.Block)) && _client.Inventory.SelectedStack.Id == Selfcraft.Core.Content.SteelIds.Rabble
+            && Selfcraft.Core.Content.Puddling.View(_client.Displays.GetValueOrDefault(stove.Block)) is { } bath && Selfcraft.Core.Content.Puddling.WantsStirring(bath)) // Puddelofen: rühren, solange das Eisen kocht
+        {
+            pos = stove.Block;
+            return true;
+        }
         if (TargetCreature is not null || Target is not { } t || KeyMap.Held(GameAction.Sneak) || !_client.Inventory.SelectedStack.IsEmpty) return false;
         if (_client.World.GetBlock(t.Block) is var turned && Hives.IsExtractor(turned))
         {
@@ -1540,6 +1547,13 @@ public partial class PlayerController : Node3D
         {
             var fire = Metalwork.Blown(t.Block, bellows);
             if (!ContainerRules.HasFire(ContainerRules.KindOf(_client.World.GetBlock(fire)))) return false;
+            pos = t.Block;
+            return true;
+        }
+        if (AimingAtWool(t.Block, out pos)) return true; // Spinnrad und Webstühle (PlayerController.Wool.cs)
+        if (FieldMachines.IsThresher(_client.World.GetBlock(t.Block))) // Dreschmaschine: kurbeln, solange es zu dreschen gibt; unten am Kasten nimmt man heraus
+        {
+            if (!FieldMachines.Thresher(_client.Displays.GetValueOrDefault(t.Block)).Work || FieldMachines.AtGrainBox(AimEye.Y + AimLook.Y * t.Distance - t.Block.Y)) return false;
             pos = t.Block;
             return true;
         }
@@ -1620,7 +1634,11 @@ public partial class PlayerController : Node3D
     private bool CanStartButcher(ClientEntity e) =>
         e.Kind == Selfcraft.Core.Entities.EntityKind.Carcass && !Selfcraft.Core.Entities.Remains.UnpackButchered(e.Count)
         && Selfcraft.Core.Entities.Remains.CanButcher(_client.Inventory.SelectedStack.Id)
-        || CanStartMilk(e);
+        || CanStartMilk(e) || CanStartShear(e);
+
+    /// <summary>Ein ausgewachsenes Schaf und die Schere in der Hand (Content/Wool); ob das Vlies lang genug ist, prüft der Server.</summary>
+    private bool CanStartShear(ClientEntity e) =>
+        Selfcraft.Core.Content.Wool.Fleece.Grows(e.Kind, (byte)e.ItemId) && Selfcraft.Core.Content.ToolItems.IsShears(_client.Inventory.SelectedStack.Id);
 
     /// <summary>Vintage-Treue 8, Teil 2: ein melkbares Weibchen und ein leerer Eimer in der Hand (ob es Milch gibt, prüft der Server).</summary>
     private bool CanStartMilk(ClientEntity e) =>
@@ -1665,11 +1683,12 @@ public partial class PlayerController : Node3D
             _client.Butcher(id, false);
         }
         if (_butcherDone) return;
-        bool milk = carcass.Kind != Selfcraft.Core.Entities.EntityKind.Carcass;
-        Work(delta, milk ? Sound.MilkPail : Sound.Carve, carcass.Position + new Vec3d(0, 0.4, 0), milk ? 0.75 : 0.95);
+        bool milk = carcass.Kind != Selfcraft.Core.Entities.EntityKind.Carcass, shear = milk && CanStartShear(carcass);
+        if (shear) Work(delta, Sound.Reap, carcass.Position + new Vec3d(0, 0.6, 0), 0.42);
+        else Work(delta, milk ? Sound.MilkPail : Sound.Carve, carcass.Position + new Vec3d(0, 0.4, 0), milk ? 0.75 : 0.95);
         _butcherProgress += delta / (carcass.Kind == Selfcraft.Core.Entities.EntityKind.Carcass
             ? Selfcraft.Core.Entities.Remains.ButcherSeconds((Selfcraft.Core.Entities.EntityKind)carcass.ItemId)
-            : Selfcraft.Core.Entities.Livestock.MilkSeconds);
+            : shear ? Selfcraft.Core.Content.Wool.Fleece.Seconds : Selfcraft.Core.Entities.Livestock.MilkSeconds);
         if (_butcherProgress < 1) return;
         _butcherDone = true;
         _butcherProgress = 0;
@@ -1722,6 +1741,7 @@ public partial class PlayerController : Node3D
         HandleBench();
         HandleButcher(delta);
         HandlePan(delta);
+        HandleWoolWork(delta); // Handkarden und Handspindel (PlayerController.Wool.cs)
         HandleTend(delta); // PlayerController.Berries.cs
         HandleIgnite(delta);
         HandleBoiler(delta); // PlayerController.Boat.cs

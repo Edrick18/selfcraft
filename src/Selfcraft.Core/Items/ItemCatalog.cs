@@ -21,6 +21,9 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.PitKiln or ContainerKind.BeehiveKiln => "brennen",
         ContainerKind.FruitPress => "pressen",
         ContainerKind.Churn => "stampfen",
+        ContainerKind.SpinningWheel => "spinnen",
+        ContainerKind.Loom or ContainerKind.TextileMachine => "weben", // die übrigen Maschinen nennen ihre Arbeit selbst (Deed)
+        ContainerKind.Thresher => "dreschen",
         ContainerKind.Still => "brennen",
         ContainerKind.SaltPan => "sieden",
         ContainerKind.Smelter => "schmelzen und gießen",
@@ -124,6 +127,8 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Barrel => BlockIds.Barrel,
         ContainerKind.FruitPress => BlockIds.FruitPress,
         ContainerKind.Churn => BlockIds.Churn,
+        ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine => Content.Wool.WoolPack.StationOf(this), // Paket Wool
+        ContainerKind.Thresher => BlockIds.Thresher,
         ContainerKind.Still => BlockIds.Still, // steht auf einer brennenden Feuerstelle
         ContainerKind.SaltPan => Larder.CopperPan, // ebenso
         ContainerKind.FirewoodPile => BlockIds.FirewoodPile,
@@ -141,8 +146,8 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
 
     /// <summary>Wird mit dem Feuerbohrer angezündet?</summary>
     public bool NeedsFire => Station is not (ContainerKind.Anvil or ContainerKind.Knapping or ContainerKind.ClayForming or ContainerKind.GroundStorage
-        or ContainerKind.Barrel or ContainerKind.FruitPress or ContainerKind.Churn or ContainerKind.SolderTable or ContainerKind.SolderRobot or ContainerKind.RollingMill or ContainerKind.Freezer or ContainerKind.WeaponBench) && !ContainerRules.IsMachine(Station)
-        && MachineTools.ToolOf(Station) is null;
+        or ContainerKind.Barrel or ContainerKind.FruitPress or ContainerKind.Churn or ContainerKind.Thresher or ContainerKind.SolderTable or ContainerKind.SolderRobot or ContainerKind.RollingMill or ContainerKind.Freezer or ContainerKind.WeaponBench) && !ContainerRules.IsMachine(Station)
+        && MachineTools.ToolOf(Station) is null && !Content.Wool.WoolIds.IsKind(Station);
 }
 
 /// <summary>
@@ -213,10 +218,12 @@ public static partial class ItemCatalog
         if (Content.FurnishIds.Is(id)) return id != Content.FurnishIds.ItemOf(id); // Paket Furnish: Richtungen, Hälften und Zustände
         if (Content.HomeIds.Is(id)) return id != Content.HomeIds.ItemOf(id); // Paket Homeware ebenso
         if (Content.HandIds.ItemOf(id) is var hand and not 0) return id != hand; // Paket Handcraft ebenso
+        if (Content.Wool.WoolIds.Is(id)) return id != Content.Wool.WoolIds.ItemOf(id); // Paket Wool ebenso
         if (Content.HouseIds.Is(id)) return id != Content.HouseIds.ItemOf(id) || Content.SnuffedLamps.Is(id); // Paket House ebenso
         if (Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id)) return true; // von Hand gelöschte Lampen stehen nur in der Welt
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
         if (Content.EpochIds.Is(id)) return id != Content.EpochIds.ItemOf(id); // Paket Epochs ebenso
+        if (Content.SteelIds.Is(id)) return id != Content.SteelIds.ItemOf(id); // Paket Steel ebenso
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
         if (DeadWood.WorldOnly(id)) return true; // abgestorbene Bäume: Im Gepäck liegt nur der trockene Stamm
         if (Meadow.WorldOnly(id)) return true; // Gruppe Wiese: Waldboden
@@ -635,6 +642,7 @@ public static partial class ItemCatalog
             BlockIds.WaterLily => "Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; schwimmt auf jedem ruhigen Wasser",
             BlockIds.WaterLilyBloom => "Auf Seen und Teichen, etwa jede fünfte Seerose blüht; schwimmt auf jedem ruhigen Wasser",
             BlockIds.Pondweed => "Auf Seen und Teichen (ab 4 °C im Jahresmittel) mit der Hand pflücken; seine Blätter schwimmen auf jedem ruhigen Wasser",
+            BlockIds.GlowShroom => Content.LateItems.Source(id)!,
             BlockIds.BigLeaf => "Im Unterholz warmer, feuchter Wälder mit der Hand abbauen; Zierde",
             BlockIds.Bromeliad => "Am Boden warmer, feuchter Wälder mit der Hand abbauen; Zierde",
             BlockIds.BarrelCactus => "In Wüsten und trockenen Gegenden mit der Hand abbauen (mit dem Messer geschnitten gibt er Trockengras); setzen oder in Topf und Kübel stellen",
@@ -815,6 +823,7 @@ public static partial class ItemCatalog
                                                    or ItemIds.FireClay
                                                    or ItemIds.Galena // auch aus silberhaltigem Bleiglanz (Paket Ores)
                                                || id == Soil.Dirt(Soil.Tiers - 1) // reiche Erde: selbst gemischt, aber auch als Flecken in der Welt
+                                               || FieldItems.Sheaves.Any(s => FieldMachines.ThreshedFrom(FieldItems.CropOf(s)!).Contains(id)) // gedroschen, aber auch von Hand geerntet
                                                || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));
 
     /// <summary>
@@ -875,6 +884,7 @@ public static partial class ItemCatalog
                 + $"Ein ganzer Satz hält {ArmorParts.WeldingHolds * 100:0} % von Feuer, Lava, glühendem Metall, kochendem Wasser und Blitz ab",
             ArmorForm.Ballistic => $"Schutzweste der Moderne für die Stelle „{spot}“: Gewebe und Keramik, kommt ohne Polster über die Kleidung, bremst wenig und stört beim Zielen nicht. "
                 + $"Mit einem ganzen Satz richten Kugeln nur {(1 - ArmorParts.CeramicHolds) * 100:0} % aus",
+            ArmorForm.Diving or ArmorForm.Titan => ArmorParts.SecondHelp(part, spot),
             ArmorForm.Makeshift => "Behelfspanzer aus Holzscheiten, Gras und Zwirn: nur für den Körper, braucht nichts darunter, schützt wenig und bremst nicht",
             ArmorForm.Lamellar when part.Stuff == ArmorStuff.Wood => Outer() + ". Aus Holzscheiten statt Metall: schon am ersten Tag zu haben, nutzt sich aber schnell ab",
             ArmorForm.Padding => $"Polster für die Stelle „{spot}“, die unterste Schicht: wärmt, bremst nicht und schützt ein wenig. "

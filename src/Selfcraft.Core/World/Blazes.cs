@@ -74,7 +74,8 @@ public static class Blazes
         if (id is BlockIds.WattleDaub or BlockIds.Lever or BlockIds.LeverOn or BlockIds.Clutch or BlockIds.ClutchEngaged or BlockIds.Construct || Metalwork.IsBellows(id) || Facings.Base(id) is BlockIds.Chute) return true;
         if (MachineFacings.Base(id) is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
         if (Sleeping.Of(id) is { Key: "bronze_couch" or "iron_bunk" or "iron_bunk_upper" or "spring_bed" }) return true; // Betten aus Metall
-        if (Mechanics.IsMechanical(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id) || Fences.IsMetal(id)) return true;
+        if (Content.Wool.WoolIds.Is(id)) return Content.Wool.WoolIds.Of(id).Kind.HasShaft; // Paket Wool: Spinnrad und Webstühle sind aus Holz, die Maschinen aus Eisen
+        if (Mechanics.IsMechanical(id) && !PowerNet.HandGear(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id) || Fences.IsMetal(id)) return true;
         if (Furniture.Is(id)) return false; // Holzmöbel brennen, auch der Schreibtisch mit seinem Inhalt
         if (Masonry.IsTimber(id)) return false; // Fachwerk: die Balken brennen
         if (WeaponBench.Is(id)) return false; // eine Werkbank aus Holz; was darauf liegt, fällt heraus

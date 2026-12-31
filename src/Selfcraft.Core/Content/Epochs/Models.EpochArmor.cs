@@ -16,6 +16,7 @@ public static partial class Models
 
     private static List<ModelBox> LateArmorForm(ArmorPartInfo p)
     {
+        if (ArmorParts.IsSecond(p.Stuff)) return SecondArmorForm(p); // Content/Late
         var b = new ArmorFormBuilder();
         int set = p.Stuff - ArmorStuff.ManganeseSteel; // 0 Industrie, 1 Strom, 2 Moderne
         switch (p.Spot)

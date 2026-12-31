@@ -11,7 +11,7 @@ public sealed partial class GameServer
     /// <summary>Schwimmt er? Dann ist er sofort ganz nass, beim Waten nicht. Im Boot und in der Lore bleibt er draußen.</summary>
     private void Soak(PlayerSession s)
     {
-        if (s.Boat is null && s.Wagon is null && PlayerBody.InLiquid(_world, s.Position, PlayerBody.SwimDepth)) s.Vitals.Wetness = 1;
+        if (s.Boat is null && s.Wagon is null && PlayerBody.InLiquid(_world, s.Position, PlayerBody.SwimDepth) && !ArmorParts.KeepsDry(s.Armor, _armorBook)) s.Vitals.Wetness = 1;
     }
 
     /// <summary>
@@ -25,10 +25,10 @@ public sealed partial class GameServer
         var head = (s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0)).ToBlockPos();
         var weather = WeatherAt(head.X, head.Y, head.Z);
         double gain = 0;
-        if (weather.Precipitation > 0 && Weather.UnderSky(_world, head.X, head.Y, head.Z) && !Content.GardenRules.UnderParasol(_world, head.Offset(0, -1, 0)))
+        if (weather.Precipitation > 0 && !RoofedBed(s) && !ArmorParts.KeepsDry(s.Armor, _armorBook) && Weather.UnderSky(_world, head.X, head.Y, head.Z) && !Content.GardenRules.UnderParasol(_world, head.Offset(0, -1, 0)))
             gain = weather.Precipitation * WetRules.RainPerSecond * (weather.Snow ? WetRules.SnowFactor : 1)
                    * (1 - s.Armor.Max(a => WetRules.RainProtection(a.Id))); // das beste Stück zählt
-        double next = s.Vitals.Wetness + gain - hours / WetRules.DryHours * (s.NearHeat ? 2 : 1);
+        double next = s.Vitals.Wetness + gain - hours / (WetRules.DryHours * Content.Wool.WoolClothes.DryFactor(s.Armor.ToArray())) * (s.NearHeat ? 2 : 1); // Wolle hält das Wasser
         s.Vitals.Wetness = (float)System.Math.Clamp(next, 0, 1);
     }
 

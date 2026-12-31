@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Selfcraft.Core.Math;
@@ -14,6 +15,9 @@ public partial class GameSession
     /// <summary>Stößel der Butterfässer.</summary>
     public ChurnRenderer Churns { get; private set; } = null!;
 
+    /// <summary>Seil und Mähmaschine der Feldwinden.</summary>
+    public FieldWinchRenderer Winches { get; private set; } = null!;
+
     /// <summary>Plattformen der Aufzüge.</summary>
     public ElevatorRenderer Elevators { get; private set; } = null!;
 
@@ -24,6 +28,8 @@ public partial class GameSession
     {
         AddChild(_hives = new HiveRenderer(_client, _renderer, _rotors));
         AddChild(Churns = new ChurnRenderer(_client, _renderer, _rotors));
+        AddChild(Winches = new FieldWinchRenderer(_client, _renderer, _rotors));
+        _rotors.Cranked = (pos, _) => FieldMachines.Thresher(_client.Displays.GetValueOrDefault(pos)).Cranked;
         AddChild(Elevators = new ElevatorRenderer(_client, _renderer));
         _ambient.Sources.Add(() => Elevators.Running);
         Churns.Struck += pos => _audio.Play(Selfcraft.Core.Audio.Sound.ChurnStroke, pos.Center);

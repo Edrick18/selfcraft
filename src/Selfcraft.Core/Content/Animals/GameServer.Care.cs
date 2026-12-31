@@ -52,7 +52,7 @@ public sealed partial class GameServer
     {
         if (e.Kind == EntityKind.Carcass) return BeastMarks.With(e.Care.Antlers ?? AntlerGrowth.Full);
         if (e.Def is not { } def || e.Brain is not { } b || def.Category == CreatureCategory.Monster) return 0;
-        int marks = AntlerGrowth.Grows(e.Kind, e.Breed, b.Variant) ? BeastMarks.With(AntlersOf(e)) : 0;
+        int marks = AntlerGrowth.Grows(e.Kind, e.Breed, b.Variant) ? BeastMarks.With(AntlersOf(e)) : Content.Wool.Fleece.Grows(e.Kind, b.Variant) ? BeastMarks.With(FleeceLook(e, b)) : 0;
         if (e.Health < FullHealth(e) - HealingOthers.FullTolerance) marks |= BeastMarks.Hurt;
         if (b.Tame || Pettable(e, b)) marks |= BeastMarks.Tame;
         if (e.Care.DownUntil > 0) marks |= BeastMarks.Down;

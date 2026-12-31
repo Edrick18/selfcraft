@@ -32,6 +32,7 @@ public static partial class Lexicon
             P.List(
                 "Mit der Hacke rechts auf Erde oder Gras klicken, darüber muss Luft sein. Es entsteht Ackerboden, seine Fruchtbarkeit bleibt. Die Hacke nutzt sich ab (der Karst hackt drei Felder nebeneinander).",
                 $"Für ein großes Feld gibt es den {NameOf(ItemIds.Plow)}: Ein Tier zieht ihn, ein Rind pflügt {Draft.PlowRows(EntityKind.Cattle)} Felder nebeneinander im Gehen.",
+                $"Aus Eisen kommen {NameOf(FieldItems.Drill)} und {NameOf(FieldItems.Reaper)} dazu: Sie säen und mähen {FieldMachines.Rows} Reihen auf einmal.",
                 $"Wasser höchstens {Farming.WaterReach} Blöcke entfernt auf gleicher Höhe (auch schräg) hält den Boden feucht: 1 Block 75 %, 2 Blöcke 50 %, 3 Blöcke 25 %. Ein gefülltes Rieselrohr oder eine Holzrinne mit Wasser in der Nähe zählt wie Wasser daneben.",
                 "Regen bewässert offene Äcker. Ohne Wasser trocknet der Boden in vier Tagen aus; unter 10 % Feuchte wächst nichts.",
                 "Samen in die Hand und rechts auf den Acker klicken. Die Pflanze braucht Licht vom Himmel.",
@@ -72,7 +73,7 @@ public static partial class Lexicon
                 "Beim Bambus fällt gleich der Setzling aus dem Laub; den setzt du wie einen Block auf Erde.",
                 $"Gepflanzt wächst jede Art überall, auch weit weg von ihrer Heimat. Es muss nur mindestens {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Oak))} °C warm sein, für die Lärche {TreeSeeds.Degrees(TreeSeeds.LeastTemperature(TreeKind.Larch))} °C; ist es kälter, warten Samen und Setzling auf wärmeres Wetter."),
             P.Table([.. treeRows]),
-            P.See("guide:beeren", "guide:zugtiere", "guide:getraenke", "guide:vorraete", "guide:heilen", "guide:herden", "guide:brenngrube", "guide:wetter", "guide:maschinen"),
+            P.See("guide:beeren", "guide:zugtiere", "guide:feldmaschinen", "guide:getraenke", "guide:vorraete", "guide:heilen", "guide:herden", "guide:brenngrube", "guide:wetter", "guide:maschinen"),
         ],
         [
             .. Enumerable.Range(0, Soil.Tiers).Select(Soil.Farmland),
@@ -133,6 +134,10 @@ public static partial class Lexicon
                 $"Ein mageres Tier gibt nur {Fodder.MilkLiters(0.4):0} Liter, ein abgemagertes nichts.",
                 $"Nur Weibchen, die in den letzten {Livestock.LactatingDays:0} Tagen geworfen haben, und nur einmal am Tag.",
                 "Wilde Tiere werden unruhig und wehren sich; ab der dritten Generation halten sie still."),
+            P.Heading("Schafe scheren"),
+            P.List(
+                $"Schere in die Hand, auf das Schaf blicken und die rechte Taste {Content.Wool.Fleece.Seconds:0} Sekunden halten: Das gibt Rohwolle, mehr bei schweren Tieren und späteren Generationen.",
+                $"Das Vlies wächst in {Content.Wool.Fleece.GrowDays:0} Tagen nach, nach der Hälfte kannst du wieder scheren. Was aus der Wolle wird, steht unter „Vom Schaf zum Tuch“."),
             P.Heading("Hühner"),
             P.List(
                 $"Hühner fressen {NameOf(ItemIds.Wheat)}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.",

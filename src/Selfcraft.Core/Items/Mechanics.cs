@@ -28,7 +28,7 @@ public static class Mechanics
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
         or BlockIds.BeltRoller or Content.EpochIds.RubberRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
-        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id);
+        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id) || Content.Wool.WoolIds.HasShaft(id) || PowerNet.HandGear(id) || FieldMachines.HasShaft(id);
 
     /// <summary>Erzeugt der Block Kraft?</summary>
     public static bool IsSource(ushort id) => Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit
@@ -55,6 +55,9 @@ public static class Mechanics
         _ when Content.Thrown.ScrewLift.Is(id) => Content.Thrown.ScrewLift.Demand,
         _ when Meadow.IsElevatorWinch(id) => Elevators.Demand,
         _ when Metalwork.IsLargeBellows(id) => Blowing.Demand,
+        _ when Content.Wool.WoolIds.HasShaft(id) => Content.Wool.WoolIds.Demand(id), // Paket Wool: Spinnerei und Weberei
+        _ when PowerNet.HandGear(id) => PowerNet.HandGearDemand, // Obstpresse, Butterfass
+        _ when FieldMachines.HasShaft(id) => FieldMachines.Demand(id),
         _ => 0,
     };
 
@@ -68,6 +71,7 @@ public static class Mechanics
         && id != BlockIds.LargeGear && id != BlockIds.Distributor && id != BlockIds.WaterPipe && (IsMechanical(id) || IsWaterNode(id)
         || Steam.IsTicked(id) || Facings.Base(id) == BlockIds.Chute || id is BlockIds.Hopper || Electrics.IsDevice(id)
         || StorageParts.Base(id) is BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn
+        || Content.SteelIds.IsMain(id) // Puddelofen, Konverter, Kokille
         || Electrics.PartOf(id) == ElectricPart.Relay); // Steuerkasten: prüft auch, wenn nichts an ihm hängt
 
     // ---------------- Maschinen ----------------
@@ -159,6 +163,7 @@ public static class Mechanics
         .. MetalItems.FurnaceRecipes(), // Gruppe Metall: Bruch aus Eisen und Stahl
         .. Content.GardenPack.MillRecipes(), // Paket Garden: Zement
         .. Content.EpochPack.MachineRecipes(), // Paket Epochs: Schleifkorn, Flussmittel, Gummi, Manganstahl, Keramik
+        .. Content.LateItems.MachineRecipes(), // Zweite Ausführungen: Titanschwamm, Titanblech, Nickelstahl
         .. Content.Animals.AntlerGrowth.MillRecipes(), // Paket Animals: die Geweihe der größeren Hirsche
     ];
 

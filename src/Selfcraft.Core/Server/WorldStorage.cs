@@ -285,6 +285,9 @@ public sealed class SavedAnimal
     public SavedContainer.SavedStack? Plow { get; set; }
     public bool BehindAnimal { get; set; }
 
+    /// <summary>Was auf der Sämaschine oder Mähmaschine lag (GameServer.FieldTeams.cs).</summary>
+    public SavedContainer.SavedStack? PlowLoad { get; set; }
+
     /// <summary>Nur bei Booten; der Laderaum steht in <see cref="Loot"/>.</summary>
     public SavedBoat? Boat { get; set; }
 

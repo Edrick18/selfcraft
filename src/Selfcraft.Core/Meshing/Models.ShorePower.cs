@@ -81,7 +81,7 @@ public static partial class Models
     /// <summary>
     /// Steckdose des Boots auf der Seite <paramref name="side"/> (1 rechts, −1 links) in Pixeln; Boote ohne Akku haben keine.
     /// </summary>
-    public static Vector3 ShoreSocket(BoatKind kind, int side) => kind == BoatKind.Foil ? new(side * 10.6f, 15.2f, 30.6f) : new(side * 12.9f, 14.4f, 25.2f);
+    public static Vector3 ShoreSocket(BoatKind kind, int side) => kind == BoatKind.Hover ? new(side * 15.4f, 15, 23) : kind == BoatKind.Foil ? new(side * 10.6f, 15.2f, 30.6f) : new(side * 12.9f, 14.4f, 25.2f);
 
     /// <summary>Das Kabel von der Säule zum Boot. Es läuft erst über das Dach hinaus (<see cref="ShoreLip"/>), ist länger als der Weg und hängt darum durch, je näher das Boot liegt, desto mehr.</summary>
     public static void EmitShoreCable(MeshData m, Vec3d from, Vec3d to, BlockPos origin, Func<Vec3d, (float Sky, float Block)> light)

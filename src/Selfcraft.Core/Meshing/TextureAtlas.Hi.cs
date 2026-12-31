@@ -96,11 +96,14 @@ public static partial class TextureAtlas
         if (HousePack.OwnTexel(b, x, y) is { } house) return house; // Küche, Bad, Wohnen
         if (GardenPack.OwnTexel(b, x, y) is { } garden) return garden; // Beton und Garten
         if (EpochTexel(b, x, y) is { } late) return late; // späte Epochen (Content/Epochs)
+        if (LateTexel(b, x, y) is { } second) return second; // zweite Ausführungen (Content/Late)
+        if (SteelTexel(b, x, y) is { } steel) return steel; // Puddelofen, Konverter (Content/Steel)
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
         if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         if (WareTexel(b, x, y) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
         if (OverlayTexel(b, x, y) is { } over) return over; // Auflagen auf Blockflächen (TextureAtlas.Overlays.cs)
+        if (WoolTexel(b, x, y) is { } wool) return wool; // Wolle und Tuch (Content/Wool)
         if (DeadWoodTexel(b, x, y) is { } dead) return dead; // abgestorbene Bäume (TextureAtlas.DeadWood.cs)
         if (MeadowTexel(b, x, y) is { } meadow) return meadow; // Kräuter, Waldboden (TextureAtlas.Meadow.cs)
         if (FindTexel(b, x, y) is { } find) return find; // weiterer Zierat (TextureAtlas.ClutterFinds.cs)

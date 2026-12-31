@@ -23,6 +23,9 @@ Mit der Hacke rechts auf Erde oder Gras klicken, darüber muss Luft sein. Es ent
 # {0} NameOf(ItemIds.Plow), {1} Draft.PlowRows(EntityKind.Cattle)
 Für ein großes Feld gibt es den {0}: Ein Tier zieht ihn, ein Rind pflügt {1} Felder nebeneinander im Gehen.
 	For a large field there is the {0}: an animal pulls it, and a cow or bull plows {1} blocks side by side as it walks.
+# {0} NameOf(FieldItems.Drill), {1} NameOf(FieldItems.Reaper), {2} FieldMachines.Rows
+Aus Eisen kommen {0} und {1} dazu: Sie säen und mähen {2} Reihen auf einmal.
+	Iron adds the {0} and the {1}: they sow and reap {2} rows at a time.
 # {0} Farming.WaterReach
 Wasser höchstens {0} Blöcke entfernt auf gleicher Höhe (auch schräg) hält den Boden feucht: 1 Block 75 %, 2 Blöcke 50 %, 3 Blöcke 25 %. Ein gefülltes Rieselrohr oder eine Holzrinne mit Wasser in der Nähe zählt wie Wasser daneben.
 	Water no more than {0} blocks away on the same level (diagonally too) keeps the soil moist: 1 block 75%, 2 blocks 50%, 3 blocks 25%. A filled drip pipe or a wooden flume with water in it nearby counts as water right next to it.
@@ -173,6 +176,14 @@ Nur Weibchen, die in den letzten {0} Tagen geworfen haben, und nur einmal am Tag
 	Only females that have given birth in the last {0} days, and only once a day.
 Wilde Tiere werden unruhig und wehren sich; ab der dritten Generation halten sie still.
 	Wild animals get restless and fight back; from the third generation on they hold still.
+Schafe scheren
+	Shearing sheep
+# {0} Content.Wool.Fleece.Seconds:0
+Schere in die Hand, auf das Schaf blicken und die rechte Taste {0} Sekunden halten: Das gibt Rohwolle, mehr bei schweren Tieren und späteren Generationen.
+	Take shears in hand, look at the sheep and hold the right button for {0} seconds: this gives raw wool, more from heavy animals and later generations.
+# {0} Content.Wool.Fleece.GrowDays:0
+Das Vlies wächst in {0} Tagen nach, nach der Hälfte kannst du wieder scheren. Was aus der Wolle wird, steht unter „Vom Schaf zum Tuch“.
+	The fleece grows back in {0} days; after half of that you can shear again. What becomes of the wool is explained under “From sheep to cloth”.
 Hühner
 	Chickens
 # {0} NameOf(ItemIds.Wheat)

@@ -1,0 +1,222 @@
+Am Webstuhl aus Wollgarn.
+	Woven from wool yarn on a loom.
+An der Welle arbeiten die Maschinen allein, solange Kraft da ist: mit Wind, Wasser, Dampf oder einem Elektromotor. Die Welle geht unten quer hindurch, mehrere Maschinen in einer Reihe treiben einander an.
+	On the shaft the machines work by themselves as long as there is power: wind, water, steam or an electric motor. The shaft runs crosswise through the bottom, so several machines in a row drive each other.
+Auch beim Ausnehmen bleibt etwas Wolle vom Fell.
+	Butchering a sheep also leaves some wool from the hide.
+Aus kardierter Wolle gesponnen: mit der Handspindel, am Spinnrad oder an der Spinnmaschine.
+	Spun from carded wool: with the hand spindle, on the spinning wheel or on the spinning frame.
+Bommelmütze
+	Bobble hat
+Braucht Kraft von einer Welle.
+	Needs power from a shaft.
+# {0} Fleece.GrowDays * Fleece.ShearFrom:0.#, {1} Fleece.GrowDays:0
+Danach ist das Schaf kahl. Nach {0} Tagen kannst du wieder scheren, nach {1} Tagen ist das Vlies voll. Wie weit es ist, siehst du am Tier, genau sagt es ein Rechtsklick.
+	Afterwards the sheep is bare. After {0} days you can shear again, after {1} days the fleece is full. You can see on the animal how far it has grown; a right-click tells you exactly.
+# {0} v.In.Count, {1} ItemRegistry.Describe(v.In)
+Darauf: {0} {1}
+	On it: {0} {1}
+# {0} WoolText.With(kind.Part), {1} WoolText.Inputs(kind.Part)
+Das gehört nicht auf {0}. Es nimmt: {1}.
+	That does not go on {0}. It takes: {1}.
+das Spinnrad
+	the spinning wheel
+Das Spinnrad macht aus derselben Wolle mehr Garn.
+	The spinning wheel makes more yarn from the same wool.
+den Gewichtswebstuhl
+	the weighted loom
+den Maschinenwebstuhl
+	the power loom
+den Trittwebstuhl
+	the treadle loom
+# {0} name
+Der {0} wehrt sich.
+	The {0} fights back.
+Die Farbe bleibt beim Weben, Stricken und Nähen erhalten.
+	The color stays when weaving, knitting and sewing.
+die Kardiermaschine
+	the carding machine
+die Spinnmaschine
+	the spinning frame
+die Walkmühle
+	the fulling mill
+Ein Lamm wird noch nicht geschoren.
+	A lamb is not shorn yet.
+# {0} Fleece.Seconds:0
+Eine Schere in die Hand, auf das Schaf blicken und die rechte Taste {0} Sekunden halten. Lämmer haben noch keine Wolle.
+	Take shears in hand, look at the sheep and hold the right button for {0} seconds. Lambs have no wool yet.
+# {0} GameServer.BlanketWarmth:0
+Eine Wolldecke auf dem Bett wärmt im Schlaf um {0} °C.
+	A wool blanket on the bed warms you by {0} °C while you sleep.
+Eine Wolldecke gehört auf ein Bett.
+	A wool blanket belongs on a bed.
+Erst das aufbrauchen, was schon darauf ist.
+	Use up what is already on it first.
+# {0} step.Need - v.In.Count
+Es fehlen noch {0}
+	{0} more needed
+Fertige Stücke lassen sich im Farbbad umfärben. Die Stücke des Kleiderhändlers behalten ihre Farben, auch wenn du sie selbst nähst.
+	Finished pieces can be redyed in a dye bath. The clothing trader's pieces keep their colors, even if you sew them yourself.
+Filz
+	Felt
+Filz ist gewalkter Stoff. Er wärmt am besten und wird zu Hüten, Umhängen und Jacken.
+	Felt is fulled cloth. It is the warmest and becomes hats, capes and jackets.
+Gerät|hinein|heraus|Sekunden
+	Device|in|out|seconds
+geschoren, Vlies in 1 Tag lang genug
+	shorn, fleece long enough in 1 day
+# {0} days:0.#
+geschoren, Vlies in {0} Tagen lang genug
+	shorn, fleece long enough in {0} days
+Gestrickt wird aus Garn mit Stricknadeln, genäht aus Stoff und Filz mit Nähzeug. Beides geht im Raster, und das fertige Stück hat die Farbe von Garn und Stoff.
+	You knit from yarn with knitting needles and sew from cloth and felt with a sewing kit. Both are done in the grid, and the finished piece has the color of the yarn and cloth.
+Gewaschene Wolle
+	Washed wool
+Gewaschene Wolle, mit Handkarden oder an der Kardiermaschine gekämmt. Fertig zum Spinnen.
+	Washed wool, combed with hand cards or on the carding machine. Ready for spinning.
+Gewichtswebstuhl
+	Weighted loom
+Greifer und Trichter legen Material ein und nehmen die fertige Ware heraus.
+	Grabbers and hoppers put material in and take the finished goods out.
+Handkarden
+	Hand cards
+Handkarden in die Hand nehmen und die rechte Taste halten: Sie kämmen die Wolle aus deinem Inventar.
+	Take hand cards in hand and hold the right button: they comb the wool from your inventory.
+Handspindel
+	Hand spindle
+In der Hand
+	In hand
+In die Hand nehmen und die rechte Taste halten: kämmt gewaschene Wolle aus dem Inventar.
+	Take in hand and hold the right button: combs washed wool from the inventory.
+# {0} WoolWorks.ByHand[^1].Need
+In die Hand nehmen und die rechte Taste halten: spinnt kardierte Wolle zu Garn oder {0} Flachsfasern zu Zwirn.
+	Take in hand and hold the right button: spins carded wool into yarn, or {0} flax fibers into twine.
+# {0} WoolWorks.MostIn, {1} WoolWorks.MostOut
+Jedes Gerät fasst {0} Stück Material und {1} fertige.
+	Each device holds {0} pieces of material and {1} finished ones.
+kardieren
+	card
+Kardiermaschine
+	Carding machine
+Kardierte Wolle
+	Carded wool
+Kleider und Decken aus Wolle
+	Woolen clothes and blankets
+# {0} WoolText.Inputs(kind.Part)
+Leer. Es nimmt: {0}.
+	Empty. It takes: {0}.
+Leinen kannst du weiter im Raster machen. Am Webstuhl geht es auch, der Maschinenwebstuhl spart dabei Zwirn.
+	You can still make linen in the grid. It also works on the loom, and the power loom saves twine.
+Läuft die Welle langsamer, dauert es länger.
+	If the shaft turns more slowly, it takes longer.
+Maschinenwebstuhl
+	Power loom
+Maschine|Kraft
+	Machine|Power
+Mehr passt nicht darauf.
+	No more fits on it.
+Mit der Handspindel genauso: aus kardierter Wolle wird Garn. Sie spinnt auch Flachsfasern zu Zwirn.
+	The hand spindle works the same way: carded wool becomes yarn. It also spins flax fibers into twine.
+# {0} Fleece.Seconds:0
+Mit der Schere von einem Schaf: rechte Taste {0} Sekunden halten. Auch beim Ausnehmen eines Schafs. Im Fass mit Wasser wird sie sauber.
+	From a sheep with shears: hold the right button for {0} seconds. Also from butchering a sheep. A barrel of water gets it clean.
+Mit leerer Hand nimmst du das fertige Tuch, mit Umschalt das restliche Garn.
+	With an empty hand you take the finished cloth, with Shift the remaining yarn.
+Rechte Taste halten.
+	Hold the right button.
+# {0} GameServer.BlanketWarmth:0
+Rechtsklick auf ein Bett legt sie darauf: Darunter schläfst du {0} °C wärmer. Umschalt und Rechtsklick mit leerer Hand nimmt sie wieder.
+	Right-click a bed to lay it on top: you sleep {0} °C warmer under it. Shift and right-click with an empty hand takes it back.
+Rechtsklick mit Garn oder Zwirn spannt auf, dann die rechte Taste halten. Am Tuch siehst du, wie weit du bist.
+	Right-click with yarn or twine to string it, then hold the right button. The cloth shows how far you are.
+Rohwolle
+	Raw wool
+# {0} WoolRecipes.WashPerLiter, {1} WoolRecipes.WashHours:0
+Rohwolle in ein Fass mit Wasser legen, {0} Stück je Liter. Nach {1} Stunden ist sie sauber.
+	Put raw wool into a barrel of water, {0} pieces per liter. After {1} hours it is clean.
+Rohwolle, über Nacht im Fass mit Wasser gewaschen. Nimmt Farbe an.
+	Raw wool, washed overnight in a barrel of water. Takes dye.
+Scheren
+	Shearing
+Schwere Tiere und jede Generation in deiner Obhut geben mehr. Gezüchtete Schafe tragen ein dichtes, helles Vlies, wilde Mufflons braunes Haar, Dickhornschafe graues.
+	Heavy animals and every generation in your care give more. Bred sheep carry a dense, pale fleece, wild mouflons brown hair, bighorn sheep gray.
+Spinnmaschine
+	Spinning frame
+Spinnt schneller als die Handspindel und holt mehr Garn heraus. Rechtsklick legt Wolle oder Flachs auf, dann die rechte Taste halten.
+	Spins faster than the hand spindle and gets more yarn out. Right-click to put on wool or flax, then hold the right button.
+Strickhandschuhe
+	Knitted gloves
+Strickpullover
+	Knitted sweater
+Strickschal
+	Knitted scarf
+Teppiche, Wandbehänge, Kissen und Sofas werden so farbig wie der Stoff, aus dem du sie nähst.
+	Rugs, wall hangings, cushions and sofas take the color of the cloth you sew them from.
+Trittwebstuhl
+	Treadle loom
+Vlies lang genug zum Scheren
+	fleece long enough to shear
+volles Vlies
+	full fleece
+Vom Schaf zum Tuch
+	From sheep to cloth
+walken
+	full
+Walkmühle
+	Fulling mill
+Waschen, kämmen, spinnen
+	Washing, combing, spinning
+Weben und walken
+	Weaving and fulling
+Werkzeug im Raster, für alles Gestrickte.
+	A tool in the grid for everything knitted.
+Werkzeug in die Hand nehmen und die rechte Taste halten.
+	Take the tool in hand and hold the right button.
+Wilde Schafe wehren sich. Ab der dritten Generation halten sie still.
+	Wild sheep fight back. From the third generation on they hold still.
+Wolldecke
+	Wool blanket
+Wolle geht denselben Weg wie Flachs: sauber machen, kämmen, spinnen, weben. Jeder Schritt geht zuerst von Hand, später am Gerät und zuletzt an der Welle.
+	Wool takes the same path as flax: clean it, comb it, spin it, weave it. Every step is done by hand at first, later on a device and finally on the shaft.
+Wolle wärmt mehr als Leinen. Wird sie nass, trocknet sie bis zu zweieinhalbmal so langsam.
+	Wool is warmer than linen. When it gets wet, it takes up to two and a half times as long to dry.
+Wolle, Garn, Stoff, Filz und fertige Wollkleider nehmen in jedem Farbbad Farbe an, ohne Beize. Je zwei Liter färben vier Garn oder vier Wolle oder ein Stück Stoff. Braune und graue Wolle hat ihre Farbe schon vom Schaf.
+	Wool, yarn, cloth, felt and finished woolen clothes take color in any dye bath, without mordant. Every two liters dye four yarn or four wool or one piece of cloth. Brown and gray wool has its color from the sheep.
+Wollgarn
+	Wool yarn
+Wollsocken
+	Wool socks
+Wollstoff
+	Wool cloth
+# {0} WoolRecipes.FeltWool, {1} WoolRecipes.FeltLiters
+Wollstoff aus der Walkmühle. Von Hand: {0} kardierte Wolle auf {1} Liter Wasser im Fass.
+	Wool cloth from the fulling mill. By hand: {0} carded wool to {1} liters of water in a barrel.
+Wollumhang
+	Wool cape
+# {0} Fleece.Describe(length)
+Zu kurz: {0}.
+	Too short: {0}.
+Zum Kardieren brauchst du gewaschene Wolle im Inventar.
+	For carding you need washed wool in the inventory.
+# {0} ByHand[^1].Need
+Zum Spinnen brauchst du kardierte Wolle oder {0} Flachsfasern im Inventar.
+	For spinning you need carded wool or {0} flax fibers in the inventory.
+# {0} Models.WoolSpindles
+Zwei Blöcke breit und hoch, {0} Spindeln. Braucht Kraft von einer Welle links oder rechts.
+	Two blocks wide and high, {0} spindles. Needs power from a shaft on the left or right.
+Zwei Blöcke breit und hoch. Braucht Kraft von einer Welle links oder rechts und kommt mit weniger Garn aus.
+	Two blocks wide and high. Needs power from a shaft on the left or right and gets by with less yarn.
+Zwei Blöcke breit und hoch. Webt mehr als doppelt so schnell wie der Gewichtswebstuhl. Rechte Taste halten.
+	Two blocks wide and high. Weaves more than twice as fast as the weighted loom. Hold the right button.
+Zwei Blöcke breit und hoch. Zwei Hämmer schlagen Wollstoff zu Filz. Braucht Kraft von einer Welle links oder rechts.
+	Two blocks wide and high. Two hammers beat wool cloth into felt. Needs power from a shaft on the left or right.
+Zwei Blöcke breit. Braucht Kraft von einer Welle links oder rechts. Greifer und Trichter können sie beschicken.
+	Two blocks wide. Needs power from a shaft on the left or right. Grabbers and hoppers can feed it.
+Zwei Blöcke hoch. Rechtsklick spannt Garn auf, dann die rechte Taste halten: Das Tuch wächst von oben nach unten.
+	Two blocks high. Right-click to string yarn, then hold the right button: the cloth grows from top to bottom.
+# {0} kind.Name
+{0}: braucht festen Boden.
+	{0}: needs solid ground.
+# {0} kind.Name
+{0}: braucht zwei freie Blöcke Breite und Höhe auf festem Boden.
+	{0}: needs two free blocks of width and height on solid ground.

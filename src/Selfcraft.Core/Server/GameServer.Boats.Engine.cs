@@ -27,7 +27,7 @@ public sealed partial class GameServer
         if (def.Drive == BoatDrive.Steam) TickBoiler(ride, push);
         else
         {
-            ride.Fuel = System.Math.Max(0, ride.Fuel - BoatEngine.Watts(def, push, speed) * Dt);
+            ride.Fuel = System.Math.Max(0, ride.Fuel - (BoatEngine.Watts(def, push, speed) + (ride.Driven ? BoatEngine.FanWatts(def) : 0)) * Dt);
             ride.Power = ride.Fuel > 0 ? 1 : 0;
             ride.Flags = ride.Fuel > 0 ? ride.Flags | BoatFlags.Lit : ride.Flags & ~(BoatFlags.Lit | BoatFlags.Lamp);
             if (ride.Cable is { } post && !StillMoored(ride, post)) Unplug(ride);

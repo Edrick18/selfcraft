@@ -58,6 +58,7 @@ public static partial class Lexicon
             LexiconPart.Table("Aus|wird|hielt (Tage)|hält (Tage)", Row(ItemIds.RawMeat), Row(ItemIds.RawPoultry), Row(ItemIds.RawFillet)),
             LexiconPart.List(
                 $"Ein ganzer Fisch gibt so viele Stücke {NameOf(ItemIds.DriedFish)}, wie er Filets hat.",
+                "Auch Quallen kannst du aufhängen. Sie bestehen fast nur aus Wasser: Es bleibt ein dünnes, salziges Blatt, das man essen kann.",
                 "Getrocknetes isst du ohne Feuer. Es macht etwas weniger satt als frisch Gebratenes.",
                 $"Geräuchert hält Fleisch {Days(ItemIds.SmokedMeat)} Tage und gepökelt {Days(ItemIds.CuredMeat)}. Dafür brauchst du mehr als Stöcke und Schnur."),
         ];

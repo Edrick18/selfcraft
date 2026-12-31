@@ -148,7 +148,7 @@ public sealed partial class DecoPack
 
         ushort[] blankets = [.. DecoBlankets.Every];
         yield return new LexiconPage("guide:satteldecken", Lexicon.Craft, "Satteldecken",
-            LexiconPart.Text("Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die Wolldecke gibt es beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler."),
+            LexiconPart.Text("Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die aus Wolle gibt es auch beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler."),
             LexiconPart.List(
                 "Mit der Decke in der Hand das zahme Reittier rechts anklicken, auch ohne Sattel.",
                 "Sie liegt am Tier in ihrem eigenen Feld, neben Sattel, Zaumzeug und Taschen, und lässt sich dort jederzeit wieder nehmen."),
@@ -158,7 +158,7 @@ public sealed partial class DecoPack
         ushort[] jewels = [.. Enumerable.Range(0, DecoJewels.Count).Select(DecoJewels.Of), NatureItems.Bracelet];
         yield return new LexiconPage("guide:schmuck", Lexicon.Craft, "Schmuck",
             LexiconPart.Text("Schmuck ist reine Zierde: Er wärmt nicht, schützt nicht und nutzt sich nicht ab. Armbänder und Amulette aus Samen bindest du selbst, "
-                + "Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne."),
+                + "Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne. Mit Strom arbeitest du ihn auch selbst: Armbanduhr, Kette, Armreif und Diadem."),
             LexiconPart.Heading("Schmuck anlegen"),
             LexiconPart.List(
                 "Im Charakterfenster liegen unter „Zubehör“ die Felder für Hals und Handgelenk.",
@@ -172,7 +172,7 @@ public sealed partial class DecoPack
 
     private string? ShelfSource(ushort id)
     {
-        if (id == DecoBlankets.Of(9)) return "Beim Kleiderhändler zu kaufen.";
+        if (id == DecoBlankets.Of(9)) return "Aus Wollstoff und Wollgarn, oder beim Kleiderhändler zu kaufen.";
         return DecoJewels.Info(id) switch
         {
             { Craft: true } => null,

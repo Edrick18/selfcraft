@@ -23,6 +23,8 @@ Abbrechen
 	Cancel
 Ablehnen
 	Decline
+abnehmen, mit Umschalt
+	take off, with Shift
 abschlagen
 	chip off
 abschrecken ab
@@ -222,6 +224,8 @@ Dampf
 # {0} wagon.Steam * 100:0
 Dampf {0} %
 	Steam {0}%
+Daneben fehlt der Herd des Puddelofens
+	The hearth of the puddling furnace is missing next to it
 dann
 	then
 Das Fass ist leer.
@@ -237,6 +241,8 @@ Das war dein letztes Leben.
 	That was your last life.
 de-DE
 	=
+Decke auflegen
+	lay the blanket on
 Deine Taschen liegen am Ort deines Todes.
 	Your bags are where you died.
 # {0} name
@@ -506,6 +512,10 @@ Heiß genug
 	Hot enough
 Helligkeit
 	Brightness
+herausnehmen
+	take out
+herausnehmen, dann halten
+	take out, then hold
 Herstellbar
 	Craftable
 # {0} state.Most.ToString()
@@ -572,6 +582,8 @@ Jede Regel selbst einstellen.
 	Set every rule yourself.
 Kalt
 	Cold
+kardieren (halten)
+	card (hold)
 Karren
 	Cart
 Karte
@@ -692,6 +704,8 @@ Marker
 # {0} waiting.Count
 Marker ({0} neu)
 	Markers ({0} new)
+Material auflegen
+	put material on
 Mehr
 	More
 Mehrspieler
@@ -842,6 +856,8 @@ Rüstung
 	Armor
 Scharf bei
 	Sharp at
+scheren (halten)
+	shear (hold)
 # {0} w.CurrentLayer() + 1, {1} w.Layers
 Schicht {0} von {1}
 	Layer {0} of {1}
@@ -941,6 +957,8 @@ Spieler {0}
 # {0} list.Rows.Length, {1} list.MaxPlayers
 Spieler: {0} von {1}
 	Players: {0} of {1}
+spinnen (halten)
+	spin (hold)
 stark
 	strong
 Startzahl
@@ -1074,6 +1092,8 @@ Wasser trinken
 # {0} c.Setting2, {1} Wagons.TankLitres:0
 Wasser: {0} von {1} Litern
 	Water: {0} of {1} liters
+weben (halten)
+	weave (hold)
 Wechseln nur an der Waffenbank
 	Can only be swapped at the gunsmith's bench
 Weiter

@@ -113,6 +113,8 @@ public static class HandFed
                 return HearthView.ForgeText(shown);
             case ContainerKind.Churn: // ohne Fenster: was darin ist und wie weit es gestampft ist
                 return Churning.Line(Churning.View(shown));
+            case ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine: // Paket Wool
+                return Content.Wool.WoolWorks.Line(block, Content.Wool.WoolWorks.View(shown));
             case ContainerKind.Bellows:
                 return Blowing.Line(block, Blowing.View(shown).Strokes);
             default:

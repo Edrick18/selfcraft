@@ -57,7 +57,7 @@ public static class GroundPiles
     internal static bool IsStave(ushort item) => Array.IndexOf(Staves, item) >= 0;
 
     /// <summary>Liegt allein im Block.</summary>
-    private static bool IsBulky(ushort item) => item is ItemIds.Plow or ItemIds.TrawlNet or ItemIds.Propeller or ItemIds.Hide or ItemIds.SoakedHide or ItemIds.ScrapedHide or ItemIds.TannedHide or ItemIds.Compost || IsStave(item);
+    private static bool IsBulky(ushort item) => item is FieldItems.Drill or FieldItems.Reaper or ItemIds.Plow or ItemIds.TrawlNet or ItemIds.Propeller or ItemIds.Hide or ItemIds.SoakedHide or ItemIds.ScrapedHide or ItemIds.TannedHide or ItemIds.Compost || IsStave(item);
 
     /// <summary>Lampen und Kerzen aus dem Rucksack: Sie stehen zu viert und brennen dabei.</summary>
     public static bool IsLamp(ushort item) => Clays.Base(item) == BlockIds.OilLamp || Lamps.Of(item) is { Floor: true, Tall: false } k && item == k.First;

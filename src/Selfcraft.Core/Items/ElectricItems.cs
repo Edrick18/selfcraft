@@ -32,7 +32,7 @@ public static class ElectricItems
     ];
 
     /// <summary>Werkzeug oder Gerät mit Ladung statt Haltbarkeit?</summary>
-    public static bool IsPowered(ushort id) => id is ItemIds.PowerDrill or ItemIds.Chainsaw or ItemIds.HandTerminal || OutfitItems.IsPowered(id) || Content.EpochIds.IsPowered(id);
+    public static bool IsPowered(ushort id) => id is ItemIds.PowerDrill or ItemIds.Chainsaw or ItemIds.HandTerminal || OutfitItems.IsPowered(id) || Content.EpochIds.IsPowered(id) || Content.LateIds.IsPowered(id);
 
     /// <summary>Ladung, die noch drin ist (Schläge).</summary>
     public static int ChargeOf(ItemStack s) => IsPowered(s.Id) ? System.Math.Max(0, ItemRegistry.Get(s.Id).Durability - 1 - s.Data) : 0;

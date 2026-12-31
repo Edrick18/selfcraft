@@ -14,8 +14,11 @@ public sealed record CraftStep(CraftRecipe Recipe, ushort[] Items, long Runs);
 ///
 /// <para><b>Aufwand:</b> Jede Frage an ihn endet nach <see cref="CheckNodes"/> Schritten; was bis dahin keinen Weg hat, gilt als nicht
 /// machbar. <see cref="Nodes"/> zählt mit, damit der Server die Arbeit über die Takte verteilen kann.</para>
+///
+/// <para><b>Maschinen:</b> Hängen welche am Lager, zählen auch ihre Rezepte (<see cref="MachineBook"/>), und zwar vor denen des Rasters: Das Sägewerk holt mehr aus dem
+/// Stamm als die Handsäge.</para>
 /// </summary>
-public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, IReadOnlySet<ToolKind> tools)
+public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, IReadOnlySet<ToolKind> tools, IReadOnlySet<ContainerKind>? machines = null)
 {
     public const int CheckNodes = 1500;
 
@@ -25,8 +28,19 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
     private readonly Dictionary<ushort, long> _stock = new(stock);
     private readonly List<(ushort Item, long Before)> _journal = [];
     private readonly HashSet<ushort> _open = [];
+    private readonly Dictionary<ushort, CraftRecipe[]> _ways = [];
     private HashSet<ushort>? _near;
     private int _limit;
+
+    /// <summary>Alle Wege zu diesem Ding, die es an diesem Lager gibt.</summary>
+    private CraftRecipe[] Ways(ushort item)
+    {
+        if (machines is not { Count: > 0 }) return CraftBook.For(item);
+        if (_ways.TryGetValue(item, out var known)) return known;
+        return _ways[item] = [.. MachineBook.For(item).Where(r => MachineBook.Stands(r.Way!, machines)), .. CraftBook.For(item)];
+    }
+
+    private bool CanMake(ushort item) => Ways(item).Length > 0;
 
     /// <summary>Bisher gebrauchte Rechenschritte.</summary>
     public int Nodes { get; private set; }
@@ -35,6 +49,8 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
 
     /// <summary>Vorrat, der noch dazukommt (was ein Fertiger gerade in Arbeit hat).</summary>
     public void Add(ushort item, long count) => _stock[item] = Stock(item) + count;
+
+    private static readonly HashSet<ContainerKind> NoMachines = [];
 
     // ---------------- Fragen ----------------
 
@@ -110,7 +126,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
 
     private bool Craft(ushort item, long count, List<CraftStep>? steps)
     {
-        if (count > MaxCount || !CraftBook.CanMake(item) || !_open.Add(item)) return false;
+        if (count > MaxCount || !CanMake(item) || !_open.Add(item)) return false;
         bool ok = CraftOpen(item, count, steps);
         _open.Remove(item);
         return ok;
@@ -119,7 +135,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
     private bool CraftOpen(ushort item, long count, List<CraftStep>? steps)
     {
         if (++Nodes > _limit) return false;
-        var recipes = CraftBook.For(item);
+        var recipes = Ways(item);
         // Zuerst, was ohne Zwischenschritt geht
         for (int deep = 0; deep < 2; deep++)
             foreach (var r in recipes)
@@ -169,7 +185,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             bool made = false;
             foreach (ushort v in need.Variants)
             {
-                if (!CraftBook.CanMake(v) || _open.Contains(v)) continue;
+                if (!CanMake(v) || _open.Contains(v)) continue;
                 int mark = _journal.Count, had = steps?.Count ?? 0;
                 if (Use(v, left * need.Amount, steps))
                 {
@@ -211,12 +227,16 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
         public Dictionary<ushort, long> Items { get; } = [];
         public HashSet<ToolKind> Tools { get; } = [];
 
-        internal (int, long) Score => (Items.Count + Tools.Count, Items.Values.Sum());
+        /// <summary>Maschinen, die am Lager fehlen.</summary>
+        public HashSet<ContainerKind> Machines { get; } = [];
+
+        internal (int, long) Score => (Items.Count + Tools.Count + Machines.Count, Items.Values.Sum());
 
         internal void Join(Gap other)
         {
             foreach (var (id, n) in other.Items) Items[id] = Items.GetValueOrDefault(id) + n;
             Tools.UnionWith(other.Tools);
+            Machines.UnionWith(other.Machines);
         }
 
         /// <summary>Kurz für die Auftragsliste, höchstens drei Dinge: „12 × Eisenblech, Quarz, Hammer“.</summary>
@@ -224,7 +244,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
         {
             get
             {
-                var all = Tools.Select(Recipes.ToolName).Concat(Items.OrderByDescending(x => x.Value)
+                var all = Machines.Select(MachineBook.Name).Concat(Tools.Select(Recipes.ToolName)).Concat(Items.OrderByDescending(x => x.Value)
                     .Select(x => (x.Value > 1 ? $"{x.Value} × " : "") + Recipes.IngredientName(x.Key))).ToList();
                 return string.Join(", ", all.Take(3)) + (all.Count > 3 ? " …" : "");
             }
@@ -246,7 +266,10 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
     /// <summary>Der günstigste Weg zu diesen Stücken; was ihm fehlt, kommt in <paramref name="gap"/>.</summary>
     private void Lack(ushort item, long count, ushort name, Gap gap)
     {
-        var recipes = CraftBook.For(item);
+        var recipes = Ways(item);
+        if (recipes.Length == 0 && _open.Count == 0) recipes = MachineBook.For(item); // das Bestellte selbst: Dann fehlt eben die Maschine
+        // Fehlt unterwegs ein Barren, fehlt der Barren und nicht vierzig Späne; ein Weg zu ihm zählt nur, wenn der Vorrat dorthin führt
+        if (_open.Count > 0 && Metals.IngotMetal(item) is not null) recipes = [.. recipes.Where(r => r.Needs.All(n => n.Variants.Any(Near().Contains)))];
         if (++Nodes > _limit || count > MaxCount || recipes.Length == 0 || !_open.Add(item))
         {
             gap.Items[name] = gap.Items.GetValueOrDefault(name) + count;
@@ -260,6 +283,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             var own = new Gap();
             long runs = (count + r.Count - 1) / r.Count;
             own.Tools.UnionWith(r.Recipe.Tools.Where(t => !tools.Contains(t)));
+            if (r.Way is { } way) own.Machines.UnionWith(MachineBook.Lacking(way, machines ?? NoMachines));
             foreach (var need in r.Needs) LackOf(need, runs * need.Amount, Recipes.IsGroup(name), own);
             if (runs * r.Count > count) Set(item, Stock(item) + runs * r.Count - count);
             if (best is null || own.Score.CompareTo(best.Score) < 0)
@@ -285,7 +309,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
             count -= use;
             if (count == 0) return;
         }
-        ushort[] ways = [.. need.Variants.Where(v => CraftBook.CanMake(v) && !_open.Contains(v))];
+        ushort[] ways = [.. need.Variants.Where(v => CanMake(v) && !_open.Contains(v))];
         // Mehrere Sorten zur Wahl: nur die, zu denen der Vorrat überhaupt führt. Liegen Birkenstämme da, fehlt für Bretter keine Eiche
         if (ways.Length > 1 && ways.Where(Near().Contains).ToArray() is { Length: > 0 } near) ways = near;
         else if (ways.Length > 1) ways = [ways[0]];
@@ -318,7 +342,7 @@ public sealed class CraftPlanner(IEnumerable<KeyValuePair<ushort, long>> stock, 
 
     /// <summary>Wohin der Vorrat zu Beginn der Frage überhaupt führt, ohne auf Mengen zu achten.</summary>
     private HashSet<ushort> Near() => _near ??= [.. CraftBook.Reachable(
-        _stock.Where(x => x.Value > 0).Select(x => x.Key).Concat(_journal.Where(x => x.Before > 0).Select(x => x.Item)), tools)];
+        _stock.Where(x => x.Value > 0).Select(x => x.Key).Concat(_journal.Where(x => x.Before > 0).Select(x => x.Item)), tools, machines)];
 
     /// <summary>Eine Zutat aus genau dieser Sorte: erst der Rest im Vorrat, dann der Weg dorthin.</summary>
     private void LackPick(CraftNeed need, ushort pick, long count, bool loose, Gap gap)

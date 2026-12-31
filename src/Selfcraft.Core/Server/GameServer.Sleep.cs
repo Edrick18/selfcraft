@@ -52,7 +52,7 @@ public sealed partial class GameServer
         double hours = (_calendar.TotalDays - s.TiredAt) * 24;
         s.TiredAt = _calendar.TotalDays;
         if (hours <= 0) return;
-        double change = s.SleepSpot is { } spot && s.SleepPos is not null ? -hours / spot.Efficiency : hours * Sleeping.TirednessPerHour;
+        double change = s.SleepSpot is { } spot && s.SleepPos is not null ? -hours / spot.Efficiency * RestPace(s) : hours * Sleeping.TirednessPerHour;
         s.Tiredness = (float)System.Math.Clamp(s.Tiredness + change, 0, Sleeping.MostTired);
     }
 
@@ -92,7 +92,7 @@ public sealed partial class GameServer
         Tire(s);
         // Im Bett liegt man auf dem Kopfteil, auch wenn man das Fußteil angeklickt hat
         if (Sleeping.IsFoot(id) && Sleeping.Partner(pos, id) is { } head && _world.GetBlock(head.Pos) == head.Id) pos = head.Pos;
-        bool tired = Sleeping.IsTired(s.Tiredness) || Untouchable(s);
+        bool tired = TiredFor(id, s.Tiredness) || Untouchable(s);
         // Den Wiedereinstieg setzt ein Bett wie bisher bei jedem Klick in der Nacht, auch wenn man ausgeschlafen ist (Entscheidung des Spielers)
         if (spot.SetsSpawn && s.SpawnBed != pos && (tired || Sleeping.IsDark(_calendar.Daylight)))
         {
@@ -101,9 +101,9 @@ public sealed partial class GameServer
         }
         if (!tired) { SleepHint(s, "Du bist nicht müde."); return true; }
         if (_players.Values.Any(p => p.SleepPos == pos)) { SleepHint(s, "Hier schläft schon jemand."); return true; }
-        if (DangerNear(pos.Center) is { } danger) { SleepHint(s, $"Du kannst nicht schlafen, {danger} ist in der Nähe."); return true; }
+        if (!Content.LateBlocks.IsCapsule(id) && DangerNear(pos.Center) is { } danger) { SleepHint(s, $"Du kannst nicht schlafen, {danger} ist in der Nähe."); return true; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { SleepHint(s, "Mit leerem Magen kommst du nicht zur Ruhe."); return true; }
-        if (!Outfit.Heats(id) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin) { SleepHint(s, "Dir ist zu kalt zum Einschlafen."); return true; }
+        if (!WarmBed(id) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin) { SleepHint(s, "Dir ist zu kalt zum Einschlafen."); return true; }
 
         int facing = Sleeping.Facing(id);
         QuitSeat(s);
@@ -119,6 +119,7 @@ public sealed partial class GameServer
         s.TemperatureTimer = 0; // gleich neu fühlen: der Schlafplatz wärmt
         s.Conn.Send(new TeleportMsg(s.Position));
         s.Conn.Send(new SleepMsg(true, pos, (byte)facing));
+        MoveCapsuleLid(pos, closed: true); // Content/Late
         foreach (var other in _players.Values)
             if (other.Id != s.Id)
             {
@@ -143,6 +144,7 @@ public sealed partial class GameServer
         s.SleepSpot = null;
         s.TemperatureTimer = 0;
         s.Conn.Send(new SleepMsg(false, pos, 0));
+        MoveCapsuleLid(pos, closed: false);
         foreach (var other in _players.Values)
             if (other.Id != s.Id) other.Conn.Send(new PlayerSleepMsg(s.Id, false, 0)); // seine Figur steht wieder
         if (reason is null || rested) EmitSound(Sound.Yawn, s.Position + new Vec3d(0, 0.5, 0), 0.8f);
@@ -195,17 +197,17 @@ public sealed partial class GameServer
         if (Sleeping.Of(_world.GetBlock(pos)) is null) { WakePlayer(s, "Dein Schlafplatz ist weg."); return; }
         if (s.Tiredness <= 0) { WakePlayer(s, null, rested: true); return; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { WakePlayer(s, "Dein Magen knurrt, du wachst hungrig auf."); return; }
-        if (!Outfit.Heats(_world.GetBlock(pos)) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin / 2) { WakePlayer(s, "Du frierst und wachst auf."); return; }
+        if (!WarmBed(_world.GetBlock(pos)) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin / 2) { WakePlayer(s, "Du frierst und wachst auf."); return; }
         if (Vitals.HeatStage(s.Vitals.BodyTemperature) >= 3) { WakePlayer(s, "Dir ist zu heiß, du wachst auf."); return; } // sonst verschläft man den Hitzschlag
-        if (_tickCount % TicksPerSecond == 0 && DangerNear(s.Position) is { } danger) WakePlayer(s, $"{danger} kommt näher, du schreckst hoch!");
+        if (_tickCount % TicksPerSecond == 0 && !InCapsule(s) && DangerNear(s.Position) is { } danger) WakePlayer(s, $"{danger} kommt näher, du schreckst hoch!");
     }
 
     /// <summary>Kann hinter <paramref name="foot"/> in Richtung <paramref name="facing"/> das Kopfteil eines Bettes stehen (beim Stockbett auch die obere Liege)?</summary>
-    private bool CanPlaceBedHead(BlockPos foot, int facing, bool bunk)
+    private bool CanPlaceBedHead(BlockPos foot, int facing, bool bunk, ushort item = 0)
     {
         var (dx, dz) = Facings.Dir(facing);
         var head = foot.Offset(dx, 0, dz);
-        return RoomForSleeper(head) && Chiseled.Supports(_world, head.Offset(0, -1, 0))
+        return RoomForSleeper(head) && (Chiseled.Supports(_world, head.Offset(0, -1, 0)) || FloatsHere(item, head))
             && (!bunk || RoomForSleeper(foot.Offset(0, 1, 0)) && RoomForSleeper(head.Offset(0, 1, 0)));
     }
 

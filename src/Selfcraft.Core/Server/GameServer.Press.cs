@@ -42,9 +42,7 @@ public sealed partial class GameServer
             if (!fruit.IsEmpty && fruit.Id != held.Id) return Reply(s, $"In der Presse liegen schon {ItemRegistry.Get(fruit.Id).Name}.");
             int n = System.Math.Min(held.Count, Drinks.PressFruit - fruit.Count);
             if (n <= 0) return Reply(s, "Der Presskorb ist voll.");
-            // gemischt wird das ältere Verfallsdatum
-            int data = fruit.Data == 0 ? held.Data : held.Data == 0 ? fruit.Data : System.Math.Min(fruit.Data, held.Data);
-            c.Slots[Drinks.FruitSlot] = Honey.With(held with { Count = fruit.Count + n, Data = data }, Honey.Poured(fruit, held)); // verschiedene Waben: Wiesenhonig
+            FillBasket(c, held, n); // GameServer.Outlets.cs
             s.Inventory.Take(s.Inventory.Selected, n);
         }
         else if (held.Id == ItemIds.Bucket || Drinks.ByBucket(held.Id) is { Fruit: not 0 })
@@ -117,16 +115,18 @@ public sealed partial class GameServer
         ContainerAt(pos); // legt den Behälter an, falls es ihn noch nicht gibt
     }
 
-    /// <summary>Spindel drehen: nach <see cref="Drinks.PressSeconds"/> Sekunden läuft der Saft in den Eimer.</summary>
+    /// <summary>Spindel drehen, mit der Hand oder an der Welle von oben: nach <see cref="Drinks.PressSeconds"/> Sekunden läuft der Saft in den Eimer.</summary>
     private bool TickPress(BlockContainer c)
     {
         int hold = (int)System.Math.Ceiling(PowerNet.HandPingSeconds * 1.6 * TicksPerSecond);
-        if (!_cranked.TryGetValue(c.Pos, out var last) || _workTick - last > hold) return false;
+        bool byHand = _cranked.TryGetValue(c.Pos, out var last) && _workTick - last <= hold;
+        double speed = System.Math.Max(byHand ? 1 : 0, WorksRate(c.Pos));
+        if (speed <= 0) return false;
         var fruit = c.Slots[Drinks.FruitSlot];
         var bucket = c.Slots[Drinks.BucketSlot];
-        int liters = Drinks.CanPress(fruit, bucket);
+        int liters = byHand ? Drinks.CanPress(fruit, bucket) : Drinks.ShaftPresses(fruit, bucket);
         if (liters == 0) return false;
-        c.Progress += 1.0 / TicksPerSecond / Drinks.PressSeconds;
+        c.Progress += speed / TicksPerSecond / Drinks.PressSeconds;
         if (c.Progress < 1)
         {
             ushort state = c.Progress < 1.0 / 3 ? BlockIds.FruitPress : c.Progress < 2.0 / 3 ? BlockIds.FruitPressHalf : BlockIds.FruitPressDown;
@@ -145,7 +145,12 @@ public sealed partial class GameServer
         c.Slots[Drinks.BucketSlot] = Honey.With(full, Honey.Poured(bucket, fruit));
         int pressed = drink.FruitFor(liters), rest = fruit.Count - pressed;
         // Teil 5: beim Auspressen der Waben bleibt das Wachs (Vintage Story: eines je Wabe)
-        if (fruit.Id == ItemIds.Honeycomb) GiveWax(c.Pos, new ItemStack(ItemIds.Beeswax, pressed));
+        if (fruit.Id == ItemIds.Honeycomb)
+        {
+            var wax = new ItemStack(ItemIds.Beeswax, pressed);
+            if (byHand) GiveWax(c.Pos, wax);
+            else DropFromBlock(c.Pos, wax); // an der Welle steht niemand daneben
+        }
         c.Slots[Drinks.FruitSlot] = rest > 0 ? fruit.WithCount(rest) : ItemStack.Empty;
         ResetPress(c);
         EmitSound(Sound.Pour, c.Pos.Center);

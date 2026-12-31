@@ -34,6 +34,7 @@ public sealed partial class GameServer
                                       || c.Kind == ContainerKind.Bucket || c.MeltProgress > 0 && c.Kind == ContainerKind.Barrel // der Eimer auch leer: er ist sein eigener Inhalt; Schneewasser
                                       || Bags.Is(c.Kind) // Tasche: ebenso
                                       || c.Text.Length > 0 // Schild
+                                      || c is { Kind: Content.SteelIds.ConverterKind, Phase: not 0 } // aufgerichtet, auch leer
                                       || c is { Kind: ContainerKind.WeaponBench, Setting: not 0 } // auch ohne Teile: der gewählte Bauplan
                                       || c.Temperature > Heat.Ambient + 1 || c.Timer > 0 // Glut hält auch in einem leeren Herd
                                       || c.Memory[0] is not null || c.Memory[1] is not null || c.Spill is not null)
@@ -49,6 +50,8 @@ public sealed partial class GameServer
         if (Rolling.IsTop(block)) return ContainerAt(Rolling.Foot(pos, block)); // Walzwerk: ebenso
         if (Hives.IsTop(block)) return Hives.IsMagazine(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null; // Magazinbeute: ebenso
         if (MachineTools.Is(block) && !MachineTools.IsMain(block)) return MachineTools.IsMain(_world.GetBlock(MachineTools.Main(pos, block))) ? ContainerAt(MachineTools.Main(pos, block)) : null; // Werkzeugmaschinen: der Teil unten links
+        if (Content.Wool.WoolIds.Is(block) && !Content.Wool.WoolIds.IsMain(block)) // Paket Wool: Vorrat und Tuch gehören zum Feld unten links
+            return Content.Wool.WoolIds.Main(pos, block) is var spun && Content.Wool.WoolIds.IsMain(_world.GetBlock(spun)) ? ContainerAt(spun) : null;
         if (Steam.IsBoilerRear(block)) return Steam.IsBoilerFront(_world.GetBlock(Steam.BoilerOther(pos, block))) ? ContainerAt(Steam.BoilerOther(pos, block)) : null; // Dampfkessel: gefeuert wird vorn
         if (Steam.IsHammerTop(block)) return Steam.IsHammer(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Stowage.IsRight(block)) return Stowage.IsPair(block, _world.GetBlock(Stowage.OtherHalf(pos, block))) ? ContainerAt(Stowage.OtherHalf(pos, block)) : null; // Paket Chests
@@ -57,6 +60,7 @@ public sealed partial class GameServer
         if (Stainless.IsFreezerRight(block)) return Stainless.IsFreezerPair(pos, block, _world.GetBlock(Stainless.FreezerOther(pos, block))) ? ContainerAt(Stainless.FreezerOther(pos, block)) : null;
         if (Stainless.IsTankTop(block)) return Stainless.IsTank(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
         if (Icebox.IsCabinetTop(block)) return Icebox.IsPair(_world.GetBlock(pos.Offset(0, -1, 0)), block) ? ContainerAt(pos.Offset(0, -1, 0)) : null;
+        if (Content.SteelIds.Is(block) && !Content.SteelIds.IsMain(block)) return SteelMain(pos, block) is { } main ? ContainerAt(main) : null; // Paket Steel: Herd, Birne
         if (RuinChests.Is(block)) return null; // alte Truhe: noch nicht geöffnet, kein Behälter (GameServer.Structures.cs)
         // Steinsarg: Beide Hälften sind ein Behälter, der in der einen liegt (CoffinFurnace.Core)
         if (CoffinFurnace.IsCoffin(block) && CoffinFurnace.Core(_world.GetBlock, pos) is var core && core != pos) return ContainerAt(core);
@@ -84,7 +88,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind or Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || HandFed.Is(c.Kind) || Content.Wool.WoolIds.IsKind(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
@@ -210,6 +214,7 @@ public sealed partial class GameServer
         foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, Baking.Taken(stack)); // Flüssigkeit läuft aus
         foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);
         if (c.Kind == ContainerKind.Smelter) DropMelt(c);
+        if (Content.SteelIds.IsKind(c.Kind)) DropSteel(c); // Paket Steel: was flüssig darin war
         if (c.Kind == ContainerKind.Anvil) CloseSmithAt(pos);
     }
 

@@ -51,7 +51,7 @@ public static partial class Barrels
     private static int Kept(Recipe r, ItemStack input) => Content.TrophyIds.IsStuffed(r.OutItem) ? input.Extra : 0;
 
     private static int RoomFor(Recipe r, ItemStack input, ItemStack output) =>
-        !output.IsEmpty && (output.Id != r.OutItem || output.Extra != Kept(r, input)) ? 0 : (ItemRegistry.MaxStack(r.OutItem) - output.Count) / r.OutPerLiter;
+        !output.IsEmpty && (output.Id != r.OutItem || output.Extra != Kept(r, input) || Content.Wool.WoolIds.IsColoured(input.Id) && output.Hue != Content.Wardrobe.FromBath(r.Liquid, input).Hue) ? 0 : (ItemRegistry.MaxStack(r.OutItem) - output.Count) / r.OutPerLiter;
 
     /// <summary>
     /// Wandelt um, so viel wie möglich, ohne nach der Wartezeit zu fragen. Gibt zurück, ob sich etwas geändert hat.
@@ -75,7 +75,7 @@ public static partial class Barrels
             used = n * r.ItemsPerLiter;
             int liters = r.Liquid == 0 ? 0 : n * r.PerLiters;
             slots[LiquidSlot] = liquid.Count > liters ? liquid.WithCount(liquid.Count - liters) : ItemStack.Empty;
-            slots[OutputSlot] = output.IsEmpty ? Content.Wardrobe.Carries(input.Id) ? Content.Wardrobe.FromBath(liquid.Id, input) : new ItemStack(r.OutItem, n * r.OutPerLiter, Extra: Kept(r, input)) : output.WithCount(output.Count + n * r.OutPerLiter);
+            slots[OutputSlot] = output.IsEmpty ? Content.Wardrobe.Carries(input.Id) ? Content.Wardrobe.FromBath(liquid.Id, input) with { Id = r.OutItem, Count = n * r.OutPerLiter } : new ItemStack(r.OutItem, n * r.OutPerLiter, Extra: Kept(r, input)) : output.WithCount(output.Count + n * r.OutPerLiter);
         }
         slots[InputSlot] = input.Count > used ? input.WithCount(input.Count - used) : ItemStack.Empty;
         return true;

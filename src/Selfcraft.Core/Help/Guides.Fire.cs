@@ -421,7 +421,8 @@ public static partial class Lexicon
                 $"Rechtsklick mit Trauben, Beeren, Ananasscheiben, Honigwaben oder Leinsamen füllt den Korb (bis {Drinks.PressFruit}).",
                 "Mit einem leeren Eimer (oder einem mit demselben Saft) rechts darauf klicken: Er kommt darunter.",
                 $"Mit leerer Hand die rechte Taste {Drinks.PressSeconds:0} Sekunden halten: pressen. {Drinks.FruitPerPress} Früchte geben {Drinks.LitersPerPress} Liter, {Drinks.CombsPerLiter} Waben 1 Liter Honig und je Wabe 1 Bienenwachs, {StuffItems.GrainPerLiter} Leinsamen 1 Liter Leinöl für die Öllampe.",
-                "Mit Becher rechts klicken schöpft Saft; Umschalt + Rechtsklick mit leerer Hand nimmt Eimer oder Früchte zurück."),
+                "Mit Becher rechts klicken schöpft Saft; Umschalt + Rechtsklick mit leerer Hand nimmt Eimer oder Früchte zurück.",
+                $"Eine senkrechte Welle von oben ({PowerNet.HandGearDemand} Kraft) dreht die Spindel ohne Hand, sobald eine ganze Ladung im Korb liegt. Greifer und Trichter legen Früchte und leere Eimer nach und nehmen den vollen Eimer; Wachs fällt daneben."),
             P.Heading("Eimer, Becher und Fass"),
             P.List(
                 $"Eimer: {Recipes.CostOf(ItemIds.Bucket)}. Er fasst {Barrels.BucketLiters} Liter. Mit dem leeren Eimer rechts auf Wasser füllt ihn.",
@@ -453,8 +454,8 @@ public static partial class Lexicon
             P.Heading("Destille"),
             P.Recipes(BlockIds.Still),
             P.List(
-                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.",
-                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.",
+                "Auf eine Feuerstelle oder einen Kochherd setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.",
+                $"Solange das Feuer darunter brennt oder der Herd heiß ist, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.",
                 "Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.",
                 "Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand."),
             P.Heading("Alkohol"),

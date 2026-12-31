@@ -40,7 +40,7 @@ public static partial class Lexicon
                 $"Führ das Tier zum {NameOf(cart)} und klick ihn mit Umschalt rechts an: Er hängt hinter dem Tier statt an dir, deine Hände bleiben frei, und du läufst so schnell wie sonst.",
                 "Noch einmal mit Umschalt auf Karren oder Tier: Er ist wieder los.",
                 "Rechtsklick ohne Umschalt öffnet ihn wie immer, auch unterwegs.",
-                "Ein Tier zieht entweder den Pflug, den Karren oder am Göpel."),
+                "Ein Tier zieht entweder den Pflug, eine Feldmaschine, den Karren oder am Göpel."),
             LexiconPart.Recipes(plow),
         ];
     }

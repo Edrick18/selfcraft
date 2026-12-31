@@ -90,8 +90,8 @@ Der Saguaro wird bis zu sechs Blöcke hoch. An seiner Spitze blüht er, dann tr�
 	The saguaro grows up to six blocks tall. It flowers at the top and then bears red fruit: right-click to harvest it, and after a few warm days it flowers again.
 Dicht stehende Stängel mit gesägten Blättern, paarweise über Kreuz, und blasslila Ähren.
 	Dense stems with toothed leaves in crossed pairs and pale purple spikes.
-Die fertige Butter liegt auf dem Deckel. Rechtsklick nimmt sie herunter.
-	The finished butter lies on the lid. Right-click takes it off.
+Die fertige Butter liegt auf dem Deckel. Rechtsklick nimmt sie herunter, ein Greifer ebenso.
+	The finished butter lies on the lid. Right-click takes it off, and so does a grabber.
 Die Plattform mit Rechtsklick an die Schiene hängen. Umschalt und Rechtsklick mit leerer Hand nimmt sie wieder ab, solange sie steht.
 	Hang the platform on the rail with right-click. Shift and right-click with an empty hand takes it down again while it stands still.
 Die Stoppeln von abgeschnittenem Papyrus ausgraben; er wächst an warmen Ufern (ab 24 °C)
@@ -130,6 +130,9 @@ Eine hohe Kerze, an der alle purpurrosa Glocken nach einer Seite hängen, innen 
 	A tall spire with all its purple-pink bells hanging to one side, spotted inside.
 Eine niedrige violette Krokusblüte, aus der drei lange rote Fäden hängen, zwischen grasartigen Blättern.
 	A low violet crocus flower with three long red threads hanging out, among grassy leaves.
+# {0} PowerNet.HandGearDemand
+Eine Welle an einer seiner vier Seiten ({0} Kraft) hebt den Stößel über eine Kurbelscheibe.
+	A shaft on one of its four sides ({0} shaft power) lifts the plunger by means of a crank disc.
 Engelwurz
 	Angelica
 Er ist giftig. Ins Essen gerät er nur, wer ihn hineinlegt: Jede Portion kostet dann Leben. Als Zierde schadet er nicht.

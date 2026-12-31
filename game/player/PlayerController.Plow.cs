@@ -33,7 +33,7 @@ public partial class PlayerController
         if (input.Forward <= 0) return input;
         foreach (var e in _client.Entities.Values)
         {
-            if (e.Harness is not { Work: DraftWork.Plow } h || h.LedBy != _client.PlayerId) continue;
+            if (e.Harness is not { } h || !FieldMachines.HasGrip(h.Work) || h.LedBy != _client.PlayerId) continue;
             double pace = Draft.PlowmanSpeed(e.Kind, (byte)e.ItemId, e.Position - _body.Position, _body.Yaw, input.Sneak);
             if (input.Strafe == 0 && GripOf?.Invoke(_client.PlayerId) is { } grip)
             {
@@ -54,7 +54,7 @@ public partial class PlayerController
     private void UseAnimal(ClientEntity animal)
     {
         _client.UseEntity(animal.Id, KeyMap.Held(GameAction.Sneak));
-        _placeTimer = animal.Harness is not null || _client.Inventory.SelectedStack.Id is ItemIds.Halter or ItemIds.Plow ? 1e9 : 0.5;
+        _placeTimer = animal.Harness is not null || _client.Inventory.SelectedStack.Id is ItemIds.Halter || FieldMachines.IsImplement(_client.Inventory.SelectedStack.Id) ? 1e9 : 0.5;
     }
 
     /// <summary>Das Tier zum Pflug, auf den man mit leerer Hand blickt (<see cref="EntityRenderer.PlowOnRay"/>).</summary>
@@ -110,6 +110,15 @@ public partial class PlayerController
     }
 
     private PlowGrip _lastGrip;
+
+    /// <summary>Sämaschine und Mähmaschine in der Faust: am Quergriff gepackt, der Rahmen schräg vor dem Körper, damit man Räder und Haspel sieht.</summary>
+    private static Transform3D FieldGearHold(Transform3D wristRest, float side)
+    {
+        const float size = 0.62f;
+        var turn = new Basis(Vector3.Up, Mathf.DegToRad(38 * side)) * new Basis(Vector3.Right, Mathf.DegToRad(16));
+        var fist = wristRest * new Vector3(0, -0.005f, -0.04f) + new Vector3(0, 0.02f, 0);
+        return wristRest.AffineInverse() * new Transform3D(turn.Scaled(new Vector3(size, size, size)), fist) * new Transform3D(Basis.Identity, -AnimalMeshes.ToGodot(Core.Meshing.Models.FieldCarried));
+    }
 
     /// <summary>
     /// Der Pflug in der Faust: unten am Sterz gepackt, die Nase gehoben und quer vor dem Körper. So verdeckt der Arm weder Baum noch Schar.

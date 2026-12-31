@@ -69,7 +69,7 @@ public static partial class Lexicon
                     $"nachts|{W(0)}|{W(0)}|{W(0)}"),
                 LexiconPart.List(
                     "Was sie gerade macht, steht da, wenn du sie ansiehst.",
-                    $"Stehen mehrere aneinander, genügt ein Kabel für alle. {Cables.Kinds[0].Name} schafft bei voller Sonne {Cables.Kinds[0].MaxWatts / Chips.SolarMaxWatts:0} davon, {Cables.Kinds[^1].Name} {System.Math.Floor(Cables.Kinds[^1].MaxWatts / Chips.SolarMaxWatts):0}.",
+                    $"Stehen mehrere aneinander, genügt ein Kabel für alle. {Cables.Kinds[0].Name} schafft bei voller Sonne {Cables.Kinds[0].MaxWatts / Chips.SolarMaxWatts:0} davon, {Cables.Kinds[2].Name} {System.Math.Floor(Cables.Kinds[2].MaxWatts / Chips.SolarMaxWatts):0}.",
                     "In welche Richtung sie zeigt, ist egal. Ein Dach, ein Baum oder ein Block darüber nimmt ihr das Licht.",
                     "Bei Schneefall schneit sie zu und macht nichts mehr. Rechtsklick wischt den Schnee ab. Taut es, wird sie von selbst frei.",
                     "Für die Nacht gehört ein Akku ins selbe Netz: Er lädt mit dem, was tagsüber übrig ist."),
@@ -86,7 +86,7 @@ public static partial class Lexicon
                     "Den Umspanner direkt an den Fuß des Strommasts oder an den Isolator setzen, am anderen Ende noch einen. Zwischen Mast und Umspanner gehört kein Kabel.",
                     "Masten dazwischen brauchen keinen. Zweigt eine Leitung ab, braucht auch das Ende des Abzweigs einen; ohne ihn bleibt der Abzweig eine gewöhnliche Freileitung.",
                     "Leuchtet das Glas auf der Vorderseite, steht die Hochspannung.",
-                    $"Ein Starkstromkabel trägt nur {W(Cables.Kinds[^1].MaxWatts)}. Willst du mehr aus der Leitung holen, leg mehrere Kabel an verschiedene Seiten des Umspanners, jedes zu eigenen Geräten."),
+                    $"Ein Starkstromkabel trägt nur {W(Cables.Kinds[2].MaxWatts)}, das Supraleiterkabel {W(Cables.Kinds[3].MaxWatts)}. Willst du mehr aus der Leitung holen, leg mehrere Kabel an verschiedene Seiten des Umspanners, jedes zu eigenen Geräten."),
                 LexiconPart.Recipes(BlockIds.Transformer),
                 LexiconPart.See("guide:strom"),
             ],

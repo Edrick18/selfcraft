@@ -1,7 +1,7 @@
 Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten, gemeißelte Blöcke und die Maserung von Brettern, mit Umschalt andersherum.
 	At the anvil from one ingot. Right-click turns chutes, stairs, slabs, chiseled blocks and the grain of planks; with Shift the other way round.
-Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit.
-	Forged from one ingot at the anvil. Cuts leaves: every cut takes up to five more leaf blocks along.
+Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit. Am Schaf die rechte Taste halten: gibt Rohwolle.
+	Forged from one ingot at the anvil. Cuts leaves: every cut takes up to five more leaf blocks along. Hold the right button on a sheep: gives raw wool.
 Am Schleifrad geschliffen trifft es eine Weile etwas härter.
 	Sharpened at the grinding wheel it hits a little harder for a while.
 Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.

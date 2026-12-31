@@ -40,7 +40,7 @@ public static class Tongs
     public static bool Ready(ItemStack mainHand, ItemStack offHand) => Ready(offHand) || Ready(mainHand);
 
     /// <summary>Verbrennt dieser Stapel die Hand?</summary>
-    public static bool Burns(ItemStack s) => !s.IsEmpty && Heat.CarriesHeat(s.Id) && Heat.Of(s) >= HotFrom;
+    public static bool Burns(ItemStack s) => !s.IsEmpty && Heat.CarriesHeat(s.Id) && Heat.Of(s) >= HotFrom && s.Id != Content.SteelIds.FullLadle; // die Gießpfanne hat lange Stangen
 
     internal static IEnumerable<ItemDef> Defs()
     {

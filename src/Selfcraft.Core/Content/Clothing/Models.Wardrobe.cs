@@ -56,6 +56,7 @@ public static partial class Models
             case GarbCut.Boot: BootShape(b, g, m, s, t); break;
             case GarbCut.Sandals: b.List.AddRange(In(Sandals, (F.Bast, m), (F.Sole, s), (F.Twine, t))); break;
             case GarbCut.Clogs: ClogShape(b, m, s, t); break;
+            case GarbCut.Socks: SockShape(b, m, s); break; // Content/Wool
             case GarbCut.Gloves:
                 b.List.AddRange(In(o => { GloveShape(o, -1); GloveShape(o, 1); }, (F.Glove, m), (F.Strap, s)));
                 if (g.Has(Trimming.Long)) foreach (int side in new[] { -1, 1 })
@@ -67,7 +68,7 @@ public static partial class Models
                 break;
             case GarbCut.Mittens:
                 b.List.AddRange(In(o => { MittenShape(o, -1); MittenShape(o, 1); }, (F.PadFur, m), (F.FurTrim, s)));
-                if (g.Main < Fab.SilkPurple) foreach (int side in new[] { -1, 1 }) b.Box(side * 3.4f - 1.95f, side * 3.4f + 1.95f, -1.0f, 0.2f, -1.32f, 1.32f, s); // gestrickter Streifen
+                if (g.Main is < Fab.SilkPurple or >= Fab.Knit) foreach (int side in new[] { -1, 1 }) b.Box(side * 3.4f - 1.95f, side * 3.4f + 1.95f, -1.0f, 0.2f, -1.32f, 1.32f, s); // gestrickter Streifen
                 break;
             case GarbCut.Cuffs: CuffsShape(b, m, s); break;
             case GarbCut.Cloak: CloakShape(b, g, m, s, t); break;
@@ -666,6 +667,21 @@ public static partial class Models
                 b.Box(c - 1.9f, c + 1.9f, -1.6f, -0.8f, -2.25f, 1.85f, s);
                 b.Box(c - 0.7f, c + 0.7f, -1.8f, -0.6f, 1.8f, 2.25f, t);
             }
+        }
+    }
+
+    /// <summary>Socken: gestrickter Schaft mit Rippenbund, Ferse und Spitze im Ton des Bunds.</summary>
+    private static void SockShape(ArmorFormBuilder b, int m, int s)
+    {
+        foreach (int side in new[] { -1, 1 })
+        {
+            float c = side * 2.7f;
+            b.Box(c - 1.5f, c + 1.5f, -4.4f, -1.9f, -1.8f, 2.6f, m);
+            b.Box(c - 1.25f, c + 1.25f, -4.3f, -2.4f, 2.6f, 4.2f, s);                                // Spitze
+            b.Box(c - 1.3f, c + 1.3f, -4.3f, -2.3f, -2.4f, -1.8f, s);                                // Ferse
+            b.Box(c - 1.4f, c + 1.4f, -1.9f, 2.6f, -1.8f, 1.2f, m);
+            b.Ring(c - 1.65f, c + 1.65f, 2.6f, 4.6f, -2.05f, 1.45f, 0.55f, s);
+            b.Box(c - 1.1f, c + 1.1f, 2.6f, 3.0f, -1.5f, 0.9f, F.Dark);
         }
     }
 

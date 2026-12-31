@@ -135,7 +135,7 @@ public sealed class ToolsPack : ContentPack
 
     public override string? Source(ushort id) => id switch
     {
-        _ when ToolItems.IsShears(id) => "Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit.",
+        _ when ToolItems.IsShears(id) => "Am Amboss aus einem Barren. Schneidet Laub: Mit jedem Schnitt gehen bis zu fünf weitere Laubblöcke mit. Am Schaf die rechte Taste halten: gibt Rohwolle.",
         _ when ToolItems.IsWrench(id) => "Am Amboss aus einem Barren. Rechtsklick dreht Schütten, Treppen, Platten, gemeißelte Blöcke und die Maserung von Brettern, mit Umschalt andersherum.",
         ToolItems.Grindstone => "Aus Sandstein oder Tonstein mit dem Meißel. Der Stein des Schleifrads.",
         ToolItems.Wheel => "Braucht Kraft von einer Welle. Ein hauendes oder stechendes Werkzeug aus Metall davor gehalten wird geschliffen.",

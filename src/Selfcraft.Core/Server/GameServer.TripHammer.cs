@@ -130,12 +130,14 @@ public sealed partial class GameServer
     /// </summary>
     private IEnumerable<int> OutputsOf(BlockContainer c) => c.Kind switch
     {
+        _ when WorksForStore(c.Pos) => [], // das holt der Fertiger (GameServer.Cells.Machines.cs)
         ContainerKind.Anvil when TripHammers.Done(c.Slots[ContainerRules.AnvilInputSlot]) && UnderHammer(c.Pos) && _players.Values.All(p => p.SmithAt != c.Pos) =>
             [ContainerRules.AnvilInputSlot],
         ContainerKind.Forge when Forging.GlowedThrough(c.Slots[ContainerRules.ForgeHeatSlot], c.Temperature) => [ContainerRules.ForgeHeatSlot],
         ContainerKind.MagazineHive => FullFrames(c),
         ContainerKind.Extractor => SpunFrames(c),
-        _ => ContainerRules.OutputSlots(c.Kind),
+        ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine => [Content.Wool.WoolWorks.OutSlot],
+        _ => FinishedIn(c) ?? ContainerRules.OutputSlots(c.Kind), // GameServer.Outlets.cs
     };
 
     /// <summary>Greifer oder Trichter haben etwas herausgenommen: offene Fenster und das Stück auf dem Amboss nachführen.</summary>
@@ -144,9 +146,13 @@ public sealed partial class GameServer
         UpdateViewers(c);
         if (c.Kind == ContainerKind.Anvil) ShowAnvil(c);
         else if (c.Kind == ContainerKind.RollingMill) ShowMill(c);
+        else if (Content.SteelIds.IsKind(c.Kind)) ShowSteel(c);
         else if (c.Kind == ContainerKind.MagazineHive) ShowHive(c);
         else if (c.Kind == ContainerKind.Extractor) ShowExtractor(c);
+        else if (Content.Wool.WoolIds.IsKind(c.Kind)) ShowNow(c, WoolDisplay(c));
+        else if (c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch) ShowNow(c, FieldDisplay(c)); // GameServer.Threshing.cs
         else if (MachineTools.ToolOf(c.Kind) is { } tool) ShowTool(c, tool);
+        else OutletTaken(c); // GameServer.Outlets.cs
     }
 
     /// <summary>

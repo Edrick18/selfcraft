@@ -1,0 +1,260 @@
+# {0} P.WorkTemperature:0, {1} P.StirSeconds:0, {2} P.Slag(P.Charge, 0)
+ab {0} °C, {1} s rühren, dazu {2} Schlacke
+	from {0} °C, stir for {1} s, plus {2} slag
+# {0} Puddling.FaultText(fault)
+Am Puddelofen fehlt etwas: {0}.
+	The puddling furnace is missing something: {0}.
+# {0} ChimneyLeast
+auf dem Fuchs fehlt ein freier Schornstein, mindestens {0} Blöcke hoch
+	the flue has no open chimney on it, at least {0} blocks high
+# {0} P.ChimneyLeast, {1} P.ChimneyMost, {2} P.DraftPerBlock:0
+Auf den Fuchs kommt ein Schornstein, {0} bis {1} Blöcke hoch und oben frei. Jeder Block bringt {2} °C mehr.
+	A chimney goes on top of the flue, {0} to {1} blocks high and open at the top. Every block adds {2} °C.
+Aufbau
+	Setup
+Aufgerichtet, aber leer
+	Upright, but empty
+# {0} v.Pig
+Aufgerichtet, {0} Barren: kein Wind
+	Upright, {0} ingots: no blast
+# {0} v.Temperature:0
+Aus, {0} °C
+	Out, {0} °C
+# {0} v.Temperature:0, {1} WorkTemperature:0
+Aus, {0} °C (arbeitet ab {1} °C)
+	Out, {0} °C (works from {1} °C)
+# {0} C.Capacity, {1} C.BlowSeconds(C.Capacity):0
+bis zu {0} auf einmal, voll {1} s blasen, zur rechten Zeit kippen, in Kokillen gießen
+	up to {0} at once, a full one blows for {1} s, tip it at the right moment, pour into ingot molds
+Blasen und kippen
+	Blowing and tipping
+# {0} v.Pig, {1} Capacity
+Bläst, {0} von {1} Barren
+	Blowing, {0} of {1} ingots
+Brauner Rauch: das Eisen verbrennt
+	Brown smoke: the iron is burning
+# {0} P.Charge, {1} P.MeltSeconds:0
+Brennstoff und Roheisen mit Rechtsklick hineingeben (mit Umschalt den ganzen Stapel), dann an der Feuerung anzünden. Je Hitze schmelzen bis zu {0} Roheisen in {1} s.
+	Put in fuel and pig iron with a right-click (hold Shift for the whole stack), then light it at the firebox. Each heat melts up to {0} pig iron in {1} s.
+# {0} v.Temperature:0
+Brennt, {0} °C
+	Burning, {0} °C
+# {0} v.Temperature:0, {1} WorkTemperature:0
+Brennt, {0} °C (arbeitet ab {1} °C)
+	Burning, {0} °C (works from {1} °C)
+Daneben fehlt der Herd des Puddelofens.
+	The hearth of the puddling furnace is missing next to it.
+Darin liegt schon anderer Brennstoff.
+	There is already a different fuel in it.
+Darüber muss ein Block frei sein.
+	The block above it must be free.
+Das glüht noch: Nimm eine Zange.
+	That is still glowing: use tongs.
+# {0} pigs
+Das Roheisen ist in der Pfanne erstarrt: {0} Barren herausgeschlagen.
+	The pig iron has set in the ladle: knocked out {0} ingots.
+Der Hochofen ist zu kalt: Das Roheisen ist erstarrt.
+	The blast furnace is too cold: the pig iron has set.
+Der Konverter hängt zwischen zwei Lagerböcken: ein Block Abstand, beide gleich ausgerichtet.
+	The converter hangs between two trunnion stands: one block apart, both facing the same way.
+Der Konverter ist voll.
+	The converter is full.
+# {0} FaultText(v.Fault)
+Der Puddelofen ist nicht fertig: {0}
+	The puddling furnace is not finished: {0}
+# {0} skull
+Der Stahl ist im Konverter erstarrt: {0} Barren herausgebrochen.
+	The steel has set in the converter: broke out {0} ingots.
+Der Stahl ist noch flüssig.
+	The steel is still liquid.
+Die Flamme fällt zusammen
+	The flame is dropping
+Die Flamme ist klein: jetzt kippen!
+	The flame is small: tip it now!
+Durchführung und Schalter tragen ebenso viel. Hängt ein schwächeres Kabel dazwischen, gilt dessen Grenze.
+	Bushings and switches carry just as much. If there is a weaker cable in between, its limit applies.
+Ein keramisches Band, sehr kalt gehalten, leitet Strom ganz ohne Widerstand. Es liegt in Silber gebettet in einem gewellten Rohr aus Edelstahl, das wie eine Thermoskanne isoliert ist.
+	A ceramic tape, kept very cold, conducts electricity with no resistance at all. It lies bedded in silver inside a corrugated stainless steel tube that is insulated like a vacuum flask.
+# {0} P.WorkTemperature:0
+Er arbeitet ab {0} °C. Mit Braunkohle braucht er dafür den höheren Schornstein.
+	It works from {0} °C. With lignite it needs the taller chimney for that.
+# {0} C.Capacity
+Er fasst {0} Roheisen.
+	It holds {0} pig iron.
+Erst Brennstoff in die Feuerung geben.
+	Put fuel in the firebox first.
+Erst den Konverter umlegen.
+	Lay the converter down first.
+Erst muss der Stahl heraus.
+	The steel has to come out first.
+Erst muss der Stahl heraus: Stell eine leere Kokille vor die Mündung.
+	The steel has to come out first: put an empty ingot mold in front of the mouth.
+Erst sprühen Funken. Dann steht eine lange weiße Flamme über der Mündung. Fällt sie zusammen, ist es Stahl: jetzt umlegen.
+	First sparks fly. Then a long white flame stands above the mouth. When it drops, it is steel: lay it down now.
+Fertig, aber es ist kein Platz: Luppen und Schlacke herausholen
+	Done, but there is no room: take out the blooms and the slag
+Feuerung des Puddelofens
+	Puddling Furnace Firebox
+Feuerung, Herd und Fuchs in einer Reihe, alle mit der Vorderseite zu dir. Der Herd steht in der Mitte; ob die Feuerung links oder rechts davon steht, ist gleich.
+	Firebox, hearth and flue in a row, all with their fronts toward you. The hearth is in the middle; it does not matter whether the firebox is to its left or right.
+# {0} C.MoldCapacity
+Form aus Gusseisen für {0} Stahlbarren. Steht vor dem Konverter, weitere schließen daran an
+	Cast iron mold for {0} steel ingots. Stands in front of the converter, more can be joined on
+Fuchs des Puddelofens
+	Puddling Furnace Flue
+Funken sprühen, das Bad wird heiß
+	Sparks are flying, the bath is heating up
+Füllen
+	Filling
+Für den Puddelofen genügt rohe Steinkohle: Sie berührt das Eisen nicht
+	Raw hard coal is good enough for the puddling furnace: it never touches the iron
+gekippt bei|Stahl|Roheisen bleibt|Schlacke
+	tipped at|Steel|Pig iron left|Slag
+Gießpfanne
+	Ladle
+Gießpfanne mit Roheisen
+	Ladle of Pig Iron
+halber Zeit
+	half the time
+Herd des Puddelofens
+	Puddling Furnace Hearth
+Hier fehlt die Birne: zwischen zwei Lagerböcke hängen, ein Block Abstand
+	The vessel is missing here: hang it between two trunnion stands, one block apart
+# {0} Ladle.Capacity
+Holt bis zu {0} flüssige Roheisen am Stichloch des Hochofens und gießt sie in den liegenden Konverter
+	Takes up to {0} liquid pig iron from the taphole of the blast furnace and pours it into the converter lying down
+Im Hochofen ist noch kein Roheisen.
+	There is no pig iron in the blast furnace yet.
+# {0} P.Charge, {1} C.Capacity
+Im Puddelofen je Hitze bis zu {0} zu Eisenluppen, im Konverter bis zu {1} zu Stahl
+	In the puddling furnace up to {0} per heat become iron blooms, in the converter up to {1} become steel
+# {0} P.StirSeconds:0
+Kocht das Bad, nimm den Rührhaken und halte am Herd die rechte Maustaste, zusammen {0} s lang. Das Eisen gerinnt zu Luppen.
+	When the bath boils, take the rabble and hold the right mouse button on the hearth, for {0} s in all. The iron gathers into blooms.
+Kokille (glüht)
+	Ingot Mold (glowing)
+# {0} C.MoldReach
+Kokillen vor die Mündung, auf gleicher Höhe oder eine Stufe tiefer. Schließen weitere daran an, läuft der Stahl weiter, bis zu {0} Kokillen.
+	Put ingot molds in front of the mouth, level with it or one step lower. If more are joined on, the steel runs on, up to {0} molds.
+Konverter (bläst)
+	Converter (blowing)
+kurz vor dem Ende
+	just before the end
+Lagerbock
+	Trunnion Stand
+Lange weiße Flamme, der Kohlenstoff verbrennt
+	Long white flame, the carbon is burning
+# {0} MoldCapacity
+Leer, fasst {0} Barren
+	Empty, holds {0} ingots
+Liegt er, gießt er den Stahl von selbst in die Kokillen. Darin erstarrt er zu Barren, die du mit einer Zange herausnimmst. Greifer und Trichter können das auch.
+	Once it lies down, it pours the steel into the ingot molds by itself. There it sets into ingots that you take out with tongs. Grabbers and hoppers can do that too.
+Liegt und ist leer
+	Lying down, empty
+Liegt, verbindet sich und steckt in Konstruktionsblöcken wie jedes andere Kabel. Das Kühlmittel ist ab Werk darin; nachfüllen muss man nichts.
+	It lies, connects and fits into construction blocks like any other cable. The coolant is sealed in at the factory; nothing needs refilling.
+# {0} C.Capacity
+Macht aus bis zu {0} flüssigen Roheisen in ein, zwei Minuten Stahl, nur mit Luft. Hängt zwischen zwei Lagerböcken
+	Turns up to {0} liquid pig iron into steel in a minute or two, with nothing but air. Hangs between two trunnion stands
+Macht aus viel Roheisen auf einmal Schmiedeeisen, mit roher Kohle und ohne Gebläse. Dafür muss jemand rühren. Der Frischherd bleibt der Weg für kleine Mengen und für Stahl.
+	Turns a lot of pig iron into wrought iron at once, with raw coal and without a blower. But someone has to stir. The finery hearth remains the way for small amounts and for steel.
+# {0} Ladle.Capacity
+Mit der leeren Gießpfanne rechts auf das Stichloch eines heißen Hochofens klicken: Sie nimmt bis zu {0} Roheisen, die im Herd liegen, flüssig mit. Dann rechts auf den liegenden Konverter.
+	Right-click the taphole of a hot blast furnace with the empty ladle: it takes up to {0} of the pig iron in the hearth, still liquid. Then right-click the converter lying down.
+Mit einer leeren Gießpfanne rechts auf das Stichloch eines heißen Hochofens klicken. In den Konverter gießen, bevor es erstarrt
+	Right-click the taphole of a hot blast furnace with an empty ladle. Pour it into the converter before it sets
+Mit leerer Hand holst du erst die Luppen heraus, dann die Schlacke. Die Luppen glühen: Nimm eine Zange. Am Amboss, im Hammerwerk oder im Walzwerk werden sie zu Eisen.
+	With an empty hand you take out the blooms first, then the slag. The blooms are glowing: use tongs. On the anvil, in the trip hammer or in the rolling mill they become iron.
+# {0} P.Charge
+Mitte des Puddelofens: Hier schmelzen je Hitze bis zu {0} Roheisen und werden mit dem Rührhaken zu Eisenluppen gerührt
+	Middle of the puddling furnace: up to {0} pig iron per heat melt here and are stirred into iron blooms with the rabble
+neben dem Herd fehlt der Fuchs
+	the flue is missing next to the hearth
+neben dem Herd fehlt die Feuerung
+	the firebox is missing next to the hearth
+# {0} C.PigsPerCoke
+Oder festes Roheisen und Koks hineingeben, auch mit Trichter, Greifer oder Förderband. Liegt er und hat Wind, schmilzt er es ein, je Koks {0} Roheisen. Ist er kalt, muss man ihn anzünden.
+	Or put in solid pig iron and coke, also by hopper, grabber or conveyor belt. Lying down with blast, it melts it, {0} pig iron per coke. If it is cold, you have to light it.
+# {0} P.RestSeconds:0, {1} P.MostWaste * 100:0
+Pausen bis {0} s schaden nicht. Bleibt es länger liegen, verbrennt nach und nach Eisen, höchstens {1} %. Mehr geht nie verloren.
+	Breaks of up to {0} s do no harm. If it is left longer, iron gradually burns away, {1} % at most. You never lose more than that.
+Puddeln
+	Puddling
+Rechtsklick mit leerer Hand richtet ihn auf oder legt ihn um. Aufgerichtet bläst er.
+	Right-click with an empty hand raises it or lays it down. Upright, it blows.
+Rührhaken
+	Rabble
+Schmilzt Roheisen ein
+	Melting pig iron
+Stahl in Minuten statt in Tagen: Durch flüssiges Roheisen wird Luft geblasen, der Kohlenstoff verbrennt und heizt das Bad selbst. Kohle braucht er dafür nicht.
+	Steel in minutes instead of days: air is blown through liquid pig iron, the carbon burns and heats the bath by itself. It needs no coal for that.
+# {0} P.ChimneyLeast
+Teil des Puddelofens: führt die Flamme vom Herd in den Schornstein. Darauf gehören mindestens {0} Blöcke Schornstein
+	Part of the puddling furnace: leads the flame from the hearth into the chimney. Needs at least {0} blocks of chimney on top
+Teil des Puddelofens: Hier brennen Holzkohle, Kohle oder Koks. Steht neben dem Herd, auf der anderen Seite kommt der Fuchs
+	Part of the puddling furnace: burns charcoal, coal or coke. Stands next to the hearth, the flue goes on the other side
+Trichter, Förderband und Greifer füllen Kohle und Roheisen nach und nehmen Luppen und Schlacke ab, an jedem der drei Teile. Nur rühren muss ein Mensch.
+	Hoppers, conveyor belts and grabbers refill coal and pig iron and take out blooms and slag, at any of the three parts. Only the stirring needs a person.
+Trägt eine Seite des Konverters, zwei davon mit einem Block Abstand. Hier setzen Gebläse oder Dampfrohr an, hier dreht man das Handrad. Zwei Blöcke hoch
+	Carries one side of the converter, two of them one block apart. The blower or the steam pipe connects here, and this is where the handwheel is turned. Two blocks high
+# {0} v.Waste * 100:0
+Ungerührt verbrannt: {0} %
+	Burnt while not stirred: {0} %
+# {0} Cables.Kinds[3].MaxWatts:0
+Verliert auf keiner Strecke Strom und trägt {0} W, fast doppelt so viel wie das Starkstromkabel.
+	Loses no power over any distance and carries {0} W, almost twice as much as the heavy-duty cable.
+viel zu spät
+	much too late
+Von allein
+	Automation
+Vor oder hinter dem Konverter ist kein Platz zum Kippen.
+	There is no room to tip in front of or behind the converter.
+Wartet auf Roheisen
+	Waiting for pig iron
+Wind: ein Gebläse mit der Düse zu einem Lagerbock, oder ein Dampfrohr an den Fuß eines Lagerbocks.
+	Blast: a blower with its nozzle toward a trunnion stand, or a steam pipe at the foot of a trunnion stand.
+Zum Anheizen gehört Koks oder Anthrazit hinein.
+	It needs coke or anthracite inside to be heated up.
+Zum Rühren am Puddelofen: in die Hand nehmen und am Herd die rechte Maustaste halten
+	For stirring at the puddling furnace: hold it in your hand and hold the right mouse button on the hearth
+# {0} C.Yield * 100:0
+Zur rechten Zeit gekippt, werden {0} % zu Stahl. Zu früh bleibt ein Teil Roheisen, das du noch einmal blasen kannst. Zu spät verbrennt Eisen, zu erkennen am braunen Rauch. Gefährlich ist beides nicht.
+	Tipped at the right moment, {0} % become steel. Too early, part of it stays pig iron that you can blow again. Too late, iron burns away, which you can tell by the brown smoke. Neither is dangerous.
+zusammengefallener Flamme
+	dropped flame
+Zwei Lagerböcke mit einem Block Abstand, dazwischen den Konverter. Alles ist zwei Blöcke hoch. Vor der Mündung und dahinter muss Platz zum Kippen sein.
+	Two trunnion stands one block apart, with the converter between them. Everything is two blocks high. There must be room to tip in front of the mouth and behind it.
+Zwischen den Lagerböcken fehlt der Konverter.
+	The converter is missing between the trunnion stands.
+Zwischen Masten bleibt die Freileitung: Sie trägt mehr und braucht viel weniger Material.
+	Between poles the overhead line remains: it carries more and needs far less material.
+# {0} v.Steel
+{0} Barren flüssiger Stahl, erstarrt
+	{0} ingots of steel, set
+# {0} v.Steel
+{0} Barren flüssiger Stahl, fließt in die Kokillen
+	{0} ingots of liquid steel, running into the molds
+# {0} v.Liquid, {1} v.Temperature:0
+{0} Barren flüssiger Stahl, {1} °C
+	{0} ingots of liquid steel, {1} °C
+# {0} v.Steel
+{0} Barren flüssiger Stahl: Kokille davorstellen
+	{0} ingots of liquid steel: put an ingot mold in front
+# {0} v.Pig
+{0} Barren Roheisen, erstarrt: umlegen und mit Koks einschmelzen
+	{0} ingots of pig iron, set: lay it down and melt it with coke
+# {0} v.Charge, {1} v.Progress * 100:0
+{0} Roheisen kochen: {1} %
+	{0} pig iron boiling: {1} %
+# {0} v.Charge, {1} v.Progress * 100:0
+{0} Roheisen kochen: {1} %, rühren!
+	{0} pig iron boiling: {1} %, stir!
+# {0} v.Charge, {1} v.Progress * 100:0
+{0} Roheisen schmelzen: {1} %
+	{0} pig iron melting: {1} %
+# {0} v.Pig, {1} Capacity
+{0} von {1} Barren erstarrtes Roheisen
+	{0} of {1} ingots of set pig iron
+# {0} v.Pig, {1} Capacity
+{0} von {1} Barren flüssiges Roheisen
+	{0} of {1} ingots of liquid pig iron

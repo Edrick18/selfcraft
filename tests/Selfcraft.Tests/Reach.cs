@@ -274,6 +274,8 @@ internal sealed class Reach
         .. GroundWork.All.Select(t => new Deed($"am Boden {t.Verb}", [t.Output.Id], [t.Input], t.Held != 0 ? [t.Held] : Kind(t.Tool))), // Käse, Klumpen und Kristallerz, Fisch, Brot, Haut
         .. ToolMaterials.All.Select(m => m.Metal).Select(m => new Deed("ein angefangenes Schmiedestück vom Amboss nehmen", [Forging.PieceItem(m)], [Metals.Ingot(m)],
             Each(d => Anvils.Is(d.Id)), Kind(ToolKind.Hammer), Kind(ToolKind.Tongs), [BlockIds.Forge])),
+        new("mit der Mähmaschine mähen", [.. FieldItems.Sheaves], [FieldItems.Reaper]),
+        new("flüssiges Roheisen am Hochofen abstechen", [Core.Content.SteelIds.FullLadle], [Core.Content.SteelIds.EmptyLadle], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
         new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
         .. Enumerable.Range(0, Core.Content.GardenIds.Hedges).Select(k => new Deed("Hecke schneiden", [Trees.Def(Core.Content.GardenIds.HedgeTrees[k]).Leaves], [Core.Content.GardenIds.HedgeId(k)],
             [.. ItemRegistry.All.Where(d => Core.Content.ToolItems.IsShears(d.Id)).Select(d => d.Id)])),

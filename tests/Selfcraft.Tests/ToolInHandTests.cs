@@ -10,9 +10,9 @@ public static class ToolInHandTests
 {
     /// <summary>
     /// Nutzt sich ab wie ein Werkzeug, hat aber keinen Stiel mit Kopf, sondern einen eigenen Körper bei den Dingen seiner Gruppe: Angelruten
-    /// (stehen schräg in der Hand und wechseln beim Werfen ihre Lage), die Bohrköpfe des Handbohrers, der Hakenpflug, Rauchgerät und Wachstuch der Imker.
+    /// (stehen schräg in der Hand und wechseln beim Werfen ihre Lage), die Bohrköpfe des Handbohrers, der Hakenpflug, Rauchgerät und Wachstuch der Imker, die Stricknadeln.
     /// </summary>
-    internal static bool HasOwnBody(ItemDef item) => Angling.RodOf(item.Id) is not null || Prospecting.BitOf(item.Id) is not null || item.Id is ItemIds.Plow or ItemIds.Smoker or ItemIds.WaxCloth;
+    internal static bool HasOwnBody(ItemDef item) => Angling.RodOf(item.Id) is not null || Prospecting.BitOf(item.Id) is not null || item.Id is ItemIds.Plow or FieldItems.Drill or FieldItems.Reaper or ItemIds.Smoker or ItemIds.WaxCloth or Core.Content.Wool.WoolIds.Needles;
 
     [Test]
     public static void ToolsHaveHandleAndHead()
@@ -22,7 +22,7 @@ public static class ToolInHandTests
         {
             if (HasOwnBody(item))
             {
-                Assert.True(Models.ModernItem(item.Id).Count >= 3, $"{item.Name}: eigener Körper aus mehreren Teilen");
+                Assert.True((Models.ItemForm(item.Id) ?? Models.ModernItem(item.Id)).Count >= 3, $"{item.Name}: eigener Körper aus mehreren Teilen");
                 shaped++;
                 continue;
             }

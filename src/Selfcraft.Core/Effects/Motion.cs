@@ -56,6 +56,9 @@ public static class Motion
         ToolForm.WarPick => SwingStyle.Pick,
         ToolForm.Halberd or ToolForm.GreatAxe => SwingStyle.Cleave,
         ToolForm.Pike => SwingStyle.Thrust,
+        ToolForm.StunBaton => SwingStyle.Hammer,
+        ToolForm.Machete => SwingStyle.Slash,
+        ToolForm.TitanAxe => SwingStyle.Chop,
         _ => StyleOf(tool?.Kind),
     };
 
@@ -83,6 +86,9 @@ public static class Motion
         ToolForm.Halberd => new(-0.65f, 2.0f, 0.05f, 0.58f),
         ToolForm.GreatAxe => new(-0.6f, 2.05f, 0.1f, 0.5f),
         ToolForm.Pike => new(-1.3f, 1.9f, 0.1f, 0.78f),
+        ToolForm.StunBaton => new(-0.7f, 1.9f, 0.25f, 0.38f),
+        ToolForm.Machete => new(-0.7f, 1.95f, 0.3f, 0.41f),
+        ToolForm.TitanAxe => new(-0.65f, 2.05f, 0.2f, 0.38f),
         _ => Hold(tool.Kind),
     };
 

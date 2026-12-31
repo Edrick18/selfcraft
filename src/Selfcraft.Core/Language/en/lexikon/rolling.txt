@@ -5,8 +5,6 @@ walzbar ab
 # {0} anvil
 Zwei Walzen drücken einen glühenden Barren flach und lang. Ein Barren gibt ein ganzes Blech, Amboss und Hammerwerk brauchen dafür {0}. Schienenprofil, Kesselblech und Stahlrohr gibt es nur hier.
 	Two rollers press a glowing ingot flat and long. One ingot makes a whole sheet, while the anvil and the trip hammer need {0} for that. Rail profile, boiler plate and steel tube can only be made here.
-Aufbau
-	Setup
 Es ist zwei Blöcke hoch. Beim Setzen steht man vorn, wo die Barren hineingehen; hinten kommt das Fertige heraus.
 	It is two blocks tall. When you place it, you are standing at the front, where the ingots go in. The finished piece comes out at the back.
 Die Welle geht unten quer hindurch, links und rechts passt eine Achse. Liegt dort schon eine, dreht sich das Walzwerk zu ihr.

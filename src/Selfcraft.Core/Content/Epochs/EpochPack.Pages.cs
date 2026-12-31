@@ -9,7 +9,7 @@ public sealed partial class EpochPack
 {
     private static ushort[] Range(ushort first, int count) => [.. Enumerable.Range(first, count).Select(i => (ushort)i)];
 
-    public override IEnumerable<LexiconPage> Pages() => [RubberPage(), CruciblePage(), ToolPage(), LateArmorPage(), ClothesPage()];
+    public override IEnumerable<LexiconPage> Pages() => [RubberPage(), CruciblePage(), ToolPage(), LateArmorPage(), ClothesPage(), .. LatePages.Pages()];
 
     private static LexiconPage RubberPage() => new("guide:gummi", Lexicon.Craft, "Gummi",
     [
@@ -99,7 +99,7 @@ public sealed partial class EpochPack
             LexiconPart.Heading("Visiere"),
             LexiconPart.Recipes(Range((ushort)(EpochIds.Armor + 3 * ArmorParts.BodySpots), 3)),
             LexiconPart.Text("Fehlt ein Teil, zählt der Vorteil nur für die Stellen, die bedeckt sind. Abgenutzte Teile flickst du am Rüstungsständer."),
-            LexiconPart.See("guide:ruestung", "guide:tiegelstahl", "guide:gummi"),
+            LexiconPart.See("guide:ruestung", "guide:zweite_ruestung", "guide:tiegelstahl", "guide:gummi"),
         ],
             parts);
     }

@@ -16,5 +16,5 @@ public static partial class BlockIds
         : id < DetailFrom ? ShoreOnly(id) : DetailOnly(id));
 
     /// <summary>Pflanzen der Wildnis, die man wie in Vintage Story mitnimmt und woanders wieder einsetzt: kleine Kakteen, Seerosen, Laichkraut.</summary>
-    public static bool IsTakenAlong(ushort id) => id is BarrelCactus or PricklyPear or OrganCactus or WaterLily or WaterLilyBloom or Pondweed;
+    public static bool IsTakenAlong(ushort id) => id is BarrelCactus or PricklyPear or OrganCactus or WaterLily or WaterLilyBloom or Pondweed or GlowShroom;
 }

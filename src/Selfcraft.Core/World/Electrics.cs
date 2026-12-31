@@ -114,7 +114,7 @@ public static class Electrics
 
     public static bool Is(ushort id) => id >= BlockIds.ElectricFrom && id < BlockIds.ElectricEnd || Overheads.Is(id) || Constructs.IsInWall(id)
         || Modern.PartOf(id) != ElectricPart.None || Content.Explore.ExploreIds.IsPowered(id)
-        || Content.HouseIds.IsPowered(id) || ElectricLamps.IsSwitchedOff(id) || Content.EpochIds.IsStove(id);
+        || Content.HouseIds.IsPowered(id) || ElectricLamps.IsSwitchedOff(id) || Content.EpochIds.IsStove(id) || Content.SteelIds.IsCable(id);
 
     /// <summary>
     /// Was das Stromnetz an dieser Stelle sieht: den Block, oder das Kabel im Konstruktionsblock, der dort offen oder verkleidet steht
@@ -136,6 +136,7 @@ public static class Electrics
         _ when Content.HouseIds.IsPowered(id) => ElectricPart.Device, // Geräte und Lampen des Pakets House
         _ when ElectricLamps.IsSwitchedOff(id) => ElectricPart.Lamp,
         _ when Content.EpochIds.IsStove(id) => ElectricPart.Stove, // Induktionsherd (Content/Epochs)
+        _ when Content.SteelIds.IsCable(id) => ElectricPart.Cable, // Supraleiterkabel (Content/Steel)
         >= BlockIds.ModernFrom => Modern.PartOf(id),
         >= BlockIds.PowerPole and < BlockIds.Insulator => ElectricPart.Pole,
         >= BlockIds.Insulator and < BlockIds.OverheadEnd => ElectricPart.Insulator,

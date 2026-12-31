@@ -19,7 +19,7 @@ public static partial class ArmorParts
     public static readonly (ArmorForm Form, ArmorStuff Stuff)[] LateSets =
         [(ArmorForm.Splinter, ArmorStuff.ManganeseSteel), (ArmorForm.Welding, ArmorStuff.SplitLeather), (ArmorForm.Ballistic, ArmorStuff.Ceramic)];
 
-    public static bool IsLate(ArmorStuff stuff) => stuff is ArmorStuff.ManganeseSteel or ArmorStuff.SplitLeather or ArmorStuff.Ceramic;
+    public static bool IsLate(ArmorStuff stuff) => stuff is ArmorStuff.ManganeseSteel or ArmorStuff.SplitLeather or ArmorStuff.Ceramic || IsSecond(stuff);
 
     private static IEnumerable<(ushort, ArmorSpot, ArmorForm, ArmorStuff)> LateKinds()
     {
@@ -58,7 +58,7 @@ public static partial class ArmorParts
             ArmorSpot.Helm => "Gefechtshelm", ArmorSpot.Chest => "Plattenweste", ArmorSpot.Shoulders => "Schulterschutz", ArmorSpot.UpperArms => "Oberarmschutz",
             ArmorSpot.Forearms => "Ellbogenschützer", ArmorSpot.Thighs => "Oberschenkelschutz", ArmorSpot.Knees => "Knieschützer", _ => "Schienbeinschutz",
         },
-        _ => null,
+        _ => SecondName(spot, form),
     };
 
     /// <summary>Anteil, Abzug und Schutzstufe. Stahl als Vergleich: Platte 0,93 | 1,8 | 4 (<see cref="GuardOf"/>).</summary>
@@ -72,6 +72,7 @@ public static partial class ArmorParts
 
     private static ushort LateRepair(ArmorPartInfo part) => (part.Form, part.Stuff) switch
     {
+        (_, ArmorStuff.DiveRubber or ArmorStuff.Titanium) => SecondRepair(part),
         (ArmorForm.Visor, ArmorStuff.SplitLeather) => EpochIds.WelderGlass,
         (ArmorForm.Visor, _) => ItemIds.Glass,
         (_, ArmorStuff.ManganeseSteel) => EpochIds.ManganesePlate,
@@ -83,6 +84,8 @@ public static partial class ArmorParts
     {
         ArmorStuff.ManganeseSteel => form == ArmorForm.Visor ? 120 : 420, // wird unter Schlägen härter
         ArmorStuff.SplitLeather => form == ArmorForm.Visor ? 120 : 200,
+        ArmorStuff.DiveRubber => 180,
+        ArmorStuff.Titanium => 380,
         _ => form == ArmorForm.Visor ? 160 : 320,
     };
 
@@ -126,6 +129,7 @@ public static partial class ArmorParts
         ArmorStuff.ManganeseSteel => $"Ganzer Satz: {SplinterHolds * 100:0} % weniger Schaden durch Sprengung und Steinschlag",
         ArmorStuff.SplitLeather => $"Ganzer Satz: {WeldingHolds * 100:0} % weniger Schaden durch Feuer, Lava, Glut und Blitz",
         ArmorStuff.Ceramic => $"Ganzer Satz: Kugeln richten nur halb so viel aus. Stört beim Zielen nicht",
+        ArmorStuff.DiveRubber or ArmorStuff.Titanium => SecondAdvantage(part.Stuff),
         _ => null,
     };
 }

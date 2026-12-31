@@ -50,6 +50,9 @@ public sealed class BoatView
     public BlockPos? Cable { get; private set; }
     public bool Finished => Step >= Def.Steps.Length;
 
+    /// <summary>Läuft das Gebläse eines Luftkissenboots? Es braucht Ladung und jemanden am Steuer.</summary>
+    public bool Hovering => Def.Hovers && Finished && Power > 0 && Fuel > 0 && Riders is [not 0, ..];
+
     // Was man sieht
     public Vec3d Position { get; private set; }
     public double Yaw { get; private set; }

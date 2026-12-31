@@ -7,7 +7,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Getränke, Teil 4: die Destille. Sie steht auf einer Feuerstelle und hat kein Fenster: ein Eimer Bier oder Obstwein kommt in den Kessel, ein
+/// Getränke, Teil 4: die Destille. Sie steht auf einer Feuerstelle oder einem Kochherd (<see cref="StillStand"/>) und hat kein Fenster: ein Eimer Bier oder Obstwein kommt in den Kessel, ein
 /// Eimer Wasser ins Kühlfass, mit dem Tonbecher oder einem leeren Eimer schöpft man den Brand. Sie brennt, solange das Feuer darunter brennt.
 /// In Kessel und Vorlage steht immer nur eine Sorte; was aus dem Kessel wird, steht in <see cref="BlockContainer.Setting"/>.
 /// </summary>
@@ -60,7 +60,7 @@ public sealed partial class GameServer
         return true;
     }
 
-    private bool FireUnder(BlockPos pos) => _world.GetBlock(pos.Offset(0, -1, 0)) == BlockIds.CampfireLit;
+    private bool FireUnder(BlockPos pos) => StillStand.Heats(_world.GetBlock(pos.Offset(0, -1, 0)));
 
     /// <summary>Was die Destille aus dem Kessel macht; bei leerem Kessel 0.</summary>
     private static ushort SpiritOf(BlockContainer c) => Drinks.ByLiquid(c.Slots[Distilling.KettleSlot].Id)?.Distils ?? 0;
@@ -92,7 +92,7 @@ public sealed partial class GameServer
         string name = Barrels.LiquidName(target);
         string water = cool.IsEmpty ? " Kein Kühlwasser." : "";
         if (kettle.Count < need) return state + $" Für den nächsten Liter {name} fehlen {need - kettle.Count} l {Barrels.LiquidName(kettle.Id)}.{water}";
-        if (!FireUnder(c.Pos)) return state + " Die Feuerstelle darunter brennt nicht." + water;
+        if (!FireUnder(c.Pos)) return state + (StillStand.IsRange(_world.GetBlock(c.Pos.Offset(0, -1, 0))) ? " Der Herd darunter ist aus." : " Die Feuerstelle darunter brennt nicht.") + water;
         int seconds = System.Math.Max(1, (int)System.Math.Ceiling(need * Distilling.SecondsPerLiter - c.Timer));
         return state + $" Nächster Liter {name} in {seconds / 60}:{seconds % 60:00} Minuten.{water}";
     }
@@ -103,7 +103,7 @@ public sealed partial class GameServer
         var kettle = c.Slots[Distilling.KettleSlot];
         var spirit = c.Slots[Distilling.SpiritSlot];
         ushort target = SpiritOf(c);
-        bool boiling = !kettle.IsEmpty && target != 0 && (spirit.IsEmpty || spirit.Id == target) && spirit.Count < Distilling.SpiritLiters && FireUnder(c.Pos);
+        bool boiling = StillWants(c) && FireUnder(c.Pos);
         ushort state = boiling ? BlockIds.StillBoiling : BlockIds.Still;
         bool changed = false;
         if (Facings.Base(_world.GetBlock(c.Pos)) != state)

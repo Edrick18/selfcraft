@@ -11,7 +11,7 @@ namespace Selfcraft.Core.Meshing;
 public static partial class Models
 {
     /// <summary>Strang je Kabelart (Pixel): Abstand der Mitte von der Fläche und halbe Dicke. Kupfer läuft auf Haltern, die anderen liegen auf. Maße vorläufig.</summary>
-    private static readonly (float Height, float Half)[] Strands = [(2.1f, 0.6f), (1.3f, 1.3f), (1.75f, 1.75f)];
+    private static readonly (float Height, float Half)[] Strands = [(2.1f, 0.6f), (1.3f, 1.3f), (1.75f, 1.75f), (1.76f, 1.75f)];
 
     /// <summary>So weit ragt ein Strang an einer Außenkante über den Block hinaus, um die Ecke zu füllen (höchstens; Pixel).</summary>
     public const float LineOverhang = 3.1f;
@@ -19,7 +19,7 @@ public static partial class Models
     /// <summary>Kabelart eines Stummels, an dessen anderer Seite kein Kabel liegt (Lampe neben Schalter, Durchführung oder Akku): isoliert.</summary>
     private const int DefaultStub = 1;
 
-    private static int StrandTile(int kind) => kind switch { 0 => Electrics.TileCopperWire, 1 => Electrics.TileCloth, _ => Electrics.TileSheath };
+    private static int StrandTile(int kind) => kind switch { 0 => Electrics.TileCopperWire, 1 => Electrics.TileCloth, 3 => Sl(Content.SteelTiles.Sheath), _ => Electrics.TileSheath };
 
     private static int LineIron => BlockRegistry.TileTransIron;
 
@@ -38,7 +38,7 @@ public static partial class Models
 
     /// <summary>
     /// Alles, was das Modell von den Nachbarn wissen muss: Kennung (16 Bits), je Seite der Ausgang (4 Bits), bei Schaltern und Lampen dazu
-    /// die Kabelart ihres Stummels je Seite (2 Bits) und die Verbindungen um Außenkanten (2 Bits, 0 keine, sonst Kabelart + 1).
+    /// die Kabelart ihres Stummels je Seite (2 Bits) und die Verbindungen um Außenkanten (2 Bits, 0 keine, sonst Kabelart + 1; das Supraleiterkabel zählt um die Kante wie Starkstrom, mehr Bits sind nicht frei).
     /// </summary>
     public static ulong LineKey(ushort id, Func<int, int, int, ushort> at)
     {
@@ -58,7 +58,7 @@ public static partial class Models
             }
             if (PowerNet.AxisOf(mount) == PowerNet.AxisOf(d)) continue;
             ushort around = at(dx + hold.X, dy + hold.Y, dz + hold.Z);
-            if (Electrics.Is(around) && Cables.TouchesAround(id, d, side, around)) key |= (ulong)(cable ? 1 : StubKind(around) + 1) << (52 + 2 * d);
+            if (Electrics.Is(around) && Cables.TouchesAround(id, d, side, around)) key |= (ulong)(cable ? 1 : System.Math.Min(StubKind(around), 2) + 1) << (52 + 2 * d);
         }
         return key;
     }
@@ -399,6 +399,20 @@ public static partial class Models
                 }
                 foreach (var (axis, at, a, b, back) in path.Clamps)
                     list.Add(LineRib(axis, at - 0.45f, at + 0.45f, a, b, back, r + 0.45f, 0, h + r + 0.3f, Electrics.TileBrass));
+                break;
+            case 3: // Supraleiter: Wellrohr aus Edelstahl, das kalte Stück im Knoten steckt in einer Isolierdose
+                if (box)
+                {
+                    list.Add(LineStud(mount, 3.1f, 0, 3.6f, Sl(Content.SteelTiles.SheathBand)));
+                    list.Add(LineStud(mount, 2.3f, 3.6f, 4.2f, Sl(Content.SteelTiles.Sheath)));
+                    list.Add(LineStud(mount, 0.7f, 4.2f, 4.7f, LineIron));
+                }
+                foreach (var (axis, at, a, b, back) in path.Clamps)
+                {
+                    list.Add(LineRib(axis, at - 0.95f, at + 0.95f, a, b, back, r + 0.35f, 0, h + r * CapStep + 0.3f, Sl(Content.SteelTiles.SheathBand)));
+                    list.Add(LineRib(axis, at - 0.95f, at + 0.95f, a, b, back, r * CapWidth + 0.35f, h + r * CapStep + 0.3f, h + r + 0.3f, Sl(Content.SteelTiles.SheathBand)));
+                    list.Add(LineRib(axis, at - 0.5f, at + 0.5f, a, b, back, r + 1.5f, 0, 0.55f, LineIron)); // Fuß der Schelle
+                }
                 break;
             default:
                 if (box)

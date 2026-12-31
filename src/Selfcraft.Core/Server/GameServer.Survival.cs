@@ -86,7 +86,7 @@ public sealed partial class GameServer
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
-            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24);
+            var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24, headInWater ? ArmorParts.BreathUse(s.Armor, _armorBook) : 1);
             bool asleep = s.SleepPos is not null;
             Tire(s);
             for (int step = LifeSteps(s); step > 0 && !s.Dead; step--)
@@ -153,7 +153,7 @@ public sealed partial class GameServer
     /// </summary>
     private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false, bool bullet = false)
     {
-        if (Untouchable(s)) return false;
+        if (Untouchable(s) || cause == DamageCause.Creature && InCapsule(s)) return false; // an der Schlafkapsel beißt sich jedes Monster die Zähne aus
         amount = ArmorParts.Special(s.Armor, _armorBook, cause, amount); // Schweißer- und Splitterschutz (Content/Epochs)
         if (cause is DamageCause.Creature or DamageCause.Player)
         {
@@ -309,7 +309,7 @@ public sealed partial class GameServer
             if (s.FallStartY is { } top)
             {
                 var damage = new List<(float Amount, DamageCause Cause)>();
-                s.Vitals.Landed(top - p.Y, false, damage);
+                s.Vitals.Landed(top - p.Y, false, damage, ArmorParts.FallShare(s.Armor, _armorBook)); // Titan federt (Content/Late)
                 ApplyDamage(s, damage);
             }
             s.FallStartY = null;
@@ -661,6 +661,7 @@ public sealed partial class GameServer
                     if (e.Wagon is not null) IntroduceWagon(s, e);
                     if (e.Harnessed) s.Conn.Send(HarnessOf(e));
                     if (e.BehindAnimal is not null || e.Gear is { Down: true }) s.Conn.Send(GearOf(e));
+                    if (e.Gear is { Load.IsEmpty: false }) s.Conn.Send(LoadOf(e));
                 }
                 else if (!near && s.KnownEntities.Remove(e.Id))
                 {

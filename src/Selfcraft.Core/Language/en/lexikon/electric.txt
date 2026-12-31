@@ -30,8 +30,8 @@ Je Kraft {0}, zusammen bis {1}: so viel wie {2} kleine Wasserräder. Geht das Fe
 	It makes {0} per unit of shaft power, up to {1} in total: as much as {2} small water wheels. If the fire goes out or there is no water, nothing more comes out.
 Kabel liegen am Boden, an der Wand oder an der Decke. Sie verbinden sich von selbst mit allem Strom daneben, auch um eine Kante herum.
 	Cables run along the floor, the wall or the ceiling. They connect by themselves to everything electrical next to them, even around an edge.
-Unterwegs geht Strom verloren, mit jedem Block ein wenig. Bessere Kabel verlieren weniger und tragen mehr. Kurze Wege sparen immer.
-	Power is lost along the way, a little with every block. Better cables lose less and carry more. Short routes always save power.
+Unterwegs geht Strom verloren, mit jedem Block ein wenig. Bessere Kabel verlieren weniger und tragen mehr. Kurze Wege sparen, außer beim Supraleiterkabel der Moderne: Es verliert gar nichts.
+	Power is lost along the way, a little with every block. Better cables lose less and carry more. Short routes save power, except with the superconducting cable of the modern age: it loses nothing at all.
 Durch eine Mauer führt die Kabeldurchführung. Sie ersetzt einen Mauerblock und verliert nichts.
 	The cable duct leads through a wall. It replaces a wall block and loses nothing.
 Der Stromschalter hängt an der Wand in der Leitung. Rechtsklick trennt, was dahinter liegt, oder schaltet es wieder ein.

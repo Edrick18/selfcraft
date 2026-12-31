@@ -550,7 +550,7 @@ public partial class GameSession : Node3D
             _boardTimer = 0.5;
             UpdateBoard(); // GameSession.Board.cs
         }
-        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), _player.DrawProgress)));
+        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(_player.DrawProgress, _player.WoolProgress))));
 
         UpdateLookAt();
         StepExtras(); // GameSession.Extras.cs
@@ -624,6 +624,7 @@ public partial class GameSession : Node3D
                 _iceboxes.OnChunkUnloaded(u.Pos);
                 _machineTools.OnChunkUnloaded(u.Pos);
                 _house.OnChunkUnloaded(u.Pos);
+                _steel.OnChunkUnloaded(u.Pos);
                 _fires.OnChunkUnloaded(u.Pos);
                 break;
             case ClientEvent.BlockChanged b:
@@ -637,6 +638,7 @@ public partial class GameSession : Node3D
                 _iceboxes.Refresh(b.Pos);
                 _machineTools.Refresh(b.Pos);
                 _house.Refresh(b.Pos);
+                _steel.Refresh(b.Pos);
                 _fires.Refresh(b.Pos);
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
@@ -1079,7 +1081,7 @@ public partial class GameSession : Node3D
                     _hud.SetLookAt(creature.Category == Selfcraft.Core.Entities.CreatureCategory.Monster || Selfcraft.Core.Entities.WaterCreatures.DropsWhole(e.Kind)
                         ? creature.Name
                         : $"{(Selfcraft.Core.Entities.Livestock.HasVariants(e.Kind) || Selfcraft.Core.Entities.Breeds.Count(e.Kind) > 1 ? Selfcraft.Core.Entities.Breeds.Name(e.Kind, e.Breed, (byte)e.ItemId) : creature.Name)} ({Selfcraft.Core.Entities.Remains.NutritionName(Selfcraft.Core.Entities.Remains.UnpackNutrition(e.Count))})",
-                        null, Selfcraft.Core.Entities.Combat.ArmorText(creature.Armor), state: e.Mark is EntityMark.Asleep or EntityMark.Rope ? "Schläft" : GinStateOf(e) is { Length: > 0 } pull ? pull : Draft.HarnessText(e.Harness, _client.PlayerId));
+                        null, Selfcraft.Core.Entities.Combat.ArmorText(creature.Armor), state: e.Mark is EntityMark.Asleep or EntityMark.Rope ? "Schläft" : GinStateOf(e) is { Length: > 0 } pull ? pull : Draft.HarnessText(e.Harness, _client.PlayerId, e.FieldLoad));
                 }
                 return;
             }
@@ -1124,8 +1126,9 @@ public partial class GameSession : Node3D
             }
             string state = Selfcraft.Core.Items.BlockInfo.StateText(_client.World, hit.Block, id);
             if (PowerNet.IsHammer(id)) state = HammerLine(hit.Block, id) + "\n" + state; // Amboss-Umbau, Teil G
+            if (FieldMachines.HasShaft(id)) state = FieldLine(hit.Block, id) + "\n" + state; // Dreschmaschine, Feldwinde
             if (WorksLine(hit.Block, id) is { Length: > 0 } works) state = works + (state.Length > 0 ? "\n" + state : ""); // Schöpfrad, Pochwerk
-            if (HandFed.ContentText(id, _client.Displays.TryGetValue(HandFed.Foot(hit.Block, id), out var fed) ? fed : null) is { Length: > 0 } filled) state = filled + (state.Length > 0 ? "\n" + state : ""); // Behälter ohne Fenster
+            if (HandFed.ContentText(id, _client.Displays.TryGetValue(WoolFoot(hit.Block, id), out var fed) ? fed : null) is { Length: > 0 } filled) state = filled + (state.Length > 0 ? "\n" + state : ""); // Behälter ohne Fenster
             if (SteamLine(hit.Block, id) is { Length: > 0 } steam) state = steam + (state.Length > 0 ? "\n" + state : ""); // Dampfnetz
             if (Selfcraft.Core.World.Rotors.State(id).IsWater)
                 state = Selfcraft.Core.World.WaterWheels.Line(_client.World, hit.Block, id) + "\n" + state;

@@ -46,8 +46,8 @@ public sealed class BoatNoise(BoatView boat, Random rng)
     public static Sound Building(ushort part) => part switch
     {
         ItemIds.Tallow => Sound.ClayPat,
-        ItemIds.Sailcloth or ItemIds.TrawlNet or ItemIds.Cordage => Sound.SailFlap,
-        ItemIds.SteelPlate or ItemIds.CastIronPipe or ItemIds.Propeller => Sound.AnvilHit,
+        Content.EpochIds.Rubber or ItemIds.Sailcloth or ItemIds.TrawlNet or ItemIds.Cordage => Sound.SailFlap,
+        Content.LateIds.TitanSheet or Content.LateIds.Bearing or ItemIds.SteelPlate or ItemIds.CastIronPipe or ItemIds.Propeller => Sound.AnvilHit,
         _ when part == Metals.Ingot(Metal.Iron) || BlockRegistry.Exists(part) && Sounds.Ground(part) == SoundGround.Metal => Sound.AnvilHit,
         _ => Sound.BoatHammer,
     };
@@ -76,13 +76,19 @@ public sealed class BoatNoise(BoatView boat, Random rng)
             play(Sound.SailFlap, (float)(flutter * (0.6 + 0.4 * rng.NextDouble())), 0.9f + (float)rng.NextDouble() * 0.2f);
         }
 
-        double fly = def.Kind == BoatKind.Foil ? Smooth((share - 0.42) / 0.38) : 0; // hebt sich der Rumpf heraus, streicht kein Wasser mehr daran
+        double fly = Boat.Hovering ? 1 : def.Kind == BoatKind.Foil ? Smooth((share - 0.42) / 0.38) : 0; // hebt sich der Rumpf heraus, streicht kein Wasser mehr daran
         Fill(Sound.LoopHull, System.Math.Clamp((System.Math.Abs(Boat.Speed) - 0.4) / 5, 0, 1) * (1 - fly), 0.85 + 0.03 * System.Math.Min(10, System.Math.Abs(Boat.Speed)), dt);
         if (def.Drive == BoatDrive.Steam) Fill(Sound.LoopEmbers, (Boat.Flags & BoatFlags.Lit) != 0 ? Boat.Fuel > 0 ? 0.6 : 0.25 : 0, 0.9, dt); // das Feuer knistert auch ohne Mannschaft
         // die Dampfmaschine stampft mit dem Druck: mit wenig Dampf leise und zäh. Wer nur noch stakt, hört keine Maschine
         double steam = def.Drive == BoatDrive.Steam && driven ? System.Math.Clamp(Boat.Power * 1.25, 0, 1) : 0;
         if (def.Drive == BoatDrive.Steam) Fill(Sound.LoopBoatSteam, steam * (0.3 + 0.7 * System.Math.Min(1, share)), 0.45 + 0.1 * steam + 0.5 * System.Math.Min(1.2, share), dt);
-        if (def.Drive == BoatDrive.Battery) Fill(Sound.LoopBoatMotor, driven && Boat.Power > 0 && share > 0.03 ? 0.35 + 0.65 * System.Math.Min(1, share) : 0, 0.6 + 0.6 * System.Math.Min(1.2, share), dt);
+        if (def.Hovers) // Gebläse und Luftschraube, auch im Stand
+        {
+            double on = Boat.Hovering ? 1 : 0;
+            Fill(Sound.LoopBoatMotor, on * (0.55 + 0.45 * System.Math.Min(1, share)), 1.05 + 0.3 * System.Math.Min(1.2, share), dt);
+            Fill(Sound.LoopFoils, on * (0.5 + 0.5 * System.Math.Min(1, share)), 0.65 + 0.3 * System.Math.Min(1.2, share), dt);
+        }
+        else if (def.Drive == BoatDrive.Battery) Fill(Sound.LoopBoatMotor, driven && Boat.Power > 0 && share > 0.03 ? 0.35 + 0.65 * System.Math.Min(1, share) : 0, 0.6 + 0.6 * System.Math.Min(1.2, share), dt);
         if (def.Kind == BoatKind.Foil) Fill(Sound.LoopFoils, fly, 0.8 + 0.25 * System.Math.Min(1.2, share), dt);
     }
 

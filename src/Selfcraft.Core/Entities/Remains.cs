@@ -79,6 +79,7 @@ public static class Remains
         if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && !def.Antlerless && (variant == Livestock.Male || def.FemaleAntlers) && antlers == Content.Animals.AntlerGrowth.Full)
             result.Add(new ItemStack(Content.Animals.AntlerGrowth.ItemOf(def.Kind, breed), 1)); // im Bast taugt es noch nicht
         result.AddRange(Bowyer.Loot(def.Kind, variant));
+        if (def.Kind == EntityKind.Sheep && Content.Wool.Fleece.Wool(breed, Content.Wool.Fleece.IsWoolly(antlers), Content.Wool.Fleece.FromPelt(breed, nutrition, antlers)) is { IsEmpty: false } wool) result.Add(wool);
         return result;
     }
 

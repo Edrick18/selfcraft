@@ -222,7 +222,7 @@ public static partial class MeadowItems
         if (Meadow.IsFreshBundle(id)) return $"Vier frische Kräuter mit Schnur gebunden. Unter eine Decke, einen Balken oder Laub gehängt trocknet es in {HerbBundles.DryHours:0} Spielstunden (bei 15 °C; Wärme macht es schneller), "
             + "am Trockengestell ebenso.";
         if (Crowbars.Is(id)) return Crowbars.Help;
-        if (Meadow.IsChurn(id)) return $"Aus einem Fass, Brettern, Leder und Harz mit Hammer und Säge. Milch aus dem Eimer hineingießen (bis {Churning.Liters} l), dann mit leerer Hand die rechte Taste halten und stampfen.";
+        if (Meadow.IsChurn(id)) return $"Aus einem Fass, Brettern, Leder und Harz mit Hammer und Säge. Milch aus dem Eimer hineingießen (bis {Churning.Liters} l), dann mit leerer Hand die rechte Taste halten und stampfen. Eine Welle von der Seite ({PowerNet.HandGearDemand} Kraft) stampft auch allein.";
         if (Meadow.IsElevatorRail(id)) return "Kommt an eine feste Wand. Wer mit Schienen in der Hand auf eine Schiene klickt, verlängert sie nach oben, sonst nach unten; vier Blöcke weit trägt sie sich ohne Wand dahinter selbst.";
         if (Meadow.IsElevatorSwitch(id)) return $"An eine Wand neben dem Schacht setzen, höchstens {Elevators.SwitchReach} Blöcke neben der Plattform. Rechtsklick ruft sie her: Sie hält bündig mit dem Boden unter dem Schalter.";
         if (Meadow.IsElevatorWinch(id)) return "Neben oder über eine Schiene des Aufzugs setzen, die Welle an eine Achse. Dreht sie sich, fährt die Plattform mehr als viermal so schnell wie von Hand gekurbelt.";

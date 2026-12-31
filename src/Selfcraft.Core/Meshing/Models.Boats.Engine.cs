@@ -20,6 +20,7 @@ public static partial class Models
     {
         BoatKind.Steamer => new(0, 20.8f, -50.4f),
         BoatKind.Electric => new(0, 14.6f, -34.8f),
+        BoatKind.Hover => new(0, 16.4f, -33.2f), // Content/Late
         _ => new(0, 15.5f, -31.8f),
     };
 

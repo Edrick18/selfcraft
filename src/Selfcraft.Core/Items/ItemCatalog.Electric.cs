@@ -17,13 +17,14 @@ public static partial class ItemCatalog
                 + "Lässt sich meißeln; was man danach einsetzt, bekommt dieselbe Form";
         if (Content.EpochIds.IsPowered(id))
             return $"Mit Akku: {Content.EpochTools.Task(id)}. Zerbricht nie; ist die Ladung leer, taugt es so viel wie die bloße Hand, bis die Ladestation es füllt";
+        if (Content.LateIds.IsPowered(id)) return Content.LateWeapons.Note(id);
         if (ElectricItems.IsPowered(id) && Modern.GroupOf(id) is null) // Geräte der Moderne erklären sich selbst (Modern.Help)
             return (id == ItemIds.PowerDrill ? $"Elektrische Bohrmaschine für Stein und Erz: nimmt bis zu {ElectricItems.DrillDepth} gleiche Blöcke dahinter gleich mit"
                        : $"Elektrische Säge für Bäume und Holz: fällt bis zu {ElectricItems.SawTrees} Nachbarbäume gleich mit")
                    + " (mit Schleichen nicht). Schneller als jedes Werkzeug von Hand. Zerbricht nie; ist die Ladung leer, taugt sie so viel wie die bloße Hand, bis die Ladestation sie füllt";
         return Electrics.PartOf(id) switch
         {
-            ElectricPart.Cable => $"Leitet Strom, bis {Cables.MaxWatts(id):0} W; je Block gehen {Cables.Loss(id) * 100:0.#} % verloren. "
+            ElectricPart.Cable => (Cables.Loss(id) == 0 ? $"Leitet Strom, bis {Cables.MaxWatts(id):0} W, und verliert unterwegs nichts. " : $"Leitet Strom, bis {Cables.MaxWatts(id):0} W; je Block gehen {Cables.Loss(id) * 100:0.#} % verloren. ")
                 + "Liegt am Boden, an der Wand oder an der Decke und verbindet sich von selbst mit allem Strom daneben",
             ElectricPart.Duct => $"Ein Mauerblock, durch den ein Kabel geht: führt Strom ohne Verlust durch die Wand, bis {Cables.FittingMaxWatts:0} W",
             ElectricPart.Switch => "Hängt an der Wand in der Leitung. Rechtsklick trennt sie oder schließt sie wieder: für Licht, das man nicht immer braucht",

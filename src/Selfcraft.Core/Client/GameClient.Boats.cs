@@ -38,6 +38,7 @@ public sealed partial class GameClient
         if (Aboard is not { Seat: 0, Boat: { Finished: true } boat } || dt <= 0) return;
         var hull = boat.Hull;
         var input = BoatHelm.Input(boat.Def, boat.Flags, hull.Yaw, wish with { Paddle = BoatHelm.HasPaddle(Inventory.SelectedStack, OffHand) }, Wind, boat.Power, boat.Load);
+        hull.Cushion = boat.Hovering; // Content/Late
         int steps = System.Math.Max(1, (int)System.Math.Ceiling(dt / BoatStep - 1e-6));
         for (int i = 0; i < steps; i++)
         {

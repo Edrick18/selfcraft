@@ -19,7 +19,8 @@ public static partial class Models
     /// <summary>
     /// Getränke: Obstpresse, nach Norden gebaut und mit dem Blick gedreht. Der Korb steht hinten auf vier Beinen, vor ihm unter dem Ausguss
     /// ist Platz für den Eimer; zwei Ständer tragen den Balken, durch den die Spindel mit dem Griff die Platte in den Korb drückt. Die
-    /// Platte ist etwas kleiner als der Korb, so sieht man die Früchte am Rand.
+    /// Platte ist etwas kleiner als der Korb, so sieht man die Früchte am Rand. Die Spindel steht in der Blockmitte: Dort greift von oben eine Welle
+    /// an, und der Griff dreht sich (<see cref="PressSpin"/>).
     /// </summary>
     private static ModelBox[] Press(ushort block)
     {
@@ -27,27 +28,34 @@ public static partial class Models
         float plate = PlateY(block);
         return TurnBoxes(Facings.Of(block),
         [
-            new(2, 0, 1, 4, 6, 3, dark), new(12, 0, 1, 14, 6, 3, dark), new(2, 0, 9, 4, 6, 11, dark), new(12, 0, 9, 14, 6, 11, dark),
-            new(2, 6, 1, 14, PressFloor, 11, wood),
+            new(2, 0, 3, 4, 6, 5, dark), new(12, 0, 3, 14, 6, 5, dark), new(2, 0, 11, 4, 6, 13, dark), new(12, 0, 11, 14, 6, 13, dark),
+            new(2, 6, 3, 14, PressFloor, 13, wood),
             // Korbwände mit einem Reifen ringsum
-            new(2, PressFloor, 1, 14, PressRim, 2, wood), new(2, PressFloor, 10, 14, PressRim, 11, wood),
-            new(2, PressFloor, 2, 3, PressRim, 10, wood), new(13, PressFloor, 2, 14, PressRim, 10, wood),
-            new(1.7f, 8.2f, 0.7f, 14.3f, 9, 1, dark), new(1.7f, 8.2f, 11, 14.3f, 9, 11.3f, dark),
-            new(1.7f, 8.2f, 1, 2, 9, 11, dark), new(14, 8.2f, 1, 14.3f, 9, 11, dark),
-            new(7, 6, 11, 9, 6.8f, 13.5f, wood), // Ausguss
-            // Ständer, Querbalken, Platte mit Leiste, Spindel und Griff
-            new(0.2f, 0, 5, 1.7f, 14.6f, 7, dark), new(14.3f, 0, 5, 15.8f, 14.6f, 7, dark),
-            new(1.7f, 13, 5, 14.3f, 14.6f, 7, dark),
-            new(4, plate, 3, 12, plate + 1, 9, wood),
-            new(4, plate + 1, 5.2f, 12, plate + 1.5f, 6.8f, dark),
-            new(7.2f, plate + 1.5f, 5.2f, 8.8f, 13, 6.8f, dark),
-            new(7.2f, 14.6f, 5.2f, 8.8f, 16, 6.8f, dark),
-            new(7.5f, 15, 1.5f, 8.5f, 16, 10.5f, dark),
+            new(2, PressFloor, 3, 14, PressRim, 4, wood), new(2, PressFloor, 12, 14, PressRim, 13, wood),
+            new(2, PressFloor, 4, 3, PressRim, 12, wood), new(13, PressFloor, 4, 14, PressRim, 12, wood),
+            new(1.7f, 8.2f, 2.7f, 14.3f, 9, 3, dark), new(1.7f, 8.2f, 13, 14.3f, 9, 13.3f, dark),
+            new(1.7f, 8.2f, 3, 2, 9, 13, dark), new(14, 8.2f, 3, 14.3f, 9, 13, dark),
+            new(7, 6, 13, 9, 6.8f, 14.6f, wood), // Ausguss
+            // Ständer, Querbalken, Platte mit Leiste, Spindel
+            new(0.2f, 0, 7, 1.7f, 14.6f, 9, dark), new(14.3f, 0, 7, 15.8f, 14.6f, 9, dark),
+            new(1.7f, 13, 7, 14.3f, 14.6f, 9, dark),
+            new(4, plate, 5, 12, plate + 1, 11, wood),
+            new(4, plate + 1, 7.2f, 12, plate + 1.5f, 8.8f, dark),
+            new(7.2f, plate + 1.5f, 7.2f, 8.8f, 13, 8.8f, dark),
         ]);
     }
 
+    /// <summary>Kopf der Spindel über dem Balken mit dem Griff darin und einem Eisenring; er dreht sich mit der Hand oder mit der Welle von oben.</summary>
+    private static IReadOnlyList<SpinPart>? PressSpin(ushort id) => !PowerNet.IsPress(id) ? null
+        : [new SpinPart([
+            new(-0.8f, -0.8f, 6.6f, 0.8f, 0.8f, 8, BlockRegistry.TileLogSide),
+            new(-0.5f, -4.6f, 6.95f, 0.5f, 4.6f, 7.75f, BlockRegistry.TileLogSide, BlockRegistry.TileLogTop),
+            new(-1.05f, -1.05f, 6.62f, 1.05f, 1.05f, 6.92f, OvIron),
+            new(-0.65f, -4.9f, 6.8f, 0.65f, -4.2f, 7.9f, OvIron), new(-0.65f, 4.2f, 6.8f, 0.65f, 4.9f, 7.9f, OvIron),
+        ], 2)];
+
     /// <summary>Wo im Korb einzelne Früchte obenauf liegen: rings um die Platte.</summary>
-    private static readonly (float X, float Z)[] PressSpots = [(3.9f, 2.9f), (8, 2.9f), (12.1f, 2.9f), (3.9f, 6), (12.1f, 6), (3.9f, 9.1f), (8, 9.1f), (12.1f, 9.1f)];
+    private static readonly (float X, float Z)[] PressSpots = [(3.9f, 4.9f), (8, 4.9f), (12.1f, 4.9f), (3.9f, 8), (12.1f, 8), (3.9f, 11.1f), (8, 11.1f), (12.1f, 11.1f)];
 
     /// <summary>Wie die Früchte im Korb aussehen.</summary>
     private static int FruitTile(ushort id) => id == ItemIds.Grapes ? BlockRegistry.TileGrapeSkin
@@ -65,7 +73,7 @@ public static partial class Models
             int tile = FruitTile(fruit.Id);
             float plate = PlateY(block);
             float top = System.Math.Min(plate, PressFloor + 1 + 2.4f * fruit.Count / Drinks.PressFruit);
-            parts.Add(new(3, PressFloor, 2, 13, top, 10, tile));
+            parts.Add(new(3, PressFloor, 4, 13, top, 12, tile));
             float heap = System.Math.Min(top + 1, plate + 0.5f);
             foreach (var (x, z) in PressSpots) parts.Add(new(x - 0.9f, top, z - 0.9f, x + 0.9f, heap, z + 0.9f, tile));
         }
@@ -96,6 +104,52 @@ public static partial class Models
     /// dem Feuer auf dem Boden steht.
     /// </summary>
     private static ModelBox[] Still(ushort block) => TurnBoxes(Facings.Of(block), [.. StillStand(-16), .. StillBody(), .. StillReceiver()]);
+
+    private static bool IsStill(ushort id) => id is >= BlockIds.Still and < BlockIds.StillBoiling + 4;
+
+    /// <summary>So viel höher als am Boden hängt der Krug auf dem Herd.</summary>
+    private const float StillJugUp = 8.4f;
+
+    /// <summary>
+    /// Auf einem Kochherd: Jedes Bein endet auf dem, was unter ihm ist (Platte, Sockel oder neben einem schmalen Herd der Boden), und der Krug steht vorn auf
+    /// einem Eisenbrett, das am Gestell hängt. Null: Sie steht auf einer Feuerstelle.
+    /// </summary>
+    private static IReadOnlyList<ModelBox>? StillOnRange(ushort block, ushort below)
+    {
+        if (!World.StillStand.IsRange(below)) return null;
+        const int iron = OvIron, copper = OvCopper;
+        var l = new List<ModelBox>(StillStand(0).Skip(8).Concat(StillBody())); // ohne die acht Kästen der Beine
+        foreach (var p in StillReceiver())
+            if (p.Tile == OvTerra) l.Add(p with { Y0 = p.Y0 + StillJugUp, Y1 = p.Y1 + StillJugUp });
+        l.Add(new(12.8f, 1.8f, 11, 13.8f, 2.8f, 18, copper));
+        l.Add(new(12.8f, -10.6f + StillJugUp, 17, 13.8f, 1.8f, 18, copper));
+        l.Add(new(12.4f, 2.8f, 12, 14.2f, 3.6f, 13, OvCopperDark));
+        const float shelf = -16 + StillJugUp;
+        l.Add(new(10.4f, shelf - 0.7f, 16.05f, 16.2f, shelf, 20.6f, OvPlate));
+        foreach (float x in (float[])[10.4f, 15.7f])
+        {
+            l.Add(new(x, shelf, 16.05f, x + 0.5f, 1, 16.55f, iron)); // Bänder hinauf zum Gestell
+            l.Add(new(x, 0.3f, 15.6f, x + 0.5f, 1, 16.05f, iron));
+        }
+        var all = new List<ModelBox>(TurnBoxes(Facings.Of(block), l));
+        foreach (float x in (float[])[0.2f, 14.6f])
+        foreach (float z in (float[])[0.2f, 14.6f])
+        {
+            float foot = StoveUnder(below, x, z, x + 1.2f, z + 1.2f) - 16;
+            all.Add(new(x, foot, z, x + 1.2f, 1, z + 1.2f, iron));
+            all.Add(new(x < 8 ? 0 : 14.2f, foot, z < 8 ? 0 : 14.2f, x < 8 ? 1.8f : 16, foot + 0.8f, z < 8 ? 1.8f : 16, OvPlate));
+        }
+        return Separate(all);
+    }
+
+    /// <summary>Wie hoch der Herd unter diesem Fleck reicht (Pixel über dem Boden), 0: daneben.</summary>
+    private static float StoveUnder(ushort stove, float x0, float z0, float x1, float z1)
+    {
+        float top = 0;
+        foreach (var b in Block(stove) ?? [])
+            if (b.X0 < x1 - 0.05f && b.X1 > x0 + 0.05f && b.Z0 < z1 - 0.05f && b.Z1 > z0 + 0.05f) top = System.Math.Max(top, b.Y1);
+        return System.Math.Min(top, 16);
+    }
 
     /// <summary>Als Gegenstand in der Hand und am Boden: kurze Beine und ohne Krug, so bleibt sie etwa einen Block groß.</summary>
     private static ModelBox[] StillItem() => [.. StillStand(-3).Concat(StillBody()).Select(p => p with { Y0 = p.Y0 + 3, Y1 = p.Y1 + 3 })];
@@ -174,8 +228,9 @@ public static partial class Models
         if (!cool.IsEmpty)
             parts.Add(new(11.8f, 1.8f, 5.6f, 15.2f, 2.4f + 6 * cool.Count / (float)Distilling.CoolLiters, 10.4f, BlockRegistry.TileStillWater));
         var spirit = items[Distilling.SpiritSlot];
+        float up = items.Count > Distilling.Slots && World.StillStand.IsRange(items[Distilling.Slots].Id) ? StillJugUp : 0; // auf dem Herd hängt der Krug höher
         if (!spirit.IsEmpty && Drinks.ByLiquid(spirit.Id) is { } drink)
-            parts.Add(new(11.6f, -15.4f, 16, 15, -15 + 3.4f * spirit.Count / Distilling.SpiritLiters, 19.4f, JuiceTop(drink)));
+            parts.Add(new(11.6f, up - 15.4f, 16, 15, up - 15 + 3.4f * spirit.Count / Distilling.SpiritLiters, 19.4f, JuiceTop(drink)));
         list.AddRange(TurnBoxes(Facings.Of(block), parts));
     }
 

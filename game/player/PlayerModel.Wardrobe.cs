@@ -38,7 +38,7 @@ internal static partial class PlayerShapes
     {
         var (weave, rgb) = Wardrobe.Fabrics[(int)fab];
         var color = new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
-        if (fab is Fab.Linen or Fab.Hem && o.DyeAt(slot) is { } d) color = fab == Fab.Hem ? DyeTone(d).Darkened(0.3f) : DyeTone(d);
+        if (fab is Fab.Linen or Fab.Hem or >= Fab.Knit && o.DyeAt(slot) is { } d) color = fab is Fab.Hem or Fab.KnitHem or Fab.LodenHem ? DyeTone(d).Darkened(0.3f) : DyeTone(d);
         return weave switch
         {
             Weave.Fur => new(color, 0.8f, FigurePattern.Fur),
@@ -49,6 +49,7 @@ internal static partial class PlayerShapes
             Weave.Petal or Weave.Bone or Weave.Wood => new(color, 0.45f),
             Weave.Denim => new(color, 0.7f, FigurePattern.Denim),
             Weave.Check => new(color, 0.5f, FigurePattern.Check),
+            Weave.Knit => new(color, 0.8f, FigurePattern.Knit),
             Weave.Nylon or Weave.Reflex => new(color, 0.25f),
             Weave.Plastic => new(color, 0.14f),
             _ => new(color, 1),
@@ -114,7 +115,7 @@ internal static partial class PlayerShapes
     private static float GarbLeg(Garb g) => FashionLeg(g) is > 0 and var thick ? thick : g.Cut == GarbCut.Skirt ? 0.012f : g.Has(Trimming.Tight) ? 0.004f : g.Has(Trimming.Wide) ? 0.014f
         : Wardrobe.Fabrics[(int)g.Main].Weave switch { Weave.Fur => 0.015f, Weave.Wool or Weave.Leather => 0.01f, _ => 0.008f };
 
-    private static float GarbFoot(Garb g) => g.Cut switch { GarbCut.Boot => g.Has(Trimming.FurTrim) ? 0.026f : 0.022f, GarbCut.Shoe => 0.014f, GarbCut.Clogs => 0.012f, _ => 0 };
+    private static float GarbFoot(Garb g) => g.Cut switch { GarbCut.Boot => g.Has(Trimming.FurTrim) ? 0.026f : 0.022f, GarbCut.Shoe => 0.014f, GarbCut.Clogs => 0.012f, GarbCut.Socks => 0.008f, _ => 0 };
 
     // ---------------- Säume ----------------
 
@@ -688,6 +689,14 @@ internal static partial class PlayerShapes
                     foreach (float y in (float[])[0.1f, 0.165f, 0.23f, 0.295f]) Limb(b, f, side, sw - 0.002f, y, y + 0.014f, sd - 0.002f, main);
                     foreach (int way in (int[])[-1, 1]) b.Drop(main, (0.1f, x - way * 0.055f - 0.008f, x - way * 0.055f + 0.008f, -(sd + 0.002f), -sd + 0.012f), (0.3f, x + way * 0.055f - 0.008f, x + way * 0.055f + 0.008f, -(sd + 0.002f), -sd + 0.012f));
                     b.Side(side, f.HipX + half, f.HipX + half + 0.012f, 0.03f, 0.05f, -0.038f, -0.02f, trim);
+                    break;
+                case GarbCut.Socks: // dicke Strümpfe bis zur halben Wade, oben ein Rippenbund
+                    float knit = MathF.Max(0.009f, GarbOrLeg(o.Trousers) + 0.004f);
+                    Limb(b, f, side, sw + knit, 0.07f, 0.25f, sd + knit, main);
+                    Limb(b, f, side, half + 0.006f, 0.001f, 0.094f, -(front + 0.031f), sd + knit - 0.003f, main);
+                    Limb(b, f, side, half + 0.009f, -0.002f, 0.05f, -(front + 0.035f), -(front - 0.012f), second); // Spitze und Ferse abgesetzt
+                    Limb(b, f, side, half + 0.0085f, -0.002f, 0.056f, back - 0.02f, sd + knit, second);
+                    if (!shins) Limb(b, f, side, sw + knit + 0.006f, 0.206f, 0.262f, sd + knit + 0.006f, second);
                     break;
                 case GarbCut.Clogs: // aus einem Stück Holz, die Spitze hochgezogen
                     Toe(main, (-0.003f, half + 0.004f, front + 0.026f, -(back + 0.012f)), (0.02f, half + 0.013f, front + 0.05f, -(back + 0.015f)), (0.062f, half + 0.012f, front + 0.052f, -(back + 0.014f)));

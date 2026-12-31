@@ -39,6 +39,7 @@ public static partial class Models
         ModernGroup.Hives => HivesBlock(id),
         ModernGroup.Apiary => ApiaryBlock(id),
         ModernGroup.Bags => BagsBlock(id),
+        ModernGroup.Late => LateBlock(id),
         ModernGroup.Rocks => Rocks.IsRubble(id) ? Rubble(id, 0) : null,
         ModernGroup.Guns => BowyerBlock(id), // Schnitzbock (Models.Bowyer.cs)
         _ => null,
@@ -86,6 +87,7 @@ public static partial class Models
         ModernGroup.Hives => HivesItem(id),
         ModernGroup.Apiary => ApiaryItem(id),
         ModernGroup.Bags => BagsItem(id),
+        ModernGroup.Late => LateBlockItem(id),
         ModernGroup.Rocks => Rocks.IsLoose(id) || id == ItemIds.PeatPiece || TreeSeeds.IsSeed(id) ? ItemForm(id) : Rocks.IsRubble(id) ? Shrunk(Rubble(id, 0)) : null,
         ModernGroup.Guns => BowyerItem(id) ?? GunGroupItem(id), // Teile für Bogen und Armbrust (Models.Bowyer.cs), sonst Schusswaffen
         _ => null,

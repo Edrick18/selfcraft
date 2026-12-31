@@ -48,6 +48,7 @@ public sealed partial class GameServer
         || UseEstate(s, pos, id, sneak)
         || UseCells(s, pos, id, sneak)
         || UseOutfit(s, pos, id, sneak)
+        || UseLate(s, pos, id, sneak) // Content/Late
         || UseBoats(s, pos, id, sneak)
         || UseAngling(s, pos, id, sneak)
         || UseFishes(s, pos, id, sneak)
@@ -111,6 +112,7 @@ public sealed partial class GameServer
             ModernGroup.Waterlife => PlaceWaterlife(pos, item, look, ref id, ref refusal),
             ModernGroup.Earthen => PlaceEarthen(pos, item, face, ref id),
             ModernGroup.Machining => PlaceMachineTool(pos, item, look, ref id, ref refusal),
+            ModernGroup.Late => PlaceLate(pos, item, face, ref id, ref refusal),
             _ => false,
         };
         if (own) return id;
@@ -131,6 +133,7 @@ public sealed partial class GameServer
         HomePlaced(pos, id); // Paket Homeware
         HousePlaced(pos, id); // Paket House
         GardenPlaced(s, pos, id); // Paket Garden
+        WoolPlaced(pos, id); // Paket Wool
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         SmokePlaced(pos, id);
@@ -176,6 +179,7 @@ public sealed partial class GameServer
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser
+        DropPaintFrom(pos); // Content/Late: Leuchtfarbe an dieser Wand
         if (Larder.IsDryRack(removed)) JoinDryNeighbors(pos);
         switch (Modern.Is(removed) ? Modern.GroupOf(removed) : null)
         {
@@ -202,6 +206,7 @@ public sealed partial class GameServer
             case ModernGroup.Hives: HivesRemoved(pos, removed); break;
             case ModernGroup.Ice: IceboxRemoved(pos, removed); break;
             case ModernGroup.Machining: MachineToolRemoved(pos, removed); break;
+            case ModernGroup.Late: LateRemoved(pos, removed); break;
         }
         WorksRemoved(pos, removed);
     }
@@ -218,6 +223,7 @@ public sealed partial class GameServer
         ModernGroup.Stainless => StainlessWatts(p, id),
         ModernGroup.Machining => MachineToolWatts(p, id),
         ModernGroup.Apiary => ApiaryWatts(id),
+        ModernGroup.Late => LateWatts(p, id),
         _ => 0,
     };
 
@@ -235,6 +241,7 @@ public sealed partial class GameServer
             case ModernGroup.Stainless: ServeStainless(p, id, share, dt); break;
             case ModernGroup.Machining: ServeMachineTool(p, id, share, dt); break;
             case ModernGroup.Apiary: ServeApiary(p, id, share); break;
+            case ModernGroup.Late: ServeLate(p, id, share); break;
         }
     }
 

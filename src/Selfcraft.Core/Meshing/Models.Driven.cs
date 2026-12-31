@@ -98,6 +98,7 @@ public static partial class Models
         if (Draft.HasWorksShaft(id)) return Draft.IsStampMill(id) ? StampDriven(id) : []; // Pochwerk (Models.Draft.Works.cs)
         if (Facings.Base(id) == BlockIds.Bellows) return [BellowsLid with { Dir = BodyDir(id) }];
         if (Metalwork.Is(id)) return MetalworkDriven(id); // Models.Bellows.cs
+        if (FieldMachines.Is(id)) return FieldDriven(id); // Models.Fields.Works.cs
         int dir = BodyDir(id);
         switch (Facings.Base(id))
         {

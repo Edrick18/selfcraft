@@ -401,7 +401,9 @@ public static class ElectricDeviceTests
         var rock = Face(0);
         g.Hold(S(ItemIds.PowerDrill));
         g.Break(rock);
-        Assert.True(Gone(rock, 4) is [true, true, true, false], "drei Blöcke tief");
+        g.Wait(() => Gone(rock, 3) is [true, true, true], "drei Blöcke tief"); // der erste Schlag fragt die Welterzeugung, was hier gewachsen ist
+        g.Idle(150);
+        Assert.True(!Gone(rock, 4)[3], "drei Blöcke tief, nicht mehr");
         g.Wait(() => g.Anna.Inventory[0] == S(ItemIds.PowerDrill, 1, 3), "jeder kostet einen Schlag Ladung");
 
         rock = Face(1, sneak: true);

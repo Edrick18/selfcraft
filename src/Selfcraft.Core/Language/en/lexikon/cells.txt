@@ -76,10 +76,24 @@ Werkzeuge, die ein Rezept braucht, nimmt er aus dem Lager und nutzt sie ab: das 
 	If a recipe needs tools, it takes them from the storage and wears them down: the simplest first, and of those the most worn.
 Mehrere Fertiger am selben Lager teilen sich die Schritte. Die Liste arbeiten sie von oben nach unten ab, was gerade geht, zuerst.
 	Several crafters on the same storage share the steps. They work through the list from top to bottom and first do whatever is possible right now.
+Aufträge an Maschinen
+	Orders to machines
+Steht eine Maschine an einer Lagerleitung oder an einem Fertiger, legt er ihr die Zutaten ein, wartet und holt das Ergebnis. Neben einer Truhe allein gehört sie nicht dazu.
+	If a machine stands next to a storage line or a crafter, the crafter puts in the ingredients, waits and collects the result. Standing next to a chest alone does not count.
+So arbeiten Mühle, Pochwerk, Sägewerk, Drahtziehbank, Elektroofen, Walzwerk, Drehbank, Presse, Fräse und Bearbeitungszentrum für das Lager. Kraft oder Strom brauchen sie wie sonst auch.
+	This is how the mill, stamp mill, sawmill, wire drawing bench, electric furnace, rolling mill, lathe, press, milling machine and machining center work for the storage. They need shaft power or electricity as usual.
+Barren für das Walzwerk glüht er vorher im Elektroofen, der muss also auch am Lager stehen.
+	It heats ingots for the rolling mill in the electric furnace first, so that has to be connected to the storage too.
+Ketten plant er mit: Aus Erz wird erst ein Barren, daraus Blech oder Draht, daraus das bestellte Gerät.
+	It plans whole chains: ore first becomes an ingot, that becomes sheet or wire, and that becomes the device you ordered.
+Steht eine Maschine still, sagt es der Auftrag: keine Kraft, kein Strom, belegt. Brichst du ihn ab, kommt alles aus der Maschine zurück ins Lager.
+	If a machine stands still, the order says so: no shaft power, no electricity, occupied. If you cancel it, everything in the machine goes back into the storage.
+Solange sie für das Lager arbeitet, nehmen Greifer und Trichter ihr nichts weg.
+	While it works for the storage, grabbers and hoppers take nothing from it.
 Was er nicht macht
 	What it does not do
-Schmelzen, Schmieden, Sägen und Ziehen bleiben bei Ofen, Amboss und Maschinen. Ein Auftrag wartet, bis das Blech oder der Draht im Lager liegt.
-	Smelting, forging, sawing and wire drawing are left to the furnace, the anvil and the machines. An order waits until the sheet or the wire is in the storage.
+Schmieden bleibt am Amboss, und Öfen mit Feuer beschickst du weiter selbst. Fehlt etwas davon, wartet der Auftrag, bis es im Lager liegt.
+	Forging stays at the anvil, and you still load furnaces with a fire yourself. If something from there is missing, the order waits until it is in the storage.
 Ausrüstung zerlegt er nicht, und zusammengebaute Rüstungen verbraucht er nicht.
 	It does not take equipment apart, and it does not use up assembled armor.
 # {0} Electrics.RadioRange

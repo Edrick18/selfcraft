@@ -66,9 +66,11 @@ public sealed partial class GameServer
                 return worn.Any(s => !s.IsEmpty) ? worn : [];
             case ContainerKind.CellDrive: // die Zellen, je Schacht eine
                 return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
+            case ContainerKind.Still: // dahinter der Herd, auf dem sie steht: dort hängt der Krug höher
+                if (c.IsEmpty) return [];
+                return _world.GetBlock(c.Pos.Offset(0, -1, 0)) is var range && StillStand.IsRange(range) ? [.. c.Slots, new ItemStack(Stoves.Of(range)!.First, 1)] : c.Slots.ToArray();
             case ContainerKind.HouseDisplay: // Teller, Obstschale, Garderobe
             case ContainerKind.FruitPress:
-            case ContainerKind.Still:
             case ContainerKind.SaltPan:
             case ContainerKind.FlowerPot:
             case ContainerKind.Planter:
@@ -100,6 +102,8 @@ public sealed partial class GameServer
                     ? [wish.Output.WithCount(1)] : [];
             case Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind: // Paket Garden (Models.Garden.cs)
                 return c.IsEmpty ? [] : c.Slots.ToArray();
+            case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind: // Paket Steel
+                return SteelDisplay(c);
             case ContainerKind.RollingMill: // auch leer: beim Anschauen steht das Programm
                 return MillDisplay(c);
             default:
@@ -133,7 +137,7 @@ public sealed partial class GameServer
             // Block ersetzt, Behälter noch nicht aufgeräumt: nichts mehr zeigen
             var items = ContainerRules.KindOf(_world.GetBlock(pos)) == c.Kind ? c.Kind == ContainerKind.Crafter ? CrafterDisplay(c)
                 : c.Kind is ContainerKind.Crate or ContainerKind.MoldRack ? StowageDisplay(c) : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)
-                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : c.Kind == ContainerKind.Bellows ? BellowsDisplay(c) : DisplayOf(c) : [];
+                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : Content.Wool.WoolIds.IsKind(c.Kind) ? WoolDisplay(c) : c.Kind == ContainerKind.Bellows ? BellowsDisplay(c) : c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch ? FieldDisplay(c) : DisplayOf(c) : [];
             bool had = _shown.TryGetValue(pos, out var old);
             if (items.Length == 0 && !had || had && SameDisplay(old!, items)) continue;
             if (items.Length == 0) _shown.Remove(pos);

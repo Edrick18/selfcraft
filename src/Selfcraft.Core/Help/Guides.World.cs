@@ -86,9 +86,10 @@ public static partial class Lexicon
             P.List(
                 "Blau leuchtende Pilze stehen gern am Rand von Schächten. Wo es am Boden schimmert, sieh nach, wohin du trittst.",
                 "Leuchtende Fäden hängen von der Decke, oft über Wasser.",
-                "Beide sind zu schwach, um Klüftlinge fernzuhalten. Nimm Fackeln oder die Stirnlampe mit."),
+                "Beide sind zu schwach, um Klüftlinge fernzuhalten. Nimm Fackeln oder die Stirnlampe mit.",
+                "Aus den Pilzen machst du später Leuchten und Farbe (siehe Pilzleuchte und Leuchtfarbe)."),
             P.Show(ItemIds.StoneChunk, BlockIds.Torch),
-            P.See("guide:landschaften", "guide:licht", "guide:stirnlampe", "guide:leitern", "guide:kampf", "guide:ruinen"),
+            P.See("guide:landschaften", "guide:licht", "guide:stirnlampe", "guide:leuchtpilze", "guide:leitern", "guide:kampf", "guide:ruinen"),
         ], [BlockIds.GlowShroom, BlockIds.GlowThreads]);
 
         yield return new LexiconPage("guide:sand", World, "Sand und Kies",

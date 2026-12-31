@@ -78,6 +78,8 @@ Aus rotem Ton geformt, mit derselben Vorlage, {0} auf einmal; in der Brenngrube 
 # {0} GlazeIds.TilesFormed
 Aus Ton formst du die Vorlage „Rohe Fliese“: {0} Fliesen auf einmal, aus zwei Platten.
 	Shape clay with the “Raw tile” template: {0} tiles at a time, from two slabs.
+Aus Wollstoff und Wollgarn, oder beim Kleiderhändler zu kaufen.
+	Made of wool cloth and wool yarn, or bought from the clothing trader.
 Ausgestopfte Alse
 	Stuffed alewife
 Ausgestopfte Elritze
@@ -224,8 +226,6 @@ Beim Händler zu kaufen, seltener in alten Gefäßen oder im Waschsand.
 	Sold by traders, rarely found in old jars or in pan sand.
 Beim Händler zu kaufen.
 	Sold by traders.
-Beim Kleiderhändler zu kaufen.
-	Sold by the clothing trader.
 Beim Möbelhändler oder beim Luxushändler kaufen; lässt Tageslicht durch und schließt einen Raum ab
 	Buy from the furniture or the luxury trader; lets daylight through and seals a room
 Beim Zerlegen des Boots gibt es sie wieder.
@@ -319,8 +319,8 @@ Ein roher Fisch zieht 18 Stunden mit einem Liter Boraxlösung im Fass. Danach h�
 	A raw fish soaks for 18 hours with a litre of borax solution in the barrel. After that it keeps forever and keeps its size.
 Eine andere Figur tauscht man genauso, die alte kommt zurück.
 	Swap in another figure the same way, the old one comes back.
-Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die Wolldecke gibt es beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler.
-	A saddle blanket lies under the saddle and is purely decorative. Most of them you sew yourself, the woollen one is sold by the clothing trader, those of prince, king, high noble and alchemist by the luxury trader.
+Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die aus Wolle gibt es auch beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler.
+	A saddle blanket lies under the saddle and is purely decorative. Most of them you sew yourself, the woolen one is also sold by the clothing trader, those of prince, king, high noble and alchemist by the luxury trader.
 Einen ganzen Gesteinsblock bekommst du, wenn du beim Abbauen schleichst.
 	You get a whole rock block if you sneak while mining.
 Eisenblock
@@ -652,8 +652,8 @@ Schmuck für den Hals.
 	Jewelry for the neck.
 Schmuck für den Kopf.
 	Jewelry for the head.
-Schmuck ist reine Zierde: Er wärmt nicht, schützt nicht und nutzt sich nicht ab. Armbänder und Amulette aus Samen bindest du selbst, Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne.
-	Jewelry is purely decorative: it gives no warmth, no protection and never wears out. You tie seed bracelets and amulets yourself; metal jewelry comes from traders, ruins and the pan.
+Schmuck ist reine Zierde: Er wärmt nicht, schützt nicht und nutzt sich nicht ab. Armbänder und Amulette aus Samen bindest du selbst, Schmuck aus Metall bringen Händler, Ruinen und die Waschrinne. Mit Strom arbeitest du ihn auch selbst: Armbanduhr, Kette, Armreif und Diadem.
+	Jewelry is purely decorative: it gives no warmth, no protection and never wears out. You tie seed bracelets and amulets yourself; metal jewelry comes from traders, ruins and the pan. Once you have electricity you can make it yourself too: wristwatch, necklace, armlet and diadem.
 Schmuck: an die Geweihhalterung oder auf den Boden.
 	Decoration: for the antler mount or the floor.
 Schwarzbronzeblock

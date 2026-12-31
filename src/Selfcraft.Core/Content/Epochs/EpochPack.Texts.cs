@@ -7,7 +7,7 @@ namespace Selfcraft.Core.Content;
 /// <summary>Paket Epochs: Kurztexte für den Katalog und die Seiten im Lexikon.</summary>
 public sealed partial class EpochPack
 {
-    public override string? Source(ushort id) => id switch
+    public override string? Source(ushort id) => LateItems.Source(id) ?? id switch
     {
         EpochIds.RawRubber => $"Milchsaft aus Lianen: je {VinesPerRubber} Lianenstränge und 1 l Wasser im Fass, nach einem Tag geronnen. In der Moderne auch aus Anthrazit und Kalk im Elektroofen",
         EpochIds.RubberMix => "Rohkautschuk mit Schwefelpulver und Holzkohle verknetet. Erst die Hitze macht Gummi daraus",
@@ -23,7 +23,7 @@ public sealed partial class EpochPack
         _ => null,
     };
 
-    public override string? Uses(ushort id) => id switch
+    public override string? Uses(ushort id) => LateItems.Uses(id) ?? id switch
     {
         ItemIds.VineStrand => $"Im Wasserfass gibt der Milchsaft von je {VinesPerRubber} Strängen einen Rohkautschuk",
         OreIds.Rhodochrosite => "Gibt im Graphittiegel dem Stahl das Mangan: Manganstahl",

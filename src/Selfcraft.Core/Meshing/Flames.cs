@@ -65,6 +65,7 @@ public static class Flames
         _ when Stoves.Is(id) => Models.StoveFlames(id),
         _ when Steam.IsBoilerRear(id) && Modern.IsOn(id) => [Models.BoilerSmoke(id)], // Dampfkessel: Rauch aus dem Schornstein
         Graves.CandleLit => [Models.GraveFlame], // Grablicht
+        Content.LateIds.CandlestickLit => Models.CandlestickFlames, // Kerzenleuchter
         _ when Blazes.Is(id) => [BlazeSpot(id) with { Bed = false }],
         _ when Lamps.IsWallTorch(id) => Lamps.TorchState(id) == BlockIds.Torch ? [WallTorchFlame(id)] : None,
         BlockIds.CampfireLit or BlockIds.PitFire => [new(FireLook.Flame, 8, 1.5f, 8, 13, 19, true)], // um die Scheite herum und darüber hinaus
@@ -90,6 +91,7 @@ public static class Flames
         Content.OreIds.StoneCoffinLit => [CoalFlame],
         BlockIds.BlastHearthLit or BlockIds.CementationFurnaceLit or BlockIds.CharcoalPitLit // Hochofen: Rauch steigt durch den Schacht
             => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)],
+        _ when Content.SteelIds.IsFlue(id) && Content.SteelIds.IsHot(id) => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)], // Fuchs des Puddelofens
         _ => None,
     };
 

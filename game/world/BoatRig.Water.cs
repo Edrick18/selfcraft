@@ -134,20 +134,21 @@ public sealed partial class BoatRig
 
     private void Water(in BoatLook look, float dt, float before)
     {
-        bool moves = Afloat && look.Step >= Def.Steps.Length;
+        bool moves = (Afloat || SkimsWater) && look.Step >= Def.Steps.Length;
         float pace = MathF.Abs(_speed), rate = Math.Clamp(pace / 6, 0, 1.6f);
         float foam = moves ? Smooth((pace - 0.6f) / 4) * (0.5f + 0.3f * rate) * Smooth(1 - _flying * 1.5f) : 0;
         _collar.Visible = foam > 0.01f;
         if (foam > 0.01f)
         {
             // die Welle bleibt am Wasser, wenn sich das Boot hebt oder neigt
-            _collar.Position = new Vector3(0, (float)Def.Draft + Above, 0);
+            _collar.Position = new Vector3(0, WaterLine + Above, 0);
             _collar.Rotation = new Vector3(0, _speed < 0 ? MathF.PI : 0, 0);
             // beim Rudern nur ein schmaler Saum; aufwerfen kann sich die Bugwelle erst bei flotter Fahrt
             _collar.Put("collar", new Vector3(foam, Math.Clamp((pace - 5) * 0.025f, 0, 0.24f), Math.Clamp(0.12f + pace * 0.055f, 0, 1)));
         }
         for (int i = 0; i < _wakes.Count; i++) Trail(_wakes[i], moves ? pace * (i == 0 ? 1 - 0.9f * _flying : _flying) : 0);
         if (moves) Splashes(look, dt, pace);
+        Blow(dt, pace); // BoatRig.Hover.cs
     }
 
     // ---------------- Kragen und Bugwelle ----------------
@@ -236,7 +237,7 @@ public sealed partial class BoatRig
         double now = _time;
         var g = Node.GlobalTransform;
         float back = _speed >= 0 ? 1 : -1;
-        var stern = g * new Vector3(wake.X, (float)Def.Draft + Above, back * wake.Z);
+        var stern = g * new Vector3(wake.X, WaterLine + Above, back * wake.Z);
         var right = g.Basis.X with { Y = 0 };
         right = right.LengthSquared() > 1e-6f ? right.Normalized() : Vector3.Right;
         int gone = 0;
@@ -285,7 +286,7 @@ public sealed partial class BoatRig
                 int side = drops.Coin() ? 1 : -1;
                 float z = -half * 0.72f, x = side * (float)Def.HalfWidth * 0.62f;
                 if (_flying > 0.5f) (x, z) = (side * Models.FoilStrut.X / 16, Models.FoilStrut.Z / 16); // nur noch an den Stelzen
-                drops.BowSpray(g * new Vector3(x, (float)Def.Draft + 0.06f, z), g.Basis.X * side, -g.Basis.Z, pace, light);
+                drops.BowSpray(g * new Vector3(x, WaterLine + 0.06f, z), g.Basis.X * side, -g.Basis.Z, pace, light);
             }
         }
     }

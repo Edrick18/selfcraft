@@ -47,7 +47,7 @@ public static partial class Models
         // Halter wie an der Wand: Keramik beim blanken Draht und beim umwickelten Kabel, eine Schelle beim Starkstrom. Knapp über dem Kabel,
         // damit es in einer Rille nicht darunter verschwindet
         float r = Strands[kind].Half, knob = r + (kind == 0 ? 1f : 0.55f);
-        int holder = kind == 2 ? LineIron : Electrics.TileCeramic;
+        int holder = kind == 2 ? LineIron : kind == 3 ? Sl(Content.SteelTiles.SheathBand) : Electrics.TileCeramic;
         if (inside)
         {
             // Stücke bis zur Grenze zuerst; eine Achse mit beiden Seiten läuft durch, die übrigen beginnen am Halter

@@ -1,0 +1,268 @@
+Armatur
+	Tap
+Armbanduhr
+	Wristwatch
+Auf dem Trockengestell wird sie essbar
+	Becomes edible on the drying rack
+Auf Luft fahren
+	Riding on air
+Aus Bleibronze gegossen und außen graviert.
+	Cast from leaded bronze, with engraving around the outside.
+# {0} IlmenitePerSponge
+Aus {0} Ilmenit und einem Koks im Elektroofen. Heraus kommt poröses Metall
+	From {0} ilmenite and one coke in the electric furnace. What comes out is porous metal
+# {0} SteelPerNickel
+Aus {0} Stahlblechen und einem Nickelbarren im Elektroofen. Zäher als Stahl
+	From {0} steel sheets and one nickel ingot in the electric furnace. Tougher than steel
+# {0} SpongePerSheet
+Aus {0} Titanschwamm und einem Flussmittel im Elektroofen umgeschmolzen und ausgewalzt
+	Remelted from {0} titanium sponge and one flux in the electric furnace, then rolled out
+Autoinjektor
+	Autoinjector
+Bleibronzevase
+	Leaded bronze vase
+Bleibt auch bei Frost zäh: für Machete, Klappspaten und Schlagstock
+	Stays tough even in frost: for the machete, folding spade and stun baton
+Darunter braucht sie nur das Polster, keine Kette. Sie schützt wie Stahl und bremst dabei fast nicht.
+	It only needs padding underneath, no chain. It protects like steel and hardly slows you down.
+# {0} BoatEngine.FanDraw * 100:0
+Das Gebläse frisst auch im Stand Strom, etwa {0} % der vollen Fahrt. Steigst du aus, setzt es auf und braucht nichts mehr.
+	The fan uses power even when standing still, about {0}% of what full speed takes. When you get out, it settles down and uses nothing.
+# {0} LateItems.SteelPerNickel
+Der Elektroofen verschmilzt {0} Stahlbleche mit einem Nickelbarren. Der Stahl bleibt auch bei Frost zäh.
+	The electric furnace melts {0} steel sheets together with one nickel ingot. The steel stays tough even in frost.
+Der Kerzenleuchter lässt sich mit Rechtsklick anzünden und löschen.
+	Right-click lights the candelabrum and puts it out.
+Der Schlagstock lädt an der Ladestation. Leer ist er nur noch ein Stock.
+	The stun baton charges at the charging station. Empty, it is just a stick.
+Die blauen Leuchtpilze aus den Höhlen lassen sich pflücken und verarbeiten. Ihr Licht ist schwach, aber es geht nie aus.
+	The glowing blue mushrooms from the caves can be picked and put to use. Their light is faint, but it never goes out.
+Die weiche Bleibronze schmiert sich selbst: für Elektromotor und Lore ohne Achse, Massagebett und Luftkissenboot
+	The soft leaded bronze lubricates itself: for an electric motor or mine cart without an axle, the massage bed and the hovercraft
+Diese Metalle und Steine taugen nicht für gewöhnliches Werkzeug. Jedes hat etwas anderes, das es besser kann.
+	These metals and stones are no good for ordinary tools. Each has something else it does better.
+Drei Arme mit Kerzen. Rechtsklick zündet sie an und löscht sie wieder.
+	Three arms with candles. Right-click lights them and puts them out again.
+Ein Pokal aus Elektrum mit Peridoten am Kelch.
+	An electrum goblet with peridots set around the cup.
+Ein Schlafplatz mit eigenem Dach. Darin bleibst du bei Regen und Schnee trocken und schläfst unter freiem Himmel ein, auch wenn es draußen friert.
+	A place to sleep with its own roof. You stay dry in rain and snow and can fall asleep under the open sky, even when it freezes outside.
+Elektroschlagstock
+	Stun baton
+# {0} StunSeconds:0.#, {1} StunPause:0, {2} BatonCharge - 1
+Elektroschlagstock: Ein Treffer lähmt kleine Gegner {0} Sekunden, große kürzer; danach hilft der Strom {1} Sekunden lang nicht noch einmal. Schlägt schwach zu. Eine Ladung reicht für {2} Treffer
+	Stun baton: one hit stuns small enemies for {0} seconds, large ones for less; after that the current has no effect again for {1} seconds. Hits weakly. One charge lasts for {2} hits
+Elektrumdiadem
+	Electrum diadem
+Elektrumpokal
+	Electrum goblet
+Er hält auch dicht: Du wirst weder im Wasser noch im Regen nass.
+	It is watertight too: you get wet neither in water nor in rain.
+Er kommt direkt über die Kleidung. Gegen Zähne und Klingen schützt er schlecht, und an Land ist er schwer.
+	It goes straight over your clothes. It protects poorly against teeth and blades, and on land it is heavy.
+Farbe aus Leuchtpilzen: Rechtsklick auf eine Wand, einen Boden oder eine Decke malt einen leuchtenden Fleck. So findest du den Weg aus der Höhle. Ein Schlag kratzt ihn wieder ab.
+	Paint made from glowing mushrooms: right-click a wall, floor or ceiling to paint a glowing spot. That way you find your way out of the cave. One hit scrapes it off again.
+# {0} (1 - ArmorParts.TitanFall) * 100:0
+Federn an Knien und Schienbeinen fangen Stürze ab: Im ganzen Satz bleiben {0} % des Schadens.
+	Springs at the knees and shins absorb falls: with the full set, {0}% of the damage remains.
+Färbt Glas im Elektroofen zu Schweißglas. Auch für Kette und Pokal
+	Tints glass into welding glass in the electric furnace. Also for the necklace and goblet
+Für Akkublöcke, Nickelstahl, Armaturen, Armbanduhr und Peridotkette
+	For battery packs, nickel steel, taps, the wristwatch and the peridot necklace
+Für Besteck, Armaturen, den Taucherhelm und die Spule im Induktionsherd
+	For cutlery, taps, the diving helmet and the coil in the induction stove
+Für den Tisch
+	For the table
+Für Pilzleuchten und Leuchtfarbe
+	For glowing mushroom lamps and glow paint
+Für Pokal, Armreif und Diadem
+	For the goblet, armlet and diadem
+# {0} DivingBreath:0
+Ganzer Satz: Die Luft reicht unter Wasser {0}-mal so lange, und du bleibst trocken. Ohne den Helm wirkt er nicht
+	Full set: your air lasts {0} times as long underwater, and you stay dry. It has no effect without the helmet
+# {0} TitanFall * 100:0
+Ganzer Satz: {0} % weniger Schaden durch Stürze. Bremst fast nicht
+	Full set: {0}% less fall damage. Hardly slows you down
+Gedeck aus Kupfernickel
+	Cupronickel place setting
+Geht durch jede Rüstung: Auch in voller Platte dauert das Anlegen nicht länger. Verdirbt nie
+	Goes through any armor: even in full plate it takes no longer to apply. Never spoils
+Getrocknete Qualle
+	Dried jellyfish
+Hahn für Spüle, Waschbecken und Badewanne
+	Tap for the sink, washbasin and bathtub
+# {0} WhiteHours:0
+Ilmenit in einem Fass mit Schwefelsäure: je Liter zwei Stück, nach {0} Stunden
+	Ilmenite in a barrel of sulfuric acid: two pieces per liter, after {0} hours
+# {0} ArmorParts.DivingBreath:0
+Im ganzen Satz reicht die Luft unter Wasser {0}-mal so lange. Einzelne Teile helfen nach ihrem Anteil, ohne den Helm hilft keines.
+	With the full set your air lasts {0} times as long underwater. Single pieces help according to their share; without the helmet none of them do.
+In Bleibronze läuft eine Welle fast ohne Fett: Elektromotor und Lore kommen damit mit weniger Eisen aus. Armaturen ersetzen an Spüle, Waschbecken und Badewanne das Rohr.
+	A shaft runs in leaded bronze with almost no grease: with it, the electric motor and the mine cart need less iron. Taps take the place of the pipe on the sink, washbasin and bathtub.
+In der Hand oder am Handgelenk zeigt sie dir die Uhrzeit, auch wenn die Info-Tafel ausgeschaltet ist
+	In your hand or on your wrist it shows you the time, even when the info board is switched off
+Infusion
+	=
+Infusion und Autoinjektor
+	Infusion and autoinjector
+Ist der Akku an Land leer, liegt es fest. Eine Ladesäule daneben hilft, oder du zerlegst es mit der Säge.
+	If the battery runs out on land, it is stuck. A charging post next to it helps, or you take it apart with the saw.
+Kerzenleuchter (brennt)
+	Candelabrum (lit)
+Klappspaten
+	Folding spade
+Klappspaten: gräbt schneller als eine Schaufel aus Stahl und schlägt mit der geschärften Kante zu, auch durch Leder und Kette
+	Folding spade: digs faster than a steel shovel and strikes with its sharpened edge, even through leather and chain
+Klima an
+	Climate on
+Kupfer mit viel Blei: weich und leicht zu gießen. Für Lagerschalen, Kerzenleuchter und Vasen
+	Copper with a lot of lead: soft and easy to cast. For bearing shells, candelabra and vases
+Lager
+	Bearings
+Lagerschale
+	Bearing shell
+Lagerschalen und Armaturen
+	Bearing shells and taps
+Leicht wie Aluminium und fest wie Stahl: für Titanrüstung, Beil, Klappspaten, Schlafkapsel und Luftkissenboot
+	Light as aluminum and strong as steel: for titanium armor, the hatchet, folding spade, sleeping capsule and hovercraft
+Leuchtet blau an den Wänden und auf dem Boden der Pilzhöhlen; mit der Hand pflücken
+	Glows blue on the walls and floors of mushroom caves; pick by hand
+Leuchtfarbe
+	Glow paint
+Leuchtfarbe braucht eine feste Fläche.
+	Glow paint needs a solid surface.
+Leuchtpilze unter Glas. Das Licht ist schwach und blau, brennt aber ohne Öl, Strom oder Luft, auch unter Wasser.
+	Glowing mushrooms under glass. The light is faint and blue, but it needs no oil, power or air and works underwater too.
+Luftkissenboot
+	Hovercraft
+Machete
+	=
+# {0} MacheteSweep
+Machete: der schnellste Hieb. Räumt Laub, Büsche und Gras, bis zu {0} Stück um den Treffer mit; mit Schleichen nur, worauf du zielst
+	Machete: the fastest swing. Clears leaves, bushes and grass, up to {0} more around the one you hit; while sneaking, only what you aim at
+Massiert
+	Massaging
+# {0} LateItems.IlmenitePerSponge, {1} LateItems.SpongePerSheet
+Metall: Der Elektroofen macht aus {0} Ilmenit und Koks einen Titanschwamm, dann aus {1} Schwämmen und Flussmittel ein Titanblech.
+	Metal: the electric furnace turns {0} ilmenite and coke into a titanium sponge, then {1} sponges and flux into a titanium sheet.
+Mit der Uhr in der Hand oder am Handgelenk siehst du die Uhrzeit, auch wenn die Info-Tafel ausgeschaltet ist.
+	With the watch in your hand or on your wrist you see the time, even when the info board is switched off.
+# {0} LateBlocks.MassageWatts:0, {1} (LateBlocks.MassageRest - 1) * 100:0
+Mit Strom ({0} W, solange jemand liegt) rollen die Walzen im Polster. Darauf schläfst du schon ein, wenn du nur etwas müde bist, und wirst um {1} % schneller munter. Ohne Strom ist es ein gewöhnliches Bett.
+	With power ({0} W while someone lies on it) the rollers in the padding turn. You fall asleep on it even when only a little tired, and recover {1}% faster. Without power it is an ordinary bed.
+# {0} PaintPerWhite
+Mit Ton angerührt gibt ein Stück {0} weiße Farben. Auch für Leuchtfarbe und die Hülle der Schlafkapsel
+	Mixed with clay, one piece makes {0} white dyes. Also for glow paint and the shell of the sleeping capsule
+Moderne: Titanrüstung
+	Modern Age: titanium armor
+Nichts hält es seitlich fest: Lenk früh, es rutscht in der Kurve weiter geradeaus.
+	Nothing holds it sideways: steer early, it keeps sliding straight on through a turn.
+Nickel, Elektrum, Bleibronze und Titan
+	Nickel, electrum, leaded bronze and titanium
+Nickelstahl
+	Nickel steel
+Nickelstahlblech
+	Nickel steel sheet
+Peridotkette
+	Peridot necklace
+Pilzleuchte
+	Glowing mushroom lamp
+Pilzleuchte und Leuchtfarbe
+	Glowing mushroom lamp and glow paint
+# {0} JellyDryHours:0
+Qualle auf dem Trockengestell, {0} Stunden bei gutem Wetter
+	Jellyfish on the drying rack, {0} hours in good weather
+Rahmen (Luftkissenboot)
+	Frame (hovercraft)
+Reine Zierde
+	Purely decorative
+Schlafplätze mit eigenem Können
+	Places to sleep with a knack of their own
+Schlagstock, Machete, Klappspaten und Titanbeil
+	Stun baton, machete, folding spade and titanium hatchet
+Schlauchboot
+	Inflatable boat
+# {0} LateBlocks.CapsuleWatts:0, {1} LateBlocks.CapsuleClimate:0
+Schließt sich über dir. Unter der Haube weckt dich kein Monster, und auch in seiner Nähe schläfst du ein. Mit Strom ({0} W) hält sie {1} °C, egal wie kalt oder heiß es draußen ist. Regen und Schnee bleiben draußen.
+	Closes over you. No monster wakes you under the lid, and you can fall asleep even with one nearby. With power ({0} W) it keeps {1} °C, no matter how cold or hot it is outside. Rain and snow stay out.
+Schmuck und Armbanduhr
+	Jewelry and wristwatch
+Schnell hingelegt und wieder eingepackt. Sie liegt auch auf stillem Wasser: So schläfst du mitten auf dem See, wo kein Monster hinkommt.
+	Quickly put down and packed up again. It also lies on still water: that way you sleep in the middle of a lake, out of reach of monsters.
+Schürze
+	Skirt
+# {0} hover.Name
+Sitzt jemand am Steuer und hat der Akku Ladung, bläst das {0} seine Schürze auf und schwebt. Dann ist es gleich, ob Wasser, Eis, Sand oder Wiese darunter liegt.
+	When someone sits at the helm and the battery has charge, the {0} inflates its skirt and floats. Then it does not matter whether there is water, ice, sand or grass below.
+Smaragdarmreif
+	Emerald armlet
+Strom: Taucheranzug
+	Electricity: diving suit
+Stufen von einem Block schafft es, verliert dabei aber Fahrt. Vor einer höheren Wand bleibt es stehen. Über eine Kante hinaus fällt es sanft.
+	It manages steps of one block, but loses speed on them. It stops at anything higher. Past an edge it drops gently.
+# {0} spot, {1} DivingBreath:0
+Taucheranzug für die Stelle „{0}“: Gummituch und Kupfernickel, kommt ohne Polster über die Kleidung. Im ganzen Satz reicht die Luft unter Wasser {1}-mal so lange, und du bleibst trocken. Ohne den Helm wirkt er nicht
+	Diving suit for the slot “{0}”: rubberized cloth and cupronickel, goes over your clothes without padding. With the full set your air lasts {1} times as long underwater, and you stay dry. It has no effect without the helmet
+Taucheranzug und Titanrüstung
+	Diving suit and titanium armor
+Taucherbrustplatte
+	Diving breastplate
+Taucherhelm
+	Diving helmet
+Taucherhose
+	Diving trousers
+Taucherkniepolster
+	Diving knee pads
+Tauchermanschetten
+	Diving cuffs
+Taucherstiefel
+	Diving boots
+Taucherärmel
+	Diving sleeves
+Teller, Messer, Gabel und Löffel aus Kupfernickel. Das Metall sieht aus wie Silber und läuft nicht an.
+	Plate, knife, fork and spoon, with cutlery of cupronickel. The metal looks like silver and does not tarnish.
+Titan aus Ilmenit
+	Titanium from ilmenite
+Titanbeil
+	Titanium hatchet
+# {0} (1 - TitanEffort) * 100:0
+Titanbeil: fällt Bäume und geht mit dem Dorn im Nacken durch Panzer. So leicht, dass ein Hieb {0} % weniger hungrig macht
+	Titanium hatchet: fells trees, and the spike on its back goes through armor. So light that a swing makes you {0}% less hungry
+Titanblech
+	Titanium sheet
+Titanerz: im Fass mit Schwefelsäure zu Titanweiß, im Elektroofen zu Titan
+	Titanium ore: becomes titanium white in a barrel of sulfuric acid, titanium in the electric furnace
+Titanfedern
+	Titanium springs
+Titanhelm
+	Titanium helmet
+Titankniegelenke
+	Titanium knee joints
+Titanoberarme
+	Titanium upper arms
+Titanpanzer
+	Titanium cuirass
+# {0} spot, {1} TitanFall * 100:0
+Titanrüstung für die Stelle „{0}“: braucht darunter nur das Polster und keine Kette. Schützt wie Stahl, wiegt aber kaum etwas. Die gefederten Gelenke nehmen Stürzen im ganzen Satz {1} % ihrer Kraft
+	Titanium armor for the slot “{0}”: only needs padding underneath, no chain. Protects like steel but weighs next to nothing. With the full set, the sprung joints take {1}% of the force out of falls
+Titanschenkel
+	Titanium cuisses
+Titanschultern
+	Titanium pauldrons
+Titanschwamm
+	Titanium sponge
+Titanunterarme
+	Titanium forearms
+Titanweiß
+	Titanium white
+Vier Nahkampfwaffen für Strom und Moderne. Härter als ein Stahlschwert schlägt keine, aber jede kann etwas, das ein Schwert nicht kann.
+	Four melee weapons for the electric and modern ages. None hits harder than a steel sword, but each can do something a sword cannot.
+# {0} LateItems.WhiteHours:0
+Weißfarbe: Ilmenit in ein Fass mit Schwefelsäure legen. Nach {0} Spielstunden gibt jeder Liter zwei Titanweiß.
+	White pigment: put ilmenite into a barrel of sulfuric acid. After {0} game hours each liter gives two titanium white.
+Wirkt langsam, aber lange, und wärmt einen Unterkühlten gleich wieder auf
+	Works slowly but for a long time, and warms you up at once if you are chilled
+Zum Fassen in Brosche, Armreif und Diadem
+	To be set in a brooch, armlet or diadem
+Zwei Rüstungen für Strom und Moderne. Die eine ist für das Wasser gemacht, die andere für die Höhe.
+	Two suits of armor for the electric and modern ages. One is made for the water, the other for heights.

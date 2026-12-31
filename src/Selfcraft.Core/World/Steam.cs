@@ -191,6 +191,7 @@ public static partial class Steam
         if (IsHammerTop(id)) return 1 << 2 | 1 << PowerNet.FacingDir(Modern.FacingOf(id));
         if (IsRadiator(id)) return 0b1100 | Sides(id);
         if (IsEngine(id)) return 1 << WaterNet.FeedDir(id);
+        if (IsWindStand(id)) return 1 << PowerNet.FacingDir(Facings.Of(id) + 1) | 1 << PowerNet.FacingDir(Facings.Of(id) + 3); // Lagerbock des Konverters
         return Stoves.Of(id) is { Steam: true } ? 1 << PowerNet.FacingDir(Facings.Of(id)) : 0;
     }
 
@@ -208,7 +209,10 @@ public static partial class Steam
     private static bool IsEngine(ushort id) => Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit;
 
     /// <summary>Nimmt der Block Dampf ab?</summary>
-    public static bool IsUser(ushort id) => IsEngine(id) || IsHammer(id) || IsRadiator(id) || Stoves.Of(id) is { Steam: true };
+    public static bool IsUser(ushort id) => IsEngine(id) || IsHammer(id) || IsRadiator(id) || IsWindStand(id) || Stoves.Of(id) is { Steam: true };
+
+    /// <summary>Untere Hälfte des Lagerbocks: Der Dampf treibt dort das Gebläse des Konverters (Paket Steel).</summary>
+    private static bool IsWindStand(ushort id) => Content.SteelIds.IsStand(id) && !Content.SteelIds.IsTop(id);
 
     /// <summary>Blöcke, die der Server von sich aus laufen lässt.</summary>
     public static bool IsTicked(ushort id) => IsBoilerFront(id) || IsHammer(id) && !IsHammerTop(id) || IsRadiator(id);

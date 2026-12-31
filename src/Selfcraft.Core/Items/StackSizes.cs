@@ -26,7 +26,7 @@ public static class StackSizes
             BlockIds.Dynamo, BlockIds.Battery, BlockIds.DoorDrive, BlockIds.Transformer, BlockIds.Charger, BlockIds.ShorePost, BlockIds.Fridge, BlockIds.Freezer,
             BlockIds.ClimateUnit, BlockIds.FieldGantry, BlockIds.SolderRobot, Cells.Drive, Cells.Crafter,
             BlockIds.Lathe, BlockIds.CasePress, BlockIds.MillingMachine, BlockIds.MachiningCenter]),
-        (1, [ItemIds.Cart, ItemIds.MineCart, ItemIds.MineLoco, .. Boats.All.Select(b => b.Item), ItemIds.TrawlNet, ItemIds.Sounder, ItemIds.StorageCell, ItemIds.DrillCore, ItemIds.BandLink,
+        (1, [ItemIds.Cart, ItemIds.MineCart, ItemIds.MineLoco, .. Boats.All.Select(b => b.Item), Content.LateIds.RubberBoat, Content.LateIds.Hovercraft, ItemIds.TrawlNet, ItemIds.Sounder, ItemIds.StorageCell, ItemIds.DrillCore, ItemIds.BandLink,
             ItemIds.Paddle, ItemIds.Crock]), // Vintage Story: Paddel und gebrannter Steintopf einzeln
 
         // ---------------- Was seinen Inhalt mitträgt ----------------
@@ -167,8 +167,10 @@ public static class StackSizes
         : Content.HomeIds.Is(id) ? Content.HomeIds.ItemOf(id) // Paket Homeware
         : Content.HandIds.ItemOf(id) is var hand and not 0 ? hand // Paket Handcraft
         : Content.HouseIds.Is(id) ? Content.HouseIds.ItemOf(id) // Paket House
+        : Content.Wool.WoolIds.Is(id) ? Content.Wool.WoolIds.ItemOf(id) // Paket Wool
         : Content.GardenIds.ItemOf(id) is var garden and not 0 ? garden // Paket Garden
         : Content.EpochIds.Is(id) ? Content.EpochIds.ItemOf(id) // Paket Epochs
+        : Content.SteelIds.Is(id) ? Content.SteelIds.ItemOf(id) // Paket Steel
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

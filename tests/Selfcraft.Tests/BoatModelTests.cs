@@ -137,10 +137,10 @@ public static class BoatModelTests
                 foreach (var hit in FlickerTests.Pairs(m, labels, own)) found.Add($"{Boats.Get(kind).Name}, {mover}: {hit}");
             }
         }
-        foreach (ushort id in BoatItems.Ids)
+        foreach (ushort id in (ushort[])[.. BoatItems.Ids, Selfcraft.Core.Content.LateIds.RubberBoat, Selfcraft.Core.Content.LateIds.Hovercraft])
         {
             var m = new MeshData();
-            var boxes = Models.ModernItem(id);
+            var boxes = (Models.ItemForm(id) ?? Models.ModernItem(id))!;
             Models.Emit(m, boxes, 0, 0, 0, 1, 0);
             foreach (var hit in FlickerTests.Pairs(m, [.. Enumerable.Range(0, boxes.Count * 6).Select(q => $"#{q / 6}")])) found.Add($"{ItemRegistry.Get(id).Name} als Gegenstand: {hit}");
         }
@@ -206,9 +206,9 @@ public static class BoatModelTests
     [Test]
     public static void EveryItemHasItsOwnForm()
     {
-        foreach (ushort id in BoatItems.Ids)
+        foreach (ushort id in (ushort[])[.. BoatItems.Ids, Selfcraft.Core.Content.LateIds.RubberBoat, Selfcraft.Core.Content.LateIds.Hovercraft])
         {
-            var boxes = Models.ModernItem(id);
+            var boxes = (Models.ItemForm(id) ?? Models.ModernItem(id))!;
             string name = ItemRegistry.Get(id).Name;
             Assert.True(boxes.Count >= 7, $"{name}: {boxes.Count} Quader");
             var points = boxes.SelectMany(Corners).ToArray();
@@ -264,12 +264,13 @@ public static class BoatModelTests
             [Metals.Ingot(Metal.Iron)] = Epoch.Iron, [ItemIds.IronPlate] = Epoch.Iron, [Recipes.AnyGear] = Epoch.Mechanics,
             [ItemIds.SteelPlate] = Epoch.Industry, [BlockIds.SteamEngine] = Epoch.Industry, [ItemIds.CastIronPipe] = Epoch.Industry, [ItemIds.CopperWire] = Epoch.Mechanics,
             [BlockIds.ElectricMotor] = Epoch.Electric, [BlockIds.Battery] = Epoch.Electric,
+            [Selfcraft.Core.Content.EpochIds.Rubber] = Epoch.Electric, [Selfcraft.Core.Content.LateIds.Bearing] = Epoch.Electric, [Selfcraft.Core.Content.LateIds.TitanSheet] = Epoch.Modern,
             [ItemIds.Glass] = Epoch.Modern, [ItemIds.CircuitBoard] = Epoch.Modern, [ItemIds.ControlBoard] = Epoch.Modern,
         };
         Epoch Needs(ushort item)
         {
             if (first.TryGetValue(item, out var e)) return e;
-            var r = BoatItems.Recipes().SingleOrDefault(x => x.Output.Id == item);
+            var r = BoatItems.Recipes().Concat(Selfcraft.Core.Content.LateItems.Recipes()).SingleOrDefault(x => x.Output.Id == item);
             Assert.True(r is not null, $"{Recipes.IngredientName(item)}: ohne Epoche in diesem Test");
             return r!.Inputs.Select(Needs).Max();
         }

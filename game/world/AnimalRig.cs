@@ -72,6 +72,7 @@ internal sealed partial class AnimalRig
 
     public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0, byte antlers = Selfcraft.Core.Content.Animals.AntlerGrowth.Full)
     {
+        if (kind == EntityKind.Sheep) antlers = Selfcraft.Core.Content.Wool.Fleece.Drawn(antlers, variant); // Vlies statt Geweih (Content/Wool)
         bool full = antlers == Selfcraft.Core.Content.Animals.AntlerGrowth.Full;
         if ((full ? AnimalMeshes.Get(kind, variant, breed) : AnimalMeshes.WithoutAntlers(kind, variant, breed)) is not { } entry) return null;
         var rig = new AnimalRig(entry, kind, variant, breed);

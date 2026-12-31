@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Math;
@@ -25,7 +26,9 @@ public partial class GameSession
         AddChild(_works = new WorksRenderer(_client, _renderer, _rotors) { Viewer = () => _player.WorldPosition });
         _works.Poured += at => _audio.Play(Sound.ScoopPour, at);
         ConnectRolling(); // Walzwerk (GameSession.Rolling.cs)
+        ConnectSteel(); // Puddelofen, Konverter (GameSession.Steel.cs)
         ConnectHives(); // Bienenhaltung (GameSession.Hives.cs)
+        ConnectWool(); // Spinnerei und Weberei (GameSession.Wool.cs)
         _rotors.StampFell += (pos, stamp) =>
         {
             ushort id = _client.World.GetBlock(pos);
@@ -46,9 +49,21 @@ public partial class GameSession
     private (BlockPos Pos, ushort Id, ulong At, string Text) _worksLine;
 
     /// <summary>Was das angeschaute Schöpfrad oder Pochwerk gerade leistet und wie viel Kraft es braucht; leer für alles andere.</summary>
+    private (BlockPos Pos, ushort Id, ulong At, string Text) _fieldLine;
+
+    /// <summary>Dreschmaschine und Feldwinde: Den ganzen Streifen abzugehen kostet etwas; zweimal je Sekunde reicht.</summary>
+    private string FieldLine(BlockPos pos, ushort id)
+    {
+        ulong now = Time.GetTicksMsec();
+        if (_fieldLine.Pos != pos || _fieldLine.Id != id || now - _fieldLine.At >= 500)
+            _fieldLine = (pos, id, now, FieldMachines.Line(_client.World, pos, id, _client.Displays.GetValueOrDefault(pos), _rotors.SpeedAt(pos) > 0) ?? "");
+        return _fieldLine.Text;
+    }
+
     private string WorksLine(BlockPos hit, ushort hitId)
     {
         if (Rolling.IsMill(hitId)) return RollingLine(hit, hitId);
+        if (Selfcraft.Core.Content.SteelIds.Is(hitId) && !Selfcraft.Core.Content.SteelIds.IsCable(hitId)) return SteelLine(hit, hitId);
         if (MachineTools.Is(hitId)) return MachineToolLine(hit, hitId);
         if (!Draft.IsScoop(hitId) && !Draft.IsStampMill(hitId)) return "";
         var pos = Draft.StampFoot(hit, hitId);

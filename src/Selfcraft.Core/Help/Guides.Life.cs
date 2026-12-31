@@ -37,6 +37,7 @@ public static partial class Lexicon
                 LexiconPart.Text("Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang."),
                 LexiconPart.Text($"Das Truhenbett hat am Fußende eine Truhe mit {Sleeping.ByKey("chest_bed").Storage} Feldern (Rechtsklick dort). Geschlafen wird mit Rechtsklick auf das Kopfteil."),
                 .. OutfitBedParts(), // Guides.Outfit.cs
+                .. Content.LatePages.BedParts(),
                 LexiconPart.Table(spotRows),
                 LexiconPart.Recipes(spots.Select(s => s.First).ToArray()),
                 LexiconPart.See("guide:wetter", "guide:licht", "guide:heilen", "guide:steuerung"),
@@ -160,6 +161,7 @@ public static partial class Lexicon
                     "Gras, für den ersten Tag: nur Trockengras (hohes Gras mit dem Messer schneiden), im Raster zwei je Feld, ohne Flachs. " + Outfit(ItemIds.StrawHat, ItemIds.GrassCape, ItemIds.GrassSkirt, ItemIds.GrassSandals),
                     "Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. " + Outfit(ItemIds.LinenHood, ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenShoes),
                     "Fell, am wärmsten: aus Rohfell erlegter Tiere und Flachszwirn. " + Outfit(ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings, ItemIds.FurBoots),
+                    "Wolle vom Schaf: gestrickt oder genäht fast so warm wie Fell, in jeder Farbe. Nass trocknet sie langsam.",
                     $"Die {N(ItemIds.FurVest)} ist die sparsame Wahl statt des {N(ItemIds.FurCoat)}s."),
                 LexiconPart.Table(clothRows),
                 LexiconPart.Recipes(clothes),
@@ -178,10 +180,10 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.",
                     $"Nass frierst du eher: Durchnässt fühlt es sich bis zu {WetRules.Chill(1):0.#} °C kälter an, beim Trocknen immer weniger.",
-                    $"Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {WetRules.DryHours:0} Spielstunde trocken, am Feuer doppelt so schnell.",
+                    $"Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {WetRules.DryHours:0} Spielstunde trocken, am Feuer doppelt so schnell. In Wolle dauert es länger, ganz in Wolle zweieinhalbmal so lang.",
                     $"Kleidung hält Regen ab, das beste Stück zählt: {string.Join(", ", new[] { Content.Wardrobe.Of("southwester"), ItemIds.Poncho, ItemIds.StrawHat, ItemIds.BeeHat, ItemIds.LinenCape, ItemIds.FurWrap, ItemIds.FurHat, ItemIds.LinenHood, ItemIds.GrassCape }.Select(i => $"{N(i)} {WetRules.RainProtection(i) * 100:0} %"))}.",
                     "Wie nass du bist, steht im Charakterfenster (~character~)."),
-                LexiconPart.See("guide:garderobe", "guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
+                LexiconPart.See("guide:garderobe", "guide:wollkleider", "guide:schlafen", "guide:heilen", "guide:ackerbau", "guide:kochherde", "guide:feuerstelle"),
             ],
             clothes);
     }

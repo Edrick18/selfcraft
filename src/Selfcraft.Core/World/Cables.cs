@@ -15,7 +15,7 @@ public sealed record CableKind(string Key, string Name, double Loss, double MaxW
 /// Stromkabel. Ein Kabel ist an einer Seite seines Blocks befestigt (Boden, Decke oder Wand) und braucht dort Halt; jede Seite ist eine
 /// eigene Kennung. Es verbindet sich von selbst mit allem Strom ringsum: mit Nachbarn an den sechs Seiten und, um eine Außenkante herum,
 /// mit einem Kabel, das am selben Block hängt (oben auf der Mauer und außen an der Wand). Vorgabe des Nutzers: Kabel haben Verlust,
-/// bessere haben weniger Verlust und mehr Durchsatz. Ein Kabel ohne Verlust ist der Moderne vorbehalten. Zahlen vorläufig.
+/// bessere haben weniger Verlust und mehr Durchsatz. Ohne Verlust leitet nur das Supraleiterkabel der Moderne (Paket Steel). Zahlen vorläufig.
 /// </summary>
 public static class Cables
 {
@@ -24,29 +24,33 @@ public static class Cables
         new("copper_cable", "Kupferkabel", 0.01, 120),
         new("insulated_cable", "Isoliertes Kabel", 0.004, 300),
         new("heavy_cable", "Starkstromkabel", 0.001, 1000),
+        new("superconductor_cable", "Supraleiterkabel", 0, FittingMaxWatts),
     ]);
+
+    /// <summary>So viele Kabelarten liegen im Bereich der Elektrik; das Supraleiterkabel hat seine Kennungen im Paket Steel.</summary>
+    public const int Early = 3;
 
     private static CableKind[] Number(CableKind[] kinds)
     {
         for (int i = 0; i < kinds.Length; i++)
-            kinds[i] = kinds[i] with { First = (ushort)(BlockIds.CableFrom + i * 6), Index = i };
+            kinds[i] = kinds[i] with { First = i < Early ? (ushort)(BlockIds.CableFrom + i * 6) : Content.SteelIds.Cable, Index = i };
         return kinds;
     }
 
     /// <summary>Durchführung und Schalter lassen durch, was das beste Kabel trägt, und verlieren nichts.</summary>
-    public const double FittingMaxWatts = 1000;
+    public const double FittingMaxWatts = 1800;
 
     /// <summary>Seite der Befestigung je Kennung (Richtungen wie <see cref="PowerNet.Dirs"/>): zuerst der Boden, das ist auch der Gegenstand.</summary>
     internal static readonly int[] Mounts = [3, 2, 0, 1, 4, 5];
 
-    public static bool Is(ushort id) => id >= BlockIds.CableFrom && id < BlockIds.CableDuct;
+    public static bool Is(ushort id) => id >= BlockIds.CableFrom && id < BlockIds.CableDuct || Content.SteelIds.IsCable(id);
 
-    public static CableKind Of(ushort id) => Kinds[(id - BlockIds.CableFrom) / 6];
+    public static CableKind Of(ushort id) => Kinds[Content.SteelIds.IsCable(id) ? Early : (id - BlockIds.CableFrom) / 6];
 
     public static ushort ItemOf(ushort id) => Of(id).First;
 
     /// <summary>Zu dieser Seite hin ist das Kabel befestigt.</summary>
-    public static int MountDir(ushort id) => Mounts[(id - BlockIds.CableFrom) % 6];
+    public static int MountDir(ushort id) => Mounts[(id - (Content.SteelIds.IsCable(id) ? Content.SteelIds.Cable : BlockIds.CableFrom)) % 6];
 
     public static ushort Make(CableKind kind, int mountDir) => (ushort)(kind.First + System.Array.IndexOf(Mounts, mountDir));
 

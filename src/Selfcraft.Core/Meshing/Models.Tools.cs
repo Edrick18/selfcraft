@@ -38,6 +38,7 @@ public static partial class Models
         ItemIds.Stick => 32,
         ItemIds.Bone => 34,
         ItemIds.BowStave => 0,
+        Content.SteelIds.Rabble => 88, // senkrecht geformt
         ItemIds.CrossbowTiller or ItemIds.ShapedStave or ItemIds.SeasonedStave or ItemIds.GreenFlatStave or ItemIds.FlatStave or ItemIds.GreenLongStave or ItemIds.LongStave
             or ItemIds.GluedLimbs or ItemIds.CuredLimbs => -ToolTurn,
         _ => Hunting.IsArrow(id) || Hunting.IsBolt(id) ? -ToolTurn : null,
@@ -77,6 +78,7 @@ public static partial class Models
         if (Content.ToolHeads.ToolOf(itemId) is var whole and not 0) return HeadOnly(BuildTool(whole, tempered)); // Werkzeugkopf
         if (itemId == ItemIds.ButterflyNet) // Paket Wildlife: Kescher (Models.Butterflies.cs)
             return ButterflyNetBody(Content.ContentPacks.Of(Content.ContentId.Wildlife).FirstTile + Entities.Butterflies.All.Length);
+        if (Content.LateIds.IsWeapon(itemId)) return LateTool(itemId) is { } late ? [.. SeparateThin(late)] : null; // Content/Late
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
         if (CrowbarBody(itemId, tempered) is { } bar) return bar; // Brechstange (Models.Meadow.cs)
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb

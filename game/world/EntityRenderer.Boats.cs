@@ -24,6 +24,14 @@ public partial class EntityRenderer
         return new Visual(rig.Node, false) { Boat = rig };
     }
 
+    /// <summary>Worüber ein Luftkissenboot schwebt: der erste Block unter ihm, höchstens drei tief.</summary>
+    private ushort Under(Vec3d at)
+    {
+        for (int k = 0; k < 4; k++)
+            if (_client.World.GetBlock((at - new Vec3d(0, 0.2 + k, 0)).ToBlockPos()) is var id && id != BlockIds.Air) return id;
+        return BlockIds.Air;
+    }
+
     /// <summary>In jedem Bild, nachdem die Boote gefahren sind.</summary>
     public void ShowBoats(double delta)
     {
@@ -36,6 +44,8 @@ public partial class EntityRenderer
             v.Yaw = (float)b.Yaw;
             PlaceBoat(v);
             rig.Afloat = b.Hull.WaterAt(_client.World, b.Position, b.Yaw) is { } top && b.Position.Y < top;
+            rig.Hovering = b.Hovering;
+            if (b.Hovering) rig.Beneath = Under(b.Position);
             rig.Lookout = b.Def.Crow is not null && b.Riders.Length > b.Def.Seats.Length && b.Riders[b.Def.Seats.Length] != 0;
             if (b.Def.BreaksIce) ShowIce(b, rig);
             rig.Apply(new BoatLook(b.Step, b.Added, b.Flags, (float)b.Speed, (float)b.Stroke, (float)b.Rudder, b.Power, (float)wind.From(b.Yaw), (float)wind.Strength,

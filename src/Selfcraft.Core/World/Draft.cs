@@ -47,4 +47,5 @@ public enum DraftWork : byte
     None,
     Gin,  // läuft am Göpel im Kreis
     Plow, // zieht den Pflug
+    Drill, Reaper, // zieht die Sämaschine, die Mähmaschine (FieldMachines)
 }

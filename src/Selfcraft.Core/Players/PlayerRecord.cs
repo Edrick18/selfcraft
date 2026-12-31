@@ -78,6 +78,7 @@ public sealed class PlayerRecord
     public static Epoch? EpochOf(ushort id)
     {
         if (id == 0) return null;
+        if (Content.LateIds.EpochOf(id) is { } late) return late;
         if (Modern.GroupOf(id) is ModernGroup.Chips or ModernGroup.Controls or ModernGroup.Estate or ModernGroup.Cells or ModernGroup.Outfit) return Epoch.Modern;
         if (Electrics.Is(id)) return Epoch.Electric;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit) return Epoch.Industry;

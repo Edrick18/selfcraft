@@ -40,7 +40,7 @@ public sealed partial class ClothingPack
             .Select(g => $"{ArmorRules.SlotName(g.Key)}|{string.Join(", ", g.Select(Name))}").Prepend("Feld|Stücke").ToArray();
         return new LexiconPage("guide:garderobe", Lexicon.Craft, "Garderobe, Trachten und Anstecker",
         [
-            LexiconPart.Text("Leinen, Leder und Fell nähst du selbst. Wollsachen verkauft der Kleiderhändler, Feines der Luxushändler; beides hängt auch abgetragen in den morschen "
+            LexiconPart.Text("Leinen, Leder, Fell und Wolle nähst du selbst. Wollsachen hat auch der Kleiderhändler, Feines nur der Luxushändler; beides hängt auch abgetragen in den morschen "
                 + "Kleiderschränken alter Ruinen: Reiß einen ab, dann fallen ein bis drei Stücke heraus. In Schatzkrügen liegen manchmal Seide, Samt und Broschen."),
             LexiconPart.Table(rows),
             LexiconPart.Heading("Trachten"),
@@ -50,7 +50,7 @@ public sealed partial class ClothingPack
             LexiconPart.List(
                 "Aus gefärbtem Leinen genäht ist das Kleidungsstück gleich farbig. Liegen verschiedene Farben im Raster, gewinnt die häufigste.",
                 $"Fertige Leinenkleider färbst du im Fass: {DyeItems.LitersPerLinen} l Färbebad je Stück, {DyeItems.Hours:0} Spielstunden. Eine Beize braucht das nicht, und der Zustand bleibt.",
-                "Umfärben geht jederzeit in einem anderen Bad. Leder, Fell, Wolle und Seide nehmen keine Farbe an."),
+                "Umfärben geht jederzeit in einem anderen Bad. Leder, Fell und Seide nehmen keine Farbe an, die Wollsachen des Händlers behalten ihre."),
             LexiconPart.Show([.. Wardrobe.Dyeable]),
             LexiconPart.Heading("Gürtel und Anstecker"),
             LexiconPart.Text("Beide haben ein eigenes Feld im Charakterfenster (~character~). Der Werkzeuggürtel ist etwas anderes: Er ist eine Tasche und kommt in ein Taschenfeld. "
@@ -58,7 +58,7 @@ public sealed partial class ClothingPack
             LexiconPart.Show(pins),
             LexiconPart.Heading("Rezepte"),
             LexiconPart.Recipes([.. others.Where(Wardrobe.IsSewn), pins[0]]),
-            LexiconPart.See("guide:kleidung", "guide:wetter"),
+            LexiconPart.See("guide:kleidung", "guide:wollkleider", "guide:wetter"),
         ],
             all);
     }

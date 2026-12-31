@@ -34,7 +34,7 @@ public enum DamageCause : byte
 /// Sekunde: In ihnen rechnen Kälte und Hitze (voreingestellt bei 48 Minuten je Tag).
 /// </summary>
 public readonly record struct VitalsInput(double Speed, bool HeadInWater, double Temperature, double? Felt = null, bool NearHeat = false, double HungerFactor = 1, double Recovery = 1, bool Buried = false,
-    bool InSmoke = false, double HoursPerSecond = 1.0 / 120);
+    bool InSmoke = false, double HoursPerSecond = 1.0 / 120, double Breath = 1);
 
 /// <summary>
 /// Lebenswerte eines Spielers nach dem Vorbild von Vintage Story: Sättigung bis 1500, fünf Nährstoffgruppen,
@@ -340,7 +340,7 @@ public sealed class Vitals
         // Atemluft
         if (input.HeadInWater || input.Buried || input.InSmoke)
         {
-            Air = (float)System.Math.Max(0, Air - dt);
+            Air = (float)System.Math.Max(0, Air - dt * input.Breath);
             if (Air <= 0)
             {
                 _drownTimer += dt;
@@ -396,10 +396,10 @@ public sealed class Vitals
     }
 
     /// <summary>Aufgekommen nach einem Fall. Ins Wasser fallen tut nicht weh, und Rüstung hilft nicht.</summary>
-    public void Landed(double fallDistance, bool intoWater, List<(float Amount, DamageCause Cause)> damage)
+    public void Landed(double fallDistance, bool intoWater, List<(float Amount, DamageCause Cause)> damage, float share = 1)
     {
         if (intoWater || fallDistance <= SafeFallDistance) return;
-        Hurt((float)((fallDistance - SafeFallDistance) * FallDamagePerBlock), DamageCause.Fall, damage);
+        Hurt((float)((fallDistance - SafeFallDistance) * FallDamagePerBlock) * share, DamageCause.Fall, damage);
     }
 
     public void Hurt(float amount, DamageCause cause, List<(float Amount, DamageCause Cause)> damage)

@@ -43,7 +43,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Kabel"),
                 LexiconPart.List(
                     "Kabel liegen am Boden, an der Wand oder an der Decke. Sie verbinden sich von selbst mit allem Strom daneben, auch um eine Kante herum.",
-                    "Unterwegs geht Strom verloren, mit jedem Block ein wenig. Bessere Kabel verlieren weniger und tragen mehr. Kurze Wege sparen immer.",
+                    "Unterwegs geht Strom verloren, mit jedem Block ein wenig. Bessere Kabel verlieren weniger und tragen mehr. Kurze Wege sparen, außer beim Supraleiterkabel der Moderne: Es verliert gar nichts.",
                     "Durch eine Mauer führt die Kabeldurchführung. Sie ersetzt einen Mauerblock und verliert nichts.",
                     "Der Stromschalter hängt an der Wand in der Leitung. Rechtsklick trennt, was dahinter liegt, oder schaltet es wieder ein."),
                 LexiconPart.Table([

@@ -69,6 +69,8 @@ public static partial class Lexicon
         ItemIds.FirstAidKit => "Der Blechkasten schließt dicht, die Verbände darin halten sich.",
         ItemIds.SterileBandage => "Keimfrei verpackt und mit Branntwein ausgewaschen hält sich der Verband.",
         ItemIds.SprayBandage => "In der dichten Dose bleibt alles keimfrei, der Sprühverband hält sich.",
+        Content.LateIds.Infusion => "Die Lösung ist keimfrei verschlossen, die Infusion hält sich.",
+        Content.LateIds.Injector => "Jede Patrone ist zugeschmolzen, der Autoinjektor hält sich.",
         ItemIds.Tincture => "Der Branntwein konserviert die Kräuter, die Tinktur hält sich.",
         ItemIds.HealingDraught => "Branntwein und Honig konservieren, der Trank hält sich.",
         _ => "Es verdirbt nicht.",

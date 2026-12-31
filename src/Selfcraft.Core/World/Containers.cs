@@ -93,6 +93,9 @@ public enum ContainerKind : byte
     Gantry = 70,        // Ernte-Portal: Saatgut, Dünger, Ernte (Felder siehe Estate)
     Climate = 71,       // Klimagerät: Wunschtemperatur in Setting, Raumluft in Temperature (das eine Feld ist versteckt und hält sie im Spielstand)
     ScrewLift = 226,    // Archimedische Schraube: ein Feld, ohne Fenster (Content/Thrown)
+    SpinningWheel = 227, // Paket Wool (227–229): Spinnrad: Material, Garn; Progress = laufender Gang; ohne Fenster
+    Loom = 228,         // Gewichtswebstuhl und Trittwebstuhl: ebenso
+    TextileMachine = 229, // Kardier-, Spinn-, Webmaschine und Walkmühle an der Welle: ebenso
 
     // Moderne, Nummern je Gruppe fest: Chips 60–64, Controls 65–69, Estate 70–74, Cells 75–79, Outfit 80–84, Glazing 85–89
     SolderTable = 60,   // Lötplatz: Platine, Chips, Zinn; ohne Fenster
@@ -149,6 +152,8 @@ public enum ContainerKind : byte
     LargeChest = 232,   // Paket Chests (232–234, Stowage): große Truhe, zwei Blöcke; der Inhalt liegt in der linken Hälfte
     Crate = 233,        // Kiste: nur eine Sorte; Setting2 = Etikett
     MoldRack = 234,     // Formenständer: Gussformen und Schilde; ohne Fenster
+    Thresher = 235,     // Dreschmaschine (FieldMachines): Garben, vier Felder Gedroschenes; Progress = die laufende Garbe; ohne Fenster
+    FieldWinch = 236,   // Feldwinde: Mähmaschine am Seil, neun Felder Garben; Progress = Weg, Setting = WinchRun; ohne Fenster
     Churn = 246,        // Gruppe Wiese (246–249): Butterfass: Milch, Butter; Progress = gestampft, Timer = seit wann die Milch steht; ohne Fenster
     Bellows = 247,      // Gruppe Metall (247–249): Blasebalg von Hand: Setting = Stöße bisher, Progress = der laufende Stoß; ohne Fenster und Felder
 
@@ -263,9 +268,13 @@ public static class ContainerRules
         _ when Content.HandIds.Is(blockId) => Content.Cabinets.Is(blockId) ? ContainerKind.Shelf : Content.Querns.IsNew(blockId) ? ContainerKind.Mill : ContainerKind.None, // Paket Handcraft
         _ when Content.HouseIds.Is(blockId) => Content.HouseIds.KindOf(blockId), // Paket House
         _ when Content.GardenIds.Is(blockId) => Content.GardenIds.KindOf(blockId), // Paket Garden
+        _ when Content.Wool.WoolIds.Is(blockId) => Content.Wool.WoolIds.KindOf(blockId), // Paket Wool
+        _ when Content.SteelIds.Is(blockId) => Content.SteelIds.KindOf(blockId), // Paket Steel
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
         _ when Meadow.IsChurn(blockId) => ContainerKind.Churn, // Gruppe Wiese
         _ when Metalwork.IsHandBellows(blockId) => ContainerKind.Bellows, // Gruppe Metall
+        _ when FieldMachines.IsThresher(blockId) => ContainerKind.Thresher,
+        _ when FieldMachines.IsWinch(blockId) => ContainerKind.FieldWinch,
         _ when Content.TrophyIds.IsMount(blockId) => ContainerKind.TrophyMount, // Paket Deko
         _ when Content.TrophyIds.IsFigurehead(blockId) => ContainerKind.TrophyFigure,
         _ when RuinChests.Is(blockId) => ContainerKind.Chest,
@@ -394,6 +403,9 @@ public static class ContainerRules
         ContainerKind.MagazineHive => Hives.MagazineSlots,
         ContainerKind.Extractor => Extracting.Slots,
         ContainerKind.Churn => Churning.Slots,
+        ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine => Content.Wool.WoolWorks.Slots,
+        ContainerKind.Thresher => FieldMachines.ThresherSlots,
+        ContainerKind.FieldWinch => FieldMachines.WinchSlots,
         ContainerKind.Bellows => 0,
         ContainerKind.AutoHive => AutoHives.Slots,
         ContainerKind.Swarm => 1, // unbelegt wie beim Korb
@@ -404,6 +416,9 @@ public static class ContainerRules
         _ when Bags.Is(kind) => Bags.All.Where(b => b.Container == kind).Max(b => b.Slots), // die größte; das Fenster zeigt die Felder der Tasche
         ContainerKind.SaddleBags => Content.Riding.Mounts.Slots,
         Content.GardenIds.GrillKind => Content.GardenRules.GrillSlots,
+        Content.SteelIds.PuddlingKind => Content.Puddling.Slots,
+        Content.SteelIds.ConverterKind => Content.Converting.Slots,
+        Content.SteelIds.MoldKind => 1,
         Content.GardenIds.MailboxKind => Content.GardenRules.MailSlots,
         Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => 1,
         _ => 0,
@@ -522,8 +537,16 @@ public static class ContainerRules
         ContainerKind.MagazineHive => "Magazinbeute",
         ContainerKind.Extractor => "Honigschleuder",
         ContainerKind.Churn => "Butterfass",
+        ContainerKind.SpinningWheel => "Spinnrad",
+        ContainerKind.Loom => "Webstuhl",
+        ContainerKind.TextileMachine => "Spinnerei und Weberei",
         ContainerKind.Bellows => "Blasebalg",
+        ContainerKind.Thresher => "Dreschmaschine",
+        ContainerKind.FieldWinch => "Feldwinde",
         Content.GardenIds.GrillKind => "Grill",
+        Content.SteelIds.PuddlingKind => "Puddelofen",
+        Content.SteelIds.ConverterKind => "Konverter",
+        Content.SteelIds.MoldKind => "Kokille",
         Content.GardenIds.MailboxKind => "Briefkasten",
         Content.GardenIds.RainBarrelKind => "Regentonne",
         Content.GardenIds.WellKind => "Brunnen",
@@ -659,6 +682,9 @@ public static class ContainerRules
     {
         ContainerKind.SaddleBags => Content.Riding.Tacks.Fits(slot, itemId),
         Content.GardenIds.MailboxKind => true, // Paket Garden
+        Content.SteelIds.PuddlingKind => Content.Puddling.Fits(slot, itemId), // Paket Steel
+        Content.SteelIds.ConverterKind => Content.Converting.Fits(slot, itemId),
+        Content.SteelIds.MoldKind => false,
         Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => false, // nur von außen
         ContainerKind.Campfire => slot switch
         {
@@ -674,7 +700,7 @@ public static class ContainerRules
             or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Sign or ContainerKind.Tank
             or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.Extractor or ContainerKind.Churn or ContainerKind.Bellows or ContainerKind.AutoHive or ContainerKind.Swarm
             or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.TrophyMount or ContainerKind.TrophyFigure
-            or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay => false,
+            or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine or ContainerKind.Thresher or ContainerKind.FieldWinch => false,
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => true, // Paket House
         ContainerKind.WashingMachine => Content.Laundry.Washable(itemId),
         ContainerKind.Oven => slot == Baking.FuelSlot ? DeadWoodItems.IsFirewood(itemId) : Baking.Fits(itemId),
@@ -771,9 +797,21 @@ public static class ContainerRules
         ContainerKind.Mill or ContainerKind.Sawmill or ContainerKind.TripHammer or ContainerKind.WireDrawer or ContainerKind.ElectricFurnace or ContainerKind.StampMill
             or ContainerKind.RollingMill => [MachineOutSlot],
         ContainerKind.SolderRobot => [Soldering.OutSlot],
+        Content.SteelIds.PuddlingKind => [Content.Puddling.BloomSlot, Content.Puddling.SlagSlot], // Paket Steel
+        Content.SteelIds.ConverterKind => [Content.Converting.SlagSlot],
+        Content.SteelIds.MoldKind => [0],
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => Enumerable.Range(0, SlotCount(kind)), // Paket House
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),
+        // Hier liegt auch Unfertiges in denselben Feldern; was davon fertig ist, weiß der Server (GameServer.Outlets.cs)
+        ContainerKind.Oven => Enumerable.Range(Baking.FirstSlot, Baking.Slots),
+        ContainerKind.Cementation or ContainerKind.Coffin => Enumerable.Range(CementIronFirst, CementIronSlots),
+        ContainerKind.WashingMachine or ContainerKind.SmokeRack or ContainerKind.DryRack => Enumerable.Range(0, SlotCount(kind)),
+        ContainerKind.FishTrap => Enumerable.Range(Angling.TrapBaitSlot + 1, SlotCount(kind) - Angling.TrapBaitSlot - 1),
+        ContainerKind.Churn => [Churning.ButterSlot],
+        ContainerKind.FruitPress => [Drinks.BucketSlot],
+        ContainerKind.Thresher => Enumerable.Range(FieldMachines.FirstOut, FieldMachines.ThresherSlots - FieldMachines.FirstOut),
+        ContainerKind.FieldWinch => Enumerable.Range(FieldMachines.FirstSheaf, FieldMachines.WinchSlots - FieldMachines.FirstSheaf),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
             or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.ScrewLift => Enumerable.Range(0, SlotCount(kind)),
         ContainerKind.IceChest or ContainerKind.IceCabinet => Enumerable.Range(0, Icebox.IceSlot(kind)), // das Eis bleibt darin

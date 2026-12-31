@@ -285,6 +285,8 @@ Am Bienenkorbofen fehlt noch: {0}.
 # {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
 Am Schnitzbock oder auf der Waffenbank, Schritt für Schritt: {0}.
 	At the shaving horse or on the gunsmith's bench, step by step: {0}.
+Am Seil hängt keine Mähmaschine
+	No reaper is hanging on the rope
 # {0} string.Join(", ", parts)
 Am Zementationsofen fehlt noch: {0}.
 	The cementation furnace still lacks: {0}.
@@ -518,9 +520,15 @@ Beerenstrauch
 	Berry bush
 Beerenstrauch mit Beeren
 	Berry bush with berries
+# {0} at.X, {1} at.Y, {2} at.Z
+Bei {0} {1} {2} fehlt der Boden
+	The ground is missing at {0} {1} {2}
 # {0} t.At.X, {1} t.At.Y, {2} t.At.Z
 bei {0} {1} {2} fehlt der Boden
 	there is no ground at {0} {1} {2}
+# {0} at.X, {1} at.Y, {2} at.Z
+Bei {0} {1} {2} ist etwas im Weg
+	Something is in the way at {0} {1} {2}
 # {0} t.At.X, {1} t.At.Y, {2} t.At.Z
 bei {0} {1} {2} ist etwas im Weg
 	something is in the way at {0} {1} {2}
@@ -608,6 +616,8 @@ Bisonkuh
 	Bison cow
 Biwaksack
 	Bivouac bag
+Biwakzelt
+	Bivouac tent
 Blasebalg
 	Bellows
 Blasentang
@@ -691,6 +701,9 @@ Braucht Messer
 # {0} WorksDemand(id)
 braucht {0} Kraft
 	needs {0} shaft power
+# {0} ThresherDemand
+braucht {0} Kraft oder eine Hand an der Kurbel
+	needs {0} shaft power or a hand on the crank
 Braun
 	Brown
 braun
@@ -985,6 +998,8 @@ Drei Trockengras über drei Erde geben 4. Für Ställe und Hütten
 	Three dry grass above three soil make 4. For stables and huts
 Dreibein-Hocker
 	Three-legged stool
+Dreschmaschine
+	Threshing machine
 # {0} System.Math.Floor(pressure * 100 + 1e-6):0
 Druck {0} %
 	Pressure {0}%
@@ -1317,6 +1332,8 @@ Feld
 	Field
 Feldschiene
 	Field rail
+Feldwinde
+	Field winch
 Fellschlafsack
 	Fur sleeping bag
 Fellstapel
@@ -1946,6 +1963,16 @@ Halfter, an deinem Seil
 	Halter, on your rope
 Halfter, vor dem Pflug
 	Halter, at the plow
+Halfter, vor der leeren Sämaschine
+	Halter, at the empty seed drill
+Halfter, vor der Mähmaschine
+	Halter, at the reaper
+# {0} load.Count, {1} ItemRegistry.Get(load.Id).Name
+Halfter, vor der Mähmaschine mit {0} {1}
+	Halter, at the reaper with {0} {1}
+# {0} load.Count, {1} ItemRegistry.Get(load.Id).Name
+Halfter, vor der Sämaschine mit {0} {1}
+	Halter, at the seed drill with {0} {1}
 Halfter, wird geführt
 	Halter, being led
 Hallimasch
@@ -2105,6 +2132,8 @@ Hohes Laichkraut
 	Tall pondweed
 Hohlraum
 	Cavity
+Holt die Mähmaschine zurück
+	Brings the reaper back
 Holzeimer
 	Wooden bucket
 Holzkohle
@@ -2190,6 +2219,9 @@ Im Tiegel
 # {0} string.Join(", ", melting)
 Im Tiegel: {0}
 	In the crucible: {0}
+# {0} Facings.Name(Facings.Of(id)), {1} ShortestStrip, {2} LongestStrip
+Im {0} fehlt eine Umlenkrolle, {1} bis {2} Blöcke weit weg und genauso hoch
+	A rope sheave is missing to the {0}, {1} to {2} blocks away and at the same height
 In alten Ruinen abbauen (nur dort zu finden, am seltensten von allen alten Brettern)
 	Mine in old ruins (found only there, the rarest of all aged planks)
 In alten Ruinen abbauen (nur dort zu finden, seltener als gewöhnliche alte Bretter)
@@ -2359,6 +2391,8 @@ Kein Platz für das Portal
 # {0} GinTrouble(trouble)
 Kein Platz für das Tier: {0}
 	No space for the animal: {0}
+kein Platz mehr für das Korn
+	no room left for the grain
 # {0} done
 Kein Rauch, das Feuer brennt zu heiß{0}
 	No smoke, the fire burns too hot{0}
@@ -2377,6 +2411,8 @@ kein Zinn
 	no tin
 Kein zweiter Umspanner an der Leitung
 	No second transformer on the line
+Keine Garben
+	No sheaves
 Keine Kartenkachel
 	Not a map tile
 keine Rähmchen
@@ -2524,6 +2560,8 @@ Kohl
 	Cabbage
 Kohle
 	Coal
+Kokille
+	Ingot Mold
 Koks
 	Coke
 Koksofen
@@ -2540,6 +2578,8 @@ Konglomeratquadern
 	Conglomerate ashlar
 Konstruktionsblock
 	Construction block
+Konverter
+	Converter
 Kopfschicht
 	Header course
 Kopfschütteln
@@ -2562,6 +2602,8 @@ Korallenriff
 	Coral reef
 Korallenzaun
 	Coral fence
+Korn liegt im Kasten
+	There is grain in the box
 Kornblume
 	Cornflower
 Kraftquelle
@@ -2837,6 +2879,8 @@ Loses Weißbleierz
 	Loose cerussite
 Luft
 	Air
+Luftmatratze
+	Air mattress
 Lumpenhaufen
 	Heap of rags
 Lunte anbringen
@@ -2926,6 +2970,8 @@ Marmorgeröll
 	Marble rubble
 Marmorquadern
 	Marble ashlar
+Massagebett
+	Massage bed
 Massig und gefleckt lauert er nahe am Meeresgrund.
 	Bulky and mottled, it lies in wait near the sea bed.
 Mast
@@ -3055,6 +3101,8 @@ Muscheln
 	Seashells
 Mutterschaf
 	Ewe
+Mäht
+	Reaping
 März
 	March
 Möhrenpflanze
@@ -3329,6 +3377,8 @@ Prellbock
 	Buffer stop
 pressen
 	press
+Puddelofen
+	Puddling Furnace
 Pudubock
 	Pudu buck
 Pudugeiß
@@ -3839,6 +3889,8 @@ Schlackegestein abbauen: rostrote, löchrige Lava im Basalt und Andesit der Vulk
 	Mine scoria: rust-red lava full of holes in the basalt and andesite of volcanic lands. Needs a copper pickaxe. Cannot be polished, but can be chiseled
 Schlackenstein
 	Slag brick
+Schlafkapsel
+	Sleeping capsule
 Schlammiger Kies
 	Sludgy gravel
 Schlangen
@@ -4181,6 +4233,10 @@ Spießhirschkitz
 	Brocket fawn
 Spießhirschkuh
 	Brocket doe
+Spinnerei und Weberei
+	Spinning and weaving
+Spinnrad
+	Spinning wheel
 Spirale
 	Spiral
 Spitzenflechte
@@ -4424,6 +4480,8 @@ Sumpfzypressennadeln
 	Bald cypress needles
 Sumpfzypressenstamm
 	Bald cypress log
+Supraleiterkabel
+	Superconducting Cable
 Sägewerk
 	Sawmill
 Säulenfuß
@@ -4641,6 +4699,8 @@ Umgekippter Metallstuhl
 	Toppled metal chair
 Umgekippter Stuhl
 	Toppled chair
+Umlenkrolle
+	Rope sheave
 Umspanner
 	Transformer
 Unangezündete Fackel
@@ -4894,6 +4954,9 @@ Warmer Schlot
 	Warm vent
 Wartelinie
 	Give way line
+# {0} length - 1
+Wartet auf reifes Korn, {0} Blöcke weit
+	Waiting for ripe grain, {0} blocks out
 Wartet: Ergebnisfeld voll.
 	Waiting: output slot full.
 Warzenbache
@@ -4930,6 +4993,8 @@ Wasserturm
 	Water tower
 Wattesack
 	Padded sleeping bag
+Webstuhl
+	Loom
 Weiche
 	Switch
 Weichkoralle
@@ -5377,6 +5442,9 @@ Zündhütchen setzen
 # {0} gaps.Inside
 {0} freie Stellen im Inneren
 	{0} free spaces inside
+# {0} w.Sheaves
+{0} Garben im Gestell
+	{0} sheaves in the rack
 # {0} GlazeIds.TilesPerBlocks, {1} GlazeIds.BlocksPerTiles
 {0} gleiche Fliesen um einen Mörtel geben im Herstellraster {1} Blöcke
 	{0} matching tiles around one mortar make {1} blocks in the crafting grid

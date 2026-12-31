@@ -47,6 +47,9 @@ public sealed class BeastCare
     /// <summary>Stufe des Geweihs (<see cref="AntlerGrowth"/>); null: noch nicht bestimmt.</summary>
     public byte? Antlers { get; set; }
 
+    /// <summary>Spielstunde der letzten Schur (<see cref="Wool.Fleece"/>); null: noch nie geschoren.</summary>
+    public double? ShornAt { get; set; }
+
     /// <summary>Bis dahin (Spielstunden) wirkt das Streicheln.</summary>
     public double PetUntil { get; set; }
 
@@ -62,7 +65,7 @@ public sealed class BeastCare
     public double PetAt { get; set; } = double.NegativeInfinity;
     public int SentMarks { get; set; }
 
-    public bool Empty => Antlers is null or AntlerGrowth.Full && PetUntil <= 0 && HealLeft <= 0 && DownUntil <= 0;
+    public bool Empty => ShornAt is null && Antlers is (null or AntlerGrowth.Full) && PetUntil <= 0 && HealLeft <= 0 && DownUntil <= 0;
 }
 
 /// <summary>Dasselbe im Spielstand.</summary>
@@ -73,9 +76,10 @@ public sealed class SavedCare
     public float HealLeft { get; set; }
     public float HealRate { get; set; }
     public double DownUntil { get; set; }
+    public double? ShornAt { get; set; }
 
-    public static SavedCare? Of(BeastCare c) => c.Antlers is null && c.Empty ? null : new() { Antlers = c.Antlers, PetUntil = c.PetUntil, HealLeft = c.HealLeft, HealRate = c.HealRate, DownUntil = c.DownUntil };
+    public static SavedCare? Of(BeastCare c) => c.Antlers is null && c.Empty ? null : new() { Antlers = c.Antlers, PetUntil = c.PetUntil, HealLeft = c.HealLeft, HealRate = c.HealRate, DownUntil = c.DownUntil, ShornAt = c.ShornAt };
 
-    public void To(BeastCare c) => (c.Antlers, c.PetUntil, c.HealLeft, c.HealRate, c.DownUntil) =
-        (Antlers is { } a ? System.Math.Min(a, AntlerGrowth.Full) : null, PetUntil, System.Math.Max(0, HealLeft), System.Math.Max(0, HealRate), DownUntil);
+    public void To(BeastCare c) => (c.Antlers, c.PetUntil, c.HealLeft, c.HealRate, c.DownUntil, c.ShornAt) =
+        (Antlers is { } a ? (byte)(System.Math.Min(a & 7, AntlerGrowth.Full) | a & Wool.Fleece.Woolly) : null, PetUntil, System.Math.Max(0, HealLeft), System.Math.Max(0, HealRate), DownUntil, ShornAt);
 }

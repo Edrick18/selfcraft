@@ -144,6 +144,9 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
     public int BehindAnimal { get; set; }
     public bool PlowDown { get; set; }
 
+    /// <summary>Tier vor Sämaschine oder Mähmaschine: das Saatgut im Kasten, die Garben auf dem Tisch.</summary>
+    public ItemStack FieldLoad { get; set; }
+
     private EntityMark _mark;
     private long _markedAt;
 
@@ -662,7 +665,7 @@ public sealed partial class GameClient : IDisposable
                 case EntitySpawnMsg es:
                 {
                     var e = new ClientEntity(es.Id, es.Kind, es.Position, es.Yaw, es.ItemId, es.Count, es.Look);
-                    if (Entities.TryGetValue(es.Id, out var before) && before.Kind == es.Kind) (e.Harness, e.BehindAnimal, e.PlowDown) = (before.Harness, before.BehindAnimal, before.PlowDown); // neu gemeldet, das Halfter bleibt dran
+                    if (Entities.TryGetValue(es.Id, out var before) && before.Kind == es.Kind) (e.Harness, e.BehindAnimal, e.PlowDown, e.FieldLoad) = (before.Harness, before.BehindAnimal, before.PlowDown, before.FieldLoad); // neu gemeldet, das Halfter bleibt dran
                     Entities[e.Id] = e;
                     KnowBoat(e);
                     KnowWagon(e);

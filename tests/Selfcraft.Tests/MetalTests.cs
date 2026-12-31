@@ -183,7 +183,7 @@ public static class MetalTests
             void Pump() => a.Poll(_ => { });
             int SlotOf(ushort id) => Array.FindIndex(a.Inventory.Snapshot(), s => s.Id == id);
             var feet = a.StartPosition.ToBlockPos();
-            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            Assert.Eventually(() => Enumerable.Range(-1, 3).All(x => Enumerable.Range(-1, 3).All(z => a.World.HasChunk(feet.Offset(x * 4, 0, z * 4).Chunk))), Pump, "alle Chunks ringsum"); // sonst liegen die Plätze je nach Last anders
             server.SetOffHandForTest("Anna", new ItemStack(ItemIds.SteelTongs, 1)); // Heißes trägt man nur mit der Zange
             var spots = FreeSpots(a.World, feet).ToList();
             var bloomery = spots[0];
@@ -317,7 +317,7 @@ public static class MetalTests
             a.SelectSlot(SlotOf(hammer));
             Pump();
             a.UseBlock(hatch);
-            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Cementation, Pump, "die Klappe öffnet die Zementierkiste");
+            Assert.Eventually(() => a.Container?.Kind == ContainerKind.Cementation, Pump, $"die Klappe öffnet die Zementierkiste (steht bei {server.PositionForTest("Anna")}, Klappe {hatch}, Kiste {core}, Esse {forge}, Rennofen {bloomery})");
             int coalSlot = SlotOf(ItemIds.Charcoal);
             a.ClickSlot(SlotArea.Inventory, coalSlot, 0); // alle an den Mauszeiger
             Pump();

@@ -33,6 +33,8 @@ internal static partial class PlayerShapes
                 ArmorForm.Splinter => Hug(above, 0.2235f, 0.2145f, 0.2215f),
                 ArmorForm.Welding => Hug(above, 0.2175f, 0.2085f, 0.2155f),
                 ArmorForm.Ballistic => Hug(above, 0.2255f, 0.2165f, 0.2235f),
+                ArmorForm.Diving => Hug(above, 0.2375f, 0.2395f, 0.2355f),
+                ArmorForm.Titan => Hug(above, 0.2245f, 0.2155f, 0.2225f),
                 ArmorForm.Scale => Hug(above, 0.2225f, 0.2145f, 0.2195f),
                 ArmorForm.Lamellar => Hug(above, 0.2165f, 0.2105f, 0.2145f),
                 ArmorForm.Brigandine => Hug(above, 0.2195f, 0.2115f, 0.2165f),

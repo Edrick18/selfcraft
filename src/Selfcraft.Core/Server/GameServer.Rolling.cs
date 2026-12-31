@@ -177,6 +177,7 @@ public sealed partial class GameServer
     /// </summary>
     private void Discharge(BlockContainer c)
     {
+        if (WorksForStore(c.Pos)) return; // das holt der Fertiger
         ushort id = _world.GetBlock(c.Pos);
         var behind = Rolling.Outlet(c.Pos, id);
         if (!Loaded(behind)) return;

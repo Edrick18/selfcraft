@@ -57,5 +57,45 @@ public static partial class Models
         return Separate(l);
     }
 
+    // ---------------- An der Welle ----------------
+    // Alles für eine Welle von Osten (+X) gebaut, das Spiel dreht es zur richtigen Seite. Die Scheibe trägt einen Zapfen, die Pleuelstange hebt damit den Arm am Stößel.
+
+    /// <summary>So weit außen sitzt der Zapfen auf der Scheibe, so lang ist die Pleuelstange (Pixel): Der Hub ist genau der des Stößels.</summary>
+    public const float ChurnThrow = ChurnLift / 2, ChurnRodLong = 13.65f - 8 + ChurnThrow;
+
+    /// <summary>Wie hoch der Stößel steht und wie schräg die Stange (Bogenmaß um X), wenn sich die Scheibe um <paramref name="angle"/> aus der oberen Lage gedreht hat.</summary>
+    public static (float Lift, float Tilt) ChurnCrank(float angle)
+    {
+        float side = ChurnThrow * MathF.Sin(angle);
+        return (ChurnThrow * MathF.Cos(angle) + MathF.Sqrt(ChurnRodLong * ChurnRodLong - side * side) - ChurnRodLong + ChurnThrow, MathF.Asin(-side / ChurnRodLong));
+    }
+
+    /// <summary>Pfosten mit dem Lager, um die Mitte des Blockbodens.</summary>
+    public static IReadOnlyList<ModelBox> ChurnBearing() => Separate(
+    [
+        PB(6.1f, 0, -0.9f, 7.3f, 6.6f, 0.9f, BlockRegistry.TileRotorTimberUp, BlockRegistry.TileRotorTimberEnd), PB(5.8f, 0, -1.6f, 7.6f, 0.8f, 1.6f, BlockRegistry.TileRotorTimber, BlockRegistry.TileRotorTimberEnd),
+        PB(5.95f, 6.4f, -1.7f, 7.45f, 7, 1.7f, OvIron), PB(5.95f, 7, -1.7f, 7.45f, 9, -1.15f, OvIron), PB(5.95f, 7, 1.15f, 7.45f, 9, 1.7f, OvIron), PB(5.95f, 9, -1.7f, 7.45f, 9.6f, 1.7f, OvIron),
+    ]);
+
+    /// <summary>Wellenstummel und Scheibe mit dem Zapfen oben, um die Mitte der Welle.</summary>
+    public static IReadOnlyList<ModelBox> ChurnDisc()
+    {
+        var l = new List<ModelBox> { PB(5.4f, -1.05f, -1.05f, 8, 1.05f, 1.05f, BlockRegistry.TileAxle, BlockRegistry.TileRotorTimberEnd) };
+        const float r = 3.3f, half = r * 0.4142f;
+        for (int k = 0; k < 4; k++) l.Add(new ModelBox(4.95f, -r, -half, 5.4f, r, half, BlockRegistry.TileRotorTimber, BlockRegistry.TileRotorTimberEnd, RotX: 45 * k, Ox: 5.2f, Oy: 0, Oz: 0));
+        l.Add(PB(4.8f, -0.9f, -0.9f, 4.95f, 0.9f, 0.9f, OvIron));
+        l.Add(PB(4.3f, ChurnThrow - 0.4f, -0.4f, 4.95f, ChurnThrow + 0.4f, 0.4f, OvIron)); // Zapfen
+        return Separate(l);
+    }
+
+    /// <summary>Pleuelstange, unten das Auge um den Zapfen.</summary>
+    public static IReadOnlyList<ModelBox> ChurnRod() => Separate(
+    [
+        PB(4.42f, 0, -0.45f, 4.82f, ChurnRodLong, 0.45f, Hb(Tint.Wood)), PB(4.36f, -0.75f, -0.75f, 4.88f, 0.75f, 0.75f, OvIron), PB(4.36f, ChurnRodLong - 0.7f, -0.7f, 4.88f, ChurnRodLong + 0.7f, 0.7f, OvIron),
+    ]);
+
+    /// <summary>Arm vom Querholz des Stößels hinaus zur Stange, in Ruhe unten.</summary>
+    public static IReadOnlyList<ModelBox> ChurnArm() => Separate([PB(2.2f, 13.25f, -0.4f, 5.1f, 14.05f, 0.4f, Hb(Tint.Wood)), PB(2, 13.15f, -0.62f, 2.7f, 14.15f, 0.62f, OvIron)]);
+
     private static List<ModelBox> ChurnInHand() => [.. ChurnBody(), .. PlungerBoxes()];
 }

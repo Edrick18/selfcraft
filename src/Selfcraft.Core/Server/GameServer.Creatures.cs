@@ -360,6 +360,7 @@ public sealed partial class GameServer
         if (!Melee.Sees(_world, eye, Items.Hunting.Direction(s.Yaw, s.Pitch), e.Body.Position, def.HalfWidth, def.Height)) return;
 
         s.AttackCooldown = strike.Blow.Seconds - AttackSlack;
+        bool charged = weapon?.Form == Items.ToolForm.StunBaton && !Items.ElectricItems.IsEmpty(s.Inventory.SelectedStack); // Content/Late
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
@@ -372,7 +373,8 @@ public sealed partial class GameServer
         double damage = strike.Damage;
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
         HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
-        s.Vitals.Exert(Vitals.AttackSatiety);
+        if (charged) Shock(e, def, b);
+        s.Vitals.Exert(Vitals.AttackSatiety * (weapon?.Form == Items.ToolForm.TitanAxe ? (float)Content.LateWeapons.TitanEffort : 1));
     }
 
     /// <summary>
@@ -470,7 +472,7 @@ public sealed partial class GameServer
         else if (Remains.LeavesCarcass(def))
         {
             var carcass = _entities.SpawnRemains(EntityKind.Carcass, def.Kind, e.Body.Position, e.Yaw, e.Nutrition, e.Brain?.Variant ?? 0, e.Breed);
-            carcass.Care.Antlers = e.Care.Antlers;
+            carcass.Care.Antlers = e.Brain is { } was && Content.Wool.Fleece.Grows(e.Kind, was.Variant) ? FleeceLook(e, was) : e.Care.Antlers;
             carcass.Body.Velocity = e.Body.Velocity with { X = e.Body.Velocity.X * 0.3, Z = e.Body.Velocity.Z * 0.3 };
         }
         else

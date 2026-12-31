@@ -58,6 +58,8 @@ public enum ArmorForm : byte
     Splinter = 30, // Industrie: Splitterschutz aus Manganstahl, auf Polster (Paket Epochs, 30–39)
     Welding = 31, // Strom: Schweißerschutz aus Spaltleder, über der Kleidung
     Ballistic = 32, // Moderne: Schutzweste mit Keramikplatten, über der Kleidung
+    Diving = 33, // Strom: Taucheranzug, über der Kleidung (Content/Late, 33–34)
+    Titan = 34, // Moderne: leichte Titanrüstung auf Polster
 }
 
 /// <summary>Material eines Teils. Neue Werkstoffe hinten anhängen.</summary>
@@ -86,6 +88,8 @@ public enum ArmorStuff : byte
     ManganeseSteel = 30, // Paket Epochs, 30–39
     SplitLeather = 31,
     Ceramic = 32,
+    DiveRubber = 33, // Content/Late
+    Titanium = 34,
 }
 
 /// <summary>Ein einzelnes Rüstungsteil als Gegenstand. <see cref="ItemStack.Data"/> ist seine Abnutzung.</summary>
@@ -203,7 +207,7 @@ public static partial class ArmorParts
         }
         id = MetalItems.Tailored0;
         for (int s = 0; s < BodySpots; s++) Add((ArmorSpot)s, ArmorForm.Padding, ArmorStuff.Tailored);
-        return [.. kinds, .. LateKinds()]; // die späten Rüstungen immer zuletzt: Sie haben eigene Kacheln (Content/Epochs)
+        return [.. kinds, .. LateKinds(), .. SecondKinds()]; // die späten Rüstungen immer zuletzt: Sie haben eigene Kacheln (Content/Epochs)
     }
 
     /// <summary>Die Bären, aus deren Fell es Teile gibt, in der Reihenfolge ihrer Kennungen: die nordischen (Paket Clothing), dann Panda- und Sonnenbär (Paket Wildlife).</summary>
@@ -216,7 +220,7 @@ public static partial class ArmorParts
     public static bool IsBear(ArmorStuff stuff) => stuff is ArmorStuff.BrownBear or ArmorStuff.BlackBear or ArmorStuff.PolarBear or ArmorStuff.PandaBear or ArmorStuff.SunBear;
 
     /// <summary>Braucht diese Bauart überhaupt eine Schicht darunter? Fell und Behelfsholz trägt man auch auf der Kleidung.</summary>
-    public static bool NeedsPadding(ArmorForm form) => form is not (ArmorForm.Padding or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic);
+    public static bool NeedsPadding(ArmorForm form) => form is not (ArmorForm.Padding or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic or ArmorForm.Diving);
 
     /// <summary>Wie viele verschiedene Teile es gibt.</summary>
     public static int Count => Kinds.Length;
@@ -371,6 +375,8 @@ public static partial class ArmorParts
         ArmorForm.Splinter => "Splitterschutz",
         ArmorForm.Welding => "Schweißerschutz",
         ArmorForm.Ballistic => "Schutzweste",
+        ArmorForm.Diving => "Taucheranzug",
+        ArmorForm.Titan => "Titanrüstung",
         _ => "Helmzier",
     };
 
@@ -390,6 +396,8 @@ public static partial class ArmorParts
         ArmorStuff.ManganeseSteel => "Manganstahl",
         ArmorStuff.SplitLeather => "Spaltleder",
         ArmorStuff.Ceramic => "Keramik",
+        ArmorStuff.DiveRubber => "Gummituch",
+        ArmorStuff.Titanium => "Titan",
         _ => Metals.Name(MetalOf(stuff)!.Value),
     };
 
@@ -448,7 +456,7 @@ public static partial class ArmorParts
         if (form == ArmorForm.Lamellar && stuff == ArmorStuff.Wood) return new(0.65, 0.5, 0);
         if (stuff == ArmorStuff.BismuthBronze) return BismuthGuard(form);
         if (MetalItems.GuardOf(form, stuff) is { } later) return later;
-        if (LateGuard(stuff) is { } lateGuard) return lateGuard;
+        if ((LateGuard(stuff) ?? SecondGuard(stuff)) is { } lateGuard) return lateGuard;
         int m = MetalOf(stuff) is { } metal ? Array.IndexOf(Metals_, metal) : 0;
         return form switch
         {
@@ -538,6 +546,8 @@ public static partial class ArmorParts
         ArmorForm.Splinter => (1.05f, 1.1f, 0.85f),
         ArmorForm.Welding => (1.15f, 0.7f, 1.15f),
         ArmorForm.Ballistic => (0.95f, 1.2f, 0.85f),
+        ArmorForm.Diving => (0.9f, 0.7f, 1.4f),
+        ArmorForm.Titan => (1.2f, 1.1f, 0.7f),
         _ => (1.2f, 1.15f, 0.65f), // Platte und Visier
     };
 
@@ -578,6 +588,8 @@ public static partial class ArmorParts
         ArmorForm.Splinter => new(0.24, 0.2, 0.4, 0.5, 0.36),
         ArmorForm.Welding => new(0.06, 0.06, 0.1, 0.1, 0.1),
         ArmorForm.Ballistic => new(0.1, 0, 0, 0.2, 0.15),
+        ArmorForm.Diving => new(0.14, 0.05, 0.05, 0.2, 0.3), // die Bleisohlen
+        ArmorForm.Titan => new(0.03, 0.05, 0.1, 0.25, 0.2),
         _ => default,
     };
 
@@ -873,7 +885,7 @@ public static partial class ArmorParts
             var info = Info(id)!;
             yield return new ItemDef(id, $"armor_{info.Spot.ToString().ToLowerInvariant()}_{info.Form.ToString().ToLowerInvariant()}_{info.Stuff.ToString().ToLowerInvariant()}",
                 IsLate(info.Stuff) ? LateName(info.Spot, info.Form, info.Stuff)! : info.Form == ArmorForm.Leather ? PartName(info.Spot, info.Form) : $"{PartName(info.Spot, info.Form)} aus {StuffName(info.Stuff)}",
-                IsLate(info.Stuff) ? Content.EpochTiles.Icon(id) : BlockRegistry.TileArmorPart0 + i, Part: info);
+                IsSecond(info.Stuff) ? Content.LateTiles.Icon(id) : IsLate(info.Stuff) ? Content.EpochTiles.Icon(id) : BlockRegistry.TileArmorPart0 + i, Part: info);
         }
     }
 

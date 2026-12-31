@@ -49,6 +49,8 @@ public enum ContentId : byte
     Garden,     // Beton, Asphalt, Hecken, Garten (eigene Bereiche: GardenIds)
     Epochs,     // Industrie, Strom und Moderne: Gummi, Akkugeräte, Rüstung, Kleidung (eigene Bereiche: EpochIds)
     Animals,    // Tiere und Boote (eigene Bereiche: AnimalIds)
+    Wool,       // Wolle, Spinnen und Weben (eigene Bereiche: Wool.WoolIds)
+    Steel,      // Puddelofen, Konverter, Supraleiterkabel (eigene Bereiche: SteelIds)
 }
 
 /// <summary>

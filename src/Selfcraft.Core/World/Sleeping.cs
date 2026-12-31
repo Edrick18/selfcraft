@@ -89,7 +89,7 @@ public static class Sleeping
     public const int NewSpots = 20;
 
     /// <summary>Betten der Epochen Strom und Moderne: Blöcke der Gruppe „Ausrüstung“ mit eigenen Zuständen (<see cref="Outfit.BedState"/>), hinten in <see cref="Spots"/>.</summary>
-    public const int ModernSpots = 2;
+    public const int ModernSpots = 6;
 
     /// <summary>
     /// Zuerst die fünf der Steinzeit, dann je Epoche zwei Säcke (einfach, besser) und zwei Betten (einfach, besser), zuletzt die oberen
@@ -136,34 +136,45 @@ public static class Sleeping
         // Strom und Moderne: Mit Strom können sie mehr (Outfit), ohne sind es gute Betten
         new(BlockIds.HeatBed, "heat_bed", "Heizdeckenbett", 16, 0.15, true, true, BlockIds.HeatBed + Outfit.HeadStep, 8) { Epoch = 6, Recovery = 2.7 },
         new(BlockIds.ComfortBed, "comfort_bed", "Verstellbett", 22, 0.12, true, true, BlockIds.ComfortBed + Outfit.HeadStep, 8) { Epoch = 7, Recovery = 3 },
+        // je eine zweite Ausführung mit eigenem Können (Content/Late): Nickerchen und schnellere Erholung, eigenes Klima, schwimmt, eigenes Dach
+        new(Content.LateIds.MassageBed, "massage_bed", "Massagebett", 13, 0.17, true, true, Content.LateIds.MassageBed + Content.LateBlocks.HeadStep, 9) { Epoch = 6, Recovery = 2.6 },
+        new(Content.LateIds.Capsule, "sleep_capsule", "Schlafkapsel", 14, 0.14, true, true, Content.LateIds.Capsule + Content.LateBlocks.HeadStep, 7.5f) { Epoch = 7, Recovery = 2.8, Into = "in die" },
+        new(Content.LateIds.AirMattress, "air_mattress", "Luftmatratze", 12, 0.22, true, false, Content.LateIds.AirMattress + Content.LateBlocks.SoftHeadStep, 4.3f) { Epoch = 6, Recovery = 2.3, Into = "auf die" },
+        new(Content.LateIds.BivouacTent, "bivouac_tent", "Biwakzelt", 23, 0.18, true, false, Content.LateIds.BivouacTent + Content.LateBlocks.SoftHeadStep, 4.2f) { Epoch = 7, Recovery = 2.5, Into = "in das" },
     ];
 
-    public static bool Is(ushort id) => id >= BlockIds.StrawBag && id < BlockIds.DownBagHead + 4 || id >= BlockIds.SleepFrom && id < BlockIds.SleepEnd || Outfit.IsBed(id);
+    public static bool Is(ushort id) => id >= BlockIds.StrawBag && id < BlockIds.DownBagHead + 4 || id >= BlockIds.SleepFrom && id < BlockIds.SleepEnd || IsStateBed(id);
+
+    /// <summary>Betten mit eigenen Zuständen (Strom und Moderne): Richtung und Kopfteil stecken anders in der Kennung als bei den übrigen.</summary>
+    private static bool IsStateBed(ushort id) => Outfit.IsBed(id) || Content.LateBlocks.IsBed(id);
+
+    private static bool IsStateHead(ushort id) => Outfit.IsBedHead(id) || Content.LateBlocks.IsBedHead(id);
+
+    private static int StateHeadStep(ushort id) => Content.LateBlocks.IsBed(id) ? Content.LateBlocks.HeadStepOf(id) : Outfit.HeadStep;
 
     /// <summary>Der Schlafplatz mit diesem Schlüssel (für Rezepte, Tests und den Probelauf).</summary>
     public static SleepSpot ByKey(string key) => Array.Find(Spots, x => x.Key == key) ?? throw new ArgumentException($"Schlafplatz „{key}“ gibt es nicht");
 
     /// <summary>Erste Kennung der Vierergruppe (bei Betten Fußteil oder Kopfteil).</summary>
-    public static ushort Base(ushort id) => Outfit.IsBed(id) ? Modern.FacingBase(id) : (ushort)(BlockIds.StrawBag + (id - BlockIds.StrawBag) / 4 * 4);
+    public static ushort Base(ushort id) => IsStateBed(id) ? Modern.FacingBase(id) : (ushort)(BlockIds.StrawBag + (id - BlockIds.StrawBag) / 4 * 4);
 
     public static SleepSpot? Of(ushort id)
     {
         if (!Is(id)) return null;
-        if (Outfit.IsBed(id)) return Spots[Spots.Length - (Outfit.IsHeatBed(id) ? 2 : 1)];
-        ushort b = Base(id);
+        ushort b = IsStateBed(id) ? Modern.KindAt(id)!.First : Base(id);
         foreach (var spot in Spots)
             if (spot.First == b || spot.HeadFirst == b) return spot;
         return null;
     }
 
     /// <summary>Richtung 0 bis 3, wie bei <see cref="Facings"/>: dahin zeigt das Kopfende.</summary>
-    public static int Facing(ushort id) => Outfit.IsBed(id) ? Modern.FacingOf(id) : (id - BlockIds.StrawBag) % 4;
+    public static int Facing(ushort id) => IsStateBed(id) ? Modern.FacingOf(id) : (id - BlockIds.StrawBag) % 4;
 
     /// <summary>Ist es das Kopfteil eines Schlafplatzes (Bett oder Schlafsack)?</summary>
-    public static bool IsHead(ushort id) => Is(id) && Of(id) is { HeadFirst: not 0 } spot && (Outfit.IsBed(id) ? Outfit.IsBedHead(id) : Base(id) == spot.HeadFirst);
+    public static bool IsHead(ushort id) => Is(id) && Of(id) is { HeadFirst: not 0 } spot && (IsStateBed(id) ? IsStateHead(id) : Base(id) == spot.HeadFirst);
 
     /// <summary>Ist es das Fußteil eines Schlafplatzes (der Teil, der auch der Gegenstand ist)?</summary>
-    public static bool IsFoot(ushort id) => Is(id) && Of(id) is { HeadFirst: not 0 } spot && (Outfit.IsBed(id) ? !Outfit.IsBedHead(id) : Base(id) == spot.First);
+    public static bool IsFoot(ushort id) => Is(id) && Of(id) is { HeadFirst: not 0 } spot && (IsStateBed(id) ? !IsStateHead(id) : Base(id) == spot.First);
 
     /// <summary>Der andere Teil des Schlafplatzes bei <paramref name="pos"/>: vom Fußteil aus das Kopfteil in Blickrichtung, sonst das Fußteil dahinter.</summary>
     public static (BlockPos Pos, ushort Id)? Partner(BlockPos pos, ushort id)
@@ -171,8 +182,8 @@ public static class Sleeping
         if (Of(id) is not { HeadFirst: not 0 } spot) return null;
         int f = Facing(id);
         var (dx, dz) = Facings.Dir(f);
-        if (Outfit.IsBed(id)) // beide Teile haben denselben Zustand
-            return Outfit.IsBedHead(id) ? (pos.Offset(-dx, 0, -dz), (ushort)(id - Outfit.HeadStep)) : (pos.Offset(dx, 0, dz), (ushort)(id + Outfit.HeadStep));
+        if (IsStateBed(id)) // beide Teile haben denselben Zustand
+            return IsStateHead(id) ? (pos.Offset(-dx, 0, -dz), (ushort)(id - StateHeadStep(id))) : (pos.Offset(dx, 0, dz), (ushort)(id + StateHeadStep(id)));
         return IsHead(id)
             ? (pos.Offset(-dx, 0, -dz), Facings.Make(spot.First, f))
             : (pos.Offset(dx, 0, dz), Facings.Make(spot.HeadFirst, f));

@@ -97,7 +97,7 @@ public static class CartridgeTests
         // was nirgends entsteht, ist Rohstoff; dass es ihn wirklich gibt, prüft die Liste am Ende
         var epoch = new Dictionary<ushort, Epoch>();
         var by = new Dictionary<ushort, Way>();
-        foreach (var d in ItemRegistry.All) if (!made.Contains(d.Id) && !MachiningItems.IsSwarf(d.Id)) epoch[d.Id] = Epoch.Stone; // Späne fallen erst an, wenn man das Metall schon hat
+        foreach (var d in ItemRegistry.All) if (!made.Contains(d.Id) && !MachiningItems.IsSwarf(d.Id) && !MetalItems.IsBits(d.Id)) epoch[d.Id] = Epoch.Stone; // Späne und Bruch fallen erst an, wenn man das Metall schon hat
         epoch[ItemIds.Stick] = Epoch.Stone; // den ersten Stock gibt das Laub her, das Sägewerk macht nur mehr davon
         for (bool more = true; more;)
         {
@@ -166,7 +166,7 @@ public static class CartridgeTests
         // je Art das beste Werkzeug, sonst geben Golderz und Chromit nichts
         var tools = ItemRegistry.All.Where(d => d.Tool is not null).GroupBy(d => d.Tool!.Kind).Select(g => g.MaxBy(d => d.Tool!.Tier)!.Tool).Append(null).ToList();
         var found = BlockRegistry.All.SelectMany(b => tools.SelectMany(t => Enumerable.Range(0, 4).SelectMany(_ => BlockDrops.Roll(b.Id, t, rng)))).Select(s => s.Id)
-            .Concat(Creatures.All.SelectMany(c => c.Drops.Select(d => d.Item))).Concat(Panning.Table.Select(p => p.Item)).ToHashSet();
+            .Concat(Creatures.All.SelectMany(c => c.Drops.Select(d => d.Item))).Concat(Panning.Table.Select(p => p.Item)).Concat(FieldItems.Sheaves).ToHashSet(); // Garben schneidet die Mähmaschine vom Halm
         // Asche bleibt vom Feuer, Kristalle liegen in den Höhlen
         var odd = raw.Where(id => !found.Contains(id) && !BlockRegistry.Exists(id) && !CrystalOres.Is(id) && id != ItemIds.WoodAsh).Select(Name).ToList();
         Assert.True(odd.Count == 0, $"kommt weder aus einem Block noch von einem Tier: {string.Join(", ", odd)}");

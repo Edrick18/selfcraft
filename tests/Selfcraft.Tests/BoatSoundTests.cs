@@ -71,6 +71,11 @@ public static class BoatSoundTests
             Assert.True(l.Noise.Loops.All(x => x.Gain == 0) && l.Heard.Count == 0, $"{def.Name}: leer und still");
             l.Run(3, 1.5);
             float slow = l.Level(Sound.LoopHull);
+            if (def.Hovers) // schwebt: kein Wasser am Rumpf, dafür Gebläse und Luftschraube
+            {
+                Assert.True(slow == 0 && l.Level(Sound.LoopBoatMotor) > 0.4f && l.Level(Sound.LoopFoils) > 0.4f, $"{def.Name}: das Gebläse läuft");
+                continue;
+            }
             l.Run(3, System.Math.Min(def.Speed, 5));
             Assert.True(slow > 0.05f && l.Level(Sound.LoopHull) > slow + 0.1f, $"{def.Name}: schneller plätschert lauter ({slow:0.00}, {l.Level(Sound.LoopHull):0.00})");
         }

@@ -126,4 +126,16 @@ public static class Drinks
         if (bucket.Id != ItemIds.Bucket && bucket.Id != drink.Bucket) return 0;
         return System.Math.Min(drink.LitersFrom(fruit.Count), Barrels.BucketLiters - PressedLiters(bucket));
     }
+
+    /// <summary>
+    /// Dasselbe an der Welle: Sie wartet auf eine ganze Ladung Früchte oder bis der Eimer davon voll wird, sonst ginge bei jeder Handvoll, die ein Trichter bringt, etwas
+    /// Saft verloren.
+    /// </summary>
+    public static int ShaftPresses(ItemStack fruit, ItemStack bucket)
+    {
+        int liters = CanPress(fruit, bucket);
+        if (liters == 0) return 0;
+        int batch = ByFruit(fruit.Id)!.FruitLiters, room = Barrels.BucketLiters - PressedLiters(bucket);
+        return liters >= room ? room : liters - liters % batch;
+    }
 }

@@ -59,8 +59,8 @@ public sealed partial class GameServer
             foreach (int i in OutputsOf(src))
             {
                 var st = src.Slots[i];
-                if (st.IsEmpty || !c.CanInsert(st.WithCount(1))) continue;
-                c.Insert(st.WithCount(1));
+                if (st.IsEmpty || !c.CanInsert(HandedOut(src, st).WithCount(1))) continue;
+                c.Insert(HandedOut(src, st).WithCount(1));
                 src.Slots[i] = st.WithCount(st.Count - 1);
                 AfterTaking(src);
                 return true;

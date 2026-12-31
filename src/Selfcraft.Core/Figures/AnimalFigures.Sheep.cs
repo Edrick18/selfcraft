@@ -11,7 +11,9 @@ public static partial class AnimalFigures
     /// Das Dickhornschaf auf demselben Bauplan ist schwerer, gleichmäßig hellbraun, ohne Mähne und Sattel, mit großem weißem Spiegel und weißem Maul; der
     /// Widder trägt dicke, eng gerollte Schnecken, das Mutterschaf kurze Säbel.
     /// </summary>
-    private static Figure Sheep(byte variant, byte breed)
+    /// <param name="shorn">Frisch geschoren: schmaler und bis auf das kurze Unterhaar kahl (Content/Wool).</param>
+    /// <param name="wool">Nur die Wolle in dieser Stufe, an denselben Gelenken; sie kommt über das geschorene Tier.</param>
+    private static Figure Sheep(byte variant, byte breed, bool shorn = false, int wool = 0)
     {
         bool ram = variant == Livestock.Male, lamb = Livestock.IsYoung(variant), big = breed == Breeds.Bighorn;
         var b = new FigureBuilder();
@@ -30,10 +32,16 @@ public static partial class AnimalFigures
         LegPivots(b, Joint.FrontLeft, new(0.115f, 0.74f, -0.27f + front), new(0.11f, 0.335f, -0.283f + front), new(0.11f, 0.09f, -0.266f + front));
         LegPivots(b, Joint.BackLeft, new(0.115f, 0.75f, 0.3f + rear), new(0.115f, 0.36f, 0.418f + rear), new(0.115f, 0.09f, 0.373f + rear));
 
+        var size = Livestock.Scale(variant) * (float)Breeds.Of(EntityKind.Sheep, breed)!.Size;
+        if (wool > 0) return SheepWool(b, wool, w, ram, big, Coat.Rgb(Content.Wool.Fleece.Of(breed).Rgb), size);
+        var stubble = Coat.Rgb(Content.Wool.Fleece.Of(breed).Stubble);
+        if (shorn) w *= 0.93f;
+
         // Fell überall nach demselben Muster, damit Schulter und Keule zum Rumpf passen
         Vector3 Hide(Vector3 p, Vector3 n)
         {
             float patch = Coat.Noise(p, 8, 2) - 0.5f;
+            if (shorn) return ShornHide(p, n, stubble);
             var c = Coat.Mix(coat, coat * 1.16f, Coat.Step(0.6f, 1f, n.Y));
             c = Coat.Mix(c, dark, Coat.Step(0.78f, 0.6f, p.Y + 0.07f * patch) * (lamb ? 0.2f : 0.4f)); // zum Bauch hin dunkler
             c = Coat.Mix(c, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.055f, 0.02f, MathF.Abs(p.X)) * (big ? 0.25f : lamb ? 0.35f : 0.6f)); // Aalstrich
@@ -50,6 +58,7 @@ public static partial class AnimalFigures
         Vector3 Body(Vector3 p, Vector3 n)
         {
             var c = Hide(p, n);
+            if (shorn) return Coat.Pelt(c, p, n, new Vector3(0, -0.6f, 1), 0.45f);
             float edge = p.Y - (lamb ? 0.605f : 0.575f) - 0.05f * (Coat.Noise(p, 14) - 0.5f);
             if (n.Y < 0.5f && p.Z < 0.44f + end)
             {
@@ -83,8 +92,8 @@ public static partial class AnimalFigures
         // Hals: setzt tief in der Brust an, damit er sich beim Fressen ohne Lücke senkt; beim Widder dick mit Mähne an der Kehle
         Vector3 Neck(Vector3 p, Vector3 n)
         {
-            var c = ram && !big ? Coat.Mix(dark, coat, Coat.Step(0.2f, 0.9f, n.Y) * 0.35f) : Coat.Mix(Hide(p, n), lamb ? pale : dark, Coat.Step(-0.2f, -0.8f, n.Y) * 0.4f);
-            return Coat.Pelt(c, p, n, new Vector3(0, -1, 0.3f), ram && !big ? 1.25f : 0.8f);
+            var c = shorn ? Hide(p, n) : ram && !big ? Coat.Mix(dark, coat, Coat.Step(0.2f, 0.9f, n.Y) * 0.35f) : Coat.Mix(Hide(p, n), lamb ? pale : dark, Coat.Step(-0.2f, -0.8f, n.Y) * 0.4f);
+            return Coat.Pelt(c, p, n, new Vector3(0, -1, 0.3f), shorn ? 0.45f : ram && !big ? 1.25f : 0.8f);
         }
         if (lamb)
         {
@@ -97,7 +106,7 @@ public static partial class AnimalFigures
             b.Beam(Joint.Neck, new(0, 0.785f, -0.25f), new(0, 0.97f, -0.405f), 0.24f * thick, 0.115f, 0.15f * thick, Neck);
             b.Beam(Joint.Neck, new(0, 0.905f, -0.365f), H(0, 0.03f, -0.01f), 0.184f * thick, 0.095f, 0.115f * thick, Neck);
         }
-        if (ram && !big)
+        if (ram && !big && !shorn)
         {
             // Fransen an Kehle, Brust und Halsansatz
             b.Beam(Joint.Neck, new(0, 0.8f, -0.44f), new(0, 0.99f, -0.565f), 0.18f, 0.05f, 0.055f, Neck);
@@ -160,7 +169,7 @@ public static partial class AnimalFigures
         // Beine: Schulter und Keule als Platten außen am Rumpf, darunter gerade Läufe mit hellen Stiefeln, vorn ein dunkler Streif
         Vector3 Plate(Vector3 p, Vector3 n)
         {
-            var c = Coat.Mix(Hide(p, n), dark, Coat.Step(0.66f, 0.54f, p.Y) * (lamb ? 0.05f : 0.2f));
+            var c = Coat.Mix(Hide(p, n), dark, Coat.Step(0.66f, 0.54f, p.Y) * (lamb ? 0.05f : shorn ? 0.35f : 0.2f));
             return Coat.Pelt(MathF.Abs(n.X) < 0.5f ? c * 1.12f : c, p, n, new Vector3(0, -1, 0.4f), 0.9f);
         }
         Vector3 LegCoat(Vector3 p, Vector3 n)
@@ -200,6 +209,6 @@ public static partial class AnimalFigures
         return b.Build(new Gait(GaitKind.Walker)
         {
             LegLength = 0.74f, Stride = 1.05f, Graze = lamb ? (-1.88f, 0.9f) : (-1.8f, 0.95f), GrazeDrop = lamb ? 0 : ram ? 0.04f : 0.09f, RunNeck = -0.4f, TailSwing = lamb ? 0.55f : 0.3f, TailRun = lamb ? 0.8f : 0.3f, Flex = 0.09f, Strike = StrikeKind.Butt,
-        }, Livestock.Scale(variant) * (float)Breeds.Of(EntityKind.Sheep, breed)!.Size);
+        }, size);
     }
 }

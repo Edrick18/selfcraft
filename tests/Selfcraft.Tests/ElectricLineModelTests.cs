@@ -16,7 +16,7 @@ public static class ElectricLineModelTests
     private static readonly ushort[] LampIds = [.. ElectricLamps.Kinds.SelectMany(k => Enumerable.Range(0, k.Variants).Select(n => (ushort)(k.First + n)))];
     private static readonly ushort[] Own = [.. AllCables, .. Switches, .. Batteries, .. LampIds];
 
-    private static int StrandTile(int kind) => kind switch { 0 => Electrics.TileCopperWire, 1 => Electrics.TileCloth, _ => Electrics.TileSheath };
+    private static int StrandTile(int kind) => kind switch { 0 => Electrics.TileCopperWire, 1 => Electrics.TileCloth, 3 => Selfcraft.Core.Content.SteelTiles.Tile(Selfcraft.Core.Content.SteelTiles.Sheath), _ => Electrics.TileSheath };
 
     private static string Name(ushort id) => $"{BlockRegistry.Get(id).Key} ({id})";
 
@@ -337,7 +337,7 @@ public static class ElectricLineModelTests
                     2 => ElectricLamps.Place(map, at, ElectricLamps.Kinds[rng.Next(3)].First, rng.Next(4), rng.Next(6)),
                     3 when Enumerable.Range(0, 4).Select(f => Facings.Make(BlockIds.PowerSwitch, f)).FirstOrDefault(s => Cables.Holds(map, at, s)) is > 0 and var s
                         => Electrics.With(s, rng.Next(2) == 0),
-                    _ => Cables.Place(map, at, Cables.Kinds[rng.Next(3) == 0 ? rng.Next(3) : seed % 3].First, rng.Next(4), rng.Next(6)),
+                    _ => Cables.Place(map, at, Cables.Kinds[rng.Next(3) == 0 ? rng.Next(Cables.Kinds.Length) : seed % Cables.Kinds.Length].First, rng.Next(4), rng.Next(6)),
                 };
                 if (id is not { } part) continue;
                 map.SetBlock(at, part);

@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Content;
 /// <summary>
 /// Paket Water (4): die Gießkanne (Kennungen in <see cref="WaterCans"/>), die späteren Fische (<see cref="WaterFish"/>) und die Wildblumen (<see cref="WildFlowers"/>).
 /// </summary>
-public sealed class WaterPack : ContentPack
+public sealed partial class WaterPack : ContentPack
 {
     public override ContentId Id => ContentId.Water;
 
@@ -38,9 +38,9 @@ public sealed class WaterPack : ContentPack
 
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => WaterArt.Texel(index, x, y);
 
-    public override IReadOnlyList<Meshing.ModelBox>? ItemForm(ushort id) => WildFlowers.Is(id) ? Meshing.Models.WildFlowerForm(id) : WaterFish.Form(id);
+    public override IReadOnlyList<Meshing.ModelBox>? ItemForm(ushort id) => WildFlowers.Is(id) ? Meshing.Models.WildFlowerForm(id) : IsField(id) ? Meshing.Models.FieldForm(id) : WaterFish.Form(id);
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, [WaterCans.Raw, WaterCans.Empty, WaterCans.Full]), .. WaterFish.Stacks()];
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, [WaterCans.Raw, WaterCans.Empty, WaterCans.Full]), .. WaterFish.Stacks(), .. FieldStacks()];
 
     public override IEnumerable<ushort> WholeStacks() => [.. WaterFish.Whole(), .. WildFlowers.All.Select(f => f.Id)];
 
@@ -49,12 +49,12 @@ public sealed class WaterPack : ContentPack
         WaterCans.Raw => "Aus Ton geformt; in der Brenngrube wird sie dicht.",
         WaterCans.Empty => "Am Wasser mit Rechtsklick füllen. Eine Füllung reicht 32 Sekunden.",
         WaterCans.Full => "Rechte Taste halten gießt: Das Feld unter dem Blick wird in zwei Sekunden nass, die vier daneben langsamer. Löscht auch Feuer.",
-        _ => WaterFish.Is(id) ? FishItems.Help(id) : WildFlowerUses.Source(id),
+        _ => WaterFish.Is(id) ? FishItems.Help(id) : IsField(id) ? FieldItems.Help(FieldMachines.Is(id) ? Facings.Base(id) : id) : WildFlowerUses.Source(id),
     };
 
     public override string? Uses(ushort id) => WildFlowerUses.Use(id);
 
-    public override bool Explains(ushort id) => WaterCans.Is(id) || WaterFish.Is(id) || WildFlowers.Is(id);
+    public override bool Explains(ushort id) => WaterCans.Is(id) || WaterFish.Is(id) || WildFlowers.Is(id) || IsField(id);
 
     public override IEnumerable<LexiconPage> Pages()
     {
@@ -68,7 +68,8 @@ public sealed class WaterPack : ContentPack
             LexiconPart.Recipes(WaterCans.Raw),
             LexiconPart.Show(WaterCans.Raw, WaterCans.Empty));
         yield return WildFlowerUses.Page(FirstRecipe);
+        foreach (var page in FieldPages()) yield return page; // WaterPack.Fields.cs
     }
 
-    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.WaterUse(player, pos, block, sneak);
+    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UseFieldMachine(player, pos, block) || server.WaterUse(player, pos, block, sneak);
 }

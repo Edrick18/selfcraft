@@ -130,6 +130,15 @@ internal static partial class PlayerShapes
                 }
                 continue;
             }
+            if (j.Style == JewelStyle.Watch) // Band rundum, Gehäuse und Zifferblatt auf dem Handrücken
+            {
+                Around(-0.516f, -0.488f, 0.004f, accent, 0.5f);
+                float wx = a - 0.004f + g + 0.004f;
+                b.Box(side * wx - 0.006f, side * wx + 0.013f, -0.524f, -0.48f, -0.033f, 0.011f, main, 0.2f);
+                b.Box(side * wx + (side > 0 ? 0.012f : -0.017f), side * wx + (side > 0 ? 0.017f : -0.012f), -0.519f, -0.485f, -0.028f, 0.006f, Stuff(JewelStuff.Dial), 0.05f);
+                b.Box(side * wx, side * wx + 0.008f, -0.505f, -0.499f, -0.038f, -0.032f, main.Lightened(0.15f), 0.2f);
+                continue;
+            }
             bool wide = j.Key == "bronze_armlet";
             Around(-0.522f, wide ? -0.47f : -0.496f, 0.008f, main, 0.2f);
             Around(-0.514f, -0.506f, 0.011f, main.Lightened(0.2f), 0.2f);
@@ -159,6 +168,18 @@ internal static partial class PlayerShapes
             float out_ = (wide + 0.34f) / 2;
             foreach (var (x, y) in new (float, float)[] { (-0.32f, out_), (0, out_), (0.32f, out_), (-out_, 0.2f), (-out_, -0.2f), (out_, 0.2f), (out_, -0.2f) })
                 rings.Add(new ArmRing(0.2f, 0.396f, 0.424f, accent, 0.3f, Height: 0.2f, X: x, Y: y, Only: 1));
+            return;
+        }
+        if (j.Style == JewelStyle.Watch)
+        {
+            float top = (wide + 0.3f) / 2;
+            rings.Add(new ArmRing(wide + 0.3f, 0.393f, 0.417f, accent, 0.5f, Only: 1));
+            rings.Add(new ArmRing(0.62f, 0.386f, 0.424f, main, 0.2f, Height: 0.24f, X: 0, Y: top + 0.06f, Only: 1));
+            rings.Add(new ArmRing(0.5f, 0.39f, 0.42f, Stuff(JewelStuff.Dial), 0.05f, Height: 0.06f, X: 0, Y: top + 0.2f, Only: 1));
+            // Zeiger und Krone
+            rings.Add(new ArmRing(0.05f, 0.393f, 0.406f, new Color(0.08f, 0.08f, 0.1f), 0, Height: 0.03f, X: 0, Y: top + 0.24f, Only: 1));
+            rings.Add(new ArmRing(0.17f, 0.404f, 0.407f, new Color(0.08f, 0.08f, 0.1f), 0, Height: 0.03f, X: 0.08f, Y: top + 0.24f, Only: 1));
+            rings.Add(new ArmRing(0.1f, 0.402f, 0.409f, main.Lightened(0.15f), 0.2f, Height: 0.1f, X: 0.34f, Y: top + 0.06f, Only: 1));
             return;
         }
         bool thick = j.Key == "bronze_armlet";

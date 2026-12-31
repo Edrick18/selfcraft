@@ -118,6 +118,8 @@ public static partial class Models
             case BoatKind.Steamer: BuildSteamer(yard); break;
             case BoatKind.Electric: BuildElectric(yard); break;
             case BoatKind.Foil: BuildFoil(yard); break;
+            case BoatKind.Rubber: BuildRubber(yard); break; // Content/Late
+            case BoatKind.Hover: BuildHover(yard); break;
             default: BuildRowBoat(yard); break;
         }
         return yard.Launch();

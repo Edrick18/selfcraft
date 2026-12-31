@@ -96,6 +96,7 @@ public static partial class Lexicon
         parts.AddRange(HealTeaParts(heals));     // Guides.HealBrews.cs: Heilkräutertee im Kochtopf
         parts.AddRange(HealBrewParts(heals));    // Guides.HealBrews.cs: Tinktur und Heiltrank im Fass
         parts.AddRange(OutfitHealParts(heals));  // Guides.Outfit.cs: Kühlkompresse und Sprühverband
+        parts.AddRange(Content.LatePages.HealParts(heals)); // Infusion und Autoinjektor
 
         // Rausch und Wärme: nur, wenn es Heilmittel damit gibt
         var drunk = heals.Where(d => d.Heal!.Alcohol > 0).ToList();

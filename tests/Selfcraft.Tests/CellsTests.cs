@@ -442,6 +442,7 @@ public static class CellsTests
         g.Put(y.Drive, 0, S(Cell));
         g.Wait(() => g.Slots(y.Drive)[0].Extra > 0, "Kennung");
         int key = g.Slots(y.Drive)[0].Extra;
+        g.Server.AirTemperatureForTest = 15; // 60 Tage später friert es sonst am Bauplatz, und Gefrorenes hält
         g.Server.StoreForTest(y.Board, S(ItemIds.RawMeat, 200));
         g.Wait(() => g.Server.CellForTest(key) is [{ Id: ItemIds.RawMeat, Count: 200, Data: > 0 }], "das Fleisch bekommt ein Datum");
         g.Server.PassDaysForTest(60);

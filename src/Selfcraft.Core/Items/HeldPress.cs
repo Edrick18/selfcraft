@@ -28,6 +28,7 @@ public sealed class HeldPress
     {
         if (held == 0 || block == BlockIds.Air) return false;
         if (BerryBushes.IsRipe(block) || block == BlockIds.GrapeVineRipe) return true; // pflücken
+        if (FieldMachines.HasShaft(block)) return FieldItems.IsSheaf(held) || held == FieldItems.Reaper;
         if (Soil.IsFarmland(block)) return Farming.PlantedBy(held) is not null || Nutrients.IsFertilizer(held);
         var kind = ContainerRules.KindOf(block);
         return kind switch

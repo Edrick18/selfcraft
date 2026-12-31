@@ -4,7 +4,7 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Help;
 
-/// <summary>Lexikon: „Boote“ mit Setzen, Bauen, Fahren, Segeln, Laderaum und allen acht Booten. Zahlen und Werkstoffe aus <see cref="Boats"/>.</summary>
+/// <summary>Lexikon: „Boote“ mit Setzen, Bauen, Fahren, Segeln, Laderaum und allen Booten. Zahlen und Werkstoffe aus <see cref="Boats"/>.</summary>
 public static partial class Lexicon
 {
     private static IEnumerable<LexiconPage> BoatsPages()
@@ -49,9 +49,10 @@ public static partial class Lexicon
                     $"R im Sitzen oder Umschalt+Rechtsklick auf das Boot öffnet den Laderaum. {ListNames(Boats.All.Where(b => b.Storage == 0))} haben keinen.",
                     "Was darin liegt, bleibt beim Boot, auch wenn du das Spiel verlässt."),
                 .. BoatEngineParts(),
+                .. HoverParts(), // Content/Late
                 .. BoatNetParts(),
                 .. SounderParts(),
-                LexiconPart.Heading("Die acht Boote"),
+                LexiconPart.Heading("Alle Boote"),
                 LexiconPart.Table([
                     "Boot|Zeit|Plätze|Laderaum|Blöcke je Sekunde",
                     .. Boats.All.Select(b => $"{b.Name}|{EpochName(b.Epoch)}|{b.SeatsAtFirst}|{(b.Storage == 0 ? "–" : $"{b.Storage} Felder")}|{b.Speed:0.#}")]),
@@ -64,13 +65,13 @@ public static partial class Lexicon
                 .. BoatIceParts(),
                 LexiconPart.Heading("Wieder mitnehmen"),
                 LexiconPart.List(
-                    "Floß und nackter Kiel: Ein Linksklick hebt sie auf.",
+                    "Floß, Schlauchboot und nackter Kiel: Ein Linksklick hebt sie auf.",
                     $"Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {ItemRegistry.Get(ItemIds.CrankSaw).Name} oder {ItemRegistry.Get(ItemIds.Chainsaw).Name}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.",
                     "Es darf niemand darin sitzen, der Laderaum und alle Truhen müssen leer sein, und kein Tier darf mehr angebunden sein."),
-                .. Makeable([.. BoatItems.Ids, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]),
+                .. Makeable([.. BoatItems.Ids, Content.LateIds.RubberBoat, Content.LateIds.Hovercraft, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]),
                 LexiconPart.See("guide:bootsausbau", "guide:angeln", "guide:karren", "guide:gewaesser", "guide:fluesse", "guide:wetter", "guide:mehrspieler"),
             ],
-            [.. BoatItems.Ids, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]);
+            [.. BoatItems.Ids, Content.LateIds.RubberBoat, Content.LateIds.Hovercraft, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]);
     }
 
     /// <summary>Wofür dieses Boot gut ist, in einem Satz.</summary>
@@ -84,6 +85,8 @@ public static partial class Lexicon
         BoatKind.Steamer => "fährt unabhängig vom Wind, solange jemand heizt, und nimmt fünf Leute und viel Ladung mit. Auf schmalen Flüssen ist es zu groß.",
         BoatKind.Electric => "schnell und wendig, für vier. Es ist so leise, dass die Fische nicht vor ihm fliehen, also das Boot für Angler. Braucht eine Ladesäule.",
         BoatKind.Foil => "das schnellste. In voller Fahrt hebt es sich aus dem Wasser; es braucht viel Platz zum Wenden und eine Ladesäule.",
+        BoatKind.Rubber => "passt zusammengepackt in ein Feld und ist fertig, sobald es im Wasser liegt. Die Riemen sind dran, ein Linksklick packt es wieder ein.",
+        BoatKind.Hover => "schwebt über Wasser, Eis, Sand und Wiese und kommt über Stufen von einem Block. Dafür rutscht es in der Kurve und braucht auch im Stand Strom.",
         _ => "",
     };
 

@@ -4,6 +4,7 @@ using Godot;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Figures;
+using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
@@ -36,6 +37,10 @@ public partial class EntityRenderer
         public required Vector3 Back { get; init; }
 
         public MeshInstance3D? Plow { get; set; }
+
+        /// <summary>Statt des Pflugs die Sämaschine oder Mähmaschine; sie hängt als Kind an <see cref="Plow"/>.</summary>
+        public FieldGear? Gear { get; set; }
+        public DraftWork Work { get; set; }
         public MeshInstance3D? Bar { get; set; }
         public MeshInstance3D? Ropes { get; set; }
 
@@ -63,6 +68,9 @@ public partial class EntityRenderer
     public (Vec3d At, bool InSoil)? PlowSeen(int animal) => _teams.TryGetValue(animal, out var t) && t.Plow is not null
         ? (t.At - Draft.Ahead(t.Heading) * Draft.ShareBehind(HalfOf(animal)), t.Lift < 0.3f) : null;
 
+    /// <summary>Für den Probelauf: die Sämaschine oder Mähmaschine hinter diesem Tier.</summary>
+    public FieldGear? GearSeen(int animal) => _teams.TryGetValue(animal, out var t) ? t.Gear : null;
+
     /// <summary>Für den Probelauf: Hängt der Karren sichtbar an diesem Tier?</summary>
     public bool CartHitched(int animal) => _teams.TryGetValue(animal, out var t) && t.Bar is not null && t.Ropes?.Mesh is not null;
 
@@ -71,7 +79,7 @@ public partial class EntityRenderer
     {
         foreach (var (id, t) in _teams)
         {
-            if (t.Plow is null || !_client.Entities.TryGetValue(id, out var e) || e.Harness is not { Work: DraftWork.Plow } h || h.LedBy != player) continue;
+            if (t.Plow is null || !_client.Entities.TryGetValue(id, out var e) || e.Harness is not { } h || !FieldMachines.HasGrip(h.Work) || h.LedBy != player) continue;
             var origin = t.At.ToBlockPos();
             var corner = _renderer.ToLocal(origin);
             Vec3d Hand(float side)
@@ -95,7 +103,8 @@ public partial class EntityRenderer
             var from = eye - (t.At - Draft.Ahead(t.Heading) * Draft.ShareBehind(HalfOf(id))) with { Y = t.GroundY };
             double s = Math.Sin(t.Heading), c = Math.Cos(t.Heading);
             Vec3d Turned(Vec3d v) => new(v.X * c - v.Z * s, v.Y, v.X * s + v.Z * c);
-            if (GameClient.RayBox(Turned(from), Turned(dir), new Vec3d(-0.4, -0.1, -1.1), new Vec3d(0.4, 1.15, 1.2)) is { } d && d <= reach && (best is null || d < best.Value.Far)) best = (id, d);
+            double half = t.Gear is null ? 0.4 : 1.65;
+            if (GameClient.RayBox(Turned(from), Turned(dir), new Vec3d(-half, -0.1, -1.1), new Vec3d(half, 1.2, 1.2)) is { } d && d <= reach && (best is null || d < best.Value.Far)) best = (id, d);
         }
         return best?.Id;
     }
@@ -115,7 +124,7 @@ public partial class EntityRenderer
             if (v.Animal is { } rig && v.Species is { } species && Pulls(id)) ShowTeam(id, v, rig, species, delta, eye);
     }
 
-    private bool Pulls(int id) => _carts.ContainsKey(id) || _client.Entities.TryGetValue(id, out var e) && e.Harness is { Work: DraftWork.Plow };
+    private bool Pulls(int id) => _carts.ContainsKey(id) || _client.Entities.TryGetValue(id, out var e) && e.Harness is { } h && FieldMachines.HasGrip(h.Work);
 
     private void Unhitch(int id)
     {
@@ -142,7 +151,7 @@ public partial class EntityRenderer
         if (_carts.TryGetValue(id, out int cartId) && _visuals.TryGetValue(cartId, out var cart))
         {
             Drop(t.Plow);
-            t.Plow = null;
+            (t.Plow, t.Gear, t.Work) = (null, null, DraftWork.None);
             if (t.Bar is null) AddChild(t.Bar = new MeshInstance3D { Mesh = _barMesh ??= MeshOf(Models.CartBar) });
             bar = new Transform3D(new Basis(Vector3.Up, cart.Yaw), _renderer.ToLocal(cart.Current + Draft.Ahead(cart.Yaw) * Models.CartPoleAhead + new Vec3d(0, Models.CartPoleUp, 0)));
             t.Bar.Transform = bar;
@@ -153,10 +162,20 @@ public partial class EntityRenderer
         {
             Drop(t.Bar);
             t.Bar = null;
-            if (t.Plow is null) AddChild(t.Plow = new MeshInstance3D { Mesh = _plowMesh ??= MeshOf(Models.PlowParts) });
+            var team = _client.Entities[id];
+            var work = team.Harness!.Work;
+            if (t.Plow is null || t.Work != work)
+            {
+                Drop(t.Plow);
+                t.Work = work;
+                t.Gear = work == DraftWork.Plow ? null : new FieldGear(work == DraftWork.Drill ? FieldItems.Drill : FieldItems.Reaper);
+                AddChild(t.Plow = new MeshInstance3D { Mesh = t.Gear is null ? _plowMesh ??= MeshOf(Models.PlowParts) : null });
+                if (t.Gear is { } fresh) t.Plow.AddChild(fresh);
+            }
             t.Plow.Transform = PlacePlow(id, t, moved, delta, near);
             t.Plow.Visible = near;
-            ItemMeshes.SetLight(t.Plow, v.SkyLight, v.BlockLight);
+            if (t.Gear is null) ItemMeshes.SetLight(t.Plow, v.SkyLight, v.BlockLight);
+            else if (near) t.Gear.Step(t.Way, t.Lift, team.FieldLoad, v.SkyLight, v.BlockLight);
             bar = t.Plow.Transform * new Transform3D(Basis.Identity, new Vector3(0, Models.PlowBarUp, -Models.PlowBarAhead));
         }
 
@@ -230,6 +249,12 @@ public partial class EntityRenderer
         double speed = moved / Math.Max(delta, 1e-4);
         float work = (1 - t.Lift) * (float)Math.Min(1, speed);
         float jolt = work * (0.6f * MathF.Sin((float)(t.Way * 5.3)) + 0.4f * MathF.Sin((float)(t.Way * 12.7)));
+        if (t.Gear is not null) // auf Rädern: sie rollt, statt durch die Erde zu rucken; ausgehoben werden nur Schare und Messer
+        {
+            if (work > 0.5f && near && t.Work == DraftWork.Drill) Throw(id, t, at, speed * 0.5, delta);
+            return new Transform3D(new Basis(Vector3.Up, (float)t.Heading) * new Basis(Vector3.Right, t.Pitch * 0.5f + 0.004f * jolt) * new Basis(Vector3.Back, 0.006f * work * MathF.Sin((float)(t.Way * 3.1))),
+                _renderer.ToLocal(at with { Y = t.GroundY }) + new Vector3(0, 0.5f / 16, 0));
+        }
         if (work > 0.5f && near) Throw(id, t, at, speed, delta);
         var basis = new Basis(Vector3.Up, (float)t.Heading) * new Basis(Vector3.Right, t.Pitch + 0.02f * jolt - 0.05f * t.Lift) * new Basis(Vector3.Back, 0.03f * work * MathF.Sin((float)(t.Way * 3.1)));
         var pos = _renderer.ToLocal(at with { Y = t.GroundY }) + new Vector3(0, t.Lift * (Models.PlowDeep + 0.05f) + 0.012f * jolt, 0);

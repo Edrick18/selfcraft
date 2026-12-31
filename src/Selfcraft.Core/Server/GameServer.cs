@@ -289,8 +289,8 @@ public sealed partial class GameServer : IDisposable
         LoadWorkpieces(storage);
         LoadBlockTimers(storage);
         LoadWires(storage);
+        LoadOrders(storage); // vor den Paketen: Die laufenden Maschinen (Paket Steel) suchen ihren Auftrag
         LoadContentWorld(storage.LoadContent()); // Inhaltspakete
-        LoadOrders(storage);
         LoadAnimals(storage);
         LoadSoil(storage);
         LoadBushes(storage); // GameServer.Berries.cs
@@ -929,6 +929,7 @@ public sealed partial class GameServer : IDisposable
         if (left == BlockIds.Construct) return; // der Rahmen trägt weiter, was auf dem Block steht
         if (drill is { } ahead) DrillOn(s, pos, current, ahead);
         EpochWork(s, pos, current, tool, late); // Akkugeräte (Content/Epochs)
+        if (tool?.Form == ToolForm.Machete && !s.Sneaking) Slash(s, pos, current); // Content/Late
         // Werkzeug-Varianten: die Sichel schneidet nur eine, die Sense mäht weiter
         if (tool?.Kind == ToolKind.Scythe && tool.Form is not (ToolForm.Sickle or ToolForm.Brushcutter) && Mowable(current)) Mow(s, pos, current, tool);
         if (tool?.Form == ToolForm.BroadShovel && def.Material == BlockMaterial.Soil) DigBeside(s, pos, tool);
@@ -1048,7 +1049,9 @@ public sealed partial class GameServer : IDisposable
         RemoveFurnishPartner(pos, removed); // Paket Furnish: großer Trog, Puppe, Bilder
         RemoveHomePartner(pos, removed); // Paket Homeware: Bildteppiche, Läden
         RemoveHousePartner(pos, removed); // Paket House: Wanne, Dusche, Standuhr, hohe Lampen
+        RemoveSteelPartner(pos, removed); // Paket Steel: Lagerbock und Konverter
         RemoveGardenPartner(pos, removed); // Paket Garden: Brunnen, Sonnenschirm
+        RemoveWoolPartner(pos, removed); // Paket Wool: Webstühle und Maschinen
         if (!Doors.IsDoor(removed)) return;
         var other = pos.Offset(0, Doors.PartnerOffset(removed), 0);
         if (!Doors.IsDoor(_world.GetBlock(other))) return;
@@ -1163,7 +1166,7 @@ public sealed partial class GameServer : IDisposable
             return;
         }
         bool ok = !s.Dead && slot < Inventory.FirstContent && WorldConstants.IsInsideHeight(pos.Y) && _world.HasChunk(pos.Chunk)
-                  && BlockRegistry.GivesWay(current) && InReach(s, pos) && (HasNeighbor(pos) || Waterlife.IsAfloat(s.Inventory[slot].Id) || Nature.Swims(s.Inventory[slot].Id));
+                  && BlockRegistry.GivesWay(current) && InReach(s, pos) && (HasNeighbor(pos) || FloatsHere(s.Inventory[slot].Id, pos) || Waterlife.IsAfloat(s.Inventory[slot].Id) || Nature.Swims(s.Inventory[slot].Id));
 
         var stack = ok ? s.Inventory[slot] : ItemStack.Empty;
         ok = ok && !stack.IsEmpty && BlockRegistry.Exists(stack.Id) && BlockRegistry.Get(stack.Id).Render != RenderKind.Invisible;
@@ -1175,13 +1178,14 @@ public sealed partial class GameServer : IDisposable
         // Die Destille steht auf der Feuerstelle (die kein voller Block ist) und nur dort
         bool still = ok && (stack.Id == BlockIds.Still || Larder.IsSaltPan(stack.Id)); // ebenso die Siedepfanne
         bool light = ok && (stack.Id is BlockIds.Torch or BlockIds.TorchUnlit || Lamps.IsOil(stack.Id) || Lamps.Is(stack.Id) || TorchHolders.Is(stack.Id)); // sucht sich Boden, Wand oder Decke
-        ok = ok && (still || light || Content.TimberworkPack.IsBanner(stack.Id) || HomeIds.IsRailing(stack.Id) || HouseIds.Is(stack.Id) || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Nature.Swims(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
+        ok = ok && (still || light || FloatsHere(stack.Id, pos) || Content.TimberworkPack.IsBanner(stack.Id) || HomeIds.IsRailing(stack.Id) || HouseIds.Is(stack.Id) || !BlockRegistry.Get(stack.Id).NeedsSupport || Chiseled.Supports(_world, pos.Offset(0, -1, 0)) || Waterlife.Is(stack.Id) || Waterlife.IsAfloat(stack.Id) || Nature.Swims(stack.Id) || Rails.Is(stack.Id) && Rails.Carries(_world, pos.Offset(0, -1, 0)));
         ok = ok && (!DyeItems.IsPicked(stack.Id) && !Content.WildFlowers.Is(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // gepflückte Blumen wachsen nur auf Erde und Gras
         ok = ok && (!TreeSeeds.IsSapling(stack.Id) || Soil.CanPlant(_world.GetBlock(pos.Offset(0, -1, 0)))); // Setzlinge ebenso
         ok = ok && (stack.Id != Content.FloraIds.Papyrus || !BlockRegistry.IsLiquid(current)); // Paket Flora: im Wasser stünde er in einem trockenen Loch
-        if (ok && still && ContainerRules.KindOf(_world.GetBlock(pos.Offset(0, -1, 0))) != ContainerKind.Campfire)
+        if (ok && still && !StillStand.Carries(stack.Id, _world.GetBlock(pos.Offset(0, -1, 0))))
         {
-            s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Die {ContainerRules.Title(ContainerRules.KindOf(stack.Id))} gehört auf eine Feuerstelle."));
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, stack.Id == BlockIds.Still ? "Die Destille gehört auf eine Feuerstelle oder einen Kochherd."
+                : $"Die {ContainerRules.Title(ContainerRules.KindOf(stack.Id))} gehört auf eine Feuerstelle."));
             ok = false;
         }
         if (ok && (BlockRegistry.IsSolid(stack.Id) || Doors.IsDoor(stack.Id) || Sleeping.Of(stack.Id) is not null) && BandHeadroomRefusal(pos) is { } noRoom)
@@ -1254,7 +1258,7 @@ public sealed partial class GameServer : IDisposable
             return;
         }
         // Bett und Schlafsack sind zwei Blöcke lang: das Kopfteil kommt in Blickrichtung dahinter und braucht ebenso Platz und festen Grund
-        if (Sleeping.Of(stack.Id) is { HeadFirst: not 0 } sleeper && !CanPlaceBedHead(pos, Doors.FacingFromYaw(s.Yaw), sleeper.OtherLevel != 0))
+        if (Sleeping.Of(stack.Id) is { HeadFirst: not 0 } sleeper && !CanPlaceBedHead(pos, Doors.FacingFromYaw(s.Yaw), sleeper.OtherLevel != 0, stack.Id))
         {
             var (bx, bz) = Facings.Dir(Doors.FacingFromYaw(s.Yaw));
             s.Conn.Send(new BlockChangedMsg(pos, current));
@@ -1290,10 +1294,11 @@ public sealed partial class GameServer : IDisposable
             }
         }
         // Kabel, Schalter, Türantrieb und elektrische Lampen: an die angeklickte Fläche, sonst wo Halt ist
-        if (Meadow.PlacesItself(stack.Id) || HouseIds.Is(stack.Id) || Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || FurnishIds.PlacesItself(stack.Id) || HomeIds.PlacesItself(stack.Id) || Cabinets.Is(stack.Id) || GardenIds.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || TimberworkPack.Places(stack.Id) || LeadedGlass.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id) || Nature.PlacesItself(stack.Id))
+        if (Meadow.PlacesItself(stack.Id) || HouseIds.Is(stack.Id) || Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || FurnishIds.PlacesItself(stack.Id) || HomeIds.PlacesItself(stack.Id) || Cabinets.Is(stack.Id) || GardenIds.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || Content.Wool.WoolIds.Is(stack.Id) || TimberworkPack.Places(stack.Id) || LeadedGlass.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id) || Nature.PlacesItself(stack.Id) || SteelIds.PlacesItself(stack.Id))
         {
             string refusal;
             lit = HouseIds.Is(stack.Id) ? HousePlaceFor(s, pos, stack.Id, face, out refusal) // Paket House
+                : Content.Wool.WoolIds.Is(stack.Id) ? WoolPlaceFor(s, pos, stack.Id, out refusal) // Paket Wool
                 : TimberworkPack.Places(stack.Id) ? TimberPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Timberwork
                 : LeadedGlass.Is(stack.Id) ? LeadedPlaceFor(s, pos, stack.Id, face, out refusal)
                 : Content.FloraIds.IsWildVine(stack.Id) ? VinePlaceFor(pos, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Flora
@@ -1304,6 +1309,7 @@ public sealed partial class GameServer : IDisposable
                 : HomeIds.PlacesItself(stack.Id) ? HomePlaceFor(s, pos, stack.Id, face, out refusal) // Paket Homeware
                 : Cabinets.Is(stack.Id) ? CabinetPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Handcraft
                 : GardenIds.PlacesItself(stack.Id) ? GardenPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Garden
+                : SteelIds.PlacesItself(stack.Id) ? SteelPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), out refusal) // Paket Steel
                 : TrophyIds.IsMount(stack.Id) ? TrophyPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Deko
                 : Shapes.Is(stack.Id) ? PlaceShape(s, pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
                 : Roofs.Is(stack.Id) ? PlaceRoof(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), face, spot, out refusal)
@@ -1342,7 +1348,7 @@ public sealed partial class GameServer : IDisposable
         id = Nature.HayPlaced(TrophyIds.HayPlaced(id, face), face); // Paket Deko: Heuballen an eine Seite gesetzt liegen, altes Heu ebenso
         id = LaidLogs.CanLay(id) ? LaidLogs.Laid(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : MoreWoods.CanLay(id) ? MoreWoods.Placed(id, LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)) : Trees.Placed(id); // gesetzte Stämme gehören zu keinem Baum, mit Umschalt liegen sie
         if (CarvedLogs.Is(id)) id = (ushort)(id + LaidLogs.AxisFor(face, s.Sneaking, s.Yaw)); // geschnitzte Stämme ebenso
-        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id) && !FurnishIds.PlacesItself(id) && !HomeIds.PlacesItself(id) && !Cabinets.Is(id) && !HouseIds.Is(id) && !GardenIds.PlacesItself(id) && !TrophyIds.IsMount(id) && !Content.FloraIds.IsWildVine(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
+        if (Facings.Has(id) && !Electrics.NeedsHold(id) && !Modern.Is(id) && !Stowage.PlacesItself(id) && !FurnishIds.PlacesItself(id) && !HomeIds.PlacesItself(id) && !Cabinets.Is(id) && !HouseIds.Is(id) && !GardenIds.PlacesItself(id) && !Content.Wool.WoolIds.Is(id) && !SteelIds.PlacesItself(id) && !TrophyIds.IsMount(id) && !Content.FloraIds.IsWildVine(id)) id = Facings.Make(Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // zeigt vom Spieler weg
         if (Clutter.Is(id)) id = ClutterPlaced(s, id, face); // Ruinen-Zierat für die Wand: mit dem Rücken an die angeklickte Seite
         if (Electrics.HasShaft(id)) id = Electrics.PlaceShaft(_world, pos, id, Doors.FacingFromYaw(s.Yaw)); // Welle zu Rad, Achse oder Dampfmaschine
         if (PowerNet.BackDriven(id)) id = PowerNet.MachineFor(_world, pos, Facings.Base(id), Doors.FacingFromYaw(s.Yaw)); // Rückseite zur Achse
@@ -1370,6 +1376,7 @@ public sealed partial class GameServer : IDisposable
         PlaceElectricLampTop(pos, id);
         RaisePole(pos, id);
         ModernPlaced(s, pos, id);
+        SteelPlaced(pos, id); // Paket Steel
         StowageLabel(pos, stack); // Paket Chests: die Kiste behält ihr Schild
         BellowsPlaced(pos, stack); // GameServer.Bellows.cs
         if (Meadow.IsFreshBundle(id)) StartBlockTimer(pos, id, BundleHours(pos));

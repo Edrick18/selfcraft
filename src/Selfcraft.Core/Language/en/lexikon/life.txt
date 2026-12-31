@@ -189,6 +189,8 @@ Leinen, sobald Flachs wächst: aus Leinen und Flachszwirn. {0}
 # {0} Outfit(ItemIds.FurHat, ItemIds.FurCoat, ItemIds.FurLeggings,…
 Fell, am wärmsten: aus Rohfell erlegter Tiere und Flachszwirn. {0}
 	Fur, the warmest: made from flax twine and the raw hides of hunted animals. {0}
+Wolle vom Schaf: gestrickt oder genäht fast so warm wie Fell, in jeder Farbe. Nass trocknet sie langsam.
+	Wool from sheep: knitted or sewn, almost as warm as fur, in every color. When wet it dries slowly.
 # {0} N(ItemIds.FurVest), {1} N(ItemIds.FurCoat)
 Die {0} ist die sparsame Wahl statt des {1}s.
 	The {0} is the thrifty choice instead of the {1}.
@@ -221,8 +223,8 @@ Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselr
 Nass frierst du eher: Durchnässt fühlt es sich bis zu {0} °C kälter an, beim Trocknen immer weniger.
 	Being wet makes you cold sooner: soaking wet, it feels up to {0} °C colder, less and less as you dry.
 # {0} WetRules.DryHours:0
-Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {0} Spielstunde trocken, am Feuer doppelt so schnell.
-	You dry even while it is raining. With nothing new soaking you, you are dry after about {0} game hour, twice as fast by a fire.
+Du trocknest auch, während es regnet. Ohne neue Nässe bist du nach etwa {0} Spielstunde trocken, am Feuer doppelt so schnell. In Wolle dauert es länger, ganz in Wolle zweieinhalbmal so lang.
+	You dry even while it is raining. With nothing new soaking you, you are dry after about {0} game hour, twice as fast by a fire. In wool it takes longer, two and a half times as long if you wear nothing but wool.
 # {0} string.Join(", ", new[] { Content.Wardrobe.Of("southwester")…
 Kleidung hält Regen ab, das beste Stück zählt: {0}.
 	Clothing keeps off rain, the best piece counts: {0}.

@@ -50,8 +50,12 @@ public sealed partial class GameServer
             if (ContainerAt(target) is not { } c || c.Kind is ContainerKind.Carcass || c.Kind == ContainerKind.PitKiln && c.Lit) return stack;
             if (c.Kind == ContainerKind.Anvil) return FeedAnvil(c, stack); // vor einem Hammerwerk (GameServer.TripHammer.cs)
             if (c.Kind == ContainerKind.RollingMill) return FeedMill(c, stack); // Walzwerk (GameServer.Rolling.cs)
+            if (Content.SteelIds.IsKind(c.Kind)) return FeedSteel(c, stack); // Puddelofen, Konverter (Content/Steel)
             if (c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive) return FeedHive(c, stack); // GameServer.Hives.cs
             if (c.Kind == ContainerKind.Extractor) return FeedExtractor(c, stack); // GameServer.Extractor.cs
+            if (Content.Wool.WoolIds.IsKind(c.Kind)) return FeedWool(c, stack); // GameServer.Wool.cs
+            if (c.Kind == ContainerKind.Thresher) return FeedThresher(c, stack); // GameServer.Threshing.cs
+            if (FeedDevice(c, stack) is { } unfit) return unfit; // Presse, Gestelle, Reuse (GameServer.Outlets.cs)
             if (!c.CanInsert(stack)) return stack;
             var rest = c.Insert(stack);
             if (rest.Count != stack.Count) UpdateViewers(c);
@@ -75,7 +79,7 @@ public sealed partial class GameServer
             if (st.IsEmpty || filter != 0 && st.Id != filter) continue;
             // Erst herausnehmen, dann abgeben: über einen Lagerzugang kann das Stück in dieselbe Truhe zurückkommen
             from.Slots[i] = st.WithCount(st.Count - 1);
-            if (!Deliver(target, st.WithCount(1), intoAir, via).IsEmpty)
+            if (!Deliver(target, HandedOut(from, st).WithCount(1), intoAir, via).IsEmpty)
             {
                 from.Slots[i] = st;
                 continue;
@@ -100,8 +104,8 @@ public sealed partial class GameServer
             foreach (int i in MachineMayReach(pos, src.Pos) ? OutputsOf(src) : [])
             {
                 var st = src.Slots[i];
-                if (st.IsEmpty || !c.CanInsert(st.WithCount(1))) continue;
-                c.Insert(st.WithCount(1));
+                if (st.IsEmpty || !c.CanInsert(HandedOut(src, st).WithCount(1))) continue;
+                c.Insert(HandedOut(src, st).WithCount(1));
                 src.Slots[i] = st.WithCount(st.Count - 1);
                 AfterTaking(src);
                 changed = true;

@@ -162,6 +162,8 @@ Leuchtende Fäden hängen von der Decke, oft über Wasser.
 	Glowing threads hang from the ceiling, often above water.
 Beide sind zu schwach, um Klüftlinge fernzuhalten. Nimm Fackeln oder die Stirnlampe mit.
 	Both are too weak to keep craglings away. Bring torches or the headlamp.
+Aus den Pilzen machst du später Leuchten und Farbe (siehe Pilzleuchte und Leuchtfarbe).
+	Later you make lamps and paint from the mushrooms (see Glowing mushroom lamp and glow paint).
 Sand und Kies
 	Sand and gravel
 Sand, steiniger Sand und Kies sind lose. Sie halten nur, solange etwas unter ihnen liegt. Alles andere bleibt stehen, auch Erde, Lehm und Fels.

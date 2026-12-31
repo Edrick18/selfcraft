@@ -60,9 +60,17 @@ public static partial class Lexicon
                     "Zwischenschritte: Für eine Truhe sägt er aus Stämmen erst Bretter, wenn eine Säge im Lager liegt.",
                     "Werkzeuge, die ein Rezept braucht, nimmt er aus dem Lager und nutzt sie ab: das einfachste zuerst, davon das am meisten abgenutzte.",
                     "Mehrere Fertiger am selben Lager teilen sich die Schritte. Die Liste arbeiten sie von oben nach unten ab, was gerade geht, zuerst."),
+                LexiconPart.Heading("Aufträge an Maschinen"),
+                LexiconPart.List(
+                    "Steht eine Maschine an einer Lagerleitung oder an einem Fertiger, legt er ihr die Zutaten ein, wartet und holt das Ergebnis. Neben einer Truhe allein gehört sie nicht dazu.",
+                    "So arbeiten Mühle, Pochwerk, Sägewerk, Drahtziehbank, Elektroofen, Walzwerk, Drehbank, Presse, Fräse und Bearbeitungszentrum für das Lager. Kraft oder Strom brauchen sie wie sonst auch.",
+                    "Barren für das Walzwerk glüht er vorher im Elektroofen, der muss also auch am Lager stehen.",
+                    "Ketten plant er mit: Aus Erz wird erst ein Barren, daraus Blech oder Draht, daraus das bestellte Gerät.",
+                    "Steht eine Maschine still, sagt es der Auftrag: keine Kraft, kein Strom, belegt. Brichst du ihn ab, kommt alles aus der Maschine zurück ins Lager.",
+                    "Solange sie für das Lager arbeitet, nehmen Greifer und Trichter ihr nichts weg."),
                 LexiconPart.Heading("Was er nicht macht"),
                 LexiconPart.List(
-                    "Schmelzen, Schmieden, Sägen und Ziehen bleiben bei Ofen, Amboss und Maschinen. Ein Auftrag wartet, bis das Blech oder der Draht im Lager liegt.",
+                    "Schmieden bleibt am Amboss, und Öfen mit Feuer beschickst du weiter selbst. Fehlt etwas davon, wartet der Auftrag, bis es im Lager liegt.",
                     "Ausrüstung zerlegt er nicht, und zusammengebaute Rüstungen verbraucht er nicht."),
                 LexiconPart.See("guide:lager", "guide:zellen", "guide:herstellen", "guide:maschinen", "guide:strom"),
             ],

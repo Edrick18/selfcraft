@@ -23,6 +23,7 @@ internal static partial class PlayerShapes
     /// <summary>Helm oder Haube; zurück kommt die Kuppe für eine Helmzier.</summary>
     private static Ring[] LateHelmet(Builder b, Frame f, ArmorStuff stuff, float over)
     {
+        if (ArmorParts.IsSecond(stuff)) return SecondHelmet(b, f, stuff, over); // PlayerModel.ArmorLate.cs
         const FigurePattern none = FigurePattern.None;
         if (stuff == ArmorStuff.ManganeseSteel) // Stahlhelm: hohe Glocke, kurzer Schirm, seitlich und hinten tief und ausgestellt
         {
@@ -154,6 +155,7 @@ internal static partial class PlayerShapes
 
     private static void LateTorso(Builder b, Frame f, float g, ArmorStuff stuff, bool shortHem)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondTorso(b, f, g, stuff, shortHem); return; }
         b.On(Bone.Body, Vector3.Zero);
         float chest = f.ChestDeep + g, waist = f.WaistDeep + g, yoke = f.ChestDeep - 0.012f + g, w = f.Chest + g;
         switch (stuff)
@@ -303,6 +305,7 @@ internal static partial class PlayerShapes
     /// <summary><paramref name="r"/> ist die Armbreite mit Kleidung.</summary>
     private static void LateShoulder(Builder b, float r, int side, ArmorStuff stuff)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondShoulder(b, r, side, stuff); return; }
         switch (stuff)
         {
             case ArmorStuff.ManganeseSteel:
@@ -343,6 +346,7 @@ internal static partial class PlayerShapes
     /// <summary>Ober- (<paramref name="fore"/> falsch) oder Unterarm; <paramref name="r"/> ist die halbe Dicke.</summary>
     private static void LateSleeve(Builder b, float r, int side, ArmorStuff stuff, bool fore)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondSleeve(b, r, side, stuff, fore); return; }
         float y0 = fore ? -0.53f : -0.292f, y1 = fore ? -0.268f : -0.055f, z = r - 0.002f;
         switch (stuff)
         {
@@ -395,6 +399,7 @@ internal static partial class PlayerShapes
 
     private static void LateThigh(Builder b, Frame f, int side, float t, ArmorStuff stuff)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondThigh(b, f, side, t, stuff); return; }
         float w = f.Thigh + t, d = f.ThighDeep + t;
         switch (stuff)
         {
@@ -435,6 +440,7 @@ internal static partial class PlayerShapes
 
     private static void LateKnee(Builder b, Frame f, int side, float t, ArmorStuff stuff)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondKnee(b, f, side, t, stuff); return; }
         float w = f.Thigh - 0.011f + t, d = f.ThighDeep - 0.012f + t;
         OnShin(b, f, side);
         switch (stuff)
@@ -468,6 +474,7 @@ internal static partial class PlayerShapes
 
     private static void LateShin(Builder b, Frame f, int side, float t, ArmorStuff stuff)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondShin(b, f, side, t, stuff); return; }
         float w = f.Thigh - 0.011f + t, d = f.ThighDeep - 0.012f + t;
         switch (stuff)
         {
@@ -513,6 +520,7 @@ internal static partial class PlayerShapes
     /// <summary>Ein Stück Ärmel am eigenen Arm, von <paramref name="from"/> bis <paramref name="to"/>.</summary>
     private static void LateRings(List<ArmRing> rings, float wide, float from, float to, ArmorStuff stuff, bool cuff)
     {
+        if (ArmorParts.IsSecond(stuff)) { SecondRings(rings, wide, from, to, stuff, cuff); return; }
         float span = to - from;
         switch (stuff)
         {

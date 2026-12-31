@@ -103,10 +103,10 @@ public static partial class Sounds
         foreach (var part in parts)
             switch (ArmorParts.Info(part.Id)?.Form)
             {
-                case ArmorForm.Leather or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic: leather++; break;
+                case ArmorForm.Leather or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic or ArmorForm.Diving: leather++; break;
                 case ArmorForm.Lamellar when ArmorParts.Info(part.Id)!.Stuff == ArmorStuff.Wood: leather++; break; // Holz klingt nicht nach Blech
                 case ArmorForm.Chain or ArmorForm.Scale: mail++; break;
-                case ArmorForm.Plate or ArmorForm.Lamellar or ArmorForm.Brigandine or ArmorForm.Splinter: plate++; break;
+                case ArmorForm.Plate or ArmorForm.Lamellar or ArmorForm.Brigandine or ArmorForm.Splinter or ArmorForm.Titan: plate++; break;
             }
         int most = System.Math.Max(plate, System.Math.Max(mail, leather));
         if (most == 0) return (Sound.None, 0);

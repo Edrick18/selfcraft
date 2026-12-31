@@ -57,11 +57,11 @@ public static class ElectricTests
             for (int d = 0; d < 6; d++)
                 Assert.True(Cables.MountDir(Cables.Make(kind, d)) == d && Cables.Of(Cables.Make(kind, d)) == kind, $"{kind.Name}: Seite {d}");
         Assert.True(Cables.Kinds.Zip(Cables.Kinds.Skip(1)).All(p => p.Second.Loss < p.First.Loss && p.Second.MaxWatts > p.First.MaxWatts), "bessere Kabel: weniger Verlust, mehr Durchsatz");
-        Assert.True(Cables.Kinds.All(k => k.Loss > 0), "ohne Verlust erst in der Moderne");
+        Assert.True(Cables.Kinds.Take(Cables.Early).All(k => k.Loss > 0) && Cables.Kinds.Skip(Cables.Early).All(k => k.Loss == 0), "ohne Verlust erst in der Moderne");
         foreach (var id in Electrics.IconItems.Where(i => i != BlockIds.ElectricMotor))
             Assert.True(ItemCatalog.RecipesFor(id).Count() == 1, $"{ItemRegistry.Get(id).Name}: ein Rezept");
-        // der Motor hat zwei: das alte und den genaueren Weg über die Werkzeugmaschinen (MachiningItems.cs)
-        Assert.True(ItemCatalog.RecipesFor(BlockIds.ElectricMotor).Select(r => r.Id).Order().SequenceEqual([1209, 3204]), "Elektromotor: genau die Rezepte 1209 und 3204");
+        // der Motor hat drei: das alte, den genaueren Weg über die Werkzeugmaschinen (MachiningItems.cs) und den mit Lagerschalen (Content/Late)
+        Assert.True(ItemCatalog.RecipesFor(BlockIds.ElectricMotor).Select(r => r.Id).Order().SequenceEqual([1209, 3204, 54720]), "Elektromotor: genau die Rezepte 1209, 3204 und 54720");
         Recipes.CheckDistinct();
         // Kein Perpetuum mobile: der Motor braucht mehr, als ein Dynamo aus derselben Kraft macht
         Assert.True(Electrics.MotorWattsPerForce > Electrics.DynamoWattsPerForce && Electrics.MotorWattsPerForce >= Electrics.SteamWattsPerForce, "Motor und Dynamo im Kreis geben nichts dazu");

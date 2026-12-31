@@ -56,11 +56,13 @@ public static class TraderLists
             W("parsnip_seeds", 4, 2, 4), W("compost", 8, 4, 4), W("cheese", 4, 1, 10), W("smoked_cheese", 4, 1, 8),
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_crops", 1, 1, 5), W("clutter_ware_seeds", 1, 1, 4), W("clutter_clay_dishes", 1, 2, 2), W("clutter_handcart", 1, 1, 6), W("clutter_wine_rack", 1, 1, 6),
+            W("raw_wool", 8, 4, 3), // Paket Wool
         ],
         [
             W("bronze_hoe", 1, 1, 5), W("bronze_knife", 1, 1, 6), W("bronze_scythe", 1, 1, 6), W("linen_bag", 1, 2, 1), W("skep", 1, 1, 1),
             W("linen_shoes", 1, 2, 1), W("linen_hood", 1, 2, 1.5), W("linen_trousers", 1, 2, 1.5), W("linen_shirt", 1, 2, 1.5), W("fur_boots", 1, 2, 4),
             W("fur_leggings", 1, 2, 2), W("bowl", 6, 4, 1), W("pumpkin", 4, 5, 1), W("soybean", 16, 5, 1),
+            W("garb_wool_socks", 1, 2, 1.5), W("wool_blanket", 1, 1, 5), // Paket Wool
         ]),
         new(TraderKind.Artisan, "Handwerkshändler", 40, 8, 14, 14,
         [
@@ -114,7 +116,7 @@ public static class TraderLists
             W("tool_belt", 1, 1, 10), W("linen", 2, 8, 6), W("linen_bag", 1, 2, 3), W("armor_helm_padding_linen", 1, 1, 8),
             W("armor_chest_padding_linen", 1, 1, 34), W("armor_thighs_padding_linen", 1, 1, 14), W("armor_forearms_leather_leather", 1, 1, 8),
             W("merchant_bracelet", 1, 1, 2), W("merchant_amulet", 1, 1, 3), W("copper_bracelet", 1, 1, 2), W("leather_bracers", 1, 1, 2), W("blanket_wool", 1, 1, 3),
-            // Garderobe: Wolle gibt es nur hier (Preise nach Vintage Story)
+            // Garderobe: Wollenes (Preise nach Vintage Story)
             W("garb_shepherd_cowl", 1, 2, 2), W("garb_shepherd_tunic", 1, 2, 3), W("garb_shepherd_trousers", 1, 2, 3), W("garb_shepherd_sandals", 1, 2, 2), W("garb_loden_cloak", 1, 1, 5),
             W("garb_merchant_beret", 1, 1, 3), W("garb_merchant_doublet", 1, 1, 4), W("garb_merchant_hose", 1, 1, 4), W("garb_merchant_shoes", 1, 1, 3), W("garb_merchant_belt", 1, 1, 3),
             W("garb_wool_vest", 1, 1, 3), W("garb_wool_shirt", 1, 2, 3), W("garb_wool_trousers", 1, 2, 3), W("garb_wool_jacket", 1, 1, 5), W("garb_wool_scarf", 1, 2, 3),
@@ -122,11 +124,14 @@ public static class TraderLists
             W("garb_cuffed_boots", 1, 1, 5), W("garb_leather_belt", 1, 2, 3), W("garb_jester_cap", 1, 1, 6), W("garb_jester_shoes", 1, 1, 4), W("garb_spectacles", 1, 1, 6),
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_clothes", 1, 1, 7), W("clutter_ware_hats", 1, 1, 6), W("clutter_clothes_pile", 1, 2, 3), W("clutter_fabric_pile", 1, 2, 4), W("clutter_coat_stand", 1, 1, 5),
+            // Paket Wool: Garn und Tuch, wie Zwirn und Leinen
+            W("wool_yarn", 4, 4, 3), W("wool_cloth", 2, 6, 7), W("wool_felt", 2, 4, 8), W("garb_knit_pullover", 1, 2, 4), W("garb_bobble_hat", 1, 2, 2), W("wool_blanket", 1, 1, 9),
         ],
         [
             W("cordage", 6, 5, 1), W("leather", 2, 4, 1), W("copper_ingot", 1, 4, 1), W("linen", 2, 5, 1), W("hide", 4, 4, 1), W("flax_fibers", 16, 3, 1),
             W("feather", 16, 3, 1), W("flax_grain", 16, 3, 1), W("tallow", 4, 3, 1), W("backpack", 1, 1, 8), W("sewing_kit", 1, 2, 2), W("wax_bag", 1, 2, 4),
             W("noble_necklace", 1, 1, 6),
+            W("raw_wool", 16, 4, 1), W("wool_yarn", 6, 5, 1), W("wool_cloth", 2, 5, 1.5), W("wool_felt", 2, 4, 2), // Paket Wool
         ]),
         new(TraderKind.Commodities, "Rohstoffhändler", 30, 6, 8, 8,
         [
@@ -136,6 +141,7 @@ public static class TraderLists
             W("copper_nails", 2, 2, 2), W("fire_clay", 16, 5, 2),
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_ores", 1, 1, 6), W("clutter_ware_hides", 1, 1, 5), W("clutter_pelt_stack", 1, 2, 4), W("clutter_mine_cart", 1, 1, 9), W("clutter_hand_truck", 1, 2, 4), W("clutter_cask_rack", 1, 1, 7),
+            W("raw_wool", 8, 4, 4), W("wool_yarn", 4, 4, 3), // Paket Wool
         ],
         [
             W("metal_parts", 1, 4, 2),
@@ -144,6 +150,7 @@ public static class TraderLists
             W("leather", 2, 4, 1), W("merchant_bracelet", 1, 1, 1), W("merchant_amulet", 1, 1, 1.5),
             // Beutekrüge aus den Ruinen; in Vintage Story ebenfalls über dem Preis des Schatzsuchers: Wer sie hinträgt, verdient daran
             W("explore_jar_supply", 1, 4, 11), W("explore_jar_craft", 1, 4, 9), W("explore_jar_ore", 1, 4, 9), W("explore_jar_tool", 1, 4, 9), W("explore_jar_farm", 1, 4, 9),
+            W("washed_wool", 16, 4, 1.5), W("wool_felt", 2, 3, 2), // Paket Wool
         ]),
         new(TraderKind.Furniture, "Möbelhändler", 25, 5, 14, 14,
         [
@@ -195,6 +202,7 @@ public static class TraderLists
             W("garb_noble_beret", 1, 1, 9), W("garb_noble_shirt", 1, 1, 10), W("garb_noble_breeches", 1, 1, 12), W("garb_noble_shoes", 1, 1, 9), W("garb_silk_gloves", 1, 1, 6),
             W("garb_noble_gown", 1, 1, 16), W("garb_merchant_robe", 1, 1, 15), W("garb_noble_sash", 1, 1, 7), W("garb_golden_mask", 1, 1, 14), W("garb_lily_pin", 1, 1, 8),
             W("garb_falcon_pin", 1, 1, 8), W("garb_garnet_brooch", 1, 1, 10),
+            W("peridot_necklace", 1, 1, 11), W("leaded_bronze_candlestick", 1, 1, 12), // aus seltenen Metallen (Content/Late)
         ],
         [
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),
@@ -202,6 +210,7 @@ public static class TraderLists
             W("honeycomb", 4, 3, 3), W("cheese", 4, 2, 6), W("cup_berry_wine", 1, 2, 4), W("cup_mead", 1, 2, 4),
             W("noble_necklace", 1, 1, 6), W("golden_necklace", 1, 1, 9), W("gold_coronet", 1, 1, 16), W("royal_collar", 1, 1, 12), W("vessel_chthonic", 1, 1, 8),
             W("garb_noble_mantle", 1, 1, 14), W("garb_noble_breeches", 1, 1, 6), W("garb_noble_shoes", 1, 1, 4), W("garb_gold_belt", 1, 1, 12), W("garb_sun_pin", 1, 1, 5),
+            W("electrum_goblet", 1, 1, 12), W("electrum_diadem", 1, 1, 16), W("emerald_bracelet", 1, 1, 12), W("cupronickel_cutlery", 2, 2, 5),
         ]),
         new(TraderKind.SurvivalGoods, "Ausrüstungshändler", 25, 5, 14, 14,
         [

@@ -113,7 +113,7 @@ public static partial class Models
     private static IReadOnlyList<ModelBox> ShownRaw(ushort block, IReadOnlyList<ItemStack> items)
     {
         var list = new List<ModelBox>();
-        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand) return list; // die Teile zeichnet das Spiel in den Formen der Figur
+        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand || Content.SteelIds.Is(block)) return list; // die Teile zeichnet das Spiel in den Formen der Figur, Bad und Barren der SteelRenderer
         if (Content.DecoShelf.Is(block))
         {
             DecoShelfShown(list, block, items); // Paket Deco (Content/Deco/Models.Shelf.cs)
@@ -170,6 +170,7 @@ public static partial class Models
             TankContents(list, block, items); // Models.Stainless.cs
             return list;
         }
+        if (Content.Wool.WoolIds.Is(block)) return list; // Vlies, Garn und Tuch zeichnet das Spiel (WoolRenderer)
         if (Meadow.IsChurn(block)) return list; // Stößel und Butter zeichnet das Spiel (ChurnRenderer)
         if (Hives.Is(block) || Hives.IsExtractor(block))
         {
@@ -218,6 +219,12 @@ public static partial class Models
         {
             OvenContents(list, block, items);
             OvenWood(list, block, items); // Models.HandFed.cs
+            return list;
+        }
+        if (FieldMachines.HasShaft(block)) // Models.Fields.Works.cs
+        {
+            if (FieldMachines.IsThresher(block)) ThresherContents(list, block, items);
+            else WinchContents(list, block, items);
             return list;
         }
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress)

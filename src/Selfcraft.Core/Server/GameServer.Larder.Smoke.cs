@@ -308,17 +308,7 @@ public sealed partial class GameServer
         var held = s.Inventory.SelectedStack;
         if (!held.IsEmpty && HangsRaw(c, held.Id))
         {
-            int left = sneak ? held.Count : 1, before = left;
-            while (left > 0 && HookFor(c, smoke, held) is >= 0 and var hook)
-            {
-                var there = c.Slots[hook];
-                int have = there.IsEmpty ? 0 : there.Count, put = System.Math.Min(left, HookLimit(c, held.Id) - have);
-                var added = held.WithCount(put);
-                smoke.Hours[hook] = have == 0 ? 0 : smoke.Hours[hook] * have / (have + put); // was neu dazukommt, muss erst aufholen
-                c.Slots[hook] = held.WithCount(have + put) with { Data = have == 0 ? held.Data : Farming.MergedData(there, added) };
-                smoke.Raw[hook] = held.WithCount(have + put) with { Data = 0 };
-                left -= put;
-            }
+            int before = sneak ? held.Count : 1, left = HangUp(c, held, before); // GameServer.Outlets.cs
             if (left == before) return false;
             s.Inventory.SetSlot(s.Inventory.Selected, held.WithCount(held.Count - (before - left)));
             return true;

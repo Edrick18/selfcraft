@@ -120,6 +120,10 @@ Bei voller Kraft ein Stück je halbe Sekunde.
 	At full shaft power, one piece every half second.
 Er nimmt aus Truhen, Maschinen und anderen Behältern (bei Maschinen nur aus den Ergebnisfeldern, aus der Esse nur Durchgeglühtes, vom Amboss nur Fertiges vor einem Hammerwerk), aus einem Lagerzugang (nur mit gewählter Sorte) oder lose Dinge am Boden und auf einem Band.
 	It takes from chests, machines and other containers (from machines only out of the output slots, from the forge only what has heated through, from the anvil only finished pieces in front of a trip hammer), from a storage access (only with a type chosen), or loose things on the ground and on a belt.
+Öfen und Gestelle geben ihm nur, was fertig ist: Backofen, Zementationsofen, offener Steinsarg, Waschmaschine, Räucher- und Trockengestell, Reuse, Butterfass und der volle Eimer der Obstpresse. Halbgares, Rohes und Köder bleiben liegen.
+	Ovens and racks only give it what is finished: clay oven, cementation furnace, open stone coffin, washing machine, smoking and drying rack, fish trap, butter churn and the full bucket of the fruit press. Anything half done, raw or bait stays where it is.
+In Obstpresse, Räucher- und Trockengestell, Reuse und Dreschmaschine legt er auch nach.
+	It also refills the fruit press, smoking and drying racks, the fish trap and the threshing machine.
 Im Fenster: „Nur Sorte vom Mauszeiger“. Mit leerem Mauszeiger nimmt er wieder alles.
 	In its window: “Only item from cursor”. With an empty cursor it takes everything again.
 # {0} Content.Thrown.ScrewLift.Demand

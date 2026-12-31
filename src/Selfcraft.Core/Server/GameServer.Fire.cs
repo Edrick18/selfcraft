@@ -619,6 +619,7 @@ public sealed partial class GameServer
         BlockIds.SmokePan => FireRules.IgniteSecondsFire,
         _ when Content.Blasting.Bombs.Of(block) is not null => 1, // Sprengen: Lunte anzünden (auch eine, die ihre verloren hat)
         _ when Content.GardenIds.IsGrill(block) => Content.GardenIds.IsGrillLit(block) ? 0 : FireRules.IgniteSecondsFire, // Paket Garden
+        _ when Content.SteelIds.Is(block) => SteelIgnites(block) ? FireRules.IgniteSecondsFire : 0, // Paket Steel
         _ => ContainerRules.KindOf(block) is ContainerKind.Smelter or ContainerKind.Bloomery or ContainerKind.Forge or ContainerKind.BlastFurnace
             or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery && !IsLitBlock(block) ? FireRules.IgniteSecondsFire : 0,
     };
@@ -705,6 +706,7 @@ public sealed partial class GameServer
             pos = core;
         }
         if (Content.Blasting.Bombs.Of(block) is not null) { LightBomb(pos, lighter: s.Name); return; } // Sprengen
+        if (Content.SteelIds.Is(block)) { IgniteSteel(s, pos, block); return; } // Paket Steel
         if (ContainerAt(pos) is not { } c) return;
         switch (c.Kind)
         {

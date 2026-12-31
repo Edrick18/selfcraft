@@ -51,7 +51,7 @@ internal static class AnimalMeshes
     /// <summary>Das Tier ohne sein Geweih (Content/Animals).</summary>
     public static Entry? WithoutAntlers(EntityKind kind, byte variant, byte breed)
     {
-        if (!Selfcraft.Core.Content.Animals.AntlerGrowth.Grows(kind, breed, variant)) return Get(kind, variant, breed);
+        if (!Selfcraft.Core.Content.Animals.AntlerGrowth.Grows(kind, breed, variant) && !Selfcraft.Core.Content.Wool.Fleece.Grows(kind, variant)) return Get(kind, variant, breed);
         if (!Bald.TryGetValue((kind, variant, breed), out var entry))
             Bald[(kind, variant, breed)] = entry = AnimalFigures.WithoutAntlers(kind, variant, breed) is { } figure ? Build(figure) : null;
         return entry;

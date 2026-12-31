@@ -40,7 +40,7 @@ internal readonly record struct SpotArmor(ArmorStuff? Padding, ToolMaterial? Cha
     public bool HasOuter => Outer is not null || IsLeather || IsLate;
 
     /// <summary>Außen sitzt eine der späten Rüstungen (Paket Epochs, <see cref="Hide"/>): kein Metall der Werkzeuge, eigene Formen.</summary>
-    public bool IsLate => Form is ArmorForm.Splinter or ArmorForm.Welding or ArmorForm.Ballistic || Form == ArmorForm.Visor && ArmorParts.IsLate(Hide);
+    public bool IsLate => Form is ArmorForm.Splinter or ArmorForm.Welding or ArmorForm.Ballistic or ArmorForm.Diving or ArmorForm.Titan || Form == ArmorForm.Visor && ArmorParts.IsLate(Hide);
 
     /// <summary>Das Polster zeigt sich nur, wo keine Kette darüberliegt.</summary>
     public ArmorStuff? ShownPadding => Chain is null ? Padding : null;

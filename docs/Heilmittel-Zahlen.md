@@ -30,7 +30,9 @@ Leben in den ersten 10 s (eine Anwendung) und Leben/s in Dauerfolge (20 s lang o
 | Verbandskasten | Mechanik | 4,5 | 6,5 | 14 | 1,8 | 11 | 8,3 | 3,4 | 11,5 | Eisenblech, 8 Gewachste Verbände; 8 Anwendungen |
 | Steriler Verband | Industrie | 5 | 7,5 | 14 | 1,7 | 12,5 | 9,5 | 3,7 | 16,5 | 2 Gewachste Verbände, 1 Becher Wodka geben 2 |
 | Kühlkompresse | Strom | 6,3 | 7,5 | 14 | 2,1 | 13,8 | 10,5 | 3,7 | 19,3 | 6 Schafgarbe, 2 Honigwaben, 2 Lavendel und 2 Sterile Verbände geben 2 Gelkompressen; 3 Stunden im Kühlschrank mit Strom |
+| Infusion | Strom | 3,5 | 7,5 | 30 | 2,6 | 11 | 5,4 | 1,6 | 3,6 | Glas, Salz, 6 Schafgarbe, Honigwabe und Gummi geben 2; wärmt um 4 °C |
 | Sprühverband | Moderne | 7 | 7,5 | 14 | 2,3 | 14,5 | 11,1 | 3,7 | 19,8 | Glas, Stahlblech, 4 Bienenwachs, 6 Sterile Verbände; 6 Anwendungen |
+| Autoinjektor | Moderne | 4,5 | 5,5 | 14 | 1,5 | 10 | 7,8 | 3,8 | 19,4 | Stahlrohr, 8 Schafgarbe, 4 Sterile Verbände; 4 Anwendungen, geht durch jede Rüstung |
 
 Konstanten: Vorratsgrenze 15 (vorher 20), Pause 0,8 s (unverändert).
 

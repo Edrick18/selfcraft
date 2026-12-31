@@ -28,12 +28,14 @@ public static partial class Models
         || QuenchGlows(tile) // glühendes Metall (Models.Quench.cs)
         || Content.HousePack.Glows(tile) // Lampenschirme, Röhren, Skala (Paket House)
         || BlockRegistry.IsCaveGlow(tile) // Leuchtpilze und Glühwürmchen
+        || Content.LateTiles.Glows(tile) // Leuchtfarbe, Massagebett, Schlafkapsel
         || Clutter.IsGlowTile(tile) // Zierat: erleuchtetes Laternenglas, Glut in der Feuerschale
         || ElectricLineGlows(tile) // Strom: Glaskolben, Lampenschirm, Ladelampen des Akkus
         || ControlsGlows(tile) // Steuerkasten: Lämpchen und Schauzeichen
         || CellsGlow(tile) // Denkendes Lager: Lämpchen und Anzeigen
         || Outfit.Glows(tile) // Ausrüstung: Stirnlampe, Schirm des Scanners, Leselampe
         || tile == Et(Content.EpochTiles.HobOn) || tile == Et(Content.EpochTiles.PanelOn) || tile == Et(Content.EpochTiles.Led) // späte Epochen
+        || Content.SteelTiles.Glows(tile) // flüssiges Eisen
         || ElectricGlows(tile) // Heizdrähte, Kochplatten, Anzeige und Meldeglas der Strom-Geräte
         || ChipsGlows(tile) // Moderne: frisches Zinn, Arbeitslampe, Lötautomat
         || EstateGlows(tile) // Portal und Klimagerät
@@ -357,7 +359,7 @@ public static partial class Models
     public static bool IsOvenMasonry(ushort id) => Content.OreIds.IsFurnaceWall(id);
 
     /// <summary>Modelle, die sich nach den Nachbarn richten (Windwand der Esse, Krone des obersten Kamins).</summary>
-    public static bool HasOvenContext(ushort id) => id is BlockIds.Forge or BlockIds.ForgeLit or BlockIds.BloomeryChimney;
+    public static bool HasOvenContext(ushort id) => id is BlockIds.Forge or BlockIds.ForgeLit or BlockIds.BloomeryChimney || IsStill(id);
 
     /// <summary>Was an den Nachbarn steht: so wählt der Flächenbau die Fassung eines Ofenblocks.</summary>
     [Flags]
@@ -681,6 +683,7 @@ public static partial class Models
     {
         if (id == BlockIds.BloomeryChimney)
             return at(0, 1, 0) == BlockIds.BloomeryChimney ? Separate(Chimney(cap: false)) : null;
+        if (IsStill(id)) return StillOnRange(id, at(0, -1, 0)); // Destille auf dem Kochherd (Models.Drinks.cs)
         if (id is not (BlockIds.Forge or BlockIds.ForgeLit)) return null;
         foreach (var (x, z) in Sides)
         {

@@ -41,6 +41,7 @@ public static class Bulk
         new("Trog und Legenest", id => MachineFacings.Base(id) == BlockIds.Trough || id == BlockIds.Henbox, id => One(Fit(id))),
         new("Grabplatten und Steinbänke", id => Graves.IsBench(id) || Graves.IsStone(id) && Graves.FormOf(id) == GraveForm.Slab, id => One(Fit(id))) { Solid = true },
         new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
+        new("Spinnrad, Webstühle und Textilmaschinen", Content.Wool.WoolIds.Is, id => One(Fit(id))), // Paket Wool
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
         new("Kristalle", BlockIds.IsCrystal, id => One(Fit(id))),
@@ -56,6 +57,7 @@ public static class Bulk
         new("Polsterhocker und Blumenkästen", id => Content.HomeIds.IsPouf(id) || Content.HomeIds.IsFlowerBox(id), id => One(Fit(id))), // Paket Homeware
         new("Hängeschränke, Waschbecken, Toiletten, Standuhren, Ventilatoren und Stehlampen", Content.HousePack.IsBulky, id => One(Fit(id))), // Paket House
         new("Garten: Möbel, Hecken, Brunnen, Rankgitter (Paket Garden)", id => Content.GardenIds.HasBody(id) && !Content.GardenIds.IsPergola(id) && !Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))),
+        new("Lagerbock des Konverters und Kokille", id => Content.SteelIds.IsStand(id) || Content.SteelIds.IsMold(id), id => One(Fit(id))) { Solid = true }, // Paket Steel
         new("Pergola und Sonnenschirm", id => Content.GardenIds.IsPergola(id) || Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))), // nur Pfosten und Balken; Sparren, Laub und Tuch ragen darüber hinaus
         new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
@@ -128,7 +130,7 @@ public static class Bulk
         new("Gewebte Teppiche, Vorhänge und Fensterläden", id => Content.HomeIds.IsRug(id) || Content.HomeIds.IsCurtain(id) || Content.HomeIds.IsShutter(id), null, OnWall), // Paket Homeware
         new("Sitzkissen", Content.HomeIds.IsCushion, null, Loose),
         new("Spiegel, Handtuchhalter, Garderoben, Uhren, Lampen und Ventilatoren an Wand und Decke", Content.HouseIds.IsFlat, null, OnWall), // Paket House
-        new("Geschirr, Tischlampen und Radios", Content.HouseIds.IsLoose, null, Loose),
+        new("Geschirr, Tischlampen und Radios", id => Content.HouseIds.IsLoose(id) || Content.LateIds.IsCutlery(id), null, Loose),
         new("Jalousien, Dachrinnen und Fallrohre", id => Content.GardenIds.IsBlind(id) || Content.GardenIds.IsGutter(id) || Content.GardenIds.IsDownpipe(id), null, OnWall), // Paket Garden
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),
         new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork

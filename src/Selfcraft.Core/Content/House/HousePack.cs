@@ -299,6 +299,9 @@ public sealed partial class HousePack : ContentPack
 
     private static readonly Dye[] FrontDyes = [Dye.White, Dye.Gray, Dye.Red, Dye.Green, Dye.Blue], CeramicDyes = [Dye.White, Dye.Green, Dye.Red];
 
+    /// <summary>Die Glasur (Farbe) zu einer der Badfarben.</summary>
+    internal static ushort GlazeOf(int ceramic) => ItemIds.DyeOf(CeramicDyes[ceramic]);
+
     // ---------------- Formen und Rechtsklick ----------------
 
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Models.HouseBlock(id);

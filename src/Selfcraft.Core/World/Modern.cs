@@ -105,6 +105,7 @@ public enum ModernGroup : byte
     Apiary = 39, // Imkerei: was über die Stöcke hinausgeht
     Earthen = 40, // Bauen mit Erde
     Bags = 41, // Taschen und Rucksäcke
+    Late = 63, // Zweite Ausführungen: eigene Nummern (Content.LateIds), nur Blöcke, ohne Platz in den Tabellen unten
 }
 
 /// <summary>
@@ -195,6 +196,7 @@ public static class Modern
     public static IEnumerable<ModernKind> Kinds => Groups.SelectMany(g => g);
 
     public static ModernKind? KindAt(ushort id) =>
+        Content.LateIds.Is(id) ? Content.LateBlocks.KindAt(id) :
         Clays.Base(WoodVariants.Oak(id)) is var oak && oak >= BlockIds.ModernFrom && oak < BlockIds.ModernEnd ? ByOffset[oak - BlockIds.ModernFrom] : null; // Schrank: jedes Holz, Töpfe: jeder Ton
 
     public static bool Is(ushort id) => KindAt(id) is not null;
@@ -204,6 +206,7 @@ public static class Modern
     /// <summary>Gruppe eines Blocks oder Gegenstands der Moderne, sonst null.</summary>
     public static ModernGroup? GroupOf(ushort id)
     {
+        if (Content.LateIds.Is(id)) return ModernGroup.Late;
         id = Clays.Base(WoodVariants.Oak(id)); // ein anderes Holz und ein anderer Ton gehören in dieselbe Gruppe
         if (StuffItems.Is(id)) return null; // Stoffe aus der Natur, sie belegen nur freie Nummern hier
         if (id >= BlockIds.ModernFrom && id < BlockIds.ModernEnd) return (ModernGroup)((id - BlockIds.ModernFrom) / BlockIds.ModernGroupSize);
@@ -242,7 +245,7 @@ public static class Modern
     public const int GroupTiles = 64, GroupSurfaces = 40;
 
     /// <summary>Gegenstände der Gruppe mit eigenem Symbol: alle ihre Blöcke, dann ihre Gegenstände, in fester Reihenfolge.</summary>
-    public static ushort[] IconItems(ModernGroup g) => Icons[(int)g];
+    public static ushort[] IconItems(ModernGroup g) => (int)g < Icons.Length ? Icons[(int)g] : []; // Late führt seine Liste selbst (Content/Late)
 
     private static readonly ushort[][] Icons = [.. Enumerable.Range(0, Groups.Length).Select(g =>
         Groups[g].Select(k => k.First).Concat(ItemList((ModernGroup)g)).ToArray())];
@@ -300,6 +303,7 @@ public static class Modern
     {
         ushort item = ItemOf(id);
         var g = GroupOf(item)!.Value;
+        if (g == ModernGroup.Late) return Content.LateTiles.Tile(KindAt(item)?.Tile ?? 0);
         if (ShowsBodies(g)) return Tile(g, KindAt(item)?.Tile ?? (item == ItemIds.WoodRammer ? World.Earthen.TileRammer : 0)); // steht als Körper im Fach, Werkzeuge mit gezeichnetem Symbol
         int at = System.Array.IndexOf(Icons[(int)g], item);
         if (at < 0 || at >= GroupTiles - GroupSurfaces) throw new InvalidOperationException($"kein Platz für das Symbol von {item}");
@@ -347,6 +351,7 @@ public static class Modern
         ModernGroup.Hives => HiveItems.Help(ItemOf(id)),
         ModernGroup.Apiary => ApiaryItems.Help(ItemOf(id)),
         ModernGroup.Bags => BagItems.Help(ItemOf(id)),
+        ModernGroup.Late => Content.LateItems.Help(ItemOf(id)),
         _ => "",
     };
 
@@ -374,6 +379,7 @@ public static class Modern
         ModernGroup.Steam => Steam.Info(world, pos, id),
         ModernGroup.Rails => Rails.Info(world, pos, id),
         ModernGroup.Machining => MachineTools.Info(world, pos, id),
+        ModernGroup.Late => Content.LateBlocks.Info(id),
         _ => "",
     };
 }

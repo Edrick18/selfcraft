@@ -501,11 +501,11 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.EpochIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.Wool.WoolIds.Is(id) || Content.EpochIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
-        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id) || Metalwork.FacingBase(id) != 0 || Graves.FacingBase(id) != 0;
+        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id) || Metalwork.FacingBase(id) != 0 || FieldMachines.FacingBase(id) != 0 || Graves.FacingBase(id) != 0;
 
     /// <summary>Erste Kennung (zugleich der Gegenstand), bei anderen Blöcken der Block selbst.</summary>
     public static ushort Base(ushort id) => id switch
@@ -537,12 +537,15 @@ public static class Facings
         _ when Content.HandIds.FacingBase(id) is var hand and not 0 => hand, // Paket Handcraft
         _ when Content.HouseIds.FacingBase(id) is var house and not 0 => house, // Paket House
         _ when Content.GardenIds.FacingBase(id) is var garden and not 0 => garden, // Paket Garden
+        _ when Content.Wool.WoolIds.FacingBase(id) is var wool and not 0 => wool, // Paket Wool
         _ when Content.EpochIds.FacingBase(id) is var late and not 0 => late, // Paket Epochs
+        _ when Content.SteelIds.FacingBase(id) is var works and not 0 => works, // Paket Steel
         _ when Nature.FacingBase(id) is var beast and not 0 => beast, // trockene Kadaver
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
         _ when Metalwork.FacingBase(id) is var metalwork and not 0 => metalwork, // Gruppe Metall: Blasebälge
+        _ when FieldMachines.FacingBase(id) is var field and not 0 => field, // Feldmaschinen
         _ when Graves.FacingBase(id) is var grave and not 0 => grave, // Grabsteine, Kreuze, Bänke
         _ when Clutter.Is(id) => Clutter.Base(id), // Ruinen-Zierat: morsch und wiederhergestellt je ihre erste Richtung
         _ when Sleeping.Is(id) => Sleeping.Base(id),
@@ -1224,7 +1227,10 @@ public static partial class BlockRegistry
     public static readonly int TileGarden0 = TileHouse0 + HousePack.AllTiles; // Beton, Asphalt und Garten (Content/Garden)
     public static readonly int TileEpoch0 = TileGarden0 + GardenPack.AllTiles; // späte Epochen (Content/Epochs)
     public static readonly int TileLand0 = TileEpoch0 + EpochTiles.Count; // abgestorbene Bäume (World/DeadWood.cs)
-    public static readonly int TileCount = TileLand0 + DeadWood.TileCount;
+    public static readonly int TileWool0 = TileLand0 + DeadWood.TileCount; // Wolle, Tuch und Spinnmaschinen (Content/Wool)
+    public static readonly int TileLate0 = TileWool0 + Content.Wool.WoolTiles.Count; // zweite Ausführungen (Content/Late)
+    public static readonly int TileSteel0 = TileLate0 + LateTiles.Count; // Puddelofen, Konverter, Supraleiterkabel (Content/Steel)
+    public static readonly int TileCount = TileSteel0 + SteelTiles.Count;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1398,7 +1404,7 @@ public static partial class BlockRegistry
         if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
         all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
-        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs or ContentId.Wool or ContentId.Steel)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
@@ -1420,7 +1426,13 @@ public static partial class BlockRegistry
         all = DeadWood.Append(all, gap); // abgestorbene Bäume (48700–49199, World/DeadWood.cs)
         all = Graves.Append(all, gap); // Grabsteine, Friedhofszaun, Steinbänke (49200–49599, World/Graves.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterDepthFrom - all.Length), .. ClutterBlocks(Clutter.DepthFirst, Clutter.Count)]; // Zierat unter Tage (49600–49999, World/Clutter.Depths.cs)
-        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterMoreFrom - all.Length), .. ClutterBlocks(Clutter.FirstCount, Clutter.DepthFirst)]; // weiterer Zierat (50000–51999, World/Clutter.Finds.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterMoreFrom - all.Length), .. ClutterBlocks(Clutter.FirstCount, Clutter.DepthFirst)]; // weiterer Zierat (50000–50999, World/Clutter.Finds.cs)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Wool)], all.Select(x => x.Key))) // Spinnräder, Webstühle, Walkmühle (51000–51199, Content/Wool)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = FieldMachines.Append(all, gap); // Dreschmaschine, Feldwinde, Umlenkrolle (51200–51299, World/FieldMachines.cs)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Steel)], all.Select(x => x.Key))) // Puddelofen, Konverter, Supraleiterkabel (51300–51499, Content/Steel)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = LateBlocks.Append(all, gap); // zweite Ausführungen für Strom und Moderne (51500–51699, Content/Late)
         var home = Enumerable.Repeat(gap, HomeIds.First - all.Length).ToList(); // Textilien und Einrichtung (52000–54999, Content/Homeware)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Homeware)], all.Select(x => x.Key)))
         {

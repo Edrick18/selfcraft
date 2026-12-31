@@ -25,6 +25,7 @@ public sealed partial class GameServer
         if (Rolling.IsTop(b)) return Rolling.Foot(pos, b);
         if (Hives.IsTop(b)) return pos.Offset(0, -1, 0);
         if (MachineTools.Is(b)) return MachineTools.IsMain(b) ? pos : MachineTools.Main(pos, b);
+        if (Content.Wool.WoolIds.Is(b)) return Content.Wool.WoolIds.Main(pos, b); // Paket Wool
         if (Steam.IsBoilerRear(b)) return Steam.BoilerOther(pos, b);
         if (Steam.IsHammerTop(b) || Stainless.IsTankTop(b) || Icebox.IsCabinetTop(b) || Prospecting.IsDrillTop(b) || Draft.IsGinTop(b) || WritingIds.IsTop(b)
             || ArmorStands.Is(b) && ArmorStands.IsUpper(b) || Lamps.Of(b) is { Tall: true } && Lamps.Placement(b).Top
@@ -42,6 +43,7 @@ public sealed partial class GameServer
         if (HomeIds.IsCarpet(b)) return Carpets.Group(pos, b).First().Pos;
         if (HouseIds.Is(b)) return HouseIds.Group(pos, b).First().Pos;
         if (GardenIds.IsUpperHalf(b)) return pos.Offset(0, -1, 0); // Paket Garden: Brunnen, Sonnenschirm
+        if (SteelIds.IsTop(b)) return pos.Offset(0, -1, 0); // Paket Steel: Lagerbock, Konverter
         if (Stainless.IsFreezerRight(b)) return Stainless.FreezerOther(pos, b);
         if (Decor.IsWidePicture(b) && Decor.OtherHalf(pos, b) is var half && Decor.IsWidePicture(_world.GetBlock(half)))
             return (half.X, half.Z).CompareTo((pos.X, pos.Z)) < 0 ? half : pos;

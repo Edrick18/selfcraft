@@ -82,7 +82,7 @@ public static class ElectricLineTests
         double kept = System.Math.Pow(1 - Cables.Kinds[0].Loss, 2) * System.Math.Pow(1 - Overheads.LossPerBlock, 120);
         Assert.True(System.Math.Abs(flow.Given[source] - 50 / kept) < 0.01, $"Verlust aus zwei Kabeln und 120 Blöcken Draht: {flow.Given[source]:0.###} statt {50 / kept:0.###}");
         Assert.True(Overheads.Loss(120) is > 0.01 and < 0.04, "wenig, aber nicht nichts");
-        Assert.True(1 - System.Math.Pow(1 - Cables.Kinds[^1].Loss, 120) > 3 * Overheads.Loss(120), "weniger als das beste Kabel");
+        Assert.True(1 - System.Math.Pow(1 - Cables.Kinds[Cables.Early - 1].Loss, 120) > 3 * Overheads.Loss(120), "weniger als das beste Kabel");
 
         // Mehr als der Draht trägt, geht nicht hindurch; mehr als das Kabel davor auch nicht
         var heavy = PowerGrid.Solve(land, net, [new(source, 99_999)], [new(lamp, 99_999)]);

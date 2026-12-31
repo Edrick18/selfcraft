@@ -13,6 +13,9 @@ internal sealed class DraftGear
     /// <summary>Der angehängte Pflug samt seiner Abnutzung, leer ohne.</summary>
     public ItemStack Plow { get; set; }
 
+    /// <summary>Saatgut im Kasten der Sämaschine, Garben auf dem Tisch der Mähmaschine (GameServer.FieldTeams.cs).</summary>
+    public ItemStack Load { get; set; }
+
     /// <summary>Der angehängte Karren (Kennung), oder null.</summary>
     public int? Cart { get; set; }
 
@@ -45,17 +48,25 @@ public sealed partial class GameServer
         if (e.Gear is { Plow.IsEmpty: false } gear)
         {
             done = true;
+            if (UseFieldTeam(s, e, gear, shift)) return; // Saatgut nachfüllen, Garben abnehmen (GameServer.FieldTeams.cs)
             if (!shift && e.LedBy != s.Id) { Lead(e, s); return; }
-            var plow = gear.Plow;
+            var (plow, load) = (gear.Plow, gear.Load);
             (e.Gear, e.Work) = (null, DraftWork.None);
+            SendToKnowing(e.Id, LoadOf(e));
             Lead(e, s);
             EmitSound(Sound.PlowHitch, e.Body.Position, 0.8f, 0.92f);
             GiveOrDrop(s, plow, s.Position);
+            if (!load.IsEmpty) GiveOrDrop(s, load, s.Position);
             return;
         }
         if (shift) { UnhitchCart(e); return; } // danach kommt das Halfter ab
-        if (s.Inventory.SelectedStack is not { Id: ItemIds.Plow } held || e.Work != DraftWork.None) return;
+        if (s.Inventory.SelectedStack is not { IsEmpty: false } held || !FieldMachines.IsImplement(held.Id) || e.Work != DraftWork.None) return;
         done = true;
+        if (!FieldMachines.Pulls(e.Kind, held.Id))
+        {
+            Reply(s, $"Die {ItemRegistry.Get(held.Id).Name} ist zu schwer. Dafür braucht es ein Rind.");
+            return;
+        }
         if (e.Gear?.Cart is not null)
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, GearText(e)!));
@@ -70,18 +81,19 @@ public sealed partial class GameServer
 
     /// <summary>Warum dieses Tier nichts Neues ziehen kann: Pflug oder Karren hängt schon dran. null, wenn es frei ist.</summary>
     private static string? GearText(ServerEntity e) =>
-        e.Gear is not { } g ? null : $"{Livestock.Name(e.Kind, e.Brain!.Variant)}: zieht schon den {(g.Plow.IsEmpty ? "Karren" : "Pflug")}.";
+        e.Gear is not { } g ? null : $"{Livestock.Name(e.Kind, e.Brain!.Variant)}: {(FieldMachines.WorkOf(g.Plow.Id) is DraftWork.Drill or DraftWork.Reaper ? $"zieht schon die {ItemRegistry.Get(g.Plow.Id).Name}." : $"zieht schon den {(g.Plow.IsEmpty ? "Karren" : "Pflug")}.")}";
 
     private static void HitchPlow(ServerEntity e, ItemStack plow)
     {
         e.Gear = new DraftGear { Plow = plow, Heading = e.Yaw, At = e.Body.Position };
-        e.Work = DraftWork.Plow;
+        e.Work = FieldMachines.WorkOf(plow.Id);
     }
 
     /// <summary>Das Tier stirbt vor dem Pflug: Er bleibt liegen. Ein Karren steht einfach da.</summary>
     private void DropGear(ServerEntity e)
     {
         if (e.Gear is { Plow.IsEmpty: false } g) SpawnDroppedItem(e.Body.Position + new Vec3d(0, 0.4, 0), g.Plow, RandomToss(1), 0.5);
+        if (e.Gear is { Load.IsEmpty: false } full) SpawnDroppedItem(e.Body.Position + new Vec3d(0, 0.4, 0), full.Load, RandomToss(1), 0.5);
         UnhitchCart(e);
         (e.Gear, e.Work) = (null, DraftWork.None);
     }
@@ -116,7 +128,7 @@ public sealed partial class GameServer
             double pace = (step.X * look.X + step.Z * look.Z) / Dt;
             g.Pace += ((System.Math.Abs(pace) < 20 ? pace : 0) - g.Pace) * 0.35;
             bool going = g.Pace > 0.5;
-            if (going) KeepRow(g, p, Draft.PlowRows(e.Kind));
+            if (going) KeepRow(g, p, FieldMachines.RowsOf(g.Plow.Id, e.Kind));
 
             facing = g.Row is { } row ? row.Quarter * System.Math.PI / 2 : p.Yaw;
             Vec3d dir = Draft.Ahead(facing), right = new(-dir.Z, 0, dir.X);
@@ -182,7 +194,7 @@ public sealed partial class GameServer
             int free = 0;
             for (int n = 1; n <= 6; n++)
                 foreach (int c in RowCells(line, rows))
-                    if (Furrow(alongX ? (int)System.Math.Floor(p.Position.X) + n * fx : c, alongX ? c : (int)System.Math.Floor(p.Position.Z) + n * fz, p.Position.Y) is not null) free++;
+                    if (WorkFor(g, alongX ? (int)System.Math.Floor(p.Position.X) + n * fx : c, alongX ? c : (int)System.Math.Floor(p.Position.Z) + n * fz, p.Position.Y) is not null) free++;
             double score = (double)free / rows - System.Math.Abs(line - across) * 0.7;
             if (score > bestScore) (best, bestScore) = (line, score);
         }
@@ -191,7 +203,7 @@ public sealed partial class GameServer
 
     /// <summary>Die Blockreihen einer Bahn: links und rechts der Linie, oder die eine unter ihr.</summary>
     private static int[] RowCells(double line, int rows) =>
-        rows == 2 ? [(int)System.Math.Round(line) - 1, (int)System.Math.Round(line)] : [(int)System.Math.Floor(line)];
+        rows == 2 ? [(int)System.Math.Round(line) - 1, (int)System.Math.Round(line)] : [.. Enumerable.Range((int)System.Math.Floor(line) - rows / 2, rows)];
 
     /// <summary>Der Boden unter der Schar an dieser Stelle, auf Höhe der Füße, eine Stufe höher oder tiefer; null, wenn dort nichts zu pflügen ist.</summary>
     private BlockPos? Furrow(int x, int z, double feetY)
@@ -207,7 +219,7 @@ public sealed partial class GameServer
     /// <summary>Unter der Schar wird der Boden zu Acker, je Feld einen Punkt Abnutzung. Der Bewuchs kommt mit unter die Erde.</summary>
     private void PlowUnder(ServerEntity e, CreatureDef def, DraftGear g, PlayerSession p, double facing)
     {
-        int rows = Draft.PlowRows(e.Kind);
+        int rows = FieldMachines.RowsOf(g.Plow.Id, e.Kind);
         var share = e.Body.Position - Draft.Ahead(g.Heading) * Draft.ShareBehind(def.HalfWidth);
         Vec3d dir = Draft.Ahead(facing), right = new(-dir.Z, 0, dir.X);
         if (g.Row is { } row)
@@ -216,11 +228,13 @@ public sealed partial class GameServer
             if (System.Math.Abs((alongX ? share.Z : share.X) - row.Line) > 0.75) return; // erst wenn der Pflug auf der Bahn ist
             share = alongX ? share with { Z = row.Line } : share with { X = row.Line };
         }
-        bool turned = false;
-        for (int i = 0; i < rows && !g.Plow.IsEmpty; i++)
+        ushort implement = g.Plow.Id;
+        bool field = implement != ItemIds.Plow, turned = field && WorkField(e, g, p, share, right); // Sämaschine, Mähmaschine (GameServer.FieldTeams.cs)
+        for (int i = 0; i < rows && !field && !g.Plow.IsEmpty; i++)
         {
             var c = share + right * (rows == 2 ? i - 0.5 : 0);
-            if (Furrow((int)System.Math.Floor(c.X), (int)System.Math.Floor(c.Z), e.Body.Position.Y) is not { } pos || !OpenGround(e.Body.Position, pos)) continue;
+            if (Furrow((int)System.Math.Floor(c.X), (int)System.Math.Floor(c.Z), e.Body.Position.Y) is not { } pos || !OpenGround(e.Body.Position, pos)
+                || !ClaimAllows(p, pos, Content.ClaimRight.All)) continue; // fremdes Land bleibt, wie es ist
             var under = Draft.PlowedUnder(_world.GetBlock(pos), _world.GetBlock(pos.Offset(0, 1, 0)));
             TurnSoil(pos);
             if (under.N + under.P + under.K > 0) SoilStateAt(pos, _world.GetBlock(pos)).Pending = under;
@@ -230,13 +244,14 @@ public sealed partial class GameServer
         if (turned && _tickCount >= g.NextSound)
         {
             g.NextSound = _tickCount + (long)(0.42 * TicksPerSecond);
-            EmitSound(Sound.PlowFurrow, share, 0.8f, 0.94f + 0.12f * (float)_rng.NextDouble());
+            EmitSound(implement == FieldItems.Drill ? Sound.SeedRun : implement == FieldItems.Reaper ? Sound.ReaperCut : Sound.PlowFurrow, share, 0.8f, 0.94f + 0.12f * (float)_rng.NextDouble());
         }
         if (!g.Plow.IsEmpty) return;
+        if (!g.Load.IsEmpty) SpawnDroppedItem(share + new Vec3d(0, 0.5, 0), g.Load, RandomToss(1), 0.5);
         (e.Gear, e.Work) = (null, DraftWork.None);
         ShowHarness(e);
         EmitSound(Sound.BreakWood, share);
-        p.Conn.Send(new ChatMsg(ChatKind.Reply, $"{ItemRegistry.Get(ItemIds.Plow).Name} ist zerbrochen."));
+        p.Conn.Send(new ChatMsg(ChatKind.Reply, $"{ItemRegistry.Get(implement).Name} ist zerbrochen."));
     }
 
     /// <summary>Liegt zwischen Tier und Feld kein Zaun und keine Mauer? So reißt der Pflug nichts auf der anderen Seite auf, wenn er um eine Ecke schwenkt.</summary>

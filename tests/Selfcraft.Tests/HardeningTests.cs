@@ -302,7 +302,7 @@ public static class HardeningTests
             }
             if (!Heat.CarriesHeat(d.Id)) continue;
             foreach (var state in Hardening.Hardenable(d.Id) ? new[] { HardState.Plain, HardState.Quenched, HardState.Tempered } : [HardState.Plain])
-            for (int glow = 0; glow <= (d.Id == ItemIds.CrucibleMolten ? 0 : 5); glow++)
+            for (int glow = 0; glow <= (d.Id is ItemIds.CrucibleMolten or Selfcraft.Core.Content.SteelIds.FullLadle ? 0 : 5); glow++)
             {
                 byte look = Hardening.LookOf(state, glow);
                 var seen = HeldLook.Stack(d.Id, look);

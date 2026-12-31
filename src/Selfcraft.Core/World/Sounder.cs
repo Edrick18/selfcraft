@@ -43,7 +43,7 @@ public static class Sounder
     public static BoatDef First => Boats.Get(BoatKind.Trawler);
 
     /// <summary>Hat dieses Boot einen Platz dafür?</summary>
-    public static bool Fits(BoatDef def) => def.Kind >= First.Kind;
+    public static bool Fits(BoatDef def) => def.Kind >= First.Kind && def.Kind <= BoatKind.Foil; // im Schlauchboot ist kein Halt, unter dem Luftkissen kein Wasser am Geber
 
     /// <summary>Gehört dieser Gegenstand an dieses Boot, so wie es jetzt ist?</summary>
     public static bool Takes(BoatDef def, BoatFlags flags, ushort item) => item == ItemIds.Sounder && Fits(def) && (flags & BoatFlags.Sounder) == 0;

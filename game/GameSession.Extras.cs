@@ -223,9 +223,12 @@ public partial class GameSession
         if (_player.TargetCreature is { } id && _client.Entities.TryGetValue(id, out var creature))
         {
             if (creature.Kind == EntityKind.Carcass && Remains.CanButcher(held) && !Remains.UnpackButchered(creature.Count)) Say(GameAction.Use, "ausnehmen (halten)");
+            else if (Selfcraft.Core.Content.Wool.Fleece.Grows(creature.Kind, (byte)creature.ItemId) && Selfcraft.Core.Content.ToolItems.IsShears(held)) Say(GameAction.Use, "scheren (halten)");
             else if (creature.Kind == EntityKind.Cart) Say(GameAction.Use, "öffnen");
             else if (Creatures.TryGet(creature.Kind) is not null) Say(GameAction.Attack, "angreifen");
         }
+        else if (Selfcraft.Core.Content.Wool.WoolWorks.IsHandTool(held) && (_player.Target is not { } near || !BlockRegistry.Get(_client.World.GetBlock(near.Block)).Interactable))
+            Say(GameAction.Use, held == Selfcraft.Core.Content.Wool.WoolIds.Cards ? "kardieren (halten)" : "spinnen (halten)"); // Paket Wool
         else if (_player.AimedRope(_client.Inventory.SelectedStack) is not null) Say(GameAction.Use, "Seil abschneiden"); // Paket Homeware
         else if (Crowbars.Is(held) && _player.AimedBeam() is not null) Say(GameAction.Use, "Balken abnehmen"); // Paket Handcraft
         else if (_player.Target is { } hit)
@@ -257,6 +260,7 @@ public partial class GameSession
                 if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
                 else if (Lanterns.Lined(block, Lanterns.LiningOf(_client.Inventory.SelectedStack)) is not null) Say(GameAction.Use, "auslegen");
                 else if (HouseHint(block, held) is { } house) Say(GameAction.Use, house); // Paket House
+                else if (WoolHint(hit.Block, block, held) is { } wool) Say(GameAction.Use, wool); // Paket Wool
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
                 else if (Core.Content.HomeIds.IsCurtain(block) || Core.Content.HomeIds.IsShutter(block)) Say(GameAction.Use, "auf und zu"); // Paket Homeware

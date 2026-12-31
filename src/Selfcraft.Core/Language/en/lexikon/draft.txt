@@ -85,8 +85,8 @@ Noch einmal mit Umschalt auf Karren oder Tier: Er ist wieder los.
 	Shift+right-click the cart or the animal again to unhitch it.
 Rechtsklick ohne Umschalt öffnet ihn wie immer, auch unterwegs.
 	Right-click without Shift opens it as always, even on the move.
-Ein Tier zieht entweder den Pflug, den Karren oder am Göpel.
-	An animal pulls either the plow, the cart or the horse mill.
+Ein Tier zieht entweder den Pflug, eine Feldmaschine, den Karren oder am Göpel.
+	An animal pulls either the plow, a field machine, the cart or the horse mill.
 # {0} least, {1} most, {2} N(CrystalOres.Nugget(kind))
 {0} bis {1} × {2}
 	{0} to {1} × {2}

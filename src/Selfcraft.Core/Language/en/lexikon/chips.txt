@@ -74,7 +74,7 @@ tief am Himmel
 	low in the sky
 Was sie gerade macht, steht da, wenn du sie ansiehst.
 	Look at it to see how much it is making right now.
-# {0} Cables.Kinds[0].Name, {1} Cables.Kinds[0].MaxWatts / Chips.SolarMaxWatts:0, {2} Cables.Kinds[^1].Name, {3} System.Math.Floor(Cables.Kinds[^1].MaxWatts / Chips.SolarMax…
+# {0} Cables.Kinds[0].Name, {1} Cables.Kinds[0].MaxWatts / Chips.SolarMaxWatts:0, {2} Cables.Kinds[2].Name, {3} System.Math.Floor(Cables.Kinds[2].MaxWatts / Chips.SolarMaxW…
 Stehen mehrere aneinander, genügt ein Kabel für alle. {0} schafft bei voller Sonne {1} davon, {2} {3}.
 	If several stand side by side, one cable is enough for all of them. In full sun, {0} can handle {1} of them, {2} {3}.
 In welche Richtung sie zeigt, ist egal. Ein Dach, ein Baum oder ein Block darüber nimmt ihr das Licht.
@@ -92,6 +92,6 @@ Masten dazwischen brauchen keinen. Zweigt eine Leitung ab, braucht auch das Ende
 	Poles in between need none. If a line branches off, the end of the branch needs one too; without it, the branch stays an ordinary overhead line.
 Leuchtet das Glas auf der Vorderseite, steht die Hochspannung.
 	If the glass on the front is glowing, the high voltage is on.
-# {0} W(Cables.Kinds[^1].MaxWatts)
-Ein Starkstromkabel trägt nur {0}. Willst du mehr aus der Leitung holen, leg mehrere Kabel an verschiedene Seiten des Umspanners, jedes zu eigenen Geräten.
-	A heavy-duty cable only carries {0}. If you want to get more out of the line, lay several cables to different sides of the transformer, each to its own devices.
+# {0} W(Cables.Kinds[2].MaxWatts), {1} W(Cables.Kinds[3].MaxWatts)
+Ein Starkstromkabel trägt nur {0}, das Supraleiterkabel {1}. Willst du mehr aus der Leitung holen, leg mehrere Kabel an verschiedene Seiten des Umspanners, jedes zu eigenen Geräten.
+	A heavy-duty cable only carries {0}, the superconducting cable {1}. If you want to get more out of the line, lay several cables to different sides of the transformer, each to its own devices.

@@ -409,7 +409,7 @@ public static class ChipsTests
         for (int i = 0; i < 4; i++) panels[new BlockPos(-1 - i, 100, 0)] = 50;
         panels[new BlockPos(-3, 100, 5)] = 50;
         foreach (var p in panels.Keys) land.Set[p] = BlockIds.SolarPanel;
-        land.Set[new BlockPos(0, 100, 0)] = Cables.Make(Cables.Kinds[^1], 3);
+        land.Set[new BlockPos(0, 100, 0)] = Cables.Make(Cables.Kinds[Cables.Early - 1], 3);
         BlockPos load = new(1, 100, 0);
         land.Set[load] = BlockIds.Fridge;
         var fields = PowerGrid.SolarFields(land, panels).ToList();
@@ -418,7 +418,7 @@ public static class ChipsTests
         for (int i = 0; i < 4; i++)
         {
             var flow = PowerGrid.Solve(land, PowerGrid.Component(land, load, []), [new(new BlockPos(-1 - i, 100, 0), 200)], [new GridLoad(load, 1000)]);
-            Assert.True(System.Math.Abs(flow.Got[load] - 200 * (1 - Cables.Kinds[^1].Loss)) < 0.01, $"alles kommt an ({flow.Got[load]:0.##} W)");
+            Assert.True(System.Math.Abs(flow.Got[load] - 200 * (1 - Cables.Kinds[Cables.Early - 1].Loss)) < 0.01, $"alles kommt an ({flow.Got[load]:0.##} W)");
         }
     }
 
@@ -507,7 +507,7 @@ public static class ChipsTests
     public static void SeveralCablesUseTheWholeLine()
     {
         var land = new Land();
-        ushort heavy = Cables.Kinds[^1].First;
+        ushort heavy = Cables.Kinds[Cables.Early - 1].First;
         BlockPos a = land.Pole(0, transformer: true), b = land.Pole(30, transformer: true), source = new(0, 100, 2);
         land.Span(a, b);
         land.Set[source] = BlockIds.Battery;

@@ -121,6 +121,8 @@ Am Amboss hältst du nur die Taste, jeder Schlag sitzt. F am Amboss stellt es eb
 	At the anvil you just hold the button and every blow lands. F at the anvil switches this too.
 am Hitzschlag gestorben
 	died of heatstroke
+Am Seil hängt schon eine Mähmaschine.
+	A reaper is already hanging on the rope.
 Am Ständer ist nichts zu flicken.
 	There is nothing on the stand to repair.
 An dem Strauch hing nichts Brauchbares.
@@ -670,6 +672,8 @@ Der Rennofen braucht {0} Stück Metallbruch derselben Sorte.
 	The bloomery needs {0} metal bits of the same kind.
 Der Rüstungsständer braucht zwei freie Blöcke übereinander.
 	The armor stand needs two free blocks, one above the other.
+Der Saatkasten ist voll.
+	The seed box is full.
 Der Schacht ist versperrt.
 	The shaft is blocked.
 der Schacht über dem Herd ist nicht frei
@@ -745,6 +749,8 @@ Die Datei {0} war beschädigt und kam aus der Sicherung vom {1}. Die beschädigt
 # {0} file
 Die Datei {0} wird gerade von einem anderen Programm benutzt.
 	The file {0} is being used by another program.
+Die Destille gehört auf eine Feuerstelle oder einen Kochherd.
+	The still goes on a campfire or a cooking stove.
 Die Destille ist leer.
 	The still is empty.
 Die einfache Tür ist aus den Angeln gefallen.
@@ -786,6 +792,8 @@ Die Leiter braucht eine Wand dahinter oder muss unten aufstehen.
 	The ladder needs a wall behind it or must stand on the ground.
 Die Lore ist nicht leer.
 	The mine cart is not empty.
+Die Mähmaschine ist noch auf dem Feld.
+	The reaper is still out in the field.
 Die Ofentür steht offen, die Hitze zieht hinaus.
 	The furnace door is open, the heat escapes.
 Die Pastete ist voll.
@@ -842,6 +850,9 @@ Die {0} gibt keine Milch.
 # {0} name
 Die {0} ist zu abgemagert und gibt keine Milch.
 	The {0} is too starved and gives no milk.
+# {0} ItemRegistry.Get(held.Id).Name
+Die {0} ist zu schwer. Dafür braucht es ein Rind.
+	The {0} is too heavy. That takes a cow or a bull.
 # {0} name
 Die {0} wehrt sich.
 	The {0} fights back.
@@ -888,6 +899,8 @@ Dort steckt schon: {0}.
 	Already in place: {0}.
 Draußen
 	Outdoors
+Dreschmaschine läuft
+	Threshing machine runs
 Du bist nicht in dieser Gruppe.
 	You are not in this group.
 Du bist nicht müde.
@@ -1053,6 +1066,8 @@ Erst etwas drauflegen.
 	Put something on it first.
 Erst herausnehmen, was eingelegt ist.
 	First take out what is already in it.
+Erst muss die andere Sorte durch sein.
+	The other kind has to go through first.
 # {0} Pies.Layers
 Erst {0} Schichten Füllung, dann der Deckel.
 	First {0} layers of filling, then the lid.
@@ -1191,6 +1206,8 @@ Felder unter der Erde
 	Underground farming
 Feldfrüchte wachsen auch ohne Himmel über sich.
 	Crops grow even without the sky above them.
+Feldwinde zieht
+	Field winch pulls
 Fenster „Aktionen“
 	“Actions” window
 Fenster, Knöpfe und Gegenstände im Inventar.
@@ -1576,6 +1593,9 @@ Im Herd liegt kein Brennstoff.
 	There is no fuel in the stove.
 Im Hochofen-Herd liegt weder Koks noch Anthrazit.
 	There is neither coke nor anthracite in the blast furnace hearth.
+# {0} ItemRegistry.Get(g.Load.Id).Name
+Im Kasten sind noch {0}.
+	The box still holds {0}.
 # {0} Barrels.LiquidName(there.Id)
 Im Kessel ist noch {0}.
 	There is still {0} in the kettle.
@@ -1851,6 +1871,8 @@ Klimakarte um {0} {1} ging nicht: {2}
 	Climate map around {0} {1} failed: {2!}
 Klopfen von selbst
 	Automatic knapping
+Knistern
+	Crackling
 Knochenflöte
 	Bone flute
 Knopfbilder
@@ -1938,6 +1960,8 @@ Laderaum, Feuerung
 # {0} share * 100:0
 Ladung: {0} %
 	Charge: {0}%
+Lager voll
+	Storage full
 # {0} net.Chests.Count - net.Cells.Count
 Lagerhaus: {0} Truhen im Lager
 	Warehouse: {0} {0?chest|chests} in storage
@@ -2118,6 +2142,8 @@ Mehr als {0} Verlängerungsstangen passen nicht daran.
 	No more than {0} extension rods fit on it.
 Mehr Bilder je Sekunde zeichnet das Spiel nicht. Ein Deckel hält den Rechner kühl und leise.
 	The game draws no more frames per second than this. A limit keeps the computer cool and quiet.
+Mehr Garben passen nicht hinein.
+	No more sheaves fit in.
 Mehr passt nicht hinein.
 	No more fits in.
 Mehr Segelsätze passen nicht an diesen Rotor.
@@ -2166,6 +2192,8 @@ MSAA 4×
 	=
 Musik
 	Music
+Mähmaschine schneidet
+	Reaper cuts
 mäßiger Wind
 	moderate wind
 Mühlen, Dampf, Strom, Bahn, Motorboote, Werkzeugmaschinen, Hausgeräte, Feuer und Glut.
@@ -2760,6 +2788,8 @@ Suche nach Startstellen abgebrochen: {0}
 	Search for starting places aborted: {0!}
 Säge läuft
 	saw runs
+Sämaschine läuft
+	Seed drill runs
 Sättigung
 	Satiety
 # {0} target.Name, {1} value:0
@@ -3387,6 +3417,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} roof
 {0} darüber
 	{0} above
+# {0} state, {1} water
+{0} Der Herd darunter ist aus.{1}
+	{0} The stove underneath is out.{1}
 # {0} state
 {0} Die Feuerstelle darunter brennt nicht.
 	{0} The campfire below is not burning.
@@ -3444,6 +3477,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} s.Name
 {0} ist beigetreten.
 	{0!} has joined.
+# {0} MachineBook.Name(busy)
+{0} ist belegt
+	{0} is occupied
 # {0} target.Name
 {0} ist geheilt.
 	{0!} is healed.
@@ -3519,6 +3555,12 @@ Zwischen den Walzen liegt schon etwas.
 # {0} _players.Count, {1} string.Join(", ", _players.Values.Select(p => p.Name))
 {0} Spieler: {1}
 	{0} {0?player|players}: {1!}
+# {0} MachineBook.Name(kind)
+{0} steht: kein Strom
+	{0}: no power
+# {0} MachineBook.Name(kind)
+{0} steht: keine Kraft
+	{0}: no shaft power
 # {0} cells.Sum(Cells.PiecesOf), {1} cells.Length * Cells.CellPieces, {2} power
 {0} von {1} Stück in einer Zelle, {2}
 	{0} of {1} pieces in one cell, {2}
@@ -3681,6 +3723,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Livestock.Name(e.Kind, e.Brain!.Variant)
 {0}: zieht schon den Pflug.
 	{0}: is already pulling the plow.
+# {0} Livestock.Name(e.Kind, e.Brain!.Variant), {1} ItemRegistry.Get(g.Plow.Id).Name
+{0}: zieht schon die {1}.
+	{0}: is already pulling the {1}.
 # {0} what, {1} flowers, {2} need
 {0}: zu wenige Blumen ({1} von {2}).
 	{0}: too few flowers ({1} of {2}).

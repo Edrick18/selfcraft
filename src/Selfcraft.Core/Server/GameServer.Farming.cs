@@ -179,6 +179,11 @@ public sealed partial class GameServer
     {
         if (s.Dead) return;
         var e = _entities.Get(entityId);
+        if (e is { Kind: EntityKind.Sheep, Def: not null, Brain: { } wool, Removed: false } && Content.ToolItems.IsShears(s.Inventory.SelectedStack.Id))
+        {
+            HandleShear(s, e, Livestock.Of(EntityKind.Sheep)!, wool, finish); // Content/Wool
+            return;
+        }
         if (e is { Def: { } living, Brain: { } lb, Removed: false } && Livestock.Of(living.Kind) is { Milkable: true } milkable)
         {
             HandleMilk(s, e, milkable, lb, finish); // Vintage-Treue 8, Teil 2: Melken durch Halten wie das Ausnehmen
@@ -597,6 +602,7 @@ public sealed partial class GameServer
             Wagon = SaveWagon(e),
             Harnessed = e.Harnessed, Work = (byte)e.Work, WorksAt = e.WorksAt is { } at ? [at.X, at.Y, at.Z] : null,
             Plow = e.Gear is { Plow: { IsEmpty: false } plow } ? new SavedContainer.SavedStack { Id = plow.Id, Count = plow.Count, Data = plow.Data, Extra = plow.Extra } : null,
+            PlowLoad = e.Gear is { Load: { IsEmpty: false } load } ? new SavedContainer.SavedStack { Id = load.Id, Count = load.Count, Data = load.Data, Extra = load.Extra } : null,
             BehindAnimal = e.Kind == EntityKind.Cart && AnimalBefore(e) is not null,
             Care = Content.Animals.SavedCare.Of(e.Care),
             Berth = e.Berth is { } berth ? [berth.Boat, berth.Post, e.RopedAboard ? 1 : 0] : null,
@@ -673,7 +679,11 @@ public sealed partial class GameServer
             e.Harnessed = a.Harnessed;
             if (a.Berth is { } berth) _boarders.Add((e, berth)); // GameServer.BoatFit.cs
             if (a.WorksAt is [var wx, var wy, var wz]) (e.Work, e.WorksAt) = ((DraftWork)a.Work, new BlockPos(wx, wy, wz));
-            if (a.Plow is { Id: ItemIds.Plow } plow && e.Harnessed) HitchPlow(e, new ItemStack(plow.Id, 1, plow.Data, plow.Extra));
+            if (a.Plow is { } plow && FieldMachines.IsImplement(plow.Id) && e.Harnessed)
+            {
+                HitchPlow(e, new ItemStack(plow.Id, 1, plow.Data, plow.Extra));
+                if (a.PlowLoad is { Count: > 0 } load && ItemRegistry.Exists(load.Id)) e.Gear!.Load = new ItemStack(load.Id, load.Count, load.Data, load.Extra);
+            }
         }
         HitchAfterLoad(hitched);
         BoardAfterLoad();

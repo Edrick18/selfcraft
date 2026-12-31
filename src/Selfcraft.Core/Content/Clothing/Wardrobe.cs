@@ -25,6 +25,7 @@ public enum GarbCut : byte
     Belt, ClothBelt, Rope, Apron, Chain, CoinScarf,
     // Anstecker
     Fibula, Brooch, Star, Sun, Bird, Lily, Feather, Flower, Anchor, Seal, Butterfly,
+    Socks, // Füße (Content/Wool)
 }
 
 /// <summary>Einzelheiten zum Schnitt.</summary>
@@ -36,7 +37,7 @@ public enum Trimming
 }
 
 /// <summary>Woraus ein Stück ist: die Art des Stoffs bestimmt seine Oberfläche, der Farbton steht in <see cref="Wardrobe.Fabrics"/>.</summary>
-public enum Weave : byte { Linen, Wool, Silk, Leather, Fur, Straw, Wood, Metal, Petal, Glass, Bone, Stripe, Denim, Nylon, Check, Plastic, Reflex }
+public enum Weave : byte { Linen, Wool, Silk, Leather, Fur, Straw, Wood, Metal, Petal, Glass, Bone, Stripe, Denim, Nylon, Check, Plastic, Reflex, Knit }
 
 /// <summary>Die Stoffe der Garderobe, jeder mit einer Kachel. Nur hinten anfügen.</summary>
 public enum Fab : byte
@@ -55,6 +56,7 @@ public enum Fab : byte
     // moderne Kleidung (EpochClothes), Kacheln beim Paket Epochs
     Denim, DenimDark, Topstitch, Workwear, WorkwearDark, Olive, OliveDark, Suiting, SuitingDark, Check, CheckDark, Nylon, NylonDark, Down, DownDark,
     HiVis, HiVisOrange, Reflex, RubberWhite, RubberGreen, PlasticYellow, PlasticBlack, GlassSmoke,
+    Knit, KnitHem, Loden, LodenHem, // eigene Wolle (Content/Wool): nehmen Farbe an, Kacheln in WoolTiles
 }
 
 /// <summary>
@@ -63,8 +65,8 @@ public enum Fab : byte
 public sealed record Garb(string Key, string Name, int Slot, GarbCut Cut, Fab Main, Fab Second, Fab Trim, float Cold, float Heat, int Durability, Trimming Details = Trimming.None,
     Fashion Look = Fashion.None)
 {
-    /// <summary>Nimmt es Farbe an? Alles aus ungefärbtem Leinen.</summary>
-    public bool Dyes => Main == Fab.Linen;
+    /// <summary>Nimmt es Farbe an? Alles aus ungefärbtem Leinen und aus eigener Wolle.</summary>
+    public bool Dyes => Main is Fab.Linen or >= Fab.Knit;
 
     public bool Has(Trimming t) => (Details & t) != 0;
 }
@@ -102,6 +104,7 @@ public static partial class Wardrobe
         (Weave.Wool, 0x3E4454), (Weave.Wool, 0x2A2E3A), (Weave.Check, 0xA8332B), (Weave.Check, 0x7C2622), (Weave.Nylon, 0x1F7F9C), (Weave.Nylon, 0x14566C), (Weave.Nylon, 0xC2482E),
         (Weave.Nylon, 0x8E3220), (Weave.Nylon, 0xD6F02C), (Weave.Nylon, 0xF47A24), (Weave.Reflex, 0xD2D8DC), (Weave.Plastic, 0xE8E6DE), (Weave.Plastic, 0x3E6145),
         (Weave.Plastic, 0xF2C022), (Weave.Plastic, 0x292B30), (Weave.Glass, 0x22252C),
+        (Weave.Knit, 0xDED3BC), (Weave.Knit, 0xC6B99E), (Weave.Wool, 0xD8CCB3), (Weave.Wool, 0xCCC0A8), // Paket Wool: Strick, Strickbund, Loden, Lodensaum; gemalt in TextureAtlas.Wool.cs
     ];
 
     /// <summary>Alle Stücke; die Stelle ist die Kennung ab <see cref="First"/>: nur hinten anfügen.</summary>
@@ -225,7 +228,8 @@ public static partial class Wardrobe
     public static ushort Of(int index) => (ushort)(First + index);
 
     private static readonly Dictionary<string, ushort> ByKey = All.Select((g, i) => (g.Key, Id: Of(i)))
-        .Concat(EpochClothes.All.Select((g, i) => (g.Key, Id: EpochClothes.Of(i)))).ToDictionary(p => p.Key, p => p.Id, System.StringComparer.Ordinal);
+        .Concat(EpochClothes.All.Select((g, i) => (g.Key, Id: EpochClothes.Of(i))))
+        .Concat(Wool.WoolClothes.Ids.Select(id => (Wool.WoolClothes.Info(id)!.Key, Id: id))).ToDictionary(p => p.Key, p => p.Id, System.StringComparer.Ordinal);
 
     /// <summary>Kennung zum Kennwort (etwa „felt_hat“).</summary>
     public static ushort Of(string key) => ByKey[key];
@@ -240,14 +244,14 @@ public static partial class Wardrobe
         [.. Butterflies.All.Select(s => new Garb("pin_" + s.Key, $"Anstecker „{s.Name}“", EmblemSlot, GarbCut.Butterfly, Fab.Copper, Fab.Copper, Fab.Copper, 0, 0, 0))];
 
     /// <summary>Das Stück zu einer Kennung, auch zu einem Anstecker aus einem Falter; sonst null.</summary>
-    public static Garb? Info(ushort id) => id >= First && id < First + All.Length ? All[id - First] : PinSpecies(id) is { } s ? Pins[s] : EpochClothes.Info(id);
+    public static Garb? Info(ushort id) => id >= First && id < First + All.Length ? All[id - First] : PinSpecies(id) is { } s ? Pins[s] : EpochClothes.Info(id) ?? Wool.WoolClothes.Info(id);
 
     public static bool Is(ushort id) => Info(id) is not null;
 
-    /// <summary>Kennungen aller Stücke, die Falter zuletzt.</summary>
-    public static IEnumerable<ushort> Ids => Enumerable.Range(0, All.Length).Select(Of).Concat(Enumerable.Range(0, Pins.Length).Select(PinOf));
+    /// <summary>Kennungen aller Stücke, zuletzt die Falter und was aus eigener Wolle ist.</summary>
+    public static IEnumerable<ushort> Ids => Enumerable.Range(0, All.Length).Select(Of).Concat(Enumerable.Range(0, Pins.Length).Select(PinOf)).Concat(Wool.WoolClothes.Ids);
 
-    public static int Tile(Fab f) => f > Fab.Jade ? EpochTiles.Tile(EpochTiles.Fabric + (int)f - (int)Fab.Jade - 1) : ContentPacks.Of(ContentId.Clothing).FirstTile + (int)f;
+    public static int Tile(Fab f) => f >= Fab.Knit ? Wool.WoolTiles.Of(f) : f > Fab.Jade ? EpochTiles.Tile(EpochTiles.Fabric + (int)f - (int)Fab.Jade - 1) : ContentPacks.Of(ContentId.Clothing).FirstTile + (int)f;
 
     public static IEnumerable<ItemDef> Defs() => Defs(Ids);
 

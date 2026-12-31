@@ -81,6 +81,7 @@ public static class HealingBalanceTests
         [ItemIds.HerbYarrow] = 0.2, [ItemIds.HerbLavender] = 0.2, [ItemIds.ReedStalk] = 0.1, [ItemIds.Linen] = 4, [ItemIds.Beeswax] = 2,
         [ItemIds.Honeycomb] = 2, [ItemIds.Tallow] = 1.5, [ItemIds.Bowl] = 0, [ItemIds.IronPlate] = 8, [ItemIds.CupVodka] = 12,
         [ItemIds.Glass] = 2, [ItemIds.SteelPlate] = 10,
+        [ItemIds.Salt] = 0.5, [Selfcraft.Core.Content.EpochIds.Rubber] = 1.5, [ItemIds.SteelTube] = 10, // Infusion und Autoinjektor
     };
 
     /// <summary>Was Nähzeug (Gewachster Verband) und Messer (Leinenverband) je Herstellung an Abnutzung kosten.</summary>

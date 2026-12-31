@@ -255,7 +255,7 @@ public partial class PlayerController
     /// <summary>Rechtsklick mit Floß oder Kiel in der Hand: aufs Wasser setzen. Der Blick geht sonst durch Wasser hindurch.</summary>
     private bool LaunchBoat(ushort held)
     {
-        if (Boats.OfItem(held) is null || _client.AimAtWater(AimEye, AimLook, Reach) is not { } water) return false;
+        if (Boats.OfItem(held) is null && held != Core.Content.LateIds.AirMattress || _client.AimAtWater(AimEye, AimLook, Reach) is not { } water) return false;
         _client.UseBlock(water);
         return true;
     }

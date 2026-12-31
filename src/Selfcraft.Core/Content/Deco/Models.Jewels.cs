@@ -7,7 +7,7 @@ namespace Selfcraft.Core.Meshing;
 // Schmuck in der Hand und am Boden: flach hingelegte Schlaufen aus kleinen Quadern, um die Mitte des Blocks.
 public static partial class Models
 {
-    private static int JewelSwatch(JewelStuff s) => DecoTile(ShelfArt.Swatch0 + (int)s);
+    private static int JewelSwatch(JewelStuff s) => s > JewelStuff.Coral ? LateTiles.Tile(LateJewels.Surface(s)) : DecoTile(ShelfArt.Swatch0 + (int)s);
 
     internal static IReadOnlyList<ModelBox> JewelForm(Jewel j)
     {
@@ -106,6 +106,14 @@ public static partial class Models
                 Loop(8, 8, 3.8f, 3.8f, 0, 0.9f, 0.55f, 18, main, main);
                 Block(6.8f, 0, 11.4f, 9.2f, 2.6f, 12.2f, main);
                 Block(7.45f, 0.9f, 12.15f, 8.55f, 2, 12.5f, accent);
+                break;
+            case JewelStyle.Watch: // Armbanduhr: Lederband, Gehäuse mit Krone, das Zifferblatt schaut nach vorn
+                Loop(8, 7, 3.3f, 3.3f, 0, 1.9f, 0.45f, 16, accent, accent, i => i is 3 or 4 or 5);
+                Block(6.6f, -0.35f, 9.7f, 9.4f, 2.25f, 11, main);
+                Block(6.2f, 0, 9.75f, 9.8f, 1.9f, 10.9f, main);
+                Block(6.75f, -0.1f, 10.9f, 9.25f, 2, 11.15f, JewelSwatch(JewelStuff.Dial));
+                Block(9.75f, 0.7f, 10.1f, 10.25f, 1.25f, 10.6f, main); // Krone zum Aufziehen
+                Block(7.3f, 0.2f, 3.35f, 8.7f, 1.7f, 3.95f, main); // Schließe
                 break;
             default:
                 Loop(8, 8, 3.8f, 3.8f, 0, 1.6f, 0.65f, 18, main, main);

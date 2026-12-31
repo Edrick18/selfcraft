@@ -38,6 +38,7 @@ public static partial class Models
             case "spring_bed": SpringBed(list); break;
             case "heat_bed": HeatBedShape(list, on: false); break;
             case "comfort_bed": ComfortBedShape(list, on: false, raised: false); break;
+            case "massage_bed" or "sleep_capsule" or "air_mattress" or "bivouac_tent": LateBedShape(list, spot.First, on: false, closed: true); break;
             default: throw new InvalidOperationException($"Kein Modell für {spot.Name}");
         }
         return list;

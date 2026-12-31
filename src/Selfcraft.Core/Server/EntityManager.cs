@@ -446,6 +446,9 @@ internal sealed class CreatureBrain
     public double FleeTime { get; set; }
     public bool Provoked { get; set; }
     public double Stun { get; set; }
+
+    /// <summary>Uhr des Servers: vorher betäubt der Elektroschlagstock es nicht noch einmal.</summary>
+    public double ShockAt { get; set; }
     public Vec3d? FleeFrom { get; set; }
 
     // Tierhaltung

@@ -36,6 +36,8 @@ public static class ContentPacks
         new GardenPack(),
         new EpochPack(),
         new Animals.AnimalPack(),
+        new Wool.WoolPack(),
+        new SteelPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -91,6 +93,9 @@ public static class ContentPacks
         : HouseIds.Is(id) || HouseIds.IsItem(id) ? Of(ContentId.House)
         : GardenIds.Is(id) || GardenIds.IsItem(id) ? Of(ContentId.Garden)
         : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
+        : Wool.WoolIds.Is(id) || Wool.WoolIds.IsItem(id) ? Of(ContentId.Wool) // vor dem trockenen Holz, dessen Bereich bis 29699 reicht
+        : LateIds.Is(id) || LateIds.IsItem(id) ? Of(ContentId.Epochs)
+        : SteelIds.Is(id) || SteelIds.IsItem(id) ? Of(ContentId.Steel)
         : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)
@@ -98,6 +103,7 @@ public static class ContentPacks
         : Animals.AnimalIds.IsItem(id) || Animals.AnimalIds.IsBlock(id) ? Of(ContentId.Animals)
         : Graves.Is(id) ? Of(ContentId.Masonry)
         : Riding.Curbs.IsItem(id) ? Of(ContentId.Riding)
+        : FieldMachines.Is(id) || FieldItems.IsItem(id) ? Of(ContentId.Water)
         : null;
 
     // ---------------- Sammeln ----------------

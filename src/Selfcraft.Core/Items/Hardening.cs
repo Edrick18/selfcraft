@@ -328,7 +328,7 @@ public static class Hardening
     /// (Bits 2–4, <see cref="Heat.GlowStep"/>). 0: wie der Gegenstand aus dem Katalog.
     /// </summary>
     public static byte Look(ItemStack s) => s.IsEmpty || !Heat.CarriesHeat(s.Id) ? (byte)0
-        : (byte)((int)StateOf(s) | (s.Id == ItemIds.CrucibleMolten ? 0 : Heat.GlowStep(Heat.Of(s)) << 2));
+        : (byte)((int)StateOf(s) | (s.Id is ItemIds.CrucibleMolten or Content.SteelIds.FullLadle ? 0 : Heat.GlowStep(Heat.Of(s)) << 2));
 
     /// <summary>Zustand und Glutstufe aus <see cref="Look"/>.</summary>
     public static (HardState State, int Glow) SplitLook(byte look) => ((HardState)(look & 3), look >> 2);

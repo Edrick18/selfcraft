@@ -366,6 +366,10 @@ public enum ToolForm : byte
     Grinder,     // Winkelschleifer: trennt Gestein in ganzen Blöcken und altes Metall
     Driver,      // Akkuschrauber: baut Maschinen ab und dreht sie
     CoreDrill,   // Kernbohrer: tief durch jedes Gestein
+    StunBaton,   // Elektroschlagstock: betäubt (Content/Late, ebenso die folgenden)
+    Machete,     // Machete: schneller Hieb, räumt Gestrüpp
+    FoldingSpade, // Klappspaten: Schaufel und Hiebwaffe
+    TitanAxe,    // Titanbeil: leicht, mit Dorn
 }
 
 /// <summary>
@@ -820,8 +824,8 @@ public static class ItemRegistry
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
 
-    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649).</summary>
-    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs(), .. DeadWoodItems.Defs(), .. Content.Riding.Curbs.Defs()];
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649, dazu Content/Late).</summary>
+    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FieldItems.Defs(), .. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs(), .. DeadWoodItems.Defs(), .. Content.Riding.Curbs.Defs(), .. Content.LateItems.Defs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
     {
@@ -912,6 +916,7 @@ public static class ItemRegistry
         var def = Get(s.Id);
         if (s.Id == ItemIds.CrucibleMolten) return Casting.Describe(s);
         if (World.Larder.IsSeaWater(s)) return "Eimer mit Meerwasser";
+        if (s.Id == Content.SteelIds.FullLadle) return $"{def.Name} ({Content.Ladle.Units(s)} Barren, {(Content.Ladle.Frozen(s) ? "erstarrt" : Heat.Text(Heat.Of(s)))})";
         if (Heat.CarriesHeat(s.Id) && !Hardening.HoldsHeat(s.Id) && s.Data > 0) return $"{def.Name} ({Heat.Text(Heat.Of(s))})";
         string fresh = nowMinutes is { } now && Farming.IsPerishable(s.Id) ? Farming.FreshnessText(s, now) : "";
         if (Entities.Combat.Describe(def, s) is { } fighting) return fighting; // Waffen und Geschosse mit Schaden und Durchdringung

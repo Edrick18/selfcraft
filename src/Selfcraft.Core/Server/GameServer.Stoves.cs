@@ -72,7 +72,7 @@ public sealed partial class GameServer
         }
 
         // Ohne etwas zum Garen und schon fast heiß brennt der Brennstoff viermal langsamer; im besseren Herd hält er länger
-        bool idle = nothing && t > StoveMaxTemperature(c) - 50;
+        bool idle = nothing && !HeatsStill(c.Pos) && t > StoveMaxTemperature(c) - 50;
         c.BurnLeft -= (idle ? dt / 4 : dt) / station.FuelLasts;
         if (c.BurnLeft > 0) return changed;
         if (c.BurnTotal > 0 && _rng.NextDouble() < FireRules.AshChance(c.BurnTotal))

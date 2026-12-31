@@ -49,6 +49,9 @@ public partial class RotorRenderer : Node3D
     /// <summary>Für den Probelauf: wie weit sich das Teil an dieser Stelle schon gedreht hat (Bogenmaß), oder null.</summary>
     public float? AngleAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) ? r.Angle : null;
 
+    /// <summary>Wie weit das Teil an dieser Stelle um den Pfeil seines Anschlusses <paramref name="dir"/> gedreht ist (Bogenmaß).</summary>
+    public float SpinAt(BlockPos pos, int dir) => _spinners.TryGetValue(pos, out var r) ? r.Angle * r.Turn * PowerNet.PortSign(r.Id, dir) : 0;
+
     /// <summary>Wie schnell sich das Teil an dieser Stelle dreht (Bogenmaß je Sekunde), oder null; danach laufen auch die Dauerklänge.</summary>
     public float? SpeedAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) ? r.Speed : null;
 
@@ -80,7 +83,7 @@ public partial class RotorRenderer : Node3D
     public Func<BlockPos, bool>? Trodden { get; set; }
 
     /// <summary>Hat dieser Block hier ein eigenes Teil (dreht oder wird bewegt)? Danach sucht <see cref="BlockWatch"/> in jedem neuen Chunk.</summary>
-    public static bool Wants(ushort id) => PowerNet.Spins(id) || Metalwork.IsHandBellows(id) || Meadow.IsChurn(id);
+    public static bool Wants(ushort id) => PowerNet.Spins(id) || Metalwork.IsHandBellows(id) || Meadow.IsChurn(id) || Selfcraft.Core.Content.Wool.WoolIds.IsMain(id) || FieldMachines.IsSheave(id);
 
     /// <summary>
     /// Eine Bahn aus Bändern und Rollen in einer Reihe: Alle Stücke teilen sich diesen Winkel und diese Drehzahl, damit die Leisten über die
@@ -133,9 +136,20 @@ public partial class RotorRenderer : Node3D
     public IReadOnlySet<BlockPos> Extractors => _extractors;
     private readonly HashSet<BlockPos> _extractors = new();
 
+    /// <summary>Alle Feldwinden und Umlenkrollen; Trommel, Seil und Mähmaschine zeichnet <see cref="FieldWinchRenderer"/>.</summary>
+    public IReadOnlySet<BlockPos> Ropeways => _ropeways;
+    private readonly HashSet<BlockPos> _ropeways = new();
+
+    /// <summary>Dreht dort gerade irgendjemand von Hand (Dreschmaschine)?</summary>
+    public Func<BlockPos, ushort, bool>? Cranked { get; set; }
+
     /// <summary>Alle Butterfässer; ihren Stößel zeichnet <see cref="ChurnRenderer"/>.</summary>
     public IReadOnlySet<BlockPos> Churns => _churns;
     private readonly HashSet<BlockPos> _churns = new();
+
+    /// <summary>Alle Spinnräder, Webstühle und Textilmaschinen (das Feld unten links); was sich an ihnen bewegt, zeichnet <see cref="WoolRenderer"/>.</summary>
+    public IReadOnlySet<BlockPos> Wools => _wools;
+    private readonly HashSet<BlockPos> _wools = new();
 
     /// <summary>Eine drehende Handmühle hat sich ein Stück weiter gedreht (ob sie dabei mahlt, weiß der Empfänger). Wahr: Der letzte Reibelaut klingt gerade aus.</summary>
     public event Action<BlockPos, bool>? QuernTurned;
@@ -227,6 +241,10 @@ public partial class RotorRenderer : Node3D
         else _extractors.Remove(pos);
         if (Meadow.IsChurn(id)) _churns.Add(pos);
         else _churns.Remove(pos);
+        if (Selfcraft.Core.Content.Wool.WoolIds.IsMain(id)) _wools.Add(pos);
+        else _wools.Remove(pos);
+        if (FieldMachines.IsWinch(id) || FieldMachines.IsSheave(id)) _ropeways.Add(pos);
+        else _ropeways.Remove(pos);
         r.Light = (-1, -1);
         Rebuild(pos, r);
         if (neighbours && (wasLane || Belt.IsLane(id))) RefreshRollersAround(pos);
@@ -253,6 +271,8 @@ public partial class RotorRenderer : Node3D
         _mills.Remove(pos);
         _extractors.Remove(pos);
         _churns.Remove(pos);
+        _wools.Remove(pos);
+        _ropeways.Remove(pos);
         foreach (var (node, _) in r.Parts) node.QueueFree();
         foreach (var (node, _) in r.Driven) node.QueueFree();
         r.Frame?.QueueFree();
@@ -366,6 +386,9 @@ public partial class RotorRenderer : Node3D
             MeshSpurs(net);
         }
         if (HandTurning is { } hand && _spinners.TryGetValue(hand, out var mill) && !Metalwork.IsHandBellows(mill.Id)) mill.Speed = MathF.Max(mill.Speed, PowerNet.HandSpin);
+        if (Cranked is { } cranked)
+            foreach (var (p, s) in _spinners)
+                if (FieldMachines.IsThresher(s.Id) && cranked(p, s.Id)) s.Speed = MathF.Max(s.Speed, PowerNet.HandSpin);
         UpdateLanes();
     }
 

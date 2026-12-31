@@ -65,6 +65,8 @@ public static partial class Barrels
         .. Content.DecoRoofIds.BarrelRecipes(), .. Content.DecoDaubIds.BarrelRecipes(), // Paket Deko: Strohdach verwittern lassen
         .. Content.GrainBrews.BarrelRecipes(), // Paket Handcraft: Maische aus Mehl
         .. Content.EpochPack.BarrelRecipes(), // Paket Epochs: Rohkautschuk
+        .. Content.Wool.WoolRecipes.BarrelRecipes(), // Paket Wool: Wolle waschen, Filz walken
+        .. Content.LateItems.BarrelRecipes(), // Zweite Ausführungen: Titanweiß
     ];
 
     /// <summary>

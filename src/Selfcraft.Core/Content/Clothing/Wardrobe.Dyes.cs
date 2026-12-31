@@ -23,6 +23,7 @@ public static partial class Wardrobe
         .. Enumerable.Range(0, All.Length).Where(i => All[i].Dyes).Select(Of),
         .. Enumerable.Range(0, ArmorParts.BodySpots).Select(s => (ushort)(MetalItems.Tailored0 + s)), // geschneidertes Polster (Wardrobe.Tailored.cs)
         .. EpochClothes.Ids.Where(id => EpochClothes.Info(id)!.Dyes), // die modernen
+        .. Wool.WoolClothes.Ids, .. Wool.WoolIds.Coloured, // eigene Wolle: Kleider, dann Vlies, Garn, Tuch, Filz und Decke
     ];
 
     private static readonly Dictionary<ushort, int> DyeIndex = Dyeable.Select((id, i) => (id, i)).ToDictionary(p => p.id, p => p.i);
@@ -61,11 +62,18 @@ public static partial class Wardrobe
     /// <summary>Im Raster aus gefärbtem Leinen genäht: das Stück trägt die Farbe, die im Raster am häufigsten liegt (bei Gleichstand die erste).</summary>
     public static ItemStack Crafted(ItemStack output, ReadOnlySpan<ItemStack> grid)
     {
+        output = Wool.WoolRecipes.Coloured(output, grid); // Teppich, Wandbehang, Kissen aus Wolle: je Farbe eine eigene Kennung
         if (!Carries(output.Id)) return output;
         Span<int> count = stackalloc int[Dyes.Count];
         Dye? best = null;
         foreach (var s in grid)
         {
+            if (Wool.WoolRecipes.HueIn(s) is { } wool) // Garn, Tuch und Filz: ungefärbte zählt nicht
+            {
+                count[(int)wool]++;
+                if (best is not { } most || count[(int)wool] > count[(int)most]) best = wool;
+                continue;
+            }
             if (s.IsEmpty || DyeItems.KindOf(s.Id) != DyeItemKind.Linen) continue;
             var d = DyeItems.DyeIn(s.Id);
             count[(int)d]++;
@@ -75,8 +83,8 @@ public static partial class Wardrobe
     }
 
     /// <summary>Ein Kleid im Färbebad: 2 l je Stück, so lange wie Leinen. Null, wenn beides nicht zusammengeht.</summary>
-    public static Barrels.Recipe? Bath(ushort liquid, ushort item) => BathDye(liquid) is null || !Carries(item) ? null
-        : new Barrels.Recipe(liquid, item, 1, 0, item, 1, DyeItems.LitersPerLinen, DyeItems.Hours);
+    public static Barrels.Recipe? Bath(ushort liquid, ushort item) => BathDye(liquid) is null || !Carries(item) || Wool.WoolIds.IsColoured(item) && !Wool.WoolRecipes.TakesDye(item) ? null
+        : new Barrels.Recipe(liquid, item, Wool.WoolRecipes.PerBath(item), 0, item, Wool.WoolRecipes.PerBath(item), DyeItems.LitersPerLinen, DyeItems.Hours);
 
     private static Dye? BathDye(ushort liquid) => DyeItems.KindOf(liquid) == DyeItemKind.Bath ? DyeItems.DyeIn(liquid) : null;
 
@@ -97,6 +105,7 @@ public static partial class Wardrobe
     /// <summary>Die Kachel eines Leinenstücks in dieser Farbe; was nicht aus ungefärbtem Leinen ist (Leder, Messing), bleibt.</summary>
     public static int Dyed(int tile, Dye d)
     {
+        if (Wool.WoolTiles.Dyed(tile, d) is { } wool) return wool;
         if (TailoredTile(tile, d) is { } quilt) return quilt;
         int first = Tile(Fab.Linen);
         bool cloth = tile == first || tile == ArmorFormTiles.Tile(ArmorFormTiles.Linen) || tile == ArmorFormTiles.Tile(ArmorFormTiles.Hood);

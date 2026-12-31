@@ -134,8 +134,6 @@ Bedienen
 	How to use it
 Programme
 	Programs
-Von allein
-	Automation
 Greifer, Band, Rutsche, Trichter und Lagerzugang legen ein, was das gewählte Programm braucht, von jeder Seite.
 	Grabbers, belts, chutes, hoppers and storage accesses put in what the selected program needs, from any side.
 Rechts kommen Fertiges und Späne heraus: auf Band oder Rutsche, in Trichter, Truhe oder Lagerzugang. Steht dort nichts davon, bleibt beides in der Maschine, bis nichts mehr hineinpasst.

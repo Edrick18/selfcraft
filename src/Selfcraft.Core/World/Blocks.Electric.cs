@@ -56,7 +56,7 @@ public static partial class BlockRegistry
         // Kabel: dünn an einer Seite des Blocks, man geht hindurch. Der Kasten reicht fast über die ganze Fläche, denn die Stränge laufen
         // bis zu den Rändern, und man soll sie überall treffen; was dahinter liegt, könnte man hier ohnehin nicht bebauen
         int[] cableTiles = [Electrics.TileCopperWire, Electrics.TileCloth, Electrics.TileSheath];
-        foreach (var kind in Cables.Kinds)
+        foreach (var kind in Cables.Kinds.Take(Cables.Early)) // das Supraleiterkabel steht im Paket Steel
             for (int m = 0; m < 6; m++)
             {
                 ushort id = (ushort)(kind.First + m);

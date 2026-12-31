@@ -11,7 +11,7 @@ public static partial class Lexicon
     {
         // Göpel und Maschinen haben eigene Seiten unter „Kraft und Maschinen“ (Guides.Draft.Gin.cs, Guides.Power.cs)
         yield return new LexiconPage("guide:zugtiere", Farm, "Zugtiere",
-            [.. HalterParts(), .. PlowParts(), LexiconPart.See("guide:herden", "guide:ackerbau", "guide:goepel", "guide:raeder", "guide:amboss")], [ItemIds.Halter, ItemIds.Plow]); // PlowParts: Guides.Draft.Plow.cs
+            [.. HalterParts(), .. PlowParts(), LexiconPart.See("guide:herden", "guide:ackerbau", "guide:feldmaschinen", "guide:goepel", "guide:raeder", "guide:amboss")], [ItemIds.Halter, ItemIds.Plow]); // PlowParts: Guides.Draft.Plow.cs
     }
 
     private static LexiconPart[] HalterParts()

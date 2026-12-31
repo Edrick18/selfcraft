@@ -94,6 +94,8 @@ public static partial class Lexicon
                     $"Braucht Kraft von oben ({Mechanics.Demand(BlockIds.Grabber)}). Er greift hinter sich und legt vor sich ab; beim Setzen zeigt er von dir weg.",
                     "Bei voller Kraft ein Stück je halbe Sekunde.",
                     "Er nimmt aus Truhen, Maschinen und anderen Behältern (bei Maschinen nur aus den Ergebnisfeldern, aus der Esse nur Durchgeglühtes, vom Amboss nur Fertiges vor einem Hammerwerk), aus einem Lagerzugang (nur mit gewählter Sorte) oder lose Dinge am Boden und auf einem Band.",
+                    "Öfen und Gestelle geben ihm nur, was fertig ist: Backofen, Zementationsofen, offener Steinsarg, Waschmaschine, Räucher- und Trockengestell, Reuse, Butterfass und der volle Eimer der Obstpresse. Halbgares, Rohes und Köder bleiben liegen.",
+                    "In Obstpresse, Räucher- und Trockengestell, Reuse und Dreschmaschine legt er auch nach.",
                     "Im Fenster: „Nur Sorte vom Mauszeiger“. Mit leerem Mauszeiger nimmt er wieder alles."),
                 LexiconPart.Recipes(BlockIds.Grabber),
                 LexiconPart.Heading("Archimedische Schraube"),

@@ -7,6 +7,7 @@ public enum JewelStuff : byte
 {
     Cord, Leather, Copper, Bronze, Silver, Gold, Pearl, Jade, Garnet, Shell, Feather, Flint,
     Acorn, Birch, Pine, Maple, Larch, Walnut, Acacia, Cypress, Redwood, Kapok, Ebony, Purpleheart, Crimson, Bamboo, Cattail, Coral,
+    Electrum, Nickel, Emerald, Peridot, Dial, // Content/Late, Kacheln dort
 }
 
 /// <summary>Wo man es trägt.</summary>
@@ -42,6 +43,9 @@ public enum JewelStyle : byte
 
     Diadem,
     Coronet,
+
+    /// <summary>Armbanduhr: Lederband, Gehäuse, Zifferblatt.</summary>
+    Watch,
 }
 
 /// <summary>Ein Schmuckstück. <see cref="Sold"/>: ein Händler verkauft es, <see cref="Found"/>: es liegt in Gefäßen oder im Sand.</summary>
@@ -145,9 +149,9 @@ public static class DecoJewels
         return 0;
     }
 
-    public static bool Is(ushort id) => id >= First && id < First + All.Length || id == NatureItems.Bracelet;
+    public static bool Is(ushort id) => id >= First && id < First + All.Length || id == NatureItems.Bracelet || LateIds.IsJewel(id);
 
-    public static Jewel? Info(ushort id) => id == NatureItems.Bracelet ? Coral : Is(id) ? All[id - First] : null;
+    public static Jewel? Info(ushort id) => id == NatureItems.Bracelet ? Coral : LateIds.IsJewel(id) ? LateJewels.All[id - LateIds.Jewels] : Is(id) ? All[id - First] : null;
 
     /// <summary>Das Feld, in das es gehört; null für alles, was kein Schmuck ist. Kopfschmuck sitzt im Feld der Kopfbedeckung.</summary>
     public static int? Slot(ushort id) => Info(id)?.Place switch
@@ -188,6 +192,11 @@ public static class DecoJewels
         JewelStuff.Crimson => 0x9C3428,
         JewelStuff.Bamboo => 0xA8A854,
         JewelStuff.Coral => 0xB06A5E,
+        JewelStuff.Electrum => 0xE2CE80,
+        JewelStuff.Nickel => 0xCEC8B8,
+        JewelStuff.Emerald => 0x229258,
+        JewelStuff.Peridot => 0x94B83E,
+        JewelStuff.Dial => 0xF4F3EC,
         _ => 0x9A7C50,
     };
 }

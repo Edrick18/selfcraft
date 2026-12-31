@@ -4,8 +4,8 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Wie man an die Garderobe kommt: Leinen, Leder und Fell näht jeder selbst (die Rezepte folgen Vintage Story, dort sind manche einer Klasse vorbehalten), Wolle und Seide
-/// verkaufen die Händler, und Feines liegt in Schatzkrügen und morschen Kleiderschränken alter Ruinen.
+/// Wie man an die Garderobe kommt: Leinen, Leder und Fell näht jeder selbst (die Rezepte folgen Vintage Story, dort sind manche einer Klasse vorbehalten), aus Wolle ebenso
+/// (<see cref="Wool.WoolClothes"/>), Seide verkaufen die Händler, und Feines liegt in Schatzkrügen und morschen Kleiderschränken alter Ruinen.
 /// </summary>
 public static partial class Wardrobe
 {
@@ -29,7 +29,7 @@ public static partial class Wardrobe
             new("headscarf", "LL/_L"),
             new("peasant_apron", "LZ/L_"),
             new("wooden_clogs", "gTg/b_b", knife, "b2", ('g', ItemIds.DryGrass), ('b', Items.Recipes.AnyBoard)),
-            // Hirte: das meiste ist Wolle
+            // Hirte: das meiste ist Wolle (Content/Wool)
             new("shepherd_sandals", "Z_Z/E_E"),
             new("rope_belt", "MZ"),
             // Jäger der Kälte
@@ -190,7 +190,7 @@ public static partial class Wardrobe
 
     // ---------------- Texte ----------------
 
-    private static readonly System.Lazy<HashSet<ushort>> SewnIds = new(() => [.. SewnList().Select(s => Of(s.Key))]);
+    private static readonly System.Lazy<HashSet<ushort>> SewnIds = new(() => [.. SewnList().Select(s => Of(s.Key)), .. Wool.WoolClothes.SewnKeys.Select(Of)]);
 
     /// <summary>Woher ein Stück kommt, das man nicht (nur) selbst näht.</summary>
     public static string? Source(ushort id)
@@ -210,6 +210,7 @@ public static partial class Wardrobe
         var parts = new List<string>();
         if (Info(id) is { Durability: 0 } g)
             parts.Add($"Zum Schmuck: Umschalt+Klick oder ins Feld „{ArmorRules.SlotName(g.Slot)}“. Nutzt sich nicht ab.");
+        if (Wool.WoolClothes.IsWoollen(id)) parts.Add("Aus Wolle: hält warm, trocknet aber langsam.");
         if (Carries(id)) parts.Add($"Lässt sich im Fass färben, auch getragen und mehrmals: {DyeItems.LitersPerLinen} l Färbebad, {DyeItems.Hours:0} Spielstunden.");
         return parts.Count == 0 ? null : string.Join(" ", parts);
     }

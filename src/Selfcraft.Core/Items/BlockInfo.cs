@@ -185,6 +185,7 @@ public static class BlockInfo
                    + (PowerNet.Step(pos, PowerNet.FacingDir(Facings.Of(id))) is var n && ContainerRules.HasFire(ContainerRules.KindOf(world.GetBlock(n.X, n.Y, n.Z)))
                        ? " ins Feuer" : ", kein Ofen davor")
                    + (Metalwork.IsLargeBellows(id) ? $" · Welle {PowerNet.DirName(Metalwork.ShaftDir(id))}–{PowerNet.DirName(Metalwork.ShaftDir(id) + 1)}" + LinkNote(world, pos, id) : "");
+        if (FieldMachines.HasShaft(id)) return $"Welle {PowerNet.DirName(FieldMachines.ShaftDir(id))}–{PowerNet.DirName(FieldMachines.ShaftDir(id) + 1)}" + LinkNote(world, pos, id);
         if (PowerNet.IsHammer(id)) // Alles bewegt sich, Teil 4
             return $"Kopf nach {Facings.Name(Facings.Of(id))}" + (PowerNet.HammerAnvil(pos, id) is var anvil && Anvils.Is(world.GetBlock(anvil.X, anvil.Y, anvil.Z)) ? " auf den Amboss" : ", kein Amboss davor")
                    + $" · Welle {PowerNet.DirName(PowerNet.HammerShaftDir(id))}–{PowerNet.DirName(PowerNet.HammerShaftDir(id) + 1)}" + LinkNote(world, pos, id);
@@ -205,7 +206,8 @@ public static class BlockInfo
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
         if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
-        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id) || Content.Cabinets.Is(id) || Content.HouseIds.Is(id) || Content.GardenIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
+        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id) || Content.Cabinets.Is(id) || Content.HouseIds.Is(id) || Content.GardenIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
+        if (Content.Wool.WoolIds.Is(id)) return Content.Wool.WoolIds.Of(id).Kind.HasShaft ? "Welle: links oder rechts" + LinkNote(world, Content.Wool.WoolIds.Of(id).Row == 0 ? pos : pos.Offset(0, -1, 0), Content.Wool.WoolIds.Of(id).Row == 0 ? id : world.GetBlock(pos.X, pos.Y - 1, pos.Z)) : ""; // Paket Wool
         if (PowerNet.IsSpur(id)) return $"Welle nach {PowerNet.DirName(PowerNet.SpurDir(id))}" + LinkNote(world, pos, id);
         if (Facings.Has(id) && !MachineFacings.IsStorageBox(id)) return $"Zeigt nach {Facings.Name(Facings.Of(id))}";
         if (PowerNet.IsAxle(id))

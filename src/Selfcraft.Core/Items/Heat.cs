@@ -47,7 +47,7 @@ public static class Heat
     /// <summary>Trägt der Gegenstand eine Temperatur?</summary>
     public static bool CarriesHeat(ushort id) =>
         Metals.IngotMetal(id) is not null || id == ItemIds.CrucibleMolten || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id)
-        || RollingItems.IsRolled(id) || Hardening.HoldsHeat(id);
+        || RollingItems.IsRolled(id) || Hardening.HoldsHeat(id) || id == Content.SteelIds.FullLadle;
 
     /// <summary>Was auf den Amboss kommt.</summary>
     public static bool ForgeStock(ushort id) => Metals.IngotMetal(id) is not null || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id);
@@ -59,6 +59,7 @@ public static class Heat
         if (s.Id == ItemIds.CrucibleMolten) return Casting.Unpack(s.Data).Temperature;
         if (Hardening.HoldsHeat(s.Id)) return Hardening.TemperatureOf(s);
         if (Forging.IsPiece(s.Id)) return Forging.PieceTemperature(s);
+        if (s.Id == Content.SteelIds.FullLadle) return Content.Ladle.Temperature(s);
         return CarriesHeat(s.Id) && s.Data > 0 ? s.Data : Ambient;
     }
 
@@ -71,6 +72,7 @@ public static class Heat
             return s with { Data = Casting.Pack(m, units, t) };
         }
         if (Hardening.HoldsHeat(s.Id)) return Hardening.WithTemperature(s, t);
+        if (s.Id == Content.SteelIds.FullLadle) return Content.Ladle.With(s, t);
         if (Forging.IsPiece(s.Id)) return s with { Data = Forging.PackPiece(Forging.PieceId(s), t) };
         if (!CarriesHeat(s.Id)) return s;
         return s with { Data = t < ColdBelow ? 0 : (int)System.Math.Round(t) };
@@ -86,7 +88,7 @@ public static class Heat
         double t = Of(s);
         if (t <= Ambient + 0.5) return false;
         double next = ForgeStock(s.Id) ? CoolStock(t, dt)
-            : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : IngotTau);
+            : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : s.Id == Content.SteelIds.FullLadle ? Content.Ladle.CoolTau : IngotTau);
         // Gespeichert wird in ganzen Grad: mindestens ein Grad je Schritt, damit es nicht kurz über der Umgebung hängen bleibt.
         if (t - next < 1) next = System.Math.Max(Ambient, t - 1);
         var cooled = Hardening.Soak(With(s, next), heating: false);

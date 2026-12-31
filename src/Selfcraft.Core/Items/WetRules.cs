@@ -10,7 +10,7 @@ public static class WetRules
     /// <summary>So viel nasser je Sekunde bei stärkstem Regen; bei Schnee mal <see cref="SnowFactor"/>.</summary>
     public const double RainPerSecond = 0.06, SnowFactor = 0.05;
 
-    /// <summary>Von ganz nass bis trocken (Spielstunden).</summary>
+    /// <summary>Von ganz nass bis trocken (Spielstunden); in Wolle dauert es länger (<see cref="Content.Wool.WoolClothes.DryFactor"/>).</summary>
     public const double DryHours = 1;
 
     /// <summary>Bis hierher spürt man nichts; darüber je ganzem Anteil so viele Grad kälter.</summary>

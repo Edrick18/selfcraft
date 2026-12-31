@@ -15,6 +15,9 @@ namespace Selfcraft.Core.Items;
 public sealed record HealInfo(float Instant, float Over, float Seconds, float UseSeconds, float Alcohol = 0, float Warmth = 0, ushort Leftover = 0, int Uses = 1,
     Epoch Epoch = Epoch.Stone)
 {
+    /// <summary>Geht durch Rüstung hindurch: Sie macht das Anlegen nicht länger (Autoinjektor).</summary>
+    public bool ThroughArmor { get; init; }
+
     /// <summary>Alles, was es an Leben bringt.</summary>
     public float Total => Instant + Over;
 }
@@ -44,7 +47,7 @@ public static class Healing
     /// (<see cref="Burden.Heal"/>), die Heilung bleibt ganz. So in Vintage Story (CollectibleBehaviorHealingItem).
     /// </summary>
     public static double UseSeconds(HealInfo heal, double burden = 0) =>
-        heal.UseSeconds + System.Math.Max(0, SlowestUse - heal.UseSeconds) * System.Math.Clamp(burden, 0, 1);
+        heal.ThroughArmor ? heal.UseSeconds : heal.UseSeconds + System.Math.Max(0, SlowestUse - heal.UseSeconds) * System.Math.Clamp(burden, 0, 1);
 
     /// <summary>Die Wirkung dieses Gegenstands, oder null, wenn er kein Heilmittel ist.</summary>
     public static HealInfo? Of(ushort id) => ItemRegistry.Exists(id) ? ItemRegistry.Get(id).Heal : null;
@@ -93,7 +96,8 @@ public static class Healing
     /// </summary>
     public static Sound SoundOf(ItemDef def)
     {
-        if (def.Id == ItemIds.SprayBandage) return Sound.Spray;
+        if (def.Id is ItemIds.SprayBandage or Content.LateIds.Injector) return Sound.Spray;
+        if (def.Id == Content.LateIds.Infusion) return Sound.Drink;
         string name = def.Name.ToLowerInvariant();
         var key = def.Key.ToLowerInvariant().Split('_');
         if (name.Contains("verband") || name.Contains("kasten") || key.Contains("bandage") || key.Contains("kit")) return Sound.Bandage;

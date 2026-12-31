@@ -147,7 +147,8 @@ public sealed class WritingPack : ContentPack
             LexiconPart.Text("Ein Wegweiser braucht festen Boden und über sich Platz. Mit Holzkohle oder einem Farbpulver in der Hand und Umschalt öffnet Rechtsklick "
                 + "seine Beschriftung: Jede der acht Richtungen mit Text bekommt ein Brett, in der Farbe des Pigments. Meist bleibt es dabei in der Hand."),
             LexiconPart.Show(WritingIds.Sieve, WritingIds.Pulp, WritingIds.Parchment, WritingIds.InkAndQuill, WritingIds.Book, WritingIds.Signpost),
-            LexiconPart.Recipes(WritingIds.Parchment, WritingIds.InkAndQuill, WritingIds.Book, WritingIds.Signpost)),
+            LexiconPart.Recipes(WritingIds.Parchment, WritingIds.InkAndQuill, WritingIds.Book, WritingIds.Signpost))
+        { About = [WritingIds.Sieve, WritingIds.Pulp, WritingIds.Parchment, WritingIds.InkAndQuill, .. WritingIds.Books, WritingIds.Signpost] }, // die farbigen Bände auch
     ];
 
     // ---------------- Netz und Server ----------------

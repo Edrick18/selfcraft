@@ -36,7 +36,7 @@ public static partial class BlockIds
     public static bool IsDripstone(ushort id) => id >= CaveFrom && id < GlowThreads;
 
     /// <summary>Leuchter mit kühlem, blaugrünem Licht: Leuchtpilz und Glühwürmchen.</summary>
-    public static bool IsCaveGlow(ushort id) => id is GlowThreads or GlowShroom;
+    public static bool IsCaveGlow(ushort id) => id is GlowThreads or GlowShroom or Content.LateIds.ShroomLantern || Content.LateIds.IsPaint(id);
 
     /// <summary>Tropfstein aus diesem Gestein; die Säule kennt kein Oben und Unten.</summary>
     public static ushort Dripstone(ushort rock, DripPart part, bool hangs)
@@ -99,7 +99,7 @@ public static partial class BlockRegistry
         int drop = TileGlowDrop, cap = TileShroomCap;
         yield return new BlockDef(BlockIds.GlowThreads, "glowworm_threads", "Glühwürmchenfäden", RenderKind.Model, false, 0.1f, BlockIds.Air, drop, drop, drop)
             { Material = BlockMaterial.Plant, Box = (2, 3, 2, 14, 16, 14), LightEmission = GlowThreadLight };
-        yield return new BlockDef(BlockIds.GlowShroom, "glow_mushroom", "Leuchtpilz", RenderKind.Model, false, 0.1f, BlockIds.Air, cap, cap, cap)
+        yield return new BlockDef(BlockIds.GlowShroom, "glow_mushroom", "Leuchtpilz", RenderKind.Model, false, 0.1f, BlockIds.GlowShroom, cap, cap, cap)
             { Material = BlockMaterial.Plant, NeedsSupport = true, Box = (3, 0, 3, 13, 9, 13), LightEmission = GlowShroomLight };
     }
 }
