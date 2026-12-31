@@ -50,7 +50,7 @@ public sealed partial class GameServer
         // Umschalt + Rechtsklick oben auf festen Boden: Feuerstelle beginnen, abstellen oder Feuerholz stapeln
         bool table = Furniture.IsTable(block); // auf einem Tisch nur abstellen
         if (!table && (!BlockRegistry.IsOpaque(block) && !Shapes.FaceFull(block, 2) || BlockRegistry.Get(block).Interactable)) return false;
-        bool grass = !table && held.Id == ItemIds.DryGrass, wood = !table && held.Id == ItemIds.Firewood, ground = FireRules.GroundLayout(held.Id).Spots > 0;
+        bool grass = !table && held.Id == ItemIds.DryGrass, wood = !table && DeadWoodItems.IsFirewood(held.Id), ground = FireRules.GroundLayout(held.Id).Spots > 0;
         if (!grass && !wood && !ground) return false;
         var above = pos.Offset(0, 1, 0);
         ushort there = _world.GetBlock(above);
@@ -65,6 +65,7 @@ public sealed partial class GameServer
         BroadcastBlock(above, newBlock);
         var c = ContainerAt(above)!;
         c.Slots[0] = s.Inventory.Take(s.Inventory.Selected, laid);
+        if (wood) c.Slots[0] = new ItemStack(ItemIds.Firewood, c.Slots[0].Count); // im Stapel ist trockenes Holz Feuerholz wie jedes andere
         EmitPut(held.Id, above.Center);
         SendInventory(s);
         UpdateViewers(c);
@@ -77,7 +78,7 @@ public sealed partial class GameServer
     private bool BuildFirepit(PlayerSession s, BlockPos pos, ItemStack held)
     {
         if (ContainerAt(pos) is not { } c) return true;
-        if (held.Id != ItemIds.Firewood)
+        if (!DeadWoodItems.IsFirewood(held.Id))
         {
             s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Feuerstelle im Bau: {c.Slots[1].Count} von {FireRules.FirepitWood} Feuerholz."));
             return true;
@@ -555,7 +556,7 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is not { } c) return true;
         if (block == BlockIds.CharcoalPitLit) return Reply(s, "Der Meiler glimmt.");
         if (sneak && held.Id == ItemIds.DryGrass) return StartPitFire(s, pos, c);
-        if (sneak && held.Id == ItemIds.Firewood)
+        if (sneak && DeadWoodItems.IsFirewood(held.Id))
         {
             var target = c;
             if (c.Slots[0].Count >= FireRules.PileMax)

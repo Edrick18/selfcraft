@@ -46,7 +46,7 @@ public static partial class Models
             ItemIds.Hide, ItemIds.Leather, ItemIds.Feather, ItemIds.Stick, ItemIds.Firewood, ItemIds.DryGrass, ItemIds.PlantFiber, ItemIds.Cordage,
             ItemIds.FlaxFibers, ItemIds.Linen, ItemIds.Sail, ItemIds.LargeSail, ItemIds.BambooStakes, ItemIds.Bone, ItemIds.Beeswax,
             .. Tanning.BodyIds, ItemIds.MordantLinen,
-            .. StuffItems.Ids,
+            .. StuffItems.Ids, DeadWoodItems.DryFirewood,
         ]);
         for (int k = 0; k < 5; k++)
         {

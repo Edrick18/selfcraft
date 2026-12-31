@@ -77,7 +77,7 @@ public static class StructureTests
         var gen = Gen(2024);
         int mid = WorldConstants.WorldCenter / StructureGrid.CellSize;
         StructurePlan? plan = null;
-        for (int cz = 0; cz < 12 && plan is null; cz++)
+        for (int cz = -12; cz < 12 && plan is null; cz++)
         for (int cx = 3; cx < 12 && plan is null; cx++) plan = gen.Structures.PlanOfCell(mid + cx, mid + cz);
         Assert.True(plan is not null, "ein Bauwerk gefunden");
         var build = plan!.Build();

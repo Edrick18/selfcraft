@@ -43,8 +43,11 @@ internal static class RuinDecay
         }
         changes.AddRange(Ground(plan, blocks));
         changes.AddRange(Stones(plan, blocks));
-        changes.AddRange(Skulls(plan, blocks));
-        changes.AddRange(Metal(plan, blocks, chests));
+        if (!plan.Def.Calm)
+        {
+            changes.AddRange(Skulls(plan, blocks));
+            changes.AddRange(Metal(plan, blocks, chests));
+        }
         changes.AddRange(Webs(plan, blocks, chests, markers));
         return [.. changes];
     }
@@ -87,7 +90,7 @@ internal static class RuinDecay
                 yield return (p, p.Y < plan.GroundY && open ? MoreEarth.SludgyGravel
                     : MoreEarth.Dirty(wet < 0.4 ? 0 : wet < 0.75 ? 1 : wet < 0.93 ? 2 : 3, type < 0.3 ? MoreEarth.Cracked : type < 0.7 ? MoreEarth.Plain : MoreEarth.Stony));
             }
-            else if (p.Y > plan.GroundY ? roll < Bony * 2 : !open && roll < Bony) yield return (p, MoreEarth.BonySoil);
+            else if (!plan.Def.Calm && (p.Y > plan.GroundY ? roll < Bony * 2 : !open && roll < Bony)) yield return (p, MoreEarth.BonySoil);
             else if (open && p.Y <= plan.GroundY && roll < Trampled) yield return (p, MoreEarth.TrampledEarth);
         }
     }

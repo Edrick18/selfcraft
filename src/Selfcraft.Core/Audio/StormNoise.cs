@@ -128,8 +128,12 @@ public static class StormNoise
         double loud = System.Math.Clamp(1.25 - distance / 220, 0.3, 1), far = Ramp(distance, 75, 130) * System.Math.PI / 2;
         double tear = 1 - Ramp(distance, TearNear, TearFar);
         double clap = System.Math.Cos(far) * loud * System.Math.Sqrt(1 - tear * tear * System.Math.Pow(10, (TearLevel - Sounds.Level(Sound.Thunder)) / 10));
-        return (clap < 0.02 ? 0 : (float)clap, (float)(System.Math.Sin(far) * System.Math.Min(1, loud * 1.4)));
+        double roll = System.Math.Sin(far) * System.Math.Min(1, loud * 1.4) * (1 - Ramp(distance, 400, ThunderReach));
+        return (clap < 0.02 ? 0 : (float)clap, roll < 0.02 ? 0 : (float)roll);
     }
+
+    /// <summary>Weiter weg (Blöcke) hört man ein Gewitter nicht mehr, man sieht es nur noch wetterleuchten.</summary>
+    public const double ThunderReach = 1600;
 
     /// <summary>Näher als das reißt es voll, weiter weg als das gar nicht mehr (Blöcke), und so laut ist der Riss (LUFS).</summary>
     private const double TearNear = 20, TearFar = 55, TearLevel = -21;

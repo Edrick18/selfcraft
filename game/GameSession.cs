@@ -75,6 +75,7 @@ public partial class GameSession : Node3D
     public WorldRenderer Renderer => _renderer;
     public FarRenderer FarLand => _far;
     public FarRain FarRain => _farRain;
+    public SkyController Skies => _sky;
     public RemotePlayers Others => _others;
     public EntityRenderer Entities => _entities;
     public WorkpieceRenderer Workpieces => _workpieces;
@@ -499,13 +500,15 @@ public partial class GameSession : Node3D
         _sky.Overcast = _weather.Overcast;
         _sky.Precipitation = _weather.Precipitation;
         _sky.SnowShare = _weather.SnowShare;
+        (_sky.Haze, _sky.Aurora, _sky.FrontPull) = (_weather.Haze, _weather.Aurora, _farRain.Pull); // Paket Weather
         _shoals.Underwater = _sky.Underwater;
         (_smallLife.Underwater, _smallLife.Daylight, _smallLife.Rain) = (_sky.Underwater, _sky.Daylight, _weather.Precipitation);
         _sky.Flash = _weather.Flash;
         _sky.Wind = _client.Wind;
         _sky.UpdateSky(_client.Calendar);
         if (GetViewport().GetCamera3D() is { } rainCam)
-            _farRain.Step(delta, rainCam.GlobalPosition, _sky, _far.Visible ? _far.Distance : 0, _sky.Underwater, GameSettings.Options.On(GameOptions.Clouds));
+            _farRain.Step(delta, rainCam.GlobalPosition, _sky, _far.Visible ? _far.Distance : 0, _sky.Underwater, GameSettings.Options.On(GameOptions.Clouds),
+                !_sky.Underwater && (_openAir > 0.02f || ViewEye.Y > WorldConstants.SeaLevel - 16));
         _entities.Daylight = _sky.Daylight;
         _entities.HandLights.Clear();
         if (_player.HandLightLevel() is > 0 and var held) _entities.HandLights.Add((_player.WorldPosition, held));

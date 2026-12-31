@@ -362,8 +362,8 @@ public static class ElevatorTests
             anna.Step();
             bernd.Step();
             if (rig.Server.ElevatorForTest(f.X, f.Z) is { } now) worst = System.Math.Max(worst, System.Math.Abs(now.Y - lift.Y));
-            // das Schwein kommt erst in der Höhe dazu: unten liefe es vor den beiden davon, oben traut es sich nicht hinunter
-            if (pig < 0 && lift.Y > f.Y + 3.2) pig = rig.Server.SpawnAnimalForTest(EntityKind.Pig, 0, new(f.X + 1.2, lift.Body.Top + 0.3, f.Z + 1.2));
+            // ein zahmes Schwein, es kommt erst in der Höhe dazu; ein wildes liefe vor den beiden davon und spränge auch hinunter
+            if (pig < 0 && lift.Y > f.Y + 3.2) pig = rig.Server.SpawnAnimalForTest(EntityKind.Pig, 0, new(f.X + 1.2, lift.Body.Top + 0.3, f.Z + 1.2), 6);
             return lift.V == 0 && System.Math.Abs(lift.Y - (f.Y + 5 - Thick)) < 0.001;
         }, "hält bündig mit dem Stockwerk");
         Assert.True(worst < 0.4, $"Server und Spiel fahren gemeinsam (Abstand {worst:0.00})");

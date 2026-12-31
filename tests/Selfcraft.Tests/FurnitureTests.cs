@@ -337,6 +337,19 @@ public static class FurnitureTests
         Assert.Eventually(() => (Where() - rig.At(4).Center with { Y = rig.O.Y }).Length < 0.01, rig.Pump, "und kann wieder gehen");
     }
 
+    [Test]
+    public static void TheStoneBenchIsASeat()
+    {
+        using var rig = OnFloor();
+        var p = rig.At(2);
+        rig.Build((p, Graves.Bench(0)), (rig.At(2, 0, 1), Graves.Bench(0)));
+        rig.Stand();
+        rig.Client.UseBlock(p);
+        Assert.Eventually(() => rig.Client.OwnSeat?.At == p, rig.Pump, "sitzt auf der Steinbank");
+        rig.Client.StandUp(SitMsg.Anywhere);
+        Assert.Eventually(() => rig.Client.OwnSeat is null, rig.Pump, "steht wieder auf");
+    }
+
     /// <summary>Tritt das in einer halben Sekunde ein?</summary>
     private static bool Moves(Rig rig, Func<bool> happened)
     {
@@ -551,7 +564,7 @@ public static class FurnitureTests
                 server.Start();
                 using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
                 void Pump() => a.Poll(_ => { });
-                Assert.Eventually(() => a.World.HasChunk(p.Chunk) && a.World.HasChunk(p.Offset(0, -1, 0).Chunk), Pump, "die Welt ist geladen");
+                Assert.Eventually(() => new[] { 0, -2 }.All(x => a.World.HasChunk(p.Offset(x, 0, 0).Chunk) && a.World.HasChunk(p.Offset(x, -1, 0).Chunk)), Pump, "die Welt ist geladen");
                 Assert.Equal(chair, a.World.GetBlock(p), "der Stuhl steht noch da, mit seinem Bezug");
                 Assert.True((a.StartPosition - new Vec3d(p.X - 0.5, p.Y, p.Z + 0.5)).Length < 0.01, $"sie steht vor dem Stuhl: {a.StartPosition}");
                 Assert.True(!PlayerBody.Collides(a.World, a.StartPosition) && PlayerBody.Collides(a.World, a.StartPosition with { Y = a.StartPosition.Y - 0.05 }), "frei und auf festem Grund");

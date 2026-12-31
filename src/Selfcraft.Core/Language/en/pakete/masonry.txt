@@ -3,8 +3,12 @@ Acht Steinbrocken um den Block: eine Trockenmauer.
 # {0} Said(r)
 Acht Steinbrocken um {0}. Steine trocken gesetzt, ohne Mörtel; taugt auch für die Esse
 	Eight stone chunks around {0}. Stones laid dry, without mortar; also good for the forge
+Alle drehen ihre Schriftseite zu dir, wenn du sie setzt. Über eine Grabplatte kann man gehen.
+	All of them turn their inscribed side toward you when you place them. You can walk over a grave slab.
 Alte Mauern
 	Old walls
+Bank, Urne, Licht und Kranz
+	Bench, urn, light and wreath
 Bruchstein
 	Cobblestone
 # {0} names[r].Of
@@ -20,6 +24,12 @@ Bunte Rautenfliesen
 	Mixed diamond tiles
 Buntes Fächerpflaster
 	Mixed fan paving
+Dazu passt das Eisentor.
+	The iron gate goes well with it.
+Der Friedhofszaun hat einen niedrigen Steinsockel und darauf Eisenstäbe. Er hält Mensch und Tier auf wie jeder Zaun.
+	The graveyard fence has a low stone base with iron bars on top. It stops people and animals like any fence.
+Der Zaunpfeiler steht an Ecken und neben dem Tor; Zäune aller Art schließen an ihn an.
+	The fence pillar stands at corners and beside the gate; fences of every kind connect to it.
 Dunkle Rautenfliesen
 	Dark diamond tiles
 Ein Block oben in der Mitte und fünf Steinbrocken: ein Steinzaun. Steinzäune aller Gesteine verbinden sich, auch übereinander.
@@ -27,12 +37,38 @@ Ein Block oben in der Mitte und fünf Steinbrocken: ein Steinzaun. Steinzäune a
 # {0} StoneWalls.Names[rock].Name
 ein Block {0}
 	a block of {0}
+Ein Grablicht mit neuer Kerze. Es gibt ein kleines, ruhiges Licht und geht nicht aus
+	A grave light with a new candle. It gives a small, calm light and never goes out
+# {0} old
+Ein Kreuz auf zwei Stufen, auch als Wegkreuz. Mit Hammer und Meißel aus fünf Blöcken Gestein{0}
+	A cross on two steps, also used as a wayside cross. Made with hammer and chisel from five blocks of rock{0}
+# {0} old
+Ein Kreuz aus geschmiedeten Stäben mit Ranken, auf einem Steinsockel{0}
+	A cross of forged bars with scrollwork, on a stone base{0}
+# {0} old
+Ein Kreuz, dessen Arme ein Ring verbindet. Mit Hammer und Meißel aus sieben Blöcken Gestein{0}
+	A cross whose arms are joined by a ring. Made with hammer and chisel from seven blocks of rock{0}
 Ein polierter Block mit dem Meißel angeraut: stumpf, mit Kratzern und Flecken
 	A polished block roughened with the chisel: dull, with scratches and stains
+# {0} old
+Ein Stein mit rundem Kopf, Schrifttafel und kleinem Kreuz. Mit Hammer und Meißel aus zwei Blöcken Gestein{0}
+	A stone with a rounded top, an inscribed panel and a small cross. Made with hammer and chisel from two blocks of rock{0}
+Ein steinernes Gefäß mit Deckel, nur zur Zierde. Mit Hammer und Meißel aus zwei Blöcken Stein. Steht auch in alten Friedhöfen und auf Brücken
+	A stone vessel with a lid, purely decorative. Made with hammer and chisel from two blocks of stone. Also stands in old graveyards and on bridges
+Eine Bank aus Stein ohne Lehne; mehrere nebeneinander werden eine lange. Mit Hammer und Meißel aus fünf Blöcken Gestein. Steht auch in alten Klostergärten und Friedhöfen
+	A stone bench without a back; several side by side become one long bench. Made with hammer and chisel from five blocks of rock. Also stands in old cloister gardens and graveyards
+Eine kleine Laterne, in der die Kerze heruntergebrannt ist. Mit einer neuen Kerze brennt sie wieder. Steht auch in alten Friedhöfen
+	A small lantern whose candle has burned down. With a new candle it shines again. Also stands in old graveyards
+# {0} old
+Eine liegende Platte mit Kreuz und Schrift, man kann darüber gehen. Mit Hammer und Meißel aus drei Blöcken Gestein{0}
+	A flat slab with a cross and an inscription, you can walk over it. Made with hammer and chisel from three blocks of rock{0}
 Eine Quadermauer mit dem Hammer: Risse und abgeplatzte Ecken, für alte Mauern. Steht auch in alten Anlagen unter der Erde
 	An ashlar block worked with the hammer: cracks and chipped corners, for old walls. Also found in old underground sites
 Eine Quadermauer mit dem Meißel angeraut: verwittert, mit Flechten und Wasserspuren. Steht auch in alten Anlagen unter der Erde
 	An ashlar block roughened with the chisel: weathered, with lichen and water marks. Also found in old underground sites
+# {0} old
+Eine schmale Stele mit Giebel und Schrifttafel. Mit Hammer und Meißel aus drei Blöcken Gestein übereinander{0}
+	A narrow stele with a gable and an inscribed panel. Made with hammer and chisel from three blocks of rock stacked up{0}
 # {0} names[r].Of
 Fächerpflaster aus {0}
 	{0} fan paving
@@ -40,12 +76,16 @@ Fächerpflaster: Sand und Kies oben in den Ecken, der Block in der Mitte, sechs 
 	Fan paving: sand and gravel in the top corners, the block in the middle, six stone chunks. That makes 2. Use one block each of andesite and granite for the mixed kind.
 Gewöhnliche aus Granit oder Phyllit; dunkle mit Konglomerat oder Peridotit, helle mit Kreidefels oder Kalkstein. Bunt aus Granit, Phyllit, Schiefer und Suevit.
 	Plain ones from granite or phyllite; dark ones with conglomerate or peridotite, light ones with chalk or limestone. Mixed ones from granite, phyllite, slate and suevite.
+Grabsteine und Friedhofszaun
+	Gravestones and graveyard fence
 Hammer, Meißel, vier Gesteine um zwei Mörtel: 4 Fliesen.
 	Hammer, chisel, four rock blocks around two mortar: 4 tiles.
 Helle Rautenfliesen
 	Light diamond tiles
 In alten Anlagen unter der Erde stehen sie schon in den Wänden.
 	In old underground sites you will find them already in the walls.
+In alten Friedhöfen stehen Grabsteine, Kreuze und Zäune aus dem Gestein der Gegend. Du kannst sie mitnehmen oder selbst machen, aus zehn Gesteinen: Hammer und Meißel ins Raster, dazu die Blöcke in der Form, die der Stein bekommen soll.
+	In old graveyards there are gravestones, crosses and fences made of the local rock. You can take them with you or make your own, from ten kinds of rock: put hammer and chisel into the grid, along with the blocks in the shape the stone should get.
 Kreidebruchstein
 	Chalk cobblestone
 Mauern aus jedem Gestein
@@ -69,6 +109,10 @@ Sand, Kies, sechs Steinbrocken und {0} geben 2. In Bögen gepflastert, für Höf
 # {0} Said(r)
 Sieben Steinbrocken, ein Ton und {0} geben 2. Gebrochene Steine in Lehmmörtel; taugt auch für die Esse
 	Seven stone chunks, one clay and {0} give 2. Broken stones set in clay mortar; also good for the forge
+Steht auch in alten Friedhöfen
+	Also stands in old graveyards
+Steine und Kreuze
+	Stones and crosses
 # {0} names[r].Of
 Steinzaun aus {0}
 	{0} stone fence
@@ -90,6 +134,14 @@ Verwitterter polierter {0}
 # {0} names[k].Name
 Verwittertes poliertes {0}
 	Weathered polished {0}
+# {0} old
+Vier Bretter, mit einem Seil über Kreuz gebunden{0}
+	Four boards tied crosswise with a rope{0}
+# {0} old
+Vier Farne um einen Stock gewunden, mit Blüten besteckt. Liegt flach vor einem Stein oder auf einer Platte{0}
+	Four ferns wound around a stick, dotted with blossoms. Lies flat in front of a stone or on a slab{0}
+Zaun und Pfeiler
+	Fence and pillar
 zwei Bauxit
 	two bauxite
 # {0} Names[rock].Of

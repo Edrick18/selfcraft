@@ -334,7 +334,8 @@ public static class FarTruthTests
     }
 
     private static (TerrainGenerator Real, TerrainGenerator Far) Generators(long seed, double mean) =>
-        (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, Distant = true });
+        // ohne Bauwerke: die prüft FarBuiltTests, hier geht es um das gewachsene Land
+        (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, StructureDefs = [] }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, StructureDefs = [], Distant = true });
 
     private static void Read(TerrainGenerator gen, int x0, int z0, int cx, int cz, Real[] into)
     {

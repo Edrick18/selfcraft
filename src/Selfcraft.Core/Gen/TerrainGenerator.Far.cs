@@ -87,21 +87,36 @@ public sealed partial class TerrainGenerator
             }
             if (!trees) return;
             const int reach = Trees.MaxReach;
+            foreach (var dead in gen.DeadTreesIn(x0 - DeadReach, z0 - DeadReach, x1 + DeadReach, z1 + DeadReach)) Stand(dead);
             foreach (var (tx, tz, plan) in gen.TreesIn(x0 - reach, z0 - reach, x1 + reach, z1 + reach))
             {
                 int h = gen.GroundAt(tx, tz).Height;
                 if ((uint)(tx - x0) < side && (uint)(tz - z0) < side)
                     _wood[(tz - z0) * side + tx - x0] = (ushort)(Trees.LogOf(plan.Kind) | (Trees.TrunkWidth(plan) > 1 ? FarGrid.Thick : 0));
-                foreach (var c in gen.GrownOutline(tx, tz, h, plan).Columns)
-                {
-                    int x = tx + c.Dx - x0, z = tz + c.Dz - z0;
-                    if ((uint)x >= side || (uint)z >= side) continue;
-                    int i = z * side + x, top = System.Math.Min(h + c.Top, 255), low = System.Math.Max(System.Math.Min(h + c.Low, 255), Ground[i].Height + 1);
-                    if (top <= Ground[i].Height + 1) continue; // im Hang steckt sie im Boden
-                    if (_crown[i] == 0) (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)low, c.Block);
-                    else if (top <= _crown[i]) _low[i] = (byte)Joined(_low[i], top, low);
-                    else (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)Joined(low, _crown[i], _low[i]), c.Block);
-                }
+                Cover(tx, tz, h, gen.GrownOutline(tx, tz, h, plan));
+            }
+        }
+
+        /// <summary>Ein abgestorbener Baum: sein Stamm und seine Äste, ohne Laub.</summary>
+        private void Stand(DeadTree dead)
+        {
+            if (dead.Outline is not { Columns.Count: > 0 } outline) return;
+            if ((uint)(dead.X - X0) < Side && (uint)(dead.Z - Z0) < Side) _wood[(dead.Z - Z0) * Side + dead.X - X0] = dead.FarLog;
+            Cover(dead.X, dead.Z, dead.Ground, outline);
+        }
+
+        private void Cover(int tx, int tz, int h, TreeOutline tree)
+        {
+            var (x0, z0, side) = (X0, Z0, Side);
+            foreach (var c in tree.Columns)
+            {
+                int x = tx + c.Dx - x0, z = tz + c.Dz - z0;
+                if ((uint)x >= side || (uint)z >= side) continue;
+                int i = z * side + x, top = System.Math.Min(h + c.Top, 255), low = System.Math.Max(System.Math.Min(h + c.Low, 255), Ground[i].Height + 1);
+                if (top <= Ground[i].Height + 1) continue; // im Hang steckt sie im Boden
+                if (_crown[i] == 0) (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)low, c.Block);
+                else if (top <= _crown[i]) _low[i] = (byte)Joined(_low[i], top, low);
+                else (_crown[i], _low[i], _leaves[i]) = ((byte)top, (byte)Joined(low, _crown[i], _low[i]), c.Block);
             }
         }
 
@@ -324,8 +339,8 @@ public sealed partial class TerrainGenerator
     /// </summary>
     private (double Share, double Height, double Under, TreeKind Kind) CanopyAt(int x, int z, in Ground g, bool bare)
     {
-        if (bare || g.Height < Sea + 3 || g.Flooded) return default;
-        double wood = Woodland(x, z), warmth = Wooded(x, z, wood);
+        if (bare) return default;
+        double wood = Woodland(x, z), warmth = g.Height < Sea + 3 || g.Flooded ? SwampTrees(x, z, g) : Wooded(x, z, wood);
         if (warmth <= 0) return default;
         double share = TreeShare(x, z, g.Height, out double line);
         warmth *= share;

@@ -5,10 +5,22 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content.Explore;
 
 /// <summary>Die Art eines Raums in einer verschütteten Anlage.</summary>
-public enum SiteRoomKind : byte { Entrance, Storage, Workshop, Quarters, Cistern, Collapsed, Machines, Vault, Niche }
+public enum SiteRoomKind : byte
+{
+    Entrance, Storage, Workshop, Quarters, Cistern, Collapsed, Machines, Vault, Niche,
+    /// <summary>Bergwerk: Füllort mit Gleisen, Abbaukammer, Kaue, Bergschmiede, Erzlager, Pumpensumpf.</summary>
+    Station, Stope, MinersRoom, Forge, OreStore, Sump,
+    /// <summary>Katakomben: Gruftkapelle, Beinhaus, Grabkammer, Pfeilerhalle.</summary>
+    Chapel, Ossuary, Tomb, Pillars,
+    /// <summary>Keller: gefluteter Saal, Weinkeller, Vorratskeller, Lagerhalle, Bücherei, Küche.</summary>
+    Flooded, WineCellar, Pantry, Warehouse, Library, Kitchen,
+}
 
-/// <summary>Ein Raum mit seinem Boden: Ecken in Weltkoordinaten (einschließlich), <see cref="Height"/> Blöcke hoch.</summary>
-public readonly record struct SiteRoom(SiteRoomKind Kind, int X0, int Z0, int X1, int Z1, int Height);
+/// <summary>Was für eine Anlage es ist: die gemauerte mit Maschinenraum, ein altes Bergwerk, Katakomben oder ein halb gefluteter Keller.</summary>
+public enum SiteStyle : byte { Complex, Mine, Catacombs, Cellar }
+
+/// <summary>Ein Raum: Ecken in Weltkoordinaten (einschließlich), <see cref="Height"/> Blöcke hoch über <see cref="Floor"/>, der Höhe, auf der man steht.</summary>
+public readonly record struct SiteRoom(SiteRoomKind Kind, int X0, int Z0, int X1, int Z1, int Height, int Floor);
 
 /// <summary>
 /// Eine unterirdische Anlage oder ein Gewölbe: ein Kasten aus Blöcken (die Höhlung mit ihrer Mauerschale), dazu der Schacht zur Oberfläche. Folgt nur aus
@@ -18,6 +30,17 @@ public sealed class ExploreSite
 {
     /// <summary>Stellen, die der Kasten nicht anfasst.</summary>
     public const ushort Keep = ushort.MaxValue;
+
+    /// <summary>
+    /// Wand aus gewachsenem Fels (Bergwerk): Was dort an Stein und Erz ansteht, bleibt; wo eine Höhle, Wasser oder Loses den Stollen öffnete, kommt das Gestein
+    /// der Gegend hin (<see cref="Host"/>).
+    /// </summary>
+    public const ushort Rock = ushort.MaxValue - 1;
+
+    public SiteStyle Style { get; init; }
+
+    /// <summary>Das Gestein der Gegend an einer Stelle, für <see cref="Rock"/>.</summary>
+    public Func<int, int, int, ushort>? Host { get; init; }
 
     public required int X { get; init; }
     public required int Z { get; init; }
@@ -45,12 +68,19 @@ public sealed class ExploreSite
 
     public bool Holds(int x, int y, int z) => x >= X0 && x < X0 + SizeX && y >= Y0 && y < Y0 + SizeY && z >= Z0 && z < Z0 + SizeZ;
 
-    /// <summary>Der Block des Kastens an dieser Stelle (auch des Schachts), <see cref="Keep"/> außerhalb.</summary>
+    /// <summary>Der Block des Kastens an dieser Stelle (auch des Schachts), <see cref="Keep"/> außerhalb und <see cref="Rock"/> in gewachsenem Fels.</summary>
     public ushort At(int x, int y, int z)
     {
-        _shaft ??= Shaft.ToDictionary(s => s.Pos, s => s.Block); // der Schacht geht vor: er wird nach dem Kasten gesetzt
+        _shaft ??= LastOf(Shaft); // der Schacht geht vor: er wird nach dem Kasten gesetzt
         if (_shaft.TryGetValue(new BlockPos(x, y, z), out var own)) return own;
         return Holds(x, y, z) ? Blocks[((y - Y0) * SizeZ + (z - Z0)) * SizeX + (x - X0)] : Keep;
+    }
+
+    private static Dictionary<BlockPos, ushort> LastOf(IReadOnlyList<(BlockPos Pos, ushort Block)> list)
+    {
+        var last = new Dictionary<BlockPos, ushort>(list.Count);
+        foreach (var (p, block) in list) last[p] = block;
+        return last;
     }
 
     private Dictionary<BlockPos, ushort>? _shaft;
@@ -63,8 +93,9 @@ public sealed class ExploreSite
         for (int y = 0, i = 0; y < SizeY; y++)
         for (int z = 0; z < SizeZ; z++)
         for (int x = 0; x < SizeX; x++, i++)
-            if (Blocks[i] != Keep) all[new BlockPos(X0 + x, Y0 + y, Z0 + z)] = Blocks[i];
-        return RuinWalls.Of(Hashing.Hash(0x5e11, X, Floor, Z).GetHashCode(), Items.Epoch.Iron, Floor, all, (x, z) => (x - X, z - Z), _ => false);
+            if (Blocks[i] < Rock) all[new BlockPos(X0 + x, Y0 + y, Z0 + z)] = Blocks[i];
+        var epoch = Style == SiteStyle.Catacombs ? Items.Epoch.Bronze : Items.Epoch.Iron; // in den Katakomben war nie Putz
+        return RuinWalls.Of(Hashing.Hash(0x5e11, X, Floor, Z).GetHashCode(), epoch, Floor, all, (x, z) => (x - X, z - Z), _ => false);
     }
 
     /// <summary>Setzt die Blöcke des Kastens und des Schachts in einen Chunk. True, wenn etwas hineinragte.</summary>
@@ -81,6 +112,12 @@ public sealed class ExploreSite
         {
             ushort b = Blocks[((y - Y0) * SizeZ + (z - Z0)) * SizeX + (x - X0)];
             if (b == Keep) continue;
+            if (b == Rock)
+            {
+                ushort grown = chunk.Get(x - o.X, y - o.Y, z - o.Z);
+                if (BlockRegistry.IsOpaque(grown) && !Falling.IsLoose(grown)) continue;
+                b = Host!(x, y, z);
+            }
             chunk.Set(x - o.X, y - o.Y, z - o.Z, b);
             placed = true;
         }
@@ -91,7 +128,7 @@ public sealed class ExploreSite
             chunk.Set(lx, ly, lz, block);
             placed = true;
         }
-        if (placed) RuinWalls.Apply(chunk, (_walls ??= new Lazy<Dictionary<BlockPos, ushort[]>>(DressWalls)).Value);
+        if (placed && Style != SiteStyle.Mine) RuinWalls.Apply(chunk, (_walls ??= new Lazy<Dictionary<BlockPos, ushort[]>>(DressWalls)).Value);
         return placed;
     }
 }
@@ -152,6 +189,13 @@ public sealed class SiteBuilder
     public void Set(int x, int y, int z, ushort block)
     {
         if (Index(x, y, z) is var i and >= 0) _blocks[i] = block;
+    }
+
+    /// <summary>Verschließt eine Säule der Höhlung wieder.</summary>
+    public void Fill(int x, int y, int z, int high, ushort block)
+    {
+        for (int k = 0; k < high; k++)
+            if (Index(x, y + k, z) is var i and >= 0) (_open[i], _blocks[i]) = (false, block);
     }
 
     public ushort Get(int x, int y, int z) => Index(x, y, z) is var i and >= 0 ? _blocks[i] : ExploreSite.Keep;

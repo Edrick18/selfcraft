@@ -13,7 +13,7 @@ public static partial class Models
 {
     private static void FindShape(List<ModelBox> l, string key, bool lit)
     {
-        if (!BoneShape(l, key) && !ShoreShape(l, key) && !LabShape(l, key) && !MachineShape(l, key, lit) && !HouseShape(l, key) && !WareShape(l, key, lit))
+        if (!BoneShape(l, key) && !ShoreShape(l, key) && !LabShape(l, key) && !MachineShape(l, key, lit) && !HouseShape(l, key) && !WareShape(l, key, lit) && !DepthShape(l, key, lit))
             throw new InvalidOperationException($"kein Modell für den Zierat {key}");
     }
 

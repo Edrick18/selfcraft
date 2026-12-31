@@ -704,7 +704,7 @@ public static class MetalTests
 
     private static ServerOptions Options(string dir, WorldSettings? settings = null, double fireSpeed = 30) => new()
     {
-        WorldDirectory = dir, WorldName = "Testwelt", Seed = 4711, Port = 0, BindAddress = IPAddress.Loopback,
+        WorldDirectory = dir, WorldName = "Testwelt", Seed = 2025, Port = 0, BindAddress = IPAddress.Loopback,
         ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false, QuickIgnite = true, FireSpeed = fireSpeed, Settings = settings,
     };
 

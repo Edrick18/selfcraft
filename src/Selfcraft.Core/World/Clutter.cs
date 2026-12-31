@@ -9,7 +9,7 @@ public static partial class BlockIds
 }
 
 /// <summary>Zu welcher Sorte ein Stück Zierat gehört; im Nachschlagewerk steht je Sorte eine Seite.</summary>
-public enum ClutterGroup : byte { Market, Light, Furniture, Storage, Scholar, Workshop, Monument, Rubble, Bones, Shore, Machine, Household, Wares }
+public enum ClutterGroup : byte { Market, Light, Furniture, Storage, Scholar, Workshop, Monument, Rubble, Bones, Shore, Machine, Household, Wares, Depths }
 
 /// <summary>Wo ein Stück in einer Ruine zu liegen kommt.</summary>
 public enum ClutterSpot : byte
@@ -53,7 +53,7 @@ public sealed record ClutterPiece(string Key, string Name, ClutterGroup Group, C
 /// wiederhergestellt lässt es sich abbauen und woanders aufstellen.
 ///
 /// Je Stück acht Kennungen: zuerst morsch (vier Blickrichtungen), dann wiederhergestellt (vier). Der Gegenstand ist die wiederhergestellte erste
-/// Blickrichtung. Modelle: Models.Clutter.cs, Kacheln: TextureAtlas.Clutter.cs. Die Stücke ab Stelle 120 stehen in Clutter.Finds.cs.
+/// Blickrichtung. Modelle: Models.Clutter.cs, Kacheln: TextureAtlas.Clutter.cs. Die Stücke ab Stelle 120 stehen in Clutter.Finds.cs, die letzten in Clutter.Depths.cs.
 /// </summary>
 public static partial class Clutter
 {
@@ -215,6 +215,7 @@ public static partial class Clutter
         Small("bone_pile", "Knochenhaufen", Ru, Sn, E0, Fl, B(2, 0, 2, 14, 6, 14)),
         Small("trash", "Unrat", Ru, Cl, E0, Fl, B(1, 0, 1, 15, 4, 15)),
         .. Finds(),
+        .. Depths(),
     ];
 
     // ---------------- Kennungen ----------------
@@ -222,13 +223,16 @@ public static partial class Clutter
     public static int Count => All.Length;
 
     public static bool Is(ushort id) => id >= BlockIds.ClutterFrom && id < BlockIds.ClutterFrom + FirstCount * PerPiece
-        || id >= BlockIds.ClutterMoreFrom && id < BlockIds.ClutterMoreFrom + (All.Length - FirstCount) * PerPiece;
+        || id >= BlockIds.ClutterMoreFrom && id < BlockIds.ClutterMoreFrom + (DepthFirst - FirstCount) * PerPiece
+        || id >= BlockIds.ClutterDepthFrom && id < BlockIds.ClutterDepthFrom + DepthCount * PerPiece;
 
-    /// <summary>Fortlaufend über beide Bereiche: Stelle des Stücks mal acht und sein Zustand.</summary>
-    private static int Offset(ushort id) => id >= BlockIds.ClutterMoreFrom ? id - BlockIds.ClutterMoreFrom + FirstCount * PerPiece : id - BlockIds.ClutterFrom;
+    /// <summary>Fortlaufend über alle Bereiche: Stelle des Stücks mal acht und sein Zustand.</summary>
+    private static int Offset(ushort id) => id >= BlockIds.ClutterMoreFrom ? id - BlockIds.ClutterMoreFrom + FirstCount * PerPiece
+        : id >= BlockIds.ClutterDepthFrom ? id - BlockIds.ClutterDepthFrom + DepthFirst * PerPiece : id - BlockIds.ClutterFrom;
 
     /// <summary>Erste Kennung des Stücks an dieser Stelle.</summary>
-    private static int First(int index) => index < FirstCount ? BlockIds.ClutterFrom + index * PerPiece : BlockIds.ClutterMoreFrom + (index - FirstCount) * PerPiece;
+    private static int First(int index) => index < FirstCount ? BlockIds.ClutterFrom + index * PerPiece
+        : index >= DepthFirst ? BlockIds.ClutterDepthFrom + (index - DepthFirst) * PerPiece : BlockIds.ClutterMoreFrom + (index - FirstCount) * PerPiece;
 
     /// <summary>Stelle des Stücks in <see cref="All"/>.</summary>
     public static int IndexOf(ushort id) => Offset(id) / PerPiece;
@@ -282,6 +286,7 @@ public static partial class Clutter
         "Zierat: Markt", "Zierat: Lampen und Leuchter", "Zierat: Möbel", "Zierat: Kisten und Töpfe", "Zierat: Gelehrtenkram", "Zierat: Werkstatt",
         "Zierat: Ketten, Statuen, Gräber", "Zierat: Schutt", "Zierat: Gerippe und Knochen", "Zierat: Strandgut und Wracks", "Zierat: Tanks, Rohre, Kessel",
         "Zierat: Kleider, Geschirr, Spielzeug", "Zierat: Händlerauslagen",
+        "Zierat: Grube, Gruft, Keller",
     ];
 
     public static string GroupName(ClutterGroup g) => GroupNames[(int)g];

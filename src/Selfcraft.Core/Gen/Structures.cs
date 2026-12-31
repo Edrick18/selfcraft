@@ -38,6 +38,18 @@ public sealed record StructureDef(string Key, string Name, Epoch Epoch, int Radi
 
     /// <summary>Ein Satz für das Nachschlagewerk: was man hier findet.</summary>
     public string About { get; init; } = "";
+
+    /// <summary>In welchen Klimazonen es steht; null: überall.</summary>
+    public Func<ClimateZone, bool>? Where { get; init; }
+
+    /// <summary>Nur Grund (Wege, Felder, Mauerreste eines Dorfs): altert nicht und bekommt keinen Kram, denn es ist kein Haus.</summary>
+    public bool Plain { get; init; }
+
+    /// <summary>Teil eines großen Orts: keine Schädel, keine Knochen und keine Metallplatten in den Mauern.</summary>
+    public bool Calm { get; init; }
+
+    /// <summary>Kein zurückgelassener Kram (<see cref="RuinClutter"/>): unter Brückenbögen und zwischen Gräbern hat niemand gewohnt.</summary>
+    public bool Bare { get; init; }
 }
 
 /// <summary>Was ein Bauwerk alles gesetzt hat, ohne Beschneiden auf Chunks (für Tests, Vorschau und den Server).</summary>
@@ -48,7 +60,7 @@ public sealed class StructurePlan
 {
     private readonly TerrainGenerator _gen;
     private readonly Lazy<int[]> _heights;
-    private readonly Lazy<(StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged)> _build;
+    private readonly Lazy<StructureBuild> _build;
 
     public StructureDef Def { get; }
     public int X { get; }
@@ -62,6 +74,8 @@ public sealed class StructurePlan
 
     public long Seed { get; }
 
+    internal TerrainGenerator Gen => _gen;
+
     private StructurePlan(TerrainGenerator gen, StructureDef def, int x, int z, int groundY, int rotation, long seed)
     {
         _gen = gen;
@@ -72,7 +86,8 @@ public sealed class StructurePlan
         Rotation = rotation & 3;
         Seed = seed;
         _heights = new Lazy<int[]>(ComputeHeights);
-        _build = new Lazy<(StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged)>(Compute);
+        _build = new Lazy<StructureBuild>(Compute);
+        _slices = new Lazy<Dictionary<ChunkPos, List<(short, ushort)>>>(Slice);
         _walls = new Lazy<Dictionary<BlockPos, ushort[]>>(() => IsRuin
             ? RuinWalls.Of(Seed, Def.Epoch, GroundY, Build().Blocks, Local, p => p.Y > Height(p.X, p.Z)) : []);
     }
@@ -119,9 +134,28 @@ public sealed class StructurePlan
             if ((uint)lx >= s || (uint)ly >= s || (uint)lz >= s) return;
             chunk.Set(lx, ly, lz, id);
         }
+        if (StructureRegistry.Knows(Def.Key)) // das fertige Bauwerk liegt schon da: nur heraussuchen, was in diesen Chunk fällt
+        {
+            if (_slices.Value.TryGetValue(chunk.Pos, out var cells))
+                foreach (var (at, id) in cells) chunk.Set(at & 31, at >> 10, at >> 5 & 31, id);
+            return;
+        }
         Def.Build(new StructureContext(this, Sink, [], []));
-        if (IsRuin)
-            foreach (var (p, id) in _build.Value.Aged) Sink(p.X, p.Y, p.Z, id);
+    }
+
+    /// <summary>Das fertige Bauwerk, nach Chunks sortiert; die Stelle im Chunk ist y · 1024 + z · 32 + x.</summary>
+    private readonly Lazy<Dictionary<ChunkPos, List<(short At, ushort Id)>>> _slices;
+
+    private Dictionary<ChunkPos, List<(short At, ushort Id)>> Slice()
+    {
+        var slices = new Dictionary<ChunkPos, List<(short, ushort)>>();
+        foreach (var (p, id) in Build().Blocks)
+        {
+            var key = new ChunkPos(p.X >> 5, p.Y >> 5, p.Z >> 5);
+            if (!slices.TryGetValue(key, out var cells)) slices[key] = cells = [];
+            cells.Add(((short)((p.Y & 31) << 10 | (p.Z & 31) << 5 | p.X & 31), id));
+        }
+        return slices;
     }
 
     private readonly Lazy<Dictionary<BlockPos, ushort[]>> _walls;
@@ -142,32 +176,30 @@ public sealed class StructurePlan
     };
 
     /// <summary>Die Bauwerke der Welt sind Ruinen, altern (<see cref="RuinDecay"/>) und haben Kram (<see cref="RuinClutter"/>); Händlerlager und Testbauten nicht.</summary>
-    private bool IsRuin => StructureRegistry.Find(Def.Key) is not null;
+    private bool IsRuin => !Def.Plain && StructureRegistry.Knows(Def.Key);
 
     /// <summary>Das ganze Bauwerk auf einmal (einmal gerechnet): alle Blöcke in Weltkoordinaten, Truhen und Markierungen.</summary>
-    public StructureBuild Build() => _build.Value.Build;
+    public StructureBuild Build() => _build.Value;
 
     /// <summary>So weit über <see cref="MaxY"/> reicht, was <see cref="StructureContext.Pad"/> abräumt (Baumkronen); so weit werden Chunks noch geprüft.</summary>
     public const int ClearAbove = 40;
 
     /// <summary>Wie <see cref="Build"/>, aber jedes Mal neu gerechnet und nicht aufgehoben: Das Fernland geht einmal durch sehr viele Bauwerke.</summary>
-    internal StructureBuild RunFully() => Compute().Build;
+    internal StructureBuild RunFully() => Compute();
 
-    private (StructureBuild Build, (BlockPos Pos, ushort Id)[] Aged) Compute()
+    private StructureBuild Compute()
     {
         var blocks = new Dictionary<BlockPos, ushort>();
         var chests = new List<StructureChest>();
         var markers = new List<StructureMarker>();
         Def.Build(new StructureContext(this, (x, y, z, id) => blocks[new BlockPos(x, y, z)] = id, chests, markers));
-        var aged = IsRuin ? RuinDecay.Of(this, blocks, chests, markers) : [];
-        foreach (var (p, id) in aged) blocks[p] = id;
         if (IsRuin)
         {
-            var things = RuinClutter.Of(this, blocks, chests, markers); // zurückgelassener Kram, erst auf dem gealterten Bau
-            foreach (var (p, id) in things) blocks[p] = id;
-            aged = [.. aged, .. things];
+            foreach (var (p, id) in RuinDecay.Of(this, blocks, chests, markers)) blocks[p] = id;
+            if (!Def.Bare)
+                foreach (var (p, id) in RuinClutter.Of(this, blocks, chests, markers)) blocks[p] = id; // zurückgelassener Kram, erst auf dem gealterten Bau
         }
-        return (new StructureBuild(blocks, chests, markers), aged);
+        return new StructureBuild(blocks, chests, markers);
     }
 
     /// <summary>Ein Bauwerk an einer festen Stelle (für Tests, Vorschau und Probelauf): der Boden in der Mitte ist die Mitte der neun Stichproben.</summary>
@@ -210,6 +242,10 @@ public sealed class StructureContext
     public Epoch Epoch => _plan.Def.Epoch;
     public int Rotation => _plan.Rotation;
     public long Seed => _plan.Seed;
+    internal TerrainGenerator Gen => _plan.Gen;
+
+    /// <summary>Weltkoordinaten zurück in Planungskoordinaten.</summary>
+    internal (int X, int Z) Local(int wx, int wz) => _plan.Local(wx, wz);
 
     /// <summary>Weltkoordinaten (x, z) zu Planungskoordinaten.</summary>
     public (int X, int Z) World(int x, int z) => _plan.Rotation switch
@@ -376,8 +412,12 @@ public sealed class StructureGrid
     private readonly TerrainGenerator _gen;
     private readonly ConcurrentDictionary<(int, int), StructurePlan?> _cells = new();
 
-    public StructureGrid(TerrainGenerator gen, IReadOnlyList<StructureDef> defs)
+    /// <summary>Die großen Orte (Dorfruine, Friedhof, Brücke, Aquädukt); null bei einer eigenen Liste von Bauwerken (Tests).</summary>
+    public StructureSites? Sites { get; }
+
+    public StructureGrid(TerrainGenerator gen, IReadOnlyList<StructureDef> defs, StructureSites? sites = null)
     {
+        Sites = sites;
         _gen = gen;
         Defs = defs;
         foreach (var d in defs)
@@ -395,10 +435,18 @@ public sealed class StructureGrid
     /// <summary>Welche Epoche in diesem Abstand die Mitte hat: 0 (Steinzeit) bis 5 (Industrie), fließend.</summary>
     public static double EpochPosition(double distance) => distance / EpochBand;
 
+    /// <summary>So viele Epochen haben Bauwerke; hinter der letzten Zone stehen Bauten aus allen Zeiten durcheinander.</summary>
+    public const int Epochs = 6;
+
+    /// <summary>Wie <see cref="EpochPosition(double)"/>, aber weit draußen (jenseits der letzten Zone) nach dem Würfel: Früher stand dort gar nichts mehr.</summary>
+    internal static double EpochPosition(double distance, double roll) => EpochPosition(distance) is var pos && pos < Epochs ? pos : 0.25 + roll * (Epochs - 0.5);
+
     public IReadOnlyList<StructurePlan> PlansIn(int x0, int z0, int x1, int z1)
     {
-        if (Defs.Count == 0) return [];
+        if (Defs.Count == 0 && Sites is null) return [];
         var plans = new List<StructurePlan>();
+        Sites?.PartsIn(x0, z0, x1, z1, plans);
+        if (Defs.Count == 0) return plans;
         for (int cz = FloorDiv(z0, CellSize); cz <= FloorDiv(z1, CellSize); cz++)
         for (int cx = FloorDiv(x0, CellSize); cx <= FloorDiv(x1, CellSize); cx++)
             if (PlanOfCell(cx, cz) is { } p && p.Overlaps(x0, z0, x1, z1)) plans.Add(p);
@@ -423,12 +471,14 @@ public sealed class StructureGrid
         if (Hashing.Unit(salt, cx, 1, cz) >= Chance(distance)) return null;
 
         // die Art: Gewicht nach der Nähe der Epoche zum Abstand
-        double pos = EpochPosition(distance), total = 0;
+        double pos = EpochPosition(distance, Hashing.Unit(salt, cx, 5, cz)), total = 0;
+        ClimateZone? zone = null;
         var weights = new double[Defs.Count];
         for (int i = 0; i < Defs.Count; i++)
         {
             double diff = System.Math.Abs(pos - ((int)Defs[i].Epoch + 0.5));
             weights[i] = Defs[i].Weight * System.Math.Max(0, 1 - diff / 1.5);
+            if (weights[i] > 0 && Defs[i].Where is { } where && !where(zone ??= _gen.ZoneAt(cx * CellSize + CellSize / 2, cz * CellSize + CellSize / 2))) weights[i] = 0;
             total += weights[i];
         }
         if (total <= 0) return null;
@@ -445,7 +495,7 @@ public sealed class StructureGrid
             int z = cz * CellSize + def.Radius + 2 + (int)(Hashing.Unit(salt, cx, 20 + attempt, cz) * room);
             double dx = x - mid, dz = z - mid;
             if (dx * dx + dz * dz < (double)SpawnClear * SpawnClear || !_gen.InWorld(x, z)) continue;
-            if (SiteGround(def, x, z) is { } ground) return StructurePlan.At(_gen, def, x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
+            if (SiteGround(def, x, z) is { } ground && Sites?.Taken(x - def.Radius - 4, z - def.Radius - 4, x + def.Radius + 4, z + def.Radius + 4) != true) return StructurePlan.At(_gen, def, x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
         }
         return null;
     }
@@ -464,6 +514,7 @@ public sealed class StructureGrid
         heights.Sort();
         if (heights[0] <= WorldConstants.SeaLevel + 1 || heights[^1] - heights[0] > def.MaxSlope) return null;
         if (_gen.RiverAt(x, z).Edge < def.Radius * 3 / 2 + 6 || _gen.IsSwamp(x, z, heights[12])) return null; // kein Bach unter dem geebneten Platz
+        if (_gen.NeedlesAt(x, z) || _gen.MarshAt(x, z) > 0.5) return null; // nicht zwischen Felsnadeln, nicht im großen Sumpf; Überhänge weichen selbst aus
         if (_gen.LakesNear(x, z, def.Radius * 3 / 2).Count > 0) return null; // samt Böschung und bis in die Ecken; teuer, deshalb zuletzt
         return heights[12];
     }

@@ -55,7 +55,8 @@ public static class FireRules
         _ when CarvedLogs.Is(id) => LogSeconds(LaidLogs.LogOf(CarvedLogs.LogOf(id))),
         MoreWoods.ThinCypress => 48, // Vintage Story: lognarrow
         _ when Boards.Is(id) => 6,
-        ItemIds.Firewood => 24,
+        ItemIds.Firewood or DeadWoodItems.DryFirewood => 24,
+        DeadWood.DryLog => DeadWoodItems.LogSeconds,
         ItemIds.PeatPiece => Peat.BurnSeconds,
         ItemIds.Stick => 8,
         ItemIds.DryGrass => 4,
@@ -144,7 +145,7 @@ public static class FireRules
     public const int KilnGrass = 10, KilnGrassStep = 2, KilnSticks = 8, KilnSticksStep = 4, KilnFuel = 4, KilnFuelLarge = 8;
 
     /// <summary>Taugt als Brennstoff für die Brenngrube. Anthrazit nicht: Er zündet zu schwer (Vintage Story ebenso).</summary>
-    public static bool IsKilnFuel(ushort id) => id is ItemIds.Firewood or ItemIds.PeatPiece || IsCoal(id) && id != ItemIds.Anthracite;
+    public static bool IsKilnFuel(ushort id) => id is ItemIds.Firewood or DeadWoodItems.DryFirewood or ItemIds.PeatPiece || IsCoal(id) && id != ItemIds.Anthracite;
 
     /// <summary>
     /// So viele Spielstunden brennt die Grube je nach Brennstoff, je heißer, desto kürzer (Vintage Story: Feuerholz 20, Torf 16, Braunkohle 14, Steinkohle 12,

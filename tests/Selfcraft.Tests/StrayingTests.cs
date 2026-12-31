@@ -96,7 +96,7 @@ public static class StrayingTests
     [Test]
     public static void NoPanicCarriesAnyBreedOverAFence() => BeastTests.Run(f =>
     {
-        ushort[] fences = [.. Fences.All, .. Fences.AllGates];
+        ushort[] fences = [.. Fences.All.Where(id => !Graves.IsFence(id) || Graves.RockOf(id) == 0), .. Fences.AllGates]; // Friedhofszäune sind in jedem Gestein gleich gebaut
         Assert.True(fences.All(Gates.HoldsAnimals), "alle halten Tiere");
         f.Walk(f.At(-38, -38));
         void Set(int x, int up, int z, ushort id) => f.Server.FillForTest(f.Feet.Offset(x, up, z), f.Feet.Offset(x, up, z), id);

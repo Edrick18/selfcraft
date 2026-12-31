@@ -528,6 +528,8 @@ Der Eimer reicht nicht: für die {0} l im Fass braucht es {1} l {2}.
 	The bucket is not enough: the {0} l in the barrel need {1} l of {2}.
 Der Eisschrank braucht zwei freie Blöcke übereinander.
 	The ice cabinet needs two free blocks, one above the other.
+Der Himmel ist jetzt klar, und nachts steht überall Polarlicht.
+	The sky is clear now, and the northern lights stand everywhere at night.
 # {0} string.Join(", ", parts)
 Der Hochofen ist nicht fertig: {0}.
 	The blast furnace is not finished: {0}.
@@ -734,6 +736,8 @@ Du kannst nicht schlafen, {0} ist in der Nähe.
 	You cannot sleep: {0} is nearby.
 Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feiner und weiter.
 	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
+Dunst
+	Haze
 Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
 	Thin haze nearby in which the sun draws shafts of light through leaves and windows. Higher levels draw them more finely.
 Ecke der Tafel
@@ -886,6 +890,8 @@ Es fehlt: {0}.
 	Missing: {0}.
 Es gewittert jetzt.
 	There is a thunderstorm now.
+Es hagelt jetzt (bei Frost schneit es).
+	It is hailing now (in frost it snows).
 Es hat nur geraucht.
 	It only smoked.
 Es hängt kein Rähmchen darin.
@@ -1123,6 +1129,8 @@ Gras, Blumen und Laub bewegen sich im Wind.
 	Grass, flowers and leaves move in the wind.
 Größe der Oberfläche
 	Interface size
+Hagel
+	Hail
 Haltbarkeit
 	Durability
 Handeln
@@ -1385,6 +1393,8 @@ Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
 Jemand ist da
 	Someone is there
+Jetzt liegt überall Nebel.
+	There is fog everywhere now.
 Jetzt noch den Haufen unter der anderen Sarghälfte anzünden.
 	Now light the pile under the other coffin half as well.
 Kamera näher
@@ -1769,6 +1779,8 @@ Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
 	Invalid name: 1 to 16 characters, only letters, digits, _ and -
 Natur
 	Nature
+Nebel
+	Fog
 Neben dem Abstich ist kein Hochofen-Herd.
 	There is no blast furnace hearth next to the taphole.
 Neben der Ofenklappe ist keine Zementierkiste.
@@ -2058,8 +2070,8 @@ So geht es: /schaden <Menge> [Spieler]
 	Usage: /damage <amount> [player]
 So geht es: /tp <x> <y> <z> [Spieler]
 	Usage: /tp <x> <y> <z> [player]
-So geht es: /wetter klar, regen, gewitter oder natur (unter 1 °C fällt statt Regen Schnee)
-	Usage: /weather clear, rain, storm or auto (below 1 °C the rain falls as snow)
+So geht es: /wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)
+	Usage: /weather clear, rain, storm, hail, fog, aurora or auto (below 1 °C the rain falls as snow)
 So ist das Spiel gedacht: Hunger, harte Winter und wilde Tiere.
 	The game as intended: hunger, harsh winters and wild animals.
 So lange gibt das Spiel in jedem Bild neues Land an die Grafikkarte. Kurz: ruhigeres Bild beim Laufen, das Land erscheint aber später.
@@ -2307,6 +2319,8 @@ Vollbild
 	Fullscreen
 vom Blitz erschlagen
 	killed by lightning
+vom Hagel erschlagen
+	killed by hail
 Vom Äquator zum Pol
 	Equator to pole
 von Bienen zerstochen

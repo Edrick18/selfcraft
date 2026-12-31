@@ -21,18 +21,25 @@ public static partial class CampBuilds
 
     private static StructureDef[] ByKind => _byKind ??= // erst beim Fragen: die Bauten selbst stehen in der anderen Datei
     [
-        .. Defs.SelectMany((def, type) => Enum.GetValues<TraderKind>().Select(kind => def with { Build = c => { def.Build(c); Show(c, type, kind); } })),
+        .. Enumerable.Range(0, Defs.Length * Looks).SelectMany(i =>
+        {
+            int type = i / Looks, look = i % Looks;
+            var def = look == 0 ? Defs[type] : MoreDefs[type * (Looks - 1) + look - 1];
+            var places = look == 0 ? ShowPlaces[type] : type == (int)CampType.Water ? DeckPlaces : LandPlaces;
+            return Enum.GetValues<TraderKind>().Select(kind => def with { Build = c => { def.Build(c); Show(c, places, kind); } });
+        }),
     ];
 
-    /// <summary>Das Lager dieser Bauart für einen Händler dieser Art.</summary>
-    public static StructureDef Def(CampType type, TraderKind kind = TraderKind.Agriculture) => ByKind[(int)type * (ByKind.Length / Defs.Length) + (int)kind];
+    /// <summary>Das Lager dieser Bauart und Fassung (0 bis <see cref="Looks"/> − 1) für einen Händler dieser Art.</summary>
+    public static StructureDef Def(CampType type, TraderKind kind = TraderKind.Agriculture, int look = 0) =>
+        ByKind[((int)type * Looks + look) * (ByKind.Length / (Defs.Length * Looks)) + (int)kind];
 
-    private static void Show(StructureContext c, int type, TraderKind kind)
+    private static void Show(StructureContext c, (int X, int Y, int Z, int Facing)[] places, TraderKind kind)
     {
         string[] shown = Clutter.ShownBy(kind);
         for (int i = 0; i < shown.Length; i++)
         {
-            var (x, y, z, facing) = ShowPlaces[type][i];
+            var (x, y, z, facing) = places[i];
             Thing(c, x, y, z, shown[i], facing);
         }
     }

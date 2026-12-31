@@ -430,9 +430,9 @@ public static class ControlsTests
     {
         using var rig = new Rig();
         rig.Server.SetTimeOfDayForTest(23);
-        var (_, box, _) = Row(rig);
         var door = rig.At(1, 0, 1);
         rig.Build((rig.At(1, -1, 1), BlockIds.Stone), (door, Doors.Make(BlockIds.WoodDoor, 0, false, false)), (door.Offset(0, 1, 0), Doors.Make(BlockIds.WoodDoor, 0, false, true)));
+        var (_, box, _) = Row(rig); // zuletzt: ein Kasten, der schon an ist, rührt eine neue Tür erst beim nächsten Umschalten an
         Assert.Eventually(() => Doors.IsOpen(rig.Block(door)), rig.Pump, "auf");
         var (x0, _, z0, x1, _, z1) = BlockRegistry.Get(Doors.Make(BlockIds.WoodDoor, 0, false, false)).Box; // das geschlossene Blatt sitzt am Rand: dort steht man im Weg
         rig.Client.SendMove(new Vec3d(door.X + (x0 + x1) / 32.0, door.Y, door.Z + (z0 + z1) / 32.0), 0, 0);

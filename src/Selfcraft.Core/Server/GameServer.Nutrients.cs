@@ -151,9 +151,15 @@ public sealed partial class GameServer
         // Feuchte: verdunstet, Wasser in der Nähe hält sie oben
         st.Moisture = System.Math.Max(st.Moisture - h * Farming.DryPerHour, Farming.MoistureFromWater(Farming.WaterDistance(_world, pos)));
         // Grafik-Plan, Teil 9: Regen gießt den Acker unter freiem Himmel
-        var weather = Weather.At(FrontAt(time), RainAt(pos.X, pos.Z), air, _weatherForce);
-        if (weather.Raining && Weather.UnderSky(_world, plantPos.X, plantPos.Y, plantPos.Z))
-            st.Moisture = System.Math.Max(st.Moisture, Weather.MoistureFromRain(weather.Precipitation));
+        var weather = SkyAt(pos.X, pos.Z, time, air);
+        double hail = crop is null ? 0 : HailDuring(plantPos, time - h / 24, time, air); // Paket Weather
+        bool open = (weather.Raining || hail > 0.05) && Weather.UnderSky(_world, plantPos.X, plantPos.Y, plantPos.Z);
+        if (weather.Raining && open) st.Moisture = System.Math.Max(st.Moisture, Weather.MoistureFromRain(weather.Precipitation));
+        if (hail > 0.05 && open)
+        {
+            st.Stunted = true; // zerschlagene Blätter: weniger Ernte, auch wenn die Frucht schon reif ist
+            if (!ripe) st.Damage = System.Math.Max(st.Damage, System.Math.Min(HailCropMost, st.Damage + HailCropDamage * hail));
+        }
 
         var natural = NaturalOf(st, farmlandId);
         if (!frozen && !bush) st.Values = Nutrients.RecoverStep(st.Values, natural, ripe ? null : crop?.Main, ripe);

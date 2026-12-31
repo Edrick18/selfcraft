@@ -264,7 +264,7 @@ public static class ChemistryTests
                         if (now is ChemistryBlocks.BoraxOre or ChemistryBlocks.AlumOre)
                         {
                             ore++;
-                            Assert.True(TerrainGenerator.HoldsChemistry(before), $"{BlockRegistry.Get(before).Name} wurde Erz");
+                            Assert.True(TerrainGenerator.HoldsChemistry(before) || before == MoreRocks.Shale, $"{BlockRegistry.Get(before).Name} wurde Erz"); // Schieferton: Linsen im Schiefer, die später kommen und das Lager stehen lassen
                             continue;
                         }
                         loose++;

@@ -47,9 +47,9 @@ public static class Rotors
     /// <summary>Nur für Tests und den Probelauf: Alle Windräder drehen mit diesem Wind, gleich wie er gerade weht.</summary>
     public static double? HeldWind { get; set; }
 
-    /// <summary>Der Wind, mit dem die Windräder in dieser Welt jetzt drehen, 0 bis 1.</summary>
-    public static double WindAt(IBlockAccess world) =>
-        System.Math.Clamp(HeldWind ?? (world as IWindAccess)?.MillWind ?? Winds.MeanForce, 0, 1);
+    /// <summary>Der Wind, mit dem ein Windrad an dieser Säule jetzt dreht, 0 bis 1.</summary>
+    public static double WindAt(IBlockAccess world, int x, int z) =>
+        System.Math.Clamp(HeldWind ?? (world as IWindAccess)?.MillWind(x, z) ?? Winds.MeanForce, 0, 1);
 
     /// <summary>Wasserrad: Kraft je Schaufelfeld in fließendem Wasser und Höchstwert (Vintage Story nennt keine Zahlen).</summary>
     public const int WaterPowerPerCell = 2, SmallWaterMax = 6, LargeWaterMax = 14;
@@ -295,7 +295,7 @@ public static class Rotors
         }
         if (s.Level == 0 || Obstruction(world, hub, s) is not null || !OpenSky(world, hub)) return 0;
         int perSet = s.Kind == RotorKind.WindSmall ? SmallPowerPerSet : LargePowerPerSet;
-        double wind = WindAt(world);
+        double wind = WindAt(world, hub.X, hub.Z);
         if (wind <= 0) return 0;
         double p = s.Level * perSet * wind * HeightFactor(hub.Y) * (Turbulent(world, hub, s) ? 0.5 : 1);
         return (int)System.Math.Round(p);

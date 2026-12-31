@@ -117,6 +117,7 @@ public sealed partial class MasonryPack : ContentPack
 
     public override string? Source(ushort id)
     {
+        if (GraveSource(id) is { } grave) return grave;
         int k = id - FirstBlock;
         if (k < 0 || k >= ContentPacks.BlocksPerPack || StoneWalls.IsFence(id)) return null; // die Zäune erklärt das Zaun-Kapitel
         foreach (int r in StoneWalls.DryRocks)
@@ -184,5 +185,6 @@ public sealed partial class MasonryPack : ContentPack
             LexiconPart.Show(polished),
             LexiconPart.See("guide:quader", "guide:bauen", "guide:gestein"),
         ], [.. dry, .. fence, .. cobble, .. fan, .. tiles, .. cracked, .. aged, .. polished]);
+        yield return GravePage();
     }
 }

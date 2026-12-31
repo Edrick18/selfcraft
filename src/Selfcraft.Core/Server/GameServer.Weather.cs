@@ -7,8 +7,8 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Server;
 
 /// <summary>
-/// Grafik-Plan, Teil 9: Wetter. Der Server rechnet das Wetter am Ort jedes Spielers aus (<see cref="Weather"/>) und schickt es, wenn es
-/// sich ändert. Es wirkt auf die Welt: Regen löscht Feuerstellen und Fackeln unter freiem Himmel und gießt Äcker; Schnee bleibt als
+/// Grafik-Plan, Teil 9: Wetter. Der Server rechnet das Wetter am Ort jedes Spielers aus (<see cref="Weather"/>, die Lagen ziehen als
+/// <see cref="WeatherField"/> über die Welt) und schickt es, wenn es sich ändert. Es wirkt auf die Welt: Regen löscht Feuerstellen und Fackeln unter freiem Himmel und gießt Äcker; Schnee bleibt als
 /// Schicht auf festen Blöcken und Laub liegen und taut bei Wärme wieder.
 /// </summary>
 public sealed partial class GameServer
@@ -19,7 +19,12 @@ public sealed partial class GameServer
     private readonly Dictionary<BlockPos, ushort> _underSnow = new();
 
     /// <summary>Erzwungenes Wetter (Befehl /wetter, Tests), <see cref="WeatherForce.None"/> = natürlich.</summary>
-    public WeatherForce WeatherForce { get => _weatherForce; set => RunOnTick(() => _weatherForce = value); }
+    public WeatherForce WeatherForce { get => _weatherForce; set => RunOnTick(() => ForceWeather(value)); }
+
+    private WeatherField? _weatherField;
+
+    /// <summary>Die Wetterlagen dieser Welt, aus ihrer Startzahl.</summary>
+    public WeatherField WeatherField => _weatherField ??= new WeatherField(WeatherField.SeedOf(_info.Seed));
 
     /// <summary>So viele Säulen je Spieler und Sekunde prüft der Schnee (Liegenbleiben, Tauen), im Umkreis von <see cref="SnowRadius"/>.</summary>
     public const int SnowSamples = 48, SnowRadius = 40;
@@ -31,9 +36,6 @@ public sealed partial class GameServer
     /// <summary>Lufttemperatur, im Probelauf und in Tests fest.</summary>
     private double AirTemperature(int x, int y, int z) => AirTemperatureForTest ?? _climate.Temperature(x, y, z, _calendar);
 
-    /// <summary>Wetterlage zur Zeit; ohne natürliches Wetter (Tests, Probelauf) immer klar.</summary>
-    private float FrontAt(double totalDays) => NaturalNow ? Weather.Front(totalDays) : 0;
-
     private bool? _naturalForTest;
     private bool NaturalNow => _naturalForTest ?? _options.NaturalWeather;
 
@@ -41,8 +43,18 @@ public sealed partial class GameServer
     public bool? NaturalWeatherForTest { set => RunOnTick(() => _naturalForTest = value); }
 
     /// <summary>Wetter an einer Stelle jetzt.</summary>
-    public WeatherState WeatherAt(int x, int y, int z) =>
-        Weather.At(FrontAt(_calendar.TotalDays), RainAt(x, z), AirTemperature(x, y, z), _weatherForce);
+    public WeatherState WeatherAt(int x, int y, int z) => SkyAt(x, z, _calendar.TotalDays, AirTemperature(x, y, z));
+
+    /// <summary>
+    /// Wetter an einer Säule zu irgendeiner Zeit (Spieltage), auch in der Vergangenheit: Was nachholt (Acker, Beete, Trockengestell, Regentonne), rechnet
+    /// hier dieselbe Lage, die es dort gab. <paramref name="air"/>: die Luft dort zu dieser Zeit. Ohne natürliches Wetter (Tests, Probelauf) klar.
+    /// </summary>
+    private WeatherState SkyAt(int x, int z, double totalDays, double air) =>
+        Weather.At(WeatherField, x, z, totalDays, RainAt(x, z), air, _weatherForce, NaturalNow);
+
+    /// <summary>Die Windlage an einer Säule jetzt, wie sie die Windräder dreht: die der Gegend, aufgefrischt vor einer Front.</summary>
+    private double WindForceAt(int x, int z) => Winds.Mill(_calendar.TotalDays + WeatherField.WindShift(x, z),
+        Weather.Blow(WeatherField, x, z, _calendar.TotalDays, _weatherForce, NaturalNow));
 
     /// <summary>Einmal je Sekunde: Wetter an die Spieler, Schnee liegt oder taut.</summary>
     private void TickWeather()
@@ -51,13 +63,19 @@ public sealed partial class GameServer
         foreach (var s in _players.Values)
         {
             var bp = s.Position.ToBlockPos();
-            var msg = WeatherMsg.From(WeatherAt(bp.X, bp.Y, bp.Z), NaturalNow, _weatherForce, spell);
+            var here = WeatherAt(bp.X, bp.Y, bp.Z);
+            var msg = WeatherMsg.From(here, NaturalNow, _weatherForce, spell) with
+            {
+                Field = WeatherField.Seed, Stones = (byte)System.Math.Round(HailLying(bp) * 255), Aurora = (byte)System.Math.Round(AuroraAt(bp) * 255),
+            };
             if (msg != s.SentWeather)
             {
                 s.SentWeather = msg;
                 s.Conn.Send(msg);
             }
-            if (!s.Dead) SettleSnow(bp, SnowSamples);
+            if (s.Dead) continue;
+            PeltPlayer(s, here); // Hagel (Content/Weather/GameServer.Hail.cs)
+            SettleSnow(bp, SnowSamples);
         }
     }
 
@@ -144,7 +162,7 @@ public sealed partial class GameServer
         if (!_info.Settings.SnowAccumulation) return; // Welteinstellung „Schnee bleibt liegen“
         if (layers > 0 ? layers >= SnowLayers.Cap(ground) : above != BlockIds.Air && !Weather.Buries(above, ground)) return;
         if (!Weather.HoldsSnow(ground)) return;
-        var w = Weather.At(FrontAt(_calendar.TotalDays), RainAt(x, z), temp, _weatherForce);
+        var w = SkyAt(x, z, _calendar.TotalDays, temp);
         if (!w.Snowing || _rng.NextDouble() >= w.Precipitation * chance) return;
         if (layers == 0) Bury(top, above);
         SetPlant(top, SnowLayers.Block(layers + 1));
@@ -173,7 +191,7 @@ public sealed partial class GameServer
     /// <summary>Für Tests: brennt die Feuerstelle?</summary>
     public bool CampfireLitForTest(BlockPos pos) => _containers.TryGetValue(pos, out var c) && c.Lit;
 
-    /// <summary>Befehl /wetter: klar, regen, gewitter oder natur.</summary>
+    /// <summary>Befehl /wetter: klar, regen, gewitter, hagel, nebel, polarlicht oder natur. Es gilt überall in der Welt.</summary>
     private string WeatherCommand(string[] parts)
     {
         WeatherForce? force = parts.Length < 2 ? null : parts[1].ToLowerInvariant() switch
@@ -181,16 +199,22 @@ public sealed partial class GameServer
             "klar" or "clear" or "sonne" => WeatherForce.Clear,
             "regen" or "rain" or "schnee" or "snow" => WeatherForce.Rain,
             "gewitter" or "storm" or "thunder" => WeatherForce.Storm,
+            "hagel" or "hail" => WeatherForce.Hail,
+            "nebel" or "fog" => WeatherForce.Fog,
+            "polarlicht" or "aurora" => WeatherForce.Aurora,
             "natur" or "aus" or "off" or "auto" => WeatherForce.None,
             _ => null,
         };
-        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter oder natur (unter 1 °C fällt statt Regen Schnee)";
-        _weatherForce = f;
+        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)";
+        ForceWeather(f);
         return f switch
         {
             WeatherForce.Clear => "Das Wetter ist jetzt klar.",
             WeatherForce.Rain => "Es regnet jetzt (bei Frost schneit es).",
             WeatherForce.Storm => "Es gewittert jetzt.",
+            WeatherForce.Hail => "Es hagelt jetzt (bei Frost schneit es).",
+            WeatherForce.Fog => "Jetzt liegt überall Nebel.",
+            WeatherForce.Aurora => "Der Himmel ist jetzt klar, und nachts steht überall Polarlicht.",
             _ => "Das Wetter folgt wieder dem Klima.",
         };
     }

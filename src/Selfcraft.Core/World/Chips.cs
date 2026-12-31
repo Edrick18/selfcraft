@@ -89,6 +89,9 @@ public static class Chips
         return SolarMaxWatts * light * (1 - (1 - CloudShare) * System.Math.Clamp(overcast, 0, 1)) * (1 - (1 - RainShare) * System.Math.Clamp(precipitation, 0, 1));
     }
 
+    /// <summary>Was der Sonne im Weg steht, 0 bis 1: die Wolkendecke, oder dichter Nebel fast ebenso.</summary>
+    public static double Dimmed(WeatherState weather) => System.Math.Max(weather.Overcast, 0.8 * weather.Haze);
+
     /// <summary>
     /// Wie wahrscheinlich sich in der nächsten Sekunde etwas am Schnee auf einer Solarzelle ändert: Eine freie schneit zu, je dichter der
     /// Schneefall, desto eher, aber nur unter freiem Himmel; eine verschneite wird bei Tauwetter frei. Bei Frost bleibt der Schnee liegen,
@@ -103,7 +106,7 @@ public static class Chips
     /// <summary>Was die Solarzelle an dieser Stelle gerade macht, fürs Anschauen im Spiel: dieselbe Rechnung wie am Server.</summary>
     public static string SolarLine(IBlockAccess world, BlockPos pos, ushort id, GameCalendar calendar, WeatherState weather)
     {
-        double watts = SolarWatts(calendar.SunElevation, weather.Overcast, weather.Precipitation, IsSnowed(id), Weather.UnderSky(world, pos.X, pos.Y, pos.Z));
+        double watts = SolarWatts(calendar.SunElevation, Dimmed(weather), weather.Precipitation, IsSnowed(id), Weather.UnderSky(world, pos.X, pos.Y, pos.Z));
         return $"Macht {watts:0} W";
     }
 

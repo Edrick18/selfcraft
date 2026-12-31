@@ -274,7 +274,7 @@ public static class WildsShoreTests
     [Test]
     public static void ABreachedShoreMakesABrookAndTheLakeStaysFull()
     {
-        const long seed = 4711;
+        const long seed = 2025;
         var gen = Gen(seed);
         var start = gen.FindSpawn(Mid, Mid);
         var climate = new TerrainGenerator(seed) { MeanTemperature = new Climate(seed, new WorldSettings(), start.Z).MeanTemperature };

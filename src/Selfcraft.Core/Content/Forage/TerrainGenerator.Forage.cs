@@ -37,7 +37,7 @@ public sealed partial class TerrainGenerator
         var finished = FinishedGroundAt(x, z);
         if (finished.Height != h) return null;
         int drop = DropAt(x, z, h);
-        if (drop > 1 || IsCaveMouth(x, z) || _structures.PlansNear(x, z, 3).Count > 0 || TradeCampNear(x, z, 3) is not null) return null;
+        if (drop > 1 || IsCaveMouth(x, z) || _structures.PlansNear(x, z, 3).Count > 0 || TradeCampNear(x, z, 3) is not null || OverhangNear(x, z, 1) || DeadWoodAt(x, z)) return null;
         return (h, SurfaceOf(x, z, finished, drop).Top);
     }
 

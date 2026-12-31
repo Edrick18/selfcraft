@@ -68,6 +68,7 @@ public sealed partial class FarRain : MeshInstance3D
         _material.SetShaderParameter("rain_table", _table);
         _material.SetShaderParameter("table_size", new Vector2(RainPanorama.Azimuths, RainPanorama.Rings));
         _material.SetShaderParameter("near_s", (float)RainPanorama.Near);
+        ReadyWall(); // FarRain.Storm.cs
         _material.SetShaderParameter("base_y", CloudBase);
         _material.SetShaderParameter("top_y", CloudTop);
         Visible = false;
@@ -76,16 +77,17 @@ public sealed partial class FarRain : MeshInstance3D
     /// <summary>
     /// Einmal je Bild. <paramref name="sky"/>: Farben des Himmels, wie weit man gerade sieht und wie viel als Schnee fällt.
     /// <paramref name="reach"/>: so weit reicht das Fernland (0: aus, dann nichts). <paramref name="clouds"/>: Wolken sind eingeschaltet
-    /// (sonst keine Regenwolken über den Schleiern).
+    /// (sonst keine Regenwolken über den Schleiern). <paramref name="open"/>: Der Himmel ist zu sehen, man steckt nicht tief in einer Höhle.
     /// </summary>
-    public void Step(double delta, Vector3 camera, SkyController sky, int reach, bool underwater, bool clouds)
+    public void Step(double delta, Vector3 camera, SkyController sky, int reach, bool underwater, bool clouds, bool open)
     {
         var o = _renderer.Origin;
         var world = camera + new Vector3(o.X, o.Y, o.Z);
         // Ohne natürliches oder erzwungenes Wetter fällt nirgends etwas, dann braucht es auch keine Karte
-        bool possible = _client.ForcedWeather is WeatherForce.Rain or WeatherForce.Storm
+        bool possible = _client.ForcedWeather is WeatherForce.Rain or WeatherForce.Storm or WeatherForce.Hail
             || _client.NaturalWeather && _client.ForcedWeather == WeatherForce.None;
         if (!possible) reach = 0;
+        else if (reach <= 0 && clouds && open) reach = WallReach; // ohne Fernland sieht man die Front am Himmel trotzdem kommen
         if (reach > 0) _client.WishClimateMap(reach, world.X, world.Z);
         var (dx, dz) = _client.Wind.Toward;
         _drift += new Vector2((float)dx, (float)dz) * (float)(DriftSpeed * _client.Wind.Strength * Math.Min(delta, 0.1));
@@ -95,17 +97,19 @@ public sealed partial class FarRain : MeshInstance3D
         if (reach <= 0 || map is null)
         {
             (Visible, _nothing) = (false, true);
+            _field = null;
             return;
         }
         double far = Math.Max(reach, 256);
+        StepFlares(delta, world, sky, clouds);
         _timer -= delta;
         if (_job is { IsCompleted: true }) Take();
-        if (_job is null)
+        if (_job is null && _client.WeatherField is { } weather)
         {
             var now = (_client.NaturalWeather, _client.ForcedWeather, far, _client.WeatherSpell);
             double moved = Math.Max(Math.Abs(world.X - _builtAt.X), Math.Abs(world.Z - _builtAt.Z));
             if (_nothing || _timer <= 0 || moved > Moved || !ReferenceEquals(map, _builtMap) || now != _builtFor)
-                Start(map, world.X, world.Z, far, sky.SightEnd);
+                Start(map, weather, world.X, world.Z, far, sky.SightEnd);
         }
 
         Visible = !underwater && !HiddenForTest && !_nothing && _strongest > 0;
@@ -124,11 +128,12 @@ public sealed partial class FarRain : MeshInstance3D
         _material.SetShaderParameter("cloud_dark", Vec(veil.CloudDark));
         _material.SetShaderParameter("cloud_light", Vec(veil.CloudLight));
         _material.SetShaderParameter("haze_color", Vec(veil.Haze));
+        ShowWall(sky, clouds);
     }
 
     private static Vector3 Vec(Color c) => new(c.R, c.G, c.B);
 
-    private void Start(Selfcraft.Core.World.ClimateMap map, double x, double z, double far, double sight)
+    private void Start(Selfcraft.Core.World.ClimateMap map, WeatherField weather, double x, double z, double far, double sight)
     {
         var now = _client.Calendar;
         // Die Uhr läuft auf dem Spiel-Thread weiter, die Rechnung bekommt ihren eigenen Stand
@@ -145,11 +150,13 @@ public sealed partial class FarRain : MeshInstance3D
         _job = Task.Run(() =>
         {
             ulong from = Time.GetTicksUsec();
-            var field = RainField.Of(map, calendar, seasons, harsh, natural, force, spell);
+            var field = RainField.Of(map, weather, calendar, seasons, harsh, natural, force, spell);
+            _next = field;
             _fresh.Build(field, x, z, far, sight, drift.X, drift.Y);
             _shown.Toward(_fresh, jumped ? 1 : 0.4f);
             var half = MemoryMarshal.Cast<byte, Half>(_bytes.AsSpan());
             for (int i = 0; i < _shown.Values.Length; i++) half[i] = (Half)_shown.Values[i];
+            PackWall();
             BuildForTest = Math.Max(BuildForTest, (Time.GetTicksUsec() - from) / 1000.0);
         });
     }
@@ -167,10 +174,13 @@ public sealed partial class FarRain : MeshInstance3D
         (_shownAt, _nothing, _far, _strongest, _snow) = (_builtAt, false, (float)_shown.Far, _shown.Strongest, _shown.SnowShare);
         using (var image = Image.CreateFromData(RainPanorama.Azimuths, RainPanorama.Rings, false, Image.Format.Rgbah, _bytes))
             _table.Update(image);
+        TakeWall();
         UploadForTest = Math.Max(UploadForTest, (Time.GetTicksUsec() - from) / 1000.0);
     }
 
-    private const string Code = """
+    private const string Code = Head + WallCode + Body;
+
+    private const string Head = """
         shader_type spatial;
         render_mode unshaded, blend_mix, depth_test_disabled, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -230,6 +240,10 @@ public sealed partial class FarRain : MeshInstance3D
             return part.y > part.x ? sum_to(u, part.y) - sum_to(u, part.x) : vec4(0.0);
         }
 
+
+        """;
+
+    private const string Body = """
         void fragment() {
             vec4 p = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, 0.5, 1.0);
             vec3 ray = mat3(INV_VIEW_MATRIX) * (p.xyz / p.w);
@@ -242,7 +256,8 @@ public sealed partial class FarRain : MeshInstance3D
             float turn = phi + dot(slant, vec2(ahead.y, -ahead.x)) * clamp(slope, 0.0, 0.8);
             float u = turn / TAU + 0.5 / table_size.x;
             vec4 all = sum_to(u, far_s);
-            if (all.x + all.w * clouds < 0.004) discard; // in diese Richtung regnet es nicht
+            bool wall = clouds > 0.0 && wall_show > 0.0 && slope > -0.02;
+            if (!wall && all.x + all.w * clouds < 0.004) discard; // in diese Richtung regnet es nicht
 
             // Vorhänge: breite, zusammenhängende Bahnen dichten Regens mit weichen Rändern, dazwischen klarer Himmel, dort, wo er in dieser
             // Richtung im Mittel fällt. Die Stelle hängt nur an der Richtung: So stehen sie aufrecht (im Wind schräg), ziehen mit und
@@ -308,9 +323,19 @@ public sealed partial class FarRain : MeshInstance3D
                 }
             }
 
-            float alpha = 1.0 - (1.0 - alpha_rain) * (1.0 - alpha_cloud);
-            if (alpha < 0.004) discard;
-            vec3 col = (col_rain * alpha_rain + col_cloud * alpha_cloud * (1.0 - alpha_rain)) / alpha;
+            // Dahinter türmt sich die Wolkenwand der Front, ganz hinten
+            vec4 tower = wall ? wall_at(phi, slope, ahead, reach) : vec4(0.0);
+            float alpha = 1.0 - (1.0 - alpha_rain) * (1.0 - alpha_cloud) * (1.0 - tower.a);
+            if (alpha < 0.004 && flare_a.z + flare_b.z <= 0.0) discard;
+            vec3 col = col_rain * alpha_rain + (col_cloud * alpha_cloud + tower.rgb * tower.a * (1.0 - alpha_cloud)) * (1.0 - alpha_rain);
+            // Wetterleuchten hellt Wolken und Schleier von innen auf
+            if (flare_a.z + flare_b.z > 0.0) {
+                vec4 lit = flare(flare_a, phi, slope, reach, alpha) + flare(flare_b, phi, slope, reach, alpha);
+                col += lit.rgb;
+                alpha = max(alpha, min(lit.a, 1.0));
+                if (alpha < 0.004) discard;
+            }
+            col /= max(alpha, 1e-3);
             ALBEDO = col;
             ALPHA = alpha;
         }

@@ -56,10 +56,25 @@ public partial class SkyController : Node
     public float SnowShare { get; set; }
     public float Flash { get; set; }
 
+    /// <summary>
+    /// Paket Weather: Dunst und Nebel (0..1), wie hell heute Nacht das Polarlicht steht (0..1), und wohin sich die Wolken einer Front häufen (Länge 0..1).
+    /// </summary>
+    public float Haze { get; set; }
+    public float Aurora { get; set; }
+    public Vector2 FrontPull { get; set; }
+
+    /// <summary>Für den Probelauf: Polarlicht nicht zeichnen (zum Messen).</summary>
+    public bool AuroraHiddenForTest { get; set; }
+
+    /// <summary>So weit (Blöcke) sieht man im dichtesten Nebel.</summary>
+    public const float FogSight = 72;
+
+    private static readonly Color AuroraLight = new(0.62f, 1.08f, 0.86f);
+
     private static readonly Color OvercastTop = new(0.4f, 0.43f, 0.48f), OvercastHorizon = new(0.58f, 0.6f, 0.64f);
 
     /// <summary>Farben für Regen und Schnee in der Ferne (<see cref="FarRain"/>), passend zu Himmel, Tageszeit, Wetter und Blitz.</summary>
-    public readonly record struct RainVeil(Color Rain, Color Snow, Color CloudDark, Color CloudLight, Color Haze);
+    public readonly record struct RainVeil(Color Rain, Color Snow, Color CloudDark, Color CloudLight, Color Haze, Color WallLight, Vector3 Sun);
 
     public RainVeil Veil { get; private set; }
 
@@ -231,7 +246,10 @@ public partial class SkyController : Node
         float dim = 0.06f + 0.94f * day;
         top = top.Lerp(OvercastTop * dim, oc * 0.8f);
         horizon = horizon.Lerp(OvercastHorizon * dim, oc * 0.75f);
-        glow *= 1 - oc * 0.8f;
+        // Paket Weather: im Dunst wird der Himmel milchig, im Nebel hell und grau; das Abendrot versinkt darin
+        float mist = Underwater ? 0 : Mathf.Clamp(Haze, 0, 1);
+        horizon = horizon.Lerp(Washed(horizon, 0.7f, 1).Lerp(MistDay * (0.025f + 0.8f * day), 0.55f), mist * (1 - 0.35f * glow));
+        glow *= 1 - Math.Max(oc * 0.8f, mist * 0.7f);
         var cloudLit = CloudNight.Lerp(CloudDay, day).Lerp(glowColor * 1.15f, glow * 0.65f) * (1 - 0.42f * oc);
         var cloudShade = (cloudLit * 0.52f + top * 0.4f) * (1 - 0.35f * oc);
         if (Flash > 0)
@@ -254,14 +272,19 @@ public partial class SkyController : Node
         _sky.Put("glow", glow);
         _sky.Put("night", 1 - day);
         _sky.Put("sun_color", ToVec(_clouds ? sunColor : sunColor * (1 - oc))); // ohne Wolken verdeckt sonst nichts die Sonne im Regen
-        _sky.Put("cloud_cover", _clouds ? Mathf.Lerp(SkyCycle.CloudCover(calendar.TotalDays), 1f, oc) : 0);
-        _sky.Put("cirrus_cover", _clouds ? 1 - SkyCycle.CloudCover(calendar.TotalDays + 3.3) : 0);
+        float clearing = 1 - 0.55f * Aurora * (1 - day); // Nächte mit Polarlicht sind klar, nur einzelne Wolken ziehen davor
+        _sky.Put("cloud_cover_here", _clouds ? Mathf.Lerp(SkyCycle.CloudCover(calendar.TotalDays) * clearing, 1f, oc) : 0);
+        _sky.Put("cirrus_cover", _clouds ? (1 - SkyCycle.CloudCover(calendar.TotalDays + 3.3)) * clearing : 0);
+        _sky.Put("cover_slope", _clouds ? FrontPull * 0.42f * (1 - oc) : Vector2.Zero);
+        _sky.Put("haze", mist);
+        _sky.Put("haze_color", ToVec(horizon));
+        _sky.Put("aurora", AuroraHiddenForTest ? 0 : Aurora * (1 - oc) * (1 - mist));
         _sky.Put("cloud_lit", ToVec(cloudLit));
         _sky.Put("cloud_shade", ToVec(cloudShade));
         // Regen in der Ferne: deutlich dunkler als der Himmel dahinter und graublau; Schnee nur wenig dunkler; nachts von selbst fast schwarz
         var rain = Washed(horizon.Lerp(cloudShade, 0.6f), 0.15f, 0.254f);
         rain = new Color(rain.R * 0.9f, rain.G * 0.98f, rain.B * 1.1f);
-        Veil = new RainVeil(rain, Washed(horizon.Lerp(cloudLit, 0.35f), 0.25f, 0.56f), rain * 0.85f, (cloudLit * 0.82f).Lerp(rain, 0.72f), horizon);
+        Veil = new RainVeil(rain, Washed(horizon.Lerp(cloudLit, 0.35f), 0.25f, 0.56f), rain * 0.85f, (cloudLit * 0.82f).Lerp(rain, 0.72f), horizon, cloudLit * 0.86f, day > 0.02f ? toSun : toMoon);
         // Teil 4: Wind weht wie die Wolken ziehen; von fast still bis Sturm (Stärke 1,9) so weit wie früher zwischen klarem Himmel und Regen
         BlockMaterials.SetWind(0.03f + 0.072f * (float)Wind.Strength, new Vector2((float)Wind.Toward.X, (float)Wind.Toward.Z), _sway);
         _sky.Put("star_angle", (float)((calendar.HourOfDay / 24 + calendar.YearFraction) * Math.PI * 2));
@@ -275,6 +298,7 @@ public partial class SkyController : Node
         float thick = Precipitation * (0.55f + 0.2f * SnowShare);
         float fogBegin = far * (0.6f - 0.5f * thick), fogEnd = far * (0.95f - 0.6f * thick);
         bool wide = FarSight > far;
+        if (mist > 0 && !wide) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist);
         if (wide)
         {
             // Mit Fernland ist im Trockenen erst am Horizont Schluss. Regen und Schnee rücken von dort im Verhältnis heran, nicht um feste Blöcke: Aus 4096
@@ -282,16 +306,17 @@ public partial class SkyController : Node
             float inner = fogBegin / fogEnd * 0.9f;
             fogEnd = MathF.Pow(FarSight * 0.95f, 1 - thick) * MathF.Pow(fogEnd, thick);
             fogBegin = fogEnd * inner;
+            if (mist > 0) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist);
         }
-        SightEnd = wide ? fogEnd / 0.95f : far;
-        BlockMaterials.SetFarSight(wide ? SightEnd : 0, Mathf.Lerp(AirShare, 1, Math.Min(Precipitation / 0.15f, 1))); // sobald es richtig regnet oder schneit, volle Trübung
+        SightEnd = wide || mist > 0 ? fogEnd / 0.95f : far;
+        BlockMaterials.SetFarSight(wide ? SightEnd : 0, Mathf.Lerp(AirShare, 1, Math.Min(Math.Max(Precipitation / 0.15f, mist / 0.12f), 1))); // sobald es richtig regnet oder schneit, volle Trübung
         _env.FogDepthBegin = Underwater ? 0 : fogBegin;
         _env.FogDepthEnd = Underwater ? Water.Sight * 4 : fogEnd; // Teil 18: unter Wasser trübt vor allem der Block-Shader, das hier nur für Figuren
         _env.VolumetricFogEnabled = VolumeFog && _fogLight && !Underwater; // Teil 18: unter Wasser trübt schon der Wassernebel
         _env.FogSkyAffect = Underwater ? 1 : 0;
         _env.FogAerialPerspective = Underwater ? 0 : 1;
         // Teil 21: Sonnenlicht im Dunst am Sichtende (Godot gibt es in Richtung der Sonne dazu), kräftig bei tiefer Sonne
-        _env.FogSunScatter = Underwater ? 0 : (0.25f + GlowScatter * glow) * day * (1 - 0.8f * oc);
+        _env.FogSunScatter = Underwater ? 0 : (0.25f + GlowScatter * glow) * day * (1 - 0.8f * oc) * (1 - 0.7f * mist);
         BlockMaterials.SetUnderwater(Underwater, murk, Math.Max(1, Water.Sight), Water.Top);
         BlockMaterials.SetWaterSky(top, horizon, glowColor, glow, toSun, sunColor, day * Mathf.SmoothStep(-0.02f, 0.05f, e) * _glint);
         var mistColor = horizon.Lerp(MistDay * (0.15f + 0.85f * day), 0.55f);
@@ -309,17 +334,20 @@ public partial class SkyController : Node
         // Teil 9: unter dichter Decke dunkler, der Blitz hellt kurz auf
         float lit = Math.Min(1, daylight * (1 - 0.36f * oc) + Flash * 0.7f);
         var lightColor = NightLightColor.Lerp(Colors.White, day).Lerp(DuskLightColor, dusk * DuskLightShare * day * (1 - oc));
+        // Paket Weather: im Nebel etwas matter; unter dem Polarlicht liegt ein Hauch Grün auf dem Schnee
+        lit *= 1 - 0.12f * mist;
+        lightColor = lightColor.Lerp(AuroraLight, 0.4f * Aurora * (1 - day) * (1 - oc) * (1 - mist));
         BlockMaterials.SetDaylight(lit, lightColor * Colors.White.Lerp(AmbientTint, day).Lerp(new Color(0.95f, 0.97f, 1.02f), oc));
 
 
         // Sonne für die Blöcke: blendet am Horizont weich aus; ihr Anteil fehlt dafür dem Umgebungslicht
-        float share = SunShare * day * Mathf.SmoothStep(-0.02f, 0.12f, toSun.Y) * (1 - 0.85f * oc); // Teil 9: bedeckt fast ohne harte Schatten
+        float share = SunShare * day * Mathf.SmoothStep(-0.02f, 0.12f, toSun.Y) * (1 - Math.Max(0.85f * oc, 0.8f * mist)); // Teil 9: bedeckt fast ohne harte Schatten
         BlockMaterials.SetSunShare(share);
         _env.TonemapExposure = Exposure * (1 - GlowExposureDim * glow * day); // Teil 35: im Abendrot dunkler, damit die Farben kräftig bleiben
         _env.AdjustmentSaturation = Mathf.Lerp(Saturation + GlowSaturation * glow * day, 0.94f, oc) * _color; // Teil 10: unter der Wolkendecke matter; Teil 35: im Abendrot kräftiger
         // Teil 10: Lichtstrahlen, am kräftigsten bei tief stehender Sonne; nicht unter Wasser, kaum bei Wolkendecke
         float low = 1 - Mathf.SmoothStep(0.15f, 0.6f, e);
-        float rays = day * Mathf.SmoothStep(-0.03f, 0.06f, e) * (1 - oc) * (Underwater ? 0 : 1) * Mathf.Lerp(RaysHigh, RaysLow, low);
+        float rays = day * Mathf.SmoothStep(-0.03f, 0.06f, e) * (1 - oc) * (1 - 0.8f * mist) * (Underwater ? 0 : 1) * Mathf.Lerp(RaysHigh, RaysLow, low);
         _rays.Set(toSun, sunColor.Lerp(glowColor, glow * 0.5f) * SunTint, rays);
         _sunLight.Visible = share > 0.001f;
         if (_sunLight.Visible)
@@ -330,6 +358,13 @@ public partial class SkyController : Node
             _sunLight.LightEnergy = share * curve;
             _sunLight.LightVolumetricFogEnergy = 1.5f * (1 - GlowFogDim * glow); // Teil 35: bei tiefer Sonne nicht milchig weiß
         }
+    }
+
+    /// <summary>Dunst und Nebel rücken das Sichtende heran, im Verhältnis und nicht um feste Blöcke; je dichter, desto näher beginnt er schon.</summary>
+    private static (float Begin, float End) Misty(float begin, float end, float mist)
+    {
+        float near = MathF.Pow(mist, 0.8f), sight = MathF.Pow(end, 1 - near) * MathF.Pow(Math.Min(end, FogSight), near);
+        return (sight * Mathf.Lerp(begin / end, 0.03f, Math.Min(1, mist * 1.6f)), sight);
     }
 
     private static Vector3 ToVec(Color c) => new(c.R, c.G, c.B);

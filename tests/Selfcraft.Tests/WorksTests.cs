@@ -144,8 +144,8 @@ public static class WorksTests
         Assert.Eventually(() => rig.Client.OffHand.Id == hammer, rig.Pump, "Hammer in der Nebenhand");
         rig.Server.SetSlotForTest("Anna", 0, new ItemStack(chisel, 1));
         Assert.Eventually(() => rig.Client.Inventory[0].Id == chisel, rig.Pump, "Meißel in der Hand");
-        rig.Client.Chisel(wall, 0, 15, 0, 8);
-        Assert.Eventually(() => rig.Block(wall) == BlockIds.SlagBrickCut && rig.Client.World.ShapeAt(wall) is { } s && Chiseled.Count(s) == Chiseled.Cells - 512, rig.Pump, "eine Ecke ist heraus");
+        rig.Client.Chisel(wall, 0, 15, 0, 4); // fehlt ein ganzes Achtel, käme eine Treppe zurück (MoreCuts.Left)
+        Assert.Eventually(() => rig.Block(wall) == BlockIds.SlagBrickCut && rig.Client.World.ShapeAt(wall) is { } s && Chiseled.Count(s) == Chiseled.Cells - 64, rig.Pump, "eine Ecke ist heraus");
 
         rig.Hold(Metals.Tool(Metal.Bronze, MetalTool.Pickaxe), 1);
         rig.Client.RequestBreak(wall);

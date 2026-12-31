@@ -66,7 +66,7 @@ public sealed partial class GameServer
         {
             double to = System.Math.Min(time, from + step);
             m.Moisture = System.Math.Max(m.Moisture - (to - from) * dry, least);
-            if (rain && Weather.At(FrontAt(to), RainAt(m.Pos.X, m.Pos.Z), ShroomAir(m.Pos, to), _weatherForce) is { Raining: true } weather)
+            if (rain && SkyAt(m.Pos.X, m.Pos.Z, to, ShroomAir(m.Pos, to)) is { Raining: true } weather)
                 m.Moisture = System.Math.Max(m.Moisture, Weather.MoistureFromRain(weather.Precipitation));
             if (System.Math.Floor(to - 0.5) > System.Math.Floor(from - 0.5))
                 m.GoodNoon = m.Moisture >= Farming.MinMoisture && ShroomFarm.IsWarm(m.Host, FarmAir(m, System.Math.Floor(to - 0.5) + 0.5)) && (m.Host != MyceliumHost.Box || IsDark(m.Pos));

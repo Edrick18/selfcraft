@@ -185,7 +185,7 @@ public sealed partial class GameClient : IDisposable
         MapKey = welcome.MapKey;
         Rules = welcome.Rules;
         Calendar = new GameCalendar(Rules.DayLengthMinutes, Rules.DaysPerMonth) { TotalDays = welcome.TotalDays, Seasons = Rules.Seasons, HeldMonth = Rules.HeldMonth };
-        World.WindSource = () => Winds.Force(Calendar.TotalDays);
+        World.WindSource = WindForceAt; // GameClient.Sky.cs
     }
 
     public int PlayerId { get; }
@@ -636,6 +636,7 @@ public sealed partial class GameClient : IDisposable
                     break;
                 case WeatherMsg weather: // Grafik-Plan, Teil 9
                     (Weather, NaturalWeather, ForcedWeather, WeatherSpell) = (weather.State, weather.Natural, weather.Force, weather.Spell / 100.0);
+                    TakeSky(weather); // GameClient.Sky.cs
                     break;
                 case ClimateMapMsg climate:
                     TakeClimateMap(climate); // GameClient.ClimateMap.cs
@@ -743,7 +744,11 @@ public sealed partial class GameClient : IDisposable
         }
     }
 
-    public void SendMove(Vec3d position, float yaw, float pitch, bool sneak = false) => _conn.Send(new MoveMsg(position, yaw, pitch, sneak));
+    public void SendMove(Vec3d position, float yaw, float pitch, bool sneak = false)
+    {
+        _windSpot = (position.X, position.Z);
+        _conn.Send(new MoveMsg(position, yaw, pitch, sneak));
+    }
 
     /// <summary>Eine Nachricht eines Inhaltspakets an den Server.</summary>
     public void SendContent(ContentMsg msg) => _conn.Send(msg);

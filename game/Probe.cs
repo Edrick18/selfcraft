@@ -410,6 +410,8 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(ClutterShow))) await ClutterShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterItems))) await ClutterItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandShow))) await Tried(nameof(LandShow), () => LandShow(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandPlaces))) await Tried(nameof(LandPlaces), () => LandPlaces(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallShow))) await Tried(nameof(WallShow), () => WallShow(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallItems))) await Tried(nameof(WallItems), () => WallItems(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallWork))) await Tried(nameof(WallWork), () => WallWork(s)); // nur auf Wunsch
@@ -417,6 +419,14 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FindsShow))) await FindsShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FindsItems))) await FindsItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FindsPlaces))) await FindsPlaces(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(DepthsSites))) await Tried(nameof(DepthsSites), () => DepthsSites(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(DepthsMusic))) await Tried(nameof(DepthsMusic), () => DepthsMusic(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(DepthsCamps))) await Tried(nameof(DepthsCamps), () => DepthsCamps(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GraveShow))) await Tried(nameof(GraveShow), () => GraveShow(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GraveItems))) await Tried(nameof(GraveItems), () => GraveItems(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(SiteLook))) await Tried(nameof(SiteLook), () => SiteLook(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(SiteClimates))) await Tried(nameof(SiteClimates), () => SiteClimates(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(SiteSmall))) await Tried(nameof(SiteSmall), () => SiteSmall(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishShow))) await FurnishShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishPictures))) await FurnishPictures(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FurnishItems))) await FurnishItems(s); // nur auf Wunsch
@@ -489,6 +499,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FarLandHoles))) await FarLandHoles(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandWalk))) await FarLandWalk(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandShore))) await FarLandShore(s);
+            if (s.Server is not null && Only is not null && Want(nameof(FarLandSkies))) await FarLandSkies(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FarLandRain))) await FarLandRain(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandBuilt))) s = await FarLandBuilt(s); // startet die Welt neu
             if (s.Server is not null && Want(nameof(WaterworldLook))) await WaterworldLook(s);

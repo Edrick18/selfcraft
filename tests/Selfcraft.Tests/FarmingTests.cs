@@ -89,7 +89,7 @@ public static class FarmingTests
         {
             using var server = Start(dir, new ServerOptions
             {
-                WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 2,
+                WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 2025, ViewDistance = 2,
                 Admins = ["Anna"], SpawnCreatures = false,
             });
             using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));

@@ -4,7 +4,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Client;
 
 /// <summary>
-/// Wo es jetzt wie stark regnet oder schneit, gerechnet aus der Klimakarte und der Uhr wie beim Server (<see cref="Weather.At"/> mit dem
+/// Wo es jetzt wie stark regnet oder schneit, gerechnet aus den ziehenden Wetterlagen, der Klimakarte und der Uhr wie beim Server (<see cref="Weather.At"/> mit dem
 /// Regen-Klima der Säule und der Luft an ihrem Boden). Zwischen den Punkten der Karte wird gleitend gemischt, am Rand gilt der letzte Punkt.
 /// </summary>
 public sealed class RainField
@@ -19,18 +19,18 @@ public sealed class RainField
     /// <summary>Fällt irgendwo auf der Karte etwas, oder ziehen Wolken dafür auf?</summary>
     public bool Any { get; }
 
-    public static RainField Of(ClimateMap map, GameCalendar calendar, bool seasons, bool harshWinters, bool natural, WeatherForce force, double spell = 0)
+    public static RainField Of(ClimateMap map, WeatherField weather, GameCalendar calendar, bool seasons, bool harshWinters, bool natural, WeatherForce force, double spell = 0)
     {
-        float front = natural ? Weather.Front(calendar.TotalDays) : 0;
         var raw = new float[map.Size * map.Size];
         var temperature = new float[raw.Length];
-        bool any = force is WeatherForce.Rain or WeatherForce.Storm;
+        bool any = force is WeatherForce.Rain or WeatherForce.Storm or WeatherForce.Hail;
         for (int gz = 0; gz < map.Size; gz++)
         for (int gx = 0; gx < map.Size; gx++)
         {
             var (mean, rain, height) = map.At(gx, gz);
             int i = gz * map.Size + gx;
             // Unbeschnitten gemerkt: Gemischt wird so wie das Regen-Klima selbst, beschnitten erst danach (Weather.At)
+            float front = natural ? weather.Front(map.OriginX + gx * map.Step, map.OriginZ + gz * map.Step, calendar.TotalDays) : 0;
             raw[i] = (float)((front - Weather.Threshold(rain)) / 0.2);
             double air = Climate.Air(mean, height + 1, calendar, seasons, harshWinters, calendar.HeldMonth);
             if (seasons && spell != 0) air += Climate.SpellShift(mean + SeasonFrost.Offset(mean, SeasonFrost.WaveAt(calendar.YearFraction), harshWinters), spell);
@@ -46,17 +46,34 @@ public sealed class RainField
     /// </summary>
     public (float Rain, float Snow, float Cloud) Sample(double x, double z)
     {
-        if (_force == WeatherForce.Clear) return default;
+        if (_force is WeatherForce.Clear or WeatherForce.Fog or WeatherForce.Aurora) return default;
+        var (rain, temperature) = Raw(x, z);
+        float snow = System.Math.Clamp((float)Weather.SnowBelow + 0.5f - temperature, 0, 1);
+        if (_force == WeatherForce.Rain) return (0.7f, snow, 1);
+        if (_force is WeatherForce.Storm or WeatherForce.Hail) return (1, snow, 1);
+        return (System.Math.Clamp(rain, 0, 1), snow, System.Math.Clamp(rain * 2 + 0.5f, 0, 1));
+    }
+
+    /// <summary>
+    /// Wie hoch sich die Wolken hier türmen: 0 keine Regenwolke, 1 bei vollem Regen, bis 1,5 im Kern eines Unwetters; und ob es dort gewittert.
+    /// Bei erzwungenem Wetter steht nirgends eine Front.
+    /// </summary>
+    public (float Tower, bool Thunder) Storm(double x, double z)
+    {
+        if (_force != WeatherForce.None) return default;
+        var (rain, temperature) = Raw(x, z);
+        return (System.Math.Clamp(rain, 0, 1.5f), rain >= Weather.ThunderFrom && temperature > Weather.ThunderAbove);
+    }
+
+    /// <summary>Zwischen den Punkten der Karte gemischt: Niederschlag ohne Schranken und Lufttemperatur.</summary>
+    private (float Rain, float Temperature) Raw(double x, double z)
+    {
         int last = _map.Size - 1;
         double fx = System.Math.Clamp((x - _map.OriginX) / _map.Step, 0, last), fz = System.Math.Clamp((z - _map.OriginZ) / _map.Step, 0, last);
         int ix = System.Math.Min((int)fx, last - 1), iz = System.Math.Min((int)fz, last - 1);
         float tx = (float)(fx - ix), tz = (float)(fz - iz);
         int a = iz * _map.Size + ix, b = a + _map.Size;
         float Mix(float[] v) => (v[a] + (v[a + 1] - v[a]) * tx) * (1 - tz) + (v[b] + (v[b + 1] - v[b]) * tx) * tz;
-        float snow = System.Math.Clamp((float)Weather.SnowBelow + 0.5f - Mix(_temperature), 0, 1);
-        if (_force == WeatherForce.Rain) return (0.7f, snow, 1);
-        if (_force == WeatherForce.Storm) return (1, snow, 1);
-        float raw = Mix(_raw);
-        return (System.Math.Clamp(raw, 0, 1), snow, System.Math.Clamp(raw * 2 + 0.5f, 0, 1));
+        return (Mix(_raw), Mix(_temperature));
     }
 }

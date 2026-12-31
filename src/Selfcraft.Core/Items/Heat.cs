@@ -162,7 +162,8 @@ public static class Heat
         _ when Trees.IsLog(fuel) => 800, // jede Baumart
         _ when LaidLogs.IsPeeled(fuel) || CarvedLogs.Is(fuel) => 800,
         ItemIds.PeatPiece => Peat.BurnTemperature,
-        ItemIds.Firewood or ItemIds.Stick => 700,
+        ItemIds.Firewood or DeadWoodItems.DryFirewood or ItemIds.Stick => 700,
+        DeadWood.DryLog => DeadWoodItems.LogTemperature,
         _ when Boards.Is(fuel) => 700,
         _ when Trees.IsPlanks(fuel) || Content.JoineryIds.IsOldPlanks(fuel) || MoreWoods.IsOldPlanks(fuel) => 600, // jede Holzart
         ItemIds.DryGrass or ItemIds.PlantFiber => 600,

@@ -505,7 +505,7 @@ public static class Facings
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
-        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id) || Metalwork.FacingBase(id) != 0;
+        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id) || Metalwork.FacingBase(id) != 0 || Graves.FacingBase(id) != 0;
 
     /// <summary>Erste Kennung (zugleich der Gegenstand), bei anderen Blöcken der Block selbst.</summary>
     public static ushort Base(ushort id) => id switch
@@ -543,6 +543,7 @@ public static class Facings
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
         _ when Metalwork.FacingBase(id) is var metalwork and not 0 => metalwork, // Gruppe Metall: Blasebälge
+        _ when Graves.FacingBase(id) is var grave and not 0 => grave, // Grabsteine, Kreuze, Bänke
         _ when Clutter.Is(id) => Clutter.Base(id), // Ruinen-Zierat: morsch und wiederhergestellt je ihre erste Richtung
         _ when Sleeping.Is(id) => Sleeping.Base(id),
         _ when Ladders.Is(id) => Ladders.ItemOf(id),
@@ -1222,7 +1223,8 @@ public static partial class BlockRegistry
     public static readonly int TileHouse0 = TileWork0 + HandcraftPack.AllTiles; // Küche, Bad, Wohnen, Lampen (Content/House)
     public static readonly int TileGarden0 = TileHouse0 + HousePack.AllTiles; // Beton, Asphalt und Garten (Content/Garden)
     public static readonly int TileEpoch0 = TileGarden0 + GardenPack.AllTiles; // späte Epochen (Content/Epochs)
-    public static readonly int TileCount = TileEpoch0 + EpochTiles.Count;
+    public static readonly int TileLand0 = TileEpoch0 + EpochTiles.Count; // abgestorbene Bäume (World/DeadWood.cs)
+    public static readonly int TileCount = TileLand0 + DeadWood.TileCount;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1415,7 +1417,10 @@ public static partial class BlockRegistry
         all = [.. all, .. Lanterns.Defs(), .. Gratings.Defs()]; // Laternen aus allen Metallen, mit Futter (46720–47025, World/Lanterns.cs), Schamotteroste (47026–47028, World/Gratings.cs)
         all = [.. all, .. Enumerable.Repeat(gap, Lanterns.SmallFirst - all.Length), .. Lanterns.SmallDefs()]; // kleine Laternen (47040–47351)
         all = CarvedLogs.Append(all, gap); // geschnitzte Stämme (48000–48575, World/CarvedLogs.cs)
-        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterMoreFrom - all.Length), .. ClutterBlocks(Clutter.FirstCount, Clutter.Count)]; // weiterer Zierat (50000–51999, World/Clutter.Finds.cs)
+        all = DeadWood.Append(all, gap); // abgestorbene Bäume (48700–49199, World/DeadWood.cs)
+        all = Graves.Append(all, gap); // Grabsteine, Friedhofszaun, Steinbänke (49200–49599, World/Graves.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterDepthFrom - all.Length), .. ClutterBlocks(Clutter.DepthFirst, Clutter.Count)]; // Zierat unter Tage (49600–49999, World/Clutter.Depths.cs)
+        all = [.. all, .. Enumerable.Repeat(gap, BlockIds.ClutterMoreFrom - all.Length), .. ClutterBlocks(Clutter.FirstCount, Clutter.DepthFirst)]; // weiterer Zierat (50000–51999, World/Clutter.Finds.cs)
         var home = Enumerable.Repeat(gap, HomeIds.First - all.Length).ToList(); // Textilien und Einrichtung (52000–54999, Content/Homeware)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Homeware)], all.Select(x => x.Key)))
         {

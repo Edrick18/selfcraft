@@ -47,6 +47,7 @@ public partial class SkyController
         _sway = o.Float(GameOptions.Sway);
         _clouds = o.On(GameOptions.Clouds);
         _sky.Put("cloud_layers", o.Int(GameOptions.Clouds) == 1 ? 3 : 5);
+        _sky.Put("aurora_steps", o.Int(GameOptions.Clouds) switch { 0 => 8, 1 => 11, _ => 18 });
         _env.AdjustmentBrightness = o.Float(GameOptions.Brightness);
         _env.AdjustmentContrast = Contrast * o.Float(GameOptions.Contrast);
         float sepia = o.Float(GameOptions.Sepia);

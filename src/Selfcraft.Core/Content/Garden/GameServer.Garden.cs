@@ -648,8 +648,6 @@ public sealed partial class GameServer
 
     // ---------------- Takt ----------------
 
-    private double _gardenHours = double.NaN;
-
     /// <summary>Bruchteile eines Liters, die noch nicht in der Tonne zählen, und die zuletzt vermessene Dachfläche.</summary>
     private readonly Dictionary<BlockPos, (double Part, int Area, long Seen)> _rain = new();
 
@@ -657,30 +655,45 @@ public sealed partial class GameServer
     {
         double dt = _options.FireSpeed / TicksPerSecond;
         bool second = _tickCount % TicksPerSecond == 0;
-        double hours = 0;
-        if (second)
-        {
-            hours = double.IsNaN(_gardenHours) ? 0 : System.Math.Clamp(GameHours - _gardenHours, 0, 24);
-            _gardenHours = GameHours;
-        }
         foreach (var c in _containers.Values.Where(c => c.Kind is GardenIds.GrillKind or GardenIds.MailboxKind or GardenIds.RainBarrelKind).ToList())
         {
             if (!_world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z) || ContainerRules.KindOf(_world.GetBlock(c.Pos)) != c.Kind) continue;
             if (c.Kind == GardenIds.GrillKind) TickGrill(c, dt);
             else if (second && c.Kind == GardenIds.MailboxKind) ShowMail(c);
-            else if (second && hours > 0) CatchRain(c, hours);
+            else if (second) CatchRain(c);
         }
     }
 
-    private void CatchRain(BlockContainer c, double hours)
+    /// <summary>In solchen Schritten (Spielstunden) holt die Tonne nach, was in der Zwischenzeit fiel, höchstens so viele davon.</summary>
+    private const double RainStep = 0.5;
+    private const int MostRainSteps = 3000;
+
+    /// <summary>
+    /// Fängt den Regen seit dem letzten Mal auf (der Zeitpunkt steht im Behälter und wird gespeichert): wach jede Sekunde ein wenig, nach dem Schlafen oder
+    /// wenn lange niemand in der Nähe war, Schritt für Schritt nach dem Wetter, das es hier wirklich gab.
+    /// </summary>
+    private void CatchRain(BlockContainer c)
     {
-        var weather = WeatherAt(c.Pos.X, c.Pos.Y, c.Pos.Z);
-        if (!weather.Raining || c.Slots[0].Count >= GardenRules.BarrelLiters) return;
+        double now = GameHours, from = c.Timer;
+        c.Timer = now;
+        if (from <= 0 || from >= now || c.Slots[0].Count >= GardenRules.BarrelLiters) return;
+        from = System.Math.Max(from, now - MostRainSteps * RainStep);
+        double fell = 0;
         var (part, area, seen) = _rain.GetValueOrDefault(c.Pos, (0, 0, -1));
+        while (from < now)
+        {
+            double to = System.Math.Min(now, from + RainStep), day = (from + to) / 48;
+            _stepCalendar ??= new Time.GameCalendar(_calendar.DayLengthMinutes, _calendar.DaysPerMonth);
+            _stepCalendar.TotalDays = day;
+            var weather = SkyAt(c.Pos.X, c.Pos.Z, day, AirTemperatureForTest ?? _climate.Temperature(c.Pos.X, c.Pos.Y, c.Pos.Z, _stepCalendar));
+            if (weather.Raining) fell += weather.Precipitation * (to - from);
+            from = to;
+        }
+        if (fell <= 0) return;
         if (seen < 0 || _tickCount - seen > 5 * TicksPerSecond) (area, seen) = (GardenRules.RoofArea(_world, c.Pos), _tickCount);
-        part += weather.Precipitation * GardenRules.RainLitersPerHour * hours * area;
-        int whole = (int)part;
-        _rain[c.Pos] = (part - whole, area, seen);
+        part += fell * GardenRules.RainLitersPerHour * area;
+        int whole = (int)System.Math.Min(part, GardenRules.BarrelLiters);
+        _rain[c.Pos] = (part - (int)part, area, seen);
         if (whole > 0) c.Slots[0] = new ItemStack(ItemIds.WaterLiquid, System.Math.Min(GardenRules.BarrelLiters, c.Slots[0].Count + whole));
     }
 

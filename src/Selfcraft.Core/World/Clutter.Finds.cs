@@ -25,6 +25,8 @@ public enum ClutterPlace : byte
     /// <summary>Lagerplätze, Gruben, Brunnen, einsame Türme.</summary>
     Wild = 32,
     Beach = 64,
+    /// <summary>In verschütteten Bergwerken, Katakomben und Kellern (Content/Explore), nicht in den Ruinen an der Oberfläche.</summary>
+    Under = 128,
     Ruins = Home | Works | Learned | Grave | Market | Wild,
 }
 
@@ -39,11 +41,11 @@ public readonly record struct ClutterReach(int West = 0, int East = 0, int Back 
 
 public static partial class Clutter
 {
-    /// <summary>So viele Stücke liegen im ersten Bereich (ab <see cref="BlockIds.ClutterFrom"/>), alle weiteren im zweiten.</summary>
+    /// <summary>So viele Stücke liegen im ersten Bereich (ab <see cref="BlockIds.ClutterFrom"/>), alle weiteren im zweiten und die letzten im dritten (Clutter.Depths.cs).</summary>
     public const int FirstCount = 120;
 
-    /// <summary>So viele Stücke passen in beide Bereiche.</summary>
-    private const int MostPieces = FirstCount + (BlockIds.ClutterMoreEnd - BlockIds.ClutterMoreFrom) / PerPiece;
+    /// <summary>So viele Stücke passen in alle Bereiche.</summary>
+    private const int MostPieces = FirstCount + (BlockIds.ClutterMoreEnd - BlockIds.ClutterMoreFrom + BlockIds.ClutterDepthEnd - BlockIds.ClutterDepthFrom) / PerPiece;
 
     private const ClutterGroup Bo = ClutterGroup.Bones, Sh = ClutterGroup.Shore, Ma = ClutterGroup.Machine, Hh = ClutterGroup.Household, Wr = ClutterGroup.Wares;
 

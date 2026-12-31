@@ -19,6 +19,7 @@ public static partial class Models
         if (id == ItemIds.Feather) return (MfFeather(), 12);
         if (id == ItemIds.Stick) return (MfStick(), 12);
         if (id == ItemIds.Firewood) return (MfFirewood(), MfFirewoodLong);
+        if (id == DeadWoodItems.DryFirewood) return (DryFirewoodBoxes(), MfFirewoodLong);
         if (id == ItemIds.PeatPiece) return (MfPeat(), 10.5f);
         if (id == ItemIds.DryGrass) return (MfDryGrass(), 11);
         if (id == ItemIds.PlantFiber) return (MfPlantFiber(), 10);

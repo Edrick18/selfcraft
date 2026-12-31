@@ -9,14 +9,14 @@ public readonly record struct PeatBed(int X, int Y, int Z, double Radius, double
 /// <summary>
 /// Torf in Senken, am Sumpf und in feuchten, kühlen bis milden Gegenden. Vorbild Vintage Story (<c>worldgen/deposits/soil/peat.json</c>): Scheiben, die der
 /// Oberfläche folgen, Halbmesser 13 ± 6, gut drei Blöcke dick, 0,05 je Chunk, Regen ab der Hälfte, 1 bis 18 °C, nur auf fast ebenem Boden. Vorläufig von Claude: Im
-/// Sumpf gibt es dreimal so viele, und aus mehreren Stellen eines Felds gewinnt die tiefste Senke, denn dort steht im echten Leben das Wasser, unter dem Pflanzen
+/// Sumpf gibt es dreimal so viele, im großen Sumpf liegt fast in jedem Feld ein großes, und aus mehreren Stellen eines Felds gewinnt die tiefste Senke, denn dort steht im echten Leben das Wasser, unter dem Pflanzen
 /// zu Torf werden. Der Torf kommt ganz zuletzt, mit eigenen Zufallszahlen, und ersetzt nur Gras und Erde: Alles andere bleibt Block für Block, wie es war.
 /// </summary>
 public sealed partial class TerrainGenerator
 {
     /// <summary>Je Feld dieser Kantenlänge höchstens ein Lager; in so vielen Feldern gibt es eines, im Sumpf öfter.</summary>
     private const int PeatCell = 64;
-    private const double PeatShare = 0.2, SwampPeatShare = 0.6;
+    private const double PeatShare = 0.2, SwampPeatShare = 0.6, MarshPeatShare = 0.95;
 
     /// <summary>Regen (0–1) und Jahresmittel, bei denen Torf entsteht.</summary>
     public const double PeatMinRain = 0.5, PeatMinTemperature = 1, PeatMaxTemperature = 18;
@@ -49,18 +49,20 @@ public sealed partial class TerrainGenerator
     {
         double Roll(int k) => Hashing.Unit(Seed + 9301, cell.X, k, cell.Z);
         double chance = Roll(0);
-        if (MeanTemperature is null || chance >= SwampPeatShare) return null;
+        if (MeanTemperature is null || chance >= MarshPeatShare) return null;
         (double Low, PeatBed Bed)? best = null;
         for (int n = 0; n < 4; n++)
         {
             int x = cell.X * PeatCell + (int)(Roll(10 + n * 2) * PeatCell), z = cell.Z * PeatCell + (int)(Roll(11 + n * 2) * PeatCell);
+            bool marsh = MarshAt(x, z) > 0.5;
+            if (!marsh && chance >= SwampPeatShare) continue;
             // Das Klima zuerst: Es ist schneller gerechnet als der Boden
             if (MeanTemperature(x, z) is < PeatMinTemperature or > PeatMaxTemperature || BaseMoisture(x, z) < -0.7) continue;
             var g = GroundAt(x, z);
             bool swamp = !g.Flooded && IsSwamp(x, z, g.Height);
             if (!swamp && chance >= PeatShare || !HoldsPeat(x, z, g, DropAt(x, z, g.Height))) continue;
             if (PeatHollow(x, z, g.Height) is { } low && (best is null || low > best.Value.Low))
-                best = (low, new PeatBed(x, g.Height, z, 7 + Roll(1) * 12, 2.3 + Roll(2) * 2));
+                best = (low, new PeatBed(x, g.Height, z, marsh ? 14 + Roll(1) * 5 : 7 + Roll(1) * 12, 2.3 + Roll(2) * 2));
         }
         return best?.Bed;
     }

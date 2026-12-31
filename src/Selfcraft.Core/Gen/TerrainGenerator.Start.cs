@@ -83,6 +83,7 @@ public sealed partial class TerrainGenerator
                 if (r < mainland && !StartsOnMainland(sx, sz)) continue; // zuerst: auf offener See ist sonst jede Stelle umsonst gerechnet
                 var g = GroundAt(sx, sz);
                 if (g.Height < Sea + 3 || g.Flooded || HasTree(sx, sz, g.Height) || IsCaveMouth(sx, sz) || MayCarryCactus(sx, sz, g.Height) || SpringWithin(sx, sz, StartClear + 8)) continue;
+                if (NeedlesAt(sx, sz) || OverhangNear(sx, sz, StartClear)) continue; // nicht zwischen Felsnadeln und nicht unter einem Überhang
                 var pos = new BlockPos(sx, g.Height + 1, sz);
                 if (bestValue < 0) (best, bestValue) = (pos, 0); // zur Not die erste Säule an Land
                 if (!MayStart(sx, sz, g.Height) || tried.Exists(t => System.Math.Abs(t.X - sx) < apart && System.Math.Abs(t.Z - sz) < apart)) continue;
@@ -113,7 +114,7 @@ public sealed partial class TerrainGenerator
     public int? OpenGroundAt(int x, int z)
     {
         var g = GroundAt(x, z);
-        if (g.Height < Sea + 1 || g.Flooded || HasTree(x, z, g.Height) || IsCaveMouth(x, z) || MayCarryCactus(x, z, g.Height) || NearHotSpring(x, z)) return null;
+        if (g.Height < Sea + 1 || g.Flooded || HasTree(x, z, g.Height) || IsCaveMouth(x, z) || MayCarryCactus(x, z, g.Height) || NearHotSpring(x, z) || OverhangNear(x, z, 1) || DeadWoodAt(x, z)) return null;
         return _structures.PlansNear(x, z, 4).Count == 0 ? g.Height : null;
     }
 

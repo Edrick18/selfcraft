@@ -348,7 +348,7 @@ public sealed partial class GameServer
     {
         if (Chips.IsSnowed(id) || _calendar.SunElevation <= 0) return 0;
         var w = WeatherAt(p.X, p.Y, p.Z);
-        return Chips.SolarWatts(_calendar.SunElevation, w.Overcast, w.Precipitation, false, Weather.UnderSky(_world, p.X, p.Y, p.Z));
+        return Chips.SolarWatts(_calendar.SunElevation, Chips.Dimmed(w), w.Precipitation, false, Weather.UnderSky(_world, p.X, p.Y, p.Z));
     }
 
     /// <summary>Für Tests: fester Wurf (0 bis 1) statt Zufall für den Schnee auf Solarzellen. Bei 0 geschieht sofort, was geschehen kann.</summary>

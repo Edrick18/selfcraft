@@ -106,11 +106,12 @@ public sealed partial class TerrainGenerator
     private double WarmthAt(int x, int z, double wood, in Ground g, double warmth, double least, out double share, out double line)
     {
         (share, line) = (1, double.MaxValue);
-        if (warmth <= least || g.Height < Sea + 3 || g.Flooded) return 0;
+        if (g.Height < Sea + 3 || g.Flooded) warmth = SwampTrees(x, z, g); // am Wasser wachsen nur im Sumpf Bäume
+        if (warmth <= least) return 0;
         share = TreeShare(x, z, g.Height, out line);
         warmth *= share;
         if (warmth <= least || IsBareRock(x, z, g.Height, DropAt(x, z, g.Height)) || IsCaveMouth(x, z) || NearHotSpring(x, z)) return 0; // Teil 16: nicht auf offenem Fels
-        return _structures.PlansNear(x, z, PlotClear).Count > 0 || TradeCampNear(x, z, PlotClear) is not null ? 0 : warmth;
+        return _structures.PlansNear(x, z, PlotClear).Count > 0 || TradeCampNear(x, z, PlotClear) is not null || OverhangNear(x, z, PlotClear) ? 0 : warmth;
     }
 
     /// <summary>Anteil der Bäume, den Klimazone und Steppe hier übrig lassen. Er bestimmt auch den Wuchs: Wer ihn braucht, fragt hier.</summary>
@@ -139,6 +140,7 @@ public sealed partial class TerrainGenerator
     private float SizeAt(int x, int z, double roll, double wood, in Ground g, double share, double line)
     {
         double u = Hashing.Unit(Seed + 8102, x, 0, z), deep = SmoothStep(-0.1, WoodsCore, wood);
+        if (InSwamp(x, z, g.Height)) return (float)(roll >= YoungFrom ? 0.12 + 0.2 * u : 0.3 + 0.36 * u); // sie sind das Wasser gewohnt
         double room = (0.35 + 0.65 * AwayFromWater(x, z, g)) * (0.3 + 0.7 * SmoothStep(0, TreeLineTrees, line - g.Height)) * (0.7 + 0.3 * share);
         double size = roll >= YoungFrom ? (0.32 * u * u + 0.14 * deep) * room
             : roll < GiantSites && room > 0.95 ? wood <= WoodsFrom ? 0.6 + 0.24 * u : GiantSize + 0.02 + (1 - GiantSize - 0.02) * u
@@ -201,6 +203,7 @@ public sealed partial class TerrainGenerator
     public TreeKind TreeKindAt(int x, int z, int h)
     {
         if (MeanTemperature is null) return TreeKind.Oak;
+        if (InSwamp(x, z, h)) return SwampKind(MeanTemperature(x, z) + (Hashing.Unit(Seed + 641, x, 1, z) - 0.5) * KindTemperature * 3, h < Sea, Hashing.Unit(Seed + 641, x, 0, z));
         double roll = TreeRoll(x, z), share = roll >= AllSites ? 0 : roll >= YoungFrom ? GroveUnder : GroveSecond;
         var (main, second) = GroveAt(x, z);
         var (mean, rain) = TreeClimate(x, z, h, main);
@@ -335,7 +338,7 @@ public sealed partial class TerrainGenerator
     public bool HasTree(int x, int z, int surfaceHeight)
     {
         // zuerst der Wurf: er schließt fast zwei von drei Säulen aus und kostet am wenigsten
-        if (surfaceHeight < Sea + 3 || TreeRoll(x, z) is var roll && (roll >= AllSites || IsGap(roll))) return false;
+        if (surfaceHeight < Sea - SwampWade || TreeRoll(x, z) is var roll && (roll >= AllSites || IsGap(roll))) return false;
         var woods = WoodsAt(x >> 5, z >> 5);
         return Stands(woods, woods.Find(x & 31, z & 31), x, z);
     }

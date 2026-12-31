@@ -21,13 +21,18 @@ public static class SkyShader
         uniform float night = 0.0;         // 0 Tag .. 1 Nacht
         uniform vec3 sun_color = vec3(1.0, 0.95, 0.85);
         uniform vec2 cloud_offset = vec2(0.0);
-        uniform float cloud_cover = 0.4;   // Haufenwolken 0..1
+        uniform float cloud_cover_here = 0.4; // Haufenwolken 0..1
         uniform float cirrus_cover = 0.3;  // hohe Schleier 0..1
         uniform int cloud_layers = 5;      // Lagen Rauschen in den Wolken: weniger sind weicher und schneller
         uniform vec3 cloud_lit = vec3(1.0);
         uniform vec3 cloud_shade = vec3(0.6, 0.65, 0.72);
         uniform float star_angle = 0.0;
         uniform float time_s = 0.0;
+        uniform float haze = 0.0;          // Dunst und Nebel 0..1 (Paket Weather)
+        uniform vec3 haze_color = vec3(0.7);
+        uniform vec2 cover_slope = vec2(0.0); // dorthin (x, z) sind die Wolken dichter: Von dort zieht eine Front heran
+        uniform float aurora = 0.0;        // Polarlicht 0..1
+        uniform int aurora_steps = 18;     // Schichten darin: weniger sind schneller
         // Grafik-Plan, Teil 38: Strahlenfächer bei tiefer Sonne und Knie der Helligkeit (vorläufig von Claude)
         const float RAY_STRENGTH = 0.35, RAY_FALLOFF = 1.6, KNEE = 0.7, KNEE_ROOM = 0.45;
 
@@ -108,6 +113,43 @@ public static class SkyShader
             return vec3(1.0, 0.97, 0.9) * (lit * 2.2 + 0.02) * maria * cover;
         }
 
+        // Polarlicht: gefaltete Vorhänge aus Licht, unten scharf und grün, nach oben ausgefranst und violett. Der Blick geht durch waagerechte Schichten;
+        // in jeder steht dasselbe Band ein Stück weiter oben, so werden aus Linien senkrechte Strahlen. Alles zieht langsam.
+        float ripple(float x, float row) { // Rauschen entlang einer Linie, halb so teuer
+            float i = floor(x), f = x - i;
+            return mix(hash2(vec2(i, row)), hash2(vec2(i + 1.0, row)), f * f * (3.0 - 2.0 * f));
+        }
+
+        vec3 northern_light(vec3 d) {
+            vec3 sum = vec3(0.0);
+            float slow = time_s * 0.012;
+            float jitter = hash2(floor(d.xz / (d.y + 0.2) * 900.0)) - 0.5;
+            for (int i = 0; i < aurora_steps; i++) {
+                float f = (float(i) + 0.5 + jitter * 0.9) / float(aurora_steps); // 0 unten .. 1 oben
+                vec2 p = d.xz * (1.0 + 0.85 * f) / (d.y + 0.09);
+                // zwei Bänder von Osten nach Westen, das eine höher über dem Norden, in weiten Falten
+                vec2 bend = vec2(ripple(p.x * 0.55 + slow + 63.0, 23.0), ripple(p.x * 0.42 - slow * 0.8 + 87.0, 49.0)) * 2.0 - 1.0;
+                float fold = (noise(vec2(p.x * 2.1 - slow * 2.0 + 211.0, p.y * 0.6 + 19.0)) - 0.5) * 0.5;
+                float a = abs(p.y + 1.55 + bend.x * 1.05 + fold);
+                float b = abs(p.y + 3.7 + bend.y * 1.6 - fold * 1.3);
+                float line = exp(-a * a * 110.0) + 0.22 * exp(-a * a * 14.0) + 0.75 * exp(-b * b * 30.0); // ein scharfer Faltensaum in einem weichen Schein
+                if (line < 0.008) continue; // der meiste Himmel liegt neben den Bändern
+                // Strahlen im Band und Stellen, an denen es heller und dunkler wird
+                float comb = noise(vec2(p.x * 10.0 + fold * 2.5 + slow * 5.0 + 157.3, slow * 3.0 + 31.0)) * 0.6 + noise(vec2(p.x * 25.0 + fold * 5.0 - slow * 7.0 + 391.7, slow * 4.0 + 78.0)) * 0.4; // weit weg von null, dort ist hash2 immer 0
+                float rays = 0.42 + 1.9 * comb * comb;
+                float glowing = smoothstep(0.22, 0.7, noise(vec2(p.x * 0.7 + 40.0 - slow * 1.6, slow * 1.3 + 27.0)));
+                float up = smoothstep(0.0, 0.06, f) * exp(-f * mix(5.2, 1.7, clamp(rays, 0.0, 1.0)));
+                vec3 tone = mix(vec3(0.16, 0.95, 0.42), vec3(0.14, 0.62, 0.72), smoothstep(0.12, 0.45, f));
+                tone = mix(tone, vec3(0.52, 0.22, 0.72), smoothstep(0.4, 0.85, f));
+                sum += tone * line * rays * glowing * up;
+            }
+            sum *= 6.3 / float(aurora_steps);
+            // ein stiller grüner Schein über dem nördlichen Horizont, darin stehen die Bänder
+            float north = smoothstep(-0.25, 0.9, -d.z / max(length(d.xz), 1e-3));
+            sum += vec3(0.05, 0.26, 0.15) * north * exp(-abs(d.y - 0.2) * 5.0) * 0.32;
+            return sum * smoothstep(0.02, 0.16, d.y) * mix(0.45, 1.0, north);
+        }
+
         void sky() {
             vec3 d = normalize(EYEDIR);
             float h = d.y;
@@ -133,6 +175,7 @@ public static class SkyShader
                 // Sterne und Mond hinter den Wolken
                 vec3 back = vec3(0.0);
                 back += stars(d) * night * above;
+                if (aurora * night > 0.02 && h > 0.02 && haze < 0.95) back += northern_light(d) * aurora * night * night * 0.34;
                 float moon_cover;
                 vec3 m = moon(d, moon_cover);
                 back += m * (0.35 + 0.65 * night) * smoothstep(-0.02, 0.01, h);
@@ -154,7 +197,8 @@ public static class SkyShader
                     col += mix(glow_color, vec3(1.0, 0.82, 0.5), 0.6) * fan * RAY_STRENGTH;
                 }
 
-                // Wolken: Ebene über dem Spieler, Haufenwolken unten, Schleier oben
+                // Wolken: Ebene über dem Spieler, Haufenwolken unten, Schleier oben; zu einer Front hin dichter
+                float cloud_cover = clamp(cloud_cover_here + dot(d.xz, cover_slope) * smoothstep(0.0, 0.25, h), 0.0, 1.0);
                 if (h > 0.0 && cloud_cover + cirrus_cover > 0.0) {
                     vec2 uv = d.xz / (h + 0.05);
                     vec2 cu = uv * 2.2 + cloud_offset;
@@ -170,6 +214,11 @@ public static class SkyShader
                     col = mix(col, mix(cloud_lit, horizon_color, 0.3), cirrus * 0.45 * fade);
                     col = mix(col, ccol, cumulus * 0.93 * fade);
                 }
+            }
+            // Paket Weather: Dunst liegt vor allem, am Horizont am dichtesten; im Nebel bleibt von der Sonne eine matte Scheibe
+            if (haze > 0.0) {
+                float murky = 1.0 - exp(-pow(haze, 1.3) * 2.4 * (0.35 + 0.42 / (max(h, 0.0) + 0.2)));
+                col = mix(col, haze_color * (1.0 + 0.35 * pow(max(sd, 0.0), 10.0) * (1.0 - night)), murky);
             }
             // Teil 38: zur tiefen Sonne hin weniger Blau und Grün, so wird der Kern gelb-orange statt cremeweiß
             col *= mix(vec3(1.0), vec3(1.0, 0.86, 0.6), glow * (1.0 - night) * pow(max(sd, 0.0), 3.0));

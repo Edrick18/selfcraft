@@ -128,7 +128,7 @@ public static class BodyIcons
         if (Boards.BlockOf(itemId) != 0) return new(90, 35, Tip: 90); // ein Brett liegt da, von links unten nach rechts oben
         if (ToolMaterials.Of(itemId) is { Part: MaterialPart.Plate } || itemId is ItemIds.StainlessSheet or ItemIds.BrassSheet) return new(0, 35, Tip: 90); // Bleche liegen flach
         if (Nails.Is(itemId)) return new(30, 20, Roll: -40); // Nägel und Bänder schräg, sonst stünden sie wie ein Gitter
-        if (itemId == ItemIds.Firewood) return new(108, 28); // das Scheit mit dem Ende voran: Jahresringe unten links, Spaltfläche oben
+        if (DeadWoodItems.IsFirewood(itemId)) return new(108, 28); // das Scheit mit dem Ende voran: Jahresringe unten links, Spaltfläche oben
         if (itemId == ItemIds.OakSeed) return new(45, 15); // die liegende Eichel von der Seite
         if (itemId is ItemIds.RawMeat or ItemIds.CookedMeat or ItemIds.RawBushmeat or ItemIds.CookedBushmeat or ItemIds.CuredBushmeat) return new(20, 45); // die Scheibe von schräg oben, mit ihrem Fettrand
         if (itemId == ItemIds.PineappleSlice) return new(20, 55); // von oben: alle drei Löcher

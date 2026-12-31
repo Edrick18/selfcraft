@@ -19,9 +19,6 @@ public sealed partial class GameClient
     private double _boatSend, _boatIdle;
     private BoatMoveMsg? _boatSent;
 
-    /// <summary>Wind jetzt; dieselbe Rechnung wie beim Server (<see cref="Winds"/>).</summary>
-    public Wind Wind => Winds.At(Calendar, Weather.Precipitation);
-
     /// <summary>So oft meldet der Fahrer sein Boot (Sekunden); steht es, genügt ein Lebenszeichen.</summary>
     private const double BoatSendEvery = 0.05, BoatIdleEvery = 0.5;
 

@@ -45,7 +45,10 @@ public sealed partial class TerrainGenerator
             if (VaultOfCell(cx, cz) is { } vault) placed |= vault.Apply(chunk);
         for (int cz = FloorDiv(o.Z, SiteCell); cz <= FloorDiv(o.Z + S - 1, SiteCell); cz++)
         for (int cx = FloorDiv(o.X, SiteCell); cx <= FloorDiv(o.X + S - 1, SiteCell); cx++)
+        {
             if (SiteOfCell(cx, cz) is { } site) placed |= site.Apply(chunk);
+            if (WorksOfCell(cx, cz) is { } works) placed |= works.Apply(chunk);
+        }
         return placed;
     }
 
@@ -61,14 +64,17 @@ public sealed partial class TerrainGenerator
     public ExploreSite? SiteNear(int x, int z, IReadOnlySet<BlockPos> known)
     {
         int cx = FloorDiv(x, SiteCell), cz = FloorDiv(z, SiteCell);
-        var spots = new List<(long Far, int Cx, int Cz)>();
+        var spots = new List<(long Far, int Cx, int Cz, bool Works)>();
+        long Far(int sx, int sz) => (long)(sx - x) * (sx - x) + (long)(sz - z) * (sz - z);
         for (int j = -MapRings; j <= MapRings; j++)
         for (int i = -MapRings; i <= MapRings; i++)
-            if (FindSpot(cx + i, cz + j, out _) is { } spot)
-                spots.Add(((long)(spot.X - x) * (spot.X - x) + (long)(spot.Z - z) * (spot.Z - z), cx + i, cz + j));
-        foreach (var (_, sx, sz) in spots.OrderBy(s => s.Far))
         {
-            if (SiteOfCell(sx, sz) is not { } site || known.Contains(site.Mark)) continue;
+            if (FindSpot(cx + i, cz + j, out _) is { } spot) spots.Add((Far(spot.X, spot.Z), cx + i, cz + j, false));
+            if (System.Math.Max(System.Math.Abs(i), System.Math.Abs(j)) <= WorksRings && FindWorksSpot(cx + i, cz + j, 0) is { } dug) spots.Add((Far(dug.X, dug.Z), cx + i, cz + j, true));
+        }
+        foreach (var (_, sx, sz, works) in spots.OrderBy(s => s.Far))
+        {
+            if ((works ? WorksOfCell(sx, sz) : SiteOfCell(sx, sz)) is not { } site || known.Contains(site.Mark)) continue;
             long dx = site.Mark.X - x, dz = site.Mark.Z - z;
             if (dx * dx + dz * dz >= (long)MapNearest * MapNearest) return site;
         }
@@ -114,6 +120,7 @@ public sealed partial class TerrainGenerator
     /// <summary>Gehört die Stelle zu einer Anlage oder einem Gewölbe?</summary>
     public bool InSite(int x, int y, int z) =>
         SiteOfCell(FloorDiv(x, SiteCell), FloorDiv(z, SiteCell))?.Holds(x, y, z) == true
+        || WorksOfCell(FloorDiv(x, SiteCell), FloorDiv(z, SiteCell))?.Holds(x, y, z) == true
         || VaultOfCell(FloorDiv(x, VaultCell), FloorDiv(z, VaultCell))?.Holds(x, y, z) == true;
 
     /// <summary>Die Bauwerke in diesem Ausschnitt (für Tests: keine Anlage greift in sie hinein).</summary>
@@ -264,27 +271,7 @@ public sealed partial class TerrainGenerator
             ? h < 0.78 ? Masonry.Polished(rock) : Content.StoneWalls.AgedPolished(rock)
             : Wall(wx, wy, wz));
 
-        foreach (var (px, pz, facing, inCorridor) in pits)
-        {
-            for (int dz = -1; dz <= 1; dz++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                b.Set(px + dx, y - 1, pz + dz, ExploreIds.BrittleFloor);
-                b.Set(px + dx, y - 5, pz + dz, ExploreIds.Spikes);
-            }
-            // eine Leiter an der Grubenwand: wer überlebt, kommt wieder hinauf
-            var (lx, lz) = facing == 0 ? (px, pz - 1) : (px - 1, pz);
-            for (int wy = y - 5; wy <= y - 1; wy++) b.Set(lx, wy, lz, RuinDecay.OldWood(Ladders.Make(LadderKind.Wood, facing), Seed, lx, lz));
-            // im Gang bleibt neben der Leiter ein Steg stehen: Sonst käme man oben nur mit einem Sprung aus dem Stand weg und fiele zurück in die Spitzen
-            if (!inCorridor) continue;
-            var (ax, az) = facing == 0 ? (1, 0) : (0, 1);
-            for (int wy = y - 5; wy <= y - 1; wy++)
-            {
-                ushort pier = wy == y - 1 ? Masonry.Polished(rock) : Masonry.Ashlar(rock);
-                b.Set(lx - ax, wy, lz - az, pier);
-                b.Set(lx + ax, wy, lz + az, pier);
-            }
-        }
+        foreach (var (px, pz, facing, inCorridor) in pits) SetPit(b, px, y, pz, facing, inCorridor, rock);
 
         var epoch = ExploreEpoch(x, z);
         var (entrance, shaft) = FindShaft(rooms[0], y, b, Wall);
@@ -295,9 +282,32 @@ public sealed partial class TerrainGenerator
         return new ExploreSite
         {
             X = x, Z = z, Floor = y, X0 = x0, Y0 = y0, Z0 = z0, SizeX = size, SizeY = high, SizeZ = size, Blocks = b.Blocks,
-            Rooms = [.. rooms.Select(m => new SiteRoom(m.Kind, m.X - m.HalfX, m.Z - m.HalfZ, m.X + m.HalfX, m.Z + m.HalfZ, m.Height))],
+            Rooms = [.. rooms.Select(m => new SiteRoom(m.Kind, m.X - m.HalfX, m.Z - m.HalfZ, m.X + m.HalfX, m.Z + m.HalfZ, m.Height, y))],
             Shaft = shaft, Entrance = entrance, Device = device,
         };
+    }
+
+    /// <summary>Morsche Platten über einer ausgehobenen Grube, Spitzen am Grund und eine Leiter; <paramref name="y"/> ist die Höhe, auf der man steht.</summary>
+    private void SetPit(SiteBuilder b, int px, int y, int pz, int facing, bool inCorridor, int rock)
+    {
+        for (int dz = -1; dz <= 1; dz++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            b.Set(px + dx, y - 1, pz + dz, ExploreIds.BrittleFloor);
+            b.Set(px + dx, y - 5, pz + dz, ExploreIds.Spikes);
+        }
+        // eine Leiter an der Grubenwand: wer überlebt, kommt wieder hinauf
+        var (lx, lz) = facing == 0 ? (px, pz - 1) : (px - 1, pz);
+        for (int wy = y - 5; wy <= y - 1; wy++) b.Set(lx, wy, lz, RuinDecay.OldWood(Ladders.Make(LadderKind.Wood, facing), Seed, lx, lz));
+        // im Gang bleibt neben der Leiter ein Steg stehen: Sonst käme man oben nur mit einem Sprung aus dem Stand weg und fiele zurück in die Spitzen
+        if (!inCorridor) return;
+        var (ax, az) = facing == 0 ? (1, 0) : (0, 1);
+        for (int wy = y - 5; wy <= y - 1; wy++)
+        {
+            ushort pier = wy == y - 1 ? Masonry.Polished(rock) : Masonry.Ashlar(rock);
+            b.Set(lx - ax, wy, lz - az, pier);
+            b.Set(lx + ax, wy, lz + az, pier);
+        }
     }
 
     /// <summary>Vier geschnitzte Säulen aus Akazie tragen die Decke der Kammer, manche Stücke verziert (Vintage Story: carvedlog, nur in unterirdischen Schatzruinen).</summary>
@@ -321,7 +331,7 @@ public sealed partial class TerrainGenerator
         int h = g.Height;
         if (h <= Sea + 2 || g.Flooded || g.Water > h || NearStart(x, z, StartClear + 32) || IsSwamp(x, z, h)) return null;
         if (FinishedGroundAt(x, z).Height != h || DropAt(x, z, h) > 1 || IsCaveMouth(x, z) || RiverAt(x, z).Edge < 6) return null;
-        if (LakesNear(x, z, 6).Count > 0 || _structures.PlansNear(x, z, 4).Count > 0 || TradeCampNear(x, z, 4) is not null) return null;
+        if (LakesNear(x, z, 6).Count > 0 || _structures.PlansNear(x, z, 4).Count > 0 || TradeCampNear(x, z, 4) is not null || OverhangNear(x, z, 3) || DeadWoodAt(x, z)) return null;
         if (TreeAtShaft(x, z)) return null;
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
@@ -507,7 +517,7 @@ public sealed partial class TerrainGenerator
         return new ExploreSite
         {
             X = x, Z = z, Floor = floor, X0 = x0, Y0 = y0, Z0 = z0, SizeX = 2 * hx + 3, SizeY = height + 2, SizeZ = 2 * hz + 3, Blocks = b.Blocks,
-            Rooms = [new SiteRoom(SiteRoomKind.Niche, x - hx, z - hz, x + hx, z + hz, height)],
+            Rooms = [new SiteRoom(SiteRoomKind.Niche, x - hx, z - hz, x + hx, z + hz, height, floor)],
         };
     }
 

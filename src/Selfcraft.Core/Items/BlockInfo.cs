@@ -65,7 +65,7 @@ public static class BlockInfo
     public static ToolNeed ButcherNeed(ushort held) => AtLeast(ToolKind.Knife, 1, Entities.Remains.CanButcher(held));
 
     private static ToolNeed AtLeast(ToolKind kind, int tier, bool fits) => SimplestTool(kind, tier) is { } tool
-        ? new($"Mindestens {tool.Name} (Stufe {tier})", tool.Id, fits ? ToolFit.Ready : ToolFit.Missing)
+        ? new($"Mindestens {tool.Name} (Stufe {tool.Tool!.Tier})", tool.Id, fits ? ToolFit.Ready : ToolFit.Missing)
         : new($"Braucht {ToolKindName(kind)} (Stufe {tier})", 0, fits ? ToolFit.Ready : ToolFit.Missing);
 
     /// <summary>

@@ -13,6 +13,9 @@ public static class CombatTests
 {
     private static bool Close(float a, float b) => System.Math.Abs(a - b) < 0.001f;
 
+    /// <summary>Verletzte Tiere erholen sich langsam: Bis man nachsieht, ist ein Hauch schon wieder da.</summary>
+    private static bool Took(float lost, float expected) => lost < expected + 0.001f && lost > expected - 0.02f;
+
     private static float Through(float damage, int level, EntityKind kind, DamageType type) => Combat.Through(damage, level, Creatures.Get(kind), type);
 
     /// <summary>Was die Waffe durchbringt; ihre Schadensart folgt aus Bauform und Art.</summary>
@@ -350,7 +353,7 @@ public static class CombatTests
             f.Server.MoveAnimalForTest(id, f.Spot(1.5));
             f.A.Attack(id);
             float lost = f.Lost(id, before);
-            Assert.True(Close(lost, expected), $"{Creatures.Get(kind).Name}: {expected:0.00} erwartet, {lost:0.00} verloren");
+            Assert.True(Took(lost, expected), $"{Creatures.Get(kind).Name}: {expected:0.00} erwartet, {lost:0.00} verloren");
             lostBy[(kind, weapon)] = lost;
             f.Server.RemoveCreatureForTest(id);
             f.Wait((tool?.Blow ?? Blow.Fist).Seconds + 0.1); // bis man wieder ausholen kann
@@ -511,7 +514,7 @@ public static class CombatTests
             Assert.Eventually(() => f.A.Inventory[1].Id == arrow, () => f.Wait(0.01), "Pfeil im Gepäck");
             var shot = Hunting.Of(arrow)!;
             float lost = f.Shoot(bear, 4, shot), expected = Through(arrow, EntityKind.Bear, ItemIds.SimpleBow);
-            Assert.True(Close(lost, expected), $"{ItemRegistry.Get(arrow).Name}: {expected:0.00} erwartet, {lost:0.00} verloren");
+            Assert.True(Took(lost, expected), $"{ItemRegistry.Get(arrow).Name}: {expected:0.00} erwartet, {lost:0.00} verloren");
             f.Wait(0.8);
         }
         f.Server.RemoveCreatureForTest(bear);
@@ -520,7 +523,7 @@ public static class CombatTests
         f.Hold(2, ItemIds.FlintSpear);
         var spear = Hunting.Of(ItemIds.FlintSpear)!;
         float thrown = f.Shoot(crawler, 4, spear), through = Through(ItemIds.FlintSpear, EntityKind.Crawler);
-        Assert.True(Close(thrown, through), $"Speerwurf: {through:0.00} erwartet, {thrown:0.00} verloren");
+        Assert.True(Took(thrown, through), $"Speerwurf: {through:0.00} erwartet, {thrown:0.00} verloren");
         Assert.True(Close(through, Through(spear.Damage, spear.Level, EntityKind.Crawler, DamageType.Pierce)), "der Speer sticht");
     });
 

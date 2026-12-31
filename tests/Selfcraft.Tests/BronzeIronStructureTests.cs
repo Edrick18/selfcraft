@@ -58,8 +58,8 @@ public static class BronzeIronStructureTests
             Assert.Equal(epoch, def!.Epoch, $"{key}: Epoche");
             Assert.True(def.Weight > 0 && def.Up > 0, $"{key}: Gewicht und Höhe");
         }
-        // die Burgruine (CastleStructures) zählt auch zur Eisenzeit, gehört aber dem Burg-Test
-        Assert.Equal(Kinds.Length, StructureRegistry.All.Count(d => d.Epoch is Epoch.Bronze or Epoch.Iron && d.Key != "castle_ruin"), "genau diese acht in Bronze und Eisen (ohne Burg)");
+        // die Burgruine (CastleStructures) zählt auch zur Eisenzeit, gehört aber dem Burg-Test; Theater, Badehaus und Klostergarten (PlaceStructures) prüft SiteTests
+        Assert.Equal(Kinds.Length, StructureRegistry.All.Count(d => d.Epoch is Epoch.Bronze or Epoch.Iron && d.Key is not ("castle_ruin" or "theatre" or "bathhouse" or "cloister_garden")), "genau diese acht in Bronze und Eisen (ohne Burg)");
         Assert.Equal(StructureRegistry.All.Count, StructureRegistry.All.Select(d => d.Key).Distinct().Count(), "alle Schlüssel verschieden");
     }
 

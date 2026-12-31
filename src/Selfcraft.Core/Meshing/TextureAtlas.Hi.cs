@@ -101,6 +101,7 @@ public static partial class TextureAtlas
         if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         if (WareTexel(b, x, y) is { } ware) return ware; // Bretterdächer, farbige Keramik, Laternen (TextureAtlas.Wares.cs)
         if (OverlayTexel(b, x, y) is { } over) return over; // Auflagen auf Blockflächen (TextureAtlas.Overlays.cs)
+        if (DeadWoodTexel(b, x, y) is { } dead) return dead; // abgestorbene Bäume (TextureAtlas.DeadWood.cs)
         if (MeadowTexel(b, x, y) is { } meadow) return meadow; // Kräuter, Waldboden (TextureAtlas.Meadow.cs)
         if (FindTexel(b, x, y) is { } find) return find; // weiterer Zierat (TextureAtlas.ClutterFinds.cs)
         if (Styled(b, x, y) is { } styled) return styled; // Vintage-Ton: neu gezeichnete Blöcke (TextureAtlas.Style.cs)

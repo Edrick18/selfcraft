@@ -166,8 +166,8 @@ public static class TradeTests
                     if (a != b) Assert.True(System.Math.Sqrt((double)(a.X - b.X) * (a.X - b.X) + (double)(a.Z - b.Z) * (a.Z - b.Z)) >= 600, $"Seed {seed}: zu nah {a.Counter} {b.Counter}");
                 Assert.True(gen.Structures.PlansNear(a.X, a.Z, TradeCamp.Radius).Count == 0, $"Seed {seed}: Lager auf einem Bauwerk {a.Counter}");
             }
-            // je Bauart eines wirklich erzeugen: Der Tresen steht, und davor steht man im Freien auf festem Boden
-            foreach (var camp in camps.GroupBy(c => c.Type).Select(g => g.First()))
+            // je Bauart und Fassung eines wirklich erzeugen: Der Tresen steht, und davor steht man im Freien auf festem Boden
+            foreach (var camp in camps.GroupBy(c => (c.Type, c.Look)).Select(g => g.First()))
             {
                 var chunks = new Dictionary<ChunkPos, Chunk>();
                 ushort At(BlockPos p)

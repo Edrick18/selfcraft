@@ -152,6 +152,7 @@ public static class Recipes
         .. OverlayItems.Recipes(), // Auflagen auf Blockflächen: Rezeptnummern 45000–45499
         .. MeadowItems.Recipes(), // Wiese: Rezeptnummern 47000–47499
         .. MetalItems.Recipes(), // Metall: Rezeptnummern 51000–51999
+        .. Content.MasonryPack.GraveRecipes(), // Grabsteine und Friedhofszaun: Rezeptnummern 53700–53799
         .. MasonryItems.Recipes(), // Baustoffe: Rezeptnummern 2250–2299
         .. DyeItems.Recipes(), // Farben: Rezeptnummern 2300–2349
         .. DecorItems.Recipes(), // Schmuck: Rezeptnummern 2350–2399

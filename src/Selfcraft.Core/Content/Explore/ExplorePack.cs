@@ -128,6 +128,12 @@ public sealed class ExplorePack : ContentPack
             LexiconPart.Text("Tief unter dem Boden liegen alte gemauerte Anlagen: Lagerräume, Werkstätten, eine Kammer und ein Maschinenraum. Manche haben "
                 + "oben noch die Reste eines Eingangs mit Leiter. Dazwischen gibt es kleine Gewölbe, und in Höhlen stehen hier und da Krüge. Je weiter vom "
                 + "Start, desto besser der Inhalt."),
+            LexiconPart.Text("Größer sind drei andere Orte, jeder auf drei Ebenen, die Treppen verbinden:"),
+            LexiconPart.List("Altes Bergwerk: Stollen mit Stempeln und Gleisen, ein Füllort mit Loren, Erzkammern, Schmiede und Stube. Oben steht meist noch das Fördergerüst mit der Halde; im Schacht führt eine Leiter hinab.",
+                "Katakomben: Gänge voller Nischen mit Urnen und Schädeln, dazu Grabkammern, Beinhaus und Kapelle. Man findet sie unter alten Gräberfeldern.",
+                "Alter Keller: Weinkeller, Speisekammer, Lagerhalle, Küche und Bibliothek unter den Grundmauern eines Hauses. Die unterste Ebene steht unter Wasser."),
+            LexiconPart.Text("In Katakomben und Keller geht es über eine Wendeltreppe hinunter. In jedem dieser Orte steht genau eine besonders gute Truhe, "
+                + "immer weit vom Eingang. In den Wänden der Erzkammern sitzt noch Erz."),
             LexiconPart.List("Vorratskrug: Saat und Vorräte.", "Werkkrug: Rohstoffe für das Handwerk.", "Erzkrug: Erz und Kohle.", "Werkzeugkrug: ein Werkzeug aus Feuerstein, weiter draußen selten eins aus Kupfer.", "Bauernkrug: Korb, Fasern, Federn und Saat vom Hof.", "Schmuckkrug: Münzen und Kostbares.", "Maschinenkrug: Teile alter Maschinen."),
             LexiconPart.Heading("Fallen"),
             LexiconPart.Text("Manche Platten im Boden sind morsch und brechen unter den Füßen ein. Darunter sind eine Grube und rostige Spitzen. An der Wand "

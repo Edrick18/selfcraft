@@ -6,6 +6,10 @@
 	2 metal plates (copper, bronze, iron or steel)
 Alte Schatzkarte
 	Old treasure map
+Alter Keller: Weinkeller, Speisekammer, Lagerhalle, Küche und Bibliothek unter den Grundmauern eines Hauses. Die unterste Ebene steht unter Wasser.
+	Old cellar: wine cellar, pantry, warehouse, kitchen and library beneath the foundations of a house. The lowest level is under water.
+Altes Bergwerk: Stollen mit Stempeln und Gleisen, ein Füllort mit Loren, Erzkammern, Schmiede und Stube. Oben steht meist noch das Fördergerüst mit der Halde; im Schacht führt eine Leiter hinab.
+	Old mine: tunnels with pit props and rails, a loading station with mine carts, ore chambers, a forge and a miners' room. Above ground the headframe with its spoil heap is usually still standing; a ladder leads down the shaft.
 Am anderen Ende steht nichts mehr.
 	There is nothing left at the other end.
 Am Grund der Fallgruben
@@ -51,14 +55,20 @@ Geladener Versetzer
 	Charged relocator
 Gleitschirm
 	Glider
+Größer sind drei andere Orte, jeder auf drei Ebenen, die Treppen verbinden:
+	Three other places are larger, each on three levels joined by stairs:
 Im Maschinenraum der meisten Anlagen steht ein zerstörter Versetzer. Er ist fest mit einem zweiten in einer anderen Anlage gekoppelt, meist ein paar tausend Blöcke weit weg, und von dort führt der Weg wieder zurück. Ist das Gegenstück zugebaut, trägt er niemanden.
 	Most buried sites have a smashed relocator in their machine room. It is firmly paired with a second one in another site, usually a few thousand blocks away, and the way leads back from there. If the other end is built over, it carries nobody.
 Im Maschinenraum verschütteter Anlagen; braucht Reparatur und Strom
 	In the machine room of buried sites; needs repairs and power
+In Katakomben und Keller geht es über eine Wendeltreppe hinunter. In jedem dieser Orte steht genau eine besonders gute Truhe, immer weit vom Eingang. In den Wänden der Erzkammern sitzt noch Erz.
+	A spiral staircase leads down into catacombs and cellars. Each of these places holds exactly one especially good chest, always far from the entrance. There is still ore in the walls of the ore chambers.
 In Krügen und beim Schatzsucher; zeigt mit der rechten Maustaste die nächste verschüttete Anlage
 	In jars and at the treasure hunter; right-click to find the nearest buried site
 In Krügen verschütteter Anlagen und beim Schatzsucher
 	In the jars of buried sites and at the treasure hunter
+Katakomben: Gänge voller Nischen mit Urnen und Schädeln, dazu Grabkammern, Beinhaus und Kapelle. Man findet sie unter alten Gräberfeldern.
+	Catacombs: passages full of niches with urns and skulls, along with tombs, an ossuary and a chapel. You find them beneath old burial grounds.
 Laden und benutzen
 	Charging and using
 Liegt über Fallgruben; bricht unter den Füßen

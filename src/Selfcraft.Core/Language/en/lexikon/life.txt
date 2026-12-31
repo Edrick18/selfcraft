@@ -198,8 +198,10 @@ Die {0} ist die sparsame Wahl statt des {1}s.
 	The {0} is the thrifty choice instead of the {1}.
 Regen, Schnee und Gewitter
 	Rain, snow and thunderstorms
-Die Wolken ziehen sich schon vor dem Regen zu. In feuchten Gegenden regnet es öfter.
-	Clouds gather before the rain begins. It rains more often in humid regions.
+Das Wetter zieht mit dem Wind über das Land: Hier regnet es, zwei Kilometer weiter scheint die Sonne. In feuchten Gegenden regnet es öfter.
+	The weather travels across the land with the wind: it rains here while the sun shines two kilometres away. It rains more often in humid regions.
+Eine Front kündigt sich an: erst steht eine dunkle Wolkenwand am Horizont, dann frischt der Wind auf, dann fällt der Regen. Nachts verrät sie sich durch Wetterleuchten.
+	A front announces itself: first a dark wall of clouds rises on the horizon, then the wind picks up, then the rain falls. At night distant lightning gives it away.
 Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.
 	Under the open sky, rain gradually puts out campfires, open stoves and torches (in heavy rain after about a minute). The fuel remains; closed stoves stay lit.
 Regen gießt Äcker unter freiem Himmel.
@@ -210,6 +212,13 @@ Unter {0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deck
 # {0} Weather.ThunderAbove:0
 Bei starkem Regen über {0} °C gewittert es.
 	Heavy rain above {0} °C brings thunderstorms.
+# {0} Weather.HailAbove:0
+Selten bringt ein Gewitter über {0} °C Hagel. Er schadet Feldfrüchten unter freiem Himmel, die Ernte fällt kleiner aus. Dir tut er etwas weh, wenn du nichts auf dem Kopf hast.
+	Now and then a thunderstorm above {0} °C brings hail. It damages crops in the open and the harvest turns out smaller. It hurts you a little if you wear nothing on your head.
+An manchen Tagen liegt Dunst oder Nebel über dem Land, in nassen Gegenden öfter. Er nimmt die Sicht und den Solarzellen das Licht; am Nachmittag wird er dünner.
+	On some days haze or fog lies over the land, more often in wet regions. It shortens the view and takes light from solar panels; it thins out in the afternoon.
+In kalten Gegenden steht in vielen klaren Nächten Polarlicht am Himmel.
+	In cold regions the northern lights stand in the sky on many clear nights.
 Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.
 	Rain under the open sky makes you wet, heavy rain faster. Snow and drizzle do not make you wet, as you dry faster than they soak you. Swimming soaks you at once; wading through shallow water does nothing.
 # {0} WetRules.Chill(1):0.#

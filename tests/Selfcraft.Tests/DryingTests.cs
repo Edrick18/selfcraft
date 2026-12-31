@@ -307,14 +307,15 @@ public static class DryingTests
         var rack = Rack(rig, 3, 0, SmokeSpace.Open);
         // Das Regen-Klima am Platz: aus einem Augenblick, in dem es nur ein wenig regnet
         double climate = -1;
-        for (int i = 0; i < 100 && climate < 0; i++)
+        float Front(double time) => rig.Server.WeatherField.Front(rack.X, rack.Z, time);
+        for (int i = 0; i < 1000 && climate < 0; i++)
         {
             rig.Server.PassDaysForTest(0.1);
-            float rain = rig.Server.WeatherAt(rack.X, rack.Y, rack.Z).Precipitation, front = Weather.Front(rig.Server.TotalDays);
+            float rain = rig.Server.WeatherAt(rack.X, rack.Y, rack.Z).Precipitation, front = Front(rig.Server.TotalDays);
             if (rain is > 0.02f and < 0.98f) climate = (0.84 - (front - 0.2 * rain)) / 0.24;
         }
         Assert.True(climate is >= -0.05 and <= 1.05, $"Regen-Klima {climate:0.00}");
-        bool Dry(double time) => Weather.At(Weather.Front(time), climate, Larder.DryTemperature).Precipitation <= 0;
+        bool Dry(double time) => Weather.At(Front(time), climate, Larder.DryTemperature).Precipitation <= 0;
         double DryHours(double from) => Enumerable.Range(0, 240).Count(i => Dry(from + i / 240.0)) / 10.0;
         // Ein Tag mit etwas Regen, der trocken anfängt und trocken aufhört
         double day = rig.Server.TotalDays + 0.5, last = day + 300;

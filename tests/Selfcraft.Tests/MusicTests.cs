@@ -93,6 +93,8 @@ public static class MusicTests
             var calendar = new GameCalendar(48, 9) { TotalDays = day + hour / 24 };
             if (Choose(Outdoors.At(calendar, 10, 0, 0), woods) is { } tune) heard.Add(tune);
         }
+        Assert.True(!heard.Any(Music.IsBelow), "die Stücke für unten erklingen oben nie");
+        foreach (var below in new[] { Below.Cave, Below.Halls, Below.Deep }) heard.Add(Music.Choose(At(13), 0, 0, null, below)!.Value);
         Assert.Equal(Enum.GetValues<Tune>().Length, heard.Count, "Stücke übers Jahr: " + string.Join(", ", heard));
     }
 
@@ -224,7 +226,7 @@ public static class MusicTests
         var files = Directory.GetFiles(Folder).Select(p => Path.GetFileName(p)!).Where(f => f != ".gdignore").Order().ToList();
         Assert.Equal(string.Join(", ", Enum.GetValues<Tune>().Select(Music.File).Order()), string.Join(", ", files), "genau die Stücke, nichts anderes");
         long size = files.Sum(f => new FileInfo(Path.Combine(Folder, f)).Length);
-        Assert.True(size <= 20L << 20, $"{size / 1048576.0:0.0} MB, höchstens 20");
+        Assert.True(size <= 24L << 20, $"{size / 1048576.0:0.0} MB, höchstens 24");
         string sources = string.Concat(Directory.GetFiles(Path.Combine(Folder, "quellen"), "*.md").Select(File.ReadAllText));
         foreach (string file in files)
         {

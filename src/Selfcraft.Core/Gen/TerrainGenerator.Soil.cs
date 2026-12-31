@@ -41,7 +41,10 @@ public sealed partial class TerrainGenerator
     private const double AridityCalm = 0.6;
 
     /// <summary>Wie sehr die Gegend Sumpf ist (0–1): feucht und flach.</summary>
-    private double Swampiness(int x, int z) => System.Math.Clamp((BaseMoisture(x, z) - 0.3) / 0.15, 0, 1);
+    private double Swampiness(int x, int z) => Wetness(x, z) is >= 1 ? 1 : System.Math.Max(Wetness(x, z), MarshyAt(x, z));
+
+    /// <summary>Dasselbe ohne die großen Sümpfe (<see cref="MarshHeight"/>): nur nach der Feuchte.</summary>
+    private double Wetness(int x, int z) => System.Math.Clamp((BaseMoisture(x, z) - 0.3) / 0.15, 0, 1);
 
     /// <summary>Sumpf: feucht, flach, knapp über dem Meeresspiegel.</summary>
     public bool IsSwamp(int x, int z, int h) => h >= Sea - 2 && h <= Sea + 3 && Swampiness(x, z) >= 0.5 && !IsRiver(x, z);

@@ -26,6 +26,7 @@ public partial class GameSession
         AddChild(_hearing = new Hearing(_client, _audio) { Listener = () => _player.WorldPosition, Underwater = () => _sky.Underwater });
         _audio.Hearing = _hearing;
         AddChild(_weathering = new Weathering(_audio, _client, _weather) { Listener = () => _player.WorldPosition, Underwater = () => _sky.Underwater });
+        _farRain.Flared += _weathering.Strike; // ferne Gewitter grollen leise herüber
         AddChild(_nature = new NatureVoices(_audio, _client) { Listener = () => _player.WorldPosition, Outside = () => _hearing.Outside, Cover = () => _forestCover });
         AddChild(_waters = new WaterVoices(_client) { Listener = () => _player.WorldPosition });
         AddChild(_storm = new StormVoices(_audio, _client, _weather) { Listener = () => _player.WorldPosition, Underwater = () => _sky.Underwater });

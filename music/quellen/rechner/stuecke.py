@@ -1,4 +1,4 @@
-"""Die sechs Stuecke als Notentext. Taktzaehlung ab 1. Schreibweise steht in rechnen.py."""
+"""Die neun Stuecke als Notentext. Taktzaehlung ab 1. Schreibweise steht in rechnen.py."""
 LEIER=dict(art="zupf",rumpf="leier",sorte="darm",finger=1250,stelle=.20)
 LAUTE=dict(art="zupf",rumpf="laute",sorte="darm",finger=1500,stelle=.18)
 STUECKE={
@@ -115,4 +115,51 @@ STUECKE={
   fell=[(14,"{.45} D2:4 | r:4 | {.45} D2:3 {.32} D4:1 | r:4 | {.5} D2:4 | {.45} D2:2 {.32} D4:2 | {.48} D2:3 {.35} D4:1 | r:4"),
     (32,"{.6} D2:1.5 {.36} D4:.5 {.42} D4:1 D4:1 | {.45} D2:2 {.35} D4:2 | {.55} D2:1.5 {.36} D4:.5 r:2 | {.45} D2:3 {.35} D4:1 | {.6} D2:1.5 {.36} D4:.5 {.42} D4:1 D4:1 | {.5} D2:2 {.35} D4:2 | {.5} D2:3 {.36} D4:1 | {.42} D2:4")],
   rassel=[(33,"r:1 {.4} C4:1 r:1 C4:1 | r:1 C4:1 r:1 C4:.5 C5:.5 | r:1 C4:1 r:2 | r:1 {.45} C4:1 r:1 C4:.5 C5:.5 | r:1 C4:1 r:1 C4:1 | r:1 {.35} C4:1 r:1 C4:1")])),
+
+# Unter Tage: Hoehlen (7), Anlagen und Keller (8), tief im Berg (9)
+7:dict(titel="Tropfstein",datei="hoehle",leiter="E F# G A B C D",takt=4,takte=26,bpm=44,
+  tempo=[(1,.92),(6,1),(10,.95),(13,1.02),(16,.95),(18,1),(23,.9),(26,.82)],
+  atem=[(3,.6),(6,.5),(9,.7),(11,.5),(16,.8),(20,.5),(23,1.0),(25,.5)],
+  raum=dict(t60=5.8,groesse=1.9,hell=.7,kopf="tropfstein",vor=.024),
+  stimmen=dict(stein=dict(art="stab",sorte="stein",pegel=-23,seite=.34,fern=.58),streich=dict(art="streich",pegel=-27,seite=-.18,fern=.46,ansatz=1.2,vib=.3),
+    floete=dict(art="floete",pegel=-21.5,seite=-.30,fern=.62,luft=2.5,hell=.75,vib=.8),leier=dict(LEIER,pegel=-23,seite=.10,fern=.44,finger=850,stelle=.27)),
+  noten=dict(
+  stein=[(1,"{.50} r:1 B4:1.5 r:1.5 | r:2.5 E5:1.5 | r:4 | r:1 {.42} D5:1 B4:2"),(6,"r:3 {.35} E5:1"),(8,"r:1.5 {.40} B4:2.5"),(12,"r:1 {.48} B4:1.5 D5:1.5 | r:4 | r:2.5 {.38} G5:1.5"),
+    (17,"r:2 {.38} E5:.5 r:.5 G4:1"),(20,"r:1 {.38} E5:3"),(23,"{.45} r:1 B4:1.5 E5:1.5 | r:4 | {.34} r:2 B4:2")],
+  streich=[(3,"{.40} E2:4 | [E2,B2]:4 | r:4 | {.42} E2:4 | G2:4 | D2:4 | {.40} E2:4"),(11,"{.45} C3:4 | G2:4 | D3:4 | {.50} A2:4 | [E2,B2]:4"),(17,"{.50} C3:4 | G2:4 | A2:4 | {.42} [E2,B2]:4"),(24,"{.36} E2:4 | [E2,B2]:4")],
+  floete=[(6,"{.60} E4:1~ G4:1~ A4:2~ | {.66} B4:1.5~ A4:.5~ G4:2 | {.55} F#4:1~ D4:1~ E4:2"),(13,"r:1 {.62} B4:1~ D5:2~ | {.70} E5:1.5~ D5:.5~ B4:2 | {.60} A4:1~ G4:1~ E4:2"),
+    (18,"{.66} G4:1~ A4:1~ B4:2~ | {.60} A4:1~ G4:.5~ F#4:.5~ E4:2")],
+  leier=[(9,"{.42} r:1 E3:1 B3:2"),(16,"{.40} E3:1 B3:1 G4:2"),(21,"{.42} E3:1 B3:1 D4:2 | {.38} A3:2 B3:2"),(26,"{.36} [E3,B3]:4")])),
+
+8:dict(titel="Alte Stufen",datei="gewoelbe",leiter="D E F G A Bb C",takt=4,takte=28,bpm=52,
+  tempo=[(1,.93),(5,1),(12,.96),(13,1),(16,.95),(17,1.03),(20,.95),(21,.92),(25,.95),(28,.80)],
+  atem=[(5,.4),(9,.4),(13,.7),(17,.6),(21,.9),(25,.8),(28,.6)],
+  raum=dict(t60=4.4,groesse=1.55,hell=.8,kopf="gewoelbe",vor=.016),
+  stimmen=dict(laute=dict(LAUTE,pegel=-20.5,seite=-.14,fern=.36,finger=1000,stelle=.23),floete=dict(art="floete",pegel=-22,seite=.26,fern=.58,luft=2.3,hell=.8,vib=.9),
+    streich=dict(art="streich",pegel=-26,seite=-.30,fern=.48,ansatz=.9,vib=.4),tief=dict(art="stab",sorte="tief",pegel=-23,seite=.12,fern=.48),stein=dict(art="stab",sorte="stein",pegel=-28,seite=.42,fern=.64)),
+  noten=dict(
+  laute=[(1,"{.50} D3:1 A3:1 D4:2 | C3:1 G3:1 E4:2 | Bb2:1 F3:1 D4:2 | A2:1 E3:1 A3:2"),
+    (5,"{.56} [D3,A4]:1.5 G4:.5 F4:2 | [C3,G4]:1.5 F4:.5 E4:2 | [Bb2,F4]:2 D4:2 | [A2,E3]:2 C4:1 D4:1"),
+    (9,"{.44} D3:1 A3:1 D4:2 | C3:1 G3:1 E4:2 | Bb2:1 F3:1 D4:2 | A2:1 E3:1 A3:2"),
+    (13,"{.50} G2:1 D3:1 Bb3:2 | D3:1 A3:1 F4:2 | F2:1 C3:1 A3:2 | A2:1 E3:1 C4:2"),
+    (17,"{.50} D3:1 A3:1 D4:2 | C3:1 G3:1 E4:2 | Bb2:1 F3:1 D4:2 | A2:1 E3:1 A3:2"),
+    (21,"{.42} [D2,A2]:4 | [C2,G2]:4 | [Bb2,F3]:4 | [A2,E3]:4"),(25,"{.46} D3:1 A3:1 D4:2 | C3:1 G3:1 E4:2 | Bb2:1 F3:1 D4:2 | {.40} [D2,A2,D3]:4")],
+  floete=[(9,"{.60} A4:1.5~ G4:.5~ F4:2~ | G4:1.5~ F4:.5~ E4:2 | {.66} F4:1~ G4:1~ A4:2~ | {.60} G4:1~ E4:3"),(17,"{.70} D5:2~ C5:1~ A4:1~ | {.74} C5:1.5~ A4:.5~ G4:2~ | {.66} Bb4:1~ A4:.5~ G4:.5~ F4:2~ | {.55} E4:3 r:1")],
+  streich=[(13,"{.45} G2:4 | D3:4 | F2:4 | A2:4 | {.50} D3:4 | C3:4 | Bb2:4 | {.42} A2:4")],
+  tief=[(21,"{.50} A3:1.5 G3:.5 F3:2 | G3:1.5 F3:.5 E3:2 | F3:2 D3:2 | {.42} E3:4")],
+  stein=[(4,"r:3 {.38} E5:1"),(8,"r:3 {.36} A4:1"),(14,"r:1 {.40} A4:1 D5:2"),(16,"r:2 {.36} E5:2"),(24,"r:2 {.38} E5:1 A4:1"),(27,"r:3 {.32} D5:1")])),
+
+9:dict(titel="Unter dem Berg",datei="tiefe",leiter="B C# D E F# G A",takt=4,takte=24,bpm=42,
+  tempo=[(1,.92),(4,1),(8,.95),(9,1.02),(16,.94),(17,1.02),(21,.93),(24,.82)],
+  atem=[(3,.5),(8,.6),(9,.5),(13,.4),(16,.9),(17,.4),(22,.9),(24,.5)],
+  raum=dict(t60=5.2,groesse=1.75,hell=.72,kopf="berg",vor=.022),
+  stimmen=dict(streich=dict(art="streich",pegel=-20.5,seite=-.08,fern=.42,ansatz=.9,vib=.5),floete=dict(art="floete",pegel=-23,seite=.32,fern=.64,luft=2.6,hell=.75,vib=.8),
+    stein=dict(art="stab",sorte="stein",pegel=-25,seite=-.40,fern=.60),leier=dict(LEIER,pegel=-24,seite=.16,fern=.44,finger=850,stelle=.27),fell=dict(art="fell",pegel=-28,seite=0.,fern=.56,f0=66.)),
+  noten=dict(
+  streich=[(1,"{.36} B2:4 | {.42} [B2,F#3]:4 | r:4 | {.46} D3:2 E3:2 | F#3:4 | {.42} E3:2 D3:2 | B2:4"),(9,"{.45} G2:4 | D3:4 | A2:4 | E3:4 | {.50} G2:4 | F#2:4 | {.42} B2:4"),
+    (17,"{.50} D3:2 E3:2 | F#3:2 A3:2 | {.56} G3:2 F#3:2 | {.48} E3:2 D3:2 | {.42} C#3:2 B2:2 | r:4 | {.36} [B2,F#3]:4 | {.30} B2:4")],
+  floete=[(9,"r:1 {.55} B4:1~ D5:2~ | {.60} C#5:1~ A4:1~ F#4:2 | {.55} E4:1~ F#4:1~ A4:2~ | {.50} G4:1~ F#4:1~ E4:2 | {.62} B4:1~ D5:1~ E5:2~ | {.55} C#5:1~ B4:1~ A4:2 | {.45} F#4:3 r:1")],
+  stein=[(3,"r:2 {.44} F#4:2 | r:4 | r:3 {.36} B4:1"),(8,"r:1 {.42} F#4:1 B4:2"),(15,"r:2 {.36} D5:2 | r:1 {.42} F#4:1 B4:2"),(19,"r:3 {.34} D5:1"),(22,"r:1 {.42} F#4:1 B4:2 | r:4 | {.32} r:2 F#4:2")],
+  leier=[(8,"{.42} B2:1 F#3:1 D4:2"),(10,"{.36} D3:1 A3:1 r:2 | A2:1 E3:1 C#4:2 | E3:1 B3:1 G4:2 | {.40} r:1 D3:1 B3:2"),(18,"r:2 {.36} A3:1 C#4:1 | r:1 B3:1 D4:2"),(16,"{.42} B2:1 F#3:1 D4:2"),(21,"r:2 {.38} F#3:1 D4:1"),(23,"{.36} r:2 [B2,F#3]:2")],
+  fell=[(3,"{.42} D2:1 {.32} D2:3"),(7,"{.40} D2:1 {.30} D2:3"),(15,"{.44} D2:1 {.33} D2:3"),(17,"{.36} D2:4 | r:4 | D2:4"),(22,"{.40} D2:1 {.30} D2:3 | r:4 | {.28} D2:4")])),
 }

@@ -97,6 +97,7 @@ public static partial class Trees
             if (!LaidLogs.IsCut(id)) roles[id] = 2; // auch liegend und angefangen gehört er zu keinem Baum
         for (ushort id = LaidLogs.PlainFrom; id < LaidLogs.PlainEnd; id++) roles[id] = 2;
         for (int k = 0; k < LaidLogs.Blocks.Length; k++) roles[BlockIds.NotchedLog0 + k] = 2; // ebenso mit Kerben für Pilzbrut
+        for (ushort id = DeadWood.First; id < DeadWood.End; id++) roles[id] = DeadWood.Stands(id) ? (byte)1 : DeadWood.IsDry(id) ? (byte)2 : (byte)0; // abgestorbene Bäume und ihr trockenes Holz
         roles[BlockIds.ResinLog] = roles[BlockIds.ResinLogPicked] = roles[MoreWoods.AcaciaResin] = roles[MoreWoods.AcaciaResinPicked] = 1; // Kiefer und Akazie mit Harz
         return roles;
     }
@@ -105,6 +106,7 @@ public static partial class Trees
     public static TreeDef? DefOf(ushort id)
     {
         if (WildStuffs.IsResinLog(id)) return Def(WildStuffs.PlainLog(id) == BlockIds.PineLog ? TreeKind.Pine : TreeKind.Acacia);
+        if (DeadWood.Is(id)) return DeadWood.DefOf(id);
         if (ShroomLogs.Is(id)) id = ShroomLogs.Whole(id);
         if (LaidLogs.LogOf(id) is > 0 and var laid) return DefOf(laid); // liegende und angefangene Stämme
         id = Nature.PlainLeaves(id);

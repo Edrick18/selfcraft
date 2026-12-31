@@ -205,9 +205,9 @@ internal sealed class BronzeIronCanvas
             int h = _natural[Col(x, z)];
             int target = f <= 0 ? 0 : (int)System.Math.Round(h * (f / (skirt + 1)));
             if (f > 0 && target == h) continue;
-            for (int y = System.Math.Max(h, target) + 1; y <= System.Math.Max(h, target) + clear; y++) _c.Set(x, y, z, BlockIds.Air);
+            for (int y = target + 1; y <= System.Math.Max(h, target) + clear; y++) _c.Set(x, y, z, BlockIds.Air);
             for (int y = System.Math.Max(h + 1, -_down); y < target; y++) _c.Set(x, y, z, BlockIds.Dirt);
-            _c.Set(x, target, z, top);
+            _c.Set(x, target, z, _c.PlotTop(x, z, top)); // in der Wüste Sand statt Rasen
             _ground[Col(x, z)] = target;
             _graded[Col(x, z)] = top == BlockIds.Grass;
         }

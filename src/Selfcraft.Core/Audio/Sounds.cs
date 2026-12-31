@@ -112,6 +112,7 @@ public enum Sound : ushort
     FluteCall = 1020, // Knochenflöte (Content/Riding)
     ChurnStroke = 1060, ElevatorStop, // Gruppe Wiese: ein Stoß im Butterfass, die Plattform des Aufzugs rastet ein (Synth.Meadow.cs)
     LoopTap = 1540, LoopShower, LoopWasher, LoopFan, LoopClock, ToiletFlush, ClockChime, // Paket House (Synth.House.cs): Hahn, Dusche, Waschmaschine, Ventilator, Uhr, Spülung, Stundenschlag
+    LoopHail = 1100, // Hagel prasselt nieder (Synth.Weather.cs)
     SpadeBuzz = 1080, BladeWhir, DiscCut, DriverWhir, CoreGrind, // Akkugeräte (Content/Epochs/Synth.Epochs.cs)
 }
 
@@ -301,6 +302,7 @@ public static partial class Sounds
         Sound.WapitiBugle => new(3, 96),
         Sound.ChurnStroke or Sound.ElevatorStop => Synth.MeadowInfo(s),
         >= Sound.LoopTap and <= Sound.ClockChime => Synth.HouseInfo(s),
+        Sound.LoopHail => new(1, 16, true),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
@@ -309,13 +311,13 @@ public static partial class Sounds
     public static SoundGroup GroupOf(Sound s) => s switch
     {
         Sound.LoopStream or Sound.LoopRain or Sound.LoopWind or Sound.Thunder or Sound.ThunderFar or Sound.Drip or Sound.FishJump or Sound.FishRing or Sound.BigSplash
-            or >= Sound.BirdFinch and <= Sound.LoopCanopy or >= Sound.LoopPane and <= Sound.HouseCreak => SoundGroup.Nature,
+            or >= Sound.BirdFinch and <= Sound.LoopCanopy or >= Sound.LoopPane and <= Sound.HouseCreak or Sound.LoopHail => SoundGroup.Nature,
         >= Sound.WoodTap and <= Sound.ItemClay => SoundGroup.Handling,
         _ => SoundGroup.World,
     };
 
     /// <summary>Was von überall draußen herkommt, ohne Ort: Im Haus hört man es nur durch Wände, Tür und Fenster.</summary>
-    public static bool FromOutdoors(Sound s) => s is Sound.LoopRain or Sound.LoopWind or Sound.LoopFoliage or Sound.LoopNeedles or Sound.Thunder or Sound.ThunderFar;
+    public static bool FromOutdoors(Sound s) => s is Sound.LoopRain or Sound.LoopWind or Sound.LoopFoliage or Sound.LoopNeedles or Sound.Thunder or Sound.ThunderFar or Sound.LoopHail;
 
     public static SoundGround Ground(ushort id)
     {

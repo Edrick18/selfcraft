@@ -65,7 +65,7 @@ public static class LaidLogs
     public static bool IsCut(ushort id) => id is >= From and < WorkedFrom && (id - From & 1) == 1;
 
     /// <summary>Angefangener Stamm: ein Teil ist schon zu Feuerholz oder Brettern geworden.</summary>
-    public static bool IsWorked(ushort id) => id is >= WorkedFrom and < WorkedEnd or >= PeeledWorkedFrom and < End or >= PlainWorkedFrom and < PlainEnd;
+    public static bool IsWorked(ushort id) => id is >= WorkedFrom and < WorkedEnd or >= PeeledWorkedFrom and < End or >= PlainWorkedFrom and < PlainEnd || DeadWood.IsDryRest(id);
 
     /// <summary>Stamm ohne Rinde, ganz oder angefangen.</summary>
     public static bool IsPeeled(ushort id) => id is >= PeeledFrom and < End or >= PlainFrom and < PlainEnd;
@@ -88,11 +88,12 @@ public static class LaidLogs
     public static bool HasBark(ushort log) => System.Array.IndexOf(Barked, Index(log)) >= 0;
 
     /// <summary>Liegt ein Stamm hier, ganz, gemeißelt oder angefangen? Dann sitzen seine Jahresringe an den Enden (<see cref="Face"/>).</summary>
-    public static bool Lies(ushort id) => id is >= From and < End or >= PlainFrom and < PlainEnd && AxisOf(id) != Upright;
+    public static bool Lies(ushort id) => (id is >= From and < End or >= PlainFrom and < PlainEnd || DeadWood.IsDry(id)) && AxisOf(id) != Upright;
 
     /// <summary>Achse; alles andere als ein liegender Stamm steht aufrecht.</summary>
     public static int AxisOf(ushort id) => id switch
     {
+        >= DeadWood.DryLog and < DeadWood.End => DeadWood.DryAxis(id),
         >= PlainFrom and < PlainEnd => (id - PlainFrom) % PerWorked,
         < From or >= End => Upright,
         < WorkedFrom => (id - From) % PerWood / 2 + AlongX,
@@ -102,6 +103,7 @@ public static class LaidLogs
     /// <summary>Der Stamm (Gegenstand) dieses Holzes mit seiner Rinde, 0 für alles, was nicht hier steht.</summary>
     public static ushort LogOf(ushort id) => id switch
     {
+        >= DeadWood.DryLog and < DeadWood.End => DeadWood.DryLog, // trockenes Holz hat keine Rinde mehr und ist sein eigener Stamm
         >= PlainFrom and < PlainEnd => Woods[Plain[(id - PlainFrom) / PerWorked % PlainCount].Wood].Log,
         < From or >= End => 0,
         < WorkedFrom => Woods[(id - From) / PerWood].Log,
@@ -113,16 +115,16 @@ public static class LaidLogs
     public static ushort ItemOf(ushort id) => IsPeeled(id) ? Peeled(LogOf(id)) : LogOf(id);
 
     /// <summary>Lässt sich dieser Gegenstand hinlegen?</summary>
-    public static bool CanLay(ushort item) => Index(item) >= 0 || System.Array.IndexOf(PeeledItems, item) >= 0;
+    public static bool CanLay(ushort item) => item == DeadWood.DryLog || Index(item) >= 0 || System.Array.IndexOf(PeeledItems, item) >= 0;
 
     private static int Index(ushort log) => System.Array.FindIndex(Woods, w => w.Log == log || w.Placed == log);
 
     /// <summary>Der ganze Stamm dieses Holzes in dieser Achse, wie er gesetzt wird.</summary>
-    public static ushort Laid(ushort log, int axis) => IsPeeled(log) ? (ushort)(ItemOf(log) + axis)
+    public static ushort Laid(ushort log, int axis) => DeadWood.IsDry(log) ? (ushort)(DeadWood.DryLog + axis) : IsPeeled(log) ? (ushort)(ItemOf(log) + axis)
         : Index(log) is >= 0 and var i ? axis == Upright ? Woods[i].Placed : (ushort)(From + i * PerWood + 2 * (axis - AlongX)) : log;
 
     /// <summary>Der angefangene Stamm zu einem ganzen (gesetzt oder liegend) oder schon angefangenen; 0, wenn es keinen gibt.</summary>
-    public static ushort Worked(ushort id) => IsWorked(id) ? id : IsPeeled(id) ? (ushort)(id + (id >= PlainFrom ? PlainCount : BarkedCount) * PerWorked)
+    public static ushort Worked(ushort id) => IsWorked(id) ? id : DeadWood.IsDry(id) ? (ushort)(DeadWood.DryRest + AxisOf(id)) : IsPeeled(id) ? (ushort)(id + (id >= PlainFrom ? PlainCount : BarkedCount) * PerWorked)
         : Index(Is(id) ? LogOf(id) : id) is >= 0 and var i ? (ushort)(WorkedFrom + i * PerWorked + AxisOf(id)) : (ushort)0;
 
     /// <summary>Der ganze Stamm, aus dem ein angefangener wurde.</summary>
@@ -161,7 +163,7 @@ public static class LaidLogs
     public static int SplitTile(ushort worked) => SplitTileOf(LogOf(worked));
 
     /// <summary>Dieselbe Kachel zu einem gewöhnlichen Stamm.</summary>
-    public static int SplitTileOf(ushort log) => BlockRegistry.TileSplit0 + Index(log);
+    public static int SplitTileOf(ushort log) => log == DeadWood.DryLog ? DeadWood.Tile(DeadWood.TileDrySplit) : BlockRegistry.TileSplit0 + Index(log);
 
     /// <summary>Kacheln der geschälten Stämme hinter dem gespaltenen Holz: Mantel und Hirnholz je Holz.</summary>
     public const int PeeledTiles = (BarkedCount + PlainCount) * 2;

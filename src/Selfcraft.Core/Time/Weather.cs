@@ -2,22 +2,27 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Time;
 
-/// <summary>Wetter an einem Ort: Niederschlag 0..1, ob er als Schnee fällt, ob es gewittert, und wie dicht die Wolkendecke ist (0..1).</summary>
-public readonly record struct WeatherState(float Precipitation, bool Snow, bool Thunder, float Overcast)
+/// <summary>
+/// Wetter an einem Ort: Niederschlag 0..1, ob er als Schnee fällt, ob es gewittert, und wie dicht die Wolkendecke ist (0..1). Dazu, wie stark es hagelt
+/// (0..1, nur im Gewitter) und wie trüb die Luft ist (0..1: Dunst, ab <see cref="Weather.FogFrom"/> Nebel).
+/// </summary>
+public readonly record struct WeatherState(float Precipitation, bool Snow, bool Thunder, float Overcast, float Hail = 0, float Haze = 0)
 {
     public static readonly WeatherState Clear = new(0, false, false, 0);
     public bool Raining => Precipitation > 0 && !Snow;
     public bool Snowing => Precipitation > 0 && Snow;
+    public bool Hailing => Hail > 0.05f;
+    public bool Foggy => Haze >= Weather.FogFrom;
 }
 
 /// <summary>Vom Server erzwungenes Wetter (Befehl /wetter), sonst das natürliche.</summary>
-public enum WeatherForce : byte { None, Clear, Rain, Storm }
+public enum WeatherForce : byte { None, Clear, Rain, Storm, Hail, Fog, Aurora }
 
 /// <summary>
-/// Grafik-Plan, Teil 9: Wetter wie in Vintage Story als Spielmechanik. Eine Wetterlage zieht langsam über die ganze Welt
-/// (<see cref="Front"/>, wechselt in einem halben bis zwei Tagen); wo es regnet, hängt vom Klima der Säule ab: in feuchten Gegenden
+/// Grafik-Plan, Teil 9: Wetter wie in Vintage Story als Spielmechanik. Wetterlagen ziehen als Felder über die Welt
+/// (<see cref="WeatherField"/>); ob es unter einer Lage regnet, hängt vom Klima der Säule ab: in feuchten Gegenden
 /// beginnt der Niederschlag früher, in der Steppe selten. Unter 1 °C fällt Schnee, bei starkem Regen über 12 °C gewittert es.
-/// Die Wolken ziehen sich schon vor dem Regen zu. Alles hängt nur von der Zeit ab, damit Server und Nachholen (Acker) übereinstimmen.
+/// Die Wolken ziehen sich schon vor dem Regen zu. Alles hängt nur von Zeit und Ort ab, damit Server, Spiel und Nachholen (Acker) übereinstimmen.
 /// </summary>
 public static class Weather
 {
@@ -27,13 +32,11 @@ public static class Weather
     /// <summary>Ab dieser Temperatur (°C) und diesem Niederschlag gewittert es.</summary>
     public const double ThunderAbove = 12, ThunderFrom = 0.75;
 
-    /// <summary>Wetterlage 0..1 zur Zeit (Spieltage): Summe dreier langsamer Wellen.</summary>
-    public static float Front(double totalDays)
-    {
-        double f = 0.5 + 0.3 * System.Math.Sin(totalDays * 2.1 + 0.7) + 0.2 * System.Math.Sin(totalDays * 0.83 + 2.9)
-            + 0.12 * System.Math.Sin(totalDays * 5.3 + 1.3);
-        return (float)System.Math.Clamp(f, 0, 1);
-    }
+    /// <summary>Hagel gibt es nur im Gewitter über dieser Temperatur (Vintage Story, largehail: 18 °C) und erst bei so starkem Regen.</summary>
+    public const double HailAbove = 18, HailFrom = 0.8;
+
+    /// <summary>Ab so viel Trübung ist Dunst zu sehen, ab so viel ist es Nebel.</summary>
+    public const float HazeFrom = 0.12f, FogFrom = 0.55f;
 
     /// <summary>Ab welcher Wetterlage es bei diesem Regen-Klima (0 trocken .. 1 nass) zu regnen beginnt.</summary>
     public static double Threshold(double rain01) => 0.84 - 0.24 * System.Math.Clamp(rain01, 0, 1);
@@ -47,14 +50,56 @@ public static class Weather
         bool storm = false;
         switch (force)
         {
-            case WeatherForce.Clear: p = 0; overcast = 0; break;
+            case WeatherForce.Clear or WeatherForce.Fog or WeatherForce.Aurora: p = 0; overcast = 0; break;
             case WeatherForce.Rain: p = 0.7f; overcast = 1; break;
-            case WeatherForce.Storm: p = 1; overcast = 1; storm = true; break;
+            case WeatherForce.Storm or WeatherForce.Hail: p = 1; overcast = 1; storm = true; break;
         }
         bool snow = temperature < SnowBelow;
         bool thunder = p > 0 && !snow && (storm || (p >= ThunderFrom && temperature > ThunderAbove));
-        return new WeatherState(p, snow, thunder, overcast);
+        return new WeatherState(p, snow, thunder, overcast, force == WeatherForce.Hail && thunder ? 1 : 0, force == WeatherForce.Fog ? 1 : 0);
     }
+
+    /// <summary>
+    /// Wetter an einem Ort zu einer Zeit aus dem Feld, das über die Welt zieht. Ohne <paramref name="natural"/> (Tests, Probelauf) ist es klar, bis
+    /// /wetter etwas erzwingt. Alles, was live rechnet oder nachholt, geht hier durch.
+    /// </summary>
+    public static WeatherState At(WeatherField field, double x, double z, double days, double rain01, double temperature, WeatherForce force = WeatherForce.None, bool natural = true)
+    {
+        if (force != WeatherForce.None || !natural) return At(0, rain01, temperature, force);
+        var w = At(field.Front(x, z, days), rain01, temperature);
+        return w with { Hail = HailIn(w, field, x, z, days, temperature), Haze = HazeIn(w, field, x, z, days, rain01, temperature) };
+    }
+
+    /// <summary>Wie stark es bei diesem Wetter hier hagelt.</summary>
+    private static float HailIn(WeatherState w, WeatherField field, double x, double z, double days, double temperature) =>
+        !w.Thunder || temperature <= HailAbove || w.Precipitation <= HailFrom ? 0
+        : (float)System.Math.Min(1, (w.Precipitation - HailFrom) / 0.12) * field.HailCore(x, z, days);
+
+    /// <summary>
+    /// Wie trüb die Luft hier ist. Regen wäscht sie aus, in der Hitze hält sich nichts, und am Nachmittag lichtet es sich etwas. Dunsttage sind häufiger als
+    /// Nebeltage.
+    /// </summary>
+    private static float HazeIn(WeatherState w, WeatherField field, double x, double z, double days, double rain01, double temperature)
+    {
+        if (w.Precipitation >= 0.35f || temperature >= 28) return 0;
+        double murk = field.MurkAt(x, z, days, rain01);
+        if (murk <= 0) return 0;
+        double hour = (days - System.Math.Floor(days)) * 24;
+        double noon = System.Math.Clamp(1 - System.Math.Abs(hour - 14.5) / 5, 0, 1);
+        return (float)(murk * (1 - 0.35 * noon) * (1 - w.Precipitation / 0.35) * System.Math.Clamp((28 - temperature) / 6, 0, 1));
+    }
+
+    /// <summary>
+    /// Der Sturm, der den Wind hier auffrischt (0 bis 1, wie der Niederschlag für <see cref="Winds.Force"/>): der Wind vor einer Front, auch dort, wo es
+    /// für Regen zu trocken ist. Erzwungenes Wetter bringt seinen eigenen mit.
+    /// </summary>
+    public static double Blow(WeatherField field, double x, double z, double days, WeatherForce force, bool natural) => force switch
+    {
+        WeatherForce.Rain => 0.7,
+        WeatherForce.Storm or WeatherForce.Hail => 1,
+        WeatherForce.None when natural => field.Gust(x, z, days),
+        _ => 0,
+    };
 
     /// <summary>Hält dieser Block Regen und Schnee ab? Luft, Pflanzen, Fackeln, Fackelhalter, Lampen und Kiesel nicht; Wasser fängt ihn auf.</summary>
     public static bool StopsRain(ushort id)

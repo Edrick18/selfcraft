@@ -181,8 +181,8 @@ public static class ChromiteTests
         int found = 0, chunks = 0;
         foreach (long seed in Seeds.Take(2))
         {
-            var with = new TerrainGenerator(seed) { DeepOres = false, OreContent = false }; // die kleinen Lager der Tiefe kommen danach und weichen den Feldern aus
-            var without = new TerrainGenerator(seed) { ChromiteBeds = false, DeepOres = false, OreContent = false };
+            var with = new TerrainGenerator(seed) { DeepOres = false, OreContent = false, RockSands = false }; // Kies richtet sich nach dem Fels darunter; die kleinen Lager der Tiefe kommen danach und weichen den Feldern aus
+            var without = new TerrainGenerator(seed) { ChromiteBeds = false, DeepOres = false, OreContent = false, RockSands = false };
             Assert.True(with.DepositsNear(C, C, 1500).Where(d => d.Kind != DepositKind.Chromite).SequenceEqual(without.DepositsNear(C, C, 1500)), "dieselben anderen Lager");
             Assert.Equal(with.FindSpawn(C, C), without.FindSpawn(C, C), "derselbe Start");
             foreach (var d in with.DepositsNear(C, C, 1500).Where(d => d.Kind == DepositKind.Chromite).Take(3))

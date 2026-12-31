@@ -677,7 +677,7 @@ public static class ContainerRules
             or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay => false,
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => true, // Paket House
         ContainerKind.WashingMachine => Content.Laundry.Washable(itemId),
-        ContainerKind.Oven => slot == Baking.FuelSlot ? itemId == ItemIds.Firewood : Baking.Fits(itemId),
+        ContainerKind.Oven => slot == Baking.FuelSlot ? DeadWoodItems.IsFirewood(itemId) : Baking.Fits(itemId),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
             or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest => true,
         ContainerKind.Charger => ElectricItems.IsPowered(itemId),

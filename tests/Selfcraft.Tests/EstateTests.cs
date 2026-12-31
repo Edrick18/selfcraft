@@ -420,9 +420,11 @@ public static partial class EstateTests
     /// Ein Feld mit Portal: Schienen längs X, das Feld nach Norden, <paramref name="width"/> Felder breit, <paramref name="rows"/> Reihen lang.
     /// Der Akku steht an der zweiten Schiene (bei einer Reihe am Schaltkasten), der Strom kommt also über die Schiene; am Ende der eigenen Schiene steht eine Truhe.
     /// </summary>
-    private sealed class Farm(Game g, int width, int rows)
+    private sealed class Farm(Game g, int width, int rows, bool overEdge = false)
     {
-        public readonly BlockPos Core = g.At.Offset(-1, 1, 7);
+        /// <summary>Auf Wunsch so gerückt, dass die Schiene gegenüber im nächsten Chunk liegt.</summary>
+        public readonly BlockPos Core = Enumerable.Range(0, 32 * 32).Select(k => g.At.Offset(-1 + k % 32, 1, 7 + k / 32))
+            .First(c => !overEdge || Estate.At(c, 0, 0, width).Chunk != c.Chunk && Estate.At(c, 0, rows, width).Chunk == Estate.At(c, 0, 0, width).Chunk);
         public BlockPos Chest => Estate.At(Core, 0, rows, -1);
         public BlockPos Battery => Estate.At(Core, 0, System.Math.Min(1, rows - 1), -2);
         public BlockPos Plant(int row, int column) => Estate.At(Core, 0, row, column);
@@ -542,7 +544,7 @@ public static partial class EstateTests
             int done;
             using (var g = new Game(dir))
             {
-                var farm = new Farm(g, 3, 3);
+                var farm = new Farm(g, 3, 3, overEdge: true);
                 core = farm.Core;
                 farm.Build(Farming.Wheat.RipeStage, Soil.Farmland(2));
                 g.Put(core, 0, ItemIds.WheatSeeds, 20);
@@ -555,7 +557,7 @@ public static partial class EstateTests
             }
             using (var g = new Game(dir))
             {
-                var farm = new Farm(g, 3, 3);
+                var farm = new Farm(g, 3, 3, overEdge: true);
                 // Stelle und Feld aus demselben Takt: Auf einem vollen Rechner läuft es bis zur nächsten Zeile sonst ein ganzes Stück weiter
                 Assert.True(g.Within(200, () =>
                 {

@@ -41,8 +41,8 @@ Die Welt ist nicht leer. Wer weit genug vom Start wandert, findet Bauwerke, die 
 Wo sie liegen
 	Where they are
 # {0} StructureGrid.CellSize, {1} StructureGrid.CellSize
-Die Welt ist in Felder von {0} × {1} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld.
-	The world is divided into squares of {0} × {1} blocks. Each square holds at most one structure, and the structure stays entirely within its square.
+Die Welt ist in Felder von {0} × {1} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld. Die großen Orte weiter unten reichen über mehrere Felder.
+	The world is divided into squares of {0} × {1} blocks. Each square holds at most one structure, and the structure stays entirely within its square. The large sites listed further below span several squares.
 # {0} clear, {1} full, {2} StructureGrid.MaxChance * 100:0
 Näher als {0} Blöcke am Start gibt es keines. Danach werden sie häufiger; ab {1} Blöcken trägt bis zu jedes dritte Feld eins ({2} von 100).
 	There are none closer than {0} blocks to the start. Beyond that they become more frequent; from {1} blocks on, up to one square in three holds one ({2} out of 100).
@@ -52,13 +52,20 @@ Die Orte folgen aus der Startzahl der Welt: Dieselbe Welt hat sie immer an dense
 	Their locations follow from the seed of the world: the same world always has them in the same places.
 Je weiter, desto jünger
 	The farther out, the later the age
-# {0} band
-Die Epoche eines Bauwerks richtet sich nach dem Abstand vom Start: je {0} Blöcke eine Epoche mehr. Die Zonen gehen ineinander über: Am häufigsten ist eine Epoche in der Mitte ihrer Zone, zu den Rändern hin mischen sich Bauwerke der Nachbarzonen darunter.
-	The age of a structure depends on its distance from the start: one age further every {0} blocks. The zones blend into one another: an age is most common in the middle of its zone, and toward the edges, structures from the neighboring zones mix in.
+# {0} band, {1} StructureGrid.Epochs * band
+Die Epoche eines Bauwerks richtet sich nach dem Abstand vom Start: je {0} Blöcke eine Epoche mehr. Die Zonen gehen ineinander über: Am häufigsten ist eine Epoche in der Mitte ihrer Zone, zu den Rändern hin mischen sich Bauwerke der Nachbarzonen darunter. Ab {1} Blöcken stehen Bauwerke aus allen Zeiten durcheinander.
+	The age of a structure depends on its distance from the start: one age further every {0} blocks. The zones blend into one another: an age is most common in the middle of its zone, and toward the edges, structures from the neighboring zones mix in. From {1} blocks on, structures of all ages stand side by side.
 Alle Bauwerke
 	All structures
 In dieser Welt gibt es noch keine Bauwerke.
 	There are no structures in this world yet.
+Große Orte
+	Large sites
+# {0} StructureSites.SpawnClear, {1} StructureSites.CellSize, {2} StructureSites.CellSize
+Manche Orte sind größer als ein einzelnes Bauwerk. Es gibt sie ab {0} Blöcken vom Start, auf je {1} × {2} Blöcken höchstens einen. An ihnen erscheinen keine eigenen Bewohner; nachts und im Dunkeln gelten nur die gewöhnlichen Regeln für Monster.
+	Some sites are larger than a single structure. They appear from {0} blocks from the start, at most one per {1} × {2} blocks. No inhabitants of their own appear there; at night and in the dark only the usual rules for monsters apply.
+Ort
+	Site
 Maschinen, Öfen, Ambosse und Fässer sind dort nur noch Trümmer. Was von ihnen zu holen ist, steht im Artikel „Trümmer“.
 	Machines, furnaces, anvils and barrels there are nothing but wrecks. What you can still get out of them is explained in the article “Wrecks”.
 Alte Truhen

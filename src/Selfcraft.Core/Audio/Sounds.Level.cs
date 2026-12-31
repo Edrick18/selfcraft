@@ -28,7 +28,7 @@ public static partial class Sounds
 
         // Wetter und Landschaft bei voller Stärke. Wind und Regen waren dem Nutzer viel zu laut: Sie liegen unter jedem eigenen Schritt
         // (NatureNoiseTests.WeatherStaysInTheBackground hält die Grenze fest)
-        (-36, [LoopRain, LoopWind, LoopRoof, LoopCanopy]),
+        (-36, [LoopRain, LoopWind, LoopRoof, LoopCanopy, LoopHail]),
         (-34, [LoopStream, LoopUnder]),
         (-32, [LoopSurf, LoopFall]),
         (-33, [LoopRapids]),

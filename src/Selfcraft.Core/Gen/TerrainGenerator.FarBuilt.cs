@@ -21,13 +21,16 @@ public sealed partial class TerrainGenerator
         var buckets = new FarBuckets(key.Level);
         var seen = built?.In(x0 >> 5, z0 >> 5, x1 >> 5, z1 >> 5) ?? [];
         foreach (var (cx, cz, cells) in seen) buckets.Add(cx, cz, cells);
-        if (key.Level <= FarBuilt.WorksUntil && _structures.PlansIn(x0, z0, x1, z1) is { Count: > 0 } plans)
+        if (key.Level <= FarBuilt.WorksUntil && WorksIn(x0, z0, x1, z1) is { Count: > 0 } works)
         {
             var known = seen.Select(s => (s.X, s.Z)).ToHashSet(); // dort steht schon, was von dem Bauwerk übrig ist
-            foreach (var plan in plans)
-                foreach (var (cx, cz, cells) in FarWork(plan))
+            foreach (var work in works)
+                foreach (var (cx, cz, cells) in work)
                     if (!known.Contains((cx, cz))) buckets.Add(cx, cz, cells);
         }
+        if (key.Level <= FarBuilt.WorksUntil)
+            foreach (var (cx, cz, cells) in FarCampsAndShafts(x0, z0, x1, z1))
+                if (!seen.Any(s => s.X == cx && s.Z == cz)) buckets.Add(cx, cz, cells);
         if (buckets.Cells.Count == 0) return null;
         byte[]? was = null;
         foreach (var at in buckets.Cells.Keys)
@@ -47,17 +50,31 @@ public sealed partial class TerrainGenerator
     public BuiltCell[] FarWorksIn(int cx, int cz)
     {
         var all = new List<BuiltCell>();
-        foreach (var plan in _structures.PlansIn(cx * S, cz * S, cx * S + S - 1, cz * S + S - 1))
-            foreach (var (x, z, cells) in FarWork(plan))
+        foreach (var work in WorksIn(cx * S, cz * S, cx * S + S - 1, cz * S + S - 1))
+            foreach (var (x, z, cells) in work)
                 if ((x, z) == (cx, cz)) all.AddRange(cells);
+        foreach (var (x, z, cells) in FarCampsAndShafts(cx * S, cz * S, cx * S + S - 1, cz * S + S - 1))
+            if ((x, z) == (cx, cz)) all.AddRange(cells);
         return [.. all];
     }
 
     private IReadOnlyList<(int X, int Z, BuiltCell[] Cells)> FarWork(StructurePlan plan) => _farWorks.GetOrAdd(plan, FarWorkOf);
 
-    private IReadOnlyList<(int, int, BuiltCell[])> FarWorkOf(StructurePlan plan)
+    /// <summary>Was über dem Höhenfeld steht und dieses Rechteck berührt: Bauwerke und Fels, der über seinen Boden hinausragt (<see cref="Overhang"/>).</summary>
+    private List<IReadOnlyList<(int X, int Z, BuiltCell[] Cells)>> WorksIn(int x0, int z0, int x1, int z1)
     {
-        var blocks = plan.RunFully().Blocks;
+        var all = new List<IReadOnlyList<(int X, int Z, BuiltCell[] Cells)>>();
+        foreach (var plan in _structures.PlansIn(x0, z0, x1, z1)) all.Add(FarWork(plan));
+        foreach (var body in OverhangsIn(x0, z0, x1, z1)) all.Add(_farRocks.TryGet((body.X, body.Z), out var known) ? known : _farRocks.Keep((body.X, body.Z), FarCellsOf(OverhangBlocks(body))));
+        return all;
+    }
+
+    private readonly RecentCells<(int, int), IReadOnlyList<(int X, int Z, BuiltCell[] Cells)>> _farRocks = new();
+
+    private IReadOnlyList<(int, int, BuiltCell[])> FarWorkOf(StructurePlan plan) => FarCellsOf(plan.RunFully().Blocks);
+
+    private IReadOnlyList<(int, int, BuiltCell[])> FarCellsOf(IReadOnlyDictionary<BlockPos, ushort> blocks)
+    {
         var tops = new Dictionary<(int X, int Z), int>(); // je Säule das oberste, was man sieht
         foreach (var (p, id) in blocks)
         {

@@ -319,7 +319,7 @@ public static partial class NatureTests
         Assert.Equal(1, rig.Settled(BlockIds.TuleRoot), "die Wurzel");
         rig.Hold(BlockIds.TuleRoot, 1);
         rig.Place(plant, 2, BlockIds.TuleCut, "gesetzt treibt sie erst aus");
-        Assert.True(rig.Server.BlockTimerHoursLeftForTest(plant) is > 160 and <= 168, "und wächst dann");
+        Assert.True(rig.Server.BlockTimerHoursLeftForTest(plant) is > 160 and < 168.001, "und wächst dann"); // im selben Takt gefragt, rundet es einen Hauch über 168
     }
 
     [Test]

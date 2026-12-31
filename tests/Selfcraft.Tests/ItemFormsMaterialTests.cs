@@ -295,9 +295,9 @@ public static class ItemFormsMaterialTests
             foreach (int t in TilesOf(id))
             {
                 used.Add(t);
-                // eigene Kacheln nur im eigenen Bereich; sonst die des Spiels (vor den Bereichen der Formen oder die der Heilmittel) und das Spaltholz der Welt
+                // eigene Kacheln nur im eigenen Bereich; sonst die des Spiels (vor den Bereichen der Formen oder die der Heilmittel) und das Spaltholz der Welt, dazu das trockene Holz
                 bool mine = t >= BlockRegistry.TileFormMaterial0 && t < BlockRegistry.TileFormMaterial0 + BlockRegistry.FormMaterialTiles;
-                Assert.True(mine || t < BlockRegistry.TileForm0 || t == BlockRegistry.TileSplit0, $"{Name(id)}: Kachel {t} liegt im Bereich einer anderen Gruppe");
+                Assert.True(mine || t < BlockRegistry.TileForm0 || t == BlockRegistry.TileSplit0 || t >= BlockRegistry.TileLand0 && t < BlockRegistry.TileLand0 + DeadWood.TileCount, $"{Name(id)}: Kachel {t} liegt im Bereich einer anderen Gruppe");
                 Assert.True(t >= 0 && t < BlockRegistry.TileCount, $"{Name(id)}: Kachel {t} gibt es nicht");
             }
         var seen = new HashSet<string>();

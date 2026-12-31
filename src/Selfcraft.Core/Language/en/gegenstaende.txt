@@ -752,6 +752,8 @@ Brennstoff für Rennofen, Esse, Frischherd, Zementationsofen und Dampfmaschine; 
 	Fuel for bloomery, forge, finery hearth, cementation furnace and steam engine; in the campfire hot enough for copper
 Brennstoff für Zementationsofen und Dampfmaschine; im Koksofen werden drei Viertel davon Koks
 	Fuel for the cementation furnace and steam engine; in the coke oven, three quarters of it becomes coke
+Brennt wie Feuerholz: in Feuerstelle, Brenngrube, Ofen und Räucherpfanne, gestapelt im Meiler
+	Burns like firewood: in a campfire, pit kiln, oven and smoking pan, stacked in a charcoal pit
 Brett (beliebig)
 	Plank (any)
 # {0} Chickens.TroughRange:0
@@ -950,6 +952,8 @@ Den Klumpen mit Umschalt und Rechtsklick auf Stein, Mauerwerk oder Metall legen,
 	Lay the lump on stone, masonry or metal with Shift and right-click, take a hammer, beater or mallet in your hand and hold the right mouse button. On soil and wood it only sinks in.
 Den Laib mit Umschalt und Rechtsklick auf den Boden oder einen Tisch legen, das Messer in die Hand nehmen und die rechte Maustaste halten.
 	Lay the loaf on the ground or a table with Shift and right-click, take the knife in your hand and hold the right mouse button.
+Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen und die rechte Maustaste halten: Jeder Hieb gibt ein Scheit.
+	Lay the log down (with Shift it lies lengthwise), take the axe in hand and hold the right mouse button: every blow gives one piece.
 Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen und die rechte Maustaste halten: Jeder Hieb gibt ein Scheit. Das geht mit fast allen Hölzern.
 	Lay the log down (with Shift it lies lengthwise), take the axe in your hand and hold the right mouse button: every blow gives one piece of firewood. This works with almost every kind of wood.
 Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen und die rechte Maustaste halten: Jeder Hieb gibt ein Scheit. Kapok, Purpurherz und Ebenholz geben eins weniger.
@@ -1292,6 +1296,8 @@ Eine Truhe mit {0} Feldern und einem Fach für Eis oder Schnee. Solange welches 
 	A chest with {0} slots and a compartment for ice or snow. While there is some in it, it stays at {1} °C inside and food keeps longer
 Eine Weinrebe mit Trauben mit Rechtsklick ernten (3 bis 6 Stück); essbar (Obst), in der Obstpresse zu Saft
 	Right-click a grapevine with grapes to harvest it (3 to 6 grapes); edible (fruit), becomes juice in the fruit press
+Einen abgestorbenen Baum mit dem Beil fällen: Sie stehen im Sumpf, an der Baumgrenze und vereinzelt im Wald. Auch liegende Stämme ohne Rinde geben ihn
+	Fell a dead tree with an axe: they stand in marshes, at the tree line and here and there in the forest. Fallen logs without bark give it too
 # {0} BarkPerLog
 Einen Eichen- oder Akazienstamm am Boden mit dem Messer schälen: {0} Stück je Stamm, der Stamm bleibt liegen
 	Peel an oak or acacia log on the ground with the knife: {0} pieces per log, the log stays where it is
@@ -1306,6 +1312,8 @@ Einen rohen Rührkuchen im Lehmbackofen backen
 	Bake a raw cake in the clay oven
 Einen Rührkuchen aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke
 	Place a cake on the breadboard and cut it with the knife: 4 slices
+Einen trockenen Stamm hinlegen und mit dem Beil spalten, oder einen verwitterten Stumpf abbauen
+	Lay down a dry log and split it with an axe, or break a weathered stump
 # {0} Bees.CombsPerSkep, {1} Bees.CombsPerHive
 Einen vollen Bienenkorb abbauen ({0} Waben) oder einen wilden Bienenstock an einem Stamm ({1} Waben); mit dem Messer aus Klotzbeute oder vollem Rähmchen schneiden; Bienen stechen
 	Break a full skep ({0} combs) or a wild hive on a trunk ({1} combs); cut from a log hive or a full frame with the knife; bees sting
@@ -1360,6 +1368,8 @@ Eisenluppe
 	Iron bloom
 Eisenspäne
 	Iron shavings
+Eisenstäbe auf einem niedrigen Steinsockel, dazu passt das Eisentor
+	Iron bars on a low stone base, matches the iron gate
 Eisklumpen
 	Ice lump
 # {0} Sorts[i].Name
@@ -1659,6 +1669,8 @@ formen
 	shape
 Freileitung
 	Overhead line
+Friedhofszaun
+	Graveyard fence
 # {0} FreezeHours:0, {1} Stainless.Degrees(Stainless.FreezerTemperature)
 Friert in {0} Spielstunden durch, wenn die Truhe {1} hat. Draußen schmilzt das Eis wieder.
 	Freezes through in {0} game hours when the freezer is at {1}. Outside, the ice cream melts again.
@@ -3371,7 +3383,7 @@ Milch (Liter)
 # {0} Dairy.CurdHours:0, {1} Dairy.CurdLiters, {2} Dairy.QuarkPerBatch
 Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {0} Spielstunden geben {1} l {2} Quark
 	Pour milk into the barrel and put in a piece of pickled food: after {0} game hours, {1} l give {2} curd
-# {0} tool.Name, {1} tier
+# {0} tool.Name, {1} tool.Tool!.Tier
 Mindestens {0} (Stufe {1})
 	At least {0:a} (tier {1})
 Minztee
@@ -3383,6 +3395,9 @@ mit
 # {0} Content.EpochTools.Task(id)
 Mit Akku: {0}. Zerbricht nie; ist die Ladung leer, taugt es so viel wie die bloße Hand, bis die Ladestation es füllt
 	Battery-powered: {0}. Never breaks; when the charge is empty, it is only as good as your bare hand until the charging station fills it
+# {0} FirewoodPerLog
+Mit dem Beil gibt er {0} trockenes Feuerholz, mit der Säge alte Bretter
+	With an axe it gives {0} dry firewood, with a saw aged boards
 # {0} LiquidName(r.Liquid), {1} per, {2} r.ItemsPerLiter, {3} NameOf(r.Item), {4} After(r.Hours), {5} LiquidName(r.OutLiquid), {6} r.OutPerLiter, {7} CapacityOf(r.Liquid), {8} LiquidName(r.Liquid)
 Mit dem Holzeimer {0} ins Fass gießen und je {1} {2} {3} ins Feld „Zutat“ legen. Es muss für die ganze Flüssigkeit reichen; dann wird sie {4} zu {5} (aus 1 l werden {6} l, darum fasst das Fass nur {7} l {8}). Heraus holt man sie mit dem leeren Eimer.
 	Pour {0} into the barrel with the wooden bucket and put {2} {3} per {1} into the “Ingredient” slot. There must be enough for all of the liquid; then it turns into {5} {4} (1 l makes {6} l, so the barrel only takes {7} l of {8}). Take it out with an empty bucket.
@@ -4175,8 +4190,8 @@ Schlossteile
 	Lock parts
 Schlägt mit einem Feuerstein Funken und zündet das Pulver
 	Strikes sparks with a flint and ignites the powder
-Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken, einem bestimmten Gestein oder Korallenstücken; setzt du sie übereinander, liegen die Decksteine nur obenauf. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Narrow dry stone wall that stands like a fence, from ordinary stone chunks, one particular rock or coral pieces; if you stack several, the capstones lie only on top. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
+Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken, einem bestimmten Gestein oder Korallenstücken; setzt du sie übereinander, liegen die Decksteine nur obenauf
+	Narrow dry stone wall that stands like a fence, from ordinary stone chunks, one particular rock or coral pieces; if you stack several, the capstones lie only on top
 Schmales Tor, 1 Block breit und 3 hoch. Rechtsklick öffnet und schließt es. Braucht zum Setzen festen Boden. Zwei gleiche nebeneinander werden ein Doppeltor
 	Narrow gate, 1 block wide and 3 high. Right-click opens and closes it. Needs solid ground to be placed. Two equal ones side by side become a double gate
 Schmalz
@@ -4620,6 +4635,8 @@ Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufe
 	Found in ruins and abandoned buildings across the world, and some traders sell it; it cannot be crafted. What you find is brittle and crumbles when broken: restore it with pitch glue first (right-click), then take it down
 Steht in Seen und Teichen bis knapp unter die Fläche. Dazwischen stehen gern Fische.
 	Stands in lakes and ponds, reaching almost to the surface. Fish like to hide in it.
+Steht in verschütteten Anlagen unter der Erde, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen
+	Found in buried sites underground, and some traders sell it; it cannot be crafted. What you find is brittle and crumbles when broken: restore it with pitch glue first (right-click), then take it down
 Steht mit den Füßen im Wasser, am Rand von Seen, Teichen und Flüssen.
 	Stands with its feet in the water, at the edge of lakes, ponds and rivers.
 Steht zwei Blöcke hoch auf dem Boden
@@ -4650,6 +4667,8 @@ Steinmesser
 	Stone knife
 Steinmesser mit Knochengriff
 	Stone knife with a bone handle
+Steinpfeiler mit Kugel für die Ecken und neben dem Tor eines Zauns
+	Stone pillar with a ball on top for the corners of a fence and beside its gate
 # {0} Larder.SaltPerLump
 Steinsalz abbauen; in der Mühle wird ein Brocken zu {0} Salz
 	Mine rock salt; the mill turns one chunk into {0} salt
@@ -4891,6 +4910,8 @@ Trocken: braucht {0} l/min Wasser
 	Dry: needs {0} l/min of water
 Trockener Pulverkuchen
 	Dry powder cake
+Trockenes Feuerholz
+	Dry firewood
 Trockenfisch
 	Dried fish
 Trockenfleisch
@@ -5364,16 +5385,16 @@ zange
 	tongs
 Zarte Kelche mit durchbrochener Wand, nur in tiefem Meer.
 	Delicate goblets with a lacy wall, only in deep sea.
-Zaun aus Bambusrohren, mit Seil gebunden. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Fence of bamboo canes tied with rope. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
-Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Fence of woven rods; with clay plaster it becomes a wall. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
-Zaun aus geschmiedeten Stäben, er brennt nicht. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Fence of forged bars, it does not burn. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
-Zaun aus gespaltenen Stangen, dafür brauchst du keine Säge. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Fence of split poles, no saw needed. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
-Zaun aus gesägten Brettern, aus jedem Holz. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
-	Fence of sawn planks, in any wood. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
+Zaun aus Bambusrohren, mit Seil gebunden
+	Fence of bamboo canes tied with rope
+Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand
+	Fence of woven rods; with clay plaster it becomes a wall
+Zaun aus geschmiedeten Stäben, er brennt nicht
+	Fence of forged bars, it does not burn
+Zaun aus gespaltenen Stangen, dafür brauchst du keine Säge
+	Fence of split poles, no saw needed
+Zaun aus gesägten Brettern, aus jedem Holz
+	Fence of sawn planks, in any wood
 Zauntor
 	Fence gate
 # {0} Shelves.ShowPlaces
@@ -5992,6 +6013,9 @@ Zündhütchen
 # {0} Outer()
 {0}. Die leichteste äußere Bauart aus Metall, hält aber am wenigsten ab
 	{0}. The lightest outer type made of metal, but it stops the least
+# {0} Fences.KindOf(id) switch { FenceKind.Board => "Zaun aus gesä…
+{0}. Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden
+	{0}. Nobody jumps over it, neither people nor animals. Connects to all fences and gates, to doors and walls
 # {0} Outer()
 {0}. Sie schützt am meisten, bremst aber auch am meisten
 	{0}. It protects the most, but also slows you down the most

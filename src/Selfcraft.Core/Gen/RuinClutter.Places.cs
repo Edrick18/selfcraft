@@ -21,6 +21,14 @@ public static partial class RuinClutter
         "mill_ruin" or "windmill_ruin" => ClutterPlace.Works | ClutterPlace.Home | ClutterPlace.Market,
         "factory_ruin" => ClutterPlace.Works | ClutterPlace.Learned | ClutterPlace.Market,
         "water_tower" => ClutterPlace.Works | ClutterPlace.Wild,
+        "village_ruin" => ClutterPlace.Home | ClutterPlace.Market | ClutterPlace.Works,
+        "village_well" => ClutterPlace.Home | ClutterPlace.Wild,
+        "graveyard" => ClutterPlace.Grave,
+        "old_bridge" or "aqueduct" => ClutterPlace.Wild | ClutterPlace.Works,
+        "bathhouse" => ClutterPlace.Home | ClutterPlace.Learned,
+        "theatre" => ClutterPlace.Learned | ClutterPlace.Market,
+        "cloister_garden" => ClutterPlace.Learned | ClutterPlace.Home | ClutterPlace.Grave,
+        "ice_store" => ClutterPlace.Market | ClutterPlace.Wild,
         _ => ClutterPlace.Ruins,
     };
 }

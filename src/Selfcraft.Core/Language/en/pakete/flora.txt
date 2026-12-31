@@ -1,7 +1,11 @@
+Abgestorbene Bäume
+	Dead trees
 Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen
 	Lay it out as decoration or grind it into 2 lime in the hand mill
 Am Hang und in Höhlen tritt Wasser aus dem Fels und läuft in kleinen Stufen hinab.
 	On slopes and in caves water seeps from the rock and runs down in small steps.
+Am häufigsten sind sie im Sumpf und dicht unter der Baumgrenze. Im Wald steht nur hier und da einer.
+	They are most common in marshes and just below the tree line. In the forest there is only one here and there.
 Am Meeresstrand warmer Küsten (ab 11 °C) und an Seen und Flüssen; Rechtsklick hebt sie auf
 	On sea beaches of warm coasts (11 °C and up) and by lakes and rivers; right-click to pick it up
 Am Meeresstrand warmer Küsten (ab 11 °C); Rechtsklick hebt sie auf
@@ -22,12 +26,16 @@ Antrieb
 	Drive
 Arnika
 	Arnica
+Auch totes Holz fängt Feuer: Wer neben einem toten Baum lagert, hält Abstand.
+	Dead wood catches fire too: if you camp next to a dead tree, keep your distance.
 auf kühlen Wiesen und Lichtungen
 	in cool meadows and clearings
 auf mageren, trockenen Wiesen
 	in poor, dry meadows
 auf offenen Wiesen in milder Gegend
 	in open meadows in mild country
+Auf Totholz wachsen Moos und Baumpilze. Wer Baumpilze sucht, geht die toten Stämme im Wald ab.
+	Moss and bracket fungi grow on dead wood. If you are looking for bracket fungi, check the dead trunks in the forest.
 auf trockenen, warmen Wiesen
 	in dry, warm meadows
 auf warmen Wiesen mit genug Regen
@@ -112,6 +120,9 @@ Ein kleiner Strauch mit schmalen dunklen Blättern und großen, knittrigen rosa 
 # {0} Elevators.SwitchReach
 Ein Rufschalter, höchstens {0} Blöcke neben der Plattform, holt sie zu sich: bündig mit dem Boden darunter. Ohne Schalter hält sie nur an den Enden der Schiene.
 	A call switch, at most {0} blocks from the platform, brings it over: flush with the floor below. Without switches it only stops at the ends of the rail.
+# {0} DeadWoodItems.FirewoodPerLog, {1} Boards.PerLog
+Ein trockener Stamm gibt {0} trockenes Feuerholz oder {1} alte Bretter. Er wird wie jeder Stamm am Boden gespalten oder gesägt.
+	A dry log gives {0} dry firewood or {1} aged boards. Like any log, it is split or sawn on the ground.
 # {0} HerbBundles.Portions
 Ein trockenes Bündel bleibt als Schmuck hängen oder gibt im Raster {0} Portionen getrocknete Kräuter; die verderben nicht.
 	A dry bundle stays up as decoration or gives {0} portions of dried herbs in the grid; those do not spoil.
@@ -221,6 +232,8 @@ latte
 	=
 Majoran
 	Marjoram
+Manche Bäume stehen tot da: mit Rinde, ohne Rinde und grau, oder mit Moos bewachsen. Einige sind abgebrochen, andere umgestürzt, und von manchen ist nur der Stumpf übrig.
+	Some trees stand dead: with bark, without bark and grey, or overgrown with moss. Some are broken off, others have fallen over, and of some only the stump is left.
 Mannshoch wirkend, mit dicken purpurnen Stängeln und kugeligen grünlich weißen Dolden.
 	Towering, with thick purple stems and globe-shaped greenish white umbels.
 meergrün
@@ -234,6 +247,8 @@ Minze
 	Mint
 Minztee|Minze|hilft schnell, wärmt kaum
 	Mint tea|Mint|helps quickly, hardly warms
+Mit dem Beil gefällt gibt ein toter Baum trockene Stämme, gleich welche Art er war. Seine Äste geben Stöcke.
+	Felled with an axe, a dead tree gives dry logs, no matter which kind it was. Its branches give sticks.
 # {0} Elevators.FullSpeed:0.0
 Mit einer Aufzugswinde neben oder über der Schiene sind es bis zu {0}. Ihre Welle hängt an Wasserrad, Windrad, Göpel oder Dampfmaschine und braucht nur während der Fahrt Kraft.
 	With an elevator winch beside or above the rail it is up to {0}. Its shaft is driven by a water wheel, windmill, horse gin or steam engine and only needs power during the ride.
@@ -300,6 +315,8 @@ Selten im dichten Urwald (ab 30 °C im Jahresmittel)
 	Rare in dense jungle (yearly mean 30 °C and up)
 Sie schmücken Haus und Garten, und die Handmühle mahlt jede zu 2 Kalk.
 	They decorate house and garden, and the hand mill grinds each into 2 lime.
+Sie tragen kein Laub und lassen keine Setzlinge fallen.
+	They bear no leaves and drop no saplings.
 Silberkerzenkaktus
 	Silver torch cactus
 Sonnenuhrschnecke
@@ -318,6 +335,11 @@ Teichbinse steht an kühlen und milden Ufern. Ein Schnitt gibt Dachstroh, die St
 	Tule stands on cool and mild shores. One cut gives thatch, and the stubble sprouts again after a week; dig it up and you have the root for planting.
 Thymian
 	Thyme
+Totholz
+	Dead wood
+# {0} Heat.FuelTemperature(DeadWoodItems.DryFirewood):0, {1} FireRules.FuelSeconds(DeadWoodItems.DryFirewood):0
+Trockenes Feuerholz brennt wie anderes ({0} °C, {1} Sekunden) und taugt überall, wo Feuerholz brennt.
+	Dry firewood burns like any other ({0} °C, {1} seconds) and works wherever firewood burns.
 Trocknen
 	Drying
 Tropen
@@ -347,6 +369,8 @@ Walzenschnecke
 	Volute
 Was abgestorben ist, bleibt bleich und hält für immer. Man stellt es an Land auf oder ins Wasser.
 	What has died stays pale and lasts forever. You can set it up on land or in the water.
+Was darauf wächst
+	What grows on it
 Wasserpflanzen
 	Water plants
 Wegwarte

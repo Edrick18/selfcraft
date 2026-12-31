@@ -25,6 +25,7 @@ public enum DamageCause : byte
     Heatstroke, // Hitzschlag
     Trap, // Fallgrube einer alten Anlage (Content/Explore)
     Player,    // von einem Mitspieler erschlagen (Content/Protection)
+    Hail,      // Hagelkörner (Content/Weather)
 }
 
 /// <summary>
@@ -458,6 +459,7 @@ public sealed class Vitals
         DamageCause.Heatstroke => "am Hitzschlag gestorben",
         DamageCause.Trap => "in eine Falle geraten",
         DamageCause.Player => "von einem Mitspieler erschlagen",
+        DamageCause.Hail => "vom Hagel erschlagen",
         _ => "gestorben",
     };
 }

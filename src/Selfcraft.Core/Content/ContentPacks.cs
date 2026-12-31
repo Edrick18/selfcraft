@@ -91,11 +91,12 @@ public static class ContentPacks
         : HouseIds.Is(id) || HouseIds.IsItem(id) ? Of(ContentId.House)
         : GardenIds.Is(id) || GardenIds.IsItem(id) ? Of(ContentId.Garden)
         : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
-        : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) ? Of(ContentId.Flora)
+        : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)
         : MetalItems.Is(id) || Metalwork.Is(id) ? Of(ContentId.Ores)
         : Animals.AnimalIds.IsItem(id) || Animals.AnimalIds.IsBlock(id) ? Of(ContentId.Animals)
+        : Graves.Is(id) ? Of(ContentId.Masonry)
         : null;
 
     // ---------------- Sammeln ----------------

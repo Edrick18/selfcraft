@@ -27,9 +27,12 @@ public static class ClutterFindsTests
             {
                 ushort id = Clutter.Make(i, k >= 4, k & 3);
                 Assert.True(Clutter.Is(id) && Clutter.IndexOf(id) == i && Clutter.IsRepaired(id) == k >= 4 && Clutter.FacingOf(id) == (k & 3), $"{id}: hin und zurück");
-                Assert.True(i < Clutter.FirstCount || id is >= BlockIds.ClutterMoreFrom and < BlockIds.ClutterMoreEnd, $"{id}: im zweiten Bereich");
+                Assert.True(i < Clutter.FirstCount || (i >= Clutter.DepthFirst ? id is >= BlockIds.ClutterDepthFrom and < BlockIds.ClutterDepthEnd : id is >= BlockIds.ClutterMoreFrom and < BlockIds.ClutterMoreEnd), $"{id}: im zweiten oder dritten Bereich");
             }
-        Assert.True(!Clutter.Is((ushort)(BlockIds.ClutterMoreFrom - 1)) && !Clutter.Is((ushort)(Clutter.Make(Clutter.Count - 1, true, 3) + 1)), "daneben ist kein Zierat");
+        Assert.Equal((int)BlockIds.ClutterDepthFrom, (int)Clutter.Make(Clutter.DepthFirst, false), "das erste Stück unter Tage");
+        Assert.Equal("mine_cart", Clutter.All[Clutter.DepthFirst].Key, "und zwar die Lore");
+        foreach (int last in new[] { Clutter.FirstCount - 1, Clutter.DepthFirst - 1, Clutter.Count - 1 }) Assert.True(!Clutter.Is((ushort)(Clutter.Make(last, true, 3) + 1)), "dahinter ist kein Zierat");
+        Assert.True(!Clutter.Is((ushort)(BlockIds.ClutterMoreFrom - 1)) && !Clutter.Is((ushort)(BlockIds.ClutterDepthFrom - 1)), "davor ist kein Zierat");
     }
 
     /// <summary>Ein großes Stück bleibt in jeder Richtung in seinem Block und den Feldern, die es nennt, bis auf zwei Pixel.</summary>
@@ -168,16 +171,17 @@ public static class ClutterFindsTests
             foreach (string key in keys.Take(2))
                 Assert.True(TraderLists.Of(kind).Selling.Any(w => w.Item == Clutter.Item(key)), $"{kind} verkauft {key} nicht");
             foreach (var type in Enum.GetValues<CampType>())
+            for (int look = 0; look < CampBuilds.Looks; look++)
             for (int turn = 0; turn < 4; turn++)
             {
-                var blocks = StructurePlan.Create(gen, CampBuilds.Def(type, kind), C + 3000, C + 3000, turn).Build().Blocks;
+                var blocks = StructurePlan.Create(gen, CampBuilds.Def(type, kind, look), C + 3000, C + 3000, turn).Build().Blocks;
                 foreach (string key in keys)
                 {
                     var (at, id) = blocks.FirstOrDefault(b => Clutter.PieceOf(b.Value)?.Key == key);
-                    Assert.True(id != 0 && Clutter.IsRepaired(id), $"{type}, {kind}: {key} fehlt");
-                    Assert.True(blocks.TryGetValue(at.Offset(0, -1, 0), out ushort under) && BlockRegistry.IsOpaque(under), $"{type}, {kind}: {key} steht auf nichts");
+                    Assert.True(id != 0 && Clutter.IsRepaired(id), $"{type} {look}, {kind}: {key} fehlt");
+                    Assert.True(blocks.TryGetValue(at.Offset(0, -1, 0), out ushort under) && BlockRegistry.IsOpaque(under), $"{type} {look}, {kind}: {key} steht auf nichts");
                     foreach (var (x, y, z) in Clutter.ReachOf(id))
-                        Assert.True(blocks.TryGetValue(at.Offset(x, y, z), out ushort there) && !BlockRegistry.IsSolid(there), $"{type}, {kind}: {key} hat keinen Platz");
+                        Assert.True(blocks.TryGetValue(at.Offset(x, y, z), out ushort there) && !BlockRegistry.IsSolid(there), $"{type} {look}, {kind}: {key} hat keinen Platz");
                 }
             }
         }

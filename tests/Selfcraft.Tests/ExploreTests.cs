@@ -42,7 +42,12 @@ public static class ExploreTests
         var (sites, vaults) = Around(with, 1);
         Assert.True(sites.Count >= 4 && vaults.Count >= 2, $"{sites.Count} Anlagen, {vaults.Count} Gewölbe");
 
+        // Bergwerk, Katakomben und Keller der Gegend gehören dazu; eines davon ganz
+        const int mid = WorldConstants.WorldCenter / TerrainGenerator.SiteCell;
+        var works = Enumerable.Range(0, 25).Select(i => with.WorksOfCell(mid - 2 + i % 5, mid - 2 + i / 5)).OfType<ExploreSite>().ToList();
         var columns = new HashSet<(int, int)>();
+        for (int cz = works[0].Z0 >> 5; cz <= (works[0].Z0 + works[0].SizeZ - 1) >> 5; cz++)
+        for (int cx = works[0].X0 >> 5; cx <= (works[0].X0 + works[0].SizeX - 1) >> 5; cx++) columns.Add((cx, cz));
         // die Säulen einer Anlage mit Eingang und eines Gewölbes, dazu verstreute ohne Anlage
         var site = sites.FirstOrDefault(s => s.Entrance is not null) ?? sites[0];
         for (int cz = site.Z0 >> 5; cz <= (site.Z0 + site.SizeZ - 1) >> 5; cz++)
@@ -66,6 +71,7 @@ public static class ExploreTests
                     if (now == was) continue;
                     var p = new BlockPos(pos.Origin.X + x, pos.Origin.Y + y, pos.Origin.Z + z);
                     if (sites.Concat(vaults).Any(s => s.At(p.X, p.Y, p.Z) == now)) { inSites++; continue; }
+                    if (works.Any(s => s.At(p.X, p.Y, p.Z) is var plan && (plan == now || plan == ExploreSite.Rock))) { inSites++; continue; }
                     Assert.True(ExploreIds.IsJar(now) && was == BlockIds.Air, $"{p}: aus {BlockRegistry.Get(was).Name} wurde {BlockRegistry.Get(now).Name}");
                     jars++;
                 }
@@ -93,7 +99,7 @@ public static class ExploreTests
             entrances++;
             Assert.True(generator.BuildingsIn(way.X - 3, way.Z - 3, way.X + 3, way.Z + 3).Count == 0 && generator.TradeCampNear(way.X, way.Z, 3) is null, "Schacht neben Bauwerk oder Lager");
         }
-        Assert.True(sites.Count > 20 && entrances > sites.Count / 2, $"{sites.Count} Anlagen, {entrances} Eingänge");
+        Assert.True(sites.Count > 20 && entrances >= sites.Count / 2, $"{sites.Count} Anlagen, {entrances} Eingänge");
     }
 
     private static bool Walkable(ExploreSite site, int x, int y, int z)

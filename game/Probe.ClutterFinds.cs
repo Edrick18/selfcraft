@@ -93,7 +93,7 @@ public partial class Probe
             s.SetInventoryOpen(false);
             await Seconds(0.3);
         }
-        foreach (var key in new[] { "whale_skull", "whale_ribs", "skeleton_lying", "fishbones", "boat_bow", "tank_glass_large", "boiler_big", "bottles", "pipe_lamp", "coat_stand", "pelt_large", "rocking_horse", "ware_clothes", "ware_jewels" })
+        foreach (var key in new[] { "whale_skull", "whale_ribs", "skeleton_lying", "fishbones", "boat_bow", "tank_glass_large", "boiler_big", "bottles", "pipe_lamp", "coat_stand", "pelt_large", "rocking_horse", "ware_clothes", "ware_jewels", "mine_cart", "sarcophagus", "wine_rack", "rowboat", "handcart", "urn", "miners_tools", "pit_lamp" })
         {
             server.ClearInventoryForTest("Probe");
             server.SetSlotForTest("Probe", 0, new ItemStack(Clutter.Item(key), 1));

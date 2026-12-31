@@ -81,7 +81,7 @@ public static class GroundPiles
     /// und Feuerholz beginnen eine Feuerstelle und einen Stapel, Fahrzeuge fahren.
     /// </summary>
     private static bool IsSmall(ushort item) => item != 0 && ItemRegistry.Exists(item) && !BlockRegistry.Exists(item) && !Bags.Is(item) && !Barrels.IsBucket(item) && !IceVessels.IsBucket(item)
-        && !Barrels.IsLiquid(item) && item is not (ItemIds.DryGrass or ItemIds.Firewood or ItemIds.Cart) && Wagons.OfItem(item) is null && !Array.Exists(Boats.All, b => b.Item == item);
+        && !Barrels.IsLiquid(item) && item is not (ItemIds.DryGrass or ItemIds.Firewood or DeadWoodItems.DryFirewood or ItemIds.Cart) && Wagons.OfItem(item) is null && !Array.Exists(Boats.All, b => b.Item == item);
 
     // ---------------- Inhalt und Block ----------------
 

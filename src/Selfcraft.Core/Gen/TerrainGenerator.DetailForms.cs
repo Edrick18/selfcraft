@@ -64,7 +64,7 @@ public sealed partial class TerrainGenerator
             if (!Inside(x, z) || _taken[(z - _z0) * Size + x - _x0]) return false;
             var g = gen.GroundAt(x, z);
             if (g.Water - g.Height > depth || g.Flooded && gen.IsRiver(x, z)) return false;
-            return !gen.IsCaveMouth(x, z) && !gen.TrunkAt(x, z) && !gen.NearStart(x, z, StartClear);
+            return !gen.IsCaveMouth(x, z) && !gen.TrunkAt(x, z) && !gen.DeadWoodAt(x, z) && !gen.OverhangNear(x, z, 1) && !gen.NearStart(x, z, StartClear);
         }
 
         /// <summary>Nimmt die Form auf und hält ihre Säulen samt <paramref name="margin"/> Säulen Rand frei; nicht auf dem Grundriss eines Bauwerks.</summary>

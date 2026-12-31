@@ -64,6 +64,7 @@ public static class Flames
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),
         _ when Stoves.Is(id) => Models.StoveFlames(id),
         _ when Steam.IsBoilerRear(id) && Modern.IsOn(id) => [Models.BoilerSmoke(id)], // Dampfkessel: Rauch aus dem Schornstein
+        Graves.CandleLit => [Models.GraveFlame], // Grablicht
         _ when Blazes.Is(id) => [BlazeSpot(id) with { Bed = false }],
         _ when Lamps.IsWallTorch(id) => Lamps.TorchState(id) == BlockIds.Torch ? [WallTorchFlame(id)] : None,
         BlockIds.CampfireLit or BlockIds.PitFire => [new(FireLook.Flame, 8, 1.5f, 8, 13, 19, true)], // um die Scheite herum und darüber hinaus

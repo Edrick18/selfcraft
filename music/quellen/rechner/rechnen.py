@@ -1,4 +1,4 @@
-"""Sechs ruhige Stuecke fuer Selfcraft, selbst komponiert und selbst gerechnet (Instrumente und Raum: instrumente.py).
+"""Neun ruhige Stuecke fuer Selfcraft, selbst komponiert und selbst gerechnet (Instrumente und Raum: instrumente.py).
   py -3.12 -X utf8 rechnen.py pruefe [nr ...]       Notentext pruefen: Taktsummen, Leiter, Spruenge, Reibungen, Dichte
   py -3.12 -X utf8 rechnen.py rechne [nr ...]       rechnen, abmischen, mp3 und ogg schreiben (hoechstens 2 Vorgaenge, float32)
   py -3.12 -X utf8 rechnen.py rechne 1 --einzeln X  zusaetzlich jede Stimme als WAV nach X

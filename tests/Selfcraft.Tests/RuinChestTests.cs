@@ -65,6 +65,8 @@ public static class RuinChestTests
 
         // jede neue Kachel ist gezeichnet (kein Magenta, nicht leer), alle verschieden
         var seen = new Dictionary<string, int>();
+        string Group(int tile) => typeof(BlockRegistry).GetFields().Where(f => f.Name.StartsWith("Tile") && f.Name.EndsWith('0') && f.FieldType == typeof(int)) // Gruppe im Atlas, für die Meldung
+            .Select(f => (f.Name, From: (int)f.GetValue(null)!)).Where(f => f.From <= tile).OrderBy(f => f.From).Select(f => $"{f.Name}+{tile - f.From}").LastOrDefault() ?? "";
         var twins = new List<string>(); // alle auf einmal nennen
         for (int tile = BlockRegistry.TileRuin0; tile < BlockRegistry.TileCount; tile++)
         {
@@ -88,7 +90,9 @@ public static class RuinChestTests
         // feuchter Kies ist derselbe Kies, nur mit dunklerem Farbton
         int wet = Overlays.Looks.First(l => l.Key == "pebbles_wet").First, dry = Overlays.Looks.First(l => l.Key == "pebbles").First;
         for (int v = 0; v < 2; v++) Assert.True(twins.Remove($"{Overlays.Tile(wet + v)} wie {Overlays.Tile(dry + v)}"), "feuchter Kies sieht aus wie trockener");
-        Assert.Equal("", string.Join(", ", twins), "zwei gleiche Bilder");
+        // der Lederbezug ist als Gegenstand dasselbe Leder wie an der Wand
+        Assert.True(twins.Remove($"{Selfcraft.Core.Content.HandcraftPack.Tile(Selfcraft.Core.Content.HandcraftPack.TileLeather)} wie {Overlays.Tile(Overlays.Looks.First(l => l.Key == "leather").First)}"), "Lederbezug an der Wand wie in der Hand");
+        Assert.True(twins.Count == 0, "zwei gleiche Bilder: " + string.Join(", ", twins.Select(t => t + " (" + string.Join(" wie ", t.Split(" wie ").Select(n => Group(int.Parse(n)))) + ")")));
 
         // anders als die gewöhnliche Truhe
         string chestSide = Picture(BlockRegistry.Get(BlockIds.Chest).TileSide), chestIcon = Picture(BlockRegistry.Get(BlockIds.Chest).ItemTile);

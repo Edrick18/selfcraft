@@ -113,6 +113,7 @@ public static class BlockDrops
         var def = BlockRegistry.Get(blockId);
         if (!CanHarvest(def, tool)) return list;
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
+        if (DeadWood.Roll(blockId, rng) is { } dead) return dead; // Äste und Stümpfe toter Bäume
         if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
         if (Content.GardenRules.Drops(blockId) is { } garden) return garden; // Paket Garden
         if (NatureItems.Roll(blockId, rng) is { } natural) return natural; // Natur: Korallenfels, Teichbinse, verzweigtes Laub

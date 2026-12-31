@@ -15,8 +15,8 @@ public interface IBlockAccess
 /// <summary>Eine Welt, die ihre Uhr kennt und damit den Wind an ihren Windrädern (<see cref="Rotors.Power"/>).</summary>
 public interface IWindAccess
 {
-    /// <summary>Die Windlage jetzt, 0 (Flaute) bis 1 (Sturm).</summary>
-    double MillWind { get; }
+    /// <summary>Die Windlage jetzt an dieser Säule, 0 (Flaute) bis 1 (Sturm).</summary>
+    double MillWind(int x, int z);
 }
 
 /// <summary>Liefert Chunks nach Position (Welt oder eine Auswahl für Hintergrund-Threads).</summary>
@@ -68,9 +68,9 @@ public interface IShapeAccess
 public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, IWireAccess, IWindAccess
 {
     /// <summary>Woher der Wind kommt: Server und Spiel hängen hier ihren Kalender an; ohne ihn weht der mittlere Wind.</summary>
-    public Func<double>? WindSource { get; set; }
+    public Func<int, int, double>? WindSource { get; set; }
 
-    double IWindAccess.MillWind => WindSource?.Invoke() ?? Winds.MeanForce;
+    double IWindAccess.MillWind(int x, int z) => WindSource?.Invoke(x, z) ?? Winds.MeanForce;
 
     /// <summary>Alle Freileitungen, auch dort, wo gerade kein Chunk geladen ist (<see cref="Overheads"/>).</summary>
     public WireMap Wires { get; } = new();

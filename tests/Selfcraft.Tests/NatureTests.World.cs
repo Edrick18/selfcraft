@@ -247,7 +247,7 @@ public static partial class NatureTests
                 for (int dz = -6; dz <= 6; dz++)
                 for (int dx = -6; dx <= 6; dx++)
                 for (int y = s.Y - 1; y <= s.Y + 1; y++)
-                    if (world.GetBlock(s.X + dx, y, s.Z + dz) is var id && Nature.IsMat(id))
+                    if (world.GetBlock(s.X + dx, y, s.Z + dz) is var id && Nature.IsMat(id) && System.Math.Sqrt(dx * dx + dz * dz) - s.Radius < 3) // weiter draußen gehören sie zur Nachbarquelle
                         (far.TryGetValue(id - BlockIds.HotMat0, out var l) ? l : far[id - BlockIds.HotMat0] = []).Add(System.Math.Sqrt(dx * dx + dz * dz) - s.Radius);
             }
         }

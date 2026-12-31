@@ -337,6 +337,10 @@ public static partial class ChunkMesher
                     if (Models.Wild(id, variant) is { } wild) Models.Emit(opaque, wild, x, y, z, ModelLight(region, x, y, z));
                     break;
                 }
+                case RenderKind.Model when DeadWood.Is(id): // abgestorbene Bäume: nach dem Holz daneben und je Stelle abgewandelt (Models.DeadWood.cs)
+                    Models.Emit(opaque, Models.DeadWoodForm(id, DeadWood.Mask(id, Near(blocks, x, y, z)), (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.DeadWoodVariants)), x, y, z,
+                        ModelLight(region, x, y, z));
+                    break;
                 case RenderKind.Model when WildStuffs.IsCutCattail(id): // Stoppeln, je Stelle abgewandelt
                     Models.Emit(opaque, Models.CutCattail(id, (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.CutCattailVariants)), x, y, z, ModelLight(region, x, y, z));
                     break;

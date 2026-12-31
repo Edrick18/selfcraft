@@ -16,9 +16,10 @@ public readonly record struct Wind(double Yaw, double Strength)
 }
 
 /// <summary>
-/// Wind über der ganzen Welt. Er hängt nur von der Spielzeit und vom Regen ab, damit Server und Spiel ohne Nachricht dasselbe rechnen.
-/// Die Stärke folgt den Windlagen von Vintage Story (Flaute, schwache, mittlere, starke Brise, Sturm; <see cref="Force"/>), die Richtung
-/// zieht über Stunden, dazu Böen von einigen Sekunden.
+/// Der Wind. Er hängt nur von Spielzeit, Ort und Wetter ab, damit Server und Spiel ohne Nachricht dasselbe rechnen.
+/// Die Stärke folgt den Windlagen von Vintage Story (Flaute, schwache, mittlere, starke Brise, Sturm; <see cref="Force"/>), jede Gegend hat gerade ihre
+/// eigene (<see cref="WeatherField.WindShift"/>), und vor einer Front frischt er auf (<see cref="Weather.Blow"/>). Die Richtung ist die, in die das
+/// Wetter zieht (<see cref="WeatherField.Heading"/>); sie dreht über Stunden, dazu Böen von einigen Sekunden.
 /// </summary>
 public static class Winds
 {
@@ -27,9 +28,6 @@ public static class Winds
 
     /// <summary>Stärker wird es nie, auch nicht in einer Böe bei Gewitter.</summary>
     public const double Most = 1.9;
-
-    /// <summary>Um diese Richtung pendelt der Wind (so zogen die Wolken schon immer).</summary>
-    private const double Prevailing = 1.234;
 
     /// <summary>So viel legt voller Regen an Windlage zu, und so stark ist sie dann mindestens.</summary>
     private const double RainGain = 0.33, RainLeast = 0.5;
@@ -66,6 +64,15 @@ public static class Winds
         return System.Math.Min(MostForce, System.Math.Max(force, RainLeast * rain) + RainGain * rain);
     }
 
+    /// <summary>
+    /// Die Windlage, wie sie ein Windrad dreht, 0 bis 1: Eine nahe Front (<paramref name="blow"/>, <see cref="Weather.Blow"/>) treibt es kräftig an, dafür
+    /// gibt dieselbe Brise ohne sie etwas weniger. Im Mittel bleibt es bei <see cref="MeanForce"/>, ein Windrad bringt also nicht mehr als zuvor.
+    /// </summary>
+    public static double Mill(double totalDays, double blow) =>
+        System.Math.Min(1, MillShare * Force(totalDays) + MillGain * System.Math.Clamp(blow, 0, 1));
+
+    private const double MillShare = 0.86, MillGain = 0.26;
+
     /// <summary>Welche Lage in diesem Abschnitt weht: fest aus der Nummer des Abschnitts.</summary>
     private static double SpellForce(long spell)
     {
@@ -81,13 +88,14 @@ public static class Winds
     }
 
     /// <summary>Wind jetzt; <paramref name="rain"/> ist der Niederschlag 0 bis 1 (<see cref="WeatherState.Precipitation"/>).</summary>
-    public static Wind At(GameCalendar calendar, double rain = 0) => At(calendar.TotalDays, 1 / calendar.DaysPerSecond, rain);
+    /// <param name="shift">Um so viele Spieltage geht die Windlage dieser Gegend der Uhr voraus (<see cref="WeatherField.WindShift"/>).</param>
+    public static Wind At(GameCalendar calendar, double rain = 0, double shift = 0) => At(calendar.TotalDays, 1 / calendar.DaysPerSecond, rain, shift);
 
-    public static Wind At(double totalDays, double daySeconds, double rain)
+    public static Wind At(double totalDays, double daySeconds, double rain, double shift = 0)
     {
         double d = totalDays, s = totalDays * daySeconds;
-        double yaw = Prevailing + 1.1 * System.Math.Sin(d * 1.3 + 0.4) + 0.5 * System.Math.Sin(d * 3.1 + 2.2); // dreht nur langsam, sonst zuckten im Bild die Wellen im Gras
-        double steady = Breath + PerForce * Force(d, rain);
+        double yaw = WeatherField.Heading(d); // dreht nur langsam, sonst zuckten im Bild die Wellen im Gras
+        double steady = Breath + PerForce * Force(d + shift, rain);
         // Böen: ein Anschwellen von gut einer halben Minute, darauf ein kürzeres; bei schwachem Wind verschwinden sie von selbst
         double gust = 1 + 0.2 * System.Math.Max(0, System.Math.Sin(s * 0.19) * System.Math.Sin(s * 0.043 + 1)) + 0.06 * System.Math.Sin(s * 0.61);
         return new Wind(System.Math.IEEERemainder(yaw, 2 * System.Math.PI), System.Math.Clamp(steady * gust, 0.05, Most));

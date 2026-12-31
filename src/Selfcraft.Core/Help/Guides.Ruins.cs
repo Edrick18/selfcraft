@@ -76,18 +76,21 @@ public static partial class Lexicon
             P.Text("Die Welt ist nicht leer. Wer weit genug vom Start wandert, findet Bauwerke, die schon da waren: Lager, Ruinen, Türme und Burgen. In ihnen stehen alte Truhen mit Beute und alte Fackelhalter, und in ihnen wohnen Monster. Je weiter vom Start, desto jünger ist die Epoche des Bauwerks. Was in den Truhen blieb, sind Vorräte und altes Werkzeug: nützlich, aber keine Abkürzung."),
             P.Heading("Wo sie liegen"),
             P.List(
-                $"Die Welt ist in Felder von {StructureGrid.CellSize} × {StructureGrid.CellSize} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld.",
+                $"Die Welt ist in Felder von {StructureGrid.CellSize} × {StructureGrid.CellSize} Blöcken geteilt. Jedes Feld trägt höchstens ein Bauwerk, und es bleibt ganz in seinem Feld. Die großen Orte weiter unten reichen über mehrere Felder.",
                 $"Näher als {clear} Blöcke am Start gibt es keines. Danach werden sie häufiger; ab {full} Blöcken trägt bis zu jedes dritte Feld eins ({StructureGrid.MaxChance * 100:0} von 100).",
                 "Sie stehen nur auf trockenem, ziemlich ebenem Grund: nicht im Wasser, nicht im Sumpf, nicht am steilen Hang. Der Boden darunter wird meist geebnet.",
                 "Die Orte folgen aus der Startzahl der Welt: Dieselbe Welt hat sie immer an denselben Stellen."),
             P.Table([.. chanceRows]),
             P.Heading("Je weiter, desto jünger"),
-            P.Text($"Die Epoche eines Bauwerks richtet sich nach dem Abstand vom Start: je {band} Blöcke eine Epoche mehr. Die Zonen gehen ineinander über: Am häufigsten ist eine Epoche in der Mitte ihrer Zone, zu den Rändern hin mischen sich Bauwerke der Nachbarzonen darunter."),
+            P.Text($"Die Epoche eines Bauwerks richtet sich nach dem Abstand vom Start: je {band} Blöcke eine Epoche mehr. Die Zonen gehen ineinander über: Am häufigsten ist eine Epoche in der Mitte ihrer Zone, zu den Rändern hin mischen sich Bauwerke der Nachbarzonen darunter. Ab {StructureGrid.Epochs * band} Blöcken stehen Bauwerke aus allen Zeiten durcheinander."),
             P.Table([.. zoneRows]),
             P.Heading("Alle Bauwerke"),
             defs.Count > 0
                 ? P.Table([.. RuinRows(defs)])
                 : P.Text("In dieser Welt gibt es noch keine Bauwerke."),
+            P.Heading("Große Orte"),
+            P.Text($"Manche Orte sind größer als ein einzelnes Bauwerk. Es gibt sie ab {StructureSites.SpawnClear} Blöcken vom Start, auf je {StructureSites.CellSize} × {StructureSites.CellSize} Blöcken höchstens einen. An ihnen erscheinen keine eigenen Bewohner; nachts und im Dunkeln gelten nur die gewöhnlichen Regeln für Monster."),
+            P.Table(["Ort|Was man dort findet", .. StructureRegistry.Parts.Where(d => d.About.Length > 0).Select(d => $"{d.Name}|{d.About}")]),
             P.Text("Maschinen, Öfen, Ambosse und Fässer sind dort nur noch Trümmer. Was von ihnen zu holen ist, steht im Artikel „Trümmer“."),
             P.Heading("Alte Truhen"),
             P.List(

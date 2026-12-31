@@ -43,7 +43,7 @@ public sealed partial class TerrainGenerator
     public TerrainGenerator(long seed)
     {
         Seed = seed;
-        _structures = new StructureGrid(this, StructureRegistry.All);
+        _structures = new StructureGrid(this, StructureRegistry.All, new StructureSites(this));
         _continent = new PerlinNoise(seed + 1);
         (_continentX, _continentZ) = PlaceContinents();
         _hills = new PerlinNoise(seed + 2);
@@ -80,6 +80,12 @@ public sealed partial class TerrainGenerator
     {
         get => _structures.Defs;
         init => _structures = new StructureGrid(this, value);
+    }
+
+    /// <summary>Nur große Orte dieser Arten und keine einzelnen Bauwerke (für Tests).</summary>
+    internal IReadOnlyList<SiteKind> SitesOnly
+    {
+        init => _structures = new StructureGrid(this, [], new StructureSites(this) { Only = value });
     }
 
     private StructureGrid _structures = null!;
@@ -231,6 +237,7 @@ public sealed partial class TerrainGenerator
         if (caves is not null) DressCaves(chunk, x0, y0, z0, ground, caves, ref rocks);
         if (caves is not null) PlaceSaltpeter(chunk, x0, y0, z0, ground, caves);
         PlaceTrees(chunk, x0, y0, z0, ground);
+        PlaceDeadTrees(chunk, x0, y0, z0, ground);
         PlaceDetails(chunk, x0, y0, z0, ground, ref rocks);
         PlaceFloraVines(chunk, x0, y0, z0, ground); // Paket Flora: wilde Ranken an Stämmen und Laub
         PlaceQuartz(chunk, x0, y0, z0); // Moderne: Quarzgänge, nur an Stelle von Gestein
@@ -255,6 +262,7 @@ public sealed partial class TerrainGenerator
         PlaceStoneBeds(chunk, x0, y0, z0, ground); // Bauen und Deko: Linsen aus Travertin, Tuff, Schieferton und Schlackegestein, nur an Stelle ihrer Wirte
         PlaceNature(chunk, x0, y0, z0, ground); // Gruppe Natur: hängende Flechten in Luft, Rinnsale an Hang und Fels
         PlaceForestFloor(chunk, x0, y0, z0, ground); // Gruppe Wiese: Laub und Nadeln, nur an Stelle von Gras
+        PlaceOverhangs(chunk, x0, y0, z0); // Felsbögen, Felsdächer und vorspringende Wände: darunter wächst nichts
         SortSands(chunk, x0, y0, z0, ground); // Sand und Kies nach dem Gestein: ganz zuletzt, alles davor rechnet mit den gewöhnlichen
         chunk.Compact();
         return chunk;

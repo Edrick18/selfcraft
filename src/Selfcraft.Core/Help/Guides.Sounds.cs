@@ -22,7 +22,7 @@ public static partial class Lexicon
             "Du zitterst hörbar, wenn dir zu kalt ist.",
             "Der Magen knurrt, wenn du fast nichts mehr gegessen hast."),
         P.Heading("Musik"),
-        P.Text("Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie."),
+        P.Text("Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. In Höhlen und alten Anlagen unter der Erde hat sie eigene, dunklere Stücke. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie."),
         P.Heading("Lautstärke"),
         P.Text("Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur, Bedienung und Musik haben eigene Regler; ganz nach links ist still."),
         P.See("guide:einstellungen", "guide:regeln", "guide:wasserwelt"),

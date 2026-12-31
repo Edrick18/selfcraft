@@ -39,6 +39,7 @@ public static class Bulk
         new("Gefäße und Körbe", id => Clays.Base(id) is BlockIds.Vessel or BlockIds.ReedBasket, id => One(Fit(id))),
         new("Bienenkörbe und wilde Stöcke", id => Facings.Base(id) is BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull, id => One(Fit(id))),
         new("Trog und Legenest", id => MachineFacings.Base(id) == BlockIds.Trough || id == BlockIds.Henbox, id => One(Fit(id))),
+        new("Grabplatten und Steinbänke", id => Graves.IsBench(id) || Graves.IsStone(id) && Graves.FormOf(id) == GraveForm.Slab, id => One(Fit(id))) { Solid = true },
         new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
@@ -112,6 +113,7 @@ public static class Bulk
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
+        new("Grabkranz und Grablicht", id => id is >= Graves.Wreath and <= Graves.CandleLit, null, Loose),
         new("Kleiner Zierat", Clutter.Is, null, "klein oder flach, liegt oder hängt: man geht daran vorbei"),
         new("Tiefer Schnee", SnowLayers.Deep, id => One(new GateBox(0, 0, 0, 16, (byte)SnowLayers.BodyHeight(SnowLayers.Of(id)), 16))), // Vintage Story: man sinkt ein Stück ein
         new("Holzweg", Paths.IsWood, null, "eine dünne Bohlenlage, man geht darüber"),

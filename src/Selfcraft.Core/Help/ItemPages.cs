@@ -227,6 +227,7 @@ public static partial class Lexicon
         if (id == BlockIds.CharcoalPitLit || Piles.Is(id)) return BlockIds.FirewoodPile;
 
         if (Soil.IsGrass(id) || Soil.IsFarmland(id)) return Soil.Dirt(Soil.Tier(id));
+        if (DeadWood.Is(id)) return DeadWood.DryLog; // abgestorbene Bäume
         if (Meadow.IsFloor(id)) return Soil.Dirt(Meadow.FloorTier);
         if (Meadow.IsElevatorPart(id)) return Meadow.ElevatorItem(id);
         if (Anvils.Is(id)) return Anvils.Base(id);

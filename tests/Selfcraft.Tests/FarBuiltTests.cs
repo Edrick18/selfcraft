@@ -23,7 +23,7 @@ public static class FarBuiltTests
         {
             var (gen, far) = (new TerrainGenerator(4711) { MeanTemperature = (_, _) => 9 }, Far(4711));
             int x0 = WorldConstants.WorldCenter + dx, z0 = WorldConstants.WorldCenter + dz;
-            foreach (var plan in gen.Structures.PlansIn(x0, z0, x0 + 900, z0 + 900).Take(8))
+            foreach (var plan in gen.Structures.PlansIn(x0, z0, x0 + 900, z0 + 900).GroupBy(p => p.Def.Key).SelectMany(g => g.Take(3)).Take(12))
             {
                 kinds.Add(plan.Def.Key);
                 plans++;

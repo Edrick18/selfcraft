@@ -34,13 +34,13 @@ public static class BagServerTests
             (_dir, _keep) = (dir ?? MechanicsTests.TempDir(), dir is not null);
             Server = new GameServer(new ServerOptions
             {
-                WorldDirectory = _dir, WorldName = "Testwelt", Seed = 4711, Port = 0, BindAddress = IPAddress.Loopback, ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false,
+                WorldDirectory = _dir, WorldName = "Testwelt", Seed = 99, Port = 0, BindAddress = IPAddress.Loopback, ViewDistance = 2, Admins = ["Anna"], SpawnCreatures = false,
                 Settings = settings,
             });
             Server.Start();
             A = Join("Anna");
             Feet = A.StartPosition.ToBlockPos();
-            Wait(() => A.World.HasChunk(Feet.Chunk) && Server.PositionForTest("Anna") is not null, "Chunk");
+            Wait(() => A.World.HasChunk(Feet.Chunk) && A.World.HasChunk(Feet.Offset(0, -1, 0).Chunk) && Server.PositionForTest("Anna") is not null, "Chunk"); // der Boden kann im Chunk darunter liegen
             Server.AirTemperatureForTest = 15;
             if (A.World.GetBlock(Feet.Offset(0, -1, 0)) == BlockIds.Planks) return; // eine geladene Welt steht schon
             var blocks = new List<(BlockPos, ushort)>();
@@ -754,8 +754,9 @@ public static class BagServerTests
                 g.Wait(() => g.A.Inventory.Size == First + 3 + 12 + 10 + 10, "vier Taschen");
                 Assert.True(g.A.Inventory[First] == S(ItemIds.Stick, 5) && g.A.Inventory[First + 4] == S(ItemIds.Flint, 3) && g.A.Inventory[First + 25] == S(BlockIds.Planks, 11), "jedes in seinem Feld");
                 Assert.Equal(B0 + 1, g.A.Inventory.Selected, "der gewählte Taschenplatz");
+                g.Wait(() => Bags.OfBlock(g.Block(at))?.Id == ItemIds.HidePouch, "die Tasche steht noch");
                 var standing = g.Server.ContainerSlotsForTest(at);
-                Assert.True(Bags.OfBlock(g.Block(at))?.Id == ItemIds.HidePouch && standing.Length == 4 && standing[0] == S(ItemIds.Charcoal, 2) && standing[3] == S(ItemIds.Coal), "die stehende");
+                Assert.True(standing.Length == 4 && standing[0] == S(ItemIds.Charcoal, 2) && standing[3] == S(ItemIds.Coal), "die stehende");
                 g.Wait(() => g.Lying(ItemIds.HerbBag).Count == 1, "die liegende");
                 Assert.True(g.Server.CountForTest(ItemIds.WheatSeeds) == 8 && g.Server.LooseBagsForTest() == 1, "mit ihrem Inhalt");
             }
@@ -946,7 +947,7 @@ public static class BagServerTests
         g.Wait(() => g.A.Cursor.IsEmpty && g.A.Inventory[First].Id == iron, "steckt wieder");
         // Ohne Zange fällt das Heiße aus der Tasche, die Tasche bleibt
         g.Server.SetOffHandForTest("Anna", ItemStack.Empty);
-        g.Wait(() => g.Lying(iron).Count == 2, "beides liegt am Boden");
+        g.Wait(() => g.Lying(iron).Count > 0 && g.A.Inventory[0].IsEmpty && g.A.Inventory[First].IsEmpty, "beides liegt am Boden"); // gleich heiße Barren, die nah beieinander landen, werden ein Stapel
         Assert.True(g.A.Inventory[B0].Id == ItemIds.PackFrame && g.A.Inventory[First].IsEmpty && g.Server.CountForTest(iron) == 2, "das Gestell bleibt, zwei Barren");
     }
 

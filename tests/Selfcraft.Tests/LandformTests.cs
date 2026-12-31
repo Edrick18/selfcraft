@@ -41,7 +41,7 @@ public static class LandformTests
                 samples[row * side + i] = (gen.GroundAt(x, z), weight > 0.5 ? kind : LandformKind.Common);
             }
         });
-        var count = new int[7];
+        var count = new int[Enum.GetValues<LandformKind>().Length];
         int land = 0, wet = 0, lakes = 0, all = samples.Length, highest = 0;
         for (int at = 0; at < all; at++)
         {
@@ -58,7 +58,8 @@ public static class LandformTests
         // Auf der ganzen Welt rund 40 %; um die Weltmitte weniger, weil dort immer Festland liegt
         Assert.True(water is > 0.22 and < 0.42, $"Wasseranteil um 31 %, hier {water:P1}");
         Assert.True(common is > 0.55 and < 0.85, $"der größere Teil des Landes bleibt gewöhnlich ({common:P0})");
-        for (int k = 1; k < 7; k++) Assert.True(count[k] > land * 0.02, $"{(LandformKind)k} kommt vor");
+        for (int k = 1; k < count.Length; k++) // Felsnadeln und große Sümpfe sind seltener
+            Assert.True(count[k] > land * ((LandformKind)k is LandformKind.Needles or LandformKind.Marsh ? 0.008 : 0.02), $"{(LandformKind)k} kommt vor");
         Assert.True(highest < WorldConstants.WorldHeight - 24, $"über dem höchsten Boden ({highest}) bleibt Platz");
         Assert.True(highest > Sea + 95, $"es gibt hohe Gipfel ({highest})");
     }
@@ -102,6 +103,8 @@ public static class LandformTests
                 case LandformKind.Plain: Assert.True(flats > 0.7 && walls < 0.01, "Ebenen sind weit und flach"); break;
                 case LandformKind.Karst: Assert.True(walls > 0.03 && At(0.5) < 25 && At(1) > 40, "Karst: Türme über flachem Talboden"); break;
                 case LandformKind.Rolling: Assert.True(walls < 0.01 && flats < 0.6 && At(0.9) - At(0.1) is > 8 and < 40, "Rundhügel: bewegt, aber ohne Wände"); break;
+                case LandformKind.Needles: Assert.True(walls > 0.02 && flats > 0.15 && At(0.5) < 30 && At(1) > 45, "Felsnadeln: schmale Türme über flachem Land"); break;
+                case LandformKind.Marsh: Assert.True(walls < 0.02 && At(0.5) <= 2 && At(0.9) < 8, "großer Sumpf: flach auf Meereshöhe"); break;
                 case LandformKind.Alpine: Assert.True(At(1) > 80 && At(0.9) - At(0.1) > 35 && flats < 0.2, "Hochgebirge: hohe Gipfel über tiefen Tälern"); break;
             }
         }

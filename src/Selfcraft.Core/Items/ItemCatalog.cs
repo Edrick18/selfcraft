@@ -202,7 +202,7 @@ public static partial class ItemCatalog
         if (ShroomBeds.IsBed(id)) return true; // Pilzzucht: Das Strohbeet legt man aus Trockengras aus
         if (WildStuffs.Is(id)) return true; // Stoffe aus der Natur: Harz am Stamm gibt es nur in der Welt
         if (Mushrooms.Side(id) > 0) return true; // Baumpilze: jede Seite des Stamms ist derselbe Pilz
-        if (Trees.IsPlacedLog(id)) return true; // gesetzte Stämme sind wieder Stämme, sobald man sie abbaut
+        if (Trees.IsPlacedLog(id) && id != DeadWood.DryLog) return true; // gesetzte Stämme sind wieder Stämme, sobald man sie abbaut
         // Vintage-Treue 8, Teil 1: Bambusrohr und Zypressenstamm geben Bambusstangen und Feuerholz, nie sich selbst
         if (id is BlockIds.GreenBamboo or BlockIds.BrownBamboo or BlockIds.MedCypressLog) return true;
         if (Ores.Of(id) is { Grade: not OreGrade.Medium }) return true; // Erzgüten: im Katalog steht das mittlere Erz für alle
@@ -218,6 +218,7 @@ public static partial class ItemCatalog
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
         if (Content.EpochIds.Is(id)) return id != Content.EpochIds.ItemOf(id); // Paket Epochs ebenso
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
+        if (DeadWood.WorldOnly(id)) return true; // abgestorbene Bäume: Im Gepäck liegt nur der trockene Stamm
         if (Meadow.WorldOnly(id)) return true; // Gruppe Wiese: Waldboden
         if (Nature.WorldOnly(id)) return true; // Gruppe Natur: im Wasser, geschnitten, gedreht, verzweigtes Laub
         if (Content.FloraIds.WorldOnly(id)) return true; // Paket Flora: Baumfarn, Saguaro, Gerippe, Stoppeln
@@ -578,6 +579,9 @@ public static partial class ItemCatalog
         if (Clutter.Is(id))
             return Clutter.PieceOf(id)!.In == ClutterPlace.Beach
                 ? "Liegt angeschwemmt am Meeresstrand, selten; herstellen kann man ihn nicht. Was man findet, "
+                   + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen"
+                : Clutter.PieceOf(id)!.In == ClutterPlace.Under
+                ? "Steht in verschütteten Anlagen unter der Erde, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, "
                    + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen"
                 : "Steht in Ruinen und verlassenen Bauwerken der Welt, und manche Händler verkaufen ihn; herstellen kann man ihn nicht. Was man findet, "
                    + "ist morsch und zerfällt beim Abbauen: erst mit Pechleim wiederherstellen (Rechtsklick), dann abbauen";

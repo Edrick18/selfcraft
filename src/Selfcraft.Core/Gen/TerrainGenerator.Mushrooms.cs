@@ -229,6 +229,7 @@ public sealed partial class TerrainGenerator
                 }
             }
         }
+        DeadShrooms(x0, z0, x0 + Half - 1, z0 + Half - 1, (kind, pos, places) => Add(kind, pos, places)); // an totem Holz
         return [.. found];
     }
 

@@ -122,7 +122,7 @@ public static class BodyIconTests
     public static void HandShowsWhatTheSlotShows()
     {
         var other = Bodies().Where(d => Models.Item(d.Id).VertexCount != Models.IconBody(d.Id).VertexCount).ToList();
-        Assert.True(other.All(d => Electrics.PartOf(d.Id) == ElectricPart.Lamp || BlockRegistry.Exists(d.Id) && BlockRegistry.Get(d.Id).Render == RenderKind.Rotor),
+        Assert.True(other.All(d => Electrics.PartOf(d.Id) == ElectricPart.Lamp || d.Id == Graves.CandleLit || BlockRegistry.Exists(d.Id) && BlockRegistry.Get(d.Id).Render == RenderKind.Rotor),
             $"anders in der Hand: {string.Join(", ", other.Select(d => d.Name))}"); // nur brennende Lampen und Windräder
         bool Uses(ushort id, int tile) => Models.Item(id).Layers.Any(l => (int)l == tile);
         Assert.True(Uses(BlockIds.OilLamp, BlockRegistry.TileLampFlame) && Uses(BlockIds.SkepBees, BlockRegistry.TileLampFlame), "Flamme und Bienen");

@@ -105,3 +105,8 @@ sneakers
 sunglasses
 wellingtons
 UPU
+candelabra
+coatrack
+sarcophagus
+urn
+handcart

@@ -112,23 +112,25 @@ public partial class Probe
         })));
     }
 
-    /// <summary>Die Uhr auf einen Tag im Monat <paramref name="month"/> (0 = Januar) um <paramref name="hour"/> Uhr mit Wetterlage nahe <paramref name="front"/>.</summary>
+    /// <summary>Die Uhr auf einen Tag im Monat <paramref name="month"/> (0 = Januar) um <paramref name="hour"/> Uhr mit Wetterlage nahe <paramref name="front"/> am Ort des Spielers.</summary>
     private async Task<double> SetDay(GameSession s, int month, double hour, float front)
     {
         var cal = s.Client.Calendar;
         int year = cal.Day - cal.DayOfYear, first = year + month * cal.DaysPerMonth;
         if (first <= cal.Day) first += cal.DaysPerYear;
         double best = 0, off = 10;
+        var (at, field) = (s.Player.WorldPosition, s.Server!.WeatherField);
+        double Front(double t) => field.Front(at.X, at.Z, t);
         for (int years = 0; years < 40; years++)
         for (int d = 0; d < cal.DaysPerMonth; d++)
         {
             double t = first + years * cal.DaysPerYear + d + hour / 24;
-            if (Math.Abs(Weather.Front(t) - front) < off) (best, off) = (t, Math.Abs(Weather.Front(t) - front));
+            if (Math.Abs(Front(t) - front) < off) (best, off) = (t, Math.Abs(Front(t) - front));
             if (off < 0.006) { years = 40; break; }
         }
         s.Server!.SetTotalDaysForTest(best);
         await Until(() => Math.Abs(s.Client.Calendar.TotalDays - best) < 0.05, 10, "Uhr gestellt");
-        Note($"Fernregen: {cal.DayOfMonth}. {cal.MonthName} {cal.ClockText}, Wetterlage {Weather.Front(best):0.00}");
+        Note($"Fernregen: {cal.DayOfMonth}. {cal.MonthName} {cal.ClockText}, Wetterlage hier {Front(best):0.00}");
         return best;
     }
 
@@ -143,7 +145,7 @@ public partial class Probe
         await Seconds(0.3);
     }
 
-    private static RainField FieldNow(GameSession s) => RainField.Of(s.Client.ClimateMap!, s.Client.Calendar, s.Client.Rules.Seasons, s.Client.Rules.HarshWinters,
+    private static RainField FieldNow(GameSession s) => RainField.Of(s.Client.ClimateMap!, s.Client.WeatherField!, s.Client.Calendar, s.Client.Rules.Seasons, s.Client.Rules.HarshWinters,
         s.Client.NaturalWeather, s.Client.ForcedWeather, s.Client.WeatherSpell);
 
     /// <summary>Ein Platz, an dem es nicht regnet (auch 250 Blöcke ringsum nicht), aber in einer Richtung viel.</summary>
@@ -154,7 +156,7 @@ public partial class Probe
         var gen = s.Server!.Generator;
         var cal = s.Client.Calendar;
         var calendar = new GameCalendar(cal.DayLengthMinutes, cal.DaysPerMonth) { TotalDays = day };
-        float front = Weather.Front(day);
+        var field = s.Server!.WeatherField;
         var climate = s.Server!.Climate;
         var known = new Dictionary<(int, int), (float Rain, bool Snow, int Height, bool Flooded)>();
         (float Rain, bool Snow, int Height, bool Flooded) At(int x, int z)
@@ -163,7 +165,7 @@ public partial class Probe
             if (known.TryGetValue(key, out var v)) return v;
             int px = (key.Item1 << 6) + 32, pz = (key.Item2 << 6) + 32;
             var g = gen.GroundAt(px, pz);
-            var w = Weather.At(front, gen.Rain(px, pz, g.Height) / 255, climate.Temperature(px, g.Height + 1, pz, calendar));
+            var w = Weather.At(field.Front(px, pz, day), gen.Rain(px, pz, g.Height) / 255, climate.Temperature(px, g.Height + 1, pz, calendar));
             return known[key] = (w.Precipitation, w.Snow, g.Height, g.Flooded);
         }
         var best = (X: (int)home.X, Z: (int)home.Z, Height: 130, Yaw: 0.0, Score: 0.0, Total: 0.0);

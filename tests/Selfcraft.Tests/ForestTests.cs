@@ -445,7 +445,7 @@ public static class ForestTests
                 }
                 if (wood < TerrainGenerator.WoodsFrom && g.ClearingAt(x, z) <= 0)
                 {
-                    if (g.ZoneAt(x, z) != ClimateZone.Temperate) continue; // die Heide hat eigene lichte Gruppen
+                    if (g.ZoneAt(x, z) != ClimateZone.Temperate || ground.Height < Sea + 3) continue; // die Heide hat eigene lichte Gruppen, der Sumpf auch
                     lone++;
                     if (plan.Size >= 0.6) large++;
                     continue;

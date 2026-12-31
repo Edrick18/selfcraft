@@ -133,7 +133,7 @@ public sealed partial class TerrainGenerator
         ledges = 1;
         double c = Continent(x, z);
         double inland = FormInland(c);
-        if (inland <= 0) return CommonRelief(x, z, c);
+        if (inland <= 0) return c < ChainSea + 0.1 ? WithIslands(x, z, CommonRelief(x, z, c)) : CommonRelief(x, z, c); // draußen im Meer liegen Inselketten
         var (kind, weight) = FormRegion(x, z);
         weight *= inland;
         return weight <= 0 ? CommonRelief(x, z, c) : Landform(x, z, weight < 1 ? CommonRelief(x, z, c) : 0, kind, weight, out ledges);
@@ -285,7 +285,8 @@ public sealed partial class TerrainGenerator
         // Sumpf: flaches Land knapp über dem Wasser, dazwischen Tümpel
         if (height > Sea - 3 && height < Sea + 7)
         {
-            double f = Swampiness(x, z) * System.Math.Clamp((Sea + 7 - height) / 4, 0, 1);
+            double f = Wetness(x, z) * System.Math.Clamp((Sea + 7 - height) / 4, 0, 1);
+            if (f > 0) f *= 1 - MarshAt(x, z); // große Sümpfe haben ihre eigenen Tümpel und Wasserarme
             if (f > 0)
             {
                 double target = _swamp.Noise(x / 9.0, 4.4, z / 9.0) > 0.22 ? Sea - 1 : Sea + 1;

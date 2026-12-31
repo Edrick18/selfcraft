@@ -127,6 +127,12 @@ public sealed partial class TerrainGenerator
                 int x = at % Side + rx, z = at / Side + rz;
                 if ((uint)x < Side && (uint)z < Side && _trunk[z * Side + x] == 0) _trunk[z * Side + x] = (short)(at + 1);
             }
+            foreach (var (x, z, top) in gen.StandingOn(_x0, _z0, _x0 + Side - 1, _z0 + Side - 1)) // totes Holz und die Füße der Felsbögen
+            {
+                int i = (z - _z0) * Side + x - _x0;
+                _covered[i] = true;
+                _top[i] = System.Math.Max(_top[i], (short)top);
+            }
             foreach (var form in gen.DetailsIn(_x0, _z0, _x0 + Side - 1, _z0 + Side - 1))
             {
                 if (form.Kind != DetailKind.Boulder) continue;

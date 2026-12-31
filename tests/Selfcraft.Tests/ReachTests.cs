@@ -14,7 +14,7 @@ public static class ReachTests
     private static readonly ushort[] OnlyFound = [TorchHolders.Old.First, RuinChests.PageItem,
         TradeIds.Counter, TradeIds.Crate, TradeIds.Canvas, TradeIds.CanvasRed, TradeIds.CanvasBlue, TradeIds.CanvasGreen,
         .. Enumerable.Range(0, Corroded.Count).Select(Corroded.Block), // verrostete Metallblöcke stecken in Ruinenmauern
-        Selfcraft.Core.Content.JoineryIds.AgedPlanks, Selfcraft.Core.Content.JoineryIds.VeryAgedPlanks, // Paket Joinery: die alten Bretter der Ruinen
+        Selfcraft.Core.Content.JoineryIds.VeryAgedPlanks, // Paket Joinery: die sehr alten Bretter der Ruinen (alte sägt man aus trockenen Stämmen)
         MoreWoods.OldAcacia, MoreWoods.OldEbony, MoreWoods.RottenEbony, .. Enumerable.Range(0, MoreWoods.ColumnCount / 3).Select(k => MoreWoods.Column(k / 2, k % 2 == 1)),
         .. Enumerable.Range(0, MoreEarth.DirtyCount).Select(k => (ushort)(MoreEarth.Dirty(0, 0) + k)), MoreEarth.SludgyGravel, MoreEarth.TrampledEarth, MoreEarth.BonySoil,
         .. Enumerable.Range(0, MoreEarth.SkullRocks.Length).Select(MoreEarth.Skull), // Steine und Böden der Ruinen

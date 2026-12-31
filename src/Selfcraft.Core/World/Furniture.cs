@@ -113,10 +113,11 @@ public static class Furniture
         BenchSeat = new(7, 0, 1.2), ChairSeat = new(7.4f, -0.4f, 1.3), LeatherSeat = new(7, 0.6f, 1.5, Arms: 10.9f), TubeSeat = new(7, 0, 1.4), CushionSeat = new(3.4f, 0, 1.2, Turns: true), PoufSeat = new(8.6f, 0, 1.3, Turns: true), // Paket Homeware
        
         SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f),
-        GardenBench = new(7.2f, -0.6f, 1.3), GardenChair = new(7.2f, -0.6f, 1.35, Arms: 10.4f); // Paket Garden
+        GardenBench = new(7.2f, -0.6f, 1.3), GardenChair = new(7.2f, -0.6f, 1.35, Arms: 10.4f), // Paket Garden
+        StoneSeat = new(8, 0, 1.1); // Steinbank (Graves.Bench)
 
     /// <summary>Der Sitzplatz dieses Blocks, null bei allem, worauf man nicht sitzt.</summary>
-    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : Content.HouseIds.Is(id) ? Content.HousePack.SeatOf(id) : Content.GardenIds.IsBench(id) ? GardenBench : Content.GardenIds.IsChair(id) ? GardenChair : !Is(id) ? null : Modern.ItemOf(id) switch
+    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : Content.HouseIds.Is(id) ? Content.HousePack.SeatOf(id) : Content.GardenIds.IsBench(id) ? GardenBench : Content.GardenIds.IsChair(id) ? GardenChair : Graves.IsBench(id) ? StoneSeat : !Is(id) ? null : Modern.ItemOf(id) switch
     {
         Stump => id == Stump ? StumpSeat : FurSeat,
         Tripod => TripodSeat,
@@ -138,6 +139,7 @@ public static class Furniture
         if (Content.HouseIds.Is(id)) return Content.HousePack.SitFacing(world, p, id);
         if (Content.GardenIds.IsSeat(id)) return Content.GardenIds.Facing(id) + 2 & 3; // die Lehne steht an der Wand, man schaut von ihr weg
         if (!Content.HomeIds.IsSeat(id) && Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
+        if (Graves.IsBench(id)) return BenchWays((id - Graves.First) & 1, look)[0]; // sie hat keine Lehne: zu der Seite, zu der man schaut
         bool bench = !Content.HomeIds.IsSeat(id) && Modern.ItemOf(id) == Bench;
         int[] ways = bench ? BenchWays(AxisOf(id), look) : [look & 3, look + 1 & 3, look + 3 & 3, look + 2 & 3];
         foreach (int f in ways)

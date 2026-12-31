@@ -37,6 +37,12 @@ Abgestelltes
 	Placed items
 Abgestorbene Pflanze
 	Dead plant
+# {0} name
+Abgestorbener {0}ast
+	Dead {0} branch
+# {0} name
+Abgestorbener {0}stamm
+	Dead {0} trunk
 Abgrund
 	Abyss
 Ablage voll
@@ -101,6 +107,8 @@ Alte Arzneien
 	Old medicines
 Alte Bache
 	Old sow
+Alte Brücke
+	Old bridge
 Alte Ebenholzbretter
 	Aged ebony planks
 Alte Feuerschale
@@ -111,6 +119,12 @@ Alte Flaschen
 	Old bottles
 Alte Gebeine
 	Old remains
+Alte Graburne
+	Old burial urn
+Alte Grubenlore
+	Old mine cart
+Alte Haspel
+	Old windlass
 Alte Hängelaterne
 	Old hanging lantern
 Alte Kesseltür
@@ -123,6 +137,8 @@ Alte Marktwaage
 	Old market scales
 Alte Matratze
 	Old mattress
+Alte Sackkarre
+	Old hand truck
 Alte Schmelzstelle
 	Old smelting site
 Alte Sitzbank
@@ -161,8 +177,12 @@ Alter Fackelhalter
 	Old torch holder
 Alter Flaschenzug
 	Old block and tackle
+Alter Friedhof
+	Old graveyard
 Alter Globus
 	Old globe
+Alter Handkarren
+	Old handcart
 Alter Keiler
 	Elder boar
 Alter Kies aus Ruinen, voll Erde; rutscht wie Kies, ist aber zu schmutzig zum Verbauen und Auswaschen
@@ -211,6 +231,8 @@ Altes Eisenrohr
 	Old iron pipe
 Altes Fischernetz
 	Old fishing net
+Altes Gezähe
+	Old miner's tools
 Altes Heu
 	Old hay
 Altes Himmelbett
@@ -221,10 +243,14 @@ Altes Kupferrohr
 	Old copper pipe
 Altes Kupfersteigrohr
 	Old copper standpipe
+Altes Lagerregal
+	Old storage rack
 Altes Metallregal
 	Old metal shelf
 Altes Nähzeug
 	Old sewing things
+Altes Ruderboot
+	Old rowing boat
 Altes Schaukelpferd
 	Old rocking horse
 Altes Scheibenrad
@@ -237,6 +263,8 @@ Altes Strohdach
 	Aged thatched roof
 Altes Strohlager
 	Old straw bed
+Altes Theater
+	Old theater
 Altes Tischgeschirr
 	Old tableware
 Altes Tongeschirr
@@ -245,6 +273,8 @@ Altes Ventil
 	Old valve
 Altes Waschbrett
 	Old washboard
+Altes Weinregal
+	Old wine rack
 Altes Zapffass
 	Old tapped cask
 # {0} string.Join(", ", parts)
@@ -312,6 +342,10 @@ Anthrazit (im Gestein)
 	Anthracite (in rock)
 April
 	=
+aqueduct
+	=
+Aquädukt
+	Aqueduct
 Arapaima
 	=
 Archimedische Schraube
@@ -350,6 +384,8 @@ auf liegenden Stämmen von {0}
 	on fallen logs of {0}
 Aufgerolltes Seil
 	Coil of rope
+Aufgeschichtete Schädel
+	Stacked skulls
 Aufgeschlagenes Buch
 	Open book
 Aufgeschossenes Ankertau
@@ -431,6 +467,8 @@ Backen
 	Baking
 Backt:
 	Baking:
+Badehaus
+	Bathhouse
 # {0} Mats[m].Colour, {1} Mats[m].Celsius
 Bakterienmatte, {0} ({1} °C)
 	Bacterial mat, {0} ({1} °C)
@@ -491,6 +529,9 @@ Bemalte Vase
 # {0} name
 Bemooster Findling aus {0}
 	Mossy {0} boulder
+# {0} name
+Bemooster toter {0}stamm
+	Mossy dead {0} trunk
 # {0} name
 Bemooster {0}stamm
 	Mossy {0} log
@@ -627,6 +668,8 @@ Bock
 	Billy goat
 Boden
 	Ground
+Bogenreihe, die einmal Wasser quer durchs Land trug, streckenweise eingestürzt. Im Wasserhaus am Ende führt eine Leiter auf die Rinne und zu einer guten Truhe.
+	Row of arches that once carried water across the land, collapsed in places. In the water house at its end a ladder leads up to the channel and to a good chest.
 Bogenschütze
 	Archer
 Boot
@@ -922,6 +965,8 @@ Doktorfisch
 	Surgeonfish
 Doppelte Linie
 	Double line
+Dorfruine
+	Village ruin
 Dornspucker
 	Thorn spitter
 Drahtzieherei
@@ -1246,6 +1291,8 @@ farmland{0}
 	=
 Fass
 	Barrel
+Fasslager
+	Cask rack
 Februar
 	February
 Federbett
@@ -1402,6 +1449,9 @@ Forellenbarsch
 	Largemouth bass
 Formenständer
 	mold rack
+# {0} of
+Friedhofszaun aus {0}
+	{0} graveyard fence
 Frischherd
 	Finery hearth
 Frischling
@@ -1692,6 +1742,18 @@ Gomoku-Brett
 	Gomoku board
 Grabhügel
 	Burial mound
+Grabkranz
+	Grave wreath
+Grablicht
+	Grave light
+Grablicht (erloschen)
+	Grave light (extinguished)
+Grabplatte
+	Grave slab
+Grabstein
+	Gravestone
+Grabsteine, alte Bäume und ein Mausoleum hinter einem Zaun. Hier ist es friedlich; im Mausoleum steht eine gute Truhe.
+	Gravestones, old trees and a mausoleum behind a fence. It is peaceful here; a good chest stands in the mausoleum.
 Granit
 	Granite
 Granitquadern
@@ -1884,6 +1946,8 @@ Hase
 	Hare
 Haufen
 	Pile
+Haufen aus taubem Gestein
+	Heap of waste rock
 Haus
 	House
 Hautfarbe
@@ -2017,6 +2081,8 @@ Holzkohle
 	Charcoal
 Holzkohlehaufen
 	Charcoal pile
+Holzkreuz
+	Wooden cross
 Holzleiter
 	Wooden ladder
 Holzrinne
@@ -2180,6 +2246,12 @@ Kachel {0}/{1}/{2}
 # {0} animal, {1} NutritionName(nutrition)
 Kadaver ({0}, {1})
 	Carcass ({0}, {1})
+# {0} name
+Kahler {0}ast
+	Bare {0} branch
+# {0} name
+Kahler {0}stamm
+	Bare {0} trunk
 Kalb
 	Calf
 Kalk
@@ -2387,6 +2459,8 @@ Klinker
 	Clinker brick
 Klopfen
 	Knapping
+Klostergarten
+	Cloister garden
 Klotzbeute
 	Log hive
 Klüftling
@@ -2472,6 +2546,8 @@ Kreolen-Lippfisch
 	Creole wrasse
 Kreuz
 	Cross
+Kreuzgang um einen Garten mit Beeten, Brunnen und Bänken. Zwischen dem Unkraut wachsen noch Kräuter, Feldfrüchte und Blumen.
+	Cloister around a garden with beds, a fountain and benches. Herbs, crops and flowers still grow among the weeds.
 Krustenkorallen
 	Crust corals
 kräftig
@@ -2652,6 +2728,9 @@ Liane
 	Liana
 Lichtfühler
 	Light sensor
+# {0} name
+Liegender kahler {0}stamm
+	Fallen bare {0} log
 Liegender Metalltank
 	Horizontal metal tank
 # {0} name
@@ -3036,6 +3115,8 @@ oliv
 	olive
 Olivin
 	Olivine
+Opferschale mit Kerzen
+	Votive bowl with candles
 Orange
 	=
 orange
@@ -3327,6 +3408,8 @@ reife Beeren hängen 35 % länger
 	ripe berries stay on 35% longer
 Reihe alter Bücher
 	Row of old books
+Reihe alter Urnen
+	Row of old urns
 Reiher
 	Heron
 Reis
@@ -3405,6 +3488,8 @@ Riffhai
 # {0} RibbonColours[i].Name
 Riffrüschen, {0}
 	Reef ruffles, {0}
+Ringkreuz
+	Ringed cross
 Ringrute
 	Ringed rod
 rissig
@@ -3481,6 +3566,8 @@ Rostfahne, drei hoch
 	Rust streak, three high
 Rostige Eisentonne
 	Rusty iron drum
+Rostige Grubenlampe
+	Rusty miner's lamp
 Rostige Hängekette
 	Rusty hanging chain
 Rostige Laterne
@@ -3737,6 +3824,8 @@ Schmied
 	Blacksmith
 Schmiedeeisernes Gitter
 	Wrought-iron railing
+Schmiedeeisernes Kreuz
+	Wrought iron cross
 schmilzt nicht
 	does not melt
 Schmutz, oben
@@ -3996,6 +4085,8 @@ Sirohiziege
 	Sirohi goat
 Sitzendes Gerippe
 	Sitting skeleton
+Sitzreihen aus Stein im Halbrund um eine Bühne. Hinter der Bühnenwand liegen zwei Kammern, in einer steht eine Truhe.
+	Rows of stone seats in a half circle around a stage. Behind the stage wall are two chambers, one of them with a chest.
 Sojabohne
 	Soybean
 Solarzelle
@@ -4040,6 +4131,8 @@ Spirale
 	Spiral
 Spitzenflechte
 	Lace lichen
+Spitzer Grabstein
+	Pointed gravestone
 Spitzkegeliger Kahlkopf
 	Liberty cap
 Sprossenfenster
@@ -4115,8 +4208,13 @@ Steigrohr
 	Standpipe
 Stein
 	Stone
+# {0} of
+Steinbank aus {0}
+	{0} bench
 Steinbock
 	Ibex
+Steinbogen oder Holzgerüst über Fluss oder Schlucht, manchmal noch begehbar, manchmal in der Mitte eingestürzt. Eine Truhe steht an einem der Enden.
+	Stone arches or a wooden trestle across a river or gorge, sometimes still passable, sometimes collapsed in the middle. A chest stands at one of the ends.
 Steinerne Statue
 	Stone statue
 Steingeiß
@@ -4131,6 +4229,8 @@ Steinkohle
 	Hard coal
 Steinkreis
 	Stone circle
+Steinkreuz
+	Stone cross
 Steinpilz
 	Porcini
 Steinquadern
@@ -4147,6 +4247,8 @@ Steintafel mit Zeichen
 	Stone tablet with signs
 Steintisch
 	Stone table
+Steinurne
+	Stone urn
 Steinweg
 	Stone path
 Steinzaun
@@ -4274,6 +4376,8 @@ Säulenfuß
 	column base
 Säulengang
 	Colonnade
+Säulenhalle um ein Becken mit Fliesen, in dem noch Wasser steht. Im Nebenraum mit dem Ofen steht eine gute Truhe.
+	Columned hall around a tiled pool that still holds water. A good chest stands in the side room with the oven.
 Säulenkaktus
 	Column cactus
 Säulenkopf
@@ -4385,6 +4489,8 @@ Tote Tischkoralle
 	Dead table coral
 Totentrompete
 	Black trumpet
+Toter Baum
+	Dead tree
 Toter Glattschwamm
 	Dead smooth sponge
 Toter Kelchschwamm
@@ -4419,6 +4525,14 @@ Trocken
 	Dry
 Trockener Kadaver
 	Dry carcass
+Trockener Stamm
+	Dry log
+Trockener Stamm (liegend)
+	Dry log (lying)
+Trockener Stamm (Rest)
+	Dry log (rest)
+Trockenes Holz
+	Dry wood
 Trockengestell
 	Drying rack
 Trockenmauer
@@ -4465,6 +4579,8 @@ Uhrwerklampe
 	Clockwork lamp
 Umgefallener Kleiderständer
 	Toppled coat stand
+Umgekippte Grubenlore
+	Tipped mine cart
 Umgekippter Metallstuhl
 	Toppled metal chair
 Umgekippter Stuhl
@@ -4509,6 +4625,8 @@ verdichteter Erde
 	Packed earth
 Verdorben
 	Spoiled
+Verfallene Häuser um einen Platz mit Brunnen, mit Wegen, verwilderten Feldern und Mauerresten, gebaut aus dem, was die Gegend hergibt. In vielen Häusern steht noch eine Truhe.
+	Ruined houses around a square with a well, with paths, overgrown fields and remains of walls, built from whatever the region offers. Many houses still hold a chest.
 Verfallene Hütte
 	Ruined hut
 Verfallenes Bett
@@ -4531,6 +4649,8 @@ Verrostete Drahtzieherei
 	Rusted wire-drawing bench
 Verrostete Schiene
 	Rusted rail
+Verrosteter Friedhofszaun
+	Rusty graveyard fence
 Verrostetes Rohr
 	Rusted pipe
 Verschluss anpassen
@@ -4539,6 +4659,8 @@ Verschluss einsetzen
 	Fit the action
 Verschneit
 	Snowy
+Verschneite Hütte über einem Keller aus Eis, nur in Tundra und Firn. Unten lagern Fässer und eine gute Truhe.
+	Snowy hut above an ice cellar, only in tundra and firn. Barrels and a good chest are stored below.
 Verschneites Eis
 	Snow-covered ice
 Verschnürter Sack
@@ -4563,6 +4685,11 @@ Vertrockneter Mensch, sitzend
 	Dried-up human, sitting
 Verwelkte Kürbisranke
 	Withered pumpkin vine
+Verwitterte Grabtafel
+	Weathered grave tablet
+# {0} name
+Verwitterter {0}stumpf
+	Weathered {0} stump
 Verwittertes Grabkreuz
 	Weathered grave cross
 Verwittertes Händlerschild
@@ -4643,6 +4770,8 @@ Vorrat knapp
 	Stores low
 Vorratsgefäß
 	Storage jar
+Vorratslager im Eis
+	Ice store
 Vulkan
 	Volcano
 Wachstuchsack
@@ -4906,6 +5035,9 @@ Zahnrad-Galionsfigur aus {0}
 	{0} gear figurehead
 Zaumzeug
 	Bridle
+# {0} of
+Zaunpfeiler aus {0}
+	{0} fence pillar
 # {0} woods[w].Name
 Zauntor aus {0}
 	{0} fence gate
@@ -4993,6 +5125,8 @@ Zierat: Gelehrtenkram
 	Decor: scholar's things
 Zierat: Gerippe und Knochen
 	Decor: skeletons and bones
+Zierat: Grube, Gruft, Keller
+	Decor: mine, tomb, cellar
 Zierat: Händlerauslagen
 	Decor: trader displays
 Zierat: Ketten, Statuen, Gräber

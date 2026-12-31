@@ -23,7 +23,7 @@ public static class HandFed
 
     /// <summary>Gehört das hier hinein, auch wenn gerade kein Platz ist? Dann nimmt derselbe Klick nichts heraus.</summary>
     public static bool Belongs(ContainerKind kind, ItemStack held) => !held.IsEmpty && (kind == ContainerKind.Oven
-        ? held.Id == ItemIds.Firewood || Baking.Bakes(held.Id) || Hardening.WantsTemper(held) // Fertiges legt niemand zurück
+        ? DeadWoodItems.IsFirewood(held.Id) || Baking.Bakes(held.Id) || Hardening.WantsTemper(held) // Fertiges legt niemand zurück
         : Enumerable.Range(0, ContainerRules.SlotCount(kind)).Any(slot => ContainerRules.Accepts(kind, slot, held.Id)));
 
     /// <summary>

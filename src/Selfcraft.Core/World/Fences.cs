@@ -21,7 +21,7 @@ public static partial class BlockIds
 }
 
 /// <summary>Bauart eines Zauns und seines Tors.</summary>
-public enum FenceKind : byte { Wattle, Board, Rough, Bamboo, Stone, Iron }
+public enum FenceKind : byte { Wattle, Board, Rough, Bamboo, Stone, Iron, Grave }
 
 /// <summary>
 /// Zäune wie in Vintage Story: Flechtzaun, Bretterzaun und grober Zaun aus vielen Hölzern, Bambuszaun, Steinzaun und Eisenzaun. Alle verhalten
@@ -47,11 +47,11 @@ public static class Fences
     // ---------------- Kennungen ----------------
 
     /// <summary>Ist das ein Zaun, gleich welcher Art? Tore zählen nicht dazu (<see cref="Gates.IsFenceGate"/>).</summary>
-    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id) || MoreWoods.IsFence(id) || id == BlockIds.CoralFence;
+    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id) || MoreWoods.IsFence(id) || id == BlockIds.CoralFence || Graves.IsFence(id);
 
     /// <summary>Alle Zäune, der Flechtzaun zuerst, die Steinzäune je Gestein (<see cref="Content.StoneWalls"/>) zuletzt.</summary>
     public static IEnumerable<ushort> All => [BlockIds.WattleFence, .. Enumerable.Range(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom).Select(i => (ushort)i),
-        .. Content.StoneWalls.Fences, .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Fence), BlockIds.CoralFence];
+        .. Content.StoneWalls.Fences, .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Fence), BlockIds.CoralFence, .. Graves.Fences];
 
     /// <summary>Die Zauntore als Gegenstände, in der Reihenfolge der Zäune.</summary>
     public static IEnumerable<ushort> AllGates => [BlockIds.FenceGate, .. Enumerable.Range(0, (BlockIds.FenceGatesEnd - BlockIds.BoardGate) / Gates.FenceGateStates)
@@ -65,6 +65,7 @@ public static class Fences
             return id >= BlockIds.IronGate ? FenceKind.Iron : id >= BlockIds.BambooGate ? FenceKind.Bamboo : id >= BlockIds.RoughGate ? FenceKind.Rough
                 : id >= BlockIds.BoardGate ? FenceKind.Board : FenceKind.Wattle;
         if (Content.StoneWalls.IsFence(id) || id == BlockIds.CoralFence) return FenceKind.Stone;
+        if (Graves.IsFence(id)) return FenceKind.Grave; // Friedhofszaun und Zaunpfeiler
         return id switch
         {
             BlockIds.BambooFence => FenceKind.Bamboo,
@@ -95,7 +96,7 @@ public static class Fences
     /// <summary>Der Stamm einer Holzart (Stelle in <see cref="Trees.AllPlanks"/>).</summary>
     public static ushort LogOf(int wood) => Logs[wood];
 
-    /// <summary>Das Tor, das zu diesem Zaun gehört (als Gegenstand), oder 0: Der Steinzaun hat keins.</summary>
+    /// <summary>Das Tor, das zu diesem Zaun gehört (als Gegenstand), oder 0: Der Steinzaun hat keins, zum Friedhofszaun passt das Eisentor.</summary>
     public static ushort GateOf(ushort fence) => KindOf(fence) switch
     {
         FenceKind.Wattle => BlockIds.FenceGate,
@@ -135,6 +136,7 @@ public static class Fences
         FenceKind.Stone => (4, 0, 16),
         FenceKind.Rough => (1, 2, 15),
         FenceKind.Iron => (1, 1, 16),
+        FenceKind.Grave => (2, 0, 16),
         _ => (1, 1, 15),
     };
 
@@ -151,7 +153,7 @@ public static class Fences
         [.. Enum.GetValues<FenceKind>().Select(kind => Enumerable.Range(0, 16).Select(mask =>
         {
             var (half, from, to) = Panel(kind);
-            byte post = kind == FenceKind.Stone ? half : (byte)2, a = (byte)(8 + post), b = (byte)(8 - post), lo = (byte)(8 - half), hi = (byte)(8 + half);
+            byte post = kind == FenceKind.Stone ? half : kind == FenceKind.Grave ? (byte)4 : (byte)2, a = (byte)(8 + post), b = (byte)(8 - post), lo = (byte)(8 - half), hi = (byte)(8 + half);
             var boxes = new List<GateBox> { new(b, 0, b, a, 16, a) };
             foreach (var (y0, y1) in rails && kind == FenceKind.Rough ? RailsOfRough : [(from, to)])
             {

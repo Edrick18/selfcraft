@@ -146,6 +146,7 @@ public sealed partial class TerrainGenerator
         // Sandmeere wechseln mit Fels- und Kieswüste
         double field = SmoothStep(DuneFrom, DuneFull, dry) * SmoothStep(-0.14, 0.16, _hills.Noise(x / 420.0, 131.7, z / 420.0));
         if (field <= 0) return 0;
+        if (LandformAt(x, z) is { Kind: LandformKind.Needles or LandformKind.Marsh } form && (field *= 1 - form.Weight) <= 0) return 0; // nicht zwischen Felsnadeln und Wasserarmen
         double angle = Hashing.Unit(Seed, 7, 131, 7) * System.Math.PI * 2, cos = System.Math.Cos(angle), sin = System.Math.Sin(angle);
         double along = x * cos + z * sin, across = z * cos - x * sin;
         double warp = _hills.Noise(x / 150.0, 133.1, z / 150.0) * 46 + _hills.Noise(x / 48.0, 135.3, z / 48.0) * 7;

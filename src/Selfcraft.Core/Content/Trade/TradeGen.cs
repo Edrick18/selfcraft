@@ -99,8 +99,9 @@ public sealed partial class TerrainGenerator
             if (!InWorld(x, z) || CampSite(x, z, salt) is not var (type, ground)) continue;
             int rotation = (int)(Hashing.Unit(salt, cx, 3, cz) * 4);
             var kind = (TraderKind)(int)(Hashing.Unit(salt, cx, 5, cz) * TraderLists.All.Length);
-            var plan = StructurePlan.At(this, CampBuilds.Def(type, kind), x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
-            return new TradeCamp(cx, cz, type, kind, plan);
+            int look = (int)(Hashing.Unit(salt, cx, 6, cz) * CampBuilds.Looks);
+            var plan = StructurePlan.At(this, CampBuilds.Def(type, kind, look), x, z, ground, rotation, Hashing.Hash(salt, cx, 4, cz).GetHashCode());
+            return new TradeCamp(cx, cz, type, kind, plan, look);
         }
         return null;
     }
@@ -132,7 +133,7 @@ public sealed partial class TerrainGenerator
         heights.Sort();
         if (heights[0] <= Sea || heights[^1] - heights[0] > 3) return null;
         int ground = heights[12];
-        if (RiverAt(x, z).Edge < r + 8 || IsSwamp(x, z, ground) || !CampClear(x, z) || LakesNear(x, z, r + 4).Count > 0) return null;
+        if (RiverAt(x, z).Edge < r + 8 || IsSwamp(x, z, ground) || NeedlesAt(x, z) || !CampClear(x, z) || LakesNear(x, z, r + 4).Count > 0) return null;
         if (Hashing.Unit(salt, x, 7, z) < RuinShare) return (CampType.Ruin, ground);
         var zone = ZoneAt(x, z);
         if (zone is ClimateZone.Desert or ClimateZone.Savanna) return (CampType.Desert, ground);

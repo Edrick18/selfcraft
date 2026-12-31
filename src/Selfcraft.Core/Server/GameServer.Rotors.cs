@@ -143,7 +143,7 @@ public sealed partial class GameServer
             why = ""; // „ohne Segel“ sagt schon der Name
         else if (!Rotors.OpenSky(_world, p))
             why = "Steht still: kein freier Himmel.";
-        else if (own == 0 && Rotors.WindAt(_world) < 0.2)
+        else if (own == 0 && Rotors.WindAt(_world, p.X, p.Z) < 0.2)
             why = "Steht still: Flaute.";
         else
             why = $"Gibt {own} Kraft{(Rotors.Turbulent(_world, p, st) ? " (halbiert durch einen anderen Rotor)" : "")}.";

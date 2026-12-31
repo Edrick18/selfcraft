@@ -195,7 +195,7 @@ public static class FellingTests
                 }
                 for (int y = foot.Y; y <= top; y++) Assert.Equal(BlockIds.Air, w.GetBlock(foot.X, y, foot.Z), $"Stamm bei {foot} fällt ganz");
                 // Kein Laub und kein Ast hängt danach dort, wo der Baum stand, ohne an einem anderen Baum zu hängen
-                var left = fell.SelectMany(Around).Where(p => At(w, p) == log || At(w, p) == Trees.DefOf(log)!.Leaves).Distinct().ToList();
+                var left = fell.SelectMany(Around).Where(p => At(w, p) != BlockIds.Air).Where(p => At(w, p) == log || At(w, p) == Trees.DefOf(log)!.Leaves).Distinct().ToList();
                 foreach (var p in left)
                     Assert.True(HangsOn(w, p, log), $"bei {p} hängt ein Rest des Baums von {foot}");
             }

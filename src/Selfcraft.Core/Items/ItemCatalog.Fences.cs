@@ -12,6 +12,7 @@ public static partial class ItemCatalog
         (FenceKind.Rough, false) => BlockIds.RoughFence,
         (FenceKind.Rough, true) => BlockIds.RoughGate,
         (FenceKind.Stone, false) => BlockIds.StoneFence, // auch die je Gestein
+        (FenceKind.Grave, false) => Graves.Fence(0), // mit den Pfeilern
         _ => Gates.ItemOf(id),
     };
 
@@ -19,6 +20,7 @@ public static partial class ItemCatalog
     {
         ushort first = FenceEntry(id);
         if (first == BlockIds.StoneFence) return [first, .. Content.StoneWalls.Fences, BlockIds.CoralFence];
+        if (first == Graves.Fence(0)) return [first, .. Graves.Fences.Where(f => f != first)];
         int woods = Fences.KindOf(id) switch { FenceKind.Board => Fences.BoardWoods, FenceKind.Rough => Fences.RoughWoods, _ => 0 }, step = Gates.IsFenceGate(id) ? Gates.FenceGateStates : 1;
         var family = Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
         return Fences.KindOf(id) == FenceKind.Board ? family.Concat(Enumerable.Range(0, MoreWoods.FenceKinds).Select(age => Gates.IsFenceGate(id) ? MoreWoods.Gate(age) : MoreWoods.Fence(age))) : family; // dahinter die aus alten Brettern
@@ -31,6 +33,7 @@ public static partial class ItemCatalog
         (FenceKind.Rough, false) => "Grober Zaun",
         (FenceKind.Rough, true) => "Grobes Zauntor",
         (FenceKind.Stone, false) => "Steinzaun",
+        (FenceKind.Grave, false) => "Friedhofszaun",
         _ => ItemRegistry.Get(id).Name,
     };
 
@@ -53,6 +56,8 @@ public static partial class ItemCatalog
             FenceKind.Bamboo => "Zaun aus Bambusrohren, mit Seil gebunden",
             FenceKind.Stone => "Schmale Trockenmauer, die wie ein Zaun steht, aus gewöhnlichen Steinbrocken, einem bestimmten Gestein oder Korallenstücken; setzt du sie übereinander, liegen die Decksteine nur obenauf",
             FenceKind.Iron => "Zaun aus geschmiedeten Stäben, er brennt nicht",
+            FenceKind.Grave when Graves.IsPillar(id) => "Steinpfeiler mit Kugel für die Ecken und neben dem Tor eines Zauns",
+            FenceKind.Grave => "Eisenstäbe auf einem niedrigen Steinsockel, dazu passt das Eisentor",
             _ => "Zaun aus geflochtenen Ruten; mit Lehmputz wird daraus eine Wand",
         }) + ". Niemand springt hinüber, weder Mensch noch Tier. Verbindet sich mit allen Zäunen und Toren, mit Türen und Wänden";
 }

@@ -15,16 +15,20 @@ public static class FarRainTests
     private static ClimateMap WetEast(double temperature = 12, int reach = 2048) =>
         ClimateMap.Around(0, 0, reach, (_, x, _) => ClimateMap.Pack(temperature, x < 0 ? 0 : System.Math.Min(255, x * 255.0 / 800), WorldConstants.SeaLevel));
 
-    /// <summary>Eine Stunde im Mai, zu der die Wetterlage <paramref name="front"/> nahekommt.</summary>
-    private static GameCalendar When(float front)
+    private static readonly WeatherField Weathers = new(4711);
+
+    /// <summary>Ein Mittag, zu dem im Osten der Karte (nass) kräftiger Regen steht und im Westen (trocken) nicht einmal Wolken.</summary>
+    private static GameCalendar When()
     {
         var calendar = new GameCalendar(48, 9);
         for (int i = 0; i < 100_000; i++)
         {
             calendar.TotalDays = calendar.StartTime + i / 24.0;
-            if (System.Math.Abs(Weather.Front(calendar.TotalDays) - front) < 0.01f && calendar.HourOfDay is > 10 and < 14) return calendar;
+            if (calendar.HourOfDay is < 10 or > 14) continue;
+            float Front(int x, int z) => Weathers.Front(x, z, calendar.TotalDays);
+            if (Enumerable.Range(0, 8).All(k => Front(600 + 200 * k, 0) is > 0.7f and < 0.95f) && Enumerable.Range(0, 22).All(k => Front(-100 * k, 0) < 0.66f)) return calendar;
         }
-        throw new Exception($"keine Wetterlage {front}");
+        throw new Exception("keine solche Wetterlage");
     }
 
     [Test]
@@ -51,34 +55,33 @@ public static class FarRainTests
     public static void FieldRainsWhereTheServerRuleDoes()
     {
         var map = WetEast();
-        var calendar = When(0.78f);
-        float front = Weather.Front(calendar.TotalDays);
-        var field = RainField.Of(map, calendar, seasons: false, harshWinters: true, natural: true, WeatherForce.None);
+        var calendar = When();
+        var field = RainField.Of(map, Weathers, calendar, seasons: false, harshWinters: true, natural: true, WeatherForce.None);
         Assert.True(field.Any, "irgendwo regnet es");
         for (int gx = 0; gx < map.Size; gx += 4)
         {
             int x = map.OriginX + gx * map.Step;
             var (mean, rain, height) = map.At(gx, map.Size / 2);
-            var server = Weather.At(front, rain, Climate.Air(mean, height + 1, calendar, false, true));
+            var server = Weather.At(Weathers.Front(x, map.OriginZ + map.Size / 2 * map.Step, calendar.TotalDays), rain, Climate.Air(mean, height + 1, calendar, false, true));
             var here = field.Sample(x, map.OriginZ + map.Size / 2 * map.Step);
             Assert.True(System.Math.Abs(here.Rain - server.Precipitation) < 0.01f, $"bei {x}: {here.Rain} gegen {server.Precipitation}");
         }
         Assert.True(field.Sample(-1500, 0).Rain == 0 && field.Sample(-1500, 0).Cloud == 0, "im Trockenen nichts");
         Assert.True(field.Sample(1500, 0) is { Rain: > 0.3f, Snow: 0, Cloud: 1 }, "im Nassen Regen und Wolken");
 
-        var snow = RainField.Of(WetEast(-6), calendar, false, true, true, WeatherForce.None).Sample(1500, 0);
+        var snow = RainField.Of(WetEast(-6), Weathers, calendar, false, true, true, WeatherForce.None).Sample(1500, 0);
         Assert.True(snow is { Snow: 1, Rain: > 0.3f }, "bei Frost Schnee");
 
-        Assert.True(!RainField.Of(map, calendar, false, true, natural: false, WeatherForce.None).Any, "ohne natürliches Wetter klar");
-        Assert.True(RainField.Of(map, calendar, false, true, true, WeatherForce.Clear).Sample(1500, 0).Rain == 0, "klar erzwungen");
-        Assert.True(RainField.Of(map, calendar, false, true, false, WeatherForce.Rain).Sample(-1500, 0).Rain == 0.7f, "Regen erzwungen: überall");
+        Assert.True(!RainField.Of(map, Weathers, calendar, false, true, natural: false, WeatherForce.None).Any, "ohne natürliches Wetter klar");
+        Assert.True(RainField.Of(map, Weathers, calendar, false, true, true, WeatherForce.Clear).Sample(1500, 0).Rain == 0, "klar erzwungen");
+        Assert.True(RainField.Of(map, Weathers, calendar, false, true, false, WeatherForce.Rain).Sample(-1500, 0).Rain == 0.7f, "Regen erzwungen: überall");
     }
 
     [Test]
     public static void PanoramaPilesUpRainTowardsTheWetSide()
     {
-        var calendar = When(0.78f);
-        var field = RainField.Of(WetEast(), calendar, false, true, true, WeatherForce.None);
+        var calendar = When();
+        var field = RainField.Of(WetEast(), Weathers, calendar, false, true, true, WeatherForce.None);
         var p = new RainPanorama();
         p.Build(field, 0, 0, 2048, 4096);
         int east = RainPanorama.Azimuths / 4, west = 3 * RainPanorama.Azimuths / 4;
@@ -100,12 +103,12 @@ public static class FarRainTests
         Assert.True(hazy.Values[(last * RainPanorama.Azimuths + east) * 4] < At(east, last, 0) / 3, "bei kurzer Sicht verschwindet der ferne Regen");
 
         var cold = new RainPanorama();
-        cold.Build(RainField.Of(WetEast(-6), calendar, false, true, true, WeatherForce.None), 0, 0, 2048, 4096);
+        cold.Build(RainField.Of(WetEast(-6), Weathers, calendar, false, true, true, WeatherForce.None), 0, 0, 2048, 4096);
         int e = (last * RainPanorama.Azimuths + east) * 4;
         Assert.True(cold.Values[e + 2] > 0.99f * cold.Values[e], "Schnee");
 
         var dry = new RainPanorama();
-        dry.Build(RainField.Of(WetEast(), calendar, false, true, false, WeatherForce.None), 0, 0, 2048, 4096);
+        dry.Build(RainField.Of(WetEast(), Weathers, calendar, false, true, false, WeatherForce.None), 0, 0, 2048, 4096);
         Assert.Equal(0f, dry.Strongest, "nichts zu zeichnen");
         dry.Toward(p, 0.5f);
         Assert.True(System.Math.Abs(dry.Values[e] - At(east, last, 0) / 2) < 1e-4f, "gleitet halb heran");
@@ -191,11 +194,11 @@ public static class FarRainTests
             var calendar = a.Calendar;
             double days = 0;
             for (int i = 0; i < 100_000 && days == 0; i++)
-                if (System.Math.Abs(Weather.Front(calendar.TotalDays + i / 24.0) - 0.78f) < 0.01f) days = calendar.TotalDays + i / 24.0;
+                if (System.Math.Abs(server.WeatherField.Front(feet.X + 1500, feet.Z, calendar.TotalDays + i / 24.0) - 0.9f) < 0.02f) days = calendar.TotalDays + i / 24.0;
             server.SetTotalDaysForTest(days);
             Assert.Eventually(() => System.Math.Abs(a.Calendar.TotalDays - days) < 0.05, Pump, "Zeit gestellt");
 
-            var field = RainField.Of(map, a.Calendar, a.Rules.Seasons, a.Rules.HarshWinters, a.NaturalWeather, a.ForcedWeather);
+            var field = RainField.Of(map, a.WeatherField!, a.Calendar, a.Rules.Seasons, a.Rules.HarshWinters, a.NaturalWeather, a.ForcedWeather);
             var points = new List<(int X, int Z, int Height, float Rain)>();
             for (int gz = 2; gz < map.Size - 2; gz++)
             for (int gx = 2; gx < map.Size - 2; gx++)

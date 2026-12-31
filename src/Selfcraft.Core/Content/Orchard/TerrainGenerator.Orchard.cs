@@ -63,7 +63,7 @@ public sealed partial class TerrainGenerator
         if (finished.Height != h) return null;
         var (kind, top, _, _) = SurfaceOf(x, z, finished, drop);
         if (!Soil.CanPlant(top) || IsRedClay(x, z, finished, kind, top)) return null;
-        if (_structures.PlansNear(x, z, 4).Count > 0 || TradeCampNear(x, z, 4) is not null) return null;
+        if (_structures.PlansNear(x, z, 4).Count > 0 || TradeCampNear(x, z, 4) is not null || OverhangNear(x, z, 3) || DeadWoodAt(x, z)) return null;
         // nicht unter dem Dach eines großen Baums
         foreach (var (tx, tz, plan) in TreesIn(x - 7, z - 7, x + 7, z + 7))
         {

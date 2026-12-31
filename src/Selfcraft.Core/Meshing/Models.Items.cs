@@ -105,7 +105,7 @@ public static partial class Models
                     : Sleeping.Of(itemId) is { Epoch: > 0 } ? SleepItem(itemId)
                     : Stowage.IsLargeChest(itemId) ? LargeChestItem // Paket Chests: die ganze Truhe, nicht nur eine Hälfte
                     : WritingIds.IsSignpost(itemId) ? Block(WritingIds.Signpost)! // Paket Writing: die Blöcke mit Brettern ragen weit hinaus
-                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? NatureItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
+                    : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? NatureItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, Graves.IsPillar(itemId) ? 0 : 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId) || Nature.Is(itemId)) FitInBlock(m, 0.78f);

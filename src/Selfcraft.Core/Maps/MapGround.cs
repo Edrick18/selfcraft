@@ -50,7 +50,7 @@ public static class MapGround
                 : SnowLayers.Is(id) ? Seen.Snow
                 : BlockRegistry.IsLiquid(id) ? Seen.Liquid
                 : def.Material == BlockMaterial.Leaves || Trees.IsLog(id) ? Seen.Tree
-                : id >= BlockIds.DetailFrom && id < BlockIds.DetailFrom + BlockIds.DetailCount && !BlockIds.IsErratic(id) || BlockIds.IsRubble(id) ? Seen.Nothing // Geröll, Reisig, Stümpfe
+                : id >= BlockIds.DetailFrom && id < BlockIds.DetailFrom + BlockIds.DetailCount && !BlockIds.IsErratic(id) || BlockIds.IsRubble(id) || DeadWood.IsFallen(id) || DeadWood.IsStump(id) ? Seen.Nothing // Geröll, Reisig, Stümpfe
                 : def.Render is RenderKind.Invisible or RenderKind.Plant or RenderKind.Pebble or RenderKind.Torch or RenderKind.Workpiece ? Seen.Nothing
                 : def.Render == RenderKind.Model && def.Material is BlockMaterial.None or BlockMaterial.Plant ? Seen.Nothing
                 : Seen.Solid;

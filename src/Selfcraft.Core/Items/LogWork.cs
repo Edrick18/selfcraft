@@ -23,10 +23,13 @@ public static class LogWork
     /// <summary>Scheite aus einem Stamm. Kapok, Purpurherz und Ebenholz sind schwer zu spalten und geben eins weniger.</summary>
     public static int Firewood(ushort log) => (LaidLogs.IsPeeled(log) ? LaidLogs.LogOf(log) : log) is BlockIds.KapokLog or BlockIds.PurpleheartLog or BlockIds.EbonyLog ? 3 : 4;
 
+    /// <summary>Was die Scheite aus diesem Stamm sind: Ein abgestorbener Baum gibt trockenes Feuerholz.</summary>
+    public static ushort FirewoodOf(ushort log) => log == DeadWood.DryLog ? DeadWoodItems.DryFirewood : ItemIds.Firewood;
+
     /// <summary>Was sich mit dem Stück in der Hand aus diesem Stamm (Gegenstand) machen lässt, null: nichts. Kurbel- und Kettensäge sägen, auch wenn sie als Beile zählen.</summary>
     public static Cut? Of(ItemStack held, ushort log) =>
         Boards.IsSaw(held) ? Boards.OfLog(log) is > 0 and var board ? new Cut(true, board, Boards.PerLog) : null
-        : ItemRegistry.Tool(held)?.Kind == ToolKind.Axe ? new Cut(false, ItemIds.Firewood, Firewood(log)) : null;
+        : ItemRegistry.Tool(held)?.Kind == ToolKind.Axe ? new Cut(false, FirewoodOf(log), Firewood(log)) : null;
 
     /// <summary>
     /// Sekunden von Hieb zu Hieb oder Brett zu Brett: mit dem Steinbeil gut zwei Sekunden für einen Stamm, mit der Kupfersäge gut vier, mit besserem Werkzeug schneller.
@@ -59,7 +62,7 @@ public static class LogWork
         ushort log = LaidLogs.ItemOf(Start(id));
         if (log == 0 || LaidLogs.IsCut(id)) return 0;
         if (!BlockRegistry.Get(world.GetBlock(pos.X, pos.Y + 1, pos.Z)).Replaceable) return 0;
-        if (LaidLogs.IsWorked(id) || LaidLogs.Lies(id) || BlockIds.IsFallenLog(id) || ShroomLogs.Is(id)) return log;
+        if (LaidLogs.IsWorked(id) || LaidLogs.Lies(id) || BlockIds.IsFallenLog(id) || DeadWood.IsFallen(id) || ShroomLogs.Is(id)) return log;
         foreach (var (x, y, z) in ((int, int, int)[])[(0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)])
             if (Trees.IsAnyLog(world.GetBlock(pos.X + x, pos.Y + y, pos.Z + z)) && !LaidLogs.IsWorked(world.GetBlock(pos.X + x, pos.Y + y, pos.Z + z))) return 0;
         return log;
@@ -86,6 +89,7 @@ public static class LogWork
             ushort drop = WildWood.Look((id - BlockIds.FallenLog0) / 4).Drop;
             return LaidLogs.CanLay(drop) ? LaidLogs.Worked(LaidLogs.Laid(drop, (id - BlockIds.FallenLog0) % 2 == 1 ? LaidLogs.AlongZ : LaidLogs.AlongX)) : (ushort)0;
         }
+        if (DeadWood.IsFallen(id)) return (ushort)(DeadWood.DryRest + ((id - DeadWood.Fallen0) % 2 == 1 ? LaidLogs.AlongZ : LaidLogs.AlongX));
         if (ShroomLogs.Is(id)) id = ShroomLogs.Whole(id); // Kerben hindern Beil und Säge nicht
         return LaidLogs.Is(id) || LaidLogs.IsWorked(id) || Trees.IsPlacedLog(id) ? LaidLogs.Worked(id) : (ushort)0;
     }
@@ -110,7 +114,7 @@ public static class LogWork
         ushort log = LaidLogs.LogOf(worked);
         if (LaidLogs.PeelStage(shape) > 0) return [new ItemStack(log, 1)];
         if (shape is not null && LaidLogs.IsSawn(shape, LaidLogs.AxisOf(worked)) && Boards.OfLog(log) is > 0 and var board) return [new ItemStack(board, LaidLogs.Left(shape))];
-        return Split(new Cut(false, ItemIds.Firewood, Firewood(log)), log, LaidLogs.Left(shape));
+        return Split(new Cut(false, FirewoodOf(log), Firewood(log)), log, LaidLogs.Left(shape));
     }
 
     private static IEnumerable<ItemStack> Split(Cut cut, ushort log, int left)
@@ -134,6 +138,10 @@ public static class LogWork
             yield return new ProcessRecipe(ContainerKind.GroundStorage, log, ItemIds.Firewood, OutputCount: Firewood(log), Needs: ItemIds.StoneAxe, Place: "Am Stamm", Deed: "spalten",
                 Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen und die rechte Maustaste halten: Jeder Hieb gibt ein Scheit. "
                       + (log == BlockIds.Log ? "Das geht mit fast allen Hölzern." : "Kapok, Purpurherz und Ebenholz geben eins weniger."));
+        yield return new ProcessRecipe(ContainerKind.GroundStorage, DeadWood.DryLog, DeadWoodItems.DryFirewood, OutputCount: DeadWoodItems.FirewoodPerLog, Needs: ItemIds.StoneAxe, Place: "Am Stamm", Deed: "spalten",
+            Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), das Beil in die Hand nehmen und die rechte Maustaste halten: Jeder Hieb gibt ein Scheit.");
+        yield return new ProcessRecipe(ContainerKind.GroundStorage, DeadWood.DryLog, Boards.OfLog(DeadWood.DryLog), OutputCount: Boards.PerLog, Needs: Boards.SawOf(Metal.Copper), Place: "Am Stamm", Deed: "sägen",
+            Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), eine Säge in die Hand nehmen und die rechte Maustaste halten: Sie schneidet ein Brett nach dem anderen ab.");
         foreach (var wood in Sawable())
             yield return new ProcessRecipe(ContainerKind.GroundStorage, wood.Key, Boards.OfLog(wood.Key), OutputCount: Boards.PerLog, Needs: Boards.SawOf(Metal.Copper), Place: "Am Stamm", Deed: "sägen",
                 Note: "Den Stamm hinlegen (mit Umschalt liegt er längs), eine Säge in die Hand nehmen und die rechte Maustaste halten: Sie schneidet ein Brett nach dem anderen ab.");
@@ -159,5 +167,9 @@ public static class LogWork
     public static IEnumerable<CraftRecipe> CrafterRecipes() => Recipes.Variants(Recipes.AnyLog, false).Distinct().GroupBy(Firewood).OrderByDescending(g => g.Key)
         .Select(g => new CraftRecipe(new Recipe(91, new ItemStack(ItemIds.Firewood, g.Key), [Recipes.AnyLog], ToolKind.Axe), ItemIds.Firewood, [new CraftNeed(0, 1, Recipes.AnyLog, [.. g])]))
         .Concat(Sawable().Select(w => (Log: w.Key, Board: Boards.OfLog(w.Key), All: w.ToArray())).Select(w =>
-            new CraftRecipe(new Recipe(SawRecipe + Boards.WoodOf(w.Board), new ItemStack(w.Board, Boards.PerLog), [w.Log], ToolKind.Saw), w.Board, [new CraftNeed(0, 1, w.Log, w.All)])));
+            new CraftRecipe(new Recipe(SawRecipe + Boards.WoodOf(w.Board), new ItemStack(w.Board, Boards.PerLog), [w.Log], ToolKind.Saw), w.Board, [new CraftNeed(0, 1, w.Log, w.All)])))
+        .Append(OfDryLog(0, DeadWoodItems.DryFirewood, DeadWoodItems.FirewoodPerLog, ToolKind.Axe)).Append(OfDryLog(1, Boards.OfLog(DeadWood.DryLog), Boards.PerLog, ToolKind.Saw));
+
+    private static CraftRecipe OfDryLog(int n, ushort made, int count, ToolKind tool) =>
+        new(new Recipe(DeadWoodItems.FirstRecipe + n, new ItemStack(made, count), [DeadWood.DryLog], tool), made, [new CraftNeed(0, 1, DeadWood.DryLog, [DeadWood.DryLog])]);
 }

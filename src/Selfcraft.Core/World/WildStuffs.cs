@@ -71,7 +71,7 @@ public static class WildStuffs
         log is BlockIds.PineLog or BlockIds.AcaciaLog && Hashing.Unit(seed + 0x4a72, x, y, z) < ResinShare ? log == BlockIds.PineLog ? BlockIds.ResinLog : MoreWoods.AcaciaResin : log;
 
     /// <summary>Der gewöhnliche Stamm dahinter: Harz ändert nichts daran, zu welchem Baum er gehört.</summary>
-    public static ushort PlainLog(ushort id) => !IsResinLog(id) ? id : id is BlockIds.ResinLog or BlockIds.ResinLogPicked ? BlockIds.PineLog : BlockIds.AcaciaLog;
+    public static ushort PlainLog(ushort id) => !IsResinLog(id) ? DeadWood.Plain(id) : id is BlockIds.ResinLog or BlockIds.ResinLogPicked ? BlockIds.PineLog : BlockIds.AcaciaLog;
 
     /// <summary>
     /// Kachel des Harzes auf Seite <paramref name="f"/> (0 oben, 1 unten, dann die vier Seiten), 0 keine. Es sitzt auf zwei gegenüberliegenden Seiten, damit man

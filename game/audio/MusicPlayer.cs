@@ -21,10 +21,11 @@ public partial class MusicPlayer : Node
 
     private readonly GameClient _client;
     private readonly Conductor _conductor = new(new Random());
-    private AudioStreamPlayer _voice = null!;
+    private AudioStreamPlayer _voice = null!, _old = null!; // die zweite Stimme trägt beim Übergang das alte Stück hinaus
     private Task<AudioStreamOggVorbis?>? _reading;
     private Tune? _tune;
-    private double _under, _part = -1;
+    private double _under, _part = -1, _oldPart = -1, _look;
+    private Below _below;
 
     public MusicPlayer(GameClient client) => _client = client;
 
@@ -38,6 +39,10 @@ public partial class MusicPlayer : Node
 
     /// <summary>Wie viel von draußen zu hören ist, 0 bis 1 (<see cref="Hearing.Outside"/>).</summary>
     public required Func<float> Outside { get; init; }
+
+    /// <summary>Für den Probelauf: wo unter der Erde man steht, und ob das alte Stück beim Übergang noch klingt.</summary>
+    public Below Below => _below;
+    public bool Blending => _old.Playing;
 
     /// <summary>Ein Radio in der Nähe spielt schon: Dieses Stück blendet aus, und es beginnt keines.</summary>
     public Func<bool>? Quiet { get; init; }
@@ -60,7 +65,11 @@ public partial class MusicPlayer : Node
     /// <summary>Im laufenden Stück vorspulen.</summary>
     public void SeekForTest(double seconds) => _voice.Seek((float)seconds);
 
-    public override void _Ready() => AddChild(_voice = new AudioStreamPlayer { Bus = AudioBuses.Music });
+    public override void _Ready()
+    {
+        AddChild(_voice = new AudioStreamPlayer { Bus = AudioBuses.Music });
+        AddChild(_old = new AudioStreamPlayer { Bus = AudioBuses.Music });
+    }
 
     /// <summary>Was die Welt meldet: Angriffe in der Nähe vertreiben die Musik.</summary>
     public void Hear(ClientEvent e)
@@ -82,10 +91,24 @@ public partial class MusicPlayer : Node
     {
         if (!Arrived()) return;
         _under = Underwater() ? _under + delta : 0;
+        if ((_look -= delta) <= 0)
+        {
+            _look = 1;
+            _below = Underground.Of(_client.World, (Listener() + new Vec3d(0, 1.6, 0)).ToBlockPos(), Outside());
+        }
         _conductor.Step(delta, GameSettings.MusicVolume > 0 && GameSettings.Volume > 0, _client.IsDead || _under > Dive || Storm() || Quiet?.Invoke() == true,
-            Outdoors.At(_client.Calendar, _client.Stats?.Temperature ?? 15, _client.Weather.Precipitation, 0), Cover(), Outside());
+            Outdoors.At(_client.Calendar, _client.Stats?.Temperature ?? 15, _client.Weather.Precipitation, 0), Cover(), Outside(), _below);
 
-        if (_conductor.Playing != _tune) Begin(_conductor.Playing);
+        if (_conductor.Playing != _tune)
+        {
+            if (_conductor.Leaving is { } leaving && leaving == _tune && _voice.Playing)
+            {
+                Clear(_old);
+                (_voice, _old) = (_old, _voice);
+                (_part, _oldPart) = (-1, -1);
+            }
+            Begin(_conductor.Playing);
+        }
         else if (_reading is { IsCompleted: true } done)
         {
             _reading = null;
@@ -98,6 +121,8 @@ public partial class MusicPlayer : Node
         }
         else if (_tune is not null && _reading is null && !_voice.Playing) _conductor.Ended(); // zu Ende gespielt
 
+        if (_conductor.Leaving is null) Clear(_old);
+        else if (_oldPart != _conductor.LeavingPart) _old.VolumeDb = Music.Db(_oldPart = _conductor.LeavingPart);
         if (_part == _conductor.Part) return;
         _voice.VolumeDb = Music.Db(_part = _conductor.Part);
     }
@@ -108,7 +133,8 @@ public partial class MusicPlayer : Node
 
     private void Begin(Tune? tune)
     {
-        Clear();
+        _reading = null;
+        Clear(_voice);
         _tune = tune;
         if (tune is not { } next) return;
         Read++;
@@ -133,14 +159,18 @@ public partial class MusicPlayer : Node
         return stream;
     }
 
-    private void Clear()
+    private static void Clear(AudioStreamPlayer voice)
     {
-        _reading = null;
-        if (_voice.Stream is not { } stream) return;
-        _voice.Stop();
-        _voice.Stream = null;
+        if (voice.Stream is not { } stream) return;
+        voice.Stop();
+        voice.Stream = null;
         stream.Dispose();
     }
 
-    public override void _ExitTree() => Clear();
+    public override void _ExitTree()
+    {
+        _reading = null;
+        Clear(_voice);
+        Clear(_old);
+    }
 }

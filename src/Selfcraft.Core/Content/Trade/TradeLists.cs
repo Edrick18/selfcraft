@@ -55,7 +55,7 @@ public static class TraderLists
             W("seed_pine", 2, 4, 4), W("seed_redwood", 1, 2, 8), W("seed_kapok", 1, 2, 8), W("flax_seeds", 4, 2, 4), W("cabbage_seeds", 2, 2, 6),
             W("parsnip_seeds", 4, 2, 4), W("compost", 8, 4, 4), W("cheese", 4, 1, 10), W("smoked_cheese", 4, 1, 8),
             // Zierat: die eigenen Auslagen und was dazu passt
-            W("clutter_ware_crops", 1, 1, 5), W("clutter_ware_seeds", 1, 1, 4), W("clutter_clay_dishes", 1, 2, 2),
+            W("clutter_ware_crops", 1, 1, 5), W("clutter_ware_seeds", 1, 1, 4), W("clutter_clay_dishes", 1, 2, 2), W("clutter_handcart", 1, 1, 6), W("clutter_wine_rack", 1, 1, 6),
         ],
         [
             W("bronze_hoe", 1, 1, 5), W("bronze_knife", 1, 1, 6), W("bronze_scythe", 1, 1, 6), W("linen_bag", 1, 2, 1), W("skep", 1, 1, 1),
@@ -135,7 +135,7 @@ public static class TraderLists
             W("peat_piece", 16, 4, 2), W("linen", 2, 4, 6), W("salt_lump", 16, 12, 3), W("potash", 10, 4, 3), W("resin", 2, 5, 2), W("sewing_kit", 1, 2, 3.5),
             W("copper_nails", 2, 2, 2), W("fire_clay", 16, 5, 2),
             // Zierat: die eigenen Auslagen und was dazu passt
-            W("clutter_ware_ores", 1, 1, 6), W("clutter_ware_hides", 1, 1, 5), W("clutter_pelt_stack", 1, 2, 4),
+            W("clutter_ware_ores", 1, 1, 6), W("clutter_ware_hides", 1, 1, 5), W("clutter_pelt_stack", 1, 2, 4), W("clutter_mine_cart", 1, 1, 9), W("clutter_hand_truck", 1, 2, 4), W("clutter_cask_rack", 1, 1, 7),
         ],
         [
             W("metal_parts", 1, 4, 2),
@@ -160,7 +160,7 @@ public static class TraderLists
             W("clutter_awning_red", 1, 4, 3), W("clutter_awning_blue", 1, 4, 3), W("clutter_barrel_big", 1, 2, 4), W("clutter_crate_stack", 1, 2, 3),
             // Paket Homeware: Bildteppiche (Vintage Story: smallcarpet beim Möbel- und beim Luxushändler), ein Hocker
             W("carpet_small_black", 1, 2, 5), W("carpet_small_blue", 1, 2, 5), W("carpet_small_brown", 1, 2, 4), W("carpet_small_turquoise", 1, 2, 5), W("pouf_red", 1, 2, 3),
-            W("clutter_ware_furniture", 1, 1, 7), W("clutter_ware_lamps", 1, 1, 8), W("clutter_crib", 1, 1, 5), W("clutter_rocking_horse", 1, 1, 6), W("clutter_wall_hooks", 1, 2, 3),
+            W("clutter_ware_furniture", 1, 1, 7), W("clutter_ware_lamps", 1, 1, 8), W("clutter_crib", 1, 1, 5), W("clutter_rocking_horse", 1, 1, 6), W("clutter_wall_hooks", 1, 2, 3), W("clutter_storage_rack", 1, 1, 6),
         ],
         [
             W("glass_block", 8, 5, 1), W("glass_pane", 8, 5, 1), W("glass", 8, 5, 1), W("chandelier", 1, 1, 10), W("rug_blue", 1, 1, 6),
@@ -210,7 +210,7 @@ public static class TraderLists
             W("armor_forearms_leather_leather", 1, 2, 4), W("fur_boots", 1, 2, 6), W("straw_bed", 1, 1, 1), W("salt_lump", 16, 12, 3), W("lime", 16, 12, 2),
             W("bronze_round_shield", 1, 1, 10), W("bronze_tower_shield", 1, 1, 13), W("shield_leather_brown_iron", 1, 1, 9), W("shield_oak_bronze", 1, 1, 6), W("sewing_kit", 1, 2, 3.5), W("leather_bracers", 1, 1, 2), W("bronze_armlet", 1, 1, 3),
             // Zierat: die eigenen Auslagen und was dazu passt
-            W("clutter_ware_weapons", 1, 1, 8), W("clutter_ware_travel", 1, 1, 5), W("clutter_rope_heap", 1, 2, 2), W("clutter_oars", 1, 1, 3),
+            W("clutter_ware_weapons", 1, 1, 8), W("clutter_ware_travel", 1, 1, 5), W("clutter_rope_heap", 1, 2, 2), W("clutter_oars", 1, 1, 3), W("clutter_rowboat", 1, 1, 10), W("clutter_pit_lamp", 1, 2, 5),
         ],
         [
             W("tool_belt", 1, 1, 6), W("cordage", 8, 2, 1), W("feather", 32, 2, 1), W("charcoal", 12, 4, 1), W("leather", 2, 5, 1), W("loaf", 8, 5, 1),
@@ -229,7 +229,7 @@ public static class TraderLists
             // Fundstücke aus den Ruinen
             W("explore_jar_supply", 1, 4, 8), W("explore_jar_craft", 1, 4, 6), W("explore_jar_ore", 1, 4, 6), W("explore_jar_tool", 1, 4, 6), W("explore_jar_farm", 1, 4, 6),
             W("clutter_amphora", 1, 2, 4), W("clutter_tablet_stone", 1, 1, 6), W("clutter_tablet_clay", 1, 2, 4), W("clutter_scrolls", 1, 2, 4), W("clutter_astrolabe", 1, 1, 9),
-            W("clutter_skeleton", 1, 1, 3), W("clutter_chain_pile", 1, 2, 2), W("clutter_grave_cross", 1, 1, 4),
+            W("clutter_skeleton", 1, 1, 3), W("clutter_chain_pile", 1, 2, 2), W("clutter_grave_cross", 1, 1, 4), W("clutter_urn", 1, 2, 5), W("clutter_sarcophagus", 1, 1, 12), W("clutter_votive_bowl", 1, 2, 5),
             W("clutter_ware_treasure", 1, 1, 10), W("clutter_ware_maps", 1, 1, 9), W("clutter_bottles", 1, 2, 4), W("clutter_anchor", 1, 1, 7), W("clutter_ship_wheel", 1, 1, 8), W("clutter_sundial_diptych", 1, 1, 8), W("clutter_whale_vertebra", 1, 1, 5),
         ],
         [

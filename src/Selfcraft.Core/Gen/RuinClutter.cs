@@ -175,7 +175,7 @@ public static partial class RuinClutter
         Put(lean, ClutterSpot.Lean, Quota(LeanShare, 1411));
         Put(floor, ClutterSpot.Floor, count);
         // Vertrocknete Kadaver und altes Heu (Gruppe Natur), wenige und zusätzlich: Über einen Kadaver tritt man hinweg, ein Ballen liegt nur, wo er keinem im Weg ist
-        int beasts = Quota(CarcassShare, 1412), bales = Quota(HayShare, 1413);
+        int beasts = plan.Def.Calm ? 0 : Quota(CarcassShare, 1412), bales = Quota(HayShare, 1413);
         foreach (var spot in floor.OrderByDescending(s => s.Roll).ThenBy(s => plan.Local(s.Pos.X, s.Pos.Z)).ThenBy(s => s.Pos.Y))
         {
             if (beasts + bales <= 0) break;

@@ -124,6 +124,7 @@ public partial class WeatherRenderer : Node3D
             },
         };
         AddChild(_bolt);
+        ReadyHail(); // WeatherRenderer.Hail.cs
     }
 
     /// <summary>Ein Block hat sich geändert: seine Säule in der Deckkarte neu bestimmen.</summary>
@@ -189,6 +190,7 @@ public partial class WeatherRenderer : Node3D
         Sheltered = above > 0.5f;
         Roof = Math.Max(0, above);
 
+        StepHail(dt, w, light, coverOrigin, o);
         StepLightning(dt, camera, w.Thunder && Precipitation > 0.4f);
     }
 

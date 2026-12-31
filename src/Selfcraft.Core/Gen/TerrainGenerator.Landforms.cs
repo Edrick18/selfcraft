@@ -12,6 +12,8 @@ public enum LandformKind : byte
     Karst,   // Felstürme mit Grün obendrauf
     Rolling, // sanfte Rundhügel
     Alpine,  // Hochgebirge mit Graten und Tälern
+    Needles, // Gruppen hoher, schmaler Felsnadeln (TerrainGenerator.Needles.cs)
+    Marsh,   // großer Sumpf mit Wasserarmen (TerrainGenerator.Marsh.cs)
 }
 
 /// <summary>
@@ -34,12 +36,12 @@ public sealed partial class TerrainGenerator
         FormShares =
         [
             (LandformKind.Mesa, 0.12), (LandformKind.Canyon, 0.11), (LandformKind.Plain, 0.17), (LandformKind.Karst, 0.125),
-            (LandformKind.Rolling, 0.13), (LandformKind.Alpine, 0.015),
+            (LandformKind.Rolling, 0.13), (LandformKind.Alpine, 0.015), (LandformKind.Needles, 0.06), (LandformKind.Marsh, 0.075), // nehmen nur vom gewöhnlichen Land
         ],
         RangeShares =
         [
             (LandformKind.Mesa, 0.12), (LandformKind.Canyon, 0.11), (LandformKind.Plain, 0.02), (LandformKind.Karst, 0.02),
-            (LandformKind.Rolling, 0.03), (LandformKind.Alpine, 0.56),
+            (LandformKind.Rolling, 0.03), (LandformKind.Alpine, 0.56), (LandformKind.Needles, 0.04),
         ];
 
     private readonly SlopeNoise _form;
@@ -139,6 +141,8 @@ public sealed partial class TerrainGenerator
             LandformKind.Plain => PlainHeight(x, z, common, w),
             LandformKind.Karst => KarstHeight(x, z, common, w),
             LandformKind.Rolling => RollingHeight(x, z, common, w),
+            LandformKind.Needles => NeedlesHeight(x, z, common, w),
+            LandformKind.Marsh => MarshHeight(x, z, common, w),
             _ => AlpineHeight(x, z, common, w),
         };
     }

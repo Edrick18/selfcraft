@@ -16,7 +16,8 @@ public static class RuinChests
 
     public static bool Is(ushort id) => id >= BlockIds.RuinChestFrom && id < BlockIds.RuinChestFrom + Count;
 
-    public static ushort Id(Epoch epoch, bool rich) => (ushort)(BlockIds.RuinChestFrom + (int)epoch * 2 + (rich ? 1 : 0));
+    /// <summary>Die Truhe dieser Epoche. Weit draußen reicht die Epoche über die letzte mit Truhen hinaus: Dort steht die jüngste.</summary>
+    public static ushort Id(Epoch epoch, bool rich) => (ushort)(BlockIds.RuinChestFrom + System.Math.Min((int)epoch, EpochCount - 1) * 2 + (rich ? 1 : 0));
 
     public static Epoch EpochOf(ushort id) => (Epoch)((id - BlockIds.RuinChestFrom) / 2);
 

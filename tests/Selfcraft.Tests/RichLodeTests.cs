@@ -43,7 +43,7 @@ public static class RichLodeTests
                         if (Grows(old) is { } was) before[was] = before.GetValueOrDefault(was) + 1;
                         if (Grows(now) is { } ore) after[ore] = after.GetValueOrDefault(ore) + 1;
                         if (old == now) continue;
-                        if (BlockRegistry.IsLoose(old) && now == BlockIds.Air) continue; // lose Steine liegen nur auf ihrem Fels, nicht auf dem Erz, das ihn ersetzt
+                        if ((BlockRegistry.IsLoose(old) || BlockIds.IsRubble(old)) && now == BlockIds.Air) continue; // lose Steine liegen nur auf ihrem Fels, nicht auf dem Erz, das ihn ersetzt
                         // auch ein Erz aus dem Paket Ores darf weichen: Das Lager war zuerst da, dort legt das Paket nichts mehr hin
                         if (!(BlockRegistry.IsRock(old) || Selfcraft.Core.Content.OreIds.IsOreBlock(old)) || Grows(now) is null) wrong.Add($"{seed}, {pos} {x} {y} {z}: {BlockRegistry.Get(old).Name} -> {BlockRegistry.Get(now).Name}");
                         // jede 40. gewachsene Stelle: sagt die Auskunft über einen einzelnen Block dasselbe?

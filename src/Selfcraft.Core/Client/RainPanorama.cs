@@ -7,7 +7,7 @@ namespace Selfcraft.Core.Client;
 /// Regen, Schnee und Regenwolke bis dorthin vor dem Auge liegen (aufsummiert, als Trübung). Der Zeichner liest nur noch die Stelle ab, an
 /// der sein Blick endet: am Gelände, an der Wolkenunterkante oder ganz draußen. So kostet das Bild fast nichts, gerechnet wird selten.
 /// </summary>
-public sealed class RainPanorama
+public sealed partial class RainPanorama
 {
     public const int Azimuths = 256, Rings = 64;
 
@@ -105,6 +105,7 @@ public sealed class RainPanorama
             strongest = System.Math.Max(strongest, System.Math.Max(rain, cloud));
         }
         Strongest = strongest;
+        BuildWall(field, x, z);
     }
 
     /// <summary>Gleitet um den Anteil <paramref name="share"/> auf <paramref name="fresh"/> zu, damit nichts springt.</summary>
@@ -119,5 +120,6 @@ public sealed class RainPanorama
             if (i % 4 is 0 or 3 && v > strongest) strongest = v;
         }
         Strongest = strongest < 0.002f ? 0 : strongest;
+        WallToward(fresh, share);
     }
 }

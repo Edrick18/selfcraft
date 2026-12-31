@@ -12,7 +12,8 @@ public enum CampType : byte { Forest, Water, Desert, Cold, Ruin, Plains }
 /// Das Lager eines Händlers: seine Zelle im Raster (<see cref="TradeGrid"/>), Bauart, Händlerart und der Bau als <see cref="StructurePlan"/>.
 /// Alles folgt aus Startzahl und Gelände; gespeichert wird nur, was sich ändert (Kasse, Waren).
 /// </summary>
-public sealed record TradeCamp(int CellX, int CellZ, CampType Type, TraderKind Kind, StructurePlan Plan)
+/// <param name="Look">Fassung der Bauart, 0 bis <see cref="CampBuilds.Looks"/> − 1.</param>
+public sealed record TradeCamp(int CellX, int CellZ, CampType Type, TraderKind Kind, StructurePlan Plan, int Look = 0)
 {
     /// <summary>Halbe Kantenlänge der Fläche, auf der das Lager steht und in der man nichts anrührt.</summary>
     public const int Radius = 8;
@@ -407,8 +408,8 @@ public static partial class CampBuilds
         Fire(c, 5, 1);
         LampPost(c, 4, 1, 4);
         LampPost(c, -4, 1, 4);
-        Thing(c, -5, 1, -2, "wheel_solid", 1);
-        Thing(c, -5, 1, 0, "wheel_solid", 1);
+        Thing(c, -5, 1, -2, "wheel_solid", 3);
+        Thing(c, -5, 1, 0, "wheel_solid", 3);
         Thing(c, 2, 1, -4, "sack");
         Thing(c, -2, 1, -4, "crate_stack");
         Thing(c, 5, 1, -2, "pottery_stand", 3);

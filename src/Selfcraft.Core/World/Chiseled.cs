@@ -91,7 +91,7 @@ public static class Chiseled
         int i = System.Array.IndexOf(Materials, material);
         if (i >= 0) return IdAt(i);
         if (MoreCuts.IsPart(material)) return Of(Shapes.MaterialOf(material)); // Treppe, Halbblock
-        if (LaidLogs.IsWorked(material) || LaidLogs.IsPeeled(material) || ShroomLogs.Is(material)) return 0; // was Beil und Säge übrig ließen, zählt nach seiner Größe; der geschälte Stamm bleibt ganz
+        if (LaidLogs.IsWorked(material) || LaidLogs.IsPeeled(material) || ShroomLogs.Is(material) || DeadWood.Is(material)) return 0; // was Beil und Säge übrig ließen, zählt nach seiner Größe; der geschälte Stamm bleibt ganz
         return !Trees.IsPlacedLog(material) ? (ushort)0 : Of(Trees.DefOf(material)!.Log);
     }
 

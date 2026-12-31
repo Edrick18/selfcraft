@@ -86,7 +86,7 @@ public sealed partial class GameServer
             e.Loot.Insert(held.WithCount(1));
             s.Inventory.TakeOne(s.Inventory.Selected);
             SendInventory(s);
-            EmitSound(Trees.IsLog(held.Id) || held.Id == ItemIds.Firewood ? Sound.BreakWood : Sound.BreakGravel, door, 0.7f, 1.15f);
+            EmitSound(Trees.IsLog(held.Id) || DeadWoodItems.IsFirewood(held.Id) || held.Id == DeadWood.DryLog ? Sound.BreakWood : Sound.BreakGravel, door, 0.7f, 1.15f);
             LootChanged(e);
             return true;
         }

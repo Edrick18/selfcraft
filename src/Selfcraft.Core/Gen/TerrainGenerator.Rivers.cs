@@ -108,6 +108,8 @@ public sealed partial class TerrainGenerator
         LandformKind.Karst => 14,
         LandformKind.Rolling => 14,
         LandformKind.Alpine => 48,
+        LandformKind.Needles => 13,
+        LandformKind.Marsh => 2,
         _ => 10,
     };
 

@@ -14,21 +14,23 @@ public static class WeatherTests
     [Test]
     public static void WeatherFollowsClimateAndTemperature()
     {
+        var field = new WeatherField(4711);
+        float Front(double days) => field.Front(512_000, 512_000, days);
         int Share(double rain01)
         {
             int wet = 0;
             for (int i = 0; i < 2000; i++)
-                if (Weather.At(Weather.Front(i * 0.173), rain01, 15).Precipitation > 0) wet++;
+                if (Weather.At(Front(i * 0.173), rain01, 15).Precipitation > 0) wet++;
             return wet;
         }
         int mid = Share(0.5), dry = Share(0.05), humid = Share(0.95);
         Assert.True(mid is > 200 and < 800, $"gemäßigt regnet es etwa ein Viertel der Zeit ({mid} von 2000)");
         Assert.True(dry < mid && mid < humid, $"Steppe seltener, feuchte Gegend öfter ({dry} < {mid} < {humid})");
 
-        // Die Wetterlage wechselt langsam: in einer Spielstunde kaum
+        // Eine Front zieht in zwei, drei Stunden herein: in sechs Minuten ändert sich kaum etwas
         double maxStep = 0;
-        for (int i = 0; i < 2000; i++) maxStep = System.Math.Max(maxStep, System.Math.Abs(Weather.Front(i / 24.0 + 1 / 24.0) - Weather.Front(i / 24.0)));
-        Assert.True(maxStep < 0.06, $"Wetter springt nicht ({maxStep:0.000} je Stunde)");
+        for (int i = 0; i < 2000; i++) maxStep = System.Math.Max(maxStep, System.Math.Abs(Front(i / 24.0 + 1 / 240.0) - Front(i / 24.0)));
+        Assert.True(maxStep < 0.06, $"Wetter springt nicht ({maxStep:0.000} in sechs Minuten)");
 
         var rain = Weather.At(1, 0.5, 15);
         Assert.True(rain.Raining && !rain.Snow && rain.Overcast >= 1 && rain.Precipitation >= 1, "volle Wetterlage: Regen, ganz bedeckt");

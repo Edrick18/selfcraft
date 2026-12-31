@@ -15,7 +15,19 @@ public static class StructureRegistry
         .. CastleStructures.Defs(),
         .. MechanicsStructures.Defs(),
         .. IndustryStructures.Defs(),
+        .. PlaceStructures.Defs(),
     ];
+
+    /// <summary>
+    /// Die Teile der großen Orte (<see cref="StructureSites"/>) als Muster: Schlüssel, Name und Beschreibung. Maße und Bauplan bekommt jeder Teil erst an seiner Stelle.
+    /// </summary>
+    public static IReadOnlyList<StructureDef> Parts { get; } =
+        [VillageStructures.Def, VillageStructures.GroundDef, VillageStructures.WellDef, GraveyardStructures.Def, BridgeStructures.Def, AqueductStructures.Def];
+
+    private static readonly HashSet<string> Keys = [.. All.Select(d => d.Key), .. Parts.Select(d => d.Key)];
+
+    /// <summary>Gehört das Bauwerk zur Welt? Händlerlager und Testbauten nicht.</summary>
+    public static bool Knows(string key) => Keys.Contains(key);
 
     public static StructureDef? Find(string key) => All.FirstOrDefault(d => d.Key == key);
 }

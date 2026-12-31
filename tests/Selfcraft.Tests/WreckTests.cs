@@ -38,6 +38,9 @@ public static class WreckTests
         || MoreBlocks.Is(item) // Baustoffe alter Ruinen: Bretter, schmutziger Kies, Knochenerde, Schädelbruchstein, Säulen
         || Enumerable.Range(0, Selfcraft.Core.Content.StoneWalls.Worked).Any(r => item == Selfcraft.Core.Content.StoneWalls.Aged(r) || item == Selfcraft.Core.Content.StoneWalls.Cracked(r) || item == Selfcraft.Core.Content.StoneWalls.AgedPolished(r)) // alte Quader und Platten
         || Selfcraft.Core.Content.Wardrobe.ClosetItems.Contains(item) // alte Kleider aus dem Schrank: kein Werkzeug, kein Material
+        || Graves.Is(item) // Grabsteine, Grablichter und Zaunteile: reiner Schmuck
+        || Roofs.Is(item) && !Roofs.IsMetal(item) && Roofs.KindOf(item) != RoofKind.Slate // Dachdeckung aus Stroh, Holz, Erde und Ton
+        || Shapes.Is(item) && Harmless(Shapes.MaterialOf(item)) // Halbblock oder Treppe aus einem Baustoff, der selbst hier liegen darf
         || Corroded.Is(item); // verrostete Metallblöcke: reiner Schmuck, aus ihnen wird nie wieder Metall
 
     /// <summary>Warum der Block nicht in eine Ruine gehört, oder null.</summary>
@@ -71,6 +74,22 @@ public static class WreckTests
             }
         Assert.True(faults.Count == 0, string.Join("\n", faults));
         Assert.True(verdicts.Keys.Any(Wrecks.Is), "in den Ruinen liegen Trümmer");
+    }
+
+    [Test]
+    public static void TheGreatSitesHoldNothingThatWorksOrSkipsAnAge()
+    {
+        var verdicts = new Dictionary<ushort, string?>();
+        var faults = new SortedSet<string>();
+        foreach (var kind in Enum.GetValues<SiteKind>())
+        foreach (var part in SiteTests.Every(kind).SelectMany(s => s.Parts))
+        foreach (ushort id in part.Build().Blocks.Values)
+        {
+            if (Graves.Is(id)) continue; // Grabsteine und Grabschmuck: reiner Schmuck, ihr Weg steht in GraveTests
+            if (!verdicts.TryGetValue(id, out var trouble)) verdicts[id] = trouble = Trouble(id);
+            if (trouble is not null) faults.Add($"{part.Def.Name}: {BlockRegistry.Get(id).Name} {trouble}");
+        }
+        Assert.True(faults.Count == 0, string.Join("\n", faults));
     }
 
     /// <summary>

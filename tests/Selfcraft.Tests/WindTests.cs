@@ -60,7 +60,7 @@ public static class WindTests
     /// <summary>Ein Windrotor mit fünf Segelsätzen auf freiem Feld in Meereshöhe, der Wind ist der der Welt.</summary>
     private sealed class Field(double wind) : IBlockAccess, IWindAccess
     {
-        public double MillWind => wind;
+        public double MillWind(int x, int z) => wind;
         public ushort GetBlock(int x, int y, int z) =>
             (x, y, z) == (0, WorldConstants.SeaLevel + 8, 0) ? Rotors.Make(RotorKind.WindSmall, 0, 5) : BlockIds.Air;
         public bool IsLoaded(int x, int y, int z) => true;

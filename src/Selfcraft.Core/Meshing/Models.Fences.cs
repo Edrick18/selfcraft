@@ -67,6 +67,7 @@ public static partial class Models
         bool above = (mask & 4) != 0;
         var parts = new List<GatePart>();
         var kind = Fences.KindOf(id);
+        if (kind == FenceKind.Grave) return GraveFenceForm(id, mask);
         if (kind == FenceKind.Stone) return id == BlockIds.CoralFence
             ? [.. StoneFenceForm(mask, look, above, -1).Select(b => b with { Tile = Nature.Tile(Nature.TileCobble), EndTile = -1 })]
             : StoneFenceForm(mask, look, above, Content.StoneWalls.FenceRock(id));

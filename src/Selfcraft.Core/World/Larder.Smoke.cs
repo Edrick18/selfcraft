@@ -169,7 +169,7 @@ public static partial class Larder
     public const double PanHours = 48;
 
     /// <summary>Spielstunden, die ein Stück Holz oder Torf schwelt: Aus einem Stamm werden vier Feuerholz, er hält also viermal so lang. 0 = kommt nicht hinein.</summary>
-    public static double SmolderHours(ushort item) => item == ItemIds.Firewood ? 4 : item == ItemIds.PeatPiece ? Peat.SmolderHours : WoodOf(item) is not null ? 16 : 0;
+    public static double SmolderHours(ushort item) => DeadWoodItems.IsFirewood(item) ? 4 : item == ItemIds.PeatPiece ? Peat.SmolderHours : WoodOf(item) is not null ? 16 : 0;
 
     public static int PanLimit(ushort item) => SmolderHours(item) is > 0 and var h ? (int)(PanHours / h) : 0;
 

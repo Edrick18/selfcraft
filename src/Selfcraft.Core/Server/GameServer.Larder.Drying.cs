@@ -116,7 +116,7 @@ public sealed partial class GameServer
         double outside = AirTemperatureForTest ?? _climate.Temperature(pos.X, pos.Y, pos.Z, _stepCalendar);
         // drinnen die Luft des Raums, wie bei jedem Vorrat (Keller, Klimagerät)
         return (space == SmokeSpace.Closed && AirTemperatureForTest is null ? StoreClimate(pos).Temperature : outside,
-            Weather.At(FrontAt(time), RainAt(pos.X, pos.Z), outside, _weatherForce).Precipitation);
+            SkyAt(pos.X, pos.Z, time, outside).Precipitation);
     }
 
     /// <summary>

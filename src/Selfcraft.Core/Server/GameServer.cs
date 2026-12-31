@@ -259,7 +259,7 @@ public sealed partial class GameServer : IDisposable
         var generator = new TerrainGenerator(info.Seed)
             { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ), MushroomsNow = MushroomsNow };
         _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.SeasonalWeather() };
-        _world.WindSource = () => Winds.Force(_calendar.TotalDays);
+        _world.WindSource = WindForceAt;
         _entities.Bags = _bags;
         _entities.LoadItems(storage.LoadItems());
         LoadContainers(storage);

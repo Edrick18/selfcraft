@@ -80,7 +80,7 @@ public sealed partial class GameServer
             s.Inventory.TakeOne(s.Inventory.Selected);
             SendInventory(s);
             ride.Fuel += seconds;
-            EmitSound(Trees.IsLog(held) || held == ItemIds.Firewood ? Sound.BreakWood : Sound.BreakGravel, fire, 0.7f, 1.15f);
+            EmitSound(Trees.IsLog(held) || DeadWoodItems.IsFirewood(held) || held == DeadWood.DryLog ? Sound.BreakWood : Sound.BreakGravel, fire, 0.7f, 1.15f);
             ShowEngine(e, ride);
             return true;
         }

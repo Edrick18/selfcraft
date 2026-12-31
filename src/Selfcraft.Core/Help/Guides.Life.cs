@@ -165,11 +165,15 @@ public static partial class Lexicon
                 LexiconPart.Recipes(clothes),
                 LexiconPart.Heading("Regen, Schnee und Gewitter"),
                 LexiconPart.List(
-                    "Die Wolken ziehen sich schon vor dem Regen zu. In feuchten Gegenden regnet es öfter.",
+                    "Das Wetter zieht mit dem Wind über das Land: Hier regnet es, zwei Kilometer weiter scheint die Sonne. In feuchten Gegenden regnet es öfter.",
+                    "Eine Front kündigt sich an: erst steht eine dunkle Wolkenwand am Horizont, dann frischt der Wind auf, dann fällt der Regen. Nachts verrät sie sich durch Wetterleuchten.",
                     "Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.",
                     "Regen gießt Äcker unter freiem Himmel.",
                     $"Unter {Weather.SnowBelow:0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deckt Gras und Blumen zu und taut über {Weather.MeltAbove:0} °C wieder.",
-                    $"Bei starkem Regen über {Weather.ThunderAbove:0} °C gewittert es."),
+                    $"Bei starkem Regen über {Weather.ThunderAbove:0} °C gewittert es.",
+                    $"Selten bringt ein Gewitter über {Weather.HailAbove:0} °C Hagel. Er schadet Feldfrüchten unter freiem Himmel, die Ernte fällt kleiner aus. Dir tut er etwas weh, wenn du nichts auf dem Kopf hast.",
+                    "An manchen Tagen liegt Dunst oder Nebel über dem Land, in nassen Gegenden öfter. Er nimmt die Sicht und den Solarzellen das Licht; am Nachmittag wird er dünner.",
+                    "In kalten Gegenden steht in vielen klaren Nächten Polarlicht am Himmel."),
                 LexiconPart.Heading("Nässe"),
                 LexiconPart.List(
                     "Regen unter freiem Himmel macht dich nass, starker schneller. Schnee und Nieselregen machen nicht nass, denn du trocknest schneller, als sie nässen. Wer schwimmt, ist gleich ganz nass; durch flaches Wasser zu waten macht nichts.",
