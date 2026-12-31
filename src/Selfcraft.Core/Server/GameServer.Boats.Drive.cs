@@ -44,6 +44,7 @@ public sealed partial class GameServer
             e.Body.Position = ride.Hull.Position;
             e.Yaw = (float)ride.Hull.Yaw;
             if (ride.Def.BreaksIce) BreakIce(e, ride);
+            CarryFit(e, ride); // Content/Animals
             ShowBoat(e, ride);
         }
         foreach (var s in _players.Values)
@@ -161,7 +162,7 @@ public sealed partial class GameServer
                 for (int i = 1; i < ride.Riders.Length; i++)
                 {
                     int seat = (s.Seat + i) % ride.Riders.Length;
-                    if (ride.Riders[seat] != 0 || seat >= ride.Def.Seats.Length && (ride.Flags & BoatFlags.Ratlines) == 0) continue;
+                    if (!SeatOpen(ride, seat)) continue; // GameServer.BoatFit.cs
                     TakeSeat(s, e, seat);
                     break;
                 }
@@ -209,6 +210,7 @@ public sealed partial class GameServer
 
     private static SavedBoat? SaveBoat(ServerEntity e) => e.Boat is not { } ride ? null : new SavedBoat
     {
+        Fit = SaveFit(e),
         Kind = (byte)ride.Def.Kind, Step = ride.Step, Added = ride.Added, Flags = (byte)ride.Flags, Fuel = ride.Fuel, Pressure = ride.Pressure,
         Parts = [.. ride.Parts.Select(p => new SavedContainer.SavedStack { Id = p.Id, Count = p.Count })],
         Catch = ride.Catch.Count == 0 ? null : [.. ride.Catch.Select(c => new SavedContainer.SavedStack { Id = c.Id, Count = c.Count, Data = c.Data, Extra = c.Extra, Hue = c.Hue })],
@@ -229,6 +231,7 @@ public sealed partial class GameServer
         foreach (var c in saved.Catch ?? [])
             if (c.Count > 0 && ItemRegistry.Known(c.Id)) ride.Catch.Add(new ItemStack(Stoves.UpgradeItem(c.Id), c.Count, c.Data, c.Extra) { Hue = c.Hue });
         ride.Load = BoatNet.Load(ride.Catch);
+        LoadFit(e, saved.Fit); // Content/Animals
         if (ride.Def.Storage == 0) return;
         e.Loot = new BlockContainer(ride.Def);
         LoadHold(e.Loot, a.Loot);
@@ -255,6 +258,7 @@ public sealed partial class GameServer
             var e = _entities.SpawnBoat(kind, at with { Y = (Waters.SurfaceAt(_world, at.X, at.Y, at.Z) ?? at.Y) - def.Draft }, (float)yaw);
             foreach (var step in def.Steps) e.Boat!.Parts.Add(new ItemStack(step.Item, step.Count));
             e.Boat!.Step = def.Steps.Length;
+            FirstFit(e);
             if (def.Storage > 0) e.Loot = new BlockContainer(def);
             Supply(e.Boat, 1, 1);
             id = e.Id;

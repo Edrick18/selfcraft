@@ -120,6 +120,8 @@ Lampen
 # {0} Entities.Darkness.MaxLight
 Elektrische Lampen brennen nicht ab, und Regen macht ihnen nichts aus. Ein Stromschalter in der Leitung macht sie aus. Wo es heller als {0} ist, bleiben Monster weg.
 	Electric lamps do not burn down, and rain does not bother them. A power switch in the line turns them off. Where it is brighter than {0}, monsters stay away.
+Rechtsklick mit leerer Hand schaltet eine einzelne Lampe aus und wieder an.
+	Right-click with an empty hand switches a single lamp off and on again.
 Lampe
 	Lamp
 Licht von 15
@@ -131,10 +133,6 @@ wo
 # {0} string.Join(", ", new[] { k.Floor ? "Boden" : null, k.Wall ?…
 {0}, zwei Blöcke hoch
 	{0}, two blocks high
-Wand
-	Wall
-Decke
-	Ceiling
 Er hängt an einer Wand und bewegt alle Türen, Falltüren, Zauntore und Hubtore direkt um sich herum, auch Doppeltüren. Am besten sitzt er über der Tür oder daneben. Von einem Hubtor muss er nur einen Block berühren.
 	It hangs on a wall and moves all doors, trapdoors, fence gates and lifting gates right around it, double doors too. It works best above the door or beside it. It only has to touch one block of a lifting gate.
 # {0} Electrics.DoorDriveRange:0
@@ -203,3 +201,5 @@ Sie zerbrechen nie. Ist die Ladung leer, taugen sie nur noch so viel wie die blo
 # {0} ElectricItems.ChargePerSecond:0
 Die Ladestation füllt sie wieder: {0} Schläge je Sekunde bei vollem Strom. Auch Erzscanner, Stirnlampe, Druckluftharpune und Betäubungsgewehr laden dort.
 	The charging station fills them up again: {0} blows per second at full power. The ore scanner, headlamp, air harpoon gun and tranquilizer rifle charge there too.
+Spaten, Freischneider, Heckenschere, Winkelschleifer, Schrauber und Kernbohrer mit Akku haben ihre eigene Seite.
+	The cordless spade, brushcutter, hedge trimmer, angle grinder, driver and core drill have a page of their own.

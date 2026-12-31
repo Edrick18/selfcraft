@@ -37,11 +37,11 @@ public static class Mounts
     public const int BreaksAverage = 20, BreaksSpread = 5;
 
     /// <summary>
-    /// Felder der Satteltaschen und davor die drei für Sattel, Zaumzeug und Taschen. Satteldecke, Medaillon, Sozius-Sitz und Laterne kamen später und stehen
+    /// Felder der Satteltaschen und davor die drei für Sattel, Zaumzeug und Taschen. Satteldecke, Medaillon, Sozius-Sitz, Laterne und die beiden Halter vorn kamen später und stehen
     /// deshalb hinter der Ladung: So bleiben die Plätze in alten Spielständen, wo sie waren.
     /// </summary>
     public const int SaddleSlot = 0, BridleSlot = 1, BagsSlot = 2, FirstLoad = 3, Load = 16, SturdyLoad = 20,
-        BlanketSlot = FirstLoad + SturdyLoad, MedallionSlot = BlanketSlot + 1, PillionSlot = MedallionSlot + 1, LanternSlot = PillionSlot + 1, Slots = LanternSlot + 1;
+        BlanketSlot = FirstLoad + SturdyLoad, MedallionSlot = BlanketSlot + 1, PillionSlot = MedallionSlot + 1, LanternSlot = PillionSlot + 1, RightHolder = LanternSlot + 1, LeftHolder = RightHolder + 1, Slots = LeftHolder + 1;
 
     /// <summary>Gehört der Platz zum Geschirr (nicht zur Ladung)?</summary>
     public static bool IsGear(int slot) => slot < FirstLoad || slot >= BlanketSlot;

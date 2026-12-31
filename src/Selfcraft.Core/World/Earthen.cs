@@ -4,7 +4,7 @@ using Selfcraft.Core.Math;
 namespace Selfcraft.Core.World;
 
 /// <summary>Wie die Lagen in gestampfter Erde liegen, in der Reihenfolge, in der ein Rechtsklick sie wechselt.</summary>
-public enum EarthLayers : byte { Fine, Broad, Wavy, Gravel }
+public enum EarthLayers : byte { Fine, Broad, Wavy, Gravel, Plain, FineDark, BroadDark }
 
 /// <summary>
 /// Bauen mit Erde (Wunsch des Nutzers): feste Blöcke vom ersten Tag an, in drei Stufen. Verdichtete Erde drückt man mit der Hand zusammen, gestampfte
@@ -15,11 +15,14 @@ public enum EarthLayers : byte { Fine, Broad, Wavy, Gravel }
 public static class Earthen
 {
     /// <summary>Zahl der Muster (<see cref="EarthLayers"/>).</summary>
-    public const int Layers = 4;
+    public const int Layers = 7;
+
+    /// <summary>So viele Muster liegen in den Kacheln der Gruppe; die übrigen (ohne Lagen, dunkle Lagen) bringt das Paket Handcraft mit.</summary>
+    private const int OwnLayers = 4;
 
     public const ushort Packed = BlockIds.EarthFrom, PackedLight = BlockIds.EarthFrom + 1, LimeEarth = BlockIds.EarthFrom + 2;
 
-    /// <summary>Gestampfte Erde: je Sorte vier Muster hintereinander, der Gegenstand ist das erste.</summary>
+    /// <summary>Gestampfte Erde: je Sorte sieben Muster hintereinander, der Gegenstand ist das erste.</summary>
     public const ushort Rammed0 = BlockIds.EarthFrom + 8, RammedLight0 = BlockIds.EarthFrom + 16;
 
     /// <summary>Sekunden zum Abbauen von Hand je Stufe (vorläufig, von Claude); lose Erde 0,6, Stampflehm 1,4, Bruchstein 2.</summary>
@@ -35,10 +38,16 @@ public static class Earthen
     private static int Local(int tile) => tile - Tile(0);
 
     /// <summary>Kachel der Abwandlung 1 oder 2; null: keine Erde zum Bauen.</summary>
-    public static int? Variant(int tile, int variant) => Local(tile) is >= 0 and < TileVaried and var k ? Tile(TileMore + k * 2 + variant - 1) : null;
+    public static int? Variant(int tile, int variant) => Local(tile) is >= 0 and < TileVaried and var k ? Tile(TileMore + k * 2 + variant - 1)
+        : FromHandcraft(tile) && (tile - MoreSide(0, OwnLayers)) % 3 == 0 ? tile + variant : null;
+
+    private static bool FromHandcraft(int tile) => tile >= MoreSide(0, OwnLayers) && tile < MoreSide(0, OwnLayers) + 18;
+
+    /// <summary>Wandkachel eines Musters ab <see cref="EarthLayers.Plain"/>, dunkel (0) oder hell (1); je drei Abwandlungen.</summary>
+    private static int MoreSide(int light, int n) => Content.HandcraftPack.Tile(Content.HandcraftPack.TileEarth + (light * (Layers - OwnLayers) + n - OwnLayers) * 3);
 
     /// <summary>Diese Kacheln sind schon in ihren Endfarben gemalt, auch die Abwandlungen.</summary>
-    public static bool KeepsColor(int tile) => Local(tile) is >= 0 and < Modern.GroupTiles;
+    public static bool KeepsColor(int tile) => Local(tile) is >= 0 and < Modern.GroupTiles || FromHandcraft(tile);
 
     /// <summary>
     /// Wie der Flächenbau die Kachel wenden darf (TextureAtlas.Orientation): Wände liegen waagerecht und werden nur gespiegelt, damit die Lagen von Block zu Block
@@ -46,6 +55,7 @@ public static class Earthen
     /// </summary>
     public static int? Turns(int tile) => Local(tile) switch
     {
+        _ when FromHandcraft(tile) => 1,
         < 0 or >= Modern.GroupTiles => null,
         TilePacked or TilePackedLight or TileLime or TileTop or TileTopLight or TileLimeTop => 2,
         >= TileRammed and < TileVaried => 1,
@@ -65,7 +75,7 @@ public static class Earthen
     private static ModernKind Kind(ushort first, string key, string name, float hardness, int side, int top, int states = 1) => new(first, key, name)
     {
         Extra = states, Render = RenderKind.Opaque, Interactable = false, Hardness = hardness, Material = BlockMaterial.Soil, Tile = side,
-        Tune = (def, n) => def with { TileSide = Tile(side + n), TileTop = Tile(top), TileBottom = Tile(top) },
+        Tune = (def, n) => def with { TileSide = n < OwnLayers ? Tile(side + n) : MoreSide(side == TileRammedLight ? 1 : 0, n), TileTop = Tile(top), TileBottom = Tile(top) },
     };
 
     public static bool Is(ushort id) => Modern.GroupOf(id) == ModernGroup.Earthen && Modern.Is(id);

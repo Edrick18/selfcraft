@@ -53,7 +53,12 @@ public static class Chiseled
         .. StoneRocks.Pairs,
         // Schieferton, Schlackegestein und die bearbeiteten Steine der übrigen Gesteine (MoreRocks)
         .. MoreRocks.Pairs,
+        // Glas, Fachwerk, Mauern, Fliesen und die übrigen Baustoffe (MoreCuts), eigene Kennungen ab HandIds.Cut
+        .. MoreCuts.Materials,
     ];
+
+    /// <summary>Ab dieser Stelle gelten die Kennungen von <see cref="MoreCuts"/>.</summary>
+    private static readonly int MoreFrom = Materials.Length - MoreCuts.Materials.Length;
 
     /// <summary>So viele Materialien liegen im ersten Bereich (Umbau Schritt 7, 414–431) und im zweiten (466–481).</summary>
     public const int FirstCount = 18, SecondCount = 16;
@@ -68,14 +73,14 @@ public static class Chiseled
     public const ushort Last = SecondFirst + SecondCount - 1;
 
     /// <summary>Hat der Block eine Form? Gemeißelte Blöcke und der offene Konstruktionsblock (<see cref="Constructs"/>), der sein eigenes Material ist.</summary>
-    public static bool Is(ushort id) => id >= First && id < First + FirstCount || id >= SecondFirst && id <= Last || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) || LaidLogs.IsCut(id) || LaidLogs.IsWorked(id) || ShroomLogs.Is(id) || id == BlockIds.Construct;
+    public static bool Is(ushort id) => id >= First && id < First + FirstCount || id >= SecondFirst && id <= Last || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) || LaidLogs.IsCut(id) || LaidLogs.IsWorked(id) || ShroomLogs.Is(id) || id == BlockIds.Construct || MoreCuts.IsCut(id);
 
     /// <summary>Kennung zum Material an dieser Stelle der Liste.</summary>
     private static ushort IdAt(int i) =>
-        (ushort)(i < FirstCount ? First + i : i < FirstCount + SecondCount ? SecondFirst + i - FirstCount : Materials[i] + 1);
+        (ushort)(i >= MoreFrom ? Content.HandIds.Cut + i - MoreFrom : i < FirstCount ? First + i : i < FirstCount + SecondCount ? SecondFirst + i - FirstCount : Materials[i] + 1);
 
     /// <summary>Material eines gemeißelten Blocks (der Block, aus dem er geschlagen wurde).</summary>
-    public static ushort MaterialOf(ushort id) => id == BlockIds.Construct ? id : LaidLogs.IsWorked(id) ? LaidLogs.Whole(id) : ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : LaidLogs.IsCut(id) || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) ? (ushort)(id - 1) : Materials[id >= SecondFirst ? id - SecondFirst + FirstCount : id - First];
+    public static ushort MaterialOf(ushort id) => id == BlockIds.Construct ? id : MoreCuts.IsCut(id) ? MoreCuts.MaterialOf(id) : LaidLogs.IsWorked(id) ? LaidLogs.Whole(id) : ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : LaidLogs.IsCut(id) || Works.IsCut(id) || Masonry.IsCut(id) || Rocks.IsCut(id) || Stainless.IsCut(id) ? (ushort)(id - 1) : Materials[id >= SecondFirst ? id - SecondFirst + FirstCount : id - First];
 
     /// <summary>Bei einem gemeißelten Block sein Material, sonst der Block selbst.</summary>
     public static ushort Base(ushort id) => Is(id) ? MaterialOf(id) : id;
@@ -85,6 +90,7 @@ public static class Chiseled
     {
         int i = System.Array.IndexOf(Materials, material);
         if (i >= 0) return IdAt(i);
+        if (MoreCuts.IsPart(material)) return Of(Shapes.MaterialOf(material)); // Treppe, Halbblock
         if (LaidLogs.IsWorked(material) || LaidLogs.IsPeeled(material) || ShroomLogs.Is(material)) return 0; // was Beil und Säge übrig ließen, zählt nach seiner Größe; der geschälte Stamm bleibt ganz
         return !Trees.IsPlacedLog(material) ? (ushort)0 : Of(Trees.DefOf(material)!.Log);
     }
@@ -337,6 +343,7 @@ public static class Chiseled
     /// </summary>
     public static bool SolidIn(IBlockAccess world, int x, int y, int z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, bool bulk = true)
     {
+        if (world is ChunkMap { Beams.Count: > 0 } map && map.Beams.Touches(x, y, z, minX, minY, minZ, maxX, maxY, maxZ)) return true; // freie Stützbalken
         ushort id = world.GetBlock(x, y, z);
         if (Bulk.Has(id)) return bulk && Bulk.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ);
         if (!BlockRegistry.IsSolid(id)) return false;

@@ -52,14 +52,14 @@ public partial class EntityRenderer : Node3D
         {
             EntityKind.Item => Visual.ForItem(e, _client.Guns),
             EntityKind.Projectile => Visual.ForShot(e),
-            EntityKind.Carcass => CreatureModels.BuildCarcass((EntityKind)e.ItemId, Remains.UnpackVariant(e.Count), Remains.UnpackButchered(e.Count), e.Breed),
+            EntityKind.Carcass => CreatureModels.BuildCarcass((EntityKind)e.ItemId, Remains.UnpackVariant(e.Count), Remains.UnpackButchered(e.Count), e.Breed, e.Antlers),
             EntityKind.Bones => CreatureModels.BuildBones((EntityKind)e.ItemId, e.Breed),
             EntityKind.Boat => ForBoat(e), // EntityRenderer.Boats.cs
             EntityKind.MineCart or EntityKind.MineLoco => ForWagon(e), // EntityRenderer.Wagons.cs
             EntityKind.Fish => FishVisual(e), // EntityRenderer.Fishes.cs
             EntityKind.Butterfly => ForButterfly(e), // Content/Wildlife
             _ when Selfcraft.Core.Content.Thrown.ThrownKinds.Is(e.Kind) => ForThrown(e), // Content/Thrown
-            _ => CreatureModels.Build(e.Kind, (byte)e.ItemId, e.Breed),
+            _ => CreatureModels.Build(e.Kind, (byte)e.ItemId, e.Breed, e.Antlers),
         };
         v.Current = e.Position;
         v.Yaw = e.Yaw;
@@ -249,6 +249,7 @@ public partial class EntityRenderer : Node3D
             var before = v.Current;
             bool rides = v.Boat is not null || v.Wagon is not null;
             bool own = OwnMount(id, v); // das eigene Reittier (Content/Riding)
+            if (RidesBoat(id, v)) (own, before) = (true, v.Current); // angebunden an Bord: steht still auf dem Boot (game/content/Animals.Boats.cs)
             float facing = v.Yaw;
             if (!rides && !own)
             {
@@ -295,6 +296,7 @@ public partial class EntityRenderer : Node3D
         ShowLeashes();
         ShowHalters(); // EntityRenderer.Halter.cs
         ShowTack(); // Sattelzeug (Content/Riding)
+        ShowPetting(); // Content/Animals
         ShowTeams(delta, eye); // EntityRenderer.Plow.cs
         ShowCarts(eye); // EntityRenderer.Cart.cs
         Ripples.Step(delta, _renderer);
@@ -570,9 +572,9 @@ public partial class EntityRenderer : Node3D
 /// <summary>Figuren der Tiere und Monster (<see cref="AnimalRig"/>), der Karren und die Knochen aus Klötzchen. Vorne ist −Z.</summary>
 internal static partial class CreatureModels
 {
-    public static EntityRenderer.Visual Build(EntityKind kind, byte variant = 0, byte breed = 0)
+    public static EntityRenderer.Visual Build(EntityKind kind, byte variant = 0, byte breed = 0, byte antlers = Selfcraft.Core.Content.Animals.AntlerGrowth.Full)
     {
-        if (AnimalRig.Create(kind, variant, breed) is { } animal) return new EntityRenderer.Visual(animal.Node, false) { Animal = animal };
+        if (AnimalRig.Create(kind, variant, breed, antlers) is { } animal) return new EntityRenderer.Visual(animal.Node, false) { Animal = animal };
         var root = new Node3D();
         return new EntityRenderer.Visual(root, false) { Cart = kind == EntityKind.Cart ? new EntityRenderer.CartRig(root) : null };
     }
@@ -580,10 +582,10 @@ internal static partial class CreatureModels
     /// <summary>
     /// Kadaver: die Figur des Tiers auf der Seite liegend, Beine starr, Farben dunkler und matter. Ausgenommen ist er dunkelrot.
     /// </summary>
-    public static EntityRenderer.Visual BuildCarcass(EntityKind species, byte variant, bool butchered, byte breed = 0)
+    public static EntityRenderer.Visual BuildCarcass(EntityKind species, byte variant, bool butchered, byte breed = 0, byte antlers = Selfcraft.Core.Content.Animals.AntlerGrowth.Full)
     {
         var lying = new Node3D();
-        if (AnimalRig.Create(species, variant, breed) is not { } rig) return new EntityRenderer.Visual(lying, false); // nur Tiere hinterlassen Kadaver
+        if (AnimalRig.Create(species, variant, breed, antlers) is not { } rig) return new EntityRenderer.Visual(lying, false); // nur Tiere hinterlassen Kadaver
         rig.Lie(butchered);
         var side = LyingAt(species, rig);
         rig.Node.Rotation = new Vector3(0, 0, MathF.PI / 2);

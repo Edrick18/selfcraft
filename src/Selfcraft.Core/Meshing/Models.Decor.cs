@@ -28,7 +28,7 @@ public static partial class Models
         _ when Decor.IsWidePicture(id) => PictureShape(Decor.MotifOf(id), 0.52f, 0),
         _ when Decor.IsHanging(id) => HangingShape(Decor.HangingDye(id), 0, 7),
         Decor.Planter => TubForm(0),
-        ItemIds.Antler => AntlerShape(5.5f),
+        ItemIds.Antler => AntlerForm(id),
         _ => WareInHand(id), // Blumentopf und Blumenschale
     };
 

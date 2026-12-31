@@ -37,6 +37,7 @@ public static class WaterNet
         // Automatikbeute und Edelstahltank: der Stutzen hinten, für Honig in trockenen Rohren (GameServer.AutoHive.cs); weiter geht es dort nicht
         _ when AutoHives.Is(id) => 1 << AutoHives.PipeDir(id),
         _ when Stainless.IsTank(id) && !Stainless.IsTankTop(id) => 1 << PowerNet.FacingDir(Modern.FacingOf(id)),
+        _ when Content.HouseIds.HasWater(id) => 1 << PowerNet.FacingDir(Content.HouseIds.Facing(id)) | 1 << 3, // Paket House: hinten aus der Wand oder unten aus dem Boden
         _ => 0,
     };
 
@@ -46,7 +47,7 @@ public static class WaterNet
 
     /// <summary>Nimmt der Block Wasser ab (Dampfmaschine, Rieselrohr)?</summary>
     public static bool IsConsumer(ushort id) => Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Irrigator or BlockIds.IrrigatorWet
-        || Controls.IsSprinkler(id) || Draft.IsFlume(id) || Steam.IsBoilerRear(id);
+        || Controls.IsSprinkler(id) || Draft.IsFlume(id) || Steam.IsBoilerRear(id) || Content.HouseIds.HasWater(id);
 
     /// <summary>So viel Wasser braucht der Abnehmer gerade (Liter je Minute).</summary>
     public static double Use(ushort id) => Facings.Base(id) switch
@@ -56,6 +57,7 @@ public static class WaterNet
         _ when Draft.IsFlume(id) => Draft.FlumeUse,
         _ when Steam.IsBoilerRear(id) => Modern.IsOn(id) ? Steam.BoilerWater : 0,
         _ when Controls.IsSprinkler(id) => Controls.SprinklerUse, // ohne Strom nichts (GameServer.Controls.cs)
+        _ when Content.HouseIds.HasWater(id) => Content.HouseIds.WaterUse(id), // Paket House
         _ => 0,
     };
 

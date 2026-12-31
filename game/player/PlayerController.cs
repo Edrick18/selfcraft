@@ -661,7 +661,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
-        if (Shelves.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        if (Shelves.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.Cabinets.Is(id) || Selfcraft.Core.Content.HandIds.IsPaneDoor(id) || Selfcraft.Core.Content.Querns.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
         bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
@@ -677,7 +677,7 @@ public partial class PlayerController : Node3D
         }
         if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
         if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
-        if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
+        if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldLow(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
         if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
         if (Selfcraft.Core.World.Roofs.Is(id))
         {
@@ -710,7 +710,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();
@@ -995,7 +995,7 @@ public partial class PlayerController : Node3D
         }
         ChiselTarget = null;
         if (AimingAtChisel(out var cp))
-            ChiselTarget = Chiseled.Pick(_client.World.ShapeAt(cp), new Vec3d(AimEye.X - cp.X, AimEye.Y - cp.Y, AimEye.Z - cp.Z),
+            ChiselTarget = Chiseled.Pick(MoreCuts.ShapeOf(_client.World, cp, _client.World.GetBlock(cp)), new Vec3d(AimEye.X - cp.X, AimEye.Y - cp.Y, AimEye.Z - cp.Z),
                 AimLook);
         AimIron();
         AnvilTarget = null;
@@ -1411,8 +1411,9 @@ public partial class PlayerController : Node3D
                 _placeTimer = held.IsEmpty || Tongs.Ready(held) ? 1e9 : 0.25;
                 return;
             }
-            if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || ((BlockRegistry.Get(id).Interactable || BlockRegistry.IsLoose(id)) && !KeyMap.Held(GameAction.Sneak)))
+            if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || ((BlockRegistry.Get(id).Interactable || BlockRegistry.IsLoose(id) || held.IsEmpty && Selfcraft.Core.Content.SnuffedLamps.HandSwitched(id)) && !KeyMap.Held(GameAction.Sneak)))
             {
+                if (Selfcraft.Core.Content.HouseIds.Is(id, Selfcraft.Core.Content.HousePart.Mirror) && ContainerRules.KindOf(id) == ContainerKind.None) LookedInMirror?.Invoke(); // sich im Spiegel ansehen
                 _client.UseBlock(hit.Block, spot: AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), face: FaceOf(hit));
                 // Nicht wiederholen, solange die Taste gehalten wird. Nur Trockengras legt man im Strohbeet weiter nach, und von einem Haufen nimmt man weiter, außer mit einem Block in der Hand, der stünde danach an seiner Stelle
                 bool bedding = ShroomBeds.IsBed(id) && held.Id == ItemIds.DryGrass;
@@ -1442,6 +1443,7 @@ public partial class PlayerController : Node3D
     private PlaceSpot AimSpot(in RayHit hit, ushort block) => Hives.Is(block) || Hives.IsExtractor(block)
         ? Hives.Aim(hit.Block, block, AimEye, AimLook, hit.Distance) // welches Rähmchen, welche Wabe
         : Selfcraft.Core.Content.FurnishIds.IsGomoku(block) ? Selfcraft.Core.Content.Gomoku.Aim(hit.Block, block, AimEye, AimLook) // welche Kreuzung
+        : Selfcraft.Core.Content.Cabinets.Is(block) ? Selfcraft.Core.Content.Cabinets.Aim(hit.Block, block, AimEye, AimLook, hit.Distance)
         : Shelves.Aim(hit.Block, block, AimEye, AimLook, hit.Distance);
 
     /// <summary>Nummer der getroffenen Seite, wie in <c>PowerNet.Dirs</c>: 0 +X, 1 −X, 2 +Y, 3 −Y, 4 +Z, 5 −Z.</summary>
@@ -1455,6 +1457,7 @@ public partial class PlayerController : Node3D
         if (TreeSeeds.IsSeed(held)) return top && Soil.CanPlant(block); // Baumsamen in den Boden stecken
         if (GroundPiles.BuildsOn(block, held)) return false; // Steine auf einen Haufen bauen
         if (Selfcraft.Core.Content.FurnishIds.IsLabelChest(block) || Selfcraft.Core.Content.FurnishIds.IsGomoku(block)) return held == 0; // beschriften, Brett abräumen
+        if (Selfcraft.Core.Content.HouseIds.Is(block) && Selfcraft.Core.Content.HouseIds.PartOf(block) is Selfcraft.Core.Content.HousePart.Tub or Selfcraft.Core.Content.HousePart.Toilet) return held == 0; // Stöpsel ziehen, spülen
         var kind = ContainerRules.KindOf(block);
         if (kind is ContainerKind.Campfire or ContainerKind.GroundStorage or ContainerKind.PitKiln or ContainerKind.FirewoodPile or ContainerKind.Stove)
             return (held != 0 || GroundPiles.IsPlace(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
@@ -1509,7 +1512,7 @@ public partial class PlayerController : Node3D
     private bool AimingAtQuernTop(out BlockPos pos)
     {
         pos = default;
-        if (TargetCreature is not null || Target is not { } t || t.NormalY != 1 || _client.World.GetBlock(t.Block) != BlockIds.Millstone) return false;
+        if (TargetCreature is not null || Target is not { } t || t.NormalY != 1 || !Selfcraft.Core.Content.Querns.Is(_client.World.GetBlock(t.Block))) return false;
         pos = t.Block;
         return true;
     }
@@ -1524,6 +1527,13 @@ public partial class PlayerController : Node3D
             // Honigschleuder: kurbeln, solange Honig in den Rähmchen ist; unten am Hahn greift man nach dem Eimer
             var spun = Extracting.View(_client.Displays.GetValueOrDefault(t.Block));
             if (!spun.Work || spun.Bucket > 0 && AimSpot(t, turned).Y == 1) return false;
+            pos = t.Block;
+            return true;
+        }
+        if (_client.World.GetBlock(t.Block) is var bellows && Metalwork.IsHandBellows(bellows)) // Blasebalg: treten, solange er in einen Ofen bläst
+        {
+            var fire = Metalwork.Blown(t.Block, bellows);
+            if (!ContainerRules.HasFire(ContainerRules.KindOf(_client.World.GetBlock(fire)))) return false;
             pos = t.Block;
             return true;
         }
@@ -1938,7 +1948,7 @@ public partial class PlayerController : Node3D
                 _selection.Scale = new Vector3(hi.X - lo.X, hi.Y - lo.Y, hi.Z - lo.Z) / 16;
             }
             else if (Ladders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsWallTorch(_client.World.GetBlock(hit.Block))
-                     || Selfcraft.Core.World.TorchHolders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsOilMounted(_client.World.GetBlock(hit.Block)) || Electrics.Is(_client.World.GetBlock(hit.Block)) || Bags.OfBlock(_client.World.GetBlock(hit.Block)) is not null)
+                     || Selfcraft.Core.World.TorchHolders.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.World.Lamps.IsOilMounted(_client.World.GetBlock(hit.Block)) || Electrics.Is(_client.World.GetBlock(hit.Block)) || Selfcraft.Core.Content.HouseIds.Is(_client.World.GetBlock(hit.Block)) || Bags.OfBlock(_client.World.GetBlock(hit.Block)) is not null)
             {
                 var (x0, y0, z0, x1, y1, z1) = BlockRegistry.Get(_client.World.GetBlock(hit.Block)).Box; // Leiter, Wandfackel, Fackelhalter, Tasche und alles am Strom: Rahmen um den schmalen Kasten
                 _selection.Position += new Vector3(x0, y0, z0) / 16;

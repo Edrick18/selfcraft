@@ -67,7 +67,7 @@ public partial class EntityRenderer
     /// </summary>
     private static bool Doze(Visual v, ClientEntity e, double delta, double time)
     {
-        bool asleep = e.Mark is EntityMark.Asleep or EntityMark.Rope;
+        bool asleep = e.Mark is EntityMark.Asleep or EntityMark.Rope || (e.Marks & Selfcraft.Core.Content.Animals.BeastMarks.Down) != 0;
         if (v.Animal is not { } animal || !asleep && animal.Dozing <= 0) return false;
         v.Hold();
         float roll = animal.Doze(asleep, delta, time);

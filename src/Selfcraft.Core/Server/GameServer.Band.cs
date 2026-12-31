@@ -49,7 +49,8 @@ public sealed partial class GameServer
             return true;
         }
 
-        var plan = BandLink.Plan(_world, start, pos, s.Inventory.CountOf(BlockIds.Conveyor),
+        var kind = Belt.KindOf(id)!; // die Rollen entscheiden, welches Band es wird
+        var plan = BandLink.Plan(_world, start, pos, s.Inventory.CountOf(kind.Belt),
             cell => _players.Values.Any(p => !Spectating(p) && PlayerBody.Intersects(p.Position, cell)));
         if (!plan.Ok)
         {
@@ -57,16 +58,16 @@ public sealed partial class GameServer
             return true;
         }
 
-        for (int i = 0; i < plan.Fill.Count; i++) s.Inventory.TakeOneOf(BlockIds.Conveyor, out _);
+        for (int i = 0; i < plan.Fill.Count; i++) s.Inventory.TakeOneOf(kind.Belt, out _);
         foreach (var cell in plan.Cells)
         {
             ushort now = _world.GetBlock(cell);
-            ushort want = BandLink.IdFor(now, plan.Slope, plan.Facing); // Rollen und Bänder in Richtung Anfang → Ende
+            ushort want = BandLink.IdFor(kind, now, plan.Slope, plan.Facing); // Rollen und Bänder in Richtung Anfang → Ende
             if (now == want) continue;
             _world.SetByPlayer(cell, want);
             BroadcastBlock(cell, want);
         }
-        if (plan.Fill.Count > 0) EmitPlaced(plan.Fill[plan.Fill.Count / 2], BlockIds.Conveyor);
+        if (plan.Fill.Count > 0) EmitPlaced(plan.Fill[plan.Fill.Count / 2], kind.Belt);
         SendInventory(s);
         BandForget(s); // gelungen: das Band ist zu sehen, der Chat schweigt
         return true;

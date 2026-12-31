@@ -18,7 +18,7 @@ public static class ToolItems
     public const ToolKind ShearsKind = (ToolKind)72, WrenchKind = (ToolKind)73, GrunterKind = (ToolKind)74;
 
     /// <summary>In der Reihenfolge der Kennungen (neue nur hinten anfügen).</summary>
-    public static readonly Metal[] ToolMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze];
+    public static readonly Metal[] ToolMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze, Metal.BlackBronze, Metal.MeteoricIron, Metal.Silver, Metal.Gold];
 
     public static ushort ShearsOf(Metal m) => (ushort)(Shears + System.Array.IndexOf(ToolMetals, m));
     public static ushort WrenchOf(Metal m) => (ushort)(Wrench + System.Array.IndexOf(ToolMetals, m));

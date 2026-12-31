@@ -59,7 +59,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             ItemIds.Mortar => "anrühren",
             Earthen.LimeEarth => "tränken",
             ItemIds.WortLiquid or ItemIds.TanLiquid or ItemIds.WeakTan or ItemIds.LimeWater => "ansetzen",
-            _ when Content.Chemistry.ChemistryItems.IsLiquid(Output) => "ansetzen",
+            _ when Content.Chemistry.ChemistryItems.IsLiquid(Output) || Content.GrainBrews.IsMash(Output) => "ansetzen",
             ItemIds.SoakedHide => "einweichen",
             ItemIds.TannedHide => "angerben",
             ItemIds.Tincture or ItemIds.HealingDraught or ItemIds.TinctureLiquid or ItemIds.HoneyTinctureLiquid or ItemIds.DraughtLiquid => "ansetzen",
@@ -212,6 +212,11 @@ public static partial class ItemCatalog
         if (Stowage.Is(id)) return !Stowage.Listed(id); // Paket Chests: Richtungen, rechte Hälfte, offene Kiste
         if (Content.FurnishIds.Is(id)) return id != Content.FurnishIds.ItemOf(id); // Paket Furnish: Richtungen, Hälften und Zustände
         if (Content.HomeIds.Is(id)) return id != Content.HomeIds.ItemOf(id); // Paket Homeware ebenso
+        if (Content.HandIds.ItemOf(id) is var hand and not 0) return id != hand; // Paket Handcraft ebenso
+        if (Content.HouseIds.Is(id)) return id != Content.HouseIds.ItemOf(id) || Content.SnuffedLamps.Is(id); // Paket House ebenso
+        if (Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id)) return true; // von Hand gelöschte Lampen stehen nur in der Welt
+        if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
+        if (Content.EpochIds.Is(id)) return id != Content.EpochIds.ItemOf(id); // Paket Epochs ebenso
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
         if (Meadow.WorldOnly(id)) return true; // Gruppe Wiese: Waldboden
         if (Nature.WorldOnly(id)) return true; // Gruppe Natur: im Wasser, geschnitten, gedreht, verzweigtes Laub
@@ -443,6 +448,8 @@ public static partial class ItemCatalog
             $"Würze (Wasser und Malz im Fass) {Drinks.AleHours / 24:0} Spieltage stehen lassen: je {Drinks.AleLiters} l wird 1 l Bier. "
             + "Mit dem Tonbecher schöpfen. Es steigt leicht zu Kopf.");
 
+        foreach (var p in Content.GrainBrews.Processes()) yield return p;
+
         // Getränke, Teil 4: Bier wird in der Destille zu Wodka
         yield return new ProcessRecipe(ContainerKind.Still, ItemIds.CupBeer, ItemIds.CupVodka, Distilling.BeerPerSpirit, 1, ItemIds.Cup,
             $"Destille auf eine brennende Feuerstelle setzen, Bier in den Kessel und Wasser ins Kühlfass gießen: je {Distilling.BeerPerSpirit} l "
@@ -454,7 +461,7 @@ public static partial class ItemCatalog
             var brandy = Drinks.ByLiquid(d.Distils)!;
             yield return new ProcessRecipe(ContainerKind.Still, d.Cup, brandy.Cup, Distilling.BeerPerSpirit, 1, ItemIds.Cup,
                 $"{d.Name} in den Kessel und Wasser ins Kühlfass gießen: je {Distilling.BeerPerSpirit} l tropft 1 l {brandy.Name} in die Vorlage "
-                + "(ohne Wasser doppelt so viel Wein). Mit dem Tonbecher Rechtsklick auf die Destille.");
+                + "(ohne Wasser doppelt so viel). Mit dem Tonbecher Rechtsklick auf die Destille.");
         }
 
         // Heilmittel: Kräutertinktur und Heiltrank, Schritt für Schritt im Fass und dann mit dem Tonbecher geschöpft
@@ -604,7 +611,7 @@ public static partial class ItemCatalog
         if (fromAnimals.Length > 0) return $"Kadaver mit dem Messer ausnehmen: {fromAnimals}";
         return id switch
         {
-            ItemIds.Antler => "Rehbock, Hirsch, Elch oder Rentier erlegen und den Kadaver mit dem Messer ausnehmen (nur Männchen tragen eines, beim Rentier auch die Kuh)",
+            ItemIds.Antler => "Einen Rehbock mit fertigem Gehörn erlegen und den Kadaver mit dem Messer ausnehmen, oder im März sein abgeworfenes aufheben",
             ItemIds.Quark => $"Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {Dairy.CurdHours:0} Spielstunden geben {Dairy.CurdLiters} l {Dairy.QuarkPerBatch} Quark",
             ItemIds.Cheese => $"Frischen Käse im Keller reifen lassen ({Dairy.RipenMinutes / 1440} Tage)",
             ItemIds.Slag => $"Fällt im Hochofen mit dem Roheisen an: je {Mechanics.OrePerBlastIngot} Erzbrocken eine Schlacke (Feld „Schlacke“ am Abstich). Ist das Feld voll, läuft sie ab und ist weg",
@@ -858,6 +865,12 @@ public static partial class ItemCatalog
         return part.Form switch
         {
             ArmorForm.Pelt => $"Bärenfell für die Stelle „{spot}“: braucht nichts darunter, wärmt, schützt ordentlich und bremst etwas",
+            ArmorForm.Splinter => $"Splitterschutz der Industrie für die Stelle „{spot}“: Manganstahl auf Drillich, braucht darunter nur das Polster und keine Kette. "
+                + $"Ein ganzer Satz nimmt Sprengungen und Steinschlag {ArmorParts.SplinterHolds * 100:0} % ihrer Kraft",
+            ArmorForm.Welding => $"Schweißerschutz für die Stelle „{spot}“: Spaltleder, kommt ohne Polster über die Kleidung und bremst kaum. "
+                + $"Ein ganzer Satz hält {ArmorParts.WeldingHolds * 100:0} % von Feuer, Lava, glühendem Metall, kochendem Wasser und Blitz ab",
+            ArmorForm.Ballistic => $"Schutzweste der Moderne für die Stelle „{spot}“: Gewebe und Keramik, kommt ohne Polster über die Kleidung, bremst wenig und stört beim Zielen nicht. "
+                + $"Mit einem ganzen Satz richten Kugeln nur {(1 - ArmorParts.CeramicHolds) * 100:0} % aus",
             ArmorForm.Makeshift => "Behelfspanzer aus Holzscheiten, Gras und Zwirn: nur für den Körper, braucht nichts darunter, schützt wenig und bremst nicht",
             ArmorForm.Lamellar when part.Stuff == ArmorStuff.Wood => Outer() + ". Aus Holzscheiten statt Metall: schon am ersten Tag zu haben, nutzt sich aber schnell ab",
             ArmorForm.Padding => $"Polster für die Stelle „{spot}“, die unterste Schicht: wärmt, bremst nicht und schützt ein wenig. "
@@ -902,7 +915,7 @@ public static partial class ItemCatalog
         string pots = stove.Pots == 1 ? $"Ein Topf mit bis zu {stove.Servings} Portionen"
             : $"Zwei Töpfe nebeneinander mit je bis zu {stove.Servings} Portionen";
         string text = "Auf festen Boden setzen, Rechtsklick öffnet ihn; " + (stove.Electric
-            ? $"kein Feuer: Er heizt mit Strom, {Electrics.StoveWattsPerPot:0} W je Topf, und nur, solange etwas zu kochen darauf steht."
+            ? $"kein Feuer: Er heizt mit Strom, {stove.WattsPerPot:0} W je Topf, und nur, solange etwas zu kochen darauf steht."
             : stove.Steam
             ? "kein eigenes Feuer: Hitze und Antrieb kommen als Dampf. Die Rückseite direkt oder über Wasserrohre an den Rohrstutzen einer "
               + "brennenden Dampfmaschine mit Wasser anschließen."
@@ -910,13 +923,14 @@ public static partial class ItemCatalog
               + $"{stove.EmberHours:0} Spielstunden.");
         text += $" {pots}.";
         if (stove.HasFire && stove.Closed) text += " Geschlossen: Regen löscht ihn nicht, und die Glut hält das Essen warm.";
+        if (stove.Induction) text += $" Sofort heiß und {stove.CookSpeed:0}-mal so schnell. Fertiges hält er warm und frisch, solange Strom anliegt. Für zwei Töpfe braucht er ein isoliertes Kabel, durch blankes Kupfer geht zu wenig.";
         if (stove.HeatsHouse)
             text += $" Heizt das Haus: Solange er {(stove.Electric ? "heizt" : stove.Steam ? "unter Dampf steht" : "brennt oder glimmt")}, ist es im ganzen geschlossenen Raum warm.";
         if (stove.NeedsShaft)
             text += $" An einer Welle (Rückseite oder Seiten, Kraft {Mechanics.Demand(stove.First)}) kocht er von allein, ohne Kraft bedient man ihn von Hand.";
         if (stove.Steam) text += " Unter Dampf kocht er von allein.";
         if (stove.Electric)
-            text += $" Mit Strom kocht er von allein, ohne Leitung aus allen Truhen, Gefäßen und Kühlschränken bis {Stoves.PantryReach} Blöcke weit: Er stellt "
+            text += $" Mit Strom kocht er von allein, ohne Leitung aus allen Truhen, Gefäßen und Kühlschränken bis {stove.PantryReach} Blöcke weit: Er stellt "
                     + "die fertige Mahlzeit in den nächsten Behälter mit Platz und holt Kochtopf, Zutaten oder Bratgut"
                     + ", so wie man zuletzt selbst gekocht hat. Nimmt man Topf oder Bratgut aus „Garen“, vergisst er es.";
         else if (stove.Automatic)
@@ -990,7 +1004,7 @@ public static partial class ItemCatalog
                 _ => $"Kraftquelle: {Mechanics.SteamEnginePower}, solange Feuer brennt und Wasser da ist (daneben oder über Rohre von einer Pumpe)",
             });
         else if (Mechanics.Demand(id) is var need and > 0 && Stoves.Of(id) is null) // beim Herd steht es in seinem Text
-            parts.Add(id == BlockIds.Millstone
+            parts.Add(Content.Querns.Is(id)
                 ? $"Mahlt von Hand (rechte Maustaste oben auf dem Läuferstein halten) oder mit Kraft {need} über eine Achse von oben oder unten; Rechtsklick an der Seite öffnet sie"
                 : $"Braucht Kraft: {need} (über Achsen von Wasserrad, Windrad oder Dampfmaschine)");
         if (id == BlockIds.Axle)

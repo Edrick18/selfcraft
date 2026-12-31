@@ -27,6 +27,7 @@ public static partial class ChunkMesher
         int x, int y, int z, ushort id)
     {
         var def = BlockRegistry.Get(Chiseled.MaterialOf(id));
+        bool clear = MoreCuts.IsClear(id), timber = Masonry.IsTimber(def.Id); // durchsichtig; Fachwerk mit Balken und Gefach
         var bits = ShownShape(id, shapes, x, y, z);
         var light = ModelLight(region, x, y, z);
         Span<short> mask = stackalloc short[C * C]; // −1: keine Fläche, sonst die vier Eckschatten (je 2 Bit, Ecke = uHoch * 2 + vHoch)
@@ -38,10 +39,10 @@ public static partial class ChunkMesher
             var face = Faces[f];
             ushort n = blocks[I(x + face.Nx, y + face.Ny, z + face.Nz)];
             byte[]? nBits = null;
-            bool nFull = BlockRegistry.IsOpaque(n);
+            bool nFull = BlockRegistry.IsOpaque(n) || clear && n == def.Id; // zwischen gleichem Glas ist keine Fläche
             if (!nFull && Chiseled.Is(n) && InChunk(x + face.Nx, y + face.Ny, z + face.Nz))
                 nBits = ShownShape(n, shapes, x + face.Nx, y + face.Ny, z + face.Nz);
-            int tile = f == 0 ? def.TileTop : f == 1 ? def.TileBottom : def.TileSide, turn = 0;
+            var (tile, turn) = MoreCuts.Face(def, f);
             ushort log = ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : id;
             if (LaidLogs.Lies(log)) (tile, turn) = LaidLogs.Face(log, f); // liegender Stamm
             var (split, splitTurn) = LaidLogs.IsWorked(id) ? LaidLogs.Inside(id, f) : log != id ? LaidLogs.Inside(LaidLogs.Worked(log), f) : (tile, turn); // frisches Holz, wo Beil, Säge oder Messer durchging
@@ -74,7 +75,8 @@ public static partial class ChunkMesher
                     {
                         front[axis] = layer + sign;
                         key = 0;
-                        for (int k = 0; k < 4; k++)
+                        if (clear) key = 0xFF; // Glas wirft in seinen eigenen Kerben keinen Schatten
+                        else for (int k = 0; k < 4; k++)
                         {
                             int du = (k >> 1) == 1 ? 1 : -1, dv = (k & 1) == 1 ? 1 : -1;
                             bool s1 = VoxelSolid(blocks, shapes, bits, x, y, z, front, ua, du, va, 0);
@@ -84,6 +86,7 @@ public static partial class ChunkMesher
                             key |= (short)(ao << (k * 2));
                         }
                         if (log != id && layer == (sign > 0 ? C - 1 : 0) && BesideNotch(bits, axis, layer, ua, u, va, v)) key |= Bared;
+                        if (timber) key |= (short)((f < 2 ? 1 : MoreCuts.TimberBeam(def.Id, f is 3 or 4 ? u : C - 1 - u, v)) * BeamAcross); // Balken gehen durch den ganzen Block
                     }
                     mask[v * C + u] = key;
                     any |= show;
@@ -108,6 +111,12 @@ public static partial class ChunkMesher
                     for (int dv = 0; dv < h; dv++)
                     for (int du = 0; du < w; du++)
                         mask[(v + dv) * C + u + du] = -1;
+                    if (key >= BeamAcross)
+                    {
+                        EmitChiselQuad(m, x, y, z, f, axis, ua, va, plane, u / (float)C, (u + w) / (float)C, v / (float)C, (v + h) / (float)C, Content.HandcraftPack.Tile(Content.HandcraftPack.TileHewn),
+                            false, face.Shade, light, key, key >= BeamUpright ? 1 : 0);
+                        continue;
+                    }
                     EmitChiselQuad(m, x, y, z, f, axis, ua, va, plane, u / (float)C, (u + w) / (float)C, v / (float)C, (v + h) / (float)C,
                         rim && (key & Bared) == 0 ? tile : split, def.SeasonTinted, face.Shade, light, key, rim && (key & Bared) == 0 ? turn : splitTurn);
                 }
@@ -117,6 +126,9 @@ public static partial class ChunkMesher
 
     /// <summary>Kennzeichen neben den Eckschatten: Hier ist die Rinde weggeschnitten, und das helle Holz liegt frei.</summary>
     private const short Bared = 1 << 8;
+
+    /// <summary>Kennzeichen am Fachwerk: Hier liegt ein Balken, waagerecht oder senkrecht gemasert (<see cref="MoreCuts.TimberBeam"/>).</summary>
+    private const short BeamAcross = 1 << 9, BeamUpright = 1 << 10;
 
     /// <summary>Liegt dieser Würfel der Außenseite neben einer Kerbe? Das Messer nimmt ringsum einen schmalen Rand Rinde mit; so sieht man die Kerbe auch zwischen den dunklen Strichen der Birke.</summary>
     private static bool BesideNotch(byte[] bits, int axis, int layer, int ua, int u, int va, int v)

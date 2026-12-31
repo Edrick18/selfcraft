@@ -49,6 +49,7 @@ public sealed partial class GameClient
             case MountStateMsg m:
                 MountStates[m.Entity] = (m.Tack, m.Rider, m.Passenger);
                 MountBlankets[m.Entity] = m.Blanket;
+                MountGear[m.Entity] = (m.Right, m.Left, Content.Animals.Holders.IsBedroll(m.Bedroll) ? m.Bedroll : (ushort)0); // Content/Animals
                 MountLanterns[m.Entity] = Tacks.IsLantern(m.Lantern) ? m.Lantern : (ushort)0;
                 break;
             case MountMarkMsg m:

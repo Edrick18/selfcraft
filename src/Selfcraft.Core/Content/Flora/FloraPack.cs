@@ -157,7 +157,7 @@ public sealed partial class FloraPack : ContentPack
     public override string? Uses(ushort id) =>
         FloraIds.IsShell(id) ? "Als Schmuck hinlegen oder in der Handmühle zu 2 Kalk mahlen"
         : id == FloraIds.WildVine ? "Drei nebeneinander geben ein Seil; an Wände hängen"
-        : id == FloraIds.Papyrus ? "Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach"
+        : id == FloraIds.Papyrus ? "Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach. Mit dem Messer im Herstellraster zerteilt gibt er eine Papyruswurzel zum Garen"
         : MeadowItems.UsesOf(id) ?? NatureItems.UsesOf(id);
 
     public override IEnumerable<LexiconPage> Pages() => [FloraPages.Plants(), FloraPages.Nature(), .. MeadowPages.All()];

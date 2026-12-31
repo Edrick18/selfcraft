@@ -28,10 +28,6 @@ public sealed partial class GameServer
         return false;
     }
 
-    private static readonly ushort[] AllBellows = [.. Enumerable.Range(0, 4).Select(f => Facings.Make(BlockIds.Bellows, f))]; // Teil 5: jede Richtung
-
-    private bool HasBellows(BlockPos pos) => NextTo(pos, AllBellows);
-
     /// <summary>Einen Ofen mit Holzkohle anzünden (Feuerbohrer).</summary>
     private void IgniteFurnace(PlayerSession s, BlockContainer c)
     {
@@ -265,16 +261,18 @@ public sealed partial class GameServer
         var fuel = c.Slots[ContainerRules.FuelSlot];
         int ore = c.InputOf(ItemIds.IronOreChunk); // jede Sorte, auch gemischt
         int meteors = c.InputOf(Content.OreIds.MeteorChunk);
-        bool meteor = meteors >= Content.OreMetals.MeteorPerIngot;
+        // Gruppe Metall: Metallbruch, wenn vom Erz nicht genug darin liegt; Eisen wird zur Luppe, Meteoreisen zum Barren
+        ushort scrap = ore >= Smithing.OrePerBloom || meteors >= Content.OreMetals.MeteorPerIngot ? (ushort)0 : MetalItems.BloomeryScrap.FirstOrDefault(b => c.InputOf(b) >= MetalItems.BitsPerIngot);
+        bool meteor = scrap != 0 ? MetalItems.BitsMetal(scrap) == Metal.MeteoricIron : meteors >= Content.OreMetals.MeteorPerIngot;
         // Quarz, Amethyst oder Olivin werden zu Glas, wenn weder Meteoreisen noch Eisenerz für einen Brand reicht (Regeln in Content/Deco/GlazeIds.cs)
-        ushort melt = meteor || ore >= Smithing.OrePerBloom ? (ushort)0 : Content.GlazeIds.MeltFor(c);
-        ushort chunk = meteor ? Content.OreIds.MeteorChunk : melt != 0 ? melt : ItemIds.IronOreChunk;
-        int each = meteor ? Content.OreMetals.MeteorPerIngot : melt != 0 ? Content.GlazeIds.PerMelt(melt) : Smithing.OrePerBloom;
+        ushort melt = scrap != 0 || meteor || ore >= Smithing.OrePerBloom ? (ushort)0 : Content.GlazeIds.MeltFor(c);
+        ushort chunk = scrap != 0 ? scrap : meteor ? Content.OreIds.MeteorChunk : melt != 0 ? melt : ItemIds.IronOreChunk;
+        int each = scrap != 0 ? MetalItems.BitsPerIngot : meteor ? Content.OreMetals.MeteorPerIngot : melt != 0 ? Content.GlazeIds.PerMelt(melt) : Smithing.OrePerBloom;
         int setting = meteor ? 1 : melt != 0 ? Content.GlazeIds.SettingOf(melt) : 0; // was herauskommt, siehe BloomeryOutput
         if (fuel.IsEmpty || Heat.FuelTemperature(fuel.Id) < Smithing.BloomeryMinFuelTemperature)
             return "Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.";
-        if (!meteor && melt == 0 && ore < Smithing.OrePerBloom)
-            return Content.GlazeIds.Melts.FirstOrDefault(m => c.InputOf(m.Input) > 0).Input switch // was angefangen darin liegt
+        if (scrap == 0 && !meteor && melt == 0 && ore < Smithing.OrePerBloom)
+            return MetalItems.BloomeryScrap.Any(b => c.InputOf(b) > 0) ? $"Der Rennofen braucht {MetalItems.BitsPerIngot} Stück Metallbruch derselben Sorte." : Content.GlazeIds.Melts.FirstOrDefault(m => c.InputOf(m.Input) > 0).Input switch // was angefangen darin liegt
             {
                 0 => meteors > 0 ? $"Für einen Barren braucht der Rennofen {Content.OreMetals.MeteorPerIngot} Meteoreisenbrocken."
                     : $"Für eine Luppe braucht der Rennofen {Smithing.OrePerBloom} Eisenerzbrocken.",

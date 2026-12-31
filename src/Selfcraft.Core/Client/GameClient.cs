@@ -125,6 +125,10 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
     /// <summary>Lebendes Tier: was es gerade vorhat, soweit man es ihm ansieht.</summary>
     public Mood Mood { get; set; } = Creatures.TryGet(kind) is not null ? BeastLook.MoodOf(look) : Mood.Calm;
 
+    /// <summary>Tier und Kadaver: was sonst an ihm zu sehen ist, Geweih, Wunden und mehr (Content/Animals, <see cref="Content.Animals.BeastMarks"/>).</summary>
+    public int Marks { get; set; } = Creatures.TryGet(kind) is not null || kind == EntityKind.Carcass ? Content.Animals.BeastMarks.Of(look) : 0;
+    public byte Antlers => Content.Animals.BeastMarks.Antlers(Marks);
+
     /// <summary>Letzte vom Server gemeldete Lage. Die Darstellung gleitet dorthin.</summary>
     public Vec3d Position { get; set; } = position;
     public float Yaw { get; set; } = yaw;
@@ -414,7 +418,7 @@ public sealed partial class GameClient : IDisposable
                 case BlockChangedMsg b:
                 {
                     ushort? old = World.SetBlock(b.Pos, b.Block);
-                    if (!Signs.IsWritable(b.Block)) _signs.Remove(b.Pos);
+                    if (!Signs.IsWritable(b.Block) && !Content.GardenIds.IsMailbox(b.Block)) _signs.Remove(b.Pos);
                     if (old is not null && old != b.Block) onEvent(new ClientEvent.BlockChanged(b.Pos, old.Value, b.Block));
                     break;
                 }

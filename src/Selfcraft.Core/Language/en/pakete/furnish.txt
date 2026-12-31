@@ -179,8 +179,6 @@ Metallteile
 	Metal parts
 Metallteile kaufen der Rohstoffhändler und der Schatzsucher.
 	The commodities trader and the treasure hunter buy metal parts.
-Meteoreisen
-	Meteoric Iron
 Molybdochalkos
 	=
 molybdochalkos
@@ -205,8 +203,6 @@ Schrott
 	Scrap
 Schrotthaufen
 	Scrap heap
-Schwarzbronze
-	Black bronze
 Sonne, Mond und Sterne im Kreis
 	sun, moon and stars in a circle
 Sonnenblumen in einem Krug

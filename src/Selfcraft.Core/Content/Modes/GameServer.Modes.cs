@@ -298,7 +298,7 @@ public sealed partial class GameServer
         void Add(ItemStack x) { if (!x.IsEmpty && x.Id == id) count += x.Count; }
         foreach (var c in _containers.Values)
             foreach (var x in c.Slots) Add(x);
-        foreach (var e in _entities.All)
+        foreach (var e in WithCargo())
         {
             if (e.Removed) continue;
             if (e.Kind == Entities.EntityKind.Item) Add(e.Item);

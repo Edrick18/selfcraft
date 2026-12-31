@@ -204,12 +204,13 @@ public partial class TradeWindow : CanvasLayer
     }
 
     private string Holdings() => _view is null ? "" : string.Join(',', _view.Buying.Select(o => TradeRules.Goods(_client.Inventory, o.Item, _client.NowMinutes)))
-        + ";" + TradeRules.Coins(_client.Inventory) + (_auctionOpen ? ";" + Stock() : "");
+        + ";" + TradeRules.Coins(_client.Inventory) + Core.Content.Animals.MountTrade.HasTack(_client.Inventory) + (_auctionOpen ? ";" + Stock() : "");
 
     private void Rebuild()
     {
         if (_view is not { } v) return;
         _shown = Holdings();
+        ShowMountOffer(v); // Animals.Trade.cs
         _tradePane.Visible = !_auctionOpen;
         _auctionPane.Visible = _auctionOpen;
         _clear.Visible = _confirm.Visible = !_auctionOpen;

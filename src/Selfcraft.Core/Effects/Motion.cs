@@ -50,6 +50,7 @@ public static class Motion
         ToolForm.Saw => SwingStyle.Saw,
         ToolForm.Drill => SwingStyle.Drill,
         ToolForm.PowerDrill or ToolForm.Chainsaw => SwingStyle.Power,
+        >= ToolForm.PowerSpade and <= ToolForm.CoreDrill => SwingStyle.Power,
         ToolForm.Mace => SwingStyle.Hammer,
         ToolForm.BattleAxe => SwingStyle.Chop,
         ToolForm.WarPick => SwingStyle.Pick,
@@ -74,6 +75,7 @@ public static class Motion
         // Elektrowerkzeuge liegen in der Faust: die Spitze nach vorn, 26° zur Mitte und 13° nach oben, sodass man Rücken und linke Seite sieht (vorläufig)
         ToolForm.PowerDrill => new(-1.067f, 2.640f, 1.086f, 0.5f),
         ToolForm.Chainsaw => new(-1.067f, 2.640f, 1.086f, 0.54f),
+        >= ToolForm.PowerSpade and <= ToolForm.CoreDrill => new(-1.067f, 2.640f, 1.086f, 0.52f),
         ToolForm.Mace => new(-0.65f, 1.9f, 0.2f, 0.38f),
         ToolForm.BattleAxe => new(-0.65f, 2.05f, 0.2f, 0.41f),
         ToolForm.WarPick => new(-0.65f, 1.9f, 0.2f, 0.41f),
@@ -85,7 +87,7 @@ public static class Motion
     };
 
     /// <summary>Elektrowerkzeuge hält man waagerecht am Bügelgriff, die Spitze nach vorn (statt an einem Stiel, der aus der Faust nach oben zeigt).</summary>
-    public static bool Level(ToolInfo tool) => tool.Form is ToolForm.PowerDrill or ToolForm.Chainsaw;
+    public static bool Level(ToolInfo tool) => tool.Form is ToolForm.PowerDrill or ToolForm.Chainsaw or >= ToolForm.PowerSpade and <= ToolForm.CoreDrill;
 
     /// <summary>Wie das Werkzeug in der Faust steht.</summary>
     public static HoldPose Hold(ToolKind kind) => kind switch

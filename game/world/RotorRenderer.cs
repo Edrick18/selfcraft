@@ -73,11 +73,14 @@ public partial class RotorRenderer : Node3D
     /// <summary>Wie weit die angetriebenen Teile des Blocks sind: bei Band und Rolle der Winkel der ganzen Bahn, sonst der des Blocks.</summary>
     private static float DrivenAngle(Spinner r) => Belt.IsLane(r.Id) ? r.Lane?.Angle ?? 0 : r.Angle;
 
-    /// <summary>Teil 5: der Blasebalg atmet, solange daneben ein Feuer brennt (Bogenmaß je Sekunde).</summary>
-    private const float BellowsSpin = 2.2f;
+    /// <summary>Ein von Hand getretener Blasebalg: je Stoß eine Umdrehung (Bogenmaß je Sekunde).</summary>
+    private const float BellowsSpin = (float)(Math.PI * 2 / Blowing.StrokeSeconds);
+
+    /// <summary>Tritt gerade jemand anders diesen Blasebalg?</summary>
+    public Func<BlockPos, bool>? Trodden { get; set; }
 
     /// <summary>Hat dieser Block hier ein eigenes Teil (dreht oder wird bewegt)? Danach sucht <see cref="BlockWatch"/> in jedem neuen Chunk.</summary>
-    public static bool Wants(ushort id) => PowerNet.Spins(id) || Facings.Base(id) == BlockIds.Bellows || Meadow.IsChurn(id);
+    public static bool Wants(ushort id) => PowerNet.Spins(id) || Metalwork.IsHandBellows(id) || Meadow.IsChurn(id);
 
     /// <summary>
     /// Eine Bahn aus Bändern und Rollen in einer Reihe: Alle Stücke teilen sich diesen Winkel und diese Drehzahl, damit die Leisten über die
@@ -144,7 +147,7 @@ public partial class RotorRenderer : Node3D
     private const float QuernPuffAngle = 0.7f;
 
     /// <summary>Für den Probelauf: ist die Spindel dieser Handmühle zu sehen?</summary>
-    public bool SpindleAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) && r.Id == BlockIds.Millstone && r.Parts.Count > 1 && r.Parts[1].Node.Visible;
+    public bool SpindleAt(BlockPos pos) => _spinners.TryGetValue(pos, out var r) && Selfcraft.Core.Content.Querns.Is(r.Id) && r.Parts.Count > 1 && r.Parts[1].Node.Visible;
 
     /// <summary>Ein laufender Blasebalg hat einen Atemzug getan.</summary>
     public event Action<BlockPos>? BellowsBlew;
@@ -276,19 +279,22 @@ public partial class RotorRenderer : Node3D
         foreach (var (pos, r) in _spinners)
         {
             // Schritt 6: nach zwei Umdrehungen umbrechen, damit Teile mit halber Übersetzung (Greifarm, Ziehtrommel) ihren ganzen Weg gehen
+            float before = r.Angle;
             r.Angle = (r.Angle + r.Speed * (float)delta) % (MathF.PI * 4);
+            if (r.Speed == 0 && Metalwork.IsHandBellows(r.Id) && before % MathF.Tau > 0.01f) // losgelassen: er sinkt zusammen und bleibt zu
+                r.Angle = (int)((before + BellowsSpin * (float)delta) / MathF.Tau) > (int)(before / MathF.Tau) ? 0 : before + BellowsSpin * (float)delta;
             Place(pos, r);
             Paddle(pos, r);
             if (Draft.IsStampMill(r.Id)) Stamps(pos, r);
             if (r.Rub > 0) r.Rub -= delta;
-            if (r.Id == BlockIds.Millstone && r.Speed > 0 && (r.Puff += r.Speed * (float)delta) >= QuernPuffAngle)
+            if (Selfcraft.Core.Content.Querns.Is(r.Id) && r.Speed > 0 && (r.Puff += r.Speed * (float)delta) >= QuernPuffAngle)
             {
                 r.Puff = 0;
                 bool rubs = r.Rub <= 0;
                 if (rubs) r.Rub = RubSeconds;
                 QuernTurned?.Invoke(pos, rubs);
             }
-            if (Facings.Base(r.Id) == BlockIds.Bellows && r.Speed > 0)
+            if (Metalwork.IsBellows(r.Id) && r.Speed > 0)
             {
                 // Ton: je Atemzug einmal
                 int breath = (int)(r.Angle / MathF.Tau);
@@ -336,9 +342,9 @@ public partial class RotorRenderer : Node3D
         var seen = new HashSet<BlockPos>();
         foreach (var (pos, s) in _spinners)
         {
-            if (Facings.Base(s.Id) == BlockIds.Bellows)
+            if (Metalwork.IsHandBellows(s.Id))
             {
-                s.Speed = FireBeside(pos) ? BellowsSpin : 0; // Teil 5: atmet nur neben einem Feuer
+                s.Speed = HandTurning == pos || Trodden?.Invoke(pos) == true ? BellowsSpin : 0;
                 continue;
             }
             if (seen.Contains(pos)) continue;
@@ -359,7 +365,7 @@ public partial class RotorRenderer : Node3D
                 }
             MeshSpurs(net);
         }
-        if (HandTurning is { } hand && _spinners.TryGetValue(hand, out var mill)) mill.Speed = MathF.Max(mill.Speed, PowerNet.HandSpin);
+        if (HandTurning is { } hand && _spinners.TryGetValue(hand, out var mill) && !Metalwork.IsHandBellows(mill.Id)) mill.Speed = MathF.Max(mill.Speed, PowerNet.HandSpin);
         UpdateLanes();
     }
 
@@ -395,19 +401,12 @@ public partial class RotorRenderer : Node3D
         _lanes = lanes;
     }
 
-    private bool FireBeside(BlockPos pos)
-    {
-        for (int d = 0; d < 6; d++)
-            if (Flames.Burns(_world.GetBlock(PowerNet.Step(pos, d)))) return true;
-        return false;
-    }
-
     /// <summary>Netze der Teile neu bauen, wenn sich das Licht am Block geändert hat.</summary>
     private void Rebuild(BlockPos pos, Spinner r)
     {
         var light = LightSpots.Of(_world).At(pos.X, pos.Y, pos.Z);
         BuildFrame(pos, r, light);
-        if (r.Id == BlockIds.Millstone && r.Parts.Count > 1)
+        if (Selfcraft.Core.Content.Querns.Is(r.Id) && r.Parts.Count > 1)
             r.Parts[1].Node.Visible = PowerNet.Links(_world.GetBlock(pos.Offset(0, 1, 0)), 3, r.Id);
         // Schaufeln und Segel haben eine Laufrichtung: läuft das Rad andersherum, wird es gespiegelt gebaut
         bool mirrored = (Rotors.Is(r.Id) || Draft.IsScoop(r.Id)) && r.Parts.Count > 0 && r.Turn * PowerNet.PortSign(r.Id, r.Parts[0].Part.Dir) < 0;

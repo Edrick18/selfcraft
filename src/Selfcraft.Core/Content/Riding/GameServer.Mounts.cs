@@ -202,7 +202,9 @@ public sealed partial class GameServer
             var passenger = PassengerOf(e.Id)?.Id ?? 0;
             if (e.Loot is { } loot) loot.Setting = passenger == 0 ? 0 : 1; // besetzt: Der Sitz geht nicht ab (Tacks.Locked)
             var now = new MountStateMsg(e.Id, TackOf(m), RiderOf(e.Id)?.Id ?? 0, passenger, Content.DecoBlankets.Code(m.Slots[Mounts.BlanketSlot]),
-                m.Slots[Mounts.LanternSlot] is { IsEmpty: false } lamp ? lamp.Id : (ushort)0);
+                m.Slots[Mounts.LanternSlot] is { IsEmpty: false } lamp ? lamp.Id : (ushort)0,
+                HeldLook.Of(m.Slots[Mounts.RightHolder]), HeldLook.Of(m.Slots[Mounts.LeftHolder]),
+                m.Slots[Mounts.PillionSlot] is { IsEmpty: false } roll && Content.Animals.Holders.IsBedroll(roll.Id) ? roll.Id : (ushort)0);
             foreach (var p in _players.Values)
             {
                 if (!p.KnownEntities.Contains(e.Id)) { _mountSent.Remove((p.Id, e.Id)); continue; }
@@ -230,7 +232,7 @@ public sealed partial class GameServer
             else Attach(s, e, b, m, held);
             return;
         }
-        if (!held.IsEmpty || m is null) return;
+        if (m is not null && HangOn(s, e, m, held, sneak) || !held.IsEmpty || m is null) return; // Halter und Bettrolle (Content/Animals)
         Bind(e, m);
         if (sneak)
         {
@@ -239,16 +241,21 @@ public sealed partial class GameServer
             return;
         }
         if (s.Mounted == e.Id) return;
+        if (e.Berth is not null) { Untie(s, e); return; } // steht an Bord (Content/Animals)
+        if (e.Care.DownUntil > 0) { s.Conn.Send(new ChatMsg(ChatKind.Reply, "Es liegt verletzt am Boden. Erst verbinden, dann reiten.")); return; }
         if (RiderOf(e.Id) is not null)
         {
             // Hinten darf auch mitreiten, wem das Tier nicht gehört
-            if (m.Slots[Mounts.PillionSlot].IsEmpty || PassengerOf(e.Id) is not null) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Da sitzt schon jemand."));
+            if (!Tacks.IsPillion(m.Slots[Mounts.PillionSlot].Id) || PassengerOf(e.Id) is not null) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Da sitzt schon jemand."));
             else if (!m.Tamed) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Solange es noch bockt, steigt hinten niemand auf."));
             else GetOn(s, e, m, behind: true);
         }
         else if (!MayUseMount(s, m)) DenyMount(s);
         else if (m.Slots[Mounts.SaddleSlot].IsEmpty || m.Slots[Mounts.BridleSlot].IsEmpty)
+        {
+            Pet(e, e.Def!, b); // Content/Animals
             s.Conn.Send(new ChatMsg(ChatKind.Reply, "Zum Reiten braucht es Sattel und Zaumzeug."));
+        }
         else GetOn(s, e, m, behind: false);
     }
 
@@ -418,7 +425,7 @@ public sealed partial class GameServer
             EmitSound(Sound.PlayerHurt, msg.Position);
             if (e.Health <= 0)
             {
-                CreatureDies(e, e.Def!);
+                CreatureDies(e, e.Def!); // es bricht zusammen (Content/Animals) und hat ihn dabei abgeworfen
                 return;
             }
         }

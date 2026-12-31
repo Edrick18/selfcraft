@@ -90,10 +90,10 @@ public static class Clays
     // ---------------- Fragen an eine Kennung ----------------
 
     /// <summary>Sorte einer Blockkennung: 0 wie bisher (und alles andere), 1–9 eine Farbe (<see cref="ClayHue"/>), ab <see cref="Hues"/> Glasur oder Muster.</summary>
-    public static int Of(ushort id) => id >= First && id < End ? Table[id - First].Style : 0;
+    public static int Of(ushort id) => (id = Content.SnuffedLamps.Lit(id)) >= First && id < End ? Table[id - First].Style : 0;
 
     /// <summary>Derselbe Block in der bisherigen Farbe; andere Kennungen bleiben.</summary>
-    public static ushort Base(ushort id) => Of(id) > 0 ? Table[id - First].Base : id;
+    public static ushort Base(ushort id) => Of(id) > 0 ? Table[Content.SnuffedLamps.Lit(id) - First].Base : Content.SnuffedLamps.Lit(id);
 
     /// <summary>Der Block in dieser Sorte; was zu keiner Familie gehört (und Sorte 0), bleibt.</summary>
     public static ushort In(ushort id, int style)

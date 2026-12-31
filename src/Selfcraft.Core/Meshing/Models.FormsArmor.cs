@@ -28,7 +28,7 @@ public static partial class Models
         ids.AddRange([ItemIds.StrawHat, ItemIds.LinenHood, ItemIds.GrassCape, ItemIds.FurVest, ItemIds.GrassSkirt, ItemIds.LinenTrousers, ItemIds.GrassSandals, ItemIds.LinenShoes]);
         ids.AddRange([ItemIds.BeeHat, ItemIds.BeeJacket, ItemIds.BeeTrousers]);
         ids.AddRange(ClothingPackIds);
-        for (int i = 0; i < ArmorParts.Count; i++) ids.Add(ArmorParts.IdAt(i));
+        for (int i = 0; i < ArmorParts.EarlyCount; i++) ids.Add(ArmorParts.IdAt(i)); // die späten Rüstungen formt ihr Paket
         ids.AddRange([ItemIds.HeadArmor, ItemIds.BodyArmor, ItemIds.LegArmor]);
         return ids;
     }
@@ -48,13 +48,19 @@ public static partial class Models
     /// <summary>Der Abstand vom Rand einer Reihe von <paramref name="n"/> Stücken (für Muster, die links und rechts gleich sein sollen).</summary>
     private static int AfRank(int i, int n) => i < n - 1 - i ? i : n - 1 - i;
 
-    /// <summary>Welches der Metalle (Kupfer 0, Bronze 1, Eisen 2, Stahl 3, Wismutbronze 4) der Stoff ist; sonst 0.</summary>
-    private static int AfMetal(ArmorStuff s) => ArmorParts.MetalOf(s) is { } m ? Array.IndexOf(ArmorParts.AllMetals, m) : 0;
+    /// <summary>Welches der Metalle (Kupfer 0, Bronze 1, Eisen 2, Stahl 3, Wismutbronze 4, dahinter die späteren mit ihrem Abstand) der Stoff ist; sonst 0.</summary>
+    private static int AfMetal(ArmorStuff s) => ArmorParts.MetalOf(s) is { } m ? F.MetalAt(Array.IndexOf(ArmorParts.AllMetals, m)) : 0;
+
+    /// <summary>Die Bauweise der Platten: die vier alten Metalle je ihre eigene, die späteren die ihrer Zeit (gegossen wie Bronze, geschmiedet wie Eisen).</summary>
+    private static int AfStyle(int m) => m < ToolMaterials.ClassicCount ? m : ToolMaterials.Get(ArmorParts.AllMetals[F.MetalOf(F.Plate + m)]).Style switch
+    {
+        ToolStyle.Hammered => 0, ToolStyle.Cast => 1, ToolStyle.Forged => 2, _ => 3,
+    };
 
     /// <summary>Die Fläche der Bauart: gesteppt, Ringgeflecht, Platte, Schuppen, Lamellen, Brigantine, Leder.</summary>
     private static int AfSurface(ArmorForm form, ArmorStuff stuff) => form switch
     {
-        ArmorForm.Padding => stuff == ArmorStuff.Fur ? F.PadFur : F.PadLinen,
+        ArmorForm.Padding => stuff == ArmorStuff.Fur ? F.PadFur : stuff == ArmorStuff.Tailored ? F.Quilt0 : F.PadLinen,
         ArmorForm.Chain => F.Chain + AfMetal(stuff),
         ArmorForm.Plate or ArmorForm.Visor => F.Plate + AfMetal(stuff),
         ArmorForm.Scale => F.Scale + AfMetal(stuff),
@@ -67,7 +73,7 @@ public static partial class Models
     /// <summary>Der Besatz der Bauart (Rand, Saum, Kante): Pelz oder Zwirn am Polster, Leder an Kette, Lamellen und Brigantine, blankes Metall an der Platte.</summary>
     private static int AfTrim(ArmorForm form, ArmorStuff stuff) => form switch
     {
-        ArmorForm.Padding => stuff == ArmorStuff.Fur ? F.FurTrim : F.Twine,
+        ArmorForm.Padding => stuff == ArmorStuff.Fur ? F.FurTrim : stuff == ArmorStuff.Tailored ? F.QuiltTrim0 : F.Twine,
         ArmorForm.Chain or ArmorForm.Lamellar or ArmorForm.Brigandine => F.Strap,
         ArmorForm.Plate or ArmorForm.Visor => F.Bright + AfMetal(stuff),
         ArmorForm.Scale => F.Shadow + AfMetal(stuff),
@@ -75,7 +81,7 @@ public static partial class Models
         _ => F.Twine,
     };
 
-    private static List<ModelBox>? ArmorPartForm(ArmorPartInfo p) => p.Form == ArmorForm.Pelt || p.Stuff == ArmorStuff.Wood ? ClothingPartForm(p) : p.Spot switch
+    private static List<ModelBox>? ArmorPartForm(ArmorPartInfo p) => ArmorParts.IsLate(p.Stuff) ? LateArmorForm(p) : p.Form == ArmorForm.Pelt || p.Stuff == ArmorStuff.Wood ? ClothingPartForm(p) : p.Spot switch
     {
         ArmorSpot.Helm => Finish(HelmBuild(p.Form, p.Stuff)),
         ArmorSpot.Chest => Finish(ChestBuild(p.Form, p.Stuff, false)),

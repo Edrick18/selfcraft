@@ -493,9 +493,15 @@ public static partial class Models
     /// </summary>
     public static void EmitShelved(MeshData m, ushort block, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null)
     {
+        if (Content.HouseIds.IsDisplay(block))
+        {
+            HouseDisplay(m, block, items, sky, light, guns); // Paket House: Teller, Obstschale, Garderobe
+            return;
+        }
         int facing = Shelves.Facing(block);
         if (Shelves.IsToolWall(block)) HangTools(m, facing, items, sky, light, guns);
         else if (Shelves.IsGlassCase(block)) ShowPieces(m, facing, items, sky, light, guns, tall: !Shelves.IsShowcase(block));
+        else if (Content.Cabinets.Is(block)) CabinetGoods(m, block, items, sky, light, guns); // Paket Handcraft
         else if (Shelves.IsShelf(block) || Shelves.IsCupboard(block) && Modern.IsOn(block))
         {
             bool shelf = Shelves.IsShelf(block);

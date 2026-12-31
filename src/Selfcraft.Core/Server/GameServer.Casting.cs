@@ -38,7 +38,7 @@ public sealed partial class GameServer
     {
         if (c.Temperature <= 0) c.Temperature = Heat.Ambient;
         double target = c.Lit ? FireMaxTemperature(c) : Heat.Ambient;
-        c.Temperature = Heat.Approach(c.Temperature, target, dt, target > c.Temperature ? Heat.FireHeatTau : Heat.FireCoolTau);
+        c.Temperature = Heat.Approach(c.Temperature, target, dt, target <= c.Temperature ? Heat.FireCoolTau : c.Kind == ContainerKind.Forge && HasBellows(c.Pos) ? Heat.BlownHeatTau : Heat.FireHeatTau);
 
         ref var crucible = ref c.Slots[ContainerRules.VesselSlot(c.Kind)];
         if (crucible.Id == ItemIds.CrucibleMolten)
@@ -411,10 +411,16 @@ public sealed partial class GameServer
             if (changed && _timeRate > 1) _lateInventories.Add(p);
             else if (changed) SendInventory(p);
         }
+        List<BlockContainer>? wet = null;
         foreach (var c in _containers.Values.Concat(_cells.Values.ToList()))
         {
             if (c.Kind == ContainerKind.CastingMold)
             {
+                if (HoldsLiquid(c) && WetsMold(c.Pos))
+                {
+                    (wet ??= []).Add(c); // zerspringt nach der Runde, sie nimmt den Behälter weg (GameServer.MoldShatter.cs)
+                    continue;
+                }
                 if (CoolSecond(c, dt) && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) UpdateMoldBlock(c);
                 if (c.Setting > 0 && c.Temperature > Heat.Ambient + 0.5)
                 {
@@ -435,6 +441,7 @@ public sealed partial class GameServer
             if (changed) StackCooled(c);
             if (changed) UpdateViewers(c);
         }
+        foreach (var c in wet ?? []) ShatterMolds(c);
         if (!_catchingUp) TickSmithViewers();
         foreach (var e in _entities.All)
         {

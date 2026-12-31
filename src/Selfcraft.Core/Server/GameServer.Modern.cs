@@ -71,6 +71,7 @@ public sealed partial class GameServer
         || UseSwarm(s, pos, id)
         || UseExtractor(s, pos, id)
         || UseChurn(s, pos, id) // GameServer.Churn.cs
+        || UseBellows(s, pos, id) // GameServer.Bellows.cs
         || UseIcebox(s, pos, id)
         || UseBench(s, pos, id, sneak)
         || UseMachineTool(s, pos, id, sneak);
@@ -128,6 +129,8 @@ public sealed partial class GameServer
         StowagePlaced(pos, id); // Paket Chests
         FurnishPlaced(s, pos, id); // Paket Furnish
         HomePlaced(pos, id); // Paket Homeware
+        HousePlaced(pos, id); // Paket House
+        GardenPlaced(s, pos, id); // Paket Garden
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         SmokePlaced(pos, id);
@@ -167,6 +170,9 @@ public sealed partial class GameServer
         StowageRemoved(pos, removed); // Paket Chests
         DropFurnishFrom(pos); // Paket Furnish: Tafeln und Bilder an dieser Wand
         DropHomeFrom(pos); // Paket Homeware: Vorhänge, Läden, Blumenkästen
+        HandcraftRemoved(pos, removed); // Paket Handcraft: Schrankteile
+        DropHouseFrom(pos); // Paket House: Schränke, Spiegel und Lampen an diesem Block
+        DropGardenFrom(pos); // Paket Garden: Jalousien, Rinnen, Balken, Hecken
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser

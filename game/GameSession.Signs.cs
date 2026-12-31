@@ -30,6 +30,7 @@ public partial class GameSession
         _signs.Refresh(e.Pos);
         if (!e.Edit || _hud.DeathVisible || _pause.Visible || _inventory.IsOpen || _lexicon.IsOpen || _map.IsOpen || _core.IsOpen) return;
         _signWindow.Open(e.Pos, _client.SignTexts.GetValueOrDefault(e.Pos, ""));
+        _signWindow.WriteIn(SignInk(e.Pos)); // game/content/Handcraft.cs
         MouseCapture.Release();
     }
 

@@ -85,6 +85,6 @@ public static class BoatItems
     {
         string parts = string.Join(", ", boat.Steps.Select(s => $"{s.Count} × {Items.Recipes.IngredientName(s.Item)}"));
         string hold = boat.Storage > 0 ? $" und {boat.Storage} Fächer Laderaum" : "";
-        return $"Schwimmt der Kiel, wird daraus Stück für Stück ein {boat.Name} mit {boat.Seats.Length} Plätzen{hold}. Der Reihe nach kommt daran: {parts}.";
+        return $"Schwimmt der Kiel, wird daraus Stück für Stück ein {boat.Name} mit {boat.SeatsAtFirst} Plätzen{hold}. Der Reihe nach kommt daran: {parts}.";
     }
 }

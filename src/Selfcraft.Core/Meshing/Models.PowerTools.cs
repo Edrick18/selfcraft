@@ -13,7 +13,7 @@ public static partial class Models
     {
         Items.ItemIds.PowerDrill => PowerDrillShape(),
         Items.ItemIds.Chainsaw => ChainsawShape(),
-        _ => null,
+        _ => EpochTool(id), // Akkugeräte (Paket Epochs)
     };
 
     /// <summary>Teile eines Elektrowerkzeugs, angegeben in vorn, oben und rechts (Pixel ab der Mitte des Gegenstands).</summary>

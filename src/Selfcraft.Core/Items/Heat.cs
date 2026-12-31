@@ -41,6 +41,9 @@ public static class Heat
     /// <summary>Die Esse ist eingefasst und wird heißer als die offene Feuerstelle; ein Blasebalg daneben facht sie weiter an.</summary>
     public const double ForgeBonus = 100, BellowsBonus = 150;
 
+    /// <summary>Mit Wind aus dem Blasebalg wird die Esse schneller heiß (Vintage Story: dafür ist er da).</summary>
+    public const double BlownHeatTau = FireHeatTau / 2;
+
     /// <summary>Trägt der Gegenstand eine Temperatur?</summary>
     public static bool CarriesHeat(ushort id) =>
         Metals.IngotMetal(id) is not null || id == ItemIds.CrucibleMolten || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id)

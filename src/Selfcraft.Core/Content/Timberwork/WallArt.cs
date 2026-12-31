@@ -45,6 +45,7 @@ public static class WallArt
         OverlayGroup.Cave => "Höhlenmalerei",
         OverlayGroup.Scribble => "Kritzeleien",
         OverlayGroup.Symbol => "Alte Zeichen",
+        OverlayGroup.Road => "Straßenmarkierung",
         _ => "",
     };
 }

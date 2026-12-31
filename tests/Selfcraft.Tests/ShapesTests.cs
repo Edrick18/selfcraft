@@ -257,7 +257,7 @@ public static class ShapesTests
                 var r = Recipes.All.Single(x => x.Exact && x.Output.Id == made && x.Inputs[0] == input);
                 Assert.True(r.Inputs.Length == amount && r.Inputs.All(i => i == input) && r.Output.Count == count && r.Amounts is null, $"{name}: {amount} zu {count}");
                 Assert.Equal(made == block ? ToolKind.None : tool, r.Tool, $"{name}: Werkzeug");
-                Assert.True(r.Id is >= 2000 and < 2200 or >= ShapeItems.FirstRecipe2 and < ShapeItems.FirstRecipe2 + 3 * Shapes.MoreLimit, "Rezeptnummer im eigenen Bereich");
+                Assert.True(r.Id is >= 2000 and < 2200 or >= ShapeItems.FirstRecipe2 and < ShapeItems.FirstRecipe2 + 3 * Shapes.MoreLimit or >= ShapeItems.FirstRecipe3 and < ShapeItems.FirstRecipe3 + 3 * Shapes.ThirdLimit, "Rezeptnummer im eigenen Bereich");
                 // genau so ins Raster gelegt, kommt genau das heraus
                 System.Array.Fill(grid, ItemStack.Empty);
                 for (int i = 0; i < r.Inputs.Length; i++) grid[r.SlotOf(i)] = new ItemStack(input, 1);
@@ -278,7 +278,7 @@ public static class ShapesTests
         Assert.True(!Recipes.CanMake(oak, inv) && ItemCatalog.Missing(oak, inv).All(x => x), "aus Birke keine Eichentreppe");
         Assert.True(Recipes.CanMake(ItemCatalog.RecipesFor(Shapes.Stair(1)).Single(r => r.Inputs.Contains(BlockIds.BirchPlanks)), inv), "aber eine Birkentreppe");
         Assert.True(CraftBook.For(Shapes.Stair(0)).All(r => r.Needs.All(n => n.Variants.SequenceEqual([BlockIds.Planks]) || n.Variants.SequenceEqual([(ushort)ItemIds.Board0]))), "auch der Fertiger nimmt für Eiche nur Eiche");
-        Assert.True(CraftBook.CanMake(Shapes.Slab(7)) && !CraftBook.All.Any(r => r.Needs.Any(n => n.Variants.Any(Shapes.IsSlab))), "der Fertiger klebt keine Halbblöcke zusammen");
+        Assert.True(CraftBook.CanMake(Shapes.Slab(7)) && !CraftBook.All.Any(r => !Selfcraft.Core.Content.HandIds.IsCabinetDoor(r.Output) && r.Needs.Any(n => n.Variants.Any(Shapes.IsSlab))), "der Fertiger klebt keine Halbblöcke zusammen");
     }
 
     /// <summary>Gilt für alle Rezepte im Spiel: So hingelegt, wie die Karte es zeigt, kommt heraus, was darauf steht.</summary>

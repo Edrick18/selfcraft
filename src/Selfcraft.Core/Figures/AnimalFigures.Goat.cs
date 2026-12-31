@@ -14,23 +14,31 @@ public static partial class AnimalFigures
     /// rundum zottig, mit Buckel, schwarzer Nase und kurzen schwarzen Dolchen. Der Moschusochse ist schwer und dunkelbraun, mit fast bodenlangem
     /// Fell, hohem Buckel, hellem Sattel und Maul und breiten Hörnern, die sich über die Stirn legen, seitlich herabhängen und wieder aufbiegen; der
     /// Goldtakin gedrungen und goldgelb, mit dunkler, gewölbter Nase und Hörnern, die erst zur Seite und dann nach hinten oben ausschwingen.
+    /// Die vier Hausziegen und der Tur: Die Angoraziege ist klein und rundum von langen, weißen Locken behangen, mit Hängeohren und flachen, seitlich gewundenen
+    /// Hörnern; die Sirohiziege rostbraun mit dunklen und hellen Flecken, kurzhaarig, mit langen Ohren und zwei Glöckchen an der Kehle; die Schwarzhalsziege vorn
+    /// schwarz und hinten weiß, wie mit dem Lineal getrennt, mit langem Haar; die Nubische Ziege hochbeinig und glatt, mit gewölbter Nase und Ohren, die bis unter
+    /// das Kinn reichen; der Dagestan-Tur gedrungen und fuchsbraun mit hellem Bauch und dicken, glatten Hörnern, die nach außen und im Bogen zurück schwingen.
     /// </summary>
     private static Figure Goat(byte variant, byte breed)
     {
-        bool buck = variant == Livestock.Male, kid = Livestock.IsYoung(variant), wild = breed != 0;
+        bool buck = variant == Livestock.Male, kid = Livestock.IsYoung(variant), wild = breed is >= Breeds.AlpineIbex and <= Breeds.Takin or Breeds.DagestanTur;
         bool alpine = breed == Breeds.AlpineIbex, nubian = breed == Breeds.NubianIbex, markhor = breed == Breeds.Markhor, snow = breed == Breeds.SnowGoat;
         bool muskox = breed == Breeds.Muskox, takin = breed == Breeds.Takin, heavy = muskox || takin;
+        bool angora = breed == Breeds.Angora, sirohi = breed == Breeds.Sirohi, valais = breed == Breeds.Valais, lop = breed == Breeds.NubianGoat, tur = breed == Breeds.DagestanTur;
         var b = new FigureBuilder();
         Vector3 Hue(int young, int he, int she) => Coat.Rgb(kid ? young : buck ? he : she);
         var coat = alpine ? Hue(0x8F7E69, 0x6E6052, 0x867561) : nubian ? Hue(0xC2A47C, 0xA98B64, 0xBB9B70) : markhor ? Hue(0xA28C70, 0x968A78, 0xA68D6E)
-            : snow ? Hue(0xDDD7C9, 0xE2DCCE, 0xE6E1D6) : muskox ? Hue(0x5A4434, 0x3D2B1F, 0x47342A) : takin ? Hue(0x6E5236, 0xC99A46, 0xD9AE5C) : Hue(0x91755A, 0x7E6D5A, 0x806851);
+            : snow ? Hue(0xDDD7C9, 0xE2DCCE, 0xE6E1D6) : muskox ? Hue(0x5A4434, 0x3D2B1F, 0x47342A) : takin ? Hue(0x6E5236, 0xC99A46, 0xD9AE5C) 
+            : angora ? Hue(0xEDE6D8, 0xDFD6C4, 0xE9E2D3) : sirohi ? Hue(0xA8693D, 0x8A4F2B, 0x9E5F36) : valais ? Hue(0x2B2623, 0x1D1917, 0x231F1C) : lop ? Hue(0x7A4427, 0x2B211C, 0x6B3920) : tur ? Hue(0x8C6A4A, 0x6F4A30, 0x8A6342) : Hue(0x91755A, 0x7E6D5A, 0x806851);
         var dark = alpine ? Hue(0x51453A, 0x37302A, 0x4C4137) : nubian ? Hue(0x6B5237, 0x33291F, 0x5A452F) : markhor ? Hue(0x5F4E3C, 0x4C443B, 0x5E4D3B)
-            : snow ? Hue(0xB0A795, 0xB3A993, 0xBBB29F) : muskox ? Hue(0x36281D, 0x1F1610, 0x281D15) : takin ? Hue(0x3B2B1C, 0x463424, 0x5D472F) : Hue(0x4F3D2E, 0x453A31, 0x423429);
+            : snow ? Hue(0xB0A795, 0xB3A993, 0xBBB29F) : muskox ? Hue(0x36281D, 0x1F1610, 0x281D15) : takin ? Hue(0x3B2B1C, 0x463424, 0x5D472F) 
+            : angora ? Hue(0xC4B9A4, 0xA99B82, 0xBCB09A) : sirohi ? Hue(0x4E2C19, 0x35201A, 0x47291A) : valais ? Hue(0x151210, 0x0F0D0C, 0x12100E) : lop ? Hue(0x3A2015, 0x15100E, 0x32190F) : tur ? Hue(0x4C3828, 0x33231A, 0x4A3424) : Hue(0x4F3D2E, 0x453A31, 0x423429);
         var pale = alpine ? Hue(0xC4B8A5, 0xB5A995, 0xC1B5A1) : nubian ? Hue(0xE3D7C0, 0xE0D4BD, 0xE4D9C4) : markhor ? Hue(0xCDC1AC, 0xCFC7B7, 0xD2C7B3)
-            : snow ? Hue(0xF1EEE6, 0xF1EEE6, 0xF4F1EA) : muskox ? Hue(0xAD9C82, 0xBBAA8E, 0xB5A48A) : takin ? Hue(0x92744C, 0xE2BF70, 0xEACB82) : Coat.Rgb(buck ? 0xB3A48C : 0xCFC5B2);
+            : snow ? Hue(0xF1EEE6, 0xF1EEE6, 0xF4F1EA) : muskox ? Hue(0xAD9C82, 0xBBAA8E, 0xB5A48A) : takin ? Hue(0x92744C, 0xE2BF70, 0xEACB82) 
+            : angora ? Coat.Rgb(0xF6F2E9) : sirohi ? Hue(0xD6B08A, 0xC89C72, 0xD9B48D) : valais ? Hue(0xEFEAE0, 0xE6E0D3, 0xEDE8DD) : lop ? Hue(0xD9C6AE, 0xBFA88C, 0xDCC9B2) : tur ? Hue(0xCBB393, 0xBFA27E, 0xCDB594) : Coat.Rgb(buck ? 0xB3A48C : 0xCFC5B2);
         var skin = Coat.Rgb(0xA98478);
-        bool shaggy = snow || muskox ? !kid : buck && !alpine && !nubian && !takin; // lange Fransen an Hals und Bauch
-        float w = (buck ? 1.1f : 1) * (alpine || snow ? 1.06f : nubian ? 0.985f : muskox ? 1.34f : takin ? 1.27f : 1), front = kid ? 0.045f : 0, rear = kid ? -0.05f : 0; // das Zicklein ist kurz: Beine rücken zusammen
+        bool shaggy = snow || muskox || angora || valais ? !kid : buck && !alpine && !nubian && !takin && !sirohi && !lop && !tur; // lange Fransen an Hals und Bauch
+        float w = (buck ? 1.1f : 1) * (alpine || snow ? 1.06f : nubian ? 0.985f : muskox ? 1.34f : takin ? 1.27f : tur ? 1.14f : angora ? 1.04f : lop ? 0.99f : sirohi ? 1.03f : 1), front = kid ? 0.045f : 0, rear = kid ? -0.05f : 0; // das Zicklein ist kurz: Beine rücken zusammen
         float g = kid ? 1.18f : 1; // die Maße unten gelten für die Ziege; das Zicklein wird so viel größer gebaut, damit es im Spiel nicht zu winzig ist
         bool calf = kid && heavy; // die Kälber der beiden Schweren: stämmig, wollig, kurzer Hals
         var skull = (calf ? new Vector3(0, 0.7f, -0.315f) : kid ? new Vector3(0, 0.735f, -0.285f) : new Vector3(0, 0.735f, -0.355f)) * g;
@@ -49,6 +57,28 @@ public static partial class AnimalFigures
         Vector3 Hide(Vector3 p, Vector3 n)
         {
             float patch = Coat.Noise(p, 10, 4) - 0.5f;
+            if (angora)
+            {
+                // Locken: runde, versetzte Kringel mit Schatten dazwischen, statt glatter Haare
+                float curl = Coat.Noise(p with { Y = p.Y * 0.62f }, 27, 6);
+                return Coat.Mix(Coat.Mix(coat, pale, Coat.Step(0.5f, 0.8f, curl)), dark, Coat.Step(0.42f, 0.2f, curl) * 0.75f + Coat.Step(0.42f, 0.3f, p.Y) * 0.2f);
+            }
+            if (valais) return p.Z + 0.025f * patch < 0.005f ? Coat.Mix(coat, dark, Coat.Noise(p, 13, 2) * 0.6f) : Coat.Mix(pale, pale * 0.86f, Coat.Noise(p, 12, 8)); // scharfe Grenze mitten im Leib
+            if (sirohi)
+            {
+                // Rostbraun mit dunklen Wolken und hellen Sprenkeln, der Bauch heller
+                var s = Coat.Mix(coat, dark, Coat.Step(0.56f, 0.68f, Coat.Noise(p, 8.5f, 12)) * 0.85f);
+                s = Coat.Mix(s, pale, Coat.Step(0.66f, 0.74f, Coat.Noise(p, 15, 21)) * 0.8f);
+                return Coat.Mix(s, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.018f, MathF.Abs(p.X)) * 0.7f);
+            }
+            if (lop) return Coat.Mix(Coat.Mix(coat, coat * 1.35f, Coat.Step(0.35f, 0.9f, n.Y) * 0.35f), dark, Coat.Step(0.5f, 0.36f, p.Y + 0.05f * patch) * 0.45f + Coat.Step(0.7f, 1f, n.Y) * Coat.Step(0.04f, 0.015f, MathF.Abs(p.X)) * 0.6f);
+            if (tur)
+            {
+                // fuchsbraun, dunkler Aalstrich und dunkle Brust, der Bauch hell abgesetzt
+                var t = Coat.Mix(coat, coat * 1.14f, Coat.Step(0.6f, 1f, n.Y));
+                t = Coat.Mix(t, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.018f, MathF.Abs(p.X)) * 0.8f + Coat.Step(-0.14f, -0.3f, p.Z + 0.1f * patch) * (kid ? 0.05f : buck ? 0.55f : 0.2f));
+                return Coat.Mix(t, pale, Coat.Step(0.415f, 0.385f, p.Y + 0.05f * patch) * (n.Y < 0.5f ? 0.8f : 0));
+            }
             var c = Coat.Mix(coat, coat * 1.16f, takin ? 0 : Coat.Step(0.6f, 1f, n.Y)); // beim Takin wirkte der helle Rücken wie ein Brett
             c = Coat.Mix(c, dark, Coat.Step(0.52f, 0.38f, p.Y + 0.06f * patch) * (snow ? 0.15f : nubian ? 0 : buck ? 0.5f : 0.3f)); // zum Bauch hin dunkler
             c = Coat.Mix(c, dark, Coat.Step(0.6f, 1f, n.Y) * Coat.Step(0.05f, 0.018f, MathF.Abs(p.X)) * (snow || muskox ? 0 : takin ? 0.55f : 0.75f)); // Aalstrich
@@ -77,7 +107,7 @@ public static partial class AnimalFigures
         {
             var c = Hide(p, n);
             float edge = p.Y - (kid ? 0.405f : 0.365f) - 0.04f * (Coat.Noise(p, 18) - 0.5f);
-            if (n.Y < 0.5f && n.Z < 0.5f && (!buck || nubian || alpine) && !heavy) c = Coat.Mix(c, pale, Coat.Step(0.02f, -0.015f, edge) * 0.85f);
+            if (n.Y < 0.5f && n.Z < 0.5f && (!buck || nubian || alpine) && !heavy && !(angora || sirohi || valais || lop || tur)) c = Coat.Mix(c, pale, Coat.Step(0.02f, -0.015f, edge) * 0.85f);
             var flow = new Vector3(0, shaggy || takin ? -1 : -0.6f, shaggy || takin ? 0.4f : 1);
             if (takin)
             {
@@ -112,7 +142,7 @@ public static partial class AnimalFigures
             Bar(Joint.Body, new(0, 0.512f, -0.02f), new(0, 0.54f, -0.295f), 0.3f * w, takin ? 0.06f : 0.1f, 0.17f, Body); // Brust
             if (!takin) Bar(Joint.Body, new(0, 0.598f, -0.01f), new(0, 0.63f, -0.245f), 0.15f * w, 0.034f, 0.025f, Body); // Widerrist
             Bar(Joint.Body, new(0, 0.495f, -0.265f), new(0, 0.512f, -0.33f), 0.202f * w, 0.088f, 0.095f, Body); // Vorderbrust
-            if (snow) Bar(Joint.Body, new(0, 0.6f, 0.12f), new(0, 0.675f, -0.215f), 0.205f * w, 0.036f, 0.04f, Body); // Buckel
+            if (snow || angora) Bar(Joint.Body, new(0, 0.6f, 0.12f), new(0, 0.675f, -0.215f), 0.205f * w, 0.036f, 0.04f, Body); // Buckel
             if (muskox) Bar(Joint.Body, new(0, 0.605f, 0.09f), new(0, 0.708f, -0.235f), 0.232f * w, 0.047f, 0.052f, Body); // hoher Buckel
             if (takin)
             {
@@ -136,12 +166,12 @@ public static partial class AnimalFigures
         Vector3 Neck(Vector3 p, Vector3 n)
         {
             var flow = new Vector3(0, -1, 0.3f);
-            var c = Coat.Mix(Hide(p, n), pale, buck ? 0 : Coat.Step(-0.3f, -0.8f, n.Y) * 0.2f);
+            var c = Coat.Mix(Hide(p, n), pale, buck || valais || lop ? 0 : Coat.Step(-0.3f, -0.8f, n.Y) * 0.2f);
             if (takin) c = Coat.Mix(c, dark, Coat.Step(-0.2f, -0.8f, n.Y) * 0.45f); // die Kehle ist dunkel
             var fur = Coat.Pelt(c, p, n, flow, shaggy || takin ? 1.3f : 0.8f);
             return heavy ? Locks(fur, p, n, flow) : fur;
         }
-        float thick = muskox && !kid ? 1.55f : takin && !kid ? 1.42f : snow && !kid ? 1.35f : buck ? 1.28f : 1;
+        float thick = muskox && !kid ? 1.55f : takin && !kid ? 1.42f : snow && !kid ? 1.35f : angora && !kid ? buck ? 1.46f : 1.38f : tur && !kid ? buck ? 1.42f : 1.3f : lop ? 1.02f : sirohi ? 1.05f : buck ? 1.28f : 1;
         if (calf)
         {
             Bar(Joint.Neck, new(0, 0.53f, -0.15f), new(0, 0.624f, -0.262f), 0.19f, 0.078f, 0.1f, Neck);
@@ -159,30 +189,33 @@ public static partial class AnimalFigures
         }
 
         // Kopf: Schädel, gerade abfallende Schnauze mit hellem Streif über das Auge, dunkle Nase und eigener Kiefer
-        var mask = Coat.Mix(coat, dark, snow ? 0.05f : takin ? 0.35f : muskox ? 0.3f : nubian ? 0.2f : buck ? 0.45f : 0.15f);
+        var mask = angora ? Coat.Mix(coat, skin, 0.22f) : Coat.Mix(coat, dark, snow || sirohi || lop || tur ? 0.05f : takin ? 0.35f : muskox ? 0.3f : nubian ? 0.2f : buck ? 0.45f : 0.15f);
         Vector3 Face(Vector3 p, Vector3 n)
         {
             var q = (p - skull) / k;
             var c = Coat.Mix(mask, dark, Coat.Step(0.4f, 0.9f, n.Y) * (q.Z < -0.03f ? 0.55f : 0.2f)); // Nasenrücken
+            if (sirohi) c = Coat.Mix(c, dark, Coat.Step(0.55f, 0.7f, Coat.Noise(p, 16, 12)) * 0.6f);
+            if (lop && !kid) c = Coat.Mix(c, pale, Coat.Step(0.55f, 0.75f, Coat.Noise(p, 26, 5)) * 0.35f); // grau gestichelt
+            if (tur) c = Coat.Mix(c, pale, Coat.Step(-0.02f, -0.06f, q.Y - q.Z * -0.2f) * 0.5f);
             float line = 0.06f + (q.Z + 0.095f) * 0.36f; // läuft schräg vom Auge zum Maul
-            if (!wild && MathF.Abs(n.X) > 0.5f) c = Coat.Mix(c, pale, Coat.Step(0.034f, 0.018f, MathF.Abs(q.Y - line)) * 0.85f);
+            if (!wild && !angora && !sirohi && !valais && MathF.Abs(n.X) > 0.5f) c = Coat.Mix(c, pale, Coat.Step(0.034f, 0.018f, MathF.Abs(q.Y - line)) * 0.85f);
             if (takin) c = Coat.Mix(c, dark, Coat.Step(-0.13f, -0.22f, q.Z) * 0.9f); // dunkle Nase
             if (muskox) c = Coat.Mix(c, pale, Coat.Step(-0.19f, -0.24f, q.Z) * 0.8f); // helles Maul
-            if (kid && !wild && n.Y > 0.5f && MathF.Abs(q.X) < 0.02f) c = pale; // Blesse
+            if (kid && breed == Breeds.PlainGoat && n.Y > 0.5f && MathF.Abs(q.X) < 0.02f) c = pale; // Blesse
             return Coat.Pelt(c, p, n, new Vector3(0, 0.3f, 1), 0.6f);
         }
-        Vector3 Mouth(Vector3 p, Vector3 n) => Coat.Pelt(takin ? Coat.Mix(dark, mask, n.Y > 0.5f ? 0.2f : 0) : Coat.Mix(pale, mask, n.Y > 0.5f ? 0.3f : 0), p, n, Vector3.UnitZ, 0.5f);
-        bool roman = takin && !kid; // die große gewölbte Nase des Takins
+        Vector3 Mouth(Vector3 p, Vector3 n) => Coat.Pelt(takin || valais ? Coat.Mix(dark, mask, n.Y > 0.5f ? 0.2f : 0) : lop ? Coat.Mix(pale, mask, 0.45f) : Coat.Mix(pale, mask, n.Y > 0.5f ? 0.3f : 0), p, n, Vector3.UnitZ, 0.5f);
+        bool roman = (takin || lop) && !kid; // die große gewölbte Nase des Takins, die Ramsnase der Nubischen Ziege
         b.Beam(Joint.Head, H(0, 0.045f, 0.04f), H(0, 0.042f, -0.13f), 0.15f * k, 0.064f * k, 0.088f * k, Face); // Schädel
         b.Beam(Joint.Head, H(0, 0.05f, -0.075f), H(0, 0.002f, -0.27f), (roman ? 0.128f : 0.106f) * k, 0.047f * k, (roman ? 0.062f : 0.053f) * k, Face); // Schnauze
         b.Beam(Joint.Head, H(0, 0.013f, -0.235f), H(0, -0.009f, -0.315f), (roman ? 0.118f : 0.095f) * k, 0.042f * k, (roman ? 0.05f : 0.042f) * k, Mouth); // Maul
-        b.Beam(Joint.Head, H(0, 0.012f, -0.3f), H(0, 0.006f, kid ? -0.336f : -0.324f), (roman ? 0.078f : 0.05f) * k, (roman ? 0.028f : 0.017f) * k, (roman ? 0.024f : 0.018f) * k, (p, _) => Coat.Grain(Coat.Rgb(snow ? 0x151211 : 0x2B211D), p)); // Nase
+        b.Beam(Joint.Head, H(0, 0.012f, -0.3f), H(0, 0.006f, kid ? -0.336f : -0.324f), (roman ? 0.078f : 0.05f) * k, (lop ? 0.021f : roman ? 0.028f : 0.017f) * k, (roman ? 0.024f : 0.018f) * k, (p, _) => Coat.Grain(angora ? Coat.Rgb(0xB98A7E) : Coat.Rgb(snow || valais ? 0x151211 : 0x2B211D), p)); // Nase
         b.Beam(Joint.Jaw, H(0, -0.042f, -0.03f), H(0, -0.053f, -0.292f), 0.083f * k, 0.034f * k, 0.028f * k, (p, n) => (p.Z - skull.Z) / k < -0.2f * snout ? Mouth(p, n) : Face(p, n));
         if (roman)
         {
             // Höcker auf dem Nasenrücken und Nüstern
-            b.Beam(Joint.Head, H(0, 0.078f, -0.11f), H(0, 0.033f, -0.264f), 0.094f * k, 0.036f * k, 0.026f * k, Face);
-            b.Beam(Joint.Head, H(0, 0.088f, -0.14f), H(0, 0.064f, -0.212f), 0.062f * k, 0.022f * k, 0.02f * k, Face);
+            b.Beam(Joint.Head, H(0, lop ? 0.082f : 0.078f, -0.11f), H(0, lop ? 0.028f : 0.033f, -0.264f), 0.094f * k, 0.036f * k, 0.026f * k, Face);
+            b.Beam(Joint.Head, H(0, 0.09f, -0.14f), H(0, 0.059f, -0.212f), 0.062f * k, 0.022f * k, 0.02f * k, Face);
             FigureBuilder.Both(s => b.Box(Joint.Head, H(s * 0.04f, 0.012f, -0.318f), new Vector3(0.02f, 0.022f, 0.02f) * k, (p, _) => Coat.Grain(Coat.Rgb(0x120E0C), p)));
         }
         SquareEyes(b, H(0.0765f, 0.06f, -0.095f), new Vector2(0.054f, 0.042f) * k, Coat.Rgb(snow || muskox ? 0x3A2A1C : 0x8A713C));
@@ -192,7 +225,20 @@ public static partial class AnimalFigures
         {
             var ear = Of(s, Joint.EarLeft);
             Vector3 Outside(Vector3 p) => Coat.Mix(coat, dark, snow ? 0.1f : wild ? 0.35f : buck ? 0.6f : 0.55f);
-            if (kid || wild)
+            if (lop || sirohi)
+            {
+                // lange Hängeohren in drei Stücken: vom Kopf weg, neben der Wange herab, die Spitze leicht nach vorn gedreht; bei der Nubischen Ziege bis unter das Kinn
+                float reach = (lop ? 1.32f : 1.02f) * (kid ? 0.86f : 1), wide = lop ? 1.22f : 1;
+                Vector3 Ear(Vector3 p, Vector3 n)
+                {
+                    var c = n.X * s < -0.5f ? Coat.Mix(pale, skin, 0.65f) : lop ? Coat.Mix(coat, pale, kid ? 0.1f : 0.25f + 0.55f * Coat.Step(0.45f, 0.75f, Coat.Noise(p, 22, 9))) : Coat.Mix(coat, dark, 0.35f + 0.4f * Coat.Noise(p, 13, 3));
+                    return Coat.Pelt(c, p, n, -Vector3.UnitY, 0.7f);
+                }
+                b.Box(ear, H(s * 0.094f, 0.05f, -0.012f), new Vector3(0.024f, 0.08f, 0.056f * wide) * k, Ear, 0.05f, s * -0.3f, s * 0.75f);
+                b.Box(ear, H(s * 0.118f, 0.05f - 0.075f * reach, -0.018f), new Vector3(0.018f, 0.115f * reach, 0.074f * wide) * k, Ear, 0.08f, s * -0.3f, s * 0.14f);
+                b.Box(ear, H(s * 0.122f, 0.05f - 0.165f * reach, -0.034f), new Vector3(0.016f, 0.09f * reach, 0.062f * wide) * k, Ear, 0.2f, s * -0.5f, s * -0.05f);
+            }
+            else if (kid || wild)
             {
                 Vector3 Ear(Vector3 p, Vector3 n) => Coat.Pelt(n.Z < -0.5f ? Coat.Mix(pale, skin, 0.5f) : Outside(p), p, n, Vector3.UnitX, 0.6f);
                 b.Box(ear, H(s * 0.107f, 0.066f, -0.012f), new Vector3(0.09f, 0.058f, 0.02f) * k, Ear, 0.2f, s * -0.3f, s * -0.4f);
@@ -236,6 +282,23 @@ public static partial class AnimalFigures
         else if (alpine) Horns(buck ? 0.33f : 0.15f, buck ? 128 : 70, buck ? 0.155f : 0.045f, buck ? 0.08f : 0.042f, buck ? 0.033f : 0.022f, buck ? 12 : 4, buck ? 0.2f : 0);
         else if (nubian) Horns(buck ? 0.3f : 0.14f, buck ? 185 : 75, buck ? 0.145f : 0.04f, buck ? 0.058f : 0.036f, 0.02f, buck ? 13 : 4, buck ? 0.2f : 0);
         else if (markhor) Corkscrew(buck ? 0.62f : 0.2f, buck ? 2.1f : 1, buck ? 0.055f : 0.02f, buck ? 0.075f : 0.042f, 0.024f, buck ? 16 : 5);
+        else if (angora && buck) FigureBuilder.Both(s => CaprineHorn(b, t =>
+            // flach zur Seite und nach hinten, in anderthalb weiten Windungen
+            H(s * (0.036f + 0.235f * t + 0.03f * MathF.Sin(t * 9.5f)), 0.088f + 0.045f * MathF.Sin(t * 9.5f + 0.4f) + 0.035f * t, -0.035f + 0.15f * MathF.Sin(t * 2.1f) - 0.05f * t),
+            t => (0.02f + 0.046f * MathF.Pow(1 - t, 0.8f)) * k, 11, Coat.Rgb(0xB9A88A), Coat.Rgb(0x6A5A43)));
+        else if (angora) Horns(0.12f, 95, 0.075f, 0.036f, 0.018f, 4);
+        else if (sirohi) FigureBuilder.Both(s => CaprineHorn(b, t =>
+            // kurz, nach oben und hinten, die Spitze dreht nach außen
+            H(s * (0.034f + 0.035f * t + 0.05f * t * t), 0.09f + (buck ? 0.15f : 0.085f) * MathF.Sin(t * 1.35f), -0.045f + (buck ? 0.13f : 0.075f) * t * t),
+            t => (0.017f + (buck ? 0.037f : 0.022f) * MathF.Pow(1 - t, 0.8f)) * k, buck ? 6 : 4, Coat.Rgb(0x5E5142), Coat.Rgb(0x2A221B)));
+        else if (valais) Horns(buck ? 0.31f : 0.17f, buck ? 118 : 88, buck ? 0.2f : 0.075f, buck ? 0.068f : 0.042f, 0.022f, buck ? 11 : 5);
+        else if (lop) { if (buck) Horns(0.12f, 105, 0.05f, 0.044f, 0.02f, 4); } // die Geiß ist hornlos
+        else if (tur) FigureBuilder.Both(s => CaprineHorn(b, t =>
+        {
+            // dick und glatt: von der Stirn steil nach außen, im weiten Bogen nach hinten, die Spitzen wieder nach innen und oben
+            float size = buck ? 1 : 0.42f, turn = t * (buck ? 3.35f : 2);
+            return H(s * (0.045f + size * (0.25f * MathF.Sin(MathF.Min(turn * 0.72f, 2.5f)))), 0.088f + size * (0.15f * MathF.Sin(turn * 0.95f)), -0.04f + size * 0.17f * (1 - MathF.Cos(turn * 0.88f)));
+        }, t => (0.026f + ((buck ? 0.104f : 0.05f) - 0.026f) * MathF.Pow(1 - t, 0.7f)) * k, buck ? 13 : 5, Coat.Rgb(0x4A4038), Coat.Rgb(0x2C2520)));
         else if (snow) Horns(0.17f, buck ? 72 : 64, 0.05f, buck ? 0.05f : 0.042f, 0.018f, 5);
         else if (buck) Horns(0.2f, 160, 0.17f, 0.066f, 0.022f, 9);
         else Horns(0.13f, 75, 0.05f, 0.042f, 0.022f, 3);
@@ -258,9 +321,9 @@ public static partial class AnimalFigures
         // Bart am Kinn, hängt am Kiefer nach unten und wackelt beim Kauen mit
         if (!kid && !heavy)
         {
-            Vector3 Beard(Vector3 p, Vector3 n) => Coat.Pelt(Coat.Mix(coat, dark, snow ? 0.15f : buck ? 0.75f : 0.45f), p, n, -Vector3.UnitY, 1.2f);
+            Vector3 Beard(Vector3 p, Vector3 n) => Coat.Pelt(Coat.Mix(coat, dark, snow || angora ? 0.15f : buck ? 0.75f : 0.45f), p, n, -Vector3.UnitY, 1.2f);
             b.Pivot(Joint.Beard, Joint.Jaw, 0, H(0, -0.05f, -0.235f).Y, H(0, -0.05f, -0.235f).Z);
-            float length = (snow ? 1 : buck ? alpine ? 0.55f : 1 : alpine || nubian ? 0.25f : 0.6f) * (markhor ? 1.2f : 1);
+            float length = (snow || valais ? 1 : buck ? alpine || tur || lop ? 0.55f : 1 : alpine || nubian || tur || lop ? 0.25f : 0.6f) * (markhor ? 1.2f : 1);
             b.Beam(Joint.Beard, H(0, -0.055f, -0.24f), H(0, -0.055f - 0.085f * length, -0.222f), (buck ? 0.05f : 0.034f) * k, 0.03f * k, 0.034f * k, Beard);
             b.Beam(Joint.Beard, H(0, -0.055f - 0.06f * length, -0.227f), H(0, -0.055f - 0.17f * length, -0.197f), (buck ? 0.034f : 0.022f) * k, 0.02f * k, 0.02f * k, Beard);
             if (buck) FigureBuilder.Both(s => b.Fringe(Joint.Beard, H(s * 0.026f, -0.08f, -0.262f), H(s * 0.025f, -0.08f, -0.18f), new(0, -1, 0.15f), 0.15f * k, Beard, 0.95f));
@@ -269,13 +332,22 @@ public static partial class AnimalFigures
         // Bock: zottige Fransen an Kehle, Brust und Bauch; bei der Schraubenziege eine Mähne, bei der Schneeziege auch als Hosen über den Läufen
         if (shaggy)
         {
-            float throat = markhor ? 0.2f : muskox ? 0.19f : snow ? 0.12f : 0.09f, chest = markhor || muskox ? 0.15f : snow ? 0.12f : 0.07f, belly = markhor ? 0.05f : muskox ? 0.17f : snow ? 0.11f : 0.085f;
+            float throat = markhor ? 0.2f : muskox ? 0.19f : angora ? 0.16f : snow || valais ? 0.12f : 0.09f, chest = markhor || muskox || angora ? 0.15f : snow || valais ? 0.12f : 0.07f, belly = markhor ? 0.05f : muskox ? 0.17f : angora ? 0.15f : snow || valais ? 0.11f : 0.085f;
             Vector3 Mane(Vector3 p, Vector3 n) => markhor ? Coat.Pelt(Coat.Mix(pale, coat, 0.3f + 0.4f * Coat.Noise(p, 14, 3)), p, n, -Vector3.UnitY, 1.3f) : Neck(p, n);
             FigureBuilder.Both(s =>
             {
                 b.Fringe(Joint.Neck, new(s * 0.055f, 0.565f, -0.355f), new(s * 0.052f, 0.675f, -0.42f), new(0, -1, -0.15f), throat, Mane, 0.85f);
                 b.Fringe(Joint.Body, new(s * 0.07f, 0.418f, -0.326f), new(s * 0.142f, 0.375f, -0.22f), new(0, -1, 0), chest, markhor ? Mane : Body, 0.85f);
                 b.Fringe(Joint.Body, new(s * 0.172f, 0.355f, -0.07f), new(s * 0.172f, 0.36f, 0.17f), new(0, -1, 0), belly, Body, 0.8f);
+                if (angora || valais)
+                {
+                    // langes Haar an Flanke, Schulter und Keule; bei der Angoraziege in drei Lagen bis über die Knie
+                    b.Fringe(Joint.Body, new(s * 0.176f * w, 0.47f, -0.22f), new(s * 0.176f * w, 0.47f, 0.03f), new(s * 0.1f, -1, 0), angora ? 0.17f : 0.13f, Body, 0.92f);
+                    b.Fringe(Joint.Body, new(s * 0.172f * w, 0.47f, 0.02f), new(s * 0.166f * w, 0.49f, 0.33f), new(s * 0.1f, -1, 0.05f), angora ? 0.17f : 0.13f, Body, 0.92f);
+                    b.Fringe(Joint.Body, new(s * 0.165f * w, 0.575f, -0.2f), new(s * 0.158f * w, 0.575f, 0.31f), new(s * 0.2f, -1, 0.05f), angora ? 0.13f : 0.09f, Body, 0.7f);
+                    b.Fringe(Joint.Neck, new(s * 0.098f, 0.6f, -0.21f), new(s * 0.09f, 0.735f, -0.325f), new(s * 0.12f, -1, 0), angora ? 0.12f : 0.09f, Neck, 0.85f);
+                }
+                if (angora) b.Fringe(Joint.Head, H(s * 0.03f, 0.108f, -0.02f), H(s * 0.045f, 0.1f, -0.085f), new(s * 0.35f, -0.55f, -0.7f), 0.085f * k, Neck, 0.9f); // Stirnlocke
                 if (!muskox) return;
                 // der Mantel: lange Haare rundum, außen an Flanke, Schulter und Keule, in zwei Lagen
                 b.Fringe(Joint.Body, new(s * 0.228f, 0.45f, -0.235f), new(s * 0.228f, 0.44f, 0.035f), new(s * 0.08f, -1, 0), 0.205f, Body, 0.9f);
@@ -284,8 +356,11 @@ public static partial class AnimalFigures
             });
         }
 
+        if (sirohi && !kid) // zwei Glöckchen an der Kehle
+            FigureBuilder.Both(s => b.Box(Joint.Neck, new(s * 0.024f, 0.628f, -0.385f), new(0.018f, 0.062f, 0.018f), (p, n) => Coat.Pelt(coat, p, n, -Vector3.UnitY, 0.8f), 0.05f, 0, s * 0.12f));
+
         // Schwanz: kurz und aufgestellt, unten hell
-        Vector3 Tail(Vector3 p, Vector3 n) => Coat.Pelt(n.Z > 0.3f ? pale : Coat.Mix(coat, dark, 0.75f), p, n, Vector3.UnitY, 0.8f);
+        Vector3 Tail(Vector3 p, Vector3 n) => Coat.Pelt(n.Z > 0.3f || angora || valais ? pale : Coat.Mix(coat, dark, 0.75f), p, n, Vector3.UnitY, 0.8f);
         if (heavy)
         {
             // bei den Schweren hängt der kurze Schwanz und verschwindet fast im Fell
@@ -325,6 +400,11 @@ public static partial class AnimalFigures
                 if (MathF.Abs(edge - 0.215f) < 0.026f || MathF.Abs(edge - 0.075f) < 0.018f) c = pale;
                 return Coat.Pelt(c, p, n, -Vector3.UnitY, 0.8f);
             }
+            if (angora) return Coat.Pelt(Coat.Mix(coat, dark, 0.15f + 0.25f * Coat.Noise(p, 20, 2)), p, n, -Vector3.UnitY, 1);
+            if (valais) return Coat.Pelt(p.Z < 0 ? Coat.Mix(coat, dark, 0.4f) : Coat.Mix(pale, pale * 0.84f, Coat.Noise(p, 14, 3)), p, n, -Vector3.UnitY, 1);
+            if (sirohi) return Coat.Pelt(Coat.Mix(Coat.Mix(coat, dark, Coat.Step(0.5f, 0.65f, Coat.Noise(p, 12, 12)) * 0.7f), pale, Coat.Step(0.13f, 0.08f, edge) * 0.6f), p, n, -Vector3.UnitY, 0.8f);
+            if (lop) return Coat.Pelt(Coat.Mix(coat, dark, Coat.Step(0.3f, 0.15f, edge) * 0.8f), p, n, -Vector3.UnitY, 0.6f);
+            if (tur) return Coat.Pelt(Coat.Mix(n.Z < -0.5f ? dark : Coat.Mix(coat, dark, 0.5f), pale, n.X * p.X < 0 && p.Y > 0.3f ? 0.35f : n.Z > 0.5f && p.Y < 0.24f ? 0.55f : 0), p, n, -Vector3.UnitY, 0.8f);
             if (n.X * p.X < 0 && p.Y > 0.3f) c = Coat.Mix(c, pale, buck ? 0.2f : 0.35f); // Innenseite hell
             if (alpine || snow) return Coat.Pelt(c, p, n, -Vector3.UnitY, snow ? 1.2f : 0.8f);
             c = Coat.Mix(c, pale, Coat.Step(kid ? 0.29f : 0.25f, kid ? 0.2f : 0.16f, edge) * (buck ? n.Z < -0.5f ? 0.1f : 0.6f : n.Z < -0.5f && p.Y > 0.16f ? 0.35f : 0.9f));
@@ -353,7 +433,7 @@ public static partial class AnimalFigures
             Leg(low, P(0.08f, 0.268f, 0.303f), P(0.0795f, 0.056f, 0.268f), 0.058f, 0.029f, 0.029f);
             Leg(foot, P(0.0795f, 0.084f, 0.275f), P(0.0795f, 0.026f, 0.251f), 0.065f, 0.027f, 0.027f);
             CaprineHoof(b, foot, s * 0.0795f * g, (0.246f + z) * g, 0.77f * leg * g, 0.04f * g);
-            if (!snow || kid) return;
+            if (!(snow || angora || valais) || kid) return;
             // Hosen: lange Haare rings um die Oberschenkel
             foreach (var (joint, at) in new[] { (Of(s, Joint.FrontLeft), -0.204f), (Of(s, Joint.BackLeft), 0.232f) })
                 b.Fringe(joint, new(s * 0.138f, 0.362f, at - 0.045f), new(s * 0.138f, 0.362f, at + 0.055f), new(0, -1, 0), 0.13f, LegCoat, 0.9f);

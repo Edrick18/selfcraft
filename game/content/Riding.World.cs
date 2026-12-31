@@ -64,6 +64,7 @@ public partial class EntityRenderer
             if (_visuals.TryGetValue(id, out var v) && v.Animal is { } animal && v.IsAlive)
             {
                 animal.Wear(state.Tack, _client.MountBlankets.GetValueOrDefault(id), _client.MountLanterns.GetValueOrDefault(id));
+                animal.Carry(_client.MountGear.GetValueOrDefault(id), _client.Guns);
                 animal.Ridden = state.Rider != 0 || id == _client.MountId;
                 animal.Own = id == _client.MountId;
             }

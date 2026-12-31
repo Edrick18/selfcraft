@@ -57,13 +57,13 @@ public static class Lanterns
     })];
 
     /// <summary>Liegt die Kennung in einem der beiden Bereiche?</summary>
-    public static bool Has(ushort id) => id is >= First and < End || IsSmall(id);
+    public static bool Has(ushort id) => Content.SnuffedLamps.Lit(id) is >= First and < End || IsSmall(id);
 
     /// <summary>Eine kleine Laterne, stehend oder angebracht?</summary>
-    public static bool IsSmall(ushort id) => id is >= SmallFirst and < SmallEnd;
+    public static bool IsSmall(ushort id) => Content.SnuffedLamps.Lit(id) is >= SmallFirst and < SmallEnd;
 
     /// <summary>Die Art zu einer Kennung aus <see cref="Has"/>.</summary>
-    internal static LampKind KindOf(ushort id) => IsSmall(id) ? SmallKinds[(id - SmallFirst) / 6] : Kinds[(id - First) / 6];
+    internal static LampKind KindOf(ushort id) => (id = Content.SnuffedLamps.Lit(id)) >= SmallFirst && id < SmallEnd ? SmallKinds[(id - SmallFirst) / 6] : Kinds[(id - First) / 6];
 
     /// <summary>Eine Laterne, auch die eiserne, stehend oder angebracht?</summary>
     public static bool Is(ushort id) => Has(id) || Lamps.Of(id) is { Key: LampKind.Lantern };
@@ -104,6 +104,7 @@ public static class Lanterns
     /// <summary>Dieselbe Laterne an derselben Stelle mit diesem Futter; null, wenn es keine ist oder sie schon eins hat (es bleibt darin, wie in Vintage Story).</summary>
     public static ushort? Lined(ushort id, Lining lining)
     {
+        id = Content.SnuffedLamps.Lit(id); // ausgelegt brennt sie wieder
         if (lining == Lining.None || !Is(id)) return null;
         var kind = Lamps.Of(id)!;
         return kind.Lining != Lining.None ? null : (ushort)(Of(kind.Metal ?? Metal.Iron, lining, kind.Small).First + id - kind.First);

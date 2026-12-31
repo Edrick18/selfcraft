@@ -244,7 +244,7 @@ public partial class DisplayRenderer : Node3D
             s.Node.Mesh = null;
             return;
         }
-        bool shelved = Shelves.Is(block) || Selfcraft.Core.Content.JoineryIds.IsTallCase(block); // Ablagen zeigen jede Ware als ihren Körper (Models.Shelves.cs), nicht aus Quadern
+        bool shelved = Shelves.Is(block) || Selfcraft.Core.Content.JoineryIds.IsTallCase(block) || Selfcraft.Core.Content.Cabinets.Is(block) || Selfcraft.Core.Content.HouseIds.IsDisplay(block); // Ablagen zeigen jede Ware als ihren Körper (Models.Shelves.cs), nicht aus Quadern
         var parts = shelved ? [] : Models.Shown(block, items);
         int goods = shelved ? 0 : Models.GoodsShown(block, items); // was am Boden liegt, ebenso (Models.GroundPiles.cs)
         s.Parts = shelved ? System.Linq.Enumerable.Count(items, i => !i.IsEmpty) : parts.Count + goods;

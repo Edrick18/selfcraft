@@ -57,7 +57,7 @@ public static partial class Models
         foreach (var m in ArmorParts.AllMetals)
         {
             ids.Add(ArmorParts.ChainRings(m));
-            ids.Add(ArmorParts.Platelets(m));
+            if (ArmorParts.PlateletMetals.Contains(m)) ids.Add(ArmorParts.Platelets(m));
         }
         return ids.Where(ItemRegistry.Exists).Distinct().ToList();
     }
@@ -113,7 +113,7 @@ public static partial class Models
         foreach (var m in ArmorParts.AllMetals)
         {
             if (id == ArmorParts.ChainRings(m)) return (StruckRings(id, ToolMaterials.SurfaceTile(m), ToolMaterials.EdgeTile(m)), 10);
-            if (id == ArmorParts.Platelets(m)) return (StruckPlatelet(id, ToolMaterials.SurfaceTile(m), ToolMaterials.EdgeTile(m)), 9);
+            if (ArmorParts.PlateletMetals.Contains(m) && id == ArmorParts.Platelets(m)) return (StruckPlatelet(id, ToolMaterials.SurfaceTile(m), ToolMaterials.EdgeTile(m)), 9);
         }
         if (id >= ItemIds.CrystalOre0 && id < ItemIds.CrystalOre0 + 12) return (MfCrystalOre((id - ItemIds.CrystalOre0) / 4, (id - ItemIds.CrystalOre0) % 4), 10.5f);
         return MfSoftOrRock(id);

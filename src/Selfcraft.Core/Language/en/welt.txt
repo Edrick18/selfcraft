@@ -99,6 +99,8 @@ Alte Akazienbretter
 	Aged acacia planks
 Alte Arzneien
 	Old medicines
+Alte Bache
+	Old sow
 Alte Ebenholzbretter
 	Aged ebony planks
 Alte Feuerschale
@@ -161,6 +163,8 @@ Alter Flaschenzug
 	Old block and tackle
 Alter Globus
 	Old globe
+Alter Keiler
+	Elder boar
 Alter Kies aus Ruinen, voll Erde; rutscht wie Kies, ist aber zu schmutzig zum Verbauen und Auswaschen
 	Old gravel from ruins, full of soil; it slides like gravel but is too dirty for building and panning
 Alter Kleiderschrank
@@ -296,6 +300,10 @@ Angespülte Kiste
 	Washed-up crate
 Angespültes Fass
 	Washed-up barrel
+Angorabock
+	Angora buck
+Angorazicklein
+	Angora kid
 Angoraziege
 	Angora goat
 Annahmetruhe
@@ -322,6 +330,8 @@ arrow
 	=
 Aschewald
 	Ash Forest
+Asphalt
+	=
 Astrolabium
 	Astrolabe
 Auerochse
@@ -500,6 +510,8 @@ Beschläge anbringen
 	Attach the metal fittings
 Beschriebene Tontafeln
 	Inscribed clay tablets
+Beton
+	Concrete
 Bewachsener Torf
 	Overgrown peat
 Bewegungsmelder
@@ -698,6 +710,8 @@ Bretterdach ({0})
 # {0} woods[w].Name
 Bretterzaun aus {0}
 	{0} plank fence
+Briefkasten
+	Mailbox
 Brombeeren
 	Blackberries
 Brombeersteckling
@@ -724,6 +738,8 @@ Brot und Krug
 	Bread and jug
 Brotbrett
 	Breadboard
+Brunnen
+	Well
 Brustkorb eines Tiers
 	Animal rib cage
 Buckellachs
@@ -805,6 +821,10 @@ da sind
 	are in stock
 Dagestan-Tur
 	Dagestan tur
+Dagestan-Turgeiß
+	Dagestan tur doe
+Dagestan-Turkitz
+	Dagestan tur kid
 Damhirsch
 	Fallow deer
 Damkalb
@@ -900,6 +920,8 @@ dirt{0}
 	=
 Doktorfisch
 	Surgeonfish
+Doppelte Linie
+	Double line
 Dornspucker
 	Thorn spitter
 Drahtzieherei
@@ -1055,6 +1077,8 @@ einen Eisenamboss
 	an iron anvil
 Einfache Tür
 	Simple door
+Einfacher Blasebalg
+	Simple bellows
 Eingang
 	Input
 Eingestürzte Esse
@@ -1204,6 +1228,8 @@ Fachwerk, {0} verputzt
 	Timber frame, {0} plaster
 Fackel
 	Torch
+Fahrrad
+	Bicycle
 Fallgatter
 	Portcullis
 Falltür
@@ -1549,6 +1575,8 @@ Gestapelte Tontöpfe
 	Stacked clay pots
 Gestapelter Bambus
 	Stacked bamboo
+Gestrichelte Mittellinie
+	Dashed centre line
 gesund
 	healthy
 # {0} b.Name
@@ -1717,6 +1745,8 @@ Grenadierschicht
 	Soldier course
 Griff formen
 	Shape the grip
+Grill
+	=
 # {0} woods[w].Name
 Grober Zaun aus {0}
 	Rough {0} fence
@@ -1732,6 +1762,8 @@ Große {0}gruppe
 	Large {0} cluster
 Großer alter Kessel
 	Large old boiler
+Großer Blasebalg
+	Large bellows
 Großer Futtertrog
 	Large trough
 Großer Glastank
@@ -1830,6 +1862,12 @@ Hallimasch
 	Honey fungus
 Haltegleis
 	Stop track
+Haltelinie
+	Stop line
+Halter links
+	Left holder
+Halter rechts
+	Right holder
 Hammer
 	=
 Hammerwerk
@@ -2013,6 +2051,9 @@ Hummerpilz
 	Lobster mushroom
 Huscher
 	Skitterer
+# {0} CrudeStrokes - strokes, {1} CrudeStrokes
+Hält noch {0} von {1} Stößen
+	Good for {0} of {1} more strokes
 # {0} FlumeRadius
 hält Äcker im Umkreis von {0} Blöcken feucht
 	keeps farmland within {0} blocks moist
@@ -2068,6 +2109,8 @@ in die
 	into the
 Indigo-Reizker
 	Indigo milk cap
+Induktionsherd
+	Induction stove
 Industriezeit
 	Industrial Age
 Irden
@@ -2321,6 +2364,8 @@ Kleine {0} ({1})
 # {0} Names[type].Name
 Kleine {0}kristalle
 	Small {0} crystals
+Kleiner Blasebalg
+	Small bellows
 Kleiner trockener Kadaver
 	Small dry carcass
 Kleines Tierfell
@@ -2431,6 +2476,8 @@ Krustenkorallen
 	Crust corals
 kräftig
 	sturdy
+Kräftiger Frischling
+	Sturdy piglet
 Kugelkaktus
 	Barrel cactus
 Kuh
@@ -2552,6 +2599,8 @@ Leberpilz
 	Liver mushroom
 Leder aufziehen
 	Put on the leather
+Lederbezug
+	Leather covering
 Ledersack
 	Leather sleeping bag
 Ledersessel
@@ -2626,6 +2675,10 @@ Liegt in regenreichen Gegenden am Grund von Seen und Meeren, wo das Wasser tiefe
 	Found in rainy regions on the bottom of lakes and seas where the water is deeper; slides like gravel
 Limonit
 	Limonite
+Linie, Einmündung
+	Line, junction
+Linie, um die Ecke
+	Line, corner
 Linsengestell
 	Lens stand
 Lore
@@ -2802,6 +2855,8 @@ Mit orangem Bauch und zwei weißen Binden bleibt er bei seiner Seeanemone.
 	With an orange belly and two white bars, it stays with its sea anemone.
 Mit spitzer Schnauze und Reihen von Knochenschildern liegt er am Grund.
 	With a pointed snout and rows of bony plates, it lies on the bottom.
+Mittellinie
+	Centre line
 Mittelmeerzypresse
 	Mediterranean cypress
 Mittelmeerzypressen
@@ -2936,8 +2991,12 @@ Nubische Ziege
 	Nubian goat
 Nubischer Steinbock
 	Nubian ibex
+Nubischer Ziegenbock
+	Nubian buck
 Nubisches Steinkitz
 	Nubian ibex kid
+Nubisches Zicklein
+	Nubian kid
 Nur in alten Ruinen: Bruchstein, in den jemand Schädel gemauert hat
 	Only in old ruins: cobblestone that somebody set skulls into
 # {0} MonthsText(info.CuttingMonths)
@@ -3014,6 +3073,8 @@ Papier, Fetzen
 	Paper, scraps
 Papier, vergilbt
 	Paper, yellowed
+Parkplatz
+	Parking space
 Pastinake
 	Parsnip
 Patina
@@ -3032,6 +3093,12 @@ Peridotitquadern
 	Peridotite ashlar
 Pfeil
 	Arrow
+Pfeil geradeaus
+	Straight arrow
+Pfeil links
+	Left arrow
+Pfeil rechts
+	Right arrow
 Pferd
 	Horse
 Pferdeschwanz
@@ -3200,6 +3267,10 @@ Radleuchter
 	Wheel chandelier
 Rammler
 	Buck
+Randlinie, links
+	Edge line, left
+Randlinie, rechts
+	Edge line, right
 Ranke
 	Vine
 Rauchquarz
@@ -3223,6 +3294,8 @@ Regen
 	Rain
 Regenbogenforelle
 	Rainbow trout
+Regentonne
+	Rain barrel
 Reh
 	Roe deer
 Rehbock
@@ -3569,6 +3642,8 @@ Schaft schnitzen
 	Carve the stock
 Schaltuhr
 	Timer
+Schalungsbeton
+	Board-marked concrete
 # {0} tier
 Schamotterost (Stufe {0})
 	Refractory brick grating (tier {0})
@@ -3736,6 +3811,8 @@ Schriftzug
 # {0} v.Step + 1, {1} plan.Steps.Length, {2} step.Name, {3} WeaponBench.ToolName(step.Tool)
 Schritt {0} von {1}: {2} ({3})
 	Step {0} of {1}: {2} ({3})
+Schränkchen
+	Small cabinet
 Schuhe
 	Shoes
 Schuhhaufen
@@ -3784,6 +3861,12 @@ Schwarzer Johannisbeerstrauch
 	Black currant bush
 Schwarzer schmutziger Kies
 	Black dirty gravel
+Schwarzhalsbock
+	Valais Blackneck buck
+Schwarzhalszicklein
+	Valais Blackneck kid
+Schwarzhalsziege
+	Valais Blackneck goat
 Schwarzpiranha
 	Black piranha
 Schwefel
@@ -3905,6 +3988,12 @@ Sirenen-Galionsfigur aus {0}
 	{0} siren figurehead
 Sirohi
 	=
+Sirohibock
+	Sirohi buck
+Sirohizicklein
+	Sirohi kid
+Sirohiziege
+	Sirohi goat
 Sitzendes Gerippe
 	Sitting skeleton
 Sojabohne
@@ -3937,6 +4026,8 @@ Speisemorchel
 	Morel
 Speitäubling
 	Sickener
+Sperrfläche
+	Hatched area
 Spiegellampe
 	Mirror lamp
 Spielfeld
@@ -4614,6 +4705,8 @@ Wandregal mit Spielzeug
 	Wall shelf with toys
 Warmer Schlot
 	Warm vent
+Wartelinie
+	Give way line
 Wartet: Ergebnisfeld voll.
 	Waiting: output slot full.
 Warzenbache
@@ -4622,6 +4715,8 @@ Warzenkeiler
 	Warthog boar
 Waschbrett mit Zuber
 	Washtub with washboard
+Waschmaschine
+	Washing machine
 Waschpfanne mit Knochenerde
 	Panning dish with bony soil
 Wasser
@@ -4814,6 +4909,8 @@ Zaumzeug
 # {0} woods[w].Name
 Zauntor aus {0}
 	{0} fence gate
+Zebrastreifen
+	Zebra crossing
 zehrt 30 % mehr vom Boden
 	takes 30% more from the soil
 zehrt 30 % weniger vom Boden
@@ -5220,6 +5317,9 @@ Zündhütchen setzen
 # {0} name, {1} info.Fruits, {2} left
 {0}: {1} Pilze, {2}
 	{0}: {1} {1?mushroom|mushrooms}, {2}
+# {0} Dyes.Adjective((Dye)(hue - 1)).ToLowerInvariant(), {1} noun
+{0}em {1}
+	{0} {1}
 # {0} Dyes.Adjective(d)
 {0}er Kalkputz
 	{0} lime plaster

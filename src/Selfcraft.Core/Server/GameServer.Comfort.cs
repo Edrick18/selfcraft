@@ -60,13 +60,13 @@ public sealed partial class GameServer
         void Count(BlockContainer c)
         {
             if (!ContainerRules.IsStore(c.Kind) && c.Kind is not (ContainerKind.GroundStorage or ContainerKind.Shelf or ContainerKind.ToolWall
-                    or ContainerKind.Showcase or ContainerKind.ArmorStand or ContainerKind.BookShelf or ContainerKind.ScrollRack)) return;
+                    or ContainerKind.Showcase or ContainerKind.ArmorStand or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.HouseDisplay)) return;
             foreach (var x in c.Slots)
                 if (!x.IsEmpty) count += x.Count;
         }
         foreach (var c in _containers.Values)
             if (Near(c.Pos.X, c.Pos.Y, c.Pos.Z)) Count(c);
-        foreach (var e in _entities.All)
+        foreach (var e in WithCargo())
             if (e.Loot is { } loot && Near(e.Body.Position.X, e.Body.Position.Y, e.Body.Position.Z)) Count(loot);
         return count;
     }

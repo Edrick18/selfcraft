@@ -30,6 +30,8 @@ Auf einen Schrank gesetzt wird der zweite mit ihm zu einem hohen Schrank. Jeder 
 	Place a second cabinet on top of the first, and they become one tall cabinet. Each keeps its own slots.
 Lagerleitung, Rutschen und Greifer benutzen ihn wie eine Truhe, auch die Regel für den Inhalt gibt es.
 	Storage lines, chutes and grabbers use it like a chest, and you can set the rule for its contents too.
+Einen offenen Schrank mit Böden und Türen baust du aus Teilen (Artikel Schrank aus Teilen).
+	You build an open cabinet with shelves and doors from sections (article Sectional cabinet).
 # {0} Shelves.ShowPlaces
 Bis zu {0} Stücke liegen unter Glas auf rotem Stoff. Ein einzelnes Stück steht groß in der Mitte.
 	Up to {0} items lie on red cloth under glass. A single item stands large in the middle.
@@ -40,3 +42,5 @@ Beim Aufstellen schreibst du bis zu {0} Zeilen mit je {1} Zeichen. Rechtsklick a
 	When you set it up, you write up to {0} lines of {1} characters each. Right-click the sign to change the text.
 Wenige Zeichen stehen groß auf dem Brett, viele kleiner. Alle Mitspieler lesen dasselbe.
 	A few characters appear large on the board, many appear smaller. All players read the same text.
+Mit einem Farbstoff in der Hand geklickt steht die Schrift danach in seiner Farbe, mit Holzkohle wieder dunkel. Manchmal ist dabei ein Stück aufgebraucht.
+	Clicked with a pigment in your hand, the writing takes on its color, with charcoal it turns dark again. Sometimes this uses up a piece.

@@ -80,7 +80,7 @@ public sealed partial class GameServer
     private static bool OnTable(BlockContainer c) =>
         c.Slots[Soldering.BoardSlot].Id == ItemIds.CircuitBoard && c.Slots[Soldering.ChipSlot].Count >= Soldering.ChipsPerBoard;
 
-    private static int SolderPoints(BlockContainer c) => c.Setting + c.Slots[Soldering.TinSlot].Count * Soldering.PointsPerIngot;
+    private static int SolderPoints(BlockContainer c) => c.Setting + c.Slots[Soldering.TinSlot].Count * Soldering.PointsOf(c.Slots[Soldering.TinSlot].Id);
 
     /// <summary>Zinn verbrauchen; der angebrochene Barren steht in <see cref="BlockContainer.Setting"/>.</summary>
     private static bool TakePoints(BlockContainer c, int points)
@@ -88,8 +88,8 @@ public sealed partial class GameServer
         if (SolderPoints(c) < points) return false;
         while (c.Setting < points)
         {
+            c.Setting += Soldering.PointsOf(c.Slots[Soldering.TinSlot].Id); // vor dem Wegnehmen: danach kann das Feld leer sein
             c.Slots[Soldering.TinSlot] = c.Slots[Soldering.TinSlot].WithCount(c.Slots[Soldering.TinSlot].Count - 1);
-            c.Setting += Soldering.PointsPerIngot;
         }
         c.Setting -= points;
         return true;
@@ -145,7 +145,8 @@ public sealed partial class GameServer
         }
         else if (Soldering.Fits(Soldering.TinSlot, held.Id))
         {
-            if (c.Slots[Soldering.TinSlot].Count < ItemRegistry.MaxStack(held.Id)) Lay(Soldering.TinSlot);
+            if (c.Slots[Soldering.TinSlot] is { IsEmpty: false } on && on.Id != held.Id) SmithHint(s, "Auf der Rolle ist schon anderes Lot.");
+            else if (c.Slots[Soldering.TinSlot].Count < ItemRegistry.MaxStack(held.Id)) Lay(Soldering.TinSlot);
         }
         else if (held.IsEmpty && !board.IsEmpty && c.Solder is null or { IsNew: true }) TakeOff(Soldering.BoardSlot, Soldering.ChipSlot);
     }

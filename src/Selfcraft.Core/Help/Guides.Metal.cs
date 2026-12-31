@@ -153,7 +153,7 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Den Tiegel auf der Feuerstelle in das Feld „Garen“ stellen oder in der Esse in das Feld „Tiegel“.",
                     "Erz oder Barren in die Felder „Im Gefäß“ (Feuerstelle) oder „Im Tiegel“ (Esse) legen.",
-                    "Die Esse brennt mit Holzkohle, Koks oder Kohle und wird heißer als die Feuerstelle. Mit einem Blasebalg daneben noch heißer.",
+                    "Die Esse brennt mit Holzkohle, Koks oder Kohle und wird heißer als die Feuerstelle. Mit einem Blasebalg noch heißer, solange er bläst.",
                     $"Das Schmelzen dauert {Casting.MeltSeconds(Casting.UnitsPerIngot):0} Sekunden je Barren, mindestens {Casting.MeltSeconds(1):0} Sekunden.",
                     $"In den Tiegel passen {Casting.CrucibleCapacity} Einheiten."),
                 LexiconPart.Table(
@@ -166,7 +166,7 @@ public static partial class Lexicon
                     $"Gusseisen (Roheisen)|{Degrees(Heat.MeltPoint(Metal.CastIron))}",
                     $"Glas (Glasgemenge)|{Degrees(Heat.MeltPoint(Metal.Glass))}"),
                 LexiconPart.Table(fuelRows),
-                LexiconPart.Text($"Die Esse bringt {Heat.ForgeBonus:0} °C dazu, ein Blasebalg an einer ihrer Seiten weitere {Heat.BellowsBonus:0} °C. Zinn und Blei schmelzen über jedem Holzfeuer, Kupfer braucht Kohle; mit Braunkohle geht es gerade noch, aber langsam."),
+                LexiconPart.Text($"Die Esse bringt {Heat.ForgeBonus:0} °C dazu, ein Blasebalg weitere {Heat.BellowsBonus:0} °C. Zinn und Blei schmelzen über jedem Holzfeuer, Kupfer braucht Kohle; mit Braunkohle geht es gerade noch, aber langsam."),
                 LexiconPart.Heading("Was in den Tiegel darf"),
                 LexiconPart.List(
                     $"Kupferbrocken (Kupferkies und Malachit), Zinnstein, Zinkblende und Wismutglanz (je {Casting.UnitsPerNugget} Einheiten). Klumpen erst zerschlagen.",
@@ -195,6 +195,7 @@ public static partial class Lexicon
                     $"Ist das Metall unter {Casting.TakeOutBelow:0} °C abgekühlt, ohne Tiegel in der Hand Rechtsklick: Du nimmst das Stück heraus. So warm trägt man es auch ohne Zange. Das Abkühlen dauert gut eine Minute, im Regen weniger.",
                     "Rechtsklick ohne Tiegel zeigt auch, wie voll die Form ist.",
                     "Gussformen halten beliebig viele Güsse. Nur die Ambossform zerbricht, wenn du den Amboss herausnimmst.",
+                    "Gieße unter einem Dach: Kommt Regen oder Wasser an eine Form mit flüssigem Metall, zerspringt sie. Ein Teil des Metalls ist dann verloren, der Rest liegt als Metallbruch da.",
                     "Zerschlägt man eine Form mit fertigem, erstarrtem Guss, fällt das Stück heraus. Halb volle oder noch flüssige Formen verlieren ihren Inhalt."),
                 LexiconPart.Table(
                     "Form|braucht|Metall und Ergebnis",
@@ -252,7 +253,9 @@ public static partial class Lexicon
                     "Der Feuerbohrer zündet nur in einem von vier Versuchen und nutzt sich dabei ab. Die Fackel klappt immer.",
                     "Barren, Luppen und angefangene Stücke ins Feld „Erhitzen“ legen.",
                     $"Greifer und Trichter holen das Stück wieder heraus, sobald es durchgeglüht ist (höchstens {Forging.GlowedThroughWithin:0} °C unter der Glut).",
-                    "Ein Blasebalg an einer Seite der Esse macht sie heißer. Beim Setzen dreht er die Düse selbst zum Feuer."),
+                    "Ein Blasebalg an einer Seite der Esse macht sie heißer und bringt sie doppelt so schnell auf Hitze. Beim Setzen dreht er die Düse selbst zum Feuer.",
+                    "Den einfachen und den kleinen Blasebalg tritt man: leere Hand, rechte Taste halten. Ein paar Stöße reichen für eine Weile.",
+                    "Der große hängt an einer Welle und bläst von selbst. Mehr dazu auf der Seite „Blasebälge“."),
                 LexiconPart.Table(
                     "Metall|schmiedbar ab",
                     $"Kupfer|{Degrees(Forging.WorkableFrom(Metal.Copper))}",
@@ -302,7 +305,7 @@ public static partial class Lexicon
                 LexiconPart.Text("Von selbst geht es ruhig voran, langsamer als im Hammerwerk. Glühende Barren aus dem Gepäck legt der Schmied selbst nach, wenn Metall fehlt. Wird das Stück zu kalt, musst du es wie sonst in die Esse bringen. Das Spiel merkt sich die Wahl."),
                 LexiconPart.Text($"Schmieden kann man Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer, Sense, Speerklinge, Pfeilspitzen ({Forging.ArrowheadsPerIngot} aus einem Barren), Blech (2 Barren), Kettenringe (ein Bund aus {Forging.IngotsPerChainRings} Barren), Metallplättchen ({Forging.PlateletsPerIngot} Bund aus einem Barren), Meißel, Zange, Kriegswaffen und die Sonderformen Handbeil, Keilhaue, Breitschaufel, Karst, Hackmesser, Langschwert, Vorschlaghammer und Sichel. Aus Luppen entsteht so ein Eisenbarren, aus Blasenstahl ein Stahlbarren. Das Hammerwerk übernimmt Barren aus Luppe und Blasenstahl sowie Blech, Kettenringe und Metallplättchen."),
                 LexiconPart.Recipes(BlockIds.Forge, BlockIds.Bellows, BlockIds.Anvil, ItemIds.WoodTongs, ItemIds.BoneTongs),
-                LexiconPart.See("guide:haerten", "guide:tiegel", "guide:oefen", "guide:maschinen", "guide:herstellen", "guide:steuerung"),
+                LexiconPart.See("guide:blasebalg", "guide:haerten", "guide:tiegel", "guide:oefen", "guide:maschinen", "guide:herstellen", "guide:steuerung"),
             ],
             [
                 BlockIds.Forge, BlockIds.Bellows, .. Selfcraft.Core.World.Anvils.Kinds.Select(k => k.First), .. tongs,

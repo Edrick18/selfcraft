@@ -26,6 +26,9 @@ public sealed partial class PlayerController
     /// <summary>Eine kurze Zeile für den Chat (Flugart).</summary>
     public event Action<string>? Noted;
 
+    /// <summary>Rechtsklick auf einen Spiegel (Paket House).</summary>
+    public event Action? LookedInMirror;
+
     /// <summary>Für Probelauf und Tests: wie man gerade fliegt.</summary>
     public FlyMode Flight => _body.Fly;
 

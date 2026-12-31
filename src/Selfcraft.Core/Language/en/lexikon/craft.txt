@@ -272,8 +272,10 @@ Jeder Schlag nutzt den Meißel um einen Punkt ab, jeder dritte auch den Hammer (
 	Every blow wears the chisel by one point, and every third one wears the hammer too (with the heavy chisel, every sixth).
 Ist der letzte Würfel weg, ist der Block weg. Was darauf keinen Halt mehr hat, fällt herunter.
 	When the last cube is gone, the block is gone. Anything on it that has lost its support falls down.
-Herausgeschlagene Würfel geben nichts. Baust du den gemeißelten Block ab, bekommst du einen ganzen Block seines Materials.
-	Cubes you knock out give nothing. If you break the chiseled block, you get a whole block of its material.
+Herausgeschlagene Würfel geben nichts. Baust du den gemeißelten Block ab, bekommst du einen ganzen Block seines Materials. Passt der Rest in einen Halbblock oder eine Treppe, bekommst du nur dieses Teil.
+	Cubes you knock out give nothing. If you mine the chiseled block, you get a whole block of its material. If what is left fits into a slab or stairs, you only get that piece.
+Treppen und Halbblöcke lassen sich auch meißeln: Du fängst mit ihrer Form an.
+	Stairs and slabs can be chiseled too: you start from their shape.
 Halbe Stufen kann man ohne Sprung hinaufgehen.
 	You can walk up half steps without jumping.
 Eine gemeißelte Wand schließt Raum und Keller weiter ab, solange kein Loch ganz hindurchgeht.
@@ -330,8 +332,6 @@ Ziegel und Feuerziegel legst du im Raster: vier Klumpen Ton oder Feuerton im Qua
 	Bricks and fire bricks are laid out in the crafting grid: four lumps of clay or fire clay in a square make one raw brick; they are fired in the pit kiln.
 Schlackenstein gießt du aus der Schlacke des Hochofens; er mauert sich wie Ziegel und lässt sich meißeln.
 	Slag brick is cast from the slag of the blast furnace; it is laid like brick and can be chiseled.
-Türen
-	Doors
 Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.
 	A door needs two free blocks, one above the other, and solid ground. Right-click opens and closes it.
 # {0} Doors.CrudeFallChance * 100:0
@@ -339,8 +339,8 @@ Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {0} % aus den Ang
 	Each time you open or close the simple door, there is a chance of {0}% that it falls off its hinges and ends up lying there as an item.
 Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.
 	A lever opens and closes all doors and gates directly around it.
-Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.
-	Wooden doors, trapdoors, wooden ladders, crates, cupboards, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
+Holztür, Falltür (beide auch mit Fenster), Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.
+	Wooden doors, trapdoors (both also with a window), wooden ladders, crates, cupboards, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
 Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte).
 	With power, a door drive opens them by itself (see Electric lamps and devices).
 Große Holztore
@@ -515,10 +515,10 @@ Schichten
 Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.
 	Padding (linen or fur) goes on the inside. It keeps you warm, does not slow you down and protects only a little.
 # {0} chainLoad:0
-Kette (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze) braucht das Polster darunter. Rundum bremst sie um {0} %.
-	Mail (copper, bronze, iron, steel or bismuth bronze) needs the padding underneath. Worn all over, it slows you by {0}%.
-Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen fünf Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.
-	On the outside goes an armor type of your choice: plate, scale, lamellar or brigandine, each in all five metals, or leather from tanned hides with no metal at all. Shape and material are independent of each other.
+Kette aus einem von neun Metallen braucht das Polster darunter. Rundum bremst sie um {0} %.
+	Mail in one of nine metals needs the padding underneath. Worn all over, it slows you by {0}%.
+Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, oder Leder aus gegerbten Fellen ganz ohne Metall. Silber und Gold sind zu weich dafür, aus ihnen gibt es nur Kette und Platte; Lamellen gibt es nicht aus Meteoreisen. Form und Material sind unabhängig.
+	On the outside goes an armor type of your choice: plate, scale, lamellar or brigandine, or leather from tanned hides with no metal at all. Silver and gold are too soft for that, they only come as mail and plate. There is no lamellar of meteoric iron. Shape and material are independent of each other.
 Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein.
 	The type mainly decides how much the armor stops and how much it slows you down, the metal decides the protection tier and the durability. Each part may be made of a different one.
 # {0} ArmorParts.SecondLayer * 100:0
@@ -557,10 +557,15 @@ Visier und Helmzier
 Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.
 	Both need a helmet on the stand (any outer type), and each has a slot of its own.
 # {0} ArmorParts.VisorHolds * 100:0, {1} visorLoad:0.#, {2} visorDurability
-Visier (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze): deckt das Gesicht. Von jedem Treffer am Kopf kommt {0} % weniger durch. Es bremst um {1} % und hält {2} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.
-	Visor (copper, bronze, iron, steel or bismuth bronze): covers the face. {0}% less gets through from every hit to the head. It slows you by {1}% and lasts {2} hits. Without a visor, a blow to the face hits the helmet.
+Visier (aus jedem Rüstungsmetall): deckt das Gesicht. Von jedem Treffer am Kopf kommt {0} % weniger durch. Es bremst um {1} % und hält {2} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.
+	Visor (in every armor metal): covers the face. {0}% less gets through from every hit to the head. It slows you by {1}% and lasts {2} hits. Without a visor, a blow to the face hits the helmet.
 Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab.
 	Crest (linen, fur or bone): pure decoration, does not protect, weighs nothing and does not wear out.
+Geschneidertes Polster
+	Tailored padding
+# {0} ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Tailored…, {1} ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen) *…
+Aus Steppleinen näht man ein feineres Polster: wie das aus Leinen, aber statt des einen Zwirns liegt Nähzeug im Raster. Es hält {0} % statt {1} % ab und nimmt die Farbe des Leinens an, aus dem es genäht ist. Zwölf gibt es: ungefärbt, die zehn Farben und Rosa. Fertig genäht färbt man es im Fass wie ein Leinenkleid, nur nicht in Rosa.
+	Quilted linen makes finer padding: sewn like the linen kind, but with a sewing kit in the grid instead of one of the twines. It stops {0}% instead of {1}% and takes on the color of the linen it is made from. There are twelve: undyed, the ten colors, and pink. Finished pieces can be dyed in the barrel like linen clothes, just not pink.
 Teile herstellen
 	Making the parts
 Rüstung ist teuer. Fang mit einem Teil an, statt auf den ganzen Satz zu sparen: Jede Stelle schützt für sich.

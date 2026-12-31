@@ -45,6 +45,26 @@ internal static class AnimalMeshes
         return entry;
     }
 
+    private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Bald = new();
+    private static readonly Dictionary<(EntityKind, byte, byte, byte), Entry?> Sprouts = new();
+
+    /// <summary>Das Tier ohne sein Geweih (Content/Animals).</summary>
+    public static Entry? WithoutAntlers(EntityKind kind, byte variant, byte breed)
+    {
+        if (!Selfcraft.Core.Content.Animals.AntlerGrowth.Grows(kind, breed, variant)) return Get(kind, variant, breed);
+        if (!Bald.TryGetValue((kind, variant, breed), out var entry))
+            Bald[(kind, variant, breed)] = entry = AnimalFigures.WithoutAntlers(kind, variant, breed) is { } figure ? Build(figure) : null;
+        return entry;
+    }
+
+    /// <summary>Das wachsende Geweih dazu, an denselben Gelenken; null, wenn keines zu sehen ist.</summary>
+    public static Entry? Antlers(EntityKind kind, byte variant, byte breed, byte stage)
+    {
+        if (!Sprouts.TryGetValue((kind, variant, breed, stage), out var entry))
+            Sprouts[(kind, variant, breed, stage)] = entry = AnimalFigures.AntlersFor(kind, variant, breed, stage) is { } figure ? Build(figure) : null;
+        return entry;
+    }
+
     private static readonly Dictionary<FishKind, Entry> Fish = new();
 
     public static Entry Get(FishKind kind)

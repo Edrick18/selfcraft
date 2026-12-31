@@ -54,6 +54,10 @@ public static partial class TextureAtlas
         if (ContentPacks.Texel(tile, x * 2, y * 2) is { } own) return own; // Inhaltspakete
         if (FurnishPack.OwnTexel(tile, x * 2, y * 2) is { } furnish) return furnish; // Möbel und Metall
         if (HomePack.OwnTexel(tile, x * 2, y * 2) is { } home) return home; // Textilien und Einrichtung
+        if (HandcraftTexel(tile, x * 2, y * 2) is { } work) return work; // Bauen und Handwerk
+        if (HousePack.OwnTexel(tile, x * 2, y * 2) is { } house) return house; // Küche, Bad, Wohnen
+        if (GardenPack.OwnTexel(tile, x * 2, y * 2) is { } garden) return garden; // Beton und Garten
+        if (EpochCoarse(tile, x, y) is { } late) return late; // späte Epochen (Content/Epochs)
         if (NatureCoarse(tile, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)
         double n = Hashing.Unit(tile * 7919, x, y, 1) * 2 - 1;      // -1..1 pro Pixel
         double n2 = Hashing.Unit(tile * 7919, x / 2, y / 2, 2) * 2 - 1; // gröber

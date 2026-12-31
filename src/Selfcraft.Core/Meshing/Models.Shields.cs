@@ -89,10 +89,11 @@ public static partial class Models
                         2 => Cell(light, 0.65f),                                // Buckelchen, das glänzt
                         _ => Cell(plate, 0.5f),
                     };
-                case Stuff.Bronze or Stuff.BismuthBronze: // erhabene Ringe
+                case Stuff.Bronze or Stuff.BismuthBronze or Stuff.BlackBronze: // erhabene Ringe
                 {
                     if (rim) return Cell(buckler ? plate : light, 0.95f, -0.7f);
                     float d = tower ? MathF.Max(MathF.Abs(x) * 1.4f, MathF.Abs(y)) : MathF.Sqrt(x * x + y * y);
+                    if (s.Metal == Stuff.BlackBronze && !rim && MathF.Abs(MathF.Abs(x) - MathF.Abs(y)) < 0.6f && d > 2.5f) return Cell(light, 1.25f); // Knöpfe auf den Schrägen
                     bool ring = s.Size switch
                     {
                         ShieldSize.Buckler => d is >= 2.7f and < 3.5f,
@@ -108,6 +109,8 @@ public static partial class Models
                     if (band && NextToRim(i, j)) return Cell(dark, 1.3f);
                     return band ? Cell(light, 0.95f) : Cell(plate, 0.5f);
                 }
+                case Stuff.MeteoricIron or Stuff.Silver or Stuff.Gold: // Models.Metalwork.cs
+                    return LaterShieldCell(s, x, y, i, j, rim, NextToRim(i, j), plate, light) is var (tile, z) ? Cell(tile, z, rim ? -0.7f : -0.5f) : null;
                 default: // Stahl: dunkler Saum, Mittelgrat, Winkel
                     if (rim) return Cell(light, 0.9f, -0.7f);
                     if (NextToRim(i, j)) return Cell(BlockRegistry.TileToolMetal0 + 2, 0.5f);

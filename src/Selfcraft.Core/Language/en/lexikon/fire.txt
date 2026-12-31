@@ -289,8 +289,8 @@ Glut (Spielstunden)
 	Embers (game hours)
 Kochherde
 	Cooking stoves
-Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Schneller ist keiner: Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle. Gebacken wird nur im Lehmbackofen.
-	From the Copper Age on, there is one stove for each age. Each can do something new and keeps what the earlier ones could do. None is faster: speed and servings (up to 6 per pot) are the same as on the campfire. Baking is only done in the clay oven.
+Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle, nur der Induktionsherd kocht doppelt so schnell. Gebacken wird nur im Lehmbackofen.
+	From the Copper Age on, there is one stove for each age. Each can do something new and keeps what the earlier ones could do. Speed and servings (up to 6 per pot) are the same as on the campfire; only the induction stove cooks twice as fast. Baking is only done in the clay oven.
 # {0} Stoves.Kinds[0].Name, {1} Stoves.Kinds[0].FuelLasts:0.#
 {0}: Brennstoff hält {1}-mal so lange wie in der Feuerstelle.
 	{0}: fuel lasts {1} times as long as in the campfire.
@@ -309,12 +309,15 @@ Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behä
 # {0} Stoves.Kinds[5].Name
 {0}: kein Feuer, kein Brennstoff und kein Rohr; ein Kabel genügt.
 	{0}: no fire, no fuel and no pipe; one cable is enough.
+# {0} Stoves.Kinds[6].Name, {1} Stoves.Kinds[6].CookSpeed:0, {2} Stoves.Kinds[6].PantryReach
+{0}: sofort heiß, {1}-mal so schnell, holt aus Vorräten bis {2} Blöcke weit und hält Fertiges warm und frisch, solange Strom anliegt.
+	{0}: hot at once, {1} times as fast, takes from stores up to {2} blocks away and keeps finished food warm and fresh as long as it has power.
 Aufstellen und heizen
 	Setting up and heating
 Auf festen Boden setzen; die Vorderseite zeigt zu dir. Rechtsklick öffnet. Abbauen gibt Herd und Inhalt.
 	Place it on solid ground; the front faces you. Right-click opens it. Breaking it gives you the stove and its contents.
-Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd und Elektroherd).
-	Put fuel in “Fuel”, then hold a fire drill or torch and keep the right mouse button down for 3 seconds (not for the steam stove or electric stove).
+Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd, Elektroherd und Induktionsherd).
+	Put fuel in “Fuel”, then hold a fire drill or torch and keep the right mouse button down for 3 seconds (not for the steam stove, electric stove or induction stove).
 Er nimmt Stück für Stück aus dem Feld. Ohne etwas zum Garen und fast heiß brennt er viermal langsamer.
 	It takes one piece after another from the slot. With nothing to cook and almost at full heat, the fuel lasts four times as long.
 Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Braten hinein.
@@ -341,16 +344,16 @@ Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er brauc
 # {0} Stoves.SteamTemperature:0
 Dampfherd: Wasserrohre von seiner Rückseite zum Speisewasserstutzen einer Dampfmaschine führen (oder ihn direkt daran stellen). Brennt sie und hat Wasser, ist er {0} °C heiß und braucht weder Feuer noch Welle.
 	Steam stove: run water pipes from its back to the feedwater inlet of a steam engine (or place it right against the inlet). When the engine is burning and has water, the stove is {0} °C hot and needs neither fire nor shaft.
-# {0} Electrics.StoveWattsPerPot:0
-Elektroherd: ein Kabel an eine Seite. Er braucht {0} W je Topf, der kocht.
-	Electric stove: a cable to one side. It needs {0} W for each pot that is cooking.
+# {0} Electrics.StoveWattsPerPot:0, {1} Stoves.Kinds[6].WattsPerPot:0
+Elektroherd: ein Kabel an eine Seite. Er braucht {0} W je Topf, der kocht, der Induktionsherd {1} W, dafür nur halb so lange.
+	Electric stove: a cable to one side. It needs {0} W for each pot that is cooking, the induction stove {1} W, but only for half as long.
 Von allein aus der Kiste
 	Cooking by itself from a chest
 Truhe, Vorratsgefäß, Trichter oder Legenest direkt an einer der sechs Seiten.
 	A chest, storage jar, hopper or nest box directly against one of its six sides.
-# {0} Stoves.PantryReach
-Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {0} Blöcke weit.
-	The electric stove needs no chest at its side: with power, it cooks from all chests, storage jars, fridges and freezers up to {0} blocks away.
+# {0} Stoves.PantryReach, {1} Stoves.Kinds[6].PantryReach
+Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {0} Blöcke weit, der Induktionsherd bis {1}.
+	The electric stove needs no chest at its side: with power, it cooks from all chests, storage jars, fridges and freezers up to {0} blocks away, the induction stove up to {1}.
 Koche einmal selbst. Danach merkt er sich je Topf Zutaten und Mengen, beim Feld „Garen“ das Bratgut.
 	Cook once yourself. After that it remembers the ingredients and amounts for each pot, and what was roasting in the “Cook” slot.
 Er stellt die fertige Mahlzeit in die Kiste und holt leeren Kochtopf und Zutaten wieder heraus. Leg also leere Töpfe mit hinein.
@@ -568,6 +571,8 @@ Keimkorn: 1 Liter Wasser je 4 Körner (Dinkel, Roggen, Reis oder Amaranth), {0} 
 # {0} Barrels.After(Barrels.MashHours), {1} Drinks.AleHours / 24:0, {2} Drinks.AleLiters
 Würze: 1 Malz je Liter Wasser, alles auf einmal, fertig {0}. Nach weiteren {1} Tagen werden aus {2} Litern Würze 1 Liter Bier.
 	Wort: 1 malt per liter of water, all at once, ready {0}. After another {1} days, {2} liters of wort become 1 liter of beer.
+Maische: Dinkel-, Roggen-, Reis-, Amaranth- oder Maniokmehl statt Malz, 1 je Liter Wasser. Sie gärt ebenso lange und ebenso knapp, jede zu ihrer eigenen Sorte.
+	Mash: spelt, rye, rice, amaranth or cassava flour instead of malt, 1 per liter of water. It ferments just as long and yields just as little, each into its own kind.
 # {0} Drinks.MeadHours / 24:0
 Honig aus der Presse wird nach {0} Tagen 1 : 1 zu Met.
 	Honey from the press turns 1 : 1 into mead after {0} days.
@@ -582,18 +587,18 @@ Verdorbenes in einem trockenen Fass wird {0} zu Kompost.
 	Spoiled food in a dry barrel turns into compost {0}.
 Gießt du nach, beginnt die Gärzeit teilweise von vorn.
 	If you pour in more, part of the fermenting time starts over.
-Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier oder Obstwein in den Kessel, Wasser in das Kühlfass.
-	Place it on a campfire. Right-click with a bucket: beer or fruit wine goes into the kettle, water into the cooling barrel.
+Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.
+	Place it on a campfire. Right-click with a bucket: beer, fruit wine or mead goes into the kettle, water into the cooling barrel.
 # {0} Distilling.SecondsPerLiter:0, {1} Distilling.BeerPerSpirit
-Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka; ohne Kühlwasser nur halb so viel.
-	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters give 1 liter: beer gives vodka, a fruit wine gives its brandy, breadfruit wine gives breadfruit vodka; only half as much without cooling water.
+Solange das Feuer darunter brennt, destilliert sie: {0} Sekunden je Liter. {1} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.
+	As long as the fire burns underneath, it distills: {0} seconds per liter. {1} liters give 1 liter: beer gives vodka, a fruit wine gives its brandy, breadfruit wine gives breadfruit vodka, mead gives mead spirit and every flour beer gives its own spirit; only half as much without cooling water.
 Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.
 	The kettle and the receiver hold only one kind at a time. Empty them first for another one.
 Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand.
 	Take the spirit out with a cup or an empty bucket. Right-click with an empty hand shows how far along it is.
 # {0} Vitals.SoberSeconds / 60:0
-Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {0} Minuten. Wodka und Obstbrände sind stärker und nähren nicht, Met gibt nur Sättigung.
-	Alcohol goes to your head and your vision sways. It wears off within {0} minutes at most. Vodka and fruit brandies are stronger and have no nutrition, mead only gives satiety.
+Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {0} Minuten. Wodka und andere Brände sind stärker und nähren nicht, Met gibt nur Sättigung.
+	Alcohol goes to your head and your vision sways. It wears off within {0} minutes at most. Vodka and other spirits are stronger and have no nutrition, mead only gives satiety.
 Bienen und Honig
 	Bees and honey
 Wilde Stöcke

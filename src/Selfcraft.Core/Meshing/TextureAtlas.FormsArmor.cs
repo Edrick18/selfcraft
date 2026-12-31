@@ -39,7 +39,35 @@ public static class ArmorFormTiles
 
     public const int Count = 71;
 
-    /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1) im Atlas.</summary>
+    /// <summary>
+    /// Die Metalle ab dem sechsten (Gruppe Metall) liegen mit demselben Abstand weiter hinten: Kachel der Bauart + <see cref="MetalAt"/>. Zwischen den Bauarten bleibt dort
+    /// je eine Kachel frei, ebenso alles von <see cref="Count"/> bis <see cref="LaterFrom"/>.
+    /// </summary>
+    public const int LaterShift = 75, LaterMetals = 4, LaterFrom = Plate + LaterShift, LaterEnd = Shadow + LaterShift + LaterMetals;
+
+    /// <summary>Geschneidertes Polster: gestepptes Tuch und Borte, je ungefärbt, in den zehn Farben und in Rosa.</summary>
+    public const int Quilt0 = 128, QuiltTrim0 = Quilt0 + 12, QuiltEnd = QuiltTrim0 + 12;
+
+    /// <summary>Was man zur ersten Kachel einer Bauart addiert, um die des Metalls an Stelle <paramref name="index"/> von <c>ArmorParts.AllMetals</c> zu bekommen.</summary>
+    public static int MetalAt(int index) => index < Metals ? index : LaterShift + index - Metals;
+
+    /// <summary>Die Stelle des Metalls zu dieser Kachel, oder −1 (keine Metallkachel).</summary>
+    public static int MetalOf(int k) => k is >= Plate and < Hood ? (k - Plate) % Metals
+        : k is >= LaterFrom and < LaterEnd && (k - LaterFrom) % Metals < LaterMetals ? Metals + (k - LaterFrom) % Metals : -1;
+
+    /// <summary>Gibt es Schuppen, Lamellen und Brigantine aus diesem Metall?</summary>
+    private static bool Made(int family, int metal) => family switch
+    {
+        Scale => ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Scale, ArmorParts.StuffOf(ArmorParts.AllMetals[metal])),
+        Lamella => ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Lamellar, ArmorParts.StuffOf(ArmorParts.AllMetals[metal])),
+        Brigandine => ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Brigandine, ArmorParts.StuffOf(ArmorParts.AllMetals[metal])),
+        _ => true,
+    };
+
+    /// <summary>Alle Kacheln, die gemalt werden.</summary>
+    public static IEnumerable<int> Painted => Enumerable.Range(0, Count).Concat(Enumerable.Range(LaterFrom, LaterEnd - LaterFrom).Where(k => MetalOf(k) is >= 0 and var m && Made(k - MetalAt(m), m))).Concat(Enumerable.Range(Quilt0, QuiltEnd - Quilt0));
+
+    /// <summary>Die Kachel Nummer <paramref name="k"/> (0 bis <see cref="Count"/> − 1, dahinter die späteren Metalle) im Atlas.</summary>
     public static int Tile(int k) => BlockRegistry.TileFormArmor0 + k;
 }
 
@@ -50,12 +78,13 @@ public static partial class TextureAtlas
     {
         if (tile < BlockRegistry.TileFormArmor0 || tile >= BlockRegistry.TileFormArmor0 + BlockRegistry.FormArmorTiles) return null;
         int k = tile - BlockRegistry.TileFormArmor0;
-        if (k >= ArmorFormTiles.Count) return null;
-        if (k >= ArmorFormTiles.Plate && k < ArmorFormTiles.Hood)
+        int m = ArmorFormTiles.MetalOf(k);
+        if (k is >= ArmorFormTiles.Quilt0 and < ArmorFormTiles.QuiltEnd) return TailoredCloth((k - ArmorFormTiles.Quilt0) % 12, k >= ArmorFormTiles.QuiltTrim0, x, y);
+        if (k >= ArmorFormTiles.Count && m < 0) return null;
+        if (m >= 0)
         {
-            int m = (k - ArmorFormTiles.Plate) % ArmorFormTiles.Metals;
             var stuff = ArmorParts.StuffOf(ArmorParts.AllMetals[m]);
-            return (k - m) switch
+            return (k - ArmorFormTiles.MetalAt(m)) switch
             {
                 ArmorFormTiles.Plate => ArmorPlate(stuff, x, y),
                 ArmorFormTiles.Chain => ArmorMail(stuff, x, y),
@@ -110,7 +139,7 @@ public static partial class TextureAtlas
     private static Texel ArmorMail(ArmorStuff stuff, int x, int y)
     {
         var p = ArmorStuffPixel(ArmorLayer.Chain, stuff, x, y, 0, 0.5, 4);
-        var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
         double k = stuff == ArmorStuff.Steel ? 0.62 : 0.66;
         return Rgb(p.R * 0.62 + c.R * k * 0.38, p.G * 0.62 + c.G * k * 0.38, p.B * 0.62 + c.B * k * 0.38);
     }
@@ -132,7 +161,7 @@ public static partial class TextureAtlas
     /// <summary>Blankes Metall für Niete, Kanten und Zierleisten: heller als die Fläche, mit schrägem Glanzstreifen.</summary>
     private static Texel ArmorBright(Metal metal, int x, int y)
     {
-        var c = MetalColor(metal);
+        var c = ArmorTone(metal);
         double tone = (metal == Metal.Steel ? 30 : 48) + ArmorNoise(8901, x, y) * 5 + ((x + y) % 12 < 2 ? 22 : 0);
         return Rgb(c.R + tone, c.G + tone, c.B + tone);
     }
@@ -140,7 +169,7 @@ public static partial class TextureAtlas
     /// <summary>Dunkles Metall für Fugen, Bänder und die Unterseite der Lamellen.</summary>
     private static Texel ArmorShadow(Metal metal, int x, int y)
     {
-        var c = MetalColor(metal);
+        var c = ArmorTone(metal);
         double n = ArmorNoise(8902, x, y) * 3, k = 0.4;
         return Rgb(c.R * k + n, c.G * k + n, c.B * k + n);
     }
@@ -148,7 +177,7 @@ public static partial class TextureAtlas
     /// <summary>Stumpfes Messing der Schnallen und Beschläge, fein gebürstet.</summary>
     private static Texel ArmorBrass(int x, int y)
     {
-        var c = MetalColor(Metal.Bronze);
+        var c = ArmorTone(Metal.Bronze);
         double tone = (x * 3 + y) % 10 < 2 ? 26 : 0;
         return Rgb(c.R + tone + ArmorNoise(8903, x, y) * 6, c.G + tone + ArmorNoise(8903, x, y) * 6, c.B + tone * 0.6 + ArmorNoise(8903, x, y) * 4);
     }

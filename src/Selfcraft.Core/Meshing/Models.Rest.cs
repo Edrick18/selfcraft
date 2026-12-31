@@ -21,6 +21,7 @@ public static partial class Models
     {
         var def = BlockRegistry.Get(id);
         int side = def.TileSide, top = def.TileTop;
+        if (Content.GardenIds.IsDoor(id)) return GardenBlock(id); // Paket Garden
         if (Doors.IsDoor(id)) return Door(id);
         switch (id)
         {
@@ -113,6 +114,8 @@ public static partial class Models
             : World.Steam.IsJoining(id) ? SteamWorksForm(id, mask) // Dampfleitung und Heizkörper (Models.SteamWorks.cs)
             : Content.TimberworkPack.Joins(id) ? TimberworkForm(id, mask) // Paket Timberwork (Models.Timberwork.cs)
             : Content.HomeShapes.Joins(id) ? HomewareForm(id, mask) // Paket Homeware (Models.Homeware.cs)
+            : Content.HouseShapes.Joins(id) ? HouseForm(id, mask) // Paket House (Models.House.cs)
+            : Content.GardenIds.Joins(id) ? GardenForm(id, mask) // Paket Garden (Models.Garden.cs)
             : StorageParts.Is(id) ? PipeWithPanel(id, mask) : Pipe(id, mask));
         lock (Lock) ConnectedCache[(id, mask)] = built;
         return built;
@@ -123,6 +126,8 @@ public static partial class Models
     {
         if (Content.TimberworkPack.Joins(id)) return Content.TimberworkPack.Mask(id, neighbor); // Paket Timberwork: Balken, Palisade, Tapete
         if (Content.HomeShapes.Joins(id)) return Content.HomeShapes.Mask(id, neighbor); // Paket Homeware
+        if (Content.HouseShapes.Joins(id)) return Content.HouseShapes.Mask(id, neighbor); // Paket House
+        if (Content.GardenIds.Joins(id)) return Content.GardenShapes.Mask(id, neighbor); // Paket Garden
         if (Glazing.IsGlazed(id)) return Glazing.Mask(id, neighbor); // Glas schaut auch schräg und unterscheidet seine Nachbarn
         if (Shapes.IsStair(id)) return Shapes.Mask(id, neighbor);
         if (Shapes.IsGlassSlab(id)) return Shapes.GlassMask(id, neighbor);

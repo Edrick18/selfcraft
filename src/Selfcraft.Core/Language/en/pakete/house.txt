@@ -1,0 +1,341 @@
+Abtropfgestell
+	Dish rack
+# {0} Watts(HouseIds.PartOf(id))
+An Decke oder Wand. Gibt den Strom an die nächste weiter, eine ganze Reihe braucht nur ein Kabel. Je Stück {0}. Rechtsklick schaltet die Reihe.
+	On a ceiling or wall. Passes the power on to the next one, a whole row needs only one cable. {0} each. Right-click switches the row.
+An die Haken kommen Kleider, Rüstung und Taschen.
+	The hooks take clothes, armor and bags.
+Auch Glühlampe, Hängelampe, Stehlampe und Hoflampe gehen mit einem Rechtsklick aus, dafür muss die Hand leer sein.
+	Light bulb, hanging lamp, floor lamp and yard lamp switch off with a right-click too, but your hand must be empty.
+Aus Feuerton und Glasgemenge geformt, dann in der Brenngrube gebrannt, zwölf Stück auf einmal. Daraus entstehen Waschbecken, Wanne und Toilette in Weiß, Mintgrün und Rosa.
+	Shaped from fire clay and glass batch, then fired in the pit kiln, twelve pieces at a time. It makes washbasins, bathtubs and toilets in white, mint green and pink.
+Aus Leinen in jeder Farbe oder aus Leder. Nebeneinander werden mehrere eine lange Bank, die Armlehnen bleiben nur an den Enden. Quer danebengesetzt entsteht ein Ecksofa.
+	Made of linen in any color or of leather. Side by side, several become one long couch with armrests only at the ends. Placed at a right angle they form a corner sofa.
+Bad und Waschmaschine
+	Bathroom and washing machine
+Bahnhofsuhr
+	Station clock
+# {0} HouseIds.WaterUse(HouseIds.Make(HousePart.Tub, phase: HouseI…, {1} HouseIds.WaterUse(HouseIds.Make(HousePart.Shower, phase: 1))…, {2} HouseIds.WaterUse(HouseIds.Make(HousePart.Basin, phase: 1)):…
+Bei offenem Hahn braucht die Wanne {0} Liter je Minute, die Dusche {1}, das Waschbecken {2}. Reicht das Wasser nicht, geht der Hahn wieder zu.
+	With the tap open, the bathtub uses {0} liters per minute, the shower {1}, the washbasin {2}. If there is not enough water, the tap closes again.
+Bogenlampe
+	Arc lamp
+# {0} Watts(HouseIds.PartOf(id))
+Braucht ein Kabel und {0}. Rechtsklick schaltet sie aus und an.
+	Needs a cable and {0}. Right-click switches it off and on.
+Brennt mit Holz und Kohle, wärmt den Raum und kocht einen Topf. Ein Schornstein darüber führt den Rauch hinaus.
+	Burns wood and coal, warms the room and cooks a pot. A chimney above it carries the smoke outside.
+Bunte Lichterkette
+	Colored string lights
+Das ist kein Wasser.
+	That is not water.
+Das Radio spielt die Musik des Spiels im Zimmer. Solange du es hörst, schweigt die andere.
+	The radio plays the game's music in the room. While you can hear it, the other music is silent.
+Decke
+	Ceiling
+Deckenventilator
+	Ceiling fan
+Deckenventilator aus Edelstahl
+	Stainless steel ceiling fan
+Die Arbeitsplatte wächst mit den Nachbarn zusammen, auch um die Ecke. 16 Felder.
+	The worktop joins up with its neighbors, around corners too. 16 slots.
+Die Fronten gibt es in fünf Lacken und in drei Hölzern.
+	The fronts come in five paints and three woods.
+Die Wanne ist leer.
+	The bathtub is empty.
+Die Wanne ist voll.
+	The bathtub is full.
+Die Wanne ist voll. Mit Umschalt und leerer Hand ziehst du den Stöpsel.
+	The bathtub is full. Hold Shift with an empty hand to pull the plug.
+Die Zeiger stehen richtig: Mittag ist, wenn die Sonne am höchsten steht. Die Standuhr schlägt jede volle Stunde.
+	The hands are right: noon is when the sun stands highest. The grandfather clock strikes every full hour.
+Du bist schon trocken.
+	You are already dry.
+Du trinkst einen Becher Wasser.
+	You drink a cup of water.
+Du trocknest dich ab.
+	You dry yourself off.
+Dusche
+	Shower
+# {0} GameServer.FanReach, {1} GameServer.FanCooling:0, {2} GameServer.FanFrom:0
+Ein Ventilator kühlt bis {0} Blöcke weit um {1} °C, sobald sich die Luft wärmer als {2} °C anfühlt.
+	A fan cools up to {0} blocks away by {1} °C once the air feels warmer than {2} °C.
+Elektrische Lampen für drinnen und draußen. Sie brauchen ein Kabel an einer Seite; Regen macht ihnen nichts aus.
+	Electric lamps for indoors and outdoors. They need a cable on one side; rain does not bother them.
+Er brennt wie ein Herd: Brennstoff hinein, anzünden. Er wärmt den Raum, und auf dem Rost hat ein Topf Platz.
+	It burns like a stove: put fuel in, light it. It warms the room, and there is space for a pot on the grate.
+# {0} _calendar.ClockText
+Es ist {0} Uhr.
+	It is {0}.
+Es steht auf jedem festen Block, auch auf Tisch und Arbeitsplatte. Auf den Teller passt ein Essen, in die Obstschale vier Früchte.
+	It stands on any solid block, on tables and worktops too. The plate holds one meal, the fruit bowl four pieces of fruit.
+Fassadenleuchte
+	Facade light
+Feuerton mit Glasur, für Waschbecken, Wanne, Toilette und Geschirr.
+	Fire clay with a glaze, for washbasin, bathtub, toilet and tableware.
+# {0} wood
+Garderobe aus {0}
+	{0} coat rack
+Geschirr
+	Tableware
+Gleiche und verschiedene Schränke nebeneinander teilen sich eine Arbeitsplatte. Setzt du einen quer daneben, wächst die Platte um die Ecke.
+	Cabinets side by side, alike or not, share one worktop. Place one at a right angle and the worktop grows around the corner.
+Hierauf gehört etwas zu essen.
+	Something to eat belongs here.
+# {0} front
+Hängeschrank aus {0}
+	{0} wall cabinet
+# {0} Watts(HousePart.CeilingFan)
+Hängt an der Decke und kühlt, wenn es zu warm ist. Braucht {0}. Rechtsklick schaltet ihn aus und an.
+	Hangs from the ceiling and cools when it is too warm. Needs {0}. Right-click switches it off and on.
+Hängt an der Wand über der Küchenzeile. 8 Felder.
+	Hangs on the wall above the kitchen counter. 8 slots.
+Hängt an der Wand. Rechtsklick hängt Kleider, Rüstung und Taschen an die vier Haken, mit leerer Hand nimmst du sie wieder.
+	Hangs on the wall. Right-click hangs clothes, armor and bags on the four hooks, with an empty hand you take them back.
+# {0} AtThePipe
+Hängt an der Wand. {0} Rechtsklick dreht den Hahn auf und zu.
+	Hangs on the wall. {0} Right-click turns the tap on and off.
+Hölzerne Wanduhr
+	Wooden wall clock
+In der Brenngrube oder im Bienenkorbofen wird daraus glasierte Sanitärkeramik.
+	The pit kiln or the beehive kiln turns it into glazed sanitary ceramic.
+Kaffeetassen
+	Coffee cups
+Karaffe
+	Carafe
+Kein Wasser: Rohr mit laufender Pumpe von hinten oder unten anschließen.
+	No water: connect a pipe with a running pump from behind or below.
+Kerzen, Laternen, Öllampen und Gaslaternen löschst du ebenso mit leerer Hand und zündest sie so wieder an.
+	Candles, lanterns, oil lamps and gas lanterns are put out and lit again with an empty hand in the same way.
+Kofferradio
+	Portable radio
+# {0} wood
+Kommode aus {0}
+	{0} dresser
+Kommode, Nachttisch und Garderobe gibt es aus jedem Holz. An die vier Haken der Garderobe hängst du Kleider, Rüstung und Taschen mit einem Rechtsklick.
+	Dresser, nightstand and coat rack come in every wood. Right-click hangs clothes, armor and bags on the four hooks of the coat rack.
+Küche einrichten
+	Fitting out a kitchen
+Küchenuhr
+	Kitchen clock
+Küchenzeile
+	Kitchen counter
+# {0} Watts(HousePart.StandFan)
+Kühlt, wenn es zu warm ist. Braucht {0}. Rechtsklick schaltet ihn aus und an.
+	Cools when it is too warm. Needs {0}. Right-click switches it off and on.
+Lampen für Haus und Hof
+	Lamps for house and yard
+Lampe|Licht von 15|braucht|wo
+	Lamp|Light out of 15|needs|where
+Laternenmast
+	Lamp post
+Laternenmast und Straßenleuchte sind drei Blöcke hoch, die Bogenlampe zwei; das Kabel kommt an den Fuß. Leuchtröhren und Lichterketten geben den Strom untereinander weiter.
+	Lamp post and street light are three blocks high, the arc lamp two; the cable goes to the foot. Tube lights and string lights pass the power on among themselves.
+Ledersofa
+	Leather sofa
+Leuchtröhre
+	Tube light
+Lichterkette
+	String lights
+Messerblock
+	Knife block
+Mintgrün
+	Mint green
+Mit Eimer, Krug oder Gießkanne in der Hand füllt ein Rechtsklick sie sofort. Mit einem Becher trinkst du einen Schluck, das macht etwas nüchterner. Ein voller Eimer läuft in den Abfluss.
+	With a bucket, jug or watering can in your hand, a right-click fills it at once. With a cup you take a sip, which sobers you up a little. A full bucket empties into the drain.
+# {0} wood
+Nachttisch aus {0}
+	{0} nightstand
+Obstschale
+	Fruit bowl
+Offener Kamin
+	Open fireplace
+Offener Kamin aus Bruchstein
+	Rubble stone open fireplace
+Offener Kamin aus Ziegel
+	Brick open fireplace
+Ovaler Wandspiegel
+	Oval wall mirror
+# {0} AtThePipe
+Passt in die Küchenzeile. {0} Rechtsklick dreht den Hahn auf und zu, mit Eimer, Krug, Gießkanne oder Becher füllst du ihn.
+	Fits into the kitchen counter. {0} Right-click turns the tap on and off, a bucket, jug, watering can or cup is filled there.
+Passt neben das Bett. 8 Felder.
+	Fits beside the bed. 8 slots.
+Radio
+	=
+Radio und Ventilator
+	Radio and fan
+Rechtsklick auf das andere Ende: hineinlegen, sobald sie zu zwei Dritteln voll ist. Du frierst darin nicht, erholst dich schnell und wirst nüchtern.
+	Right-click the other end: lie down in it once it is two thirds full. You do not freeze in it, recover quickly and sober up.
+# {0} GameServer.TubSeconds * HouseIds.TubFull:0
+Rechtsklick auf die Wanne lässt Wasser ein, nach etwa {0} Sekunden ist sie voll und der Hahn geht von selbst zu. Ohne Leitung füllen drei Eimer sie auch.
+	Right-clicking the bathtub runs the water; after about {0} seconds it is full and the tap closes by itself. Without a pipe, three buckets fill it as well.
+Rechtsklick legt bis zu vier Früchte hinein, mit leerer Hand nimmst du sie wieder.
+	Right-click puts in up to four pieces of fruit, with an empty hand you take them back.
+Rechtsklick mit etwas zu essen legt es auf den Teller, mit leerer Hand nimmst du es wieder.
+	Right-click with something to eat puts it on the plate, with an empty hand you take it back.
+Rechtsklick mit leerer Hand dreht ihn auf und zu.
+	Right-click with an empty hand turns it on and off.
+Rechtsklick schaltet eine Lampe aus und wieder an. Bei Leuchtröhren und Lichterketten schaltet er alles, was zusammenhängt.
+	Right-click switches a lamp off and on again. With tube lights and string lights it switches everything that is connected.
+Rechtsklick schaltet sie aus und an. Alle brauchen ein Kabel.
+	Right-click switches them off and on. All of them need a cable.
+Rechtsklick trocknet dich ab, wenn du nass bist.
+	Right-click dries you off when you are wet.
+Rechtsklick: hinsetzen. Umschalt und Rechtsklick mit leerer Hand spült, wenn ein Wasserrohr mit laufender Pumpe daran hängt.
+	Right-click: sit down. Shift and right-click with an empty hand flushes if a water pipe with a running pump is connected.
+Rechtsklick: sich ansehen, das Charakterfenster geht auf.
+	Right-click: look at yourself, the character window opens.
+Rosa Badewanne
+	Pink bathtub
+Rosa Handtuchhalter
+	Pink towel rail
+Rosa Sofa
+	Pink sofa
+Rosa Tischlampe
+	Pink table lamp
+Rosa Toilette
+	Pink toilet
+Rosa Waschbecken
+	Pink washbasin
+Sanitärkeramik
+	Sanitary ceramic
+Schalten
+	Switching
+Schränke und Garderobe
+	Cabinets and coat rack
+# {0} front
+Schubladenschrank aus {0}
+	{0} drawer cabinet
+# {0} Content.Laundry.Seconds:0, {1} Watts(HousePart.Washer)
+Sechs Felder, ein Waschgang dauert {0} Sekunden. Sie läuft von selbst, solange etwas Gefärbtes darin liegt, und braucht dann {1} und Wasser.
+	Six slots, one wash takes {0} seconds. It runs by itself as long as something dyed is inside, and then needs {1} and water.
+Setz einen Schornstein darüber, sonst zieht der Rauch ins Zimmer.
+	Put a chimney above it, otherwise the smoke drifts into the room.
+Sie holt den Farbstoff wieder heraus: Gefärbtes Leinen wird zu gebeiztem und nimmt eine neue Farbe an, Kleider bekommen ihre eigene Farbe zurück.
+	It takes the dye out again: dyed linen becomes mordanted linen and takes a new color, clothes get their own color back.
+Sie stehen mit der Front zu dir. Unterschrank und Schubladenschrank fassen je 16 Felder, der Hängeschrank 8.
+	They stand with the front towards you. Base cabinet and drawer cabinet hold 16 slots each, the wall cabinet 8.
+Sofa
+	=
+Spiegel mit Fächern dahinter. 8 Felder.
+	A mirror with shelves behind it. 8 slots.
+Spiegelschrank
+	Mirror cabinet
+# {0} Watts(HousePart.Radio)
+Spielt die Musik des Spiels, je näher, desto lauter. Braucht {0}. Rechtsklick schaltet es aus und an.
+	Plays the game's music, louder the closer you are. Needs {0}. Right-click switches it off and on.
+Spüle
+	Sink
+# {0} front
+Spülschrank aus {0}
+	{0} sink cabinet
+# {0} HomeIds.WoodName(HouseIds.ClockWoods[style])
+Standuhr aus {0}
+	{0} grandfather clock
+Standventilator
+	Pedestal fan
+Strahler
+	Spotlight
+Straßenleuchte
+	Street light
+Teller mit Besteck
+	Plate with cutlery
+Tellerstapel
+	Stack of plates
+Trinkgläser
+	Drinking glasses
+Uhren
+	Clocks
+Umschalt und Rechtsklick mit leerer Hand zieht den Stöpsel.
+	Shift and right-click with an empty hand pulls the plug.
+Ungebrannte Sanitärkeramik
+	Unfired sanitary ceramic
+Unter der laufenden Dusche wird dir ebenso warm. Hinterher bist du nass: Der Handtuchhalter trocknet dich mit einem Rechtsklick ab.
+	Under the running shower you warm up as well. Afterwards you are wet: a right-click on the towel rail dries you off.
+# {0} front
+Unterschrank aus {0}
+	{0} base cabinet
+Unterschrank, Schubladenschrank und Spülschrank sind so hoch wie Elektroherd und Gefriertruhe und bilden mit ihnen eine Zeile.
+	Base cabinet, drawer cabinet and sink cabinet are as high as the electric stove and the chest freezer and form one line with them.
+Vier Schubladen, 16 Felder.
+	Four drawers, 16 slots.
+Wand
+	Wall
+Wandleuchte
+	Wall light
+Wandspiegel
+	Wall mirror
+Wanne und Dusche
+	Bathtub and shower
+Wasser kommt aus einem Rohr mit laufender Pumpe, von hinten oder von unten.
+	Water comes from a pipe with a running pump, from behind or from below.
+Wasseranschluss
+	Water connection
+Wegleuchte
+	Path light
+Weißer Kamin
+	White fireplace
+Weißer Strahler
+	White spotlight
+Welche Lampe wohin
+	Which lamp goes where
+Wohnzimmer einrichten
+	Furnishing a living room
+Wächst mit den Nachbarn zusammen, auch über Eck. Rechtsklick: hinsetzen.
+	Joins up with its neighbors, around corners too. Right-click: sit down.
+# {0} Watts(HousePart.Washer)
+Wäscht den Farbstoff aus Leinen und Kleidern, damit du sie neu färben kannst. Braucht {0} und Wasser von hinten oder unten.
+	Washes the dye out of linen and clothes so that you can dye them anew. Needs {0} and water from behind or below.
+Zeigt die Tageszeit. Rechtsklick sagt sie genau.
+	Shows the time of day. Right-click tells it exactly.
+Zierde für Tisch, Regalbrett und Arbeitsplatte.
+	Decoration for table, shelf and worktop.
+# {0} AtThePipe
+Zwei Blöcke hoch. {0} Rechtsklick dreht sie auf. Sie wärmt und macht nass.
+	Two blocks high. {0} Right-click turns it on. It warms you and makes you wet.
+# {0} AtThePipe
+Zwei Blöcke lang. {0} Rechtsklick lässt sie voll laufen, dann legst du dich hinein: Das wärmt. Umschalt und Rechtsklick zieht den Stöpsel.
+	Two blocks long. {0} Right-click fills it, then you lie down in it: that warms you. Shift and right-click pulls the plug.
+# {0} AtThePipe
+{0} Bei der Wanne sitzt der Anschluss am Ende mit dem Hahn, bei der Dusche unten.
+	{0} On the bathtub the connection is at the end with the tap, on the shower at the bottom.
+# {0} AtThePipe
+{0} Der Hahn verbraucht nur Wasser, solange er läuft.
+	{0} The tap only uses water while it is running.
+# {0} name
+{0}: braucht drei freie Blöcke übereinander auf festem Boden.
+	{0}: needs three free blocks on top of each other on solid ground.
+# {0} name
+{0}: braucht zwei freie Blöcke nebeneinander auf festem Boden.
+	{0}: needs two free blocks side by side on solid ground.
+# {0} glaze
+{0}e Badewanne
+	{0} bathtub
+# {0} Dyes.Adjective((Dye)HouseIds.Shades[style])
+{0}e Tischlampe
+	{0} table lamp
+# {0} glaze
+{0}e Toilette
+	{0} toilet
+# {0} cloth
+{0}er Handtuchhalter
+	{0} towel rail
+# {0} front
+{0}er Hängeschrank
+	{0} wall cabinet
+# {0} front
+{0}er Schubladenschrank
+	{0} drawer cabinet
+# {0} front
+{0}er Spülschrank
+	{0} sink cabinet
+# {0} front
+{0}er Unterschrank
+	{0} base cabinet
+# {0} cloth
+{0}es Sofa
+	{0} sofa
+# {0} glaze
+{0}es Waschbecken
+	{0} washbasin

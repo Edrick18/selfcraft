@@ -237,7 +237,7 @@ public static class ElectricMachineModelTests
             }
             Assert.True(TipOnScreen(hold, Motion.Hand(style, 0, 0, 0, 0), tip).Up < -0.15f, $"{name}: in Ruhe bleibt die Mitte frei");
         }
-        Assert.Equal(2, ItemRegistry.All.Count(d => d.Tool is { } t && Motion.Level(t)), "nur die Elektrowerkzeuge");
+        Assert.Equal(2 + Selfcraft.Core.Content.EpochIds.Tools, ItemRegistry.All.Count(d => d.Tool is { } t && Motion.Level(t)), "nur die Elektrowerkzeuge");
     }
 
     /// <summary>Solange man arbeitet, bleiben Bohrhammer und Kettensäge am Ziel und rucken nicht; danach gehen sie in die Ruhe. Andere Werkzeuge schlagen weiter.</summary>

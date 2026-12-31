@@ -1,0 +1,223 @@
+Acht Ziegel um einen Mörtel geben vier Blöcke im großen Läuferverband, Klinker zwei.
+	Eight bricks around one mortar give four blocks of the large stretcher course, clinker two.
+Amaranthbier
+	Amaranth beer
+Amaranthbrand
+	Amaranth spirit
+Amaranthmaische
+	Amaranth mash
+An einen anderen Teil gesetzt richtet sich der neue nach ihm.
+	Placed against another part, the new one lines up with it.
+Aus Unterteil, Mittelteil und Oberteil baust du Schränke in jeder Höhe und Breite, in jedem Holz. Das Schränkchen hat Sockel und Kranz in einem Block.
+	From base, middle and top sections you build cabinets of any height and width, in every wood. The small cabinet has plinth and cornice in one block.
+Balken in die Hand und Rechtsklick auf die erste Stelle, dann auf die zweite. Dazwischen siehst du, wo er liegen wird. Dieselbe Stelle noch einmal angeklickt nimmt das erste Ende wieder weg.
+	Hold the beam and right-click the first spot, then the second. In between you see where it will lie. Clicking the same spot again takes the first end away.
+# {0} s.Brew
+Becher {0}
+	Cup of {0}
+Bezug für Wände, Decken und Möbel aus festen Blöcken: Rechtsklick auf eine Seite bringt ihn an, er nimmt keinen Platz weg. Mit dem Messer bekommst du ihn wieder ab.
+	Covering for walls, ceilings and furniture made of solid blocks: right-click a side to put it on, it takes up no space. The knife gets it off again.
+braunen
+	brown
+cremefarbenen
+	cream
+Da steht jemand im Weg.
+	Someone is in the way.
+# {0} Beam.MaxLength:0
+Das ist zu weit: Ein Stützbalken reicht höchstens {0} Blöcke.
+	That is too far: a support beam reaches {0} blocks at most.
+Die Gegenstücke zur Läuferschicht: Die Fugen liegen dort, wo sie sonst nicht sind.
+	The counterparts of the stretcher course: the joints sit where they otherwise are not.
+Die Türen müssen aus demselben Holz sein wie der Schrank.
+	The doors must be of the same wood as the cabinet.
+Dinkelbier
+	Spelt beer
+Dinkelkorn
+	Spelt spirit
+Dinkelmaische
+	Spelt mash
+Ein Block allein im Herstellraster wird zu seinem versetzten Gegenstück und wieder zurück.
+	A single block in the crafting grid turns into its offset counterpart and back again.
+Ein Ende darf auch an einem anderen Balken sitzen.
+	One end may also sit on another beam.
+Ein Kantholz zwischen zwei Punkten, in jedem Winkel: für Dachstühle, Streben unter dem Balkon, Vordächer und Brücken.
+	A squared timber between two points, at any angle: for roof frames, braces under a balcony, porches and bridges.
+Eine ausgegrabene Papyruspflanze mit dem Messer zerteilen; die Pflanze ist dann verbraucht.
+	Cut up a dug-out papyrus plant with a knife; this uses up the plant.
+Einen ganzen Fisch auf Feuerstelle oder Herd garen. Je größer er ist, desto länger dauert es und desto satter macht er.
+	Cook a whole fish on a campfire or stove. The bigger it is, the longer it takes and the more it fills you.
+# {0} Beam.MaxLength:0
+Er darf {0} Blöcke lang sein und kostet je angefangenem Block ein Stück.
+	It may be {0} blocks long and costs one piece for every block started.
+Er ist fest: Man stößt daran, und flach geneigt kann man auf ihm gehen. Er nimmt keinen Block weg.
+	It is solid: you bump into it, and at a gentle slope you can walk on it. It takes up no block.
+Falltür mit vier Scheiben: Durch sie fällt Licht in den Keller, zu steht man darauf. Rechtsklick öffnet und schließt sie.
+	Trapdoor with four panes: it lets light into the cellar, and closed you can stand on it. Right-click opens and closes it.
+# {0} HomeIds.WoodName(w)
+Fensterfalltür aus {0}
+	{0} window trapdoor
+# {0} HomeIds.WoodName(w)
+Fenstertür aus {0}
+	{0} window door
+Fertig zum Essen. Zerlegt man den rohen Fisch, geben die Filets in Eintopf und Pastete mehr her.
+	Ready to eat. If you cut up the raw fish instead, the fillets give more in stews and pies.
+Freie Stützbalken
+	Free support beams
+# {0} HomeIds.WoodName(w)
+Freier Stützbalken aus {0}
+	Free {0} support beam
+grauen
+	gray
+Grenadierschicht versetzt
+	Soldier course offset
+Großer Bratfisch
+	Large roast fish
+# {0} Kinds[k].Of
+Handmühle aus {0}
+	{0} quern
+hellbraunen
+	tan
+herausnehmen; am leeren Platz Türen schließen
+	take out; on an empty spot close the doors
+Hier hält ein Balken nicht.
+	A beam does not hold here.
+Hier hängen schon Türen.
+	There are doors here already.
+Hier steht schon ein Balken.
+	There is a beam here already.
+hineinstellen
+	put in
+Holztür mit einem kleinen Fenster aus sechs Scheiben in Augenhöhe. Rechtsklick öffnet und schließt sie.
+	Wooden door with a small window of six panes at eye level. Right-click opens and closes it.
+Jede Schicht rückt einen Viertelziegel weiter, die Fugen laufen als Treppe über die Wand.
+	Each course moves on by a quarter brick, the joints run across the wall like stairs.
+# {0} Shelves.ShelfPlaces
+Jeder Teil hat {0} Plätze auf zwei Böden. Rechtsklick stellt etwas hinein, leere Hand nimmt es heraus. Was darin steht, sieht man.
+	Each section has {0} spots on two shelves. Right-click puts something in, an empty hand takes it out. You can see what is inside.
+# {0} ColourNames[c].Stairs
+kleinen {0} Verblendziegeln
+	small {0} facing bricks
+Kleiner Bratfisch
+	Small roast fish
+Kopfschicht versetzt
+	Header course offset
+Kurze Stirnseiten der Ziegel in geraden Reihen.
+	The short ends of the bricks in straight rows.
+Kurze Stirnseiten der Ziegel, jede Reihe um einen halben Kopf verschoben.
+	The short ends of the bricks, each row shifted by half an end.
+Liegende Ziegel, jede Schicht um einen halben Ziegel verschoben.
+	Lying bricks, each course shifted by half a brick.
+Läuferschicht links getreppt
+	Stretcher course stepped left
+Läuferschicht rechts getreppt
+	Stretcher course stepped right
+Läuferschicht versetzt
+	Stretcher course offset
+Mahlt wie die Handmühle aus Granit, nur der Stein ist ein anderer.
+	Grinds like the granite quern, only the stone is different.
+Maniokbier
+	Cassava beer
+Maniokbrand
+	Cassava spirit
+Maniokmaische
+	Cassava mash
+Metbrand
+	Mead spirit
+Mit der Brechstange nimmst du ihn ab und bekommst alles zurück. Verliert er an einem Ende den Halt, fällt er herunter.
+	The crowbar takes it down and you get everything back. If it loses its hold at one end, it falls.
+Mit Meißel und Mörtel wird aus einem großen Block das Kleinformat.
+	Chisel and mortar turn a large block into the small format.
+orangen
+	orange
+Papyruswurzel
+	Papyrus root
+Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf einen leeren Platz, dann gehen sie wieder zu.
+	Right-click closed doors to open them. When they are open, click an empty spot with an empty hand and they close again.
+# {0} Beam.MaxLength:0
+Rechtsklick auf zwei Stellen setzt ihn dazwischen, in jedem Winkel, höchstens {0} Blöcke lang. Je angefangenem Block kostet er ein Stück. Die Brechstange nimmt ihn wieder ab.
+	Right-click two spots to set it between them, at any angle, {0} blocks long at most. It costs one piece for every block started. The crowbar takes it down again.
+Rechtsklick hängt das Paar in einen Schrankteil aus demselben Holz. Umschalt und Rechtsklick mit leerer Hand nimmt es wieder ab.
+	Right-click hangs the pair on a cabinet section of the same wood. Shift and right-click with an empty hand takes it off again.
+Rechtsklick hängt das Paar in einen Schrankteil aus demselben Holz. Umschalt und Rechtsklick mit leerer Hand nimmt es wieder ab. Durch das Glas sieht man, was darin steht.
+	Right-click hangs the pair on a cabinet section of the same wood. Shift and right-click with an empty hand takes it off again. Through the glass you see what is inside.
+Reisbrand
+	Rice spirit
+Reismaische
+	Rice mash
+Reiswein
+	Rice wine
+Riesiger Bratfisch
+	Huge roast fish
+Roggenbier
+	Rye beer
+Roggenkorn
+	Rye spirit
+Roggenmaische
+	Rye mash
+Roh ist sie holzig und nicht zu essen; auf der Feuerstelle gegart macht sie satt wie die Rohrkolbenwurzel.
+	Raw it is woody and not edible; cooked on the campfire it fills you like the cattail root.
+roten
+	red
+# {0} Shelves.ShelfPlaces
+Schließt den Schrank mit einem Kranz ab. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Finishes the cabinet with a cornice. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+# {0} Shelves.ShelfPlaces
+Schließt oben und unten bündig an, für Schränke in jeder Höhe. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Joins flush above and below, for cabinets of any height. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Schrank aus Teilen
+	Sectional cabinet
+Schrankmittelteil
+	Cabinet middle
+Schrankoberteil
+	Cabinet top
+# {0} HomeIds.WoodName(w)
+Schranktüren aus {0}
+	{0} cabinet doors
+# {0} HomeIds.WoodName(w)
+Schranktüren mit Glas aus {0}
+	{0} glass cabinet doors
+Schrankunterteil
+	Cabinet base
+schwarzen
+	black
+# {0} cost
+So weit braucht es {0} Stützbalken.
+	That far takes {0} support beams.
+# {0} Shelves.ShelfPlaces
+Sockel und Kranz in einem Block, für sich allein. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Plinth and cornice in one block, standing on its own. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Stehende Ziegel nebeneinander, gut für Sockel, Stürze und Ränder.
+	Upright bricks side by side, good for plinths, lintels and edges.
+Stehende Ziegel, die obere Schicht um einen halben Ziegel verschoben.
+	Upright bricks, the upper course shifted by half a brick.
+# {0} Shelves.ShelfPlaces
+Steht auf einem Sockel; darauf passen Mittelteil und Oberteil. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Stands on a plinth; middle and top sections fit on it. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Türen abnehmen
+	take off the doors
+Türen einhängen
+	hang the doors
+Türen gibt es aus Holz und mit Glas, immer als Paar. Rechtsklick mit den Türen hängt sie ein, sie müssen aus demselben Holz sein.
+	There are wooden doors and glass doors, always as a pair. Right-click with the doors to hang them, they must be of the same wood.
+Türen öffnen
+	open the doors
+Umschalt und Rechtsklick mit leerer Hand hängt die Türen aus.
+	Shift and right-click with an empty hand takes the doors off.
+Wie die Ziegel liegen, macht das Muster: Läufer zeigen die lange Seite, Binder die kurze, in der Grenadierschicht stehen sie aufrecht. Jeden Verband gibt es im Großformat und im Kleinformat, in allen Ziegelfarben. Klinker gibt es nur im großen Läuferverband.
+	The pattern comes from how the bricks lie: stretchers show the long side, headers the short one, in the soldier course they stand upright. Every bond comes in large and small format, in all brick colors. Clinker only comes in the large stretcher bond.
+# {0} LayOf(id) switch { Lay.Running => "Liegende Ziegel, jede Sch…
+Ziegel im Kleinformat, halb so hoch wie die großen: mit Meißel und Mörtel aus dem großen Verband desselben Musters. {0}
+	Small-format bricks, half as high as the large ones: with chisel and mortar from the large bond of the same pattern. {0}
+Ziegelverbände
+	Brick bonds
+Zwei oder vier Blöcke im Herstellraster setzt du in einen anderen Verband um.
+	Two or four blocks in the crafting grid are re-laid into another bond.
+# {0} All[k].Mash, {1} Drinks.AleHours / 24:0, {2} Drinks.AleLiters, {3} All[k].Brew
+{0} (Wasser und Mehl im Fass) {1} Spieltage stehen lassen: je {2} l wird 1 l {3}. Mit dem Tonbecher schöpfen. Es steigt leicht zu Kopf.
+	Leave {0} (water and flour in the barrel) for {1} game days: every {2} l turn into 1 l of {3}. Scoop it out with a clay cup. It goes to your head a little.
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name
+{0} ist im Weg.
+	{0} is in the way.
+# {0} ColourNames[c].Stairs
+{0} Verblendziegeln
+	{0} facing bricks

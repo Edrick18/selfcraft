@@ -91,6 +91,7 @@ public sealed partial class GameServer
     {
         if (s.Dead || !InReach(s, m.Pos) || !Signs.IsWritable(_world.GetBlock(m.Pos)) || ContainerAt(m.Pos) is not { } sign) return;
         string text = Signs.Clean(m.Text);
+        PaintSign(s, m.Pos, text, sign.Text); // Paket Handcraft: Pigment in der Hand
         if (text == sign.Text) return;
         sign.Text = text;
         SendToAll(new SignTextMsg(m.Pos, text));

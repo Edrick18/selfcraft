@@ -464,7 +464,8 @@ public static partial class Models
         _ when Estate.IsClimateUnit(id) => d >> 1 == 1 ? 5 : 6.8f, // Klimagerät an der Wand
         _ when Modern.Is(id) => d >> 1 == 1 ? 6 : 5, // Kästen der Moderne an der Wand (Steuerkasten)
         ElectricPart.Insulator => d >> 1 == (PowerNet.AxisOf(Electrics.MountDir(id)) == 0 ? 2 : 0) ? 6 : 3, // sein Brett ist breiter als hoch
-        _ => ElectricLamps.Of(id)!.Key == "bulb_lamp" ? 2 : 1.6f,
+        _ when Content.HouseIds.Is(id) => HouseStub(id, d), // Paket House
+        _ => ElectricLamps.Of(id) is { Key: "bulb_lamp" } ? 2 : 1.6f,
     };
 
     /// <summary>Stränge von Schalter, Türantrieb oder Lampe zu ihren Nachbarn, je in der Art des Kabels, das ankommt.</summary>

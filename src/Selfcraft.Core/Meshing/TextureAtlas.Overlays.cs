@@ -51,11 +51,17 @@ public static partial class TextureAtlas
                 var ink = ReliefInk(look);
                 at = (x, y) => Hewn((a, b) => ink[col * 32 + a, row * 32 + b], x, y, 0, (12, 12, 14), 0.13);
             }
+            else if (look.Group == OverlayGroup.Road) // Paket Garden: satte Farbe, vom Fahren etwas abgerieben
+            {
+                var ink = OverlayInks.GetOrAdd(look.First, _ => RoadMark(look.Key, look.Wide, look.High));
+                at = (x, y) => RoadPaint(ink, col * 32 + x, row * 32 + y);
+            }
             else if (Overlays.IsDrawn(look.Group))
             {
                 var ink = OverlayInks.GetOrAdd(look.First, _ => Drawing(look.Key, look.Wide, look.High));
                 at = (x, y) => Rubbed(ink, col * 32 + x, row * 32 + y, look.First);
             }
+            else if (look.Group == OverlayGroup.Leather) at = StitchedLeather;
             else at = Spread(look, variant, row);
         }
         for (int y = 0; y < TileSize; y++)

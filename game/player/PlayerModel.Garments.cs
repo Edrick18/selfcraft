@@ -335,7 +335,7 @@ internal static partial class PlayerShapes
             b.Mid(0.174f, 1.606f, upper + 0.004f, -0.218f, -0.18f, cloth.Darkened(0.16f), 0.6f);
             return;
         }
-        if (o.Armor[ArmorSpot.Visor].Outer is not null) return;
+        if (o.Armor[ArmorSpot.Visor].HasOuter) return;
         var dark = Birch.Darkened(0.3f);
         b.Mid(0.188f, 1.676f, 1.702f, -0.212f, -0.176f, Birch, 0.5f);
         b.Mid(0.188f, 1.632f, 1.654f, -0.212f, -0.176f, Birch, 0.5f);

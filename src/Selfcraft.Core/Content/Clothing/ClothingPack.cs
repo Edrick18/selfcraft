@@ -43,7 +43,7 @@ public sealed partial class ClothingPack : ContentPack
             yield return new ItemDef(bear.Pelt, bear.Key + "_pelt", bear.Name + "enpelz", F.Tile(bear.Tile));
             yield return new ItemDef(bear.Piece, bear.Key + "_piece", bear.Name + "enfellstück", F.Tile(bear.Tile));
         }
-        foreach (var def in ArmorParts.PartDefs(i => ArmorParts.IdAt(i) >= ItemIds.ClothingParts)) yield return def;
+        foreach (var def in ArmorParts.PartDefs(i => ArmorParts.IdAt(i) is >= ItemIds.ClothingParts and < MetalItems.First && !ArmorParts.IsLate(ArmorParts.Info(ArmorParts.IdAt(i))!.Stuff))) yield return def;
     }
 
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>

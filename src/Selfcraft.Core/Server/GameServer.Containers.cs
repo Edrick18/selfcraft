@@ -28,7 +28,7 @@ public sealed partial class GameServer
     }
 
     private List<SavedContainer> SaveContainers() =>
-        _containers.Values.Where(c => !c.IsEmpty || c.Kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.LargeTrough or ContainerKind.TreasureChest or ContainerKind.Skep or ContainerKind.Battery or ContainerKind.Climate || c.Lit || c.MeltCopper + c.MeltTin + c.MeltBronze > 0 || c.Setting != 0 || c.Setting2 != 0
+        _containers.Values.Where(c => !c.IsEmpty || c.Kind is ContainerKind.Henbox or ContainerKind.Trough or ContainerKind.LargeTrough or ContainerKind.TreasureChest or ContainerKind.Skep or ContainerKind.Battery or ContainerKind.Climate or Content.GardenIds.WellKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.MailboxKind || c.Lit || c.MeltCopper + c.MeltTin + c.MeltBronze > 0 || c.Setting != 0 || c.Setting2 != 0
                                       || c.Kind == ContainerKind.ControlBox // seine Regel
                                       || c.Kind == ContainerKind.Freezer // auch leer: ihre Kälte
                                       || c.Kind == ContainerKind.Bucket || c.MeltProgress > 0 && c.Kind == ContainerKind.Barrel // der Eimer auch leer: er ist sein eigener Inhalt; Schneewasser
@@ -84,7 +84,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || HandFed.Is(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
@@ -217,14 +217,15 @@ public sealed partial class GameServer
     private BlockContainer? Opened(PlayerSession s)
     {
         if (s.OpenContainer is { } pos) return ContainerAt(pos);
-        if (s.OpenLoot is { } id && _entities.Get(id) is { Removed: false, Loot: { } loot }) return loot;
+        if (s.OpenLoot is { } id && Holding(id) is { Removed: false, Loot: { } loot }) return loot;
         return null;
     }
 
     /// <summary>Nach einer Änderung im offenen Fenster: alle, die es offen haben, sehen den neuen Inhalt.</summary>
     private void ContainerChanged(PlayerSession s, BlockContainer c)
     {
-        if (c.Kind is ContainerKind.Carcass or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart or ContainerKind.MineLoco or ContainerKind.SaddleBags)
+        if (LootOwner(s, c) is { Id: < 0 } cargo) LootChanged(cargo); // an Bord (Content/Animals)
+        else if (c.Kind is ContainerKind.Carcass or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart or ContainerKind.MineLoco or ContainerKind.SaddleBags)
         {
             if (LootOwner(s, c) is { } e) LootChanged(e);
         }

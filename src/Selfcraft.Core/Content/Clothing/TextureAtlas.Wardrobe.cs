@@ -52,6 +52,20 @@ public static partial class TextureAtlas
                 return Lit((x + y) % 32 is > 9 and < 15 ? 45 : (y - 16) * -0.8);
             case Weave.Bone:
                 return Lit(N(x / 2, y / 6, 18) * 16 + (Hashing.Unit(9119, x / 2, y / 5, seed) > 0.95 ? -30 : 0));
+            case Weave.Denim: // Köper: blaue Kette, heller Schuss schräg darüber, in Streifen ausgewaschen
+                return Lit(((x + y * 2) % 4 == 0 ? 20 : (x + y * 2) % 4 == 2 ? -9 : 0) + N(x, y / 5, 22) * 14 + N(x / 9, y / 9, 23) * 10);
+            case Weave.Nylon: // glatt, mit dem Karofaden gegen Reißen
+                return Lit((x % 8 == 0 || y % 8 == 0 ? 11 : 0) + (x + y) % 2 * 3 + N(x / 6, y / 6, 24) * 10);
+            case Weave.Check: // Karo: breite dunkle Bahnen längs und quer, dazwischen ein heller Faden
+            {
+                int dark = (x % 16 < 7 ? 1 : 0) + (y % 16 < 7 ? 1 : 0);
+                double k = dark == 2 ? 0.2 : dark == 1 ? 0.55 : 1, thread = x % 16 == 11 || y % 16 == 11 ? 46 : 0, twill = (x + y) % 4 < 2 ? 5 : -5;
+                return Rgb(r * k + thread + twill, g * k + thread * 0.9 + twill, b * k + thread * 0.7 + twill);
+            }
+            case Weave.Plastic: // gespritzt: fein genarbt, oben ein Schimmer
+                return Lit(N(x, y, 25) * 7 + (16 - y) * 0.5);
+            case Weave.Reflex: // Rückstrahler: Waben aus Glasperlen
+                return Lit(((x + y / 4 % 2 * 2) % 4 == 0 || y % 4 == 0 ? -24 : 10) + N(x, y, 26) * 8);
             default: // Ringel: Marineblau auf Ecru, waagrecht
                 return y % 8 < 3 ? Rgb(52 + N(x, y, 20) * 12, 68 + N(x, y, 20) * 12, 104 + N(x, y, 20) * 12) : Lit(((x / 2 + y / 2) % 2 == 0 ? 4 : -4) + N(x, y, 21) * 8);
         }

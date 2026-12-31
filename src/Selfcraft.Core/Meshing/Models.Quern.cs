@@ -13,6 +13,7 @@ public static partial class Models
     public static int QuernGrainTile(ushort input) => input switch
     {
         ItemIds.Bone or ItemIds.Antler => BlockRegistry.TileToolBone,
+        _ when Content.Animals.AntlerGrowth.Is(input) => BlockRegistry.TileToolBone,
         BlockIds.Limestone or Rocks.Chalk or Rocks.Marble => BlockRegistry.Get(input).TileSide,
         ItemIds.CalcinedFlint => BlockRegistry.TileToolFlint,
         ItemIds.Rice => BlockRegistry.TileQuernFlour,

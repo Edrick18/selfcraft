@@ -169,6 +169,8 @@ Wildschweine
 	anywhere that is not hot
 heiße Savanne
 	hot savanna
+wie das Wildschwein, selten
+	like the wild boar, rare
 # {0} boar.Near:0, {1} boar.ChargesAt:0
 Wildschweine traben davon, sobald sie dich bemerken. Der Keiler bleibt: Er droht ab {0} Blöcken und stößt ab {1}.
 	Wild boars trot away as soon as they notice you. The male stays: it threatens from {0} blocks and charges from {1}.
@@ -180,6 +182,9 @@ Am Tag liegt die Rotte viel und bemerkt dich später, nachts ist sie auf den Bei
 # {0} warthog.FleesAt:0
 Das Warzenschwein rennt schon ab {0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort.
 	The warthog runs far away from as much as {0} blocks. When cornered it fights almost at once.
+# {0} elder.Near:0, {1} elder.ChargesAt:0
+Der alte Keiler ist grau, vernarbt und groß wie ein Kalb. Er zieht allein oder mit einer alten Bache und weicht niemandem: Er droht ab {0} Blöcken und stößt ab {1}, dreimal so zäh und doppelt so hart wie ein junger.
+	The elder boar is gray, scarred, and as big as a calf. It roams alone or with an old sow and yields to nobody: it threatens from {0} blocks and charges from {1}, three times as tough and twice as hard as a young one.
 # {0} river.Near:0, {1} river.ChargesAt:0
 Das Pinselohrschwein lebt im Regenwald und ist nachts unterwegs. Der Keiler droht ab {0} Blöcken und stößt ab {1}.
 	The red river hog lives in the rainforest and is out at night. The boar threatens from {0} blocks and charges from {1}.
@@ -198,8 +203,6 @@ Von Mitte September bis Ende November messen sich die Dickhornwidder: Sie nehmen
 	From mid-September to the end of November the bighorn rams test each other: they take a run-up and clash horns. During that time they do not tolerate you either, threaten from {0} blocks and charge from {1}.
 Ziegen und Steinböcke
 	Goats and ibex
-trockenes Bergland, je nach Gegend
-	dry mountain country, depending on the region
 kaltes Hochgebirge
 	cold high mountains
 heißes, trockenes Bergland
@@ -212,6 +215,16 @@ offene Tundra und Eis im hohen Norden
 	open tundra and ice in the far north
 kühles, offenes Hochland
 	cool, open highlands
+kühles, trockenes Hochland
+	cool, dry highlands
+heißes Land mit etwas Regen
+	hot land with some rain
+kühles, trockenes Hügelland
+	cool, dry hills
+warmes, trockenes Hügelland
+	warm, dry hills
+mildes, auch feuchtes Hochgebirge
+	high mountains, mild and sometimes wet
 # {0} snow.Climbs
 Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {0} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.
 	Ibex, markhor and mountain goats flee uphill and jump up rock steps {0} blocks high. A wolf cannot follow them there.
@@ -225,6 +238,14 @@ Moschusochsen fliehen, sobald du näher als {0} Blöcke kommst. Triffst du einen
 	Muskoxen flee as soon as you come closer than {0} blocks. If you hit one, only the bull fights back, and only half of the time; the golden takin does the same.
 Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf.
 	The golden takin is big and heavy, but it climbs like an ibex and flees uphill.
+Hausziegen und Tur
+	Domestic Goats and Tur
+Angoraziege, Sirohiziege, Schwarzhalsziege und Nubische Ziege fliehen früh, klettern aber nicht. Sie passen gut in einen Pferch und geben Milch wie alle Ziegen.
+	Angora, Sirohi, Valais Blackneck, and Nubian goats flee early but do not climb. They do well in a pen and give milk like all goats.
+Die Angoraziege trägt lange weiße Locken, die Schwarzhalsziege ist vorn schwarz und hinten weiß, die Sirohiziege rostbraun gefleckt mit Glöckchen an der Kehle, die Nubische Ziege hat eine gewölbte Nase und sehr lange Ohren.
+	The Angora goat has long white curls, the Valais Blackneck is black in front and white behind, the Sirohi goat has rust-brown patches and wattles at its throat, and the Nubian goat has an arched nose and very long ears.
+Der Dagestan-Tur ist eine Bergziege mit dicken, glatten Hörnern. Er springt Felsstufen hinauf wie ein Steinbock.
+	The Dagestan tur is a mountain goat with thick, smooth horns. It leaps up rock ledges like an ibex.
 Wildrinder
 	Wild cattle
 Wiese und Savanne, einzeln in der Heide

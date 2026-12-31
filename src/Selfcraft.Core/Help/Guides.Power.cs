@@ -22,7 +22,7 @@ public static partial class Lexicon
             {
                 (N(BlockIds.Millstone), BlockIds.Millstone), (N(BlockIds.Sawmill), BlockIds.Sawmill), (N(BlockIds.WireDrawer), BlockIds.WireDrawer),
                 (N(BlockIds.TripHammer), BlockIds.TripHammer), (N(BlockIds.BlastFurnace), BlockIds.BlastFurnace), (N(BlockIds.Pump), BlockIds.Pump),
-                (N(BlockIds.BeltRoller), BlockIds.BeltRoller), (N(BlockIds.Grabber), BlockIds.Grabber),
+                (N(BlockIds.BeltRoller), BlockIds.BeltRoller), (N(Content.EpochIds.RubberRoller), Content.EpochIds.RubberRoller), (N(BlockIds.Grabber), BlockIds.Grabber),
                 (N(BlockIds.ScoopWheel), BlockIds.ScoopWheel), (N(BlockIds.StampMill), BlockIds.StampMill),
                 (N(Rolling.Mill), Rolling.Mill),
                 (N(BlockIds.Lathe), BlockIds.Lathe), (N(BlockIds.CasePress), BlockIds.CasePress),
@@ -118,7 +118,7 @@ public static partial class Lexicon
                     "Luppen und Blasenstahl gehen sofort. Für Barren merkt sich der Amboss die letzte Vorlage, die du von Hand gewählt hast: Blech, Kettenringe oder Metallplättchen. Sie steht da, wenn du das Hammerwerk anschaust. Beim Blech kommt der zweite Barren von selbst dazu.",
                     "Ein Greifer am Amboss oder ein Trichter darunter holt das fertige Stück ab.",
                     "Zum Erhitzen gehört eine Esse davor: Ein Greifer oder ein Trichter darunter nimmt dort heraus, was durchgeglüht ist.",
-                    "Eisen- und Stahlblech braucht einen Blasebalg an der Esse. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.",
+                    "Eisen- und Stahlblech braucht den großen Blasebalg an der Esse, der an derselben Welle hängen kann. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.",
                     "Wird ein Stück auf dem Amboss zu kalt, etwa weil die Kraft ausfällt, bleibt es liegen, bis du es wieder erhitzt."),
                 LexiconPart.Recipes(BlockIds.Millstone, BlockIds.Sawmill, BlockIds.WireDrawer, BlockIds.TripHammer),
                 .. WorksParts(), // Guides.Draft.Works.cs

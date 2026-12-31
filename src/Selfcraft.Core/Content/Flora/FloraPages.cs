@@ -33,7 +33,7 @@ public static class FloraPages
             LexiconPart.Heading("Ranken, Papyrus und Eis"),
             LexiconPart.List(
                 "Wilde Ranken hängen an Wänden, Stämmen und Laub; ohne Halt fallen sie. Drei geben ein Seil.",
-                "Papyrus wächst an warmen Ufern. Ein Schnitt gibt einen Halm, die Stoppeln treiben wieder aus; gräbt man sie aus, hat man die Pflanze zum Setzen.",
+                "Papyrus wächst an warmen Ufern. Ein Schnitt gibt einen Halm, die Stoppeln treiben wieder aus; gräbt man sie aus, hat man die Pflanze zum Setzen. Das Messer macht daraus eine Wurzel, die man wie die des Rohrkolbens gart.",
                 "In sehr kalten Bergen liegt blaues Gletschereis."),
             LexiconPart.Show(shown),
         ],

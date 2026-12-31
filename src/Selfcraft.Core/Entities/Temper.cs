@@ -296,6 +296,8 @@ public static class Temper
         new(EntityKind.Pig, Breeds.Warthog) { Grazer = true, Notice = 24, FleesAt = 16, FleesTo = 36, StareSeconds = 3, AtBay = 6, ThreatSeconds = 0.8, FleesWhenHit = 0.9 },
         // Pinselohrschwein: wie das Wildschwein
         Boar with { Breed = Breeds.RiverHog, Bull = Boar with { Breed = Breeds.RiverHog, Near = 7, ChargesAt = 4, FleesAt = 0, FleesWhenHit = 0.1 } },
+        // Alter Keiler: weicht niemandem, droht kurz und stürmt; auch die alte Bache steht
+        Boar with { Breed = Breeds.ElderBoar, FleesAt = 0, Near = 6, ChargesAt = 3.5, Bull = Boar with { Breed = Breeds.ElderBoar, Near = 8, ChargesAt = 5, FleesAt = 0, FleesWhenHit = 0.1 } },
         // Mufflon: flieht bergauf
         Mouflon with { Bull = Mouflon with { FleesWhenHit = 0.05 } },
         // Dickhornschaf: steht auf Felsbändern und lässt einen näher heran; im Herbst messen sich die Widder und dulden niemanden
@@ -312,6 +314,12 @@ public static class Temper
         SnowGoat with { Bull = SnowGoat with { FleesWhenHit = 0.5 } },
         Muskox with { Bull = Muskox with { FleesWhenHit = 0.5 } },
         Takin with { Bull = Takin with { FleesWhenHit = 0.5 } },
+        // Die Hausziegen fliehen wie die gescheckte Ziege, der Tur klettert wie der Steinbock
+        Goat with { Breed = Breeds.Angora, Bull = Goat with { Breed = Breeds.Angora, FleesWhenHit = 0.5 } },
+        Goat with { Breed = Breeds.Sirohi, Bull = Goat with { Breed = Breeds.Sirohi, FleesWhenHit = 0.5 } },
+        Goat with { Breed = Breeds.Valais, Bull = Goat with { Breed = Breeds.Valais, FleesWhenHit = 0.5 } },
+        Goat with { Breed = Breeds.NubianGoat, Bull = Goat with { Breed = Breeds.NubianGoat, FleesWhenHit = 0.5 } },
+        Ibex with { Breed = Breeds.DagestanTur, Bull = Ibex with { Breed = Breeds.DagestanTur, FleesWhenHit = 0.5 } },
         // Auerochse: Die Kühe gehen aus dem Weg und schließen sich um die Kälber, der Stier stellt sich
         Aurochs with { Bull = Aurochs with { AvoidsAt = 0, FleesAt = 0, Near = 9, ChargesAt = 5, ThreatSeconds = 2, FleesWhenHit = 0.1 } },
         // Wisent: ruhig, weicht aus und droht lange, bevor er stößt

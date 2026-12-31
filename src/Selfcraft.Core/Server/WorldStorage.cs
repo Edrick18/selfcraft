@@ -245,6 +245,12 @@ public sealed class SavedAnimal
     public double? Fed { get; set; }
     public double Eaten { get; set; }
 
+    /// <summary>Geweih, Verbände, Streicheln und Zusammenbruch (Content/Animals); null: nichts davon.</summary>
+    public Content.Animals.SavedCare? Care { get; set; }
+
+    /// <summary>Steht an Bord: Nummer des Boots (<see cref="SavedFit.Key"/>), Pfosten, und ob ein Seil es hält (0 oder 1).</summary>
+    public int[]? Berth { get; set; }
+
     /// <summary>Bei Kadavern und Knochen: wie lange sie schon liegen (Sekunden).</summary>
     public double Age { get; set; }
 
@@ -281,6 +287,9 @@ public sealed class SavedBoat
     public double Pressure { get; set; }
     public List<SavedContainer.SavedStack>? Parts { get; set; }
     public List<SavedContainer.SavedStack>? Catch { get; set; }
+
+    /// <summary>Stellplätze, ihre Ladung und die Schilde (Content/Animals); null in älteren Spielständen.</summary>
+    public SavedFit? Fit { get; set; }
 }
 
 /// <summary>Nährstoffe eines Ackers (farmland.json).</summary>

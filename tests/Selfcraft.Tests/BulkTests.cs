@@ -59,7 +59,7 @@ public static class BulkTests
     [Test]
     public static void FlatSolidBlocksStopOnlyAsHighAsTheyAre()
     {
-        string[] full = ["Siedepfanne", "Räucherpfanne", "Blasebalg", "Kugelkaktus"];
+        string[] full = ["Siedepfanne", "Räucherpfanne", "Einfacher Blasebalg", "Kugelkaktus"];
         var map = new ChunkMap();
         map.PutChunk(new Chunk(new ChunkPos(0, 0, 0), BlockIds.Air));
         bool StopsAbove(BlockDef d)
@@ -115,7 +115,7 @@ public static class BulkTests
     public static void BodiesFillWhatOneSees()
     {
         const float most = 3.01f;
-        string[] smaller = ["Beregner", "Rieselrohr", "Lagerleitung und Wasserrohr", "Lagerleitung mit Platte", "Dampfleitung", "Holzrinne", "Wegweiser"], lower = ["Betten und Schlafsäcke", "Brenngruben", "Tiefer Schnee"];
+        string[] smaller = ["Beregner", "Rieselrohr", "Lagerleitung und Wasserrohr", "Lagerleitung mit Platte", "Dampfleitung", "Holzrinne", "Wegweiser", "Pergola und Sonnenschirm"], lower = ["Betten und Schlafsäcke", "Brenngruben", "Tiefer Schnee"];
         Assert.Equal("", string.Join(", ", smaller.Concat(lower).Except(Bulk.Groups.Select(g => g.Name))), "Ausnahmen, die es nicht mehr gibt");
         var wrong = new List<string>();
         foreach (var d in BlockRegistry.All)
@@ -153,7 +153,7 @@ public static class BulkTests
         int bodies = 0;
         foreach (var d in BlockRegistry.All)
         {
-            if (!Bulk.Has(d.Id) || Ladders.Is(d.Id) || Selfcraft.Core.Content.HomeIds.IsRailing(d.Id)) continue; // in der Leiter steigt man hoch, daneben geht man vorbei (LadderTests); das Geländer steht nur an der Kante (HomewareTests)
+            if (!Bulk.Has(d.Id) || Ladders.Is(d.Id) || Selfcraft.Core.Content.HomeIds.IsRailing(d.Id) || Selfcraft.Core.Content.GardenIds.IsTrellis(d.Id) || Selfcraft.Core.Content.GardenIds.IsSeat(d.Id)) continue; // in der Leiter steigt man hoch, daneben geht man vorbei (LadderTests); das Geländer steht nur an der Kante (HomewareTests), das Rankgitter ebenso; bei Gartenbank und Gartenstuhl steigt man vorn auf den Sitz (GardenTests)
             map.SetBlock(At, d.Id);
             var boxes = Bulk.Boxes(map, At.X, At.Y, At.Z, d.Id);
             if (!seen.Add(string.Join("|", boxes.Select(Of)))) continue; // dieselbe Form schon gelaufen

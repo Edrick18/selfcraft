@@ -15,6 +15,8 @@ public static partial class ItemCatalog
         if (id == BlockIds.Construct)
             return "Offener Rahmen für Wände, Böden und Decken: nimmt ein Kabel auf und danach einen Block, dessen Aussehen und Eigenschaften er annimmt. "
                 + "Lässt sich meißeln; was man danach einsetzt, bekommt dieselbe Form";
+        if (Content.EpochIds.IsPowered(id))
+            return $"Mit Akku: {Content.EpochTools.Task(id)}. Zerbricht nie; ist die Ladung leer, taugt es so viel wie die bloße Hand, bis die Ladestation es füllt";
         if (ElectricItems.IsPowered(id) && Modern.GroupOf(id) is null) // Geräte der Moderne erklären sich selbst (Modern.Help)
             return (id == ItemIds.PowerDrill ? $"Elektrische Bohrmaschine für Stein und Erz: nimmt bis zu {ElectricItems.DrillDepth} gleiche Blöcke dahinter gleich mit"
                        : $"Elektrische Säge für Bäume und Holz: fällt bis zu {ElectricItems.SawTrees} Nachbarbäume gleich mit")

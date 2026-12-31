@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
@@ -72,7 +73,7 @@ public static class ItemFormsArmorTests
         for (int i = 0; i < 4; i++)
             Assert.True(!Ids.Contains((ushort)(ItemIds.ChainRings0 + i)) && !Ids.Contains((ushort)(ItemIds.Platelets0 + i)), "Kettenringe und Plättchen formt die Gruppe der Stoffe, nicht diese");
         Assert.Equal(Ids.Count, Ids.Distinct().Count(), "keine Nummer doppelt in der Liste");
-        Assert.Equal(334, Ids.Count, "334 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 232 Teile, 3 zusammengebaute; Paket Kleidung: 14 Stücke und 33 Teile; Paket Wildlife: 4 Felle und 16 Teile)");
+        Assert.Equal(450, Ids.Count, "450 Stücke und Teile (16 alte Stücke, 16 Kleidungsstücke, 232 Teile, 8 aus Steppleinen und 108 aus Schwarzbronze, Meteoreisen, Silber und Gold, 3 zusammengebaute; Paket Kleidung: 14 Stücke und 33 Teile; Paket Wildlife: 4 Felle und 16 Teile)");
         Assert.Equal(16, Ids.Count(i => Selfcraft.Core.Items.Metals.ArmorOf(i) is not null && i >= ItemIds.Armor0 && i < ItemIds.Armor0 + 16), "die 16 alten Metallstücke");
 
         foreach (ushort id in Ids)
@@ -174,7 +175,7 @@ public static class ItemFormsArmorTests
         foreach (ArmorSpot spot in new[] { ArmorSpot.Helm, ArmorSpot.Chest, ArmorSpot.Shoulders, ArmorSpot.UpperArms, ArmorSpot.Forearms, ArmorSpot.Knees, ArmorSpot.Shins })
         {
             var surfaces = new HashSet<string>();
-            foreach (ArmorForm form in Enum.GetValues<ArmorForm>().Where(f => f is not (ArmorForm.Visor or ArmorForm.Crest or ArmorForm.Pelt or ArmorForm.Makeshift))) // Fell und Behelf: ClothingTests
+            foreach (ArmorForm form in Enum.GetValues<ArmorForm>().Where(f => f is not (ArmorForm.Visor or ArmorForm.Crest or ArmorForm.Pelt or ArmorForm.Makeshift) && f < ArmorForm.Splinter)) // Fell und Behelf: ClothingTests, die späten Rüstungen: EpochsTests
             {
                 var stuff = form == ArmorForm.Padding ? ArmorStuff.Linen : form == ArmorForm.Leather ? ArmorStuff.Leather : ArmorStuff.Iron;
                 Assert.True(surfaces.Add(string.Join(",", TilesOf(Part(spot, form, stuff)).Order())), $"{spot} {form}: eigene Kacheln");
@@ -323,16 +324,16 @@ public static class ItemFormsArmorTests
     public static void EachPartIsMadeOfItsBuildAndMaterial()
     {
         int[] familyBase = [F.Plate, F.Chain, F.Scale, F.Lamella, F.Brigandine, F.Bright, F.Shadow];
-        foreach (ushort id in Enumerable.Range(0, ArmorParts.Count).Select(ArmorParts.IdAt))
+        foreach (ushort id in Enumerable.Range(0, ArmorParts.EarlyCount).Select(ArmorParts.IdAt)) // die späten Rüstungen: EpochsTests
         {
             var info = ArmorParts.Info(id)!;
             string name = NameOf(id);
             // Die Metallkacheln stehen in der Folge von ArmorParts.AllMetals
-            int m = ArmorParts.MetalOf(info.Stuff) is { } made ? Array.IndexOf(ArmorParts.AllMetals, made) : -1;
+            int m = ArmorParts.MetalOf(info.Stuff) is { } made ? F.MetalAt(Array.IndexOf(ArmorParts.AllMetals, made)) : -1;
             bool metal = m >= 0;
             int surface = info.Form switch
             {
-                ArmorForm.Padding => info.Stuff == ArmorStuff.Fur ? F.PadFur : F.PadLinen,
+                ArmorForm.Padding => info.Stuff == ArmorStuff.Fur ? F.PadFur : info.Stuff == ArmorStuff.Tailored ? F.Quilt0 : F.PadLinen,
                 ArmorForm.Chain => F.Chain + m,
                 ArmorForm.Plate or ArmorForm.Visor => F.Plate + m,
                 ArmorForm.Scale => F.Scale + m,
@@ -352,11 +353,11 @@ public static class ItemFormsArmorTests
             if (metal)
                 foreach (int fam in familyBase)
                     for (int other = 0; other < ArmorParts.AllMetals.Length; other++)
-                        if (other != m) Assert.True(!Uses(id, fam + other), $"{name}: nichts aus einem anderen Metall (Kachel {fam + other})");
+                        if (F.MetalAt(other) != m) Assert.True(!Uses(id, fam + F.MetalAt(other)), $"{name}: nichts aus einem anderen Metall (Kachel {fam + F.MetalAt(other)})");
             // Stoff und Leder haben kein Metall
             if (!metal && info.Form is not ArmorForm.Crest)
                 foreach (int fam in familyBase)
-                    for (int any = 0; any < ArmorParts.AllMetals.Length; any++) Assert.True(!Uses(id, fam + any), $"{name}: kein Metall");
+                    for (int any = 0; any < ArmorParts.AllMetals.Length; any++) Assert.True(!Uses(id, fam + F.MetalAt(any)), $"{name}: kein Metall");
         }
     }
 
@@ -455,7 +456,7 @@ public static class ItemFormsArmorTests
     public static void HeadgearIsRoundNotAStackOfSteps()
     {
         var heads = Headgear();
-        Assert.Equal(41, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 28 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung, 6 aus Holz und Bärenfell");
+        Assert.Equal(55, heads.Count, "4 alte Helme, Fellmütze, Strohhut, 42 Hauben und Helme aus dem Baukasten, 1 Kopfrüstung, 6 aus Holz und Bärenfell");
         foreach (ushort id in heads)
         {
             string name = NameOf(id);
@@ -513,9 +514,9 @@ public static class ItemFormsArmorTests
     public static void TilesAreRegisteredPaintedDistinctAndAllUsed()
     {
         Assert.Equal(BlockRegistry.TileFormMaterial0 + BlockRegistry.FormMaterialTiles, BlockRegistry.TileFormArmor0, "der Bereich der Rüstung folgt dem der Stoffe");
-        Assert.True(F.Count <= BlockRegistry.FormArmorTiles, $"{F.Count} Kacheln passen in den Bereich ({BlockRegistry.FormArmorTiles})");
+        Assert.True(F.LaterEnd <= F.Quilt0 && F.QuiltEnd <= BlockRegistry.FormArmorTiles, $"{F.QuiltEnd} Kacheln passen in den Bereich ({BlockRegistry.FormArmorTiles})");
         var seen = new HashSet<string>();
-        for (int k = 0; k < F.Count; k++)
+        foreach (int k in F.Painted)
         {
             var rgba = TextureAtlas.BuildTileRgba(F.Tile(k));
             for (int i = 0; i < rgba.Length; i += 4)
@@ -529,9 +530,11 @@ public static class ItemFormsArmorTests
         // jede gemalte Kachel wird auch benutzt, und jede benutzte ist gemalt
         var used = new HashSet<int>();
         foreach (ushort id in Ids) used.UnionWith(TilesOf(id));
-        for (int k = 0; k < F.Count; k++) Assert.True(used.Contains(F.Tile(k)), $"Kachel {k}: von keiner Form benutzt");
+        foreach (ushort id in Ids.Where(Wardrobe.IsTailored)) // Steppleinen gibt es auch gefärbt
+            foreach (var s in Wardrobe.TailoredSet(id)) if (Wardrobe.DyeOf(s) is { } dye) used.UnionWith(new[] { F.Quilt0, F.QuiltTrim0 }.Select(k => Wardrobe.Dyed(F.Tile(k), dye)));
+        foreach (int k in F.Painted) Assert.True(used.Contains(F.Tile(k)), $"Kachel {k}: von keiner Form benutzt");
         foreach (int tile in used)
-            Assert.True(tile >= F.Tile(0) && tile < F.Tile(F.Count), $"Kachel {tile}: liegt außerhalb der gemalten");
+            Assert.True(F.Painted.Contains(tile - F.Tile(0)), $"Kachel {tile}: liegt außerhalb der gemalten");
     }
 
     [Test]

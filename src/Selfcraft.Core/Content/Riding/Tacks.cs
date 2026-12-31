@@ -64,8 +64,9 @@ public static class Tacks
         Mounts.BagsSlot => IsBags(id),
         Mounts.BlanketSlot => Content.DecoBlankets.Is(id),
         Mounts.MedallionSlot => MedalOf(id) >= 0,
-        Mounts.PillionSlot => IsPillion(id),
+        Mounts.PillionSlot => IsPillion(id) || Animals.Holders.IsBedroll(id),
         Mounts.LanternSlot => IsLantern(id),
+        Mounts.RightHolder or Mounts.LeftHolder => Animals.Holders.Takes(id),
         _ => true,
     };
 
@@ -86,7 +87,7 @@ public static class Tacks
             Mounts.BlanketSlot => false,
             Mounts.MedallionSlot => s[slot].IsEmpty,
             Mounts.PillionSlot => c.Setting != 0 || s[slot].IsEmpty && s[Mounts.SaddleSlot].IsEmpty,
-            Mounts.LanternSlot => false,
+            Mounts.LanternSlot or Mounts.RightHolder or Mounts.LeftHolder => false,
             >= Mounts.FirstLoad => slot - Mounts.FirstLoad >= Capacity(s[Mounts.BagsSlot]) && s[slot].IsEmpty,
             _ => false,
         };

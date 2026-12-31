@@ -36,6 +36,7 @@ internal static partial class PlayerShapes
         GarbCut.Cowl => Hug(1.818f, 0.2365f, 0.2125f, 0.2235f),
         GarbCut.FurCap => Hug(1.778f, 0.2525f, 0.2445f, 0.2475f),
         GarbCut.KnitCap => Hug(1.777f, 0.2355f, 0.2285f, 0.2325f),
+        GarbCut.Cap when hat == Wardrobe.Of("hard_hat") => Hug(1.802f, 0.2365f, 0.2305f, 0.2355f),
         GarbCut.Cap => Hug(1.795f, 0.2215f, 0.2125f, 0.2195f),
         GarbCut.Beret => Hug(1.771f, 0.2145f, 0.2065f, 0.2125f),
         GarbCut.BroadHat when hat == Wardrobe.Of("southwester") => Hug(1.845f, 0.2165f, 0.2085f, 0.2135f),
@@ -50,7 +51,8 @@ internal static partial class PlayerShapes
         var second = Paint(o, HatSlot, g.Second);
         var trim = Paint(o, HatSlot, g.Trim);
         b.On(Bone.Body, new Vector3(0, -HeadRise, 0));
-        switch (g.Cut)
+        if (g.Look != Fashion.None) FashionHat(b, g, main, second, trim);
+        else switch (g.Cut)
         {
             case GarbCut.Coif: Coif(b, main, second); break;
             case GarbCut.Headscarf: Headscarf(b, main, second); break;
@@ -337,7 +339,7 @@ internal static partial class PlayerShapes
         var main = Paint(o, slot, g.Main);
         var second = Paint(o, slot, g.Second);
         var trim = Paint(o, slot, g.Trim);
-        bool visor = o.Armor[ArmorSpot.Visor].Outer is not null, helm = o.Armor[ArmorSpot.Helm].Any;
+        bool visor = o.Armor[ArmorSpot.Visor].HasOuter, helm = o.Armor[ArmorSpot.Helm].Any;
         b.On(Bone.Body, new Vector3(0, -HeadRise, 0));
         if (visor && g.Cut is not (GarbCut.ScarfMask or GarbCut.Bandage)) return; // das Visier deckt es schon
         // ein Band vom Rand der Brille oder Maske über die Schläfe nach hinten
@@ -347,7 +349,8 @@ internal static partial class PlayerShapes
             b.Both(0.2155f, 0.2245f, y0, y1, -0.18f, 0.195f, c);
             b.Mid(0.2245f, y0, y1, 0.193f, 0.202f, c);
         }
-        switch (g.Cut)
+        if (g.Look != Fashion.None) FashionFace(b, g, main, second, trim);
+        else switch (g.Cut)
         {
             case GarbCut.Goggles when g.Has(Trimming.Tight): // Brille: Drahtgestell, das Glas nur als Schimmer
                 foreach (int s in (int[])[-1, 1])

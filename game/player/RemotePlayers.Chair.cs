@@ -27,7 +27,7 @@ public partial class RemotePlayers
         f.Node.Position = _renderer.ToLocal(f.Current);
         f.Node.Rotation = Vector3.Zero;
         float ahead = -on.Facing * MathF.PI / 2;
-        f.Body.Rotation = new Vector3(0, seat.Turns ? f.Yaw : ahead + Math.Clamp(Mathf.AngleDifference(ahead, f.Yaw), -SeatTurn, SeatTurn), 0);
+        f.Body.Rotation = new Vector3(0, seat.Turns ? f.Yaw : seat.Stretched ? ahead : ahead + Math.Clamp(Mathf.AngleDifference(ahead, f.Yaw), -SeatTurn, SeatTurn), 0);
         f.Label.Position = new Vector3(0, 2.16f - SitMotion.EyeDrop(seat), 0);
         bool free = f.Main.Shown == 0 && f.Off.Shown == 0;
         f.Sit(seat, free);

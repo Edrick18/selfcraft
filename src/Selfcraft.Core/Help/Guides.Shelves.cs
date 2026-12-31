@@ -28,14 +28,16 @@ public static partial class Lexicon
                 LexiconPart.List(
                     $"Der Schrank hat {Shelves.CupboardSlots} Fächer, so viele wie die Truhe. Rechtsklick öffnet ihn; solange jemand hineinschaut, stehen die Türen offen.",
                     "Auf einen Schrank gesetzt wird der zweite mit ihm zu einem hohen Schrank. Jeder hat seine eigenen Fächer.",
-                    "Lagerleitung, Rutschen und Greifer benutzen ihn wie eine Truhe, auch die Regel für den Inhalt gibt es."),
+                    "Lagerleitung, Rutschen und Greifer benutzen ihn wie eine Truhe, auch die Regel für den Inhalt gibt es.",
+                    "Einen offenen Schrank mit Böden und Türen baust du aus Teilen (Artikel Schrank aus Teilen)."),
                 LexiconPart.Heading("Vitrine"),
                 LexiconPart.Text($"Bis zu {Shelves.ShowPlaces} Stücke liegen unter Glas auf rotem Stoff. Ein einzelnes Stück steht groß in der Mitte."),
                 LexiconPart.Heading("Schild"),
                 LexiconPart.List(
                     "An eine Wand geklickt hängt das Schild dort, auf den Boden gesetzt steht es auf einem Pfosten und schaut dich an.",
                     $"Beim Aufstellen schreibst du bis zu {Signs.Lines} Zeilen mit je {Signs.PerLine} Zeichen. Rechtsklick auf das Schild ändert den Text.",
-                    "Wenige Zeichen stehen groß auf dem Brett, viele kleiner. Alle Mitspieler lesen dasselbe."),
+                    "Wenige Zeichen stehen groß auf dem Brett, viele kleiner. Alle Mitspieler lesen dasselbe.",
+                    "Mit einem Farbstoff in der Hand geklickt steht die Schrift danach in seiner Farbe, mit Holzkohle wieder dunkel. Manchmal ist dabei ein Stück aufgebraucht."),
                 LexiconPart.Recipes(Shelves.Branch, Shelves.Board, Shelves.ToolWall, Shelves.Cupboard, Shelves.Showcase, Shelves.Sign),
             ],
             [Shelves.Branch, Shelves.Board, Shelves.ToolWall, Shelves.Cupboard, Shelves.Showcase, Shelves.Sign]);

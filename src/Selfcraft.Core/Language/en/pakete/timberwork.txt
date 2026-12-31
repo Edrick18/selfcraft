@@ -1,5 +1,5 @@
-Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken und Papier bekommt man dabei zurück und kann sie woanders ansetzen.
-	Everything else is scraped off with a knife or chisel. Moss, lichen, mould, fungi, barnacles and paper come back to you that way, ready to be put somewhere else.
+Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken, Papier und Lederbezüge bekommt man dabei zurück und kann sie woanders ansetzen.
+	Everything else is scraped off with a knife or chisel. Moss, lichen, mould, fungi, barnacles, paper and leather coverings come back to you that way, ready to be put somewhere else.
 Alte Zeichen
 	Old symbols
 An eine Seite geklickt: ein waagerechter Balken, der von der Fläche wegläuft. Über festem Boden liegt er unten, sonst oben unter der Decke.
@@ -138,6 +138,8 @@ Sechs Motive aus gefärbtem Leinen an einer Stange. Auf dem Boden steht es, an e
 	Six motifs of dyed linen on a pole. On the floor it stands, on a wall it hangs down.
 Sternentapete
 	Star wallpaper
+Straßenmarkierung
+	Road marking
 # {0} wood.Name
 Strebe aus {0}
 	{0} brace

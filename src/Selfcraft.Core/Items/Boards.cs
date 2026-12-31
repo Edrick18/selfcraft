@@ -56,26 +56,26 @@ public static class Boards
     // ---------------- Sägen ----------------
 
     /// <summary>Aus diesen Metallen gibt es die Handsäge, in der Reihenfolge der Kennungen (neue nur hinten anfügen).</summary>
-    public static readonly Metal[] SawMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze];
+    public static readonly Metal[] SawMetals = [Metal.Copper, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.BismuthBronze, .. MetalItems.ArmorMetals];
 
-    /// <summary>So viele der Metalle haben Blatt und Säge in der ersten Reihe; die der übrigen meldet das Paket Erze.</summary>
-    private const int FirstRowSaws = 4;
+    /// <summary>So viele der Metalle haben Blatt und Säge in der ersten Reihe; das fünfte meldet das Paket Erze, die übrigen die Gruppe Metall.</summary>
+    private const int FirstRowSaws = 4, OresSaws = 5;
 
     /// <summary>Haltbarkeit und Tempo auf Holz je Metall wie in Vintage Story (saw.json): langsamer als das Beil, dafür fällt mit dem letzten Schnitt nur dieser eine Stamm.</summary>
-    private static readonly (int Durability, float Speed)[] SawValues = [(250, 4f), (400, 4.6f), (900, 5f), (2250, 6f), (450, 4.4f)];
+    private static readonly (int Durability, float Speed)[] SawValues = [(250, 4f), (400, 4.6f), (900, 5f), (2250, 6f), (450, 4.4f), (500, 4.7f), (1200, 5.5f), (90, 4.6f), (70, 4.6f)];
 
     public static ushort SawOf(Metal metal) =>
-        metal == Metal.BismuthBronze ? Content.OreIds.BismuthSaw : (ushort)(ItemIds.HandSaw0 + System.Array.IndexOf(SawMetals, metal));
+        MetalItems.SawOf(metal) is var later and not 0 ? later : metal == Metal.BismuthBronze ? Content.OreIds.BismuthSaw : (ushort)(ItemIds.HandSaw0 + System.Array.IndexOf(SawMetals, metal));
 
     public static ushort BladeOf(Metal metal) =>
-        metal == Metal.BismuthBronze ? Content.OreIds.BismuthSawBlade : (ushort)(ItemIds.SawBlade0 + System.Array.IndexOf(SawMetals, metal));
+        MetalItems.BladeOf(metal) is var later and not 0 ? later : metal == Metal.BismuthBronze ? Content.OreIds.BismuthSawBlade : (ushort)(ItemIds.SawBlade0 + System.Array.IndexOf(SawMetals, metal));
 
     /// <summary>Aus welchem Metall diese Handsäge ist, oder null, wenn es keine ist.</summary>
-    public static Metal? SawMetal(ushort id) => id == Content.OreIds.BismuthSaw ? Metal.BismuthBronze
+    public static Metal? SawMetal(ushort id) => MetalItems.SawMetal(id) is { } later ? later : id == Content.OreIds.BismuthSaw ? Metal.BismuthBronze
         : id >= ItemIds.HandSaw0 && id - ItemIds.HandSaw0 < FirstRowSaws ? SawMetals[id - ItemIds.HandSaw0] : null;
 
     /// <summary>Aus welchem Metall dieses Sägeblatt ist, oder null, wenn es keines ist.</summary>
-    public static Metal? BladeMetal(ushort id) => id == Content.OreIds.BismuthSawBlade ? Metal.BismuthBronze
+    public static Metal? BladeMetal(ushort id) => MetalItems.BladeMetal(id) is { } later ? later : id == Content.OreIds.BismuthSawBlade ? Metal.BismuthBronze
         : id >= ItemIds.SawBlade0 && id - ItemIds.SawBlade0 < FirstRowSaws ? SawMetals[id - ItemIds.SawBlade0] : null;
 
     /// <summary>Sägt dieses Werkzeug Holz zu Brettern? Handsäge, Kurbelsäge und Kettensäge.</summary>
@@ -117,9 +117,14 @@ public static class Boards
         BlockRegistry.TileHandSaw0 + i, Tool: SawTool(i));
 
     /// <summary>Blätter und Sägen, die das Paket Erze meldet.</summary>
-    internal static IEnumerable<ItemDef> LaterSawDefs()
+    internal static IEnumerable<ItemDef> LaterSawDefs() => SawDefs(FirstRowSaws, OresSaws);
+
+    /// <summary>Blätter und Sägen der Gruppe Metall.</summary>
+    internal static IEnumerable<ItemDef> MetalGroupDefs() => SawDefs(OresSaws, SawMetals.Length);
+
+    private static IEnumerable<ItemDef> SawDefs(int from, int to)
     {
-        for (int i = FirstRowSaws; i < SawMetals.Length; i++)
+        for (int i = from; i < to; i++)
         {
             yield return BladeDef(i);
             yield return SawDef(i);

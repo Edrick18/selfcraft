@@ -27,9 +27,9 @@ public sealed class ToolsPack : ContentPack
     /// Ab hier die Symbole der Werkzeuge mit Stiel, je eines: Als Werkzeug stehen sie im Fach mit ihrer Kachel, aus ihrem Körper gezeichnet wie
     /// bei den übrigen. Eine Fläche, die auch der Körper benutzt, dürfen sie nicht als Kachel haben.
     /// </summary>
-    public const int TileShearsIcon = 5, TileWrenchIcon = 10, TileGrunterIcon = 15;
+    public const int TileShearsIcon = 5, TileWrenchIcon = 14, TileGrunterIcon = 23;
 
-    public override int TileCount => 16;
+    public override int TileCount => 24;
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte[]> Icons = new();
 
@@ -80,7 +80,8 @@ public sealed class ToolsPack : ContentPack
 
     /// <summary>Haltbarkeit und Schaden je Metall wie in Vintage Story (Bronze: Zinnbronze).</summary>
     private static readonly (int Shears, float ShearsDamage, int Wrench, float WrenchDamage)[] Numbers =
-        [(1000, 1, 500, 1.25f), (1750, 1.5f, 750, 1.75f), (3800, 3, 1800, 2.25f), (9500, 3.5f, 4500, 2.5f), (2000, 1, 900, 1.5f)];
+        [(1000, 1, 500, 1.25f), (1750, 1.5f, 750, 1.75f), (3800, 3, 1800, 2.25f), (9500, 3.5f, 4500, 2.5f), (2000, 1, 900, 1.5f),
+            (2250, 2.5f, 1100, 2), (4500, 3.25f, 2100, 2.35f), (750, 1, 250, 1.5f), (750, 1, 250, 1.5f)];
 
     public override IEnumerable<ItemDef> Items()
     {

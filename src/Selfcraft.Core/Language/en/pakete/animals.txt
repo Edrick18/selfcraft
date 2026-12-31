@@ -1,0 +1,213 @@
+# {0} Compass((int)System.Math.Round(way.X), (int)System.Math.Roun…
+Abgemacht. Dein Reittier steht im {0} vor dem Lager.
+	Deal. Your mount is waiting outside the camp to the {0}.
+Abgeworfene Geweihe liegen am Boden, wo das Tier gerade war. Du brauchst es dafür nicht zu jagen.
+	Shed antlers lie on the ground where the animal happened to be. You do not have to hunt it for them.
+An Bord ist noch ein Tier angebunden.
+	An animal is still tied up aboard.
+Anbindepfosten
+	Tie post
+# {0} BoatFittings.Slots(BoatKind.Raft)
+Auf dem Floß ist Platz für {0} Standkörbe. Steht vorn einer, fährt niemand mehr mit.
+	The raft has room for {0} reed baskets. With one in front, nobody else can ride along.
+Axishirschgeweih
+	Chital antlers
+Bei Rentieren tragen auch die Kühe eines, beim Reh nur der Bock.
+	Reindeer cows carry them too; among roe deer only the buck does.
+Beide Halter sind besetzt.
+	Both holders are taken.
+Beim Schatzsucher
+	At the Treasure Hunter
+Bettrolle hinten
+	Bedroll in the Back
+Bootsbank
+	Boat seat
+Da sitzt noch jemand darauf.
+	Somebody is still sitting on it.
+Dafür musst du Sattel und Zaumzeug dabeihaben. Du behältst sie.
+	You need to have a saddle and bridle with you for that. You keep them.
+Damhirschgeweih
+	Fallow deer antlers
+Das Reittier ist zusammengebrochen. Verbinde es, sonst stirbt es binnen eines Tages.
+	Your mount has collapsed. Bandage it, or it will die within a day.
+Der Knopf dafür steht in seinem Handelsfenster. Das Tier wartet danach ein paar Schritte vor seinem Lager.
+	The button for this is in his trade window. Afterwards the animal waits a few steps outside his camp.
+Der Schatzsucher gibt sein Tier nur her, wenn du Sattel und Zaumzeug dabeihast.
+	The treasure hunter only parts with his animal if you have a saddle and bridle with you.
+# {0} MountTrade.Price
+Der Schatzsucher verkauft ein zahmes Wapiti für {0} Münzen. Sattel und Zaumzeug musst du dabeihaben, sonst gibt er es nicht her; sie bleiben deine.
+	The treasure hunter sells a tame wapiti for {0} coins. You must have a saddle and bridle with you, or he will not part with it; they remain yours.
+Die Bettrolle hängt am Sattel: Leg zuerst den Sattel auf.
+	The bedroll hangs from the saddle: put the saddle on first.
+Dir fehlen Münzen.
+	You are short of coins.
+Dort sitzt jemand.
+	Somebody is sitting there.
+Dort steht ein Tier.
+	An animal is standing there.
+# {0} MountTrade.Price
+Ein Reittier kostet {0} Münzen.
+	A mount costs {0} coins.
+Ein Schlafsack lässt sich mit Rechtsklick hinter den Sattel schnallen, statt des Sozius-Sitzes. Dann kann niemand mitreiten.
+	A sleeping bag can be strapped behind the saddle with a right-click, in place of the pillion. Nobody can ride along then.
+# {0} BoatFittings.Slots(BoatKind.SailBoat), {1} BoatFittings.FirstSeats.Length
+Ein Segelboot hat {0} Stellplätze, vier auf jeder Seite. Es läuft mit {1} Bänken vom Stapel; alles andere bestimmst du.
+	A sailboat has {0} fitting spots, four on each side. It is launched with {1} seats; the rest is up to you.
+Ein Tier an Bord bleibt dort, bis du es losbindest, auch wenn du weggehst oder das Spiel beendest.
+	An animal aboard stays there until you untie it, even if you walk away or quit the game.
+Ein tödlicher Treffer wirft ein Reittier erst um: Es liegt am Boden und lebt noch.
+	A deadly hit only knocks a mount down at first: it lies on the ground and is still alive.
+Ein wildes Tier lässt sich nicht verbinden.
+	A wild animal cannot be bandaged.
+Ein zahmer Wapitihirsch. Er steht danach vor dem Lager bereit.
+	A tame wapiti bull. It will be waiting outside the camp afterwards.
+Einen Tag lang heilt ein gestreicheltes Tier ein Viertel schneller und hält beim Melken ruhiger still.
+	For one day a petted animal heals a quarter faster and stands more calmly while being milked.
+Elchgeweih
+	Moose antlers
+# {0} moose[0], {1} moose[1], {2} moose[2]
+Elch|{0}|{1}|{2}
+	Moose|{0}|{1}|{2}
+Es steht hinter dem Pfosten, zum Heck hin. Dort muss ein Stellplatz frei sein, für Rinder und Reittiere zwei.
+	It stands behind the post, towards the stern. One spot must be free there, two for cattle and mounts.
+Freier Stellplatz
+	Free spot
+Führ ein Tier am Halfter her, oder nimm ein Seil in die Hand und stell dich zu deinem zahmen Tier.
+	Lead an animal here by its halter, or take a rope in hand and stand next to your tame animal.
+Führ ein Tier am Halfter zum Boot und klick auf den Anbindepfosten. Reittiere und andere zahme Tiere holst du mit einem Seil in der Hand an Bord, wenn sie neben dir stehen.
+	Lead an animal to the boat by its halter and click the tie post. With a rope in hand you can also bring mounts and other tame animals aboard when they stand next to you.
+Geweihe
+	Antlers
+Halter vorn
+	Holders in Front
+Heilen
+	Healing
+Herunter kommt alles im Sattelzeug-Fenster (~sneak~ + Rechtsklick mit leerer Hand).
+	Everything comes off again in the tack window (~sneak~ + right-click with an empty hand).
+Hier ist noch ein Tier angebunden.
+	An animal is still tied up here.
+Hier ist Platz an der Bordwand
+	There is room on the hull here
+Hinter dem Pfosten muss der Stellplatz frei sein.
+	The spot behind the post must be free.
+Hinter dem Pfosten müssen zwei Stellplätze frei sein.
+	Two spots behind the post must be free.
+Hinter dem Sattel ist schon etwas festgeschnallt.
+	Something is already strapped behind the saddle.
+Hirsche tragen ihr Geweih nur einen Teil des Jahres. Erst sind es Kolben, dann wächst es unter behaarter Haut, dem Bast, und zuletzt ist es blank. Danach fällt es ab, und das Tier ist kahl.
+	Deer carry their antlers for only part of the year. First there are buds, then they grow under a furry skin called velvet, and finally they are bare. After that they fall off and the animal has none.
+# {0} deer[0], {1} deer[1], {2} deer[2]
+Hirsche, Rehe und Wapiti|{0}|{1}|{2}
+	Deer and wapiti|{0}|{1}|{2}
+In einer Welt ohne Jahreszeiten sind Geweihe immer blank und fallen nicht ab.
+	In a world without seasons antlers are always bare and never fall off.
+# {0} Care.HealPerHour:0.0, {1} Care.TameFactor:0.0, {2} Care.FedFactor:0.0
+Je Spielstunde kommt etwa {0} Leben zurück. Zahme Tiere heilen {1}-mal so schnell, wohlgenährte noch einmal {2}-mal; abgemagerte brauchen doppelt so lange.
+	About {0} health returns per game hour. Tame animals heal {1} times as fast, well-fed ones another {2} times; emaciated ones take twice as long.
+Jede Art hat ihr eigenes. Im Bast oder als Kolben ist es noch nichts wert: Beim Ausnehmen gibt es dann keines.
+	Every species has its own. In velvet or as buds they are worth nothing yet: butchering yields none then.
+Jedes Geweih hängt an der Halterung in seiner eigenen Form. Gemahlen gibt es Knochenmehl, ein großes mehr als ein kleines.
+	Each kind keeps its own shape on the mounting board. Ground up they make bone meal, large ones more than small ones.
+Mit Verband, Wickel oder Verbandkasten in der Hand zielst du auf ein verletztes zahmes Tier und hältst die rechte Maustaste, wie bei einem Mitspieler.
+	With a bandage, poultice, or first aid kit in hand, aim at a wounded tame animal and hold the right mouse button, just as with another player.
+Niemand angebunden
+	Nothing tied up
+Nimm das Stück in die Hand und klick mit ~sneak~ + Rechtsklick auf die Seite, an die es soll.
+	Take the item in hand and use ~sneak~ + right-click on the side where it should go.
+Pudugehörn
+	Pudu antlers
+Rechtsklick auf einen freien Stellplatz mit Bootsbank, Truhe, Kiste, Standkorb oder Anbindepfosten in der Hand stellt das Stück dorthin.
+	Right-click a free spot with a boat seat, chest, crate, reed basket, or tie post in hand to place it there.
+Rechtsklick auf Truhe, Kiste oder Korb öffnet sie, auch vom Sitz im Boot aus. Jede hat so viele Felder wie an Land, dazu kommt der Laderaum des Boots.
+	Right-click a chest, crate, or basket to open it, even from your seat in the boat. Each has as many slots as on land, in addition to the boat's hold.
+# {0} MountTrade.Price
+Reittier kaufen ({0} Münzen)
+	Buy mount ({0} coins)
+Reittier kaufen und beladen
+	Buying and Loading a Mount
+Rentiergeweih
+	Reindeer antlers
+Rothirschgeweih
+	Red deer antlers
+# {0} BoatFittings.ShieldsPerSide
+Schilde hängst du mit Rechtsklick außen an die Bordwand, {0} auf jeder Seite. Sie sind nur Schmuck.
+	Right-click the outside of the hull to hang up shields, {0} on each side. They are only for show.
+Segelboot und Floß beladen
+	Loading the Sailboat and Raft
+Spießhirschgehörn
+	Brocket antlers
+Stellen und Abbauen
+	Placing and Removing
+Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: Dahinter fährt ein Tier mit
+	Right-click a free spot in the sailboat to place it: an animal can travel behind it
+Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: ein Platz mehr für Mitfahrer
+	Right-click a free spot in the sailboat to place it: one more seat for passengers
+Streicheln
+	Petting
+Sumpfhirschgeweih
+	Marsh deer antlers
+Südandengeweih
+	Guemal antlers
+Tarukageweih
+	Taruca antlers
+Tiere mitnehmen
+	Taking Animals Along
+Tiere pflegen
+	Caring for Animals
+Tier|Wächst ab|Blank ab|Fällt ab
+	Animal|Grows from|Bare from|Falls off from
+# {0} Care.DownHours:0
+Verbinde es innerhalb von {0} Spielstunden, bis es mindestens ein Fünftel seines Lebens hat. Dann steht es wieder auf.
+	Bandage it within {0} game hours until it has at least a fifth of its health. Then it gets up again.
+Verletzte Tiere erholen sich von selbst, auch wilde. Du kannst ihnen dabei helfen.
+	Wounded animals recover on their own, even wild ones. You can help them along.
+Vor dem Lager ist kein Platz für das Tier. Komm später wieder.
+	There is no room for the animal outside the camp. Come back later.
+Vorn an den Schultern hat jedes Reittier zwei Halter: für eine Waffe, ein Werkzeug oder einen Kochtopf, auch mit Essen darin.
+	Every mount has two holders at its shoulders: for a weapon, a tool, or a cooking pot, even with food in it.
+Wapitigeweih
+	Wapiti antlers
+Wartest du zu lange oder trifft es noch einmal jemand, stirbt es. Was es trug, liegt dann daneben.
+	If you wait too long or somebody hits it again, it dies. Whatever it carried then lies beside it.
+Weißwedelgeweih
+	Whitetail antlers
+Wenn dein Reittier zusammenbricht
+	When Your Mount Collapses
+Werfen Hirsche einmal im Jahr ab: Es liegt dann dort, wo sie waren. Auch beim Ausnehmen, wenn es ausgewachsen ist
+	Shed by deer once a year: they lie where the animal was. Also from butchering when fully grown
+Wilde Tiere lassen dich nicht heran, außer sie schlafen betäubt.
+	Wild animals do not let you near unless they have been put to sleep.
+# {0} Care.PetGeneration
+Zahme Tiere ab Generation {0} und dein Reittier streichelst du mit Rechtsklick und leerer Hand. Sie halten still, senken den Kopf und geben Laut.
+	Pet tame animals from generation {0} on, and your mount, by right-clicking with an empty hand. They hold still, lower their head, and make a sound.
+Zum Losbinden klickst du mit leerer Hand auf den Pfosten. Das geht nur nahe am Ufer.
+	To untie it, click the post with an empty hand. This only works close to the shore.
+# {0} ItemRegistry.Get(ride.Fit.Items[i].Id).Name
+{0} an Bord: erst ausräumen.
+	{0} aboard: empty it first.
+# {0} Core.Entities.Breeds.Name(beast.Kind, beast.Breed, (byte)bea…
+{0} angebunden
+	{0} tied up
+# {0} name
+{0}: erst abspannen.
+	{0}: unhitch it first.
+# {0} ItemRegistry.Get(item.Id).Name
+{0}: erst ausräumen.
+	{0}: empty it first.
+# {0} name
+{0}: Hier ist kein Ufer in der Nähe.
+	{0}: there is no shore nearby.
+# {0} name
+{0}: Hinter dem Pfosten ist nicht genug Platz, setz ihn weiter nach vorn.
+	{0}: there is not enough room behind the post; move it further forward.
+# {0} name
+{0}: kommt nicht mit an Bord.
+	{0}: cannot come aboard.
+# {0} name
+{0}: liegt verletzt am Boden.
+	{0}: is lying wounded on the ground.
+# {0} name
+{0}: zu weit weg.
+	{0}: too far away.
+~sneak~ + Rechtsklick mit leerer Hand nimmt ein Stück wieder heraus. Truhe, Kiste und Korb müssen dafür leer sein, auf der Bank darf niemand sitzen.
+	~sneak~ + right-click with an empty hand takes a piece out again. Chests, crates, and baskets must be empty, and nobody may be sitting on the seat.

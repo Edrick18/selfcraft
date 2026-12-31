@@ -245,6 +245,9 @@ public static class Livestock
             case EntityKind.Wolf when breed == Entities.Breeds.Steppe:
                 Add(Male, 1); Add(Female, 1); Young(rng.NextDouble() < 0.2 ? 1 : 0);
                 break;
+            case EntityKind.Pig when breed == Entities.Breeds.ElderBoar:
+                Add(Male, 1); Add(Female, rng.NextDouble() < 0.5 ? 1 : 0); // pig-adult.json, eurasian-elder: allein oder mit einer alten Bache
+                break;
             case EntityKind.Pig:
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);

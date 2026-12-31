@@ -70,6 +70,8 @@ Eine zerbrochene Korbfalle gibt beim Abbauen noch ein paar Schilfhalme.
 	Breaking down a wrecked basket trap still yields a few reed stalks.
 Es hat sich an dich gewöhnt: Jetzt ist es zahm.
 	It has grown used to you: now it is tame.
+Es liegt verletzt am Boden. Erst verbinden, dann reiten.
+	It is lying wounded on the ground. Bandage it first, then ride.
 Fallen und gefangene Tiere
 	Traps and caught animals
 Fange ein Wapitikalb mit der Kastenfalle und bring es in einen Pferch.

@@ -31,6 +31,11 @@ public static class ContentPacks
         new TimberworkPack(),
         new FurnishPack(),
         new HomePack(),
+        new HandcraftPack(),
+        new HousePack(),
+        new GardenPack(),
+        new EpochPack(),
+        new Animals.AnimalPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -82,9 +87,15 @@ public static class ContentPacks
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
         : FurnishIds.Is(id) || id is >= FurnishIds.FirstItem and < FurnishIds.EndItem ? Of(ContentId.Furnish)
         : HomeIds.Is(id) || HomeIds.IsItem(id) ? Of(ContentId.Homeware)
+        : HandIds.Is(id) || HandIds.IsItem(id) ? Of(ContentId.Handcraft)
+        : HouseIds.Is(id) || HouseIds.IsItem(id) ? Of(ContentId.House)
+        : GardenIds.Is(id) || GardenIds.IsItem(id) ? Of(ContentId.Garden)
+        : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
         : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)
+        : MetalItems.Is(id) || Metalwork.Is(id) ? Of(ContentId.Ores)
+        : Animals.AnimalIds.IsItem(id) || Animals.AnimalIds.IsBlock(id) ? Of(ContentId.Animals)
         : null;
 
     // ---------------- Sammeln ----------------

@@ -65,6 +65,10 @@ public partial class SignWindow : CanvasLayer
             rows.AddChild(line);
         }
 
+        box.AddChild(new Label
+        {
+            Text = "Mit Farbpulver in der Hand wird die Schrift farbig, mit Holzkohle wieder dunkel.", AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center,
+        });
         var last = new HBoxContainer();
         last.AddThemeConstantOverride("separation", 8);
         box.AddChild(last);
@@ -84,6 +88,12 @@ public partial class SignWindow : CanvasLayer
         for (int i = 0; i < _lines.Length; i++) _lines[i].Text = i < lines.Length ? lines[i] : "";
         _root.Visible = true;
         Focus(0);
+    }
+
+    /// <summary>Farbe der Schrift; null: eingebrannt.</summary>
+    public void WriteIn(Color? ink)
+    {
+        foreach (var l in _lines) UiTheme.SignInk(l, ink);
     }
 
     private void Focus(int i)

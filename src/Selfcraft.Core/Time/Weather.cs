@@ -59,7 +59,8 @@ public static class Weather
     /// <summary>Hält dieser Block Regen und Schnee ab? Luft, Pflanzen, Fackeln, Fackelhalter, Lampen und Kiesel nicht; Wasser fängt ihn auf.</summary>
     public static bool StopsRain(ushort id)
     {
-        if (id is BlockIds.Air or BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.TorchBurnedOut || Lamps.Is(id) || Lamps.IsOil(id) || TorchHolders.Is(id) || Larder.IsRack(id) || Larder.IsDryRack(id)) return false;
+        if (id is BlockIds.Air or BlockIds.Torch or BlockIds.TorchUnlit or BlockIds.TorchBurnedOut || Lamps.Is(id) || Lamps.IsOil(id) || TorchHolders.Is(id) || Larder.IsRack(id) || Larder.IsDryRack(id)
+            || Content.HouseIds.Is(id) && !Content.HouseIds.HasBody(id)) return false; // Lichterketten, Laternenmasten, Wannen
         var def = BlockRegistry.Get(id);
         if (def.Render is RenderKind.Invisible or RenderKind.Plant or RenderKind.Torch or RenderKind.Pebble) return false;
         if (BlockRegistry.IsLiquid(def.Id)) return true;

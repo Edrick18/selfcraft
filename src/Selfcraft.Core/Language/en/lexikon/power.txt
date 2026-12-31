@@ -134,8 +134,8 @@ Ein Greifer am Amboss oder ein Trichter darunter holt das fertige Stück ab.
 	A grabber at the anvil or a hopper below it collects the finished piece.
 Zum Erhitzen gehört eine Esse davor: Ein Greifer oder ein Trichter darunter nimmt dort heraus, was durchgeglüht ist.
 	For heating, put a forge before it: a grabber, or a hopper below the forge, takes out whatever has heated through.
-Eisen- und Stahlblech braucht einen Blasebalg an der Esse. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.
-	Iron and steel sheets need a bellows at the forge. Without one, the first ingot cools down too far before the second has heated through, and the sheet is never finished.
+Eisen- und Stahlblech braucht den großen Blasebalg an der Esse, der an derselben Welle hängen kann. Ohne ihn kühlt der erste Barren zu weit ab, bis der zweite durchgeglüht ist, und das Blech wird nicht fertig.
+	Iron and steel sheets need the large bellows at the forge, which can hang on the same shaft. Without them, the first ingot cools down too far before the second has heated through, and the sheet is never finished.
 Wird ein Stück auf dem Amboss zu kalt, etwa weil die Kraft ausfällt, bleibt es liegen, bis du es wieder erhitzt.
 	If a piece on the anvil gets too cold, for example because the shaft power fails, it stays there until you heat it again.
 Dampf und Wasser

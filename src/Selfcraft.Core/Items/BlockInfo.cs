@@ -111,7 +111,7 @@ public static class BlockInfo
     {
         var lane = Belt.Lane(world, pos);
         int rollers = lane.Count(p => Belt.IsRoller(world.GetBlock(p.X, p.Y, p.Z)));
-        string reach = lane.Count >= Belt.MaxLane ? " (Höchstlänge)" : "";
+        string reach = lane.Count >= Belt.KindOf(id)!.MaxLane ? " (Höchstlänge)" : "";
         string line = $"Zeigt nach {Facings.Name(Facings.Of(id))} · Bahn aus {lane.Count} {(lane.Count == 1 ? "Stück" : "Stücken")}{reach}";
         if (Belt.IsRoller(id)) return line + LinkNote(world, pos, id);
         return rollers == 0 ? $"{line} ohne Rolle, steht still" : $"{line}, {rollers} {(rollers == 1 ? "Rolle" : "Rollen")}";
@@ -180,10 +180,11 @@ public static class BlockInfo
             return $"Antrieb: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" + LinkNote(world, pos, id)
                    + (Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit // Schritt 6, Teil 4
                        ? $" · Stutzen für Wasser oder Dampf: {PowerNet.DirName(WaterNet.FeedDir(id))}" : "");
-        if (Facings.Base(id) == BlockIds.Bellows) // Alles bewegt sich, Teil 5
+        if (Metalwork.IsBellows(id)) // Alles bewegt sich, Teil 5
             return $"Düse nach {Facings.Name(Facings.Of(id))}"
                    + (PowerNet.Step(pos, PowerNet.FacingDir(Facings.Of(id))) is var n && ContainerRules.HasFire(ContainerRules.KindOf(world.GetBlock(n.X, n.Y, n.Z)))
-                       ? " ins Feuer" : ", kein Ofen davor");
+                       ? " ins Feuer" : ", kein Ofen davor")
+                   + (Metalwork.IsLargeBellows(id) ? $" · Welle {PowerNet.DirName(Metalwork.ShaftDir(id))}–{PowerNet.DirName(Metalwork.ShaftDir(id) + 1)}" + LinkNote(world, pos, id) : "");
         if (PowerNet.IsHammer(id)) // Alles bewegt sich, Teil 4
             return $"Kopf nach {Facings.Name(Facings.Of(id))}" + (PowerNet.HammerAnvil(pos, id) is var anvil && Anvils.Is(world.GetBlock(anvil.X, anvil.Y, anvil.Z)) ? " auf den Amboss" : ", kein Amboss davor")
                    + $" · Welle {PowerNet.DirName(PowerNet.HammerShaftDir(id))}–{PowerNet.DirName(PowerNet.HammerShaftDir(id) + 1)}" + LinkNote(world, pos, id);
@@ -204,7 +205,7 @@ public static class BlockInfo
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
         if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
-        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id)) return ""; // Paket Deko und Furnish: die Richtung sieht man
+        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id) || Content.Cabinets.Is(id) || Content.HouseIds.Is(id) || Content.GardenIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
         if (PowerNet.IsSpur(id)) return $"Welle nach {PowerNet.DirName(PowerNet.SpurDir(id))}" + LinkNote(world, pos, id);
         if (Facings.Has(id) && !MachineFacings.IsStorageBox(id)) return $"Zeigt nach {Facings.Name(Facings.Of(id))}";
         if (PowerNet.IsAxle(id))
@@ -214,7 +215,7 @@ public static class BlockInfo
             var (a, b) = PowerNet.GearDirs(id);
             return $"Verbindet {PowerNet.DirName(a)} und {PowerNet.DirName(b)}" + LinkNote(world, pos, id);
         }
-        if (id == BlockIds.Millstone)
+        if (Content.Querns.Is(id))
         {
             double eff = Mechanics.MillEfficiency(world, pos);
             return eff < 1 ? $"Seitlich verbaut: {eff * 100:0} %" : "";

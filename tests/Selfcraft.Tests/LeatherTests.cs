@@ -370,7 +370,7 @@ public static class LeatherTests
 
         // Rat: je Bauart, wogegen sie schwach ist; Kette: stechen oder wuchten
         var advice = tables.Single(t => t.Lines[0].StartsWith("Wer das trägt|", StringComparison.Ordinal)).Lines;
-        Assert.Equal(9 + 1, advice.Count, "eine Zeile je Bauart"); // mit Fell und Behelf (Paket Clothing)
+        Assert.Equal(12 + 1, advice.Count, "eine Zeile je Bauart"); // mit Fell und Behelf (Paket Clothing) und den drei späten Rüstungen (Paket Epochs)
         Assert.True(advice.Contains("Kette|stechen oder wuchten|hauen"), "gegen Kette: stechen oder wuchten (" + string.Join(", ", advice) + ")");
         Assert.True(advice.Any(l => l.StartsWith("Platte|wuchten|", StringComparison.Ordinal)) && advice.Any(l => l.StartsWith("Leder|stechen|", StringComparison.Ordinal)), "Platte und Leder");
 

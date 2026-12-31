@@ -1,5 +1,6 @@
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
+using Fit = Selfcraft.Core.Content.Animals.BoatFittings;
 
 namespace Selfcraft.Core.World;
 
@@ -56,18 +57,28 @@ public sealed record BoatDef(BoatKind Kind, string Name, Epoch Epoch, BoatDrive 
     /// <summary>Plätze: Stelle der Füße im Boot (rechts, hoch, nach hinten). Der erste gehört dem, der fährt.</summary>
     public required Vec3d[] Seats { get; init; }
 
+    /// <summary>So viele Leute trägt es, wenn es fertig gebaut ist; mehr Bänke stellt man selbst dazu.</summary>
+    public int SeatsAtFirst => Kind == BoatKind.SailBoat ? 1 + Fit.FirstSeats.Length : Seats.Length;
+
     /// <summary>Platz oben im Mast, nur mit Webleinen (<see cref="BoatFlags.Ratlines"/>); er zählt nach den anderen.</summary>
     public Vec3d? Crow { get; init; }
 
     /// <summary>Wo die Laterne am Mast leuchtet (<see cref="Meshing.Models.LanternOnMast"/>); null: kein Platz für eine (Vintage Story: nur das Segelboot).</summary>
     public Vec3d? Lantern { get; init; }
 
-    public int Places => Seats.Length + (Crow is null ? 0 : 1);
+    /// <summary>Weitere Sitze, wenn auf dem Stellplatz eine Bank steht (<see cref="Content.Animals.BoatFittings"/>); sie zählen nach dem Ausguck.</summary>
+    public Vec3d[] MoreSeats { get; init; } = [];
+
+    public int Places => Seats.Length + (Crow is null ? 0 : 1) + MoreSeats.Length;
 
     /// <summary>Ist dieser Platz der Ausguck?</summary>
-    public bool IsCrow(int seat) => Crow is not null && seat >= Seats.Length;
+    public bool IsCrow(int seat) => Crow is not null && seat == Seats.Length;
 
-    public Vec3d Place(int seat) => Crow is { } crow && seat >= Seats.Length ? crow : Seats[System.Math.Clamp(seat, 0, Seats.Length - 1)];
+    public Vec3d Place(int seat)
+    {
+        int more = seat - Seats.Length - (Crow is null ? 0 : 1);
+        return more >= 0 && more < MoreSeats.Length ? MoreSeats[more] : IsCrow(seat) ? Crow!.Value : Seats[System.Math.Clamp(seat, 0, Seats.Length - 1)];
+    }
 
     /// <summary>Felder im Laderaum; 0: keiner.</summary>
     public int Storage { get; init; }
@@ -119,7 +130,8 @@ public static class Boats
         },
         new(BoatKind.SailBoat, "Segelboot", Epoch.Copper, BoatDrive.Sail, 2.75, 0.95, 0.9, 0.42, 8.5, 1.0, 3.2) // ohne Metall, nur die Bretter brauchen die Säge
         {
-            Seats = [new(0, 0.65, 1.75), new(-0.54, 0.35, 0.1), new(0.54, 0.35, 0.1), new(0, 0.35, -1.6)], // wer steuert, sieht über die anderen hinweg
+            Seats = [new(0, 0.65, 1.75), Fit.SeatFeet(1), Fit.SeatFeet(5), Fit.SeatFeet(3)], // wer steuert, sieht über die anderen hinweg; die übrigen auf Bänken
+            MoreSeats = [Fit.SeatFeet(0), Fit.SeatFeet(2), Fit.SeatFeet(4), Fit.SeatFeet(6), Fit.SeatFeet(7)], // Content/Animals/BoatFittings.cs
             Crow = new Vec3d(0, 5.45, -0.575), // hinter dem Mast, die Füße auf der Saling, darüber geht der Blick frei
             Lantern = new Vec3d(0, 5.2, -1.24), // vorn am Topp: Weiter unten schwingen Baum und Fock, dahinter steht der Ausguck
             Storage = 12,

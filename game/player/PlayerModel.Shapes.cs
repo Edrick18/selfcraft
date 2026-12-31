@@ -304,7 +304,8 @@ internal static partial class PlayerShapes
         float deep = f.ChestDeep + 0.004f;
         b.Mid(f.Chest + 0.004f, 1.19f, 1.297f, -deep, deep, under, 0.6f);
         b.Mid(f.Chest + 0.006f, 1.188f, 1.205f, -(deep + 0.002f), deep + 0.002f, hem, 0.6f);
-        b.Both(0.084f, 0.106f, 1.296f, 1.452f, -(f.ChestDeep - 0.008f), f.ChestDeep - 0.008f, under, 0.6f); // Träger
+        b.Both(0.084f, 0.106f, 1.296f, 1.431f, -(f.ChestDeep - 0.008f), f.ChestDeep - 0.008f, under, 0.6f); // Träger
+        b.Both(0.084f, 0.106f, 1.42f, 1.452f, -(f.ChestDeep - 0.028f), f.ChestDeep - 0.028f, under, 0.6f); // auf der Schulter schmaler, sonst schauen sie aus dem Hemd
         b.Both(0.084f, 0.106f, 1.296f, 1.376f, -deep, -f.ChestDeep + 0.02f, under, 0.6f);
     }
 

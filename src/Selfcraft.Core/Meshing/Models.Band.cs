@@ -58,7 +58,7 @@ public static partial class Models
     public static int BandShaftDir(ushort id) => PowerNet.AxisOf(BodyDir(id)) == 0 ? 4 : 0;
 
     /// <summary>Als Gegenstand (Hand, Inventar) zeigt eine Schräge das waagerechte Band: das gekippte Modell ragte weit über den Würfel hinaus.</summary>
-    private static ushort BandItem(ushort id) => Belt.IsSlope(id) ? Facings.Make(BlockIds.Conveyor, Facings.Of(id)) : id;
+    private static ushort BandItem(ushort id) => Belt.IsSlope(id) ? Facings.Make(Belt.KindOf(id)!.Belt, Facings.Of(id)) : id;
 
     // ---------------- Form nach den Nachbarn ----------------
 

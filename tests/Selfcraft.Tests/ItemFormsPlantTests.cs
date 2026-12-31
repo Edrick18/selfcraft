@@ -11,7 +11,8 @@ namespace Selfcraft.Tests;
 /// </summary>
 public static class ItemFormsPlantTests
 {
-    private static IReadOnlyList<ushort> Ids => Models.PlantFormIds;
+    private static IReadOnlyList<ushort> Ids => _ids ??= [.. Models.PlantFormIds.Where(id => !MoreCuts.IsCut(id))]; // die weiteren gemeißelten Fassungen (Paket Handcraft) gibt es nur in der Welt
+    private static IReadOnlyList<ushort>? _ids;
 
     private static string Name(ushort id) => ItemRegistry.Get(id).Name;
 
@@ -166,7 +167,7 @@ public static class ItemFormsPlantTests
             Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
         foreach (ushort id in BerryItems.Cuttings) Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
         // alle gemeißelten Stücke: 18 im ersten Bereich und 16 im zweiten
-        Assert.Equal(Chiseled.Materials.Length - LaidLogs.Blocks.Length, Ids.Count(Chiseled.Is), "ein gemeißeltes Stück je Material");
+        Assert.Equal(Chiseled.Materials.Length - LaidLogs.Blocks.Length - MoreCuts.Materials.Length, Ids.Count(Chiseled.Is), "ein gemeißeltes Stück je Material");
     }
 
     [Test]

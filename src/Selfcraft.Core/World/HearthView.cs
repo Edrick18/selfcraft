@@ -28,6 +28,9 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
     /// <summary>Ein voller Brand Meteoreisen (Paket Erze). Brennt er, steht am Rennofen <see cref="Hot"/>.</summary>
     public const int FullMeteor = Smithing.MaxBlooms * Content.OreMetals.MeteorPerIngot;
 
+    /// <summary>Ein voller Brand Metallbruch (<see cref="MetalItems.BloomeryScrap"/>).</summary>
+    public const int FullScrap = Smithing.MaxBlooms * MetalItems.BitsPerIngot;
+
     /// <summary>Ein voller Brand Quarz, Amethyst oder Olivin, daraus wird Glas.</summary>
     public static int FullMelt(ushort input) => Smithing.MaxBlooms * Content.GlazeIds.PerMelt(input);
 
@@ -87,6 +90,7 @@ public readonly record struct HearthView(bool Lit, bool Hot, int Degrees, int Te
         int ore = At(Ore).Count, coal = At(Coal).Count;
         string fuel = ItemRegistry.Get(At(Coal) is { IsEmpty: false } used ? used.Id : ItemIds.Charcoal).Name; // Holzkohle, Koks oder Kohle
         if (At(Ore).Id == Content.OreIds.MeteorChunk) lines.Add($"Meteoreisen: {Of(ore, FullMeteor)} · {fuel}: {Of(coal, FullCoal)}");
+        else if (MetalItems.IsBits(At(Ore).Id)) lines.Add($"{ItemRegistry.Get(At(Ore).Id).Name}: {Of(ore, FullScrap)} · {fuel}: {Of(coal, FullCoal)}");
         else if (Content.GlazeIds.GlassFrom(At(Ore).Id) != 0) lines.Add($"{ItemRegistry.Get(At(Ore).Id).Name}: {Of(ore, FullMelt(At(Ore).Id))} · {fuel}: {Of(coal, FullCoal)}");
         else if (ore + coal > 0) lines.Add($"Eisenerz: {Of(ore, FullOre)} · {fuel}: {Of(coal, FullCoal)}");
         return lines.Count > 0 ? string.Join("\n", lines) : "Leer";

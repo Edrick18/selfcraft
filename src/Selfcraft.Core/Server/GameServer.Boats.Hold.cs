@@ -29,7 +29,8 @@ public sealed partial class GameServer
         {
             if (e.Boat is not { } ride) continue;
             bool hangs = ride.Catch.Count > 0 && (ride.Flags & BoatFlags.Net) == 0; // im Wasser bleibt der Fang frisch
-            if (!(e.Loot is { } loot && loot.Slots.Any(Spoils)) && !(hangs && ride.Catch.Any(Spoils))) continue;
+            bool aboard = ride.Fit.Cargo.Any(c => c?.Loot is { } load && load.Slots.Any(Spoils)); // Truhen und Körbe an Bord (Content/Animals)
+            if (!(e.Loot is { } loot && loot.Slots.Any(Spoils)) && !(hangs && ride.Catch.Any(Spoils)) && !aboard) continue;
 
             var state = ride.Hold;
             if (state.Seen is not { } seen || _tickCount - seen >= StoreClimateSeconds * TicksPerSecond)
@@ -42,11 +43,12 @@ public sealed partial class GameServer
             int shift = (int)System.Math.Truncate(state.Carry);
             state.Carry -= shift;
 
-            if (e.Loot is { } hold)
+            foreach (var store in ride.Fit.Cargo.Prepend(e))
             {
+                if (store?.Loot is not { } hold) continue;
                 bool changed = false;
                 for (int i = 0; i < hold.Slots.Length; i++) changed |= age(ref hold.Slots[i], shift);
-                if (changed) LootChanged(e);
+                if (changed) LootChanged(store);
             }
             if (!hangs) continue;
             bool rotten = false;

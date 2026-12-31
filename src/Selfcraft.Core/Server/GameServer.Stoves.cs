@@ -30,8 +30,8 @@ public sealed partial class GameServer
 
         // Die Temperatur folgt dem Feuer; ein geschlossener Herd hält, solange die Glut glimmt, das Essen warm
         if (c.Temperature <= 0) c.Temperature = Heat.Ambient;
-        double target = c.Lit ? StoveMaxTemperature(c) : station.Closed && c.Timer > 0 ? Stoves.EmberTemperature : Heat.Ambient;
-        c.Temperature = Heat.Approach(c.Temperature, target, dt, target > c.Temperature ? Heat.FireHeatTau : station.CoolTau);
+        double target = c.Lit ? StoveMaxTemperature(c) : station.Closed && c.Timer > 0 || station.Induction && HasElectricity(c.Pos) && Enumerable.Range(0, station.Pots).Any(i => !c.Slots[Stoves.PotOutput(i)].IsEmpty) ? Stoves.EmberTemperature : Heat.Ambient;
+        c.Temperature = Heat.Approach(c.Temperature, target, dt, target > c.Temperature ? station.Induction ? 0.5 : Heat.FireHeatTau : station.CoolTau);
         // Die Annäherung bliebe sonst um Haaresbreite darunter stehen, und Bratgut, das genau die Dampfhitze braucht, garte nie
         if (System.Math.Abs(target - c.Temperature) < 0.01) c.Temperature = target;
         double t = System.Math.Max(c.Temperature, Heat.Ambient);

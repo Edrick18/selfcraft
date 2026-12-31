@@ -25,7 +25,7 @@ public sealed partial class GameServer
         var head = (s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0)).ToBlockPos();
         var weather = WeatherAt(head.X, head.Y, head.Z);
         double gain = 0;
-        if (weather.Precipitation > 0 && Weather.UnderSky(_world, head.X, head.Y, head.Z))
+        if (weather.Precipitation > 0 && Weather.UnderSky(_world, head.X, head.Y, head.Z) && !Content.GardenRules.UnderParasol(_world, head.Offset(0, -1, 0)))
             gain = weather.Precipitation * WetRules.RainPerSecond * (weather.Snow ? WetRules.SnowFactor : 1)
                    * (1 - s.Armor.Max(a => WetRules.RainProtection(a.Id))); // das beste Stück zählt
         double next = s.Vitals.Wetness + gain - hours / WetRules.DryHours * (s.NearHeat ? 2 : 1);

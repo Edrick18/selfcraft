@@ -138,7 +138,7 @@ public sealed partial class GameServer
     private void TickPillion(PlayerSession s)
     {
         if (_entities.Get(s.Mounted) is not { Removed: false } e || MountOf(e) is not { } m || s.Dead) QuitMount(s);
-        else if (m.Slots[Mounts.PillionSlot].IsEmpty) Dismount(s.Id);
+        else if (!Tacks.IsPillion(m.Slots[Mounts.PillionSlot].Id)) Dismount(s.Id);
         else SeatRider(s, e);
     }
 

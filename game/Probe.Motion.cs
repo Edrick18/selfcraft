@@ -202,9 +202,15 @@ public partial class Probe
         server.LightForTest(engine);
         await Until(() => s.Client.World.GetBlock(engine) == Facings.Make(BlockIds.SteamEngineLit, 2), 3, "Dampfmaschine brennt");
         var moving = new[] { saw, drawer, conveyor, pump, grabber, engine };
-        await Until(() => moving.All(p => s.RotorView.SpeedAt(p) > 0) && s.RotorView.SpeedAt(bellows) > 0, 5, "alle Maschinen und der Blasebalg laufen");
+        bool Trod() // den Blasebalg tritt jemand, von selbst bläst nur der große
+        {
+            server.TreadBellowsForTest(bellows, 0);
+            return true;
+        }
+        await Until(() => Trod() && moving.All(p => s.RotorView.SpeedAt(p) > 0) && s.RotorView.SpeedAt(bellows) > 0, 5, "alle Maschinen und der Blasebalg laufen");
 
         var before = moving.Append(bellows).Select(p => s.RotorView.DrivenAt(p)).ToArray();
+        Trod();
         await Seconds(0.3);
         var after = moving.Append(bellows).Select(p => s.RotorView.DrivenAt(p)).ToArray();
         var names = new[] { "Säge", "Drahtzieher", "Förderband", "Pumpe", "Greifer", "Dampfmaschine", "Blasebalg" };

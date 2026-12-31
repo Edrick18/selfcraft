@@ -68,9 +68,9 @@ public static class Gates
     // ---------------- Kennungen ----------------
 
     public static bool Is(ushort id) => WoodVariants.Oak(id) is var oak // Falltüren gibt es in jedem Holz
-        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak) || MoreWoods.IsGate(oak));
+        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak) || Content.HandIds.IsPaneHatch(oak) || MoreWoods.IsGate(oak));
 
-    public static bool IsHatch(ushort id) => WoodVariants.Oak(id) is var oak && (oak >= BlockIds.WoodHatch && oak < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(oak));
+    public static bool IsHatch(ushort id) => WoodVariants.Oak(id) is var oak && (oak >= BlockIds.WoodHatch && oak < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(oak) || Content.HandIds.IsPaneHatch(oak));
 
     public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd || MoreWoods.IsGate(id);
 
@@ -83,6 +83,7 @@ public static class Gates
     public static ushort ItemOf(ushort id) => !Is(id) ? id
         : WoodVariants.Of(id) > 0 ? WoodVariants.Like(id, ItemOf(WoodVariants.Oak(id)))
         : Content.JoineryIds.IsBarHatch(id) ? Content.JoineryIds.BarHatch
+        : Content.HandIds.IsPaneHatch(id) ? Content.HandIds.ItemOf(id)
         : MoreWoods.IsGate(id) ? MoreWoods.Gate(MoreWoods.AgeOf(id))
         : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
         : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
@@ -223,6 +224,7 @@ public static class Gates
     private static int Index(ushort id)
     {
         id = WoodVariants.Oak(id); // jedes Holz hat dieselben Kästen
+        if (Content.HandIds.IsPaneHatch(id)) id = (ushort)(BlockIds.WoodHatch + (id - Content.HandIds.ItemOf(id))); // mit Fenster ebenso
         if (MoreWoods.IsGate(id)) return BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + HatchStates + MoreWoods.GateIndex(id);
         return Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
             : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;

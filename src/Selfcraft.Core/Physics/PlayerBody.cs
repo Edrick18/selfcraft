@@ -508,6 +508,7 @@ public sealed partial class PlayerBody
     /// <summary>Nimmt dieser Block dem Körper an <paramref name="pos"/> den Platz, wenn er nach <paramref name="block"/> kommt? Alles, was aufhält, setzt man nicht auf jemanden.</summary>
     public static bool InWayOf(Vec3d pos, BlockPos block, ushort id) => Ladders.Is(id) ? IntersectsLadder(pos, block, Ladders.Facing(id))
         : Content.HomeIds.IsRailing(id) ? Content.HomeShapes.BoxesOf(id, -1).Any(b => Gates.Touches(b, block.X, block.Y, block.Z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth)) // dünn an der Kante
+        : Content.HouseShapes.HasBoxes(id) ? Content.HouseShapes.BoxesOf(id, 0).Any(b => Gates.Touches(b, block.X, block.Y, block.Z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth)) // Paket House
         : (BlockRegistry.IsSolid(id) || Bulk.Has(id)) && Intersects(pos, block);
 
     /// <summary>Die Leiter ist dünn: In ihr Feld darf man sie setzen, solange man nicht genau an der Wand steht.</summary>

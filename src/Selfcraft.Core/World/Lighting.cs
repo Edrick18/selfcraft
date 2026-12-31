@@ -233,7 +233,7 @@ public sealed class LightRegion
                 {
                     int x = cx * S + index % S, z = cz * S + index / S % S, y = cy * S + index / (S * S);
                     if (x < ax || x >= bx || y < ay || y >= by || z < az || z >= bz) continue;
-                    if (Blocks[Index(x - X0, y - Y0, z - Z0)] == BlockIds.Construct) continue; // der offene Rahmen lässt überall Licht hindurch
+                    if (Blocks[Index(x - X0, y - Y0, z - Z0)] is var cut && (cut == BlockIds.Construct || MoreCuts.PassesLight(cut))) continue; // der offene Rahmen lässt überall Licht hindurch, Glas auch
                     int open = Chiseled.OpenFaces(bits);
                     if (open == 0) continue;
                     int gaps = Chiseled.PassOpacity << PassShift;
@@ -253,6 +253,7 @@ public sealed class LightRegion
     {
         AddParts(BlockIds.ShapesFrom, (ushort)(BlockIds.BuiltEnd - 1));
         AddParts(BlockIds.Shapes2From, (ushort)(BlockIds.Shapes2End - 1)); // zweiter Formenbereich
+        AddParts(Content.GardenIds.ShapesFrom, Content.GardenIds.ShapesEnd - 1); // dritter
         AddParts(BlockIds.Roofs2From, (ushort)(BlockIds.Roofs2End - 1)); // zweiter Dachbereich
     }
 

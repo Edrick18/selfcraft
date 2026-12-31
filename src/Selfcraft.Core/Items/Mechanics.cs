@@ -27,8 +27,8 @@ public static class Mechanics
     public static bool IsMechanical(ushort id) => Draft.HasWorksShaft(id) || PowerNet.IsAxle(id) || PowerNet.IsSpur(id) || PowerNet.IsGear(id) || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id)
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
-        or BlockIds.BeltRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
-        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id);
+        or BlockIds.BeltRoller or Content.EpochIds.RubberRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
+        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id);
 
     /// <summary>Erzeugt der Block Kraft?</summary>
     public static bool IsSource(ushort id) => Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit
@@ -44,7 +44,7 @@ public static class Mechanics
         BlockIds.TripHammer => 5,
         BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit => 6,
         BlockIds.Pump => 3,
-        BlockIds.BeltRoller => 2, // nur die Rolle braucht Kraft, das Band daneben nichts
+        BlockIds.BeltRoller or Content.EpochIds.RubberRoller => 2, // nur die Rolle braucht Kraft, das Band daneben nichts
         BlockIds.Grabber => 2,
         _ when Stoves.Of(id) is { NeedsShaft: true } => 2, // Herd mit Bratenwender
         _ when Draft.HasWorksShaft(id) => Draft.WorksDemand(id), // Schöpfrad, Pochwerk
@@ -54,13 +54,14 @@ public static class Mechanics
         _ when Content.ToolItems.IsWheel(id) => 2, // Paket Tools: Schleifrad
         _ when Content.Thrown.ScrewLift.Is(id) => Content.Thrown.ScrewLift.Demand,
         _ when Meadow.IsElevatorWinch(id) => Elevators.Demand,
+        _ when Metalwork.IsLargeBellows(id) => Blowing.Demand,
         _ => 0,
     };
 
     /// <summary>Gehört der Block zu einem Wassernetz (Pumpe, Schöpfrad, Rohr, Dampfmaschine, Rieselrohr, Holzrinne)?</summary>
     public static bool IsWaterNode(ushort id) => Draft.IsScoop(id) || Draft.IsFlume(id) || Facings.Base(id) is BlockIds.WaterPipe or BlockIds.Pump or BlockIds.SteamEngine or BlockIds.SteamEngineLit
         or BlockIds.Irrigator or BlockIds.IrrigatorWet || Stoves.Of(id) is { Steam: true }
-        || Controls.IsSprinkler(id) || Steam.IsBoilerRear(id);
+        || Controls.IsSprinkler(id) || Steam.IsBoilerRear(id) || Content.HouseIds.HasWater(id);
 
     /// <summary>Blöcke, die der Server von sich aus laufen lässt (Kraft, Wasser, Fördern, Lager Stufe 4).</summary>
     public static bool IsTicked(ushort id) => !PowerNet.IsAxle(id) && !PowerNet.IsSpur(id) && !PowerNet.IsGear(id) && !PowerNet.IsBrake(id) && !PowerNet.IsTransmission(id)
@@ -121,7 +122,7 @@ public static class Mechanics
         new(ContainerKind.Mill, ItemIds.Sunflower, ItemIds.SunflowerFlour, 1, 4),
         new(ContainerKind.Mill, ItemIds.Bone, ItemIds.BoneMeal, 1, 4),
         new(ContainerKind.Mill, ItemIds.FishBones, ItemIds.BoneMeal, 1, 3),
-        new(ContainerKind.Mill, ItemIds.Antler, ItemIds.BoneMeal, 2, 4), // Vintage Story: je nach Größe 1 bis 4
+        new(ContainerKind.Mill, ItemIds.Antler, ItemIds.BoneMeal, 1, 4), // Vintage Story: je nach Größe 1 bis 4
         new(ContainerKind.Mill, BlockIds.Limestone, ItemIds.Lime, LimePerBlock, 4),
         new(ContainerKind.Mill, BlockIds.Shells, ItemIds.Lime, 2, 4), // Vintage Story: eine Muschel gibt 2 Kalk
         new(ContainerKind.Mill, Rocks.Chalk, ItemIds.Lime, LimePerBlock, 4), // Gestein: Kreide und Marmor sind auch Kalk
@@ -155,6 +156,10 @@ public static class Mechanics
         .. Content.Blasting.BlastingItems.MillRecipes(), // Sprengen: Eisenoxidpulver
         .. Content.Chemistry.ChemistryItems.MachineRecipes(), // Paket Chemistry: Pulver und Zerstoßenes
         .. Content.FloraPack.MillRecipes(), // Paket Flora: Muscheln zu Kalk
+        .. MetalItems.FurnaceRecipes(), // Gruppe Metall: Bruch aus Eisen und Stahl
+        .. Content.GardenPack.MillRecipes(), // Paket Garden: Zement
+        .. Content.EpochPack.MachineRecipes(), // Paket Epochs: Schleifkorn, Flussmittel, Gummi, Manganstahl, Keramik
+        .. Content.Animals.AntlerGrowth.MillRecipes(), // Paket Animals: die Geweihe der größeren Hirsche
     ];
 
     /// <summary>Das Pochwerk übernimmt, was die Mühle an Hartem mahlt, auch was später dazukommt (<see cref="DraftItems.StampRecipes"/>).</summary>

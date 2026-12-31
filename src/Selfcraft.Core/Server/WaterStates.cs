@@ -14,6 +14,9 @@ internal sealed class BoatRide(BoatDef def)
     /// <summary>Bewegung, solange niemand fährt; mit Fahrer steht hier, was er zuletzt gemeldet hat.</summary>
     public BoatBody Hull { get; } = new(def);
 
+    /// <summary>Stellplätze, Schilde und angebundene Tiere (Content/Animals).</summary>
+    public BoatFit Fit { get; } = new(def.Kind);
+
     /// <summary>Spieler je Platz, 0 ist frei. Platz 0 fährt.</summary>
     public int[] Riders { get; } = new int[def.Places];
 

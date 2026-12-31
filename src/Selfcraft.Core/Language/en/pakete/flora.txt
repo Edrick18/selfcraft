@@ -16,8 +16,8 @@ am Waldrand und auf Lichtungen in kühler, feuchter Gegend
 	at the forest edge and in clearings in cool, damp country
 An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)
 	On trunks and in the leaves of damp, warm forests (15 °C and up)
-Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach
-	Plant it on a bank, where it has to sprout first; cut, it gives reeds for weaving and grows back
+Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach. Mit dem Messer im Herstellraster zerteilt gibt er eine Papyruswurzel zum Garen
+	Plant it on a bank, where it has to sprout first; cut, it gives reeds for weaving and grows back. Cut up with a knife in the crafting grid it gives a papyrus root for cooking
 Antrieb
 	Drive
 Arnika
@@ -251,8 +251,8 @@ nur auf Bergwiesen in kühler Gegend
 	only in mountain meadows in cool country
 Papyrus
 	=
-Papyrus wächst an warmen Ufern. Ein Schnitt gibt einen Halm, die Stoppeln treiben wieder aus; gräbt man sie aus, hat man die Pflanze zum Setzen.
-	Papyrus grows on warm banks. A cut gives one reed and the stubble sprouts again; dig up the stubble to get the plant for replanting.
+Papyrus wächst an warmen Ufern. Ein Schnitt gibt einen Halm, die Stoppeln treiben wieder aus; gräbt man sie aus, hat man die Pflanze zum Setzen. Das Messer macht daraus eine Wurzel, die man wie die des Rohrkolbens gart.
+	Papyrus grows on warm banks. A cut gives one reed and the stubble sprouts again; dig up the stubble to get the plant for replanting. The knife turns it into a root that you cook like that of the cattail.
 Papyrusstoppeln
 	Papyrus stubble
 Pflanzen und Fundstücke

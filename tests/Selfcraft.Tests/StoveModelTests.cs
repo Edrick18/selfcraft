@@ -1,4 +1,5 @@
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
@@ -23,8 +24,8 @@ public static class StoveModelTests
         {
             var boxes = Models.Block(Stoves.Make(kind, false))!;
             static float Area(ModelBox b) => (b.X1 - b.X0) * (b.Y1 - b.Y0) + (b.Y1 - b.Y0) * (b.Z1 - b.Z0) + (b.Z1 - b.Z0) * (b.X1 - b.X0);
-            // die ersten fünf aus ihrer eigenen Kachel in der Reihe der Herde, der Elektroherd aus dem Email der Strom-Geräte
-            int stuff = kind.Electric ? Electrics.TileEnamel : BlockRegistry.TileStove0 + kind.Index;
+            // die ersten fünf aus ihrer eigenen Kachel in der Reihe der Herde, der Elektroherd aus dem Email der Strom-Geräte, der Induktionsherd aus gebürstetem Stahl
+            int stuff = kind.Induction ? EpochTiles.Tile(EpochTiles.Brushed) : kind.Electric ? Electrics.TileEnamel : BlockRegistry.TileStove0 + kind.Index;
             float share = boxes.Where(b => b.Tile == stuff).Sum(Area) / boxes.Sum(Area);
             Assert.True(share > 0.15f, $"{kind.Name}: aus seinem Werkstoff gebaut ({share:0.00})");
             var voxels = new HashSet<int>();
@@ -104,7 +105,12 @@ public static class StoveModelTests
                 {
                     var (px, pz) = Anvils.Turn(facing, x, 8.5f);
                     var over = litBoxes.Where(b => Inside(b, px, (b.Y0 + b.Y1) / 2, pz, 0)).MaxBy(b => b.Y1);
-                    Assert.True(Models.TileGlows(over.Tile), $"{kind.Name} {facing}: Platte bei {x} glüht");
+                    if (kind.Induction) // das Glas bleibt dunkel, es leuchtet nur der Ring darum
+                    {
+                        var (rx, rz) = Anvils.Turn(facing, x, 8.8f + 2.9f);
+                        Assert.True(!Models.TileGlows(over.Tile) && litBoxes.Any(b => Models.TileGlows(b.Tile) && Inside(b, rx, 10.5f, rz, 0)), $"{kind.Name} {facing}: Ring bei {x} leuchtet");
+                    }
+                    else Assert.True(Models.TileGlows(over.Tile), $"{kind.Name} {facing}: Platte bei {x} glüht");
                 }
             }
             else

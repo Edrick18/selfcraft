@@ -11,7 +11,7 @@ namespace Selfcraft.Core.Content;
 /// Paket Ores (6): Erze, Metalle und Gestein (Silber, Nickel, Meteoreisen und die übrigen Minerale, Legierungen, Edelsteine, Obsidian und fehlende
 /// Gesteine, Schamottesteine in drei Stufen, Prospektierhacke mit Nahsuche). Bereiche in docs/BEREICHE.md, Kennungen in <see cref="OreIds"/>.
 /// </summary>
-public sealed class OresPack : ContentPack
+public sealed partial class OresPack : ContentPack
 {
     public override ContentId Id => ContentId.Ores;
 
@@ -49,29 +49,29 @@ public sealed class OresPack : ContentPack
         ("silver_nugget", "Silberbrocken", "Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, beides tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren."),
         ("pentlandite", "Pentlandit", "Aus zerschlagenen Klumpen von Nickelerz, tief in Andesit, Granit, Basalt und Peridotit. 20 Brocken geben einen Nickelbarren."),
         ("ilmenite", "Ilmenit", "Schwarzes Titaneisen. Seine zerschlagenen Klumpen kommen aus Andesit, Granit, Basalt, Peridotit, Phyllit, Schiefer und Kimberlit; braucht den Stahlpickel. Für Schamottesteine der dritten Stufe."),
-        ("rhodochrosite", "Rhodochrosit", "Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Bisher ohne Verwendung."),
+        ("rhodochrosite", "Rhodochrosit", "Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Sein Mangan macht Stahl im Graphittiegel zu Manganstahl."),
         ("cinnabar", "Zinnober", "Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Schiefer. Gibt roten Farbstoff."),
         ("lapis", "Lapislazuli", "Blauer Stein in Kalkstein und Marmor. Gibt blauen Farbstoff."),
         ("olivine", "Olivin", "Aus grünen Körnern in Peridotit. Für Schamottesteine der zweiten und dritten Stufe."),
         ("bauxite", "Bauxit", "Aus Bauxitgestein, das dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland liegt. Für Schamottesteine."),
         ("sylvite", "Sylvin", "Kalisalz in Kalkstein, Sandstein, Tonstein, Kreide und Konglomerat. Im Kochtopf mit Wasser wird Pottasche daraus."),
-        ("graphite", "Graphit", "Aus Phyllit, Schiefer und Marmor. Bisher ohne Verwendung."),
-        ("corundum", "Korund", "Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Bisher ohne Verwendung."),
-        ("fluorite", "Flussspat", "Violette Würfel in Sedimentgestein. Bisher ohne Verwendung."),
-        ("diamond", "Diamant", "Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Bisher ohne Verwendung."),
-        ("emerald", "Smaragd", "Selten in Basalt, Peridotit, Tonstein, Kalkstein, Phyllit und Schiefer; braucht den Eisenpickel. Bisher ohne Verwendung."),
-        ("peridot", "Peridot", "Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung."),
+        ("graphite", "Graphit", "Aus Phyllit, Schiefer und Marmor. Mit Feuerton wird er zum Graphittiegel für Tiegelstahl."),
+        ("corundum", "Korund", "Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Im Pochwerk wird er zu Schleifkorn, für Schleifscheiben und Keramikplatten."),
+        ("fluorite", "Flussspat", "Violette Würfel in Sedimentgestein. Gemahlen ist er Flussmittel für Tiegelstahl und zum Hartlöten."),
+        ("diamond", "Diamant", "Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Härter ist nichts: für Bohrkronen und Trennscheiben."),
+        ("emerald", "Smaragd", "Selten in Basalt, Peridotit, Tonstein, Kalkstein, Phyllit und Schiefer; braucht den Eisenpickel. Sitzt als grüner Stein in einer Brosche."),
+        ("peridot", "Peridot", "Klare grüne Kristalle aus Peridotit. Färbt Glas im Elektroofen zu grünem Schweißglas."),
         ("meteor_chunk", "Meteoreisenbrocken", "Aus Meteoriten in seltenen Einschlagkratern; braucht den Eisenpickel. 2 Brocken geben im Rennofen einen Meteoreisenbarren."),
     ];
 
     private static readonly string[] IngotSources =
     [
         "Aus 20 Pentlanditbrocken im Tiegel gegossen.",
-        "Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Bisher ohne Verwendung.",
-        "Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Bisher ohne Verwendung.",
-        "Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Bisher ohne Verwendung.",
-        "Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Bisher ohne Verwendung.",
-        "Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Bisher ohne Verwendung.",
+        "Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Für Laternen und ihr Futter, auch für genietete Blöcke.",
+        "Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Für Metallblöcke und als Fühlerdraht im Induktionsherd.",
+        "Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Für Laternen, Möbel und genietete Blöcke.",
+        "Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Hartlot, das Diamanten an Bohrkrone und Trennscheibe hält.",
+        "Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Lötet Steuerplatinen wie Zinn, ein Barren reicht länger.",
         "Zinkblende allein im Tiegel gegossen (20 Brocken).",
         "Wismutglanz allein im Tiegel gegossen (20 Brocken).",
     ];
@@ -230,7 +230,7 @@ public sealed class OresPack : ContentPack
         }
     }
 
-    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Models.CoffinBlock(id);
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Metalwork.Is(id) ? Models.MetalworkBlock(id) : Models.CoffinBlock(id);
 
     public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => Models.OreItemForm(id, FirstTile);
 
@@ -303,6 +303,7 @@ public sealed class OresPack : ContentPack
         (4, [.. Enumerable.Range((int)StoneAgePart.Blade, (int)StoneAgePart.Arrowhead - (int)StoneAgePart.Blade).Select(p => StoneAgeMaterials.Id(StoneAgeStuff.Obsidian, (StoneAgePart)p))]),
         (8, [.. ToolMaterials.Added.Select(m => Forging.Plate(m.Metal)), OreIds.FireGrating]), // Roste wie in Vintage Story zu 8
         (1, [.. Anvils.Kinds.Skip(Anvils.CoreKinds).Select(k => k.First), OreIds.MeteorAnvilBase, OreIds.MeteorAnvilTop, OreIds.SteelAnvilBase, OreIds.SteelAnvilTop]),
+        .. MetalRows(), // Gruppe Metall (OresPack.Metal.cs)
     ];
 
     public override IEnumerable<ushort> WholeStacks()
@@ -328,12 +329,14 @@ public sealed class OresPack : ContentPack
         foreach (var m in ToolMaterials.Added)
             foreach (var part in (MaterialPart[])[MaterialPart.Arrowhead, MaterialPart.Arrow, MaterialPart.Broadhead, MaterialPart.Bolt])
                 yield return ToolMaterials.Id(m.Metal, part);
+        foreach (ushort id in MetalStacks()) yield return id;
     }
 
     // ---------------- Erklärungen ----------------
 
     public override string? Source(ushort id)
     {
+        if (MetalSource(id) is { } metal) return metal;
         if (id >= OreIds.SilverNugget && id <= OreIds.MeteorChunk) return Chunks[id - OreIds.SilverNugget].Source;
         int plain = System.Array.FindIndex(OreMetals.Plain, p => p.Item == id);
         if (plain >= 0) return IngotSources[plain];
@@ -393,7 +396,7 @@ public sealed class OresPack : ContentPack
         };
     }
 
-    public override bool Explains(ushort id) => OreIds.IsKilnBrick(id) || OreIds.IsColoredWall(id) || BeehiveKiln.IsDoor(id) || OreIds.PickMetal(id) is not null || OreIds.HelveMetal(id) is not null || Metals.MoldOf(id) is not null || Metals.IsRawMold(id)
+    public override bool Explains(ushort id) => MetalSource(id) is not null || OreIds.IsKilnBrick(id) || OreIds.IsColoredWall(id) || BeehiveKiln.IsDoor(id) || OreIds.PickMetal(id) is not null || OreIds.HelveMetal(id) is not null || Metals.MoldOf(id) is not null || Metals.IsRawMold(id)
         || OreIds.WallTier(id) > 0
         || OreIds.IsOreBlock(id) || GradedOres.Of(id) is { Grade: not OreGrade.Medium } || id is OreIds.BauxiteRock or OreIds.ObsidianRock or OreIds.LooseObsidian; // diese Blöcke geben beim Abbauen nur ihre Brocken
 
@@ -401,13 +404,14 @@ public sealed class OresPack : ContentPack
     {
         ItemIds.FireClay or ItemIds.Quartz => "Mit Bauxit und dem anderen im Herstellraster: Schamottesteine.",
         ItemIds.Mortar => "Vier Schamottesteine und Mörtel geben zwei Schamottemauern.",
-        _ => null,
+        _ => MetalUses(id),
     };
 
     // ---------------- Gießen ----------------
 
     public override IEnumerable<ProcessRecipe> Processes()
     {
+        foreach (var process in MetalProcesses()) yield return process;
         ushort mold = Metals.Mold(MoldShape.Ingot);
         string how = $"Tiegel in Feuerstelle oder Esse, {Casting.UnitsPerIngot} Einheiten in die Barrenform gießen. ";
         ProcessRecipe Cast(ushort input, int count, ushort output, string note) => new(ContainerKind.Casting, input, output, count, 1, mold, how + note);
@@ -448,6 +452,7 @@ public sealed class OresPack : ContentPack
 
     public override IEnumerable<LexiconPage> Pages()
     {
+        foreach (var page in MetalPages()) yield return page;
         yield return new LexiconPage("guide:erze-tief", Lexicon.Metals, "Silber, Nickel und die seltenen Minerale",
             LexiconPart.Text("Tiefer im Fels und in besonderen Gesteinen liegt mehr als Kupfer, Zinn und Eisen. Jedes hat seine Lieblingsgesteine, und die besten "
                 + "brauchen einen harten Pickel."),

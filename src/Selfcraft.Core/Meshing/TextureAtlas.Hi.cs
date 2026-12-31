@@ -92,6 +92,10 @@ public static partial class TextureAtlas
         if (ContentPacks.Texel(b, x, y) is { } own) return own; // Inhaltspakete
         if (FurnishPack.OwnTexel(b, x, y) is { } furnish) return furnish; // Möbel und Metall
         if (HomePack.OwnTexel(b, x, y) is { } home) return home; // Textilien und Einrichtung
+        if (HandcraftTexel(b, x, y) is { } hand) return hand; // Bauen und Handwerk
+        if (HousePack.OwnTexel(b, x, y) is { } house) return house; // Küche, Bad, Wohnen
+        if (GardenPack.OwnTexel(b, x, y) is { } garden) return garden; // Beton und Garten
+        if (EpochTexel(b, x, y) is { } late) return late; // späte Epochen (Content/Epochs)
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
         if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)

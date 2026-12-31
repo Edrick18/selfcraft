@@ -92,6 +92,7 @@ public sealed partial class GameServer
         // Im Raum wärmt das Feuer die Luft selbst (GameServer.Thermal.cs); nur im Freien zählt die Nähe extra. Das Bett wärmt wie Kleidung.
         double bedding = s.SleepPos is { } bed && Outfit.Heats(_world.GetBlock(bed)) ? Outfit.HeatedWarmth : s.SleepSpot?.Warmth ?? 0;
         s.Felt = Vitals.FeltTemperature(air, ArmorRules.Warmth(s.Armor, _armorBook) + bedding, ArmorRules.Shade(s.Armor), WetRules.Chill(s.Vitals.Wetness), near && !s.InRoom);
+        s.Felt = HouseFelt(s, s.Felt); // Wanne, Dusche, Ventilator (Content/House)
     }
 
     /// <summary>Steht hier ein Herd, der das Haus heizt, und brennt er, glimmt er oder steht er unter Dampf oder Strom?</summary>

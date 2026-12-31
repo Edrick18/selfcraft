@@ -1,10 +1,11 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
 
 /// <summary>
-/// Eine Sorte Förderband (heute nur Holz; später etwa Gummi): Namen, Tempo im Verhältnis zum Holzband und die Kacheln, aus denen
+/// Eine Sorte Förderband (Holz und Gummi): Namen, Tempo im Verhältnis zum Holzband und die Kacheln, aus denen
 /// Band und Rolle gezeichnet werden: Riemen oben (Maserung längs der Bahn, je nach Richtung der Kachel in v oder u), Lederkante an der
 /// Seite, helle Querleiste, Scheibe der Rolle, Innenseite der Schlaufe und die Fläche des Riemens am Ende der Rolle, dazu der Riemen der
 /// Schräge (Maserung wie beim Riemen oben). Wer eine neue Sorte baut, trägt sie hier ein und gibt <see cref="Belt.KindOf"/> ihre Kennungen.
@@ -16,6 +17,31 @@ public sealed record BeltKind(string Key, string Name, string RollerName, double
     public static readonly BeltKind Wood = new("wood", "Holzband", "Holzrolle", 1.0, BlockRegistry.TileBandBelt, BlockRegistry.TileBandBeltX,
         BlockRegistry.TileBandEdge, BlockRegistry.TileBandCleat, BlockRegistry.TileBandHub, BlockRegistry.TileBandInner, BlockRegistry.TileBandWrap,
         BlockRegistry.TileBandSlope, BlockRegistry.TileBandSlopeX);
+
+    /// <summary>Fest statt aus <see cref="Rubber"/>: Das Paket legt damit seine Blöcke an, während diese Sorte selbst noch auf die Kacheln wartet.</summary>
+    public const string RubberName = "Gummiförderband", RubberRollerName = "Stahlrolle";
+
+    /// <summary>
+    /// Das Gummiband der Industrie: ein glatter schwarzer Gurt mit gelben Kanten auf Stahlrollen. Er läuft bei gleicher Drehzahl doppelt so schnell und
+    /// darf doppelt so lang sein.
+    /// </summary>
+    public static readonly BeltKind Rubber = new("rubber", RubberName, RubberRollerName, 2.0, EpochTiles.Tile(EpochTiles.Belt), EpochTiles.Tile(EpochTiles.BeltX),
+        EpochTiles.Tile(EpochTiles.BeltEdge), EpochTiles.Tile(EpochTiles.BeltCleat), EpochTiles.Tile(EpochTiles.BeltHub), EpochTiles.Tile(EpochTiles.BeltInner),
+        EpochTiles.Tile(EpochTiles.BeltWrap), EpochTiles.Tile(EpochTiles.BeltSlope), EpochTiles.Tile(EpochTiles.BeltSlopeX))
+    {
+        Belt = EpochIds.RubberBelt, Roller = EpochIds.RubberRoller, Up = EpochIds.RubberUp, Down = EpochIds.RubberDown,
+        MaxLane = 2 * Items.Belt.MaxLane, MaxLink = 2 * Items.Belt.MaxLinkLength,
+    };
+
+    /// <summary>Kennungen: waagerechtes Band, Rolle und die beiden Schrägen, je die erste von vier Richtungen.</summary>
+    public ushort Belt { get; init; } = BlockIds.Conveyor;
+    public ushort Roller { get; init; } = BlockIds.BeltRoller;
+    public ushort Up { get; init; } = BlockIds.ConveyorUp;
+    public ushort Down { get; init; } = BlockIds.ConveyorDown;
+
+    /// <summary>So viele Stücke gehören höchstens zu einer Bahn, so lang zieht der Bandverbinder.</summary>
+    public int MaxLane { get; init; } = Items.Belt.MaxLane;
+    public int MaxLink { get; init; } = Items.Belt.MaxLinkLength;
 }
 
 /// <summary>
@@ -88,7 +114,12 @@ public static class Belt
     public enum Shape : byte { Flat, Up, Down }
 
     /// <summary>Form der Zelle (aus der Kennung).</summary>
-    public static Shape ShapeOf(ushort id) => Facings.Base(id) switch { BlockIds.ConveyorUp => Shape.Up, BlockIds.ConveyorDown => Shape.Down, _ => Shape.Flat };
+    public static Shape ShapeOf(ushort id) => Facings.Base(id) switch
+    {
+        BlockIds.ConveyorUp or EpochIds.RubberUp => Shape.Up,
+        BlockIds.ConveyorDown or EpochIds.RubberDown => Shape.Down,
+        _ => Shape.Flat,
+    };
 
     /// <summary>Ist die Zelle eine Schräge (steigend oder fallend)?</summary>
     public static bool IsSlope(ushort id) => ShapeOf(id) != Shape.Flat;
@@ -131,15 +162,15 @@ public static class Belt
     // ---------------- Teile einer Bahn ----------------
 
     /// <summary>Ein Stück Band (waagerecht oder Schräge, ohne Rolle).</summary>
-    public static bool IsBand(ushort id) => Facings.Base(id) is BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown;
+    public static bool IsBand(ushort id) => Facings.Base(id) is BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or EpochIds.RubberBelt or EpochIds.RubberUp or EpochIds.RubberDown;
 
-    public static bool IsRoller(ushort id) => Facings.Base(id) == BlockIds.BeltRoller;
+    public static bool IsRoller(ushort id) => Facings.Base(id) is BlockIds.BeltRoller or EpochIds.RubberRoller;
 
     /// <summary>Gehört der Block zu einer Bahn (Band oder Rolle)?</summary>
     public static bool IsLane(ushort id) => IsBand(id) || IsRoller(id);
 
     /// <summary>Sorte des Bandes oder der Rolle, oder null für alles andere.</summary>
-    public static BeltKind? KindOf(ushort id) => IsLane(id) ? BeltKind.Wood : null;
+    public static BeltKind? KindOf(ushort id) => EpochIds.IsLane(id) ? BeltKind.Rubber : IsLane(id) ? BeltKind.Wood : null;
 
     /// <summary>Anschlüsse der Rolle (Bitmaske wie <see cref="PowerNet.Ports"/>): die beiden Seiten quer zur Laufrichtung, dort sitzt die Welle.</summary>
     public static int ShaftPorts(ushort id) => Facings.Dir(Facings.Of(id)).X != 0 ? 0b110000 : 0b000011;
@@ -297,13 +328,14 @@ public static class Belt
 
     /// <summary>
     /// Alle Stücke der Bahn, zu der <paramref name="start"/> gehört: die Reihe gleicher Bänder und Rollen in Laufrichtung und dagegen
-    /// (nur geladene Blöcke), höchstens <paramref name="max"/>. Leer, wenn dort kein Teil einer Bahn liegt.
+    /// (nur geladene Blöcke), höchstens <paramref name="max"/> (0: so viele, wie die Sorte erlaubt). Leer, wenn dort kein Teil einer Bahn liegt.
     /// </summary>
-    public static List<BlockPos> Lane(IBlockAccess w, BlockPos start, int max = MaxLane)
+    public static List<BlockPos> Lane(IBlockAccess w, BlockPos start, int max = 0)
     {
         ushort id = w.GetBlock(start.X, start.Y, start.Z);
         var list = new List<BlockPos>();
-        if (!IsLane(id)) return list;
+        if (KindOf(id) is not { } kind) return list;
+        if (max <= 0) max = kind.MaxLane;
         list.Add(start);
         foreach (int sign in new[] { 1, -1 })
         {

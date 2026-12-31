@@ -1,5 +1,6 @@
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Audio;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
@@ -40,7 +41,7 @@ public sealed partial class GameServer
         if (Lamps.Of(removed) is not { Tall: true } kind) return;
         bool top = Lamps.Placement(removed).Top;
         var other = pos.Offset(0, top ? -1 : 1, 0);
-        if (_world.GetBlock(other) != Lamps.Make(kind, Mount.Floor, top: !top)) return;
+        if (SnuffedLamps.Lit(_world.GetBlock(other)) != Lamps.Make(kind, Mount.Floor, top: !top)) return;
         _world.SetByPlayer(other, BlockIds.Air);
         BroadcastBlock(other, BlockIds.Air);
     }

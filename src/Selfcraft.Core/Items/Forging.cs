@@ -210,7 +210,8 @@ public static partial class Forging
         foreach (var m in ArmorParts.AllMetals.Skip(ArmorParts.Metals_.Length))
         {
             yield return new SmithRecipe { Id = ArmorParts.ChainRings(m), Metal = m, Output = new ItemStack(ArmorParts.ChainRings(m), 1), Heights = Parse(ChainRingsShape) };
-            yield return new SmithRecipe { Id = ArmorParts.Platelets(m), Metal = m, Output = new ItemStack(ArmorParts.Platelets(m), PlateletsPerIngot), Heights = Parse(PlateletsShape) };
+            if (ArmorParts.PlateletMetals.Contains(m))
+                yield return new SmithRecipe { Id = ArmorParts.Platelets(m), Metal = m, Output = new ItemStack(ArmorParts.Platelets(m), PlateletsPerIngot), Heights = Parse(PlateletsShape) };
         }
 
         // Später hinzugekommene Materialien: jede Vorlage hat die feste Nummer „erste Kennung des Materials + Teil“

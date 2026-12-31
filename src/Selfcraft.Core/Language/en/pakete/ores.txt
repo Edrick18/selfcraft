@@ -5,6 +5,9 @@ Am Amboss aus einem Barren geschmiedet. Rechtsklick auf Fels oder Erz sagt, wie 
 	Forged from an ingot on the anvil. Right-click rock or ore to learn how much ore lies within {0} blocks; this wears the pick.
 Am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks
 	Forged from two ingots at the anvil. It is the head of the trip hammer
+# {0} MetalItems.BitsPerIngot
+Angefangenes Schmiedestück|{0}
+	Started workpiece|{0}
 Arme Zinkblende (im Gestein)
 	Poor sphalerite (in rock)
 Armer Quarz mit Silber
@@ -40,8 +43,8 @@ Aus Meteoriten in seltenen Einschlagkratern; braucht den Eisenpickel. 2 Brocken 
 	From meteorites in rare impact craters; needs an iron pickaxe. In the bloomery 2 chunks make one meteoric iron ingot.
 Aus Obsidianfels oder lose an der Oberfläche über Basalt. Lässt sich wie Feuerstein klopfen und hält etwas länger.
 	From obsidian rock or loose on the surface above basalt. Knaps like flint and lasts a little longer.
-Aus Phyllit, Schiefer und Marmor. Bisher ohne Verwendung.
-	From phyllite, slate and marble. No use yet.
+Aus Phyllit, Schiefer und Marmor. Mit Feuerton wird er zum Graphittiegel für Tiegelstahl.
+	From phyllite, slate and marble. With fire clay it becomes the graphite crucible for crucible steel.
 Aus rotem Ton geformt und in der Brenngrube gebrannt.
 	Shaped from red clay and fired in the pit kiln.
 # {0} open
@@ -61,15 +64,31 @@ Aus zerschlagenen Klumpen von Nickelerz, tief in Andesit, Granit, Basalt und Per
 	From crushed lumps of nickel ore, deep in andesite, granite, basalt and peridotite. 20 pieces make one nickel ingot.
 Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, beides tief im Fels. 20 Brocken geben im Tiegel einen Silberbarren.
 	From crushed lumps of silver-bearing quartz and silver-bearing galena, both deep in the rock. 20 nuggets make one silver ingot in the crucible.
+# {0} MetalItems.BitsPerIngot
+Barren|{0}
+	Ingot|{0}
 Bauxitgestein
 	Bauxite Rock
 # {0} BeehiveKiln.FuelPerSpot
 Bereit: unter jeden Rost {0} Stück Brennstoff legen und anzünden.
 	Ready: put {0} pieces of fuel under each grating and light it.
+Blasebalg|Wind je Stoß|auf Vorrat|hält
+	Bellows|Air per stroke|Most in store|Lasts
+Blasebälge
+	Bellows
 Blauer Stein in Kalkstein und Marmor. Gibt blauen Farbstoff.
 	Blue stone in limestone and marble. Makes blue dye.
 Blaugrünes Trümmergestein in seltenen, engen Schloten. Darin liegen Diamanten.
 	Blue-green breccia in rare, narrow pipes. Diamonds lie inside.
+# {0} MetalItems.UnitsPerPlate / Casting.UnitsPerNugget
+Blech|{0}
+	Sheet|{0}
+Den einfachen und den kleinen tritt man mit leerer Hand: rechte Taste gedrückt halten, der Deckel geht auf und ab.
+	The simple and the small ones are worked with an empty hand: hold the right mouse button and the lid goes up and down.
+Den großen treibt eine Achse an. Seine Welle geht quer durch, links und rechts von der Düse, so lassen sich mehrere hintereinander hängen.
+	The large ones are driven by an axle. Their shaft runs crosswise, left and right of the nozzle, so you can hang several in a row.
+Der einfache aus Fell und Stöcken geht schon ohne Metall. Ist er durchgetreten, reißt er und ist weg; wie viel er noch hält, steht da, wenn man ihn anschaut.
+	The simple ones made of hide and sticks need no metal at all. Once worn out, they tear and are gone. Look at them to see how much they can still take.
 # {0} System.Math.Ceiling(left):0
 Der Ofen brennt noch {0} Stunden.
 	The kiln keeps burning for {0} more hours.
@@ -83,11 +102,34 @@ Die Prospektierhacke
 	The Prospecting Pick
 Die Tür des Bienenkorbofens. Mit Umschalt + Rechtsklick sagt sie, wie es um den Ofen steht.
 	The door of the beehive kiln. Shift + right click tells you how the kiln is doing.
+# {0} Heat.BellowsBonus:0
+Ein Blasebalg gibt der Esse Wind: Sie wird {0} °C heißer und kommt doppelt so schnell auf Hitze. An Feuerstelle, Rennofen und Brennofen nützt er nichts.
+	Bellows give the forge air: it gets {0} °C hotter and heats up twice as fast. They do nothing for a campfire, bloomery or kiln.
+# {0} MetalItems.IngotsPerAnvil
+Ein Blech zählt nur einen Barren, auch wenn der Amboss zwei dafür brauchte: Das Walzwerk kommt mit einem aus. Einen ganzen Amboss zerlegt der Meißel in {0} Barren.
+	A sheet counts as only one ingot, even if the anvil needed two for it: the rolling mill gets by with one. The chisel breaks a whole anvil down into {0} ingots.
 Ein Brocken sind 5 Einheiten, ein Barren 100. Schwarzbronze ist das beste Werkzeug vor dem Eisen.
 	A nugget is 5 units, an ingot 100. Black bronze is the best tool metal before iron.
+# {0} Forging.IngotsPerChainRings * MetalItems.BitsPerIngot
+Ein Bund Kettenringe|{0}
+	A bundle of chain rings|{0}
+# {0} MetalItems.BitsPerIngot / Forging.PlateletsPerIngot
+Ein Bund Plättchen|{0}
+	A bundle of platelets|{0}
 # {0} OreSearch.Radius
 Ein Rechtsklick auf Fels oder Erz zählt alle Erzblöcke höchstens {0} Blöcke ringsum und nennt sie mit ihrer Menge: Spuren, wenig, einiges, viel, sehr viel oder riesige Mengen.
 	Right-clicking rock or ore counts every ore block within {0} blocks and names it with its amount: traces, little, some, much, very much or huge amounts.
+# {0} MetalItems.BitsPerIngot / Nails.PerIngot
+Ein Satz Nägel und Bänder|{0}
+	A set of nails and strips|{0}
+# {0} Blowing.AirPerStroke(crude):0, {1} Blowing.MostAir(crude):0, {2} Blowing.CrudeStrokes
+Einfacher|{0} Sekunden|{1} Sekunden|{2} Stöße
+	Simple|{0} seconds|{1} seconds|{2} strokes
+# {0} MetalItems.BitsPerIngot, {1} MetalItems.BitsPerIngot
+Eisen schmilzt in keinem Tiegel. {0} Stück Eisenbruch geben im Rennofen wieder eine Luppe, Meteoreisenbruch gleich einen Barren. {1} Stück Stahlbruch bündelt man im Raster zu Blasenstahl, den der Amboss verschweißt. Der Elektroofen schmilzt alle, auch Edelstahl.
+	Iron melts in no crucible. {0} iron bits make a bloom again in the bloomery, meteoric iron bits make an ingot right away. Bundle {1} steel bits in the grid into blister steel, which the anvil welds together. The electric furnace melts them all, stainless steel too.
+Eisen und Stahl
+	Iron and steel
 Elektrum
 	Electrum
 Elektrum: 10 Silber und 10 Gold.
@@ -121,8 +163,8 @@ Flussspatgestein
 # {0} Metals.Name(blend.Result), {1} Metals.Name(blend.Parts.First(p => !units.ContainsKey(p.Meta…
 Für {0} fehlt noch {1}.
 	{0} still needs {1}.
-Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Bisher ohne Verwendung.
-	Very rare in kimberlite, which runs deep into the earth in narrow pipes; needs an iron pickaxe. No use yet.
+Ganz selten in Kimberlit, der in engen Schloten tief in die Erde führt; braucht den Eisenpickel. Härter ist nichts: für Bohrkronen und Trennscheiben.
+	Very rare in kimberlite, which runs deep into the earth in narrow pipes; needs an iron pickaxe. Nothing is harder: for core bits and cutting discs.
 Gebrannt in der Brenngrube. Auf den Boden stellen und den Tiegel darüber ausgießen.
 	Fired in a pit kiln. Set it on the ground and pour the crucible into it.
 Gebrannt in der Brenngrube. Vier Steine und Mörtel geben zwei Schamottemauern.
@@ -138,12 +180,25 @@ Graphit
 	Graphite
 Graphitgestein
 	Graphite Rock
-Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Bisher ohne Verwendung.
-	Hard crystals in marble, peridotite, phyllite and slate. No use yet.
+Großer|solange die Welle läuft|–|unbegrenzt
+	Large|while the shaft turns|–|unlimited
+Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Im Pochwerk wird er zu Schleifkorn, für Schleifscheiben und Keramikplatten.
+	Hard crystals in marble, peridotite, phyllite and slate. The stamp mill crushes it to abrasive grit, for grinding discs and ceramic plates.
 Hartes Kieselgestein in Kalkstein und Kreide. Beim Abbauen bricht manchmal Feuerstein heraus.
 	Hard silica rock in limestone and chalk. Breaking it sometimes yields flint.
 Ilmeniterz
 	Ilmenite Ore
+# {0} Blowing.AirPerStroke(id):0, {1} Blowing.MostAir(id):0
+Im Raster aus Nägeln und Bändern, Leder und Brettern. Mit der Düse an eine Esse setzen und mit leerer Hand die rechte Taste halten: Jeder Stoß gibt {0} Sekunden Wind, auf Vorrat höchstens {1}. Er nutzt sich nicht ab.
+	In the grid from nails and strips, leather and boards. Place it with the nozzle at a forge and hold the right mouse button with an empty hand: each stroke gives {0} seconds of air, with at most {1} in store. It does not wear out.
+Im Raster aus Nägeln und Bändern, viel Leder und Brettern. Mit der Düse an eine Esse setzen und seine Welle, die quer durch ihn geht, an eine Achse hängen. Solange sie sich dreht, bekommt die Esse Wind, ohne dass jemand tritt.
+	In the grid from nails and strips, plenty of leather and boards. Place it with the nozzle at a forge and connect its shaft, which runs crosswise through it, to an axle. As long as it turns, the forge gets air without anyone working it.
+# {0} MetalItems.BitsPerIngot, {1} Smithing.MaxBlooms
+Im Rennofen mit Kamin, je Barren {0} Stück und ein Stück Holzkohle, höchstens {1} je Brand.
+	In a bloomery with a chimney, {0} pieces and one charcoal per ingot, at most {1} per firing.
+# {0} MetalItems.BitsPerIngot, {1} Smithing.MaxBlooms
+Im Rennofen mit Kamin, je Luppe {0} Stück und ein Stück Holzkohle, höchstens {1} je Brand.
+	In a bloomery with a chimney, {0} pieces and one charcoal per bloom, at most {1} per firing.
 In Basalt nahe der Oberfläche liegt vulkanisches Glas. Man klopft es wie Feuerstein.
 	Volcanic glass lies in basalt near the surface. It is knapped like flint.
 In der Gussform (Stielhammerkopf) aus zwei Barren gegossen oder am Amboss aus zwei Barren geschmiedet. Er ist der Kopf des Hammerwerks
@@ -155,8 +210,11 @@ Kalisalz in Kalkstein, Sandstein, Tonstein, Kreide und Konglomerat. Im Kochtopf 
 	Potash salt in limestone, sandstone, claystone, chalk and conglomerate. Boiled with water in a cooking pot it becomes potash.
 Keine Erzader in der Nähe.
 	No ore vein nearby.
-Klare grüne Kristalle aus Peridotit. Bisher ohne Verwendung.
-	Clear green crystals from peridotite. No use yet.
+Klare grüne Kristalle aus Peridotit. Färbt Glas im Elektroofen zu grünem Schweißglas.
+	Clear green crystals from peridotite. Tints glass into green welding glass in the electric furnace.
+# {0} Blowing.AirPerStroke(small):0, {1} Blowing.MostAir(small):0
+Kleiner|{0} Sekunden|{1} Sekunden|unbegrenzt
+	Small|{0} seconds|{1} seconds|unlimited
 Klinkermauer
 	Clinker brick wall
 # {0} Cooking.PotashPerSylvite, {1} Cooking.PotashPerSylvite
@@ -176,16 +234,16 @@ Lapislazuli
 	Lapis Lazuli
 Lapislazuligestein
 	Lapis Rock
-Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Bisher ohne Verwendung.
-	Crucible alloy: 40 to 50 % silver and 50 to 60 % tin. No use yet.
-Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Bisher ohne Verwendung.
-	Crucible alloy: 65 to 75 % copper and 25 to 35 % nickel. No use yet.
-Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Bisher ohne Verwendung.
-	Crucible alloy: 8 to 12 % copper and 88 to 92 % lead. No use yet.
-Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Bisher ohne Verwendung.
-	Crucible alloy: lead and tin, 45 to 55 % each. No use yet.
-Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Bisher ohne Verwendung.
-	Crucible alloy: silver and gold, 40 to 60 % each. No use yet.
+Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Hartlot, das Diamanten an Bohrkrone und Trennscheibe hält.
+	Crucible alloy: 40 to 50 % silver and 50 to 60 % tin. Hard solder that holds diamonds on core bit and cutting disc.
+Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Für Metallblöcke und als Fühlerdraht im Induktionsherd.
+	Crucible alloy: 65 to 75 % copper and 25 to 35 % nickel. For metal blocks and as sensor wire in the induction stove.
+Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Für Laternen, Möbel und genietete Blöcke.
+	Crucible alloy: 8 to 12 % copper and 88 to 92 % lead. For lanterns, furniture and riveted blocks.
+Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Lötet Steuerplatinen wie Zinn, ein Barren reicht länger.
+	Crucible alloy: lead and tin, 45 to 55 % each. Solders control boards like tin; one ingot lasts longer.
+Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Für Laternen und ihr Futter, auch für genietete Blöcke.
+	Crucible alloy: silver and gold, 40 to 60 % each. For lanterns and their lining, also for riveted blocks.
 Legierungen im Tiegel
 	Crucible Alloys
 Legierung|Zutaten
@@ -194,6 +252,8 @@ Loser Obsidian
 	Loose Obsidian
 Mehrere Metalle im Tiegel werden nur dann zu etwas, wenn die Anteile stimmen. Geschmolzen wird erst, wenn das heißeste Metall darin flüssig ist.
 	Several metals in a crucible only become something when the shares are right. Nothing melts until the hottest metal in it is liquid.
+Metallbruch
+	Metal bits
 # {0} OreMetals.MeteorPerIngot, {1} Smithing.MaxBlooms
 Meteoreisen kommt nicht in den Tiegel, sondern in den Rennofen mit Kamin: je Barren {0} Brocken und ein Stück Holzkohle, höchstens {1} je Brand.
 	Meteoric iron does not go into the crucible but into a bloomery with a chimney: {0} chunks and one piece of charcoal per ingot, at most {1} per firing.
@@ -205,6 +265,12 @@ Minerale und Edelsteine
 	Minerals and Gems
 Mit Bauxit und dem anderen im Herstellraster: Schamottesteine.
 	With bauxite and the other one in the crafting grid: refractory bricks.
+# {0} Metals.Name(m)
+Mit dem Meißel im Raster aus Barren, Blech, Nägeln, Kettenringen, Plättchen und angefangenen Schmiedestücken aus {0}.
+	With a chisel in the grid from ingots, sheets, nails, chain rings, platelets and started workpieces of {0}.
+# {0} Casting.UnitsPerNugget
+Mit dem Meißel im Raster wird aus denselben Teilen Metallbruch, jedes Stück so viel wert wie ein Erzbrocken: {0} Einheiten. So lassen sich auch kleine Mengen für eine Legierung abmessen.
+	With a chisel in the grid, the same parts become metal bits, each worth as much as an ore nugget: {0} units. That way you can measure out small amounts for an alloy too.
 Mit Hammer und Meißel aus drei Blöcken Andesit, Granit, Basalt oder Peridotit. Zwei nebeneinander sind das Herz des Zementationsofens.
 	From three blocks of andesite, granite, basalt or peridotite with hammer and chisel. Two side by side are the heart of the cementation furnace.
 Mit Hammer und Meißel aus einem Block Andesit, Granit, Basalt oder Peridotit und Kalk. Deckt den Steinsarg im Zementationsofen zu.
@@ -213,6 +279,8 @@ Molybdochalkos: 2 Kupfer und 18 Blei.
 	Molybdochalkos: 2 copper and 18 lead.
 Molybdochalkos|8–12 % Kupfer, 88–92 % Blei
 	Molybdochalkos|8–12 % copper, 88–92 % lead
+Neben eine Esse setzen. Er dreht die Düse selbst zu ihr; nur die Esse vor der Düse bekommt Wind.
+	Place it next to a forge. It turns its nozzle toward the forge by itself. Only the forge in front of the nozzle gets air.
 # {0} Heat.MeltPoint(Metal.Nickel):0
 Nickel schmilzt erst ab {0} °C, also mit Holzkohle und Gebläse.
 	Nickel only melts at {0} °C, so use charcoal and a blower.
@@ -267,8 +335,8 @@ Rohe Ziegel innen abstellen, unter jeden Rost {0} Stück Brennstoff legen, anzü
 # {0} tier
 Roher Schamottestein (Stufe {0})
 	Raw Refractory Brick (Tier {0})
-Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Bisher ohne Verwendung.
-	Pink manganese ore. Its crushed lumps come from claystone, sandstone, chalk, limestone, conglomerate, phyllite and slate. No use yet.
+Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Sein Mangan macht Stahl im Graphittiegel zu Manganstahl.
+	Pink manganese ore. Its crushed lumps come from claystone, sandstone, chalk, limestone, conglomerate, phyllite and slate. Its manganese turns steel into manganese steel in the graphite crucible.
 Rotbraunes Gestein dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland. Gibt Bauxit.
 	Red-brown rock just below the surface in limestone, claystone and sandstone country. Yields bauxite.
 Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Schiefer. Gibt roten Farbstoff.
@@ -293,8 +361,8 @@ Schweres grünes Gestein tief unter Basalt und Gneis. Hier liegen Olivin und Nic
 	Heavy green rock deep below basalt and gneiss. Olivine and nickel lie here.
 Seidig glänzender Schiefer in den Bergen von Schiefer und Gneis.
 	Silky shining slate in slate and gneiss mountains.
-Selten in Basalt, Peridotit, Tonstein, Kalkstein, Phyllit und Schiefer; braucht den Eisenpickel. Bisher ohne Verwendung.
-	Rare in basalt, peridotite, claystone, limestone, phyllite and slate; needs an iron pickaxe. No use yet.
+Selten in Basalt, Peridotit, Tonstein, Kalkstein, Phyllit und Schiefer; braucht den Eisenpickel. Sitzt als grüner Stein in einer Brosche.
+	Rare in basalt, peridotite, claystone, limestone, phyllite and slate; needs an iron pickaxe. Sits as a green stone in a brooch.
 Selten liegt irgendwo ein Krater mit Trümmerstein und in der Mitte ein paar Meteoritenblöcke. Im Rennofen geben zwei Brocken einen Barren, der sich wie Eisen schmieden lässt und länger hält.
 	Here and there lies a rare crater with breccia and a few meteorite blocks in the middle. In the bloomery two chunks make an ingot that is forged like iron and lasts longer.
 # {0} Heat.MeltPoint(Metal.Silver):0
@@ -326,6 +394,9 @@ So findet man die Ader neben dem Gang, ohne blind zu graben. Jede Suche nutzt di
 	This finds the vein beside your tunnel without blind digging. Each search wears the pick by one.
 Spuren
 	traces
+# {0} MetalItems.UnitsPerRod / Casting.UnitsPerNugget
+Stahlstange|{0}
+	Steel rod|{0}
 Steht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff 10, 20 oder 30 % länger; die schwächste Wand zählt.
 	If a cementation or blast furnace is built of refractory throughout, its fuel lasts 10, 20 or 30 % longer; the weakest wall counts.
 Steinsargdeckel
@@ -343,8 +414,13 @@ Sylvin
 	Sylvite
 Sylvingestein
 	Sylvite Rock
+Teil|Stück Bruch
+	Part|Bits
 Tiefer im Fels und in besonderen Gesteinen liegt mehr als Kupfer, Zinn und Eisen. Jedes hat seine Lieblingsgesteine, und die besten brauchen einen harten Pickel.
 	Deeper in the rock and in special stones lies more than copper, tin and iron. Each has its favorite rocks, and the best need a hard pickaxe.
+# {0} Heat.MeltPoint(m):0, {1} Casting.UnitsPerIngot
+Tiegel in Feuerstelle oder Esse, ab {0} °C; {1} Einheiten in die Barrenform gießen.
+	Crucible in a campfire or forge, from {0} °C. Pour {1} units into the ingot mold.
 # {0} Casting.UnitsPerIngot
 Tiegel in Feuerstelle oder Esse, {0} Einheiten in die Barrenform gießen.
 	Crucible in a fire pit or forge; pour {0} units into the ingot mold.
@@ -363,8 +439,8 @@ Unterteil des Stahlambosses
 	Steel anvil base
 Vier Schamottesteine und Mörtel geben zwei Schamottemauern.
 	Four refractory bricks and mortar make two refractory walls.
-Violette Würfel in Sedimentgestein. Bisher ohne Verwendung.
-	Violet cubes in sedimentary rock. No use yet.
+Violette Würfel in Sedimentgestein. Gemahlen ist er Flussmittel für Tiegelstahl und zum Hartlöten.
+	Violet cubes in sedimentary rock. Ground up, it is flux for crucible steel and for brazing.
 Vulkanisches Glas in Basalt nahe der Oberfläche, oft liegt es lose obenauf.
 	Volcanic glass in basalt near the surface, often lying loose on top.
 Weichlot
@@ -375,6 +451,8 @@ Weichlot|45–55 % Blei, 45–55 % Zinn
 	Lead solder|45–55 % lead, 45–55 % tin
 Wie weit sie in einer Welt reicht, bestimmt die Welteinstellung „Nahsuche nach Erz“.
 	How far it reaches in a world is set by the world setting “Ore node search”.
+Wieder einschmelzen
+	Melting down again
 # {0} Heat.MeltPoint(Metal.Bismuth):0
 Wismut schmilzt schon bei {0} °C.
 	Bismuth already melts at {0} °C.
@@ -421,3 +499,20 @@ Zu viel {0} für {1} ({2} %, gebraucht {3} bis {4} %).
 # {0} Metals.Name(metal), {1} Metals.Name(blend.Result), {2} share * 100:0.#, {3} min * 100:0, {4} max * 100:0
 Zu wenig {0} für {1} ({2} %, gebraucht {3} bis {4} %).
 	Too little {0} for {1} ({2} %, needs {3} to {4} %).
+# {0} from, {1} MetalItems.BitsPerIngot
+{0}Im Elektroofen geben {1} Stück einen Barren; im Raster gebündelt werden sie zu Blasenstahl für den Amboss.
+	{0}In the electric furnace {1} pieces make an ingot. Bundled in the grid they become blister steel for the anvil.
+# {0} from, {1} MetalItems.BitsPerIngot
+{0}Im Rennofen geben {1} Stück eine Luppe, im Elektroofen gleich einen Barren.
+	{0}In the bloomery {1} pieces make a bloom, in the electric furnace an ingot right away.
+# {0} from, {1} MetalItems.BitsPerIngot
+{0}Im Rennofen oder Elektroofen geben {1} Stück wieder einen Barren.
+	{0}In the bloomery or the electric furnace {1} pieces make an ingot again.
+# {0} from, {1} MetalItems.BitsPerIngot
+{0}Im Tiegel geben {1} Stück wieder einen Barren.
+	{0}In the crucible {1} pieces make an ingot again.
+# {0} from, {1} MetalItems.BitsPerIngot
+{0}Nur der Elektroofen ist heiß genug: {1} Stück geben wieder einen Barren.
+	{0}Only the electric furnace is hot enough: {1} pieces make an ingot again.
+Übriges Metall ist nicht verloren. Barren, Blech, Kettenringe, Plättchen, Nägel und angefangene Schmiedestücke aus allem, was im Tiegel schmilzt, kommen so, wie sie sind, wieder in den Tiegel. Fertige Werkzeuge, Werkzeugköpfe und Rüstungsteile nicht.
+	Leftover metal is not lost. Ingots, sheets, chain rings, platelets, nails and started workpieces of anything that melts in a crucible go back into the crucible just as they are. Finished tools, tool heads and armor parts do not.

@@ -113,7 +113,7 @@ public static class MarkRules
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
         if (ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard
-            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest)
+            or ContainerKind.Freezer or ContainerKind.Tank or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet)
             return Look(BlockRegistry.Get(id).Name.Split(" (")[0], MarkIcon.Chest); // „Kühlschrank (kühlt)“: Der Zustand gehört nicht in den Namen
         if (Angling.IsTrap(id)) return Look(BlockRegistry.Get(BlockIds.FishTrap).Name, MarkIcon.Water);
         // Paket Chemistry: Borax und Alaun, der lose Brocken steht für das Lager darunter

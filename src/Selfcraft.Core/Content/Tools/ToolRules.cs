@@ -15,6 +15,10 @@ public static class ToolRules
     /// <summary>Vintage Story: So viele Laubblöcke nimmt die Schere je Schnitt über den abgebauten hinaus höchstens mit.</summary>
     public const int ShearExtra = 5;
 
+    /// <summary>So viele Laubblöcke nimmt dieses Stück mit: die Schere fünf, die Heckenschere mit Akku den ganzen Würfel, alles andere keinen.</summary>
+    public static int ShearsTake(ItemStack held) =>
+        ToolItems.IsShears(held.Id) ? ShearExtra : held.Id == EpochIds.HedgeTrimmer && !ElectricItems.IsEmpty(held) ? EpochTools.HedgeExtra : 0;
+
     /// <summary>Vintage Story: Würmer holt man nur aus Acker und aus Boden, der mehr als karg ist (kein Torf).</summary>
     public static bool CanGrunt(ushort block) => Soil.IsFarmland(block) || Soil.GroundTier(block) > 0 && !BlockIds.IsPeat(block);
 

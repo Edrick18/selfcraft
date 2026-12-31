@@ -88,13 +88,20 @@ public partial class SignRenderer : Node3D
     private void Place(BlockPos pos, Label3D l)
     {
         ushort block = _client.World.IsLoaded(pos.X, pos.Y, pos.Z) ? _client.World.GetBlock(pos) : BlockIds.Air;
-        l.Visible = Signs.IsWritable(block);
+        l.Visible = Signs.IsWritable(block) || GardenIds.IsMailbox(block);
         if (!l.Visible) return;
         var (ink, scorch) = Look(block);
+        if (_client.SignPaints.TryGetValue(pos, out byte paint)) // Paket Handcraft: mit Pigment geschrieben, darum ein dunkler Rand
+        {
+            var (r, g, b) = WritingIds.PigmentColor(paint);
+            ink = Color.Color8(r, g, b);
+            scorch = new Color(ink.R * 0.3f, ink.G * 0.3f, ink.B * 0.3f, 0.6f);
+        }
         bool post = Signs.OnPost(block);
         float y = post ? (Signs.PostLow + Signs.PostHigh) / 2 : (Signs.WallLow + Signs.WallHigh) / 2, z = (post ? Signs.PostFront : Signs.WallFront) + 0.16f, yaw = 0;
         if (FurnishIds.IsWritten(block)) // Paket Furnish: Schildertruhe, Metalltafel
             (y, z, yaw) = (FurnishIds.IsLabelChest(block) ? 5.1f : 8, (FurnishIds.IsLabelChest(block) ? Models.LabelFront : Models.PlaqueFront) + 0.1f, -90 * FurnishIds.Facing(block));
+        else if (GardenIds.IsMailbox(block)) (y, z, yaw) = (8.6f, 13.98f, -90 * GardenIds.Facing(block)); // Paket Garden: Namensschild
         else yaw = Signs.Yaw(block);
         var turn = new Basis(Vector3.Up, Mathf.DegToRad(yaw));
         l.Transform = new Transform3D(turn, _renderer.ToLocal(pos) + new Vector3(0.5f, y / 16, 0.5f) + turn * new Vector3(0, 0, z / 16 - 0.5f));
@@ -107,10 +114,10 @@ public partial class SignRenderer : Node3D
 
     /// <summary>Farbe der Schrift und ihres Saums: auf Papier schwarze Tinte, in Metall eine dunkle Gravur mit hellem Grat.</summary>
     private static (Color Ink, Color Rim) Look(ushort block) =>
-        FurnishIds.IsLabelChest(block) ? (new Color(0.1f, 0.09f, 0.1f), new Color(0.1f, 0.09f, 0.1f, 0.12f))
+        FurnishIds.IsLabelChest(block) || GardenIds.IsMailbox(block) ? (new Color(0.1f, 0.09f, 0.1f), new Color(0.1f, 0.09f, 0.1f, 0.12f))
         : FurnishIds.IsPlaque(block) ? (new Color(0.07f, 0.06f, 0.06f), new Color(1, 0.98f, 0.92f, 0.28f)) : (Ink, Scorch);
 
     /// <summary>Wie viel Platz die Schrift hat, in Pixeln.</summary>
     private static (float Wide, float High) RoomOn(ushort block) =>
-        FurnishIds.IsLabelChest(block) ? (9.6f, 4.4f) : FurnishIds.IsPlaque(block) ? (11, 6.4f) : (Signs.TextWide, Signs.TextHigh);
+        GardenIds.IsMailbox(block) ? (5.2f, 1.5f) : FurnishIds.IsLabelChest(block) ? (9.6f, 4.4f) : FurnishIds.IsPlaque(block) ? (11, 6.4f) : (Signs.TextWide, Signs.TextHigh);
 }

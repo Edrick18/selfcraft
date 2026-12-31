@@ -32,6 +32,7 @@ public static class HandFed
     private static int Room(BlockContainer c, ushort item) => c.Kind != ContainerKind.Bloomery ? int.MaxValue : c.Lit ? 0
         : Ores.IsIronChunk(item) ? HearthView.FullOre - c.InputOf(ItemIds.IronOreChunk)
         : item == Content.OreIds.MeteorChunk ? HearthView.FullMeteor - c.InputOf(item)
+        : MetalItems.BloomeryScrap.Contains(item) ? HearthView.FullScrap - c.InputOf(item)
         : Content.GlazeIds.GlassFrom(item) != 0 ? HearthView.FullMelt(item) - c.InputOf(item)
         : HearthView.FullCoal - c.Slots[ContainerRules.FuelSlot].Count;
 
@@ -112,6 +113,8 @@ public static class HandFed
                 return HearthView.ForgeText(shown);
             case ContainerKind.Churn: // ohne Fenster: was darin ist und wie weit es gestampft ist
                 return Churning.Line(Churning.View(shown));
+            case ContainerKind.Bellows:
+                return Blowing.Line(block, Blowing.View(shown).Strokes);
             default:
                 return null;
         }

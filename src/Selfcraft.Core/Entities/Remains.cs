@@ -72,11 +72,12 @@ public static class Remains
     }
 
     /// <summary>Dasselbe für ein bestimmtes Tier: Ein Geweih tragen Hirsch, Rehbock und Elchbulle, beim Rentier auch die Kuh; große Tiere geben Sehnen und Horn (<see cref="Bowyer.Loot"/>).</summary>
-    public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng, double eaten = 0)
+    public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng, double eaten = 0, byte breed = 0, byte antlers = Content.Animals.AntlerGrowth.Full)
     {
         var result = RollDrops(def, nutrition, rng, variant, eaten);
         if (Livestock.IsYoungOf(def.Kind, variant)) return result; // ohne Geweih und Horn, die Sehnen sind noch zu dünn
-        if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && !def.Antlerless && (variant == Livestock.Male || def.FemaleAntlers)) result.Add(new ItemStack(ItemIds.Antler, 1));
+        if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && !def.Antlerless && (variant == Livestock.Male || def.FemaleAntlers) && antlers == Content.Animals.AntlerGrowth.Full)
+            result.Add(new ItemStack(Content.Animals.AntlerGrowth.ItemOf(def.Kind, breed), 1)); // im Bast taugt es noch nicht
         result.AddRange(Bowyer.Loot(def.Kind, variant));
         return result;
     }

@@ -51,7 +51,7 @@ public sealed partial class TimberworkPack
         LexiconPart.Recipes(OverlayItems.Moss, OverlayItems.Lichen, OverlayItems.Mold, OverlayItems.Grime, OverlayItems.Dust, OverlayItems.Rust, OverlayItems.PlasterOf(Dye.White), OverlayItems.TrackStamp),
         LexiconPart.Heading("Wieder abmachen"),
         LexiconPart.List("Zeichnungen, Schmutz, Staub, Erde, Kiesel und Fußspuren wischt ein Linksklick mit der leeren Hand weg.",
-            "Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken und Papier bekommt man dabei zurück und kann sie woanders ansetzen.",
+            "Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken, Papier und Lederbezüge bekommt man dabei zurück und kann sie woanders ansetzen.",
             "Ein Relief glättet nur der Meißel."),
         LexiconPart.Heading("Reliefs und geschnitzte Stämme"),
         LexiconPart.Text("Meißel in die Hand, Hammer in die Nebenhand: Umschalt und F öffnet die Reliefs, Rechtsklick schlägt das gewählte in einen vollen Block aus Stein. Es hat die Farbe des Gesteins. "

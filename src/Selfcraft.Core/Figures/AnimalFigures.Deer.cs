@@ -1,4 +1,5 @@
 using System.Numerics;
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.Entities;
 
 namespace Selfcraft.Core.Figures;
@@ -58,7 +59,7 @@ public static partial class AnimalFigures
     /// schwarzbraun auf hohen hellen Läufen, mit Buckel, langer überhängender Schnauze, Kinnbart und Schaufeln. Das Rentier trägt den Kopf tief, hat eine helle
     /// Mähne und breite Hufe, und auch die Kuh hat ein Geweih. Kitz und Rotwildkalb sind getupft, die Kälber von Elch und Rentier einfarbig.
     /// </summary>
-    private static Figure Deer(byte variant, byte breed, DeerLook look = DeerLook.Deer)
+    private static Figure Deer(byte variant, byte breed, DeerLook look = DeerLook.Deer, byte antlers = AntlerGrowth.Full, bool only = false, List<(Vector3, Vector3, Vector3, Vector3)>? solids = null)
     {
         bool elk = look == DeerLook.Elk, gazelle = look == DeerLook.Gazelle;
         bool stag = variant == Livestock.Male, fawn = Livestock.IsYoung(variant), roe = breed == 0 && !gazelle, red = breed == Breeds.RedDeer, moose = breed == Breeds.Moose, rein = breed == Breeds.Reindeer;
@@ -80,7 +81,7 @@ public static partial class AnimalFigures
 
         // Pelz und Bildpunkte so fein wie bei den Blöcken, auch an den Großen
         float grain = MathF.Max(1, shape.Size);
-        var b = new FigureBuilder { Texels = (int)MathF.Round(32 * grain) };
+        var b = new FigureBuilder { Texels = (int)MathF.Round(32 * grain), Muted = only };
         Vector3 Pelt(Vector3 c, Vector3 p, Vector3 n, Vector3 flow, float strength = 1) => Coat.Pelt(c, p * grain, n, flow, strength);
         // Die rauen Kleider von Wasserreh, Pudu, Taruka und Südandenhirsch zeigen einzelne helle Strähnen
         Vector3 Rough(Vector3 c, Vector3 p, Vector3 n, Vector3 flow) => water || pudu || taruca || guemal
@@ -331,15 +332,25 @@ public static partial class AnimalFigures
         });
 
         if (gazelle) { if (!fawn) GazelleHorns(b, stag, H, Horn); }
-        else if (elk) { if (stag) ElkAntlers(b, H, Horn); }
-        else if (stag && !water || rein && !fawn) Antlers(b, breed, stag, H, Horn);
+        else if (antlers != AntlerGrowth.None && (elk ? stag : stag && !water || rein && !fawn))
+        {
+            // im Bast ist das Geweih kürzer, rundlicher und dunkel behaart, und die Enden kommen erst nach und nach (Content/Animals)
+            b.Muted = false;
+            b.Solids = solids;
+            var velvet = AntlerGrowth.Velvety(antlers);
+            Vector3 Bast(Vector3 c, Vector3 p, float strength = 0.12f) => Coat.Grain(Coat.Mix(Coat.Rgb(0x54402F), Coat.Rgb(0x8B7257), Coat.Noise(p * grain, 22, 3)), p * grain, 0.22f);
+            Func<Vector3, Vector3, float, Vector3> paint = velvet ? Bast : Horn;
+            if (elk) ElkAntlers(b, antlers, H, paint);
+            else Antlers(b, breed, stag, antlers, H, paint);
+            b.Solids = null;
+        }
 
         float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : marsh ? 0.17f : 0.1f; // der hochbeinige Sumpfhirsch käme sonst nicht an den Boden
         return b.Build(new Gait(GaitKind.Walker)
         {
             LegLength = 0.8f * legs, Stride = 1.15f * legs, Graze = (Lowered(neck, poll, Grown(H(nose.X, nose.Y - 0.05f, nose.Z)), bend, sag), bend), GrazeDrop = sag,
             RunNeck = moose ? -0.2f : -0.35f, TailSwing = moose || roe ? 0.12f : 0.3f, TailRun = roe ? 0.3f : 0.9f, Flex = moose ? 0.06f : 0.1f,
-            Strike = gazelle ? StrikeKind.None : stag && !water && !pudu ? StrikeKind.Gore : StrikeKind.Kick, // ohne Geweih schlagen Hirsche mit den Vorderläufen; Gazellen fliehen nur
+            Strike = gazelle ? StrikeKind.None : stag && !water && !pudu && antlers == AntlerGrowth.Full ? StrikeKind.Gore : StrikeKind.Kick, // ohne Geweih schlagen Hirsche mit den Vorderläufen; Gazellen fliehen nur
         }, shape.Size * (fawn ? Livestock.Scale(variant) : stag ? 1 : 0.94f));
     }
 
@@ -355,12 +366,12 @@ public static partial class AnimalFigures
     });
 
     /// <summary>Wapiti: eine lange Stange, die weit nach hinten schwingt, mit Sprossen nach vorn und oben; unten braun, oben hell.</summary>
-    private static void ElkAntlers(FigureBuilder b, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => FigureBuilder.Both(s =>
+    private static void ElkAntlers(FigureBuilder b, byte stage, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => Grown(b, stage, h, (s, tines) =>
     {
         float low = h(0, 1.42f, 0).Y;
         Vector3 Paint(Vector3 p, Vector3 n) => horn(Coat.Mix(Coat.Rgb(0x55402A), Coat.Rgb(0xD2BF96), (p.Y - low) / 0.75f), p, 0.2f);
         Vector3 V(float x, float y, float z) => h(s * x, y, z);
-        void Tine(float thick, params Vector3[] at) => b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint);
+        void Tine(float thick, params Vector3[] at) { if (tines-- > 0) b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint); }
         b.Chain(Joint.Head, [V(0.045f, 1.42f, -0.575f), V(0.1f, 1.54f, -0.5f), V(0.2f, 1.7f, -0.37f), V(0.29f, 1.87f, -0.22f), V(0.33f, 2.03f, -0.07f), V(0.31f, 2.17f, 0.07f)],
             [0.056f, 0.049f, 0.043f, 0.037f, 0.028f], Paint);
         Tine(0.037f, V(0.064f, 1.47f, -0.56f), V(0.092f, 1.5f, -0.7f), V(0.1f, 1.59f, -0.81f));
@@ -382,8 +393,27 @@ public static partial class AnimalFigures
         return MathF.Asin(System.Math.Clamp((Over - neck.Y + sag) / MathF.Sqrt(m.Y * m.Y + m.Z * m.Z), -0.995f, 0.995f)) - MathF.Atan2(m.Y, -m.Z);
     }
 
+    /// <summary>
+    /// Baut das Geweih links und rechts so groß, wie es in dieser Stufe ist, um den Rosenstock geschrumpft; <paramref name="build"/> bekommt die Seite und
+    /// wie viele Enden schon da sind.
+    /// </summary>
+    private static void Grown(FigureBuilder b, byte stage, Func<float, float, float, Vector3> h, Action<int, int> build) => FigureBuilder.Both(s =>
+    {
+        var (size, thick, tines) = stage switch
+        {
+            AntlerGrowth.Buds => (0.34f, 2.1f, 0),
+            AntlerGrowth.Half => (0.62f, 1.5f, 2),
+            AntlerGrowth.Velvet => (0.93f, 1.22f, 99),
+            _ => (1f, 1f, 99),
+        };
+        b.ChainWidth = thick;
+        if (size == 1) build(s, tines);
+        else b.Scaled(h(s * 0.045f, 1.415f, -0.57f), size, () => build(s, tines));
+        b.ChainWidth = 1;
+    });
+
     /// <summary>Geweih je Rasse; <paramref name="h"/> setzt Stellen am Kopf des Bauplans um. Die Rentierkuh trägt ein kleines.</summary>
-    private static void Antlers(FigureBuilder b, byte breed, bool stag, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => FigureBuilder.Both(s =>
+    private static void Antlers(FigureBuilder b, byte breed, bool stag, byte stage, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => Grown(b, stage, h, (s, tines) =>
     {
         float low = h(0, 1.42f, 0).Y;
         var (brown, bone) = breed switch
@@ -397,7 +427,7 @@ public static partial class AnimalFigures
         float full = breed switch { Breeds.Moose => 0.3f, Breeds.Reindeer => 0.6f, Breeds.RedDeer or Breeds.Marsh or Breeds.Chital => 0.6f, Breeds.Whitetail or Breeds.Fallow => 0.45f, _ => 0.24f }; // ab dieser Höhe hell
         Vector3 Paint(Vector3 p, Vector3 n) => horn(Coat.Mix(brown, bone, (p.Y - low) / full), p, 0.2f);
         Vector3 V(float x, float y, float z) => h(s * x, y, z);
-        void Tine(float thick, params Vector3[] at) => b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint);
+        void Tine(float thick, params Vector3[] at) { if (tines-- > 0) b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint); }
 
         switch (breed)
         {
@@ -417,6 +447,7 @@ public static partial class AnimalFigures
                         Tine(0.043f - 0.003f * (i % 2), edge, edge + outward * tine * (0.8f + 0.4f * (i % 2)) + along * t * 0.12f + new Vector3(0, tine * 0.25f, 0));
                     }
                 }
+                if (stage == AntlerGrowth.Buds) break;
                 Palm(V(0.225f, 1.45f, -0.4f), new(s * 0.66f, 0.74f, 0.1f), new(s * -0.1f, 0.22f, 1), 0.26f, 0.36f, 0.036f, 5, 0.11f);
                 Palm(V(0.21f, 1.45f, -0.61f), new(s * 0.72f, 0.5f, -0.5f), new(s * -0.5f, 0.1f, -0.8f), 0.17f, 0.17f, 0.032f, 3, 0.09f);
                 break;
@@ -437,7 +468,7 @@ public static partial class AnimalFigures
                 if (stag && s < 0) // die Augsprosse ist nur auf einer Seite eine Schaufel
                 {
                     Tine(0.034f, V(0.035f, 1.43f, -0.57f), V(0.012f, 1.475f, -0.74f));
-                    b.Cuboid(Joint.Head, V(0.01f, 1.495f, -0.78f), new(0.011f, 0, 0), new(0, 0.07f, 0.02f), new(0, -0.016f, 0.056f), Paint);
+                    if (stage >= AntlerGrowth.Velvet) b.Cuboid(Joint.Head, V(0.01f, 1.495f, -0.78f), new(0.011f, 0, 0), new(0, 0.07f, 0.02f), new(0, -0.016f, 0.056f), Paint);
                 }
                 else Tine(t0 * 0.8f, V(0.04f, 1.43f, -0.58f), V(0.05f, 1.47f, -0.68f));
                 break;
@@ -502,6 +533,7 @@ public static partial class AnimalFigures
                 b.Chain(Joint.Head, [V(0.045f, 1.42f, -0.575f), V(0.1f, 1.55f, -0.53f), V(0.17f, 1.7f, -0.47f)], [0.048f, 0.04f], Paint);
                 Tine(0.03f, V(0.063f, 1.465f, -0.555f), V(0.09f, 1.51f, -0.68f), V(0.1f, 1.59f, -0.74f));
                 Tine(0.024f, V(0.11f, 1.575f, -0.523f), V(0.165f, 1.63f, -0.6f));
+                if (stage == AntlerGrowth.Buds) break;
                 b.Beam(Joint.Head, V(0.163f, 1.68f, -0.476f), V(0.203f, 1.8f, -0.45f), 0.036f, 0.034f, 0.028f, Paint);
                 b.Beam(Joint.Head, V(0.196f, 1.775f, -0.455f), V(0.238f, 1.895f, -0.433f), 0.027f, 0.07f, 0.05f, Paint);
                 b.Beam(Joint.Head, V(0.232f, 1.875f, -0.437f), V(0.262f, 1.975f, -0.421f), 0.019f, 0.092f, 0.066f, Paint);

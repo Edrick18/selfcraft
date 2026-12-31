@@ -77,6 +77,9 @@ public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, 
 
     public IReadOnlyList<Wire> WiresAt(BlockPos p) => Wires.At(p);
 
+    /// <summary>Freie Stützbalken zwischen zwei Punkten (Content/Handcraft).</summary>
+    public Content.BeamMap Beams { get; } = new();
+
     protected readonly Dictionary<ChunkPos, Chunk> Chunks = new();
 
     public int Count => Chunks.Count;

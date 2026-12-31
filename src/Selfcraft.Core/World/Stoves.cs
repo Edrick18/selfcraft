@@ -7,7 +7,7 @@ namespace Selfcraft.Core.World;
 /// brennend (2 Kennungen); mit Richtung (<see cref="Faced"/>) vier kalte (Norden, Osten, Süden, Westen), dann vier brennende
 /// (8 Kennungen). Glut sieht aus wie kalt: Den Zustand führt der Behälter (<see cref="BlockContainer.Timer"/>).
 /// </summary>
-/// <param name="Epoch">1 Kupfer, 2 Bronze, 3 Eisen, 4 Mechanik, 5 Industrie, 6 Strom.</param>
+/// <param name="Epoch">1 Kupfer, 2 Bronze, 3 Eisen, 4 Mechanik, 5 Industrie, 6 Strom, 7 Moderne.</param>
 /// <param name="CookSpeed">So viel schneller als die Feuerstelle: für beide Töpfe und das Braten.</param>
 /// <param name="FuelLasts">So viel länger hält der Brennstoff: Der Abbrand wird dadurch geteilt, auch der im Leerlauf.</param>
 /// <param name="Pots">Kochstellen (1 oder 2), jede mit eigenem Topf und eigenem Fortschritt.</param>
@@ -38,6 +38,15 @@ public sealed record StoveKind(string Key, string Name, int Epoch, bool Faced, d
     /// <summary>Strom: kein Feuer und kein Dampf; heiß, solange genug Strom ankommt.</summary>
     public bool Electric => Epoch >= 6;
 
+    /// <summary>Elektroherd und Induktionsherd holen ohne Leitung aus jedem Vorrat, der höchstens so viele Blöcke entfernt steht.</summary>
+    public int PantryReach { get; init; } = Stoves.PantryReach;
+
+    /// <summary>Strombedarf je Topf, der kocht, in Watt.</summary>
+    public double WattsPerPot { get; init; } = Electrics.StoveWattsPerPot;
+
+    /// <summary>Moderne: Das Magnetfeld heizt den Topf selbst. Sofort heiß, und Fertiges bleibt warm und frisch, solange Strom anliegt.</summary>
+    public bool Induction => Epoch >= 7;
+
     /// <summary>Hat der Herd ein eigenes Feuer (und damit Brennstoff, Glut und Rauch)?</summary>
     public bool HasFire => !Steam && !Electric;
 
@@ -51,7 +60,7 @@ public sealed record StoveKind(string Key, string Name, int Epoch, bool Faced, d
 ///
 /// <para>Jede Epoche bringt eine neue Fähigkeit und behält die früheren: längerer Brennstoff (Lehmherd), zwei Töpfe (Zweilochherd),
 /// geschlossen und das Haus heizend (Gemauerter Herd), von allein aus der Kiste daneben (Bratenwender an der Welle), ohne eigenes
-/// Feuer unter Dampf (Dampfherd), aus allen Vorräten in der Nähe (Elektroherd). Gebacken wird nur im Lehmbackofen.</para>
+/// Feuer unter Dampf (Dampfherd), aus allen Vorräten in der Nähe (Elektroherd), doppelt so schnell und ohne Anheizen (Induktionsherd). Gebacken wird nur im Lehmbackofen.</para>
 ///
 /// <para><b>Felder</b> (<see cref="SlotCount"/> = 14, bei jedem Herd gleich; was er nicht hat, ist versteckt und nimmt nichts an,
 /// siehe <see cref="UsesSlot"/>):
@@ -73,6 +82,8 @@ public sealed record StoveKind(string Key, string Name, int Epoch, bool Faced, d
 /// </summary>
 public static class Stoves
 {
+    public const string InductionKey = "induction_range";
+
     public static readonly StoveKind[] Kinds = Number(
     [
         new("clay_hearth", "Lehmherd", 1, true, 1, 2, 1, 6, 3, 90, false),
@@ -81,6 +92,7 @@ public static class Stoves
         new("jack_range", "Herd mit Bratenwender", 4, true, 1, 2, 2, 6, 8, 180, true),
         new("kitchen_range", "Dampfherd", 5, true, 1, 2, 2, 6, 0, 150, true),
         new("electric_range", "Elektroherd", 6, true, 1, 2, 2, 6, 0, 150, true),
+        new(InductionKey, "Induktionsherd", 7, true, 2, 2, 2, 6, 0, 40, true) { PantryReach = 16, WattsPerPot = 80 },
     ]);
 
     private static StoveKind[] Number(StoveKind[] kinds)
@@ -88,8 +100,8 @@ public static class Stoves
         int next = BlockIds.StoveFrom;
         for (int i = 0; i < kinds.Length; i++)
         {
-            // Der Elektroherd liegt bei den übrigen Strom-Blöcken in der zweiten Reihe
-            kinds[i] = kinds[i] with { First = kinds[i].Electric ? BlockIds.ElectricStove : (ushort)next, Index = i };
+            // Der Elektroherd liegt bei den übrigen Strom-Blöcken in der zweiten Reihe, der Induktionsherd im Paket Epochs
+            kinds[i] = kinds[i] with { First = kinds[i].Induction ? Content.EpochIds.Induction : kinds[i].Electric ? BlockIds.ElectricStove : (ushort)next, Index = i };
             if (!kinds[i].Electric) next += kinds[i].Variants;
         }
         return kinds;
@@ -107,12 +119,21 @@ public static class Stoves
     /// <summary>So heiß ist der Dampfherd unter Dampf und der Elektroherd mit Strom (genug für jeden Topf; Teig und Kalk bräuchten mehr).</summary>
     public const double SteamTemperature = 150;
 
-    public static bool Is(ushort id) => id >= BlockIds.StoveFrom && id < BlockIds.StoveEnd || Electrics.PartOf(id) == ElectricPart.Stove;
+    /// <summary>
+    /// Offene Kamine (Paket House): Feuerstelle im Wohnzimmer mit einem Topfplatz, sie wärmt das ganze Haus. Eigene Liste, damit die Leiter der sechs Herde bleibt, wie sie ist.
+    /// Vorläufig von Claude: hält den Brennstoff wie die offene Feuerstelle, der gemauerte Rücken glimmt fünf Stunden nach.
+    /// </summary>
+    public static readonly StoveKind[] Hearths = [.. Content.HouseIds.Hearths.Select((h, i) =>
+        new StoveKind(h.Key, h.Name, 3, true, 1, 1, 1, 6, 5, 150, false) { First = Content.HouseIds.Make(Content.HousePart.Fireplace, i), Index = Kinds.Length })];
+
+    public static bool Is(ushort id) => id >= BlockIds.StoveFrom && id < BlockIds.StoveEnd || Content.HouseIds.IsFireplace(id) || Electrics.PartOf(id) == ElectricPart.Stove;
 
     public static StoveKind? Of(ushort id)
     {
         if (!Is(id)) return null;
         foreach (var k in Kinds)
+            if (id >= k.First && id < k.First + k.Variants) return k;
+        foreach (var k in Hearths)
             if (id >= k.First && id < k.First + k.Variants) return k;
         return null;
     }

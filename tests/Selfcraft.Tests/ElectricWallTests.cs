@@ -39,7 +39,7 @@ public static class ElectricWallTests
     [Test]
     public static void CoversCloseARoomAndDoNothingElse()
     {
-        foreach (ushort m in Chiseled.Materials) Assert.True(Constructs.CanCover(m), Name(m) + " lässt sich meißeln, also auch einsetzen");
+        foreach (ushort m in Chiseled.Materials.Except(MoreCuts.Materials)) Assert.True(Constructs.CanCover(m), Name(m) + " lässt sich meißeln, also auch einsetzen");
         foreach (ushort id in (ushort[])[Soil.Dirt(2), BlockIds.LogPlaced, BlockIds.WattleDaub]) Assert.True(Constructs.CanCover(id), Name(id));
         foreach (var def in BlockRegistry.All.Where(d => Constructs.CanCover(d.Id)))
         {

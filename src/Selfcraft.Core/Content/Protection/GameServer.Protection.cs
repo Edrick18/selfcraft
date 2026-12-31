@@ -40,6 +40,8 @@ public sealed partial class GameServer
         if (FurnishIds.IsDummyTop(b)) return pos.Offset(0, -1, 0);
         if (Hangings.Is(b)) return Hangings.Group(pos, b).First().Pos; // jeder Teil des Bilds gehört zum ersten
         if (HomeIds.IsCarpet(b)) return Carpets.Group(pos, b).First().Pos;
+        if (HouseIds.Is(b)) return HouseIds.Group(pos, b).First().Pos;
+        if (GardenIds.IsUpperHalf(b)) return pos.Offset(0, -1, 0); // Paket Garden: Brunnen, Sonnenschirm
         if (Stainless.IsFreezerRight(b)) return Stainless.FreezerOther(pos, b);
         if (Decor.IsWidePicture(b) && Decor.OtherHalf(pos, b) is var half && Decor.IsWidePicture(_world.GetBlock(half)))
             return (half.X, half.Z).CompareTo((pos.X, pos.Z)) < 0 ? half : pos;
@@ -271,6 +273,7 @@ public sealed partial class GameServer
         if (Doors.IsDoor(id)) UseDoor(s, pos, id);
         else if (Gates.Is(id)) UseGate(s, pos, id);
         else if (BigGates.Is(id)) UseBigGate(s, pos);
+        else if (Content.GardenIds.IsMailbox(id)) UseContainer(s, pos); // einwerfen darf jeder, den Rest regelt der Briefkasten
         else if (!ClaimAllows(s, pos, ClaimRight.Use)) return;
         else if (id is BlockIds.Lever or BlockIds.LeverOn) UseLever(s, pos, id);
         else if (Electrics.PartOf(id) == ElectricPart.Switch) TogglePowerSwitch(pos, id);

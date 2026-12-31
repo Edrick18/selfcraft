@@ -103,7 +103,7 @@ public static partial class Models
                 break;
             case BlockIds.Bellows:
                 // fester Teil: Bodenbrett, unterer Lederwulst und Düse (lokal +Z, zum Feuer); Leder und Deckbrett atmen im Drehteil-Zeichner (BellowsLid)
-                local = SteamBellowsBody(); // Models.Steam
+                local = CrudeBellowsBody(); // Models.Bellows
                 break;
             default:
                 return null;
@@ -113,7 +113,7 @@ public static partial class Models
     }
 
     /// <summary>Teil 5: der bewegte Teil des Blasebalgs (Leder und Deckbrett, Gelenk an der Düse), im lokalen Rahmen.</summary>
-    public static readonly DrivenPart BellowsLid = SteamBellowsLid(); // Models.Steam
+    public static readonly DrivenPart BellowsLid = CrudeBellowsLid(); // Models.Bellows
 
     private static ModelBox Ring(int axis, int u, int v, float face, bool plus, float u0, float u1, float v0, float v1)
     {

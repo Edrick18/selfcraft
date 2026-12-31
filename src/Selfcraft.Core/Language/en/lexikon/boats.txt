@@ -77,8 +77,8 @@ Floß und nackter Kiel: Ein Linksklick hebt sie auf.
 # {0} ItemRegistry.Get(ItemIds.CrankSaw).Name, {1} ItemRegistry.Get(ItemIds.Chainsaw).Name
 Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {0} oder {1}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.
 	Anything that has already been built on you take apart with a saw (handsaw, {0} or {1}) and a left-click. You get back the keel and every part.
-Es darf niemand darin sitzen, und der Laderaum muss leer sein.
-	Nobody may be sitting in it, and the hold must be empty.
+Es darf niemand darin sitzen, der Laderaum und alle Truhen müssen leer sein, und kein Tier darf mehr angebunden sein.
+	Nobody may be sitting in it, the hold and all chests must be empty, and no animal may still be tied up aboard.
 der einfachste Weg über einen Fluss. Langsam, aber gleich fertig und überall zusammengepackt.
 	the simplest way across a river. Slow, but ready at once and packed up anywhere.
 wendig und flott, für zwei. Gut für schmale Flüsse und kleine Seen.

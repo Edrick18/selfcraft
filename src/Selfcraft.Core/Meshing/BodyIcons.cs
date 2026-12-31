@@ -48,6 +48,7 @@ public static class BodyIcons
     {
         if (WoodVariants.Of(id) > 0) return Is(id) ? WoodVariants.Like(id, Subject(WoodVariants.Oak(id))) : (ushort)0; // wie in Eiche, im eigenen Holz
         if (Clays.Of(id) > 0) return Clays.Like(id, Subject(Clays.Base(id))); // farbige Keramik ebenso
+        if (Content.SnuffedLamps.Is(id)) return Subject(Content.SnuffedLamps.Lit(id));
         if (Lanterns.Has(id)) return Lamps.Of(id)!.First; // angebracht wie stehend, im eigenen Metall
         if (BigGates.Is(id)) return BigGates.Item(BigGates.WoodOf(id), BigGates.IsHinge(id) ? BigGates.SizeOf(id) : GateSize.Square); // das ganze Tor (ein Teil weiß seine Größe nicht: BigGates.Seen)
         if (id != BlockIds.Construct && Chiseled.Is(id)) return Subject(Chiseled.MaterialOf(id));

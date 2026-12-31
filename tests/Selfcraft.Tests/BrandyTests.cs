@@ -16,8 +16,8 @@ public static class BrandyTests
     public static void EveryFruitWineHasItsBrandy()
     {
         var wines = Drinks.All.Where(d => d.Distils != 0 && d.Liquid != ItemIds.BeerLiquid).ToList();
-        Assert.Equal(12, wines.Count, "je Obstwein ein Brand");
-        Assert.Equal(12, wines.Select(d => d.Distils).Distinct().Count(), "jeder seinen eigenen");
+        Assert.Equal(18, wines.Count, "je Obstwein ein Brand, dazu Met und die fünf Biere aus Mehl");
+        Assert.Equal(18, wines.Select(d => d.Distils).Distinct().Count(), "jeder seinen eigenen");
         Assert.Equal(ItemIds.VodkaLiquid, Drinks.ByLiquid(ItemIds.BeerLiquid)!.Distils, "Bier gibt weiter Wodka");
         foreach (var wine in wines)
         {

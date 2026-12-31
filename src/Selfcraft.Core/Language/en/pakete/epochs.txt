@@ -1,0 +1,372 @@
+Akku-Kernbohrer
+	Cordless core drill
+Akkublock
+	Battery pack
+Akkublöcke, Schutzgewebe, Funktionsstoff, Sohlen, Stiefel und Arbeitshandschuhe brauchen Gummi.
+	Battery packs, ballistic fabric, membrane fabric, soles, boots and work gloves need rubber.
+Akkugeräte
+	Cordless tools
+Akkuschrauber
+	Cordless driver
+Akkuspaten
+	Cordless spade
+Alltag
+	Everyday wear
+# {0} Soldering.PointsOf(OreIds.LeadSolder) / Soldering.PointsPerB…
+Am Lötplatz und im Lötautomaten statt Zinn: Ein Barren reicht für {0} Platinen
+	At the soldering table and in the soldering machine instead of tin: one ingot is enough for {0} circuit boards
+Anzughose
+	Suit trousers
+Arbeitshandschuhe
+	Work gloves
+Arbeitsjacke
+	Work jacket
+Aus Graphit und Feuerton einen Tiegel formen und in der Brenngrube brennen.
+	Shape a crucible from graphite and fire clay and fire it in the pit kiln.
+Bauhelm
+	Hard hat
+Baustelle
+	Building site
+Beanie
+	=
+Bei 1300 °C ausschmelzen, über Holzkohle, Koks oder Anthrazit, später im Elektroofen.
+	Melt it at 1300 °C, over charcoal, coke or anthracite, later in the electric furnace.
+Beschickten Graphittiegel über Holzkohle, Koks oder Anthrazit bei 1300 °C ausschmelzen, später im Elektroofen
+	Melt a charged graphite crucible at 1300 °C over charcoal, coke or anthracite, later in the electric furnace
+Beschickter Graphittiegel
+	Charged graphite crucible
+# {0} CoreDepth
+bohrt mit einer Diamantbohrkrone im Gepäck {0} Blöcke weiter geradeaus durch jedes gewachsene Gestein und Erz, auch wenn die Art wechselt
+	with a diamond core bit in your inventory, bores {0} blocks further straight ahead through any natural rock and ore, even where the kind changes
+Büro
+	Office
+Cargohose
+	Cargo trousers
+Das Gummiförderband läuft doppelt so schnell wie das hölzerne und darf doppelt so lang sein.
+	The rubber conveyor belt runs twice as fast as the wooden one and may be twice as long.
+Daunenjacke
+	Down jacket
+Den Graphittiegel mit dem Hammer zerschlagen und den Block zu Blech schlagen. Manganstahl wird unter jedem Schlag härter
+	Smash the graphite crucible with a hammer and beat the block into sheet. Manganese steel gets harder with every blow
+# {0} PlatesPerCrucible
+Den Tiegel mit {0} Stahlbarren, Rhodochrosit für das Mangan und Flussmittel beschicken.
+	Charge the crucible with {0} steel ingots, rhodochrosite for the manganese, and flux.
+Der Akku in jedem Akkugerät
+	The battery in every cordless tool
+Der Akku ist leer.
+	The battery is empty.
+# {0} HolesPerCrown
+Der Akku-Kernbohrer braucht sie auf, eine reicht für {0} Blöcke
+	The cordless core drill wears them out; one lasts for {0} blocks
+# {0} CutsPerDisc
+Der Winkelschleifer braucht sie auf, eine reicht für {0} Schnitte
+	The angle grinder wears them out; one lasts for {0} cuts
+Diamantbohrkrone
+	Diamond core bit
+Diamanten gibt das Pochwerk als Staub zurück, je Stein vier. Silberlot hält sie auf dem Stahl von Trennscheibe und Bohrkrone.
+	The stamp mill turns diamonds into dust, four per stone. Silver solder holds them on the steel of cutting disc and core bit.
+Diamanten im Pochwerk zerstoßen, je Stein vier
+	Crush diamonds in the stamp mill, four per stone
+Diamantstaub
+	Diamond dust
+Diamanttrennscheibe
+	Diamond cutting disc
+Dickes Spaltleder direkt über der Kleidung. Gegen Zähne und Klingen hilft es wenig.
+	Thick split leather worn right over the clothes. It helps little against teeth and blades.
+Die Mischung braucht nur 150 °C, jede Feuerstelle genügt.
+	The compound needs only 150 °C; any campfire will do.
+Die seltenen Minerale haben ihren Platz in den späten Epochen.
+	The rare minerals have their place in the late ages.
+Diese Stücke nehmen im Fass jede Farbe an, wie die Leinenkleider. Aus gefärbtem Leinen genäht sind sie gleich farbig:
+	These pieces take any color in the barrel, like linen clothes. Sewn from dyed linen, they are colored right away:
+Drei Rüstungen für die späten Epochen. Keine ist einfach besser als Stahl, jede kann etwas, das die anderen nicht können.
+	Three suits of armor for the late ages. None is simply better than steel; each can do something the others cannot.
+# {0} Percent(ArmorParts.WeldingHolds)
+Ein voller Satz hält {0} von Feuer, Lava, Glut, heißen Quellen und Blitz ab.
+	A full set keeps off {0} of the harm from fire, lava, embers, hot springs and lightning.
+# {0} Percent(ArmorParts.SplinterHolds)
+Ein voller Satz hält {0} von Sprengungen und Steinschlag ab.
+	A full set keeps off {0} of the harm from blasts and falling rock.
+# {0} CutsPerDisc, {1} CutsPerDiamondDisc, {2} HolesPerCrown
+Eine Schleifscheibe reicht für {0} Schnitte, eine Diamanttrennscheibe für {1}, eine Bohrkrone für {2} Blöcke.
+	A grinding disc lasts for {0} cuts, a diamond cutting disc for {1}, a core bit for {2} blocks.
+Ellbogenschützer
+	Elbow pads
+Farben
+	Colors
+Fehlt ein Teil, zählt der Vorteil nur für die Stellen, die bedeckt sind. Abgenutzte Teile flickst du am Rüstungsständer.
+	If a piece is missing, the advantage only counts for the spots that are covered. Worn pieces are mended at the armor stand.
+Flussmittel
+	Flux
+Flussspat in der Mühle oder im Pochwerk mahlen
+	Grind fluorite in the mill or the stamp mill
+Flussspat in der Mühle oder im Pochwerk zu Flussmittel mahlen: Es hält die Schmelze dünn und bindet die Schlacke.
+	Grind fluorite into flux in the mill or the stamp mill: it keeps the melt thin and binds the slag.
+Freischneider
+	Brushcutter
+Funktionsstoff
+	Membrane fabric
+Färbt Glas im Elektroofen zu Schweißglas
+	Tints glass into welding glass in the electric furnace
+Für Akkublöcke
+	For battery packs
+Ganzer Satz: Kugeln richten nur halb so viel aus. Stört beim Zielen nicht
+	Full set: bullets do only half as much. Does not disturb your aim
+# {0} WeldingHolds * 100:0
+Ganzer Satz: {0} % weniger Schaden durch Feuer, Lava, Glut und Blitz
+	Full set: {0}% less damage from fire, lava, embers and lightning
+# {0} SplinterHolds * 100:0
+Ganzer Satz: {0} % weniger Schaden durch Sprengung und Steinschlag
+	Full set: {0}% less damage from blasts and falling rock
+Gefechtshelm
+	Combat helmet
+Gehörschützer
+	Ear defenders
+Gemahlen ist er Flussmittel für Tiegelstahl und zum Hartlöten
+	Ground up, it is flux for crucible steel and for brazing
+Gerät|Schläge je Ladung
+	Tool|Blows per charge
+Gibt im Graphittiegel dem Stahl das Mangan: Manganstahl
+	Gives steel its manganese in the graphite crucible: manganese steel
+Glasscheibe mit einem Peridot im Elektroofen. Das grüne Glas hält das grelle Licht des Lichtbogens ab
+	A glass pane with a peridot in the electric furnace. The green glass keeps out the glare of the arc
+Grabenschienen
+	Trench greaves
+Graphittiegel
+	Graphite crucible
+Graphittiegel mit Manganstahl
+	Graphite crucible of manganese steel
+gräbt Erde, Sand, Kies und Schnee, immer eine Fläche von 3 × 3 Blöcken auf einmal. Acker lässt er liegen
+	digs soil, sand, gravel and snow, always a face of 3 × 3 blocks at once. It leaves farmland alone
+Gummi
+	Rubber
+Gummi ist zäh, dicht und leitet keinen Strom. Es kommt von den Lianen des Regenwalds, später aus dem Elektroofen.
+	Rubber is tough, tight and does not conduct electricity. It comes from the lianas of the rainforest, later from the electric furnace.
+Gummistiefel
+	Rubber boots
+Hartlot: hält Diamanten an Bohrkrone und Trennscheibe
+	Hard solder: holds diamonds on core bit and cutting disc
+Heckenschere
+	Hedge trimmer
+Hält Regen ab und lässt Dampf hinaus: für Regenjacke und Steppjacke
+	Keeps rain out and lets steam escape: for the rain jacket and the down jacket
+Härter ist nichts: für Bohrkronen und, zerstoßen, für Trennscheiben
+	Nothing is harder: for core bits and, crushed, for cutting discs
+Im Pochwerk zu Schleifkorn, für Schleifscheiben und Keramikplatten
+	Crushed to abrasive grit in the stamp mill, for grinding discs and ceramic plates
+# {0} VinesPerRubber
+Im Wasserfass gibt der Milchsaft von je {0} Strängen einen Rohkautschuk
+	In a water barrel, the milky sap of every {0} strands gives one raw rubber
+Induktionsherd (an)
+	Induction stove (on)
+Industrie: Splitterschutz
+	Industry: splinter armor
+Jeans
+	=
+Jogginghose
+	Joggers
+Kalte Tage
+	Cold days
+Kapuzenpullover
+	Hoodie
+Karohemd
+	Checked shirt
+Kautschukmischung
+	Rubber compound
+Kautschukmischung über der Feuerstelle oder im Elektroofen erhitzen
+	Heat rubber compound over the campfire or in the electric furnace
+Keramik und Schweißglas
+	Ceramics and welding glass
+Keramikplatte
+	Ceramic plate
+Klarsichtvisier
+	Clear visor
+Knieschützer
+	Knee pads
+Korund im Pochwerk zerstoßen
+	Crush corundum in the stamp mill
+Korund ist zu hart für Mühlsteine. Das Pochwerk zerstößt ihn zu Schleifkorn.
+	Corundum is too hard for millstones. The stamp mill crushes it to abrasive grit.
+Krawatte
+	Tie
+Kunstkautschuk macht der Elektroofen aus 2 Anthrazit und 1 Kalk, je Schmelze 3 Stück.
+	The electric furnace makes synthetic rubber from 2 anthracite and 1 lime, 3 pieces per melt.
+Kurze Hose
+	Shorts
+Laborkittel
+	Lab coat
+Latzhose
+	Dungarees
+Lederjacke
+	Leather jacket
+# {0} VinesPerRubber, {1} RubberHours:0
+Lianen abschneiden und je {0} Stränge mit 1 l Wasser ins Fass legen. Nach {1} Spielstunden ist der Milchsaft zu Rohkautschuk geronnen.
+	Cut lianas and put {0} strands per 1 l of water into the barrel. After {1} game hours the milky sap has curdled into raw rubber.
+löst Maschinen, Geräte, Leitungen, Bänder, Möbel und Türen sofort. Mit Schleichen und Rechtsklick dreht er sie an Ort und Stelle
+	takes machines, devices, pipes and cables, belts, furniture and doors off at once. Sneak and right-click to turn them on the spot
+Manganstahl aus dem Graphittiegel
+	Manganese steel from the graphite crucible
+Manganstahlblech
+	Manganese steel sheet
+# {0} VinesPerRubber
+Milchsaft aus Lianen: je {0} Lianenstränge und 1 l Wasser im Fass, nach einem Tag geronnen. In der Moderne auch aus Anthrazit und Kalk im Elektroofen
+	Milky sap from lianas: {0} liana strands per 1 l of water in the barrel, curdled after a day. In the Modern Age also from anthracite and lime in the electric furnace
+# {0} PlatesPerCrucible
+Mit dem Hammer zerschlagen: Der Tiegel ist verloren, {0} Manganstahlbleche bleiben.
+	Smash it with a hammer: the crucible is lost, {0} manganese steel sheets remain.
+Mit einem Peridot färbt er eine Glasscheibe zu grünem Schweißglas.
+	With a peridot it tints a glass pane into green welding glass.
+Mit Feuerton zu einem Graphittiegel, der die Hitze von flüssigem Stahl aushält
+	With fire clay, for a graphite crucible that withstands the heat of molten steel
+Mit Kunstfaser, Gummi und Funktionsstoff kommt eine neue Garderobe. Genäht wird sie im Raster mit dem Nähzeug.
+	Synthetic fiber, rubber and membrane fabric bring a new wardrobe. It is sewn in the crafting grid with the sewing kit.
+Mit Schleichen nimmt jedes nur den Block, auf den du zielst.
+	While you sneak, each takes only the block you are aiming at.
+Moderne Kleidung
+	Modern clothing
+Moderne: Schutzweste
+	Modern Age: body armor
+# {0} BrushReach
+mäht Gras, Schilf und reife Feldfrüchte {0} Blöcke weit um den Treffer. Was noch wächst, bleibt stehen
+	mows grass, reeds and ripe crops up to {0} blocks around the hit. Whatever is still growing is left standing
+Oberarmschutz
+	Upper arm guards
+Oberhemd
+	Dress shirt
+Oberschenkelschutz
+	Thigh guards
+Plattenweste
+	Plate carrier
+Pullover
+	Sweater
+Regenjacke
+	Rain jacket
+Reißfest: für Schutzwesten und ihre Polster
+	Tear-proof: for body armor and its padding
+Rohe Keramikplatte
+	Raw ceramic plate
+Rohe Keramikplatte im Elektroofen brennen
+	Fire a raw ceramic plate in the electric furnace
+Rohe Keramikplatten aus Schleifkorn und Feuerton brennt nur der Elektroofen.
+	Raw ceramic plates of abrasive grit and fire clay can only be fired in the electric furnace.
+Rohkautschuk
+	Raw rubber
+Rohkautschuk mit Schwefelpulver und Holzkohle verknetet. Erst die Hitze macht Gummi daraus
+	Raw rubber kneaded with sulfur powder and charcoal. Only heat turns it into rubber
+Rohkautschuk wird in der Kälte hart und in der Hitze klebrig. Mit Schwefelpulver und Holzkohle verknetet und erhitzt bleibt er elastisch: Das ist Gummi.
+	Raw rubber turns hard in the cold and sticky in the heat. Kneaded with sulfur powder and charcoal and then heated, it stays elastic: that is rubber.
+Rüstung|Schutz|Schutzstufe|bremst
+	Armor|Protection|Protection tier|slows
+Sakko
+	Blazer
+Schienbeinschutz
+	Shin guards
+Schirmmütze
+	Baseball cap
+Schleifkorn
+	Abrasive grit
+Schleifmittel
+	Abrasives
+Schleifscheibe
+	Grinding disc
+# {0} HedgeExtra
+schneidet Laub, bis zu {0} Blöcke rundum mit, und bringt es heil herunter
+	cuts leaves, up to {0} more blocks all around, and brings them down whole
+Schulterschutz
+	Shoulder guards
+Schutzbrille
+	Safety glasses
+Schutzgewebe
+	Ballistic fabric
+Schutzgewebe mit Keramikplatten, ebenfalls direkt über der Kleidung. Sie bremst kaum und stört beim Zielen nicht.
+	Ballistic fabric with ceramic plates, also worn right over the clothes. It hardly slows you and does not disturb your aim.
+Schweißerchaps
+	Welding chaps
+Schweißergamaschen
+	Welding spats
+Schweißerhaube
+	Welding hood
+Schweißerkniepolster
+	Welding knee pads
+Schweißerkragen
+	Welding collar
+Schweißerschürze
+	Welding apron
+Schweißerstulpen
+	Welding cuffs
+Schweißerärmel
+	Welding sleeves
+Schweißglas
+	Welding glass
+Schweißschild
+	Welding shield
+Sechs Geräte neben Bohrhammer und Kettensäge, jedes für eine Arbeit. Alle laden an der Ladestation, zerbrechen nie und taugen leer nur so viel wie die bloße Hand.
+	Six tools beside the hammer drill and the chainsaw, each for one job. All of them charge at the charging station, never break, and when empty are only as good as your bare hand.
+Sicherheitsstiefel
+	Safety boots
+Sonnenbrille
+	Sunglasses
+Splitterbrille
+	Splinter goggles
+Splitterschultern
+	Splinter shoulder guards
+Splitterschurz
+	Splinter apron
+Splitterschutz, Schweißerschutz und Schutzweste
+	Splinter armor, welding gear and body armor
+Splitterstulpen
+	Splinter cuffs
+Splitterweste
+	Splinter vest
+Splitterärmel
+	Splinter sleeves
+Stahlhelm
+	Steel combat helmet
+Stahlhelm und Splitterweste aus Manganstahl. Ein Polster darunter genügt, eine Kette braucht es nicht.
+	Steel combat helmet and splinter vest of manganese steel. Padding underneath is enough; no mail is needed.
+Stahlkniekappen
+	Steel knee caps
+Staubmaske
+	Dust mask
+Strom: Schweißerschutz
+	Electricity: welding gear
+T-Shirt
+	T-shirt
+Tief bohrt er nur mit einer Diamantbohrkrone im Gepäck.
+	It only bores deep with a diamond core bit in your inventory.
+Tiegelstahl, Schleifmittel und Keramik
+	Crucible steel, abrasives and ceramics
+trennt mit einer Schleif- oder Trennscheibe im Gepäck ganze Felsblöcke statt Brocken heraus und zerlegt altes Metall aus Ruinen zu Schrott und Teilen
+	with a grinding or cutting disc in your inventory, cuts out whole rock blocks instead of chunks and takes old metal from ruins apart into scrap and parts
+Turnschuhe
+	Sneakers
+Ungebrannten Graphittiegel in der Brenngrube brennen
+	Fire an unfired graphite crucible in the pit kiln
+Ungebrannter Graphittiegel
+	Unfired graphite crucible
+Visiere
+	Sights
+Warnweste
+	High-visibility vest
+Was zusammenpasst
+	What goes together
+Werkstatt
+	Workshop
+Winkelschleifer
+	Angle grinder
+Wofür
+	What for
+# {0} Percent(ArmorParts.CeramicHolds)
+Zum gewöhnlichen Schutz nimmt ein voller Satz jeder Kugel noch {0} der Wucht.
+	On top of the usual protection, a full set takes another {0} of the force out of every bullet.
+Zum Trennen fehlt eine Schleifscheibe im Gepäck.
+	You need a grinding disc in your inventory to cut.
+# {0} name0
+{0} (fallend)
+	{0} (going down)
+# {0} name0
+{0} (steigend)
+	{0} (going up)
+# {0} ItemRegistry.Get(item).Name
+{0} verbraucht.
+	{0} used up.

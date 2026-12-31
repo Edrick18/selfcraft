@@ -55,6 +55,9 @@ public enum ArmorForm : byte
     Leather, // gehärtetes Leder: außen, nur auf Polster, nur aus Leder
     Pelt,      // Bärenfell: außen, braucht kein Polster darunter (Paket Clothing)
     Makeshift, // Behelfsholz aus Scheiten und Gras: nur an der Brust, braucht nichts darunter (Paket Clothing)
+    Splinter = 30, // Industrie: Splitterschutz aus Manganstahl, auf Polster (Paket Epochs, 30–39)
+    Welding = 31, // Strom: Schweißerschutz aus Spaltleder, über der Kleidung
+    Ballistic = 32, // Moderne: Schutzweste mit Keramikplatten, über der Kleidung
 }
 
 /// <summary>Material eines Teils. Neue Werkstoffe hinten anhängen.</summary>
@@ -75,6 +78,14 @@ public enum ArmorStuff : byte
     BismuthBronze,
     PandaBear,
     SunBear,
+    BlackBronze = 20, // Gruppe Metall (MetalItems); feste Zahlen, damit andere daneben anhängen können
+    MeteoricIron = 21,
+    Silver = 22,
+    Gold = 23,
+    Tailored = 24, // geschneidertes Leinenpolster
+    ManganeseSteel = 30, // Paket Epochs, 30–39
+    SplitLeather = 31,
+    Ceramic = 32,
 }
 
 /// <summary>Ein einzelnes Rüstungsteil als Gegenstand. <see cref="ItemStack.Data"/> ist seine Abnutzung.</summary>
@@ -96,7 +107,7 @@ public enum ArmorFit : byte
 }
 
 /// <summary>Die Regeln des Baukastens: Kennungen, Werte, Aufbau, Abnutzung.</summary>
-public static class ArmorParts
+public static partial class ArmorParts
 {
     public const int Spots = 10, Layers = 3;
 
@@ -116,10 +127,13 @@ public static class ArmorParts
     /// Alle Metalle, aus denen es Metallteile gibt, auch die später hinzugekommene Wismutbronze (ihre Kennungen liegen im Paket Erze): für Anzeige,
     /// Symbole und Listen.
     /// </summary>
-    public static readonly Metal[] AllMetals = [.. Metals_, Metal.BismuthBronze];
+    public static readonly Metal[] AllMetals = [.. Metals_, Metal.BismuthBronze, .. MetalItems.ArmorMetals];
+
+    /// <summary>Die davon, aus denen es Plättchen und so auch Schuppen und Lamellen gibt: Silber und Gold gibt es wie in Vintage Story nur als Kette und Platte.</summary>
+    public static readonly Metal[] PlateletMetals = [.. AllMetals.Where(m => m is not (Metal.Silver or Metal.Gold))];
 
     /// <summary>In dieser Folge nennt das Handbuch die Metalle: die Bronzen nebeneinander, der Stahl zuletzt.</summary>
-    public static readonly Metal[] ShownMetals = [Metal.Copper, Metal.Bronze, Metal.BismuthBronze, Metal.Iron, Metal.Steel];
+    public static readonly Metal[] ShownMetals = [Metal.Copper, Metal.Gold, Metal.Silver, Metal.BismuthBronze, Metal.Bronze, Metal.BlackBronze, Metal.Iron, Metal.MeteoricIron, Metal.Steel];
 
     // ---------------- Kennungen ----------------
 
@@ -179,7 +193,17 @@ public static class ArmorParts
         for (int s = 0; s < BodySpots; s++)
             foreach (var form in new[] { ArmorForm.Scale, ArmorForm.Lamellar, ArmorForm.Brigandine }) Add((ArmorSpot)s, form, ArmorStuff.BismuthBronze);
         Add(ArmorSpot.Visor, ArmorForm.Visor, ArmorStuff.BismuthBronze);
-        return [.. kinds];
+        // Gruppe Metall: je Metall ein Block, je Stelle Kette, Platte und die übrigen Bauarten, die es daraus gibt, zuletzt das Visier
+        foreach (var m in MetalItems.ArmorMetals)
+        {
+            id = MetalItems.ArmorOf(m);
+            for (int s = 0; s < BodySpots; s++)
+                foreach (var form in MetalItems.FormsOf(m)) Add((ArmorSpot)s, form, StuffOf(m));
+            Add(ArmorSpot.Visor, ArmorForm.Visor, StuffOf(m));
+        }
+        id = MetalItems.Tailored0;
+        for (int s = 0; s < BodySpots; s++) Add((ArmorSpot)s, ArmorForm.Padding, ArmorStuff.Tailored);
+        return [.. kinds, .. LateKinds()]; // die späten Rüstungen immer zuletzt: Sie haben eigene Kacheln (Content/Epochs)
     }
 
     /// <summary>Die Bären, aus deren Fell es Teile gibt, in der Reihenfolge ihrer Kennungen: die nordischen (Paket Clothing), dann Panda- und Sonnenbär (Paket Wildlife).</summary>
@@ -192,7 +216,7 @@ public static class ArmorParts
     public static bool IsBear(ArmorStuff stuff) => stuff is ArmorStuff.BrownBear or ArmorStuff.BlackBear or ArmorStuff.PolarBear or ArmorStuff.PandaBear or ArmorStuff.SunBear;
 
     /// <summary>Braucht diese Bauart überhaupt eine Schicht darunter? Fell und Behelfsholz trägt man auch auf der Kleidung.</summary>
-    public static bool NeedsPadding(ArmorForm form) => form is not (ArmorForm.Padding or ArmorForm.Pelt or ArmorForm.Makeshift);
+    public static bool NeedsPadding(ArmorForm form) => form is not (ArmorForm.Padding or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic);
 
     /// <summary>Wie viele verschiedene Teile es gibt.</summary>
     public static int Count => Kinds.Length;
@@ -232,14 +256,14 @@ public static class ArmorParts
         _ => throw new ArgumentOutOfRangeException(nameof(zone)),
     };
 
-    public static ushort ChainRings(Metal m) => m == Metal.BismuthBronze ? Content.OreIds.BismuthChainRings : (ushort)(ItemIds.ChainRings0 + Array.IndexOf(Metals_, m));
+    public static ushort ChainRings(Metal m) => MetalItems.RingsOf(m) is var later and not 0 ? later : m == Metal.BismuthBronze ? Content.OreIds.BismuthChainRings : (ushort)(ItemIds.ChainRings0 + Array.IndexOf(Metals_, m));
 
-    public static bool IsChainRings(ushort id) => id >= ItemIds.ChainRings0 && id < ItemIds.ChainRings0 + Metals_.Length || id == Content.OreIds.BismuthChainRings;
+    public static bool IsChainRings(ushort id) => id >= ItemIds.ChainRings0 && id < ItemIds.ChainRings0 + Metals_.Length || id == Content.OreIds.BismuthChainRings || MetalItems.IsRings(id);
 
     /// <summary>Metallplättchen: daraus werden Schuppen, Lamellen und Brigantinen.</summary>
-    public static ushort Platelets(Metal m) => m == Metal.BismuthBronze ? Content.OreIds.BismuthPlatelets : (ushort)(ItemIds.Platelets0 + Array.IndexOf(Metals_, m));
+    public static ushort Platelets(Metal m) => MetalItems.PlateletsOf(m) is var later and not 0 ? later : m == Metal.BismuthBronze ? Content.OreIds.BismuthPlatelets : (ushort)(ItemIds.Platelets0 + Array.IndexOf(Metals_, m));
 
-    public static bool IsPlatelets(ushort id) => id >= ItemIds.Platelets0 && id < ItemIds.Platelets0 + Metals_.Length || id == Content.OreIds.BismuthPlatelets;
+    public static bool IsPlatelets(ushort id) => id >= ItemIds.Platelets0 && id < ItemIds.Platelets0 + Metals_.Length || id == Content.OreIds.BismuthPlatelets || MetalItems.IsPlatelets(id);
 
     public static Metal? MetalOf(ArmorStuff stuff) => stuff switch
     {
@@ -248,6 +272,10 @@ public static class ArmorParts
         ArmorStuff.Iron => Metal.Iron,
         ArmorStuff.Steel => Metal.Steel,
         ArmorStuff.BismuthBronze => Metal.BismuthBronze,
+        ArmorStuff.BlackBronze => Metal.BlackBronze,
+        ArmorStuff.MeteoricIron => Metal.MeteoricIron,
+        ArmorStuff.Silver => Metal.Silver,
+        ArmorStuff.Gold => Metal.Gold,
         _ => null,
     };
 
@@ -257,6 +285,10 @@ public static class ArmorParts
         Metal.Bronze => ArmorStuff.Bronze,
         Metal.Iron => ArmorStuff.Iron,
         Metal.BismuthBronze => ArmorStuff.BismuthBronze,
+        Metal.BlackBronze => ArmorStuff.BlackBronze,
+        Metal.MeteoricIron => ArmorStuff.MeteoricIron,
+        Metal.Silver => ArmorStuff.Silver,
+        Metal.Gold => ArmorStuff.Gold,
         _ => ArmorStuff.Steel,
     };
 
@@ -336,12 +368,16 @@ public static class ArmorParts
         ArmorForm.Leather => "Leder",
         ArmorForm.Pelt => "Fell",
         ArmorForm.Makeshift => "Behelf",
+        ArmorForm.Splinter => "Splitterschutz",
+        ArmorForm.Welding => "Schweißerschutz",
+        ArmorForm.Ballistic => "Schutzweste",
         _ => "Helmzier",
     };
 
     public static string StuffName(ArmorStuff stuff) => stuff switch
     {
         ArmorStuff.Linen => "Leinen",
+        ArmorStuff.Tailored => "Steppleinen",
         ArmorStuff.Fur => "Fell",
         ArmorStuff.Bone => "Knochen",
         ArmorStuff.Leather => "Leder",
@@ -351,6 +387,9 @@ public static class ArmorParts
         ArmorStuff.PandaBear => "Pandabärenfell",
         ArmorStuff.SunBear => "Sonnenbärenfell",
         ArmorStuff.Wood => "Holz",
+        ArmorStuff.ManganeseSteel => "Manganstahl",
+        ArmorStuff.SplitLeather => "Spaltleder",
+        ArmorStuff.Ceramic => "Keramik",
         _ => Metals.Name(MetalOf(stuff)!.Value),
     };
 
@@ -359,6 +398,7 @@ public static class ArmorParts
         if (form == ArmorForm.Visor) return "Visier";
         if (form == ArmorForm.Crest) return "Helmzier";
         if (form == ArmorForm.Makeshift) return "Behelfspanzer";
+        if (LateName(spot, form) is { } late) return late;
         if (form == ArmorForm.Pelt)
             return spot switch
             {
@@ -407,10 +447,12 @@ public static class ArmorParts
         if (form == ArmorForm.Makeshift) return new(0.55, 0, 0);
         if (form == ArmorForm.Lamellar && stuff == ArmorStuff.Wood) return new(0.65, 0.5, 0);
         if (stuff == ArmorStuff.BismuthBronze) return BismuthGuard(form);
+        if (MetalItems.GuardOf(form, stuff) is { } later) return later;
+        if (LateGuard(stuff) is { } lateGuard) return lateGuard;
         int m = MetalOf(stuff) is { } metal ? Array.IndexOf(Metals_, metal) : 0;
         return form switch
         {
-            ArmorForm.Padding => stuff == ArmorStuff.Fur ? new(0.5, 0.4, 1) : new(0.4, 0.25, 1),
+            ArmorForm.Padding => stuff == ArmorStuff.Fur ? new(0.5, 0.4, 1) : stuff == ArmorStuff.Tailored ? new(0.45, 0.25, 1) : new(0.4, 0.25, 1),
             ArmorForm.Leather => new(0.6, 0.6, 1, 0.5, 0.5),
             ArmorForm.Chain => new(0.8 + 0.02 * m, 1.1 + 0.1 * m, 1 + m),
             ArmorForm.Lamellar => new(0.75 + 0.02 * m, 0.5 + 0.1 * m, 1 + m),
@@ -493,6 +535,9 @@ public static class ArmorParts
         ArmorForm.Crest => (0f, 0f, 0f),
         ArmorForm.Pelt => (1.0f, 0.8f, 1.2f), // der dicke Pelz fängt Wucht, Spitzen dringen leichter durch
         ArmorForm.Makeshift => (1.05f, 0.9f, 1.05f),
+        ArmorForm.Splinter => (1.05f, 1.1f, 0.85f),
+        ArmorForm.Welding => (1.15f, 0.7f, 1.15f),
+        ArmorForm.Ballistic => (0.95f, 1.2f, 0.85f),
         _ => (1.2f, 1.15f, 0.65f), // Platte und Visier
     };
 
@@ -505,6 +550,7 @@ public static class ArmorParts
         if (form == ArmorForm.Pelt) return stuff switch { ArmorStuff.PandaBear or ArmorStuff.SunBear => 40, ArmorStuff.BlackBear => 60, ArmorStuff.PolarBear => 100, _ => 80 };
         if (form == ArmorForm.Makeshift) return 30;
         if (stuff == ArmorStuff.Wood) return 60;
+        if (IsLate(stuff)) return LateDurability(form, stuff);
         int metal = Metals.ArmorDurability(MetalOf(stuff)!.Value);
         return form switch
         {
@@ -529,6 +575,9 @@ public static class ArmorParts
         ArmorForm.Scale => new(0.21, 0.3, 0.6, 0.51, 0.36),
         ArmorForm.Plate => new(0.42, 0.3, 0.6, 1, 0.72),
         ArmorForm.Visor => new(0.12, 0, 0, 0, 0),
+        ArmorForm.Splinter => new(0.24, 0.2, 0.4, 0.5, 0.36),
+        ArmorForm.Welding => new(0.06, 0.06, 0.1, 0.1, 0.1),
+        ArmorForm.Ballistic => new(0.1, 0, 0, 0.2, 0.15),
         _ => default,
     };
 
@@ -552,6 +601,7 @@ public static class ArmorParts
     /// <summary>Womit man ein Teil flickt, oder 0.</summary>
     public static ushort RepairItem(ArmorPartInfo part) => part.Form switch
     {
+        _ when IsLate(part.Stuff) => LateRepair(part),
         ArmorForm.Padding => part.Stuff == ArmorStuff.Fur ? ItemIds.Hide : ItemIds.Linen,
         ArmorForm.Pelt => part.Stuff switch
         {
@@ -822,8 +872,8 @@ public static class ArmorParts
             ushort id = IdAt(i);
             var info = Info(id)!;
             yield return new ItemDef(id, $"armor_{info.Spot.ToString().ToLowerInvariant()}_{info.Form.ToString().ToLowerInvariant()}_{info.Stuff.ToString().ToLowerInvariant()}",
-                info.Form == ArmorForm.Leather ? PartName(info.Spot, info.Form) : $"{PartName(info.Spot, info.Form)} aus {StuffName(info.Stuff)}",
-                BlockRegistry.TileArmorPart0 + i, Part: info);
+                IsLate(info.Stuff) ? LateName(info.Spot, info.Form, info.Stuff)! : info.Form == ArmorForm.Leather ? PartName(info.Spot, info.Form) : $"{PartName(info.Spot, info.Form)} aus {StuffName(info.Stuff)}",
+                IsLate(info.Stuff) ? Content.EpochTiles.Icon(id) : BlockRegistry.TileArmorPart0 + i, Part: info);
         }
     }
 
@@ -831,18 +881,26 @@ public static class ArmorParts
     private static ItemDef ChainRingsDef(int i) => new(ChainRings(AllMetals[i]), Metals.Key(AllMetals[i]) + "_chain_rings",
         $"Kettenringe aus {Metals.Name(AllMetals[i])}", BlockRegistry.TileChainRings0 + i);
 
-    private static ItemDef PlateletsDef(int i) => new(Platelets(AllMetals[i]), Metals.Key(AllMetals[i]) + "_platelets",
-        $"Metallplättchen aus {Metals.Name(AllMetals[i])}", BlockRegistry.TilePlatelets0 + i);
+    private static ItemDef PlateletsDef(int i) => new(Platelets(PlateletMetals[i]), Metals.Key(PlateletMetals[i]) + "_platelets",
+        $"Metallplättchen aus {Metals.Name(PlateletMetals[i])}", BlockRegistry.TilePlatelets0 + i);
 
     /// <summary>Was das Paket Erze anmeldet: die Teile, Ringe und Plättchen der Wismutbronze.</summary>
     internal static IEnumerable<ItemDef> LaterMetalDefs()
     {
         foreach (var def in PartDefs(i => Kinds[i].Stuff == ArmorStuff.BismuthBronze)) yield return def;
-        for (int i = Metals_.Length; i < AllMetals.Length; i++)
-        {
-            yield return ChainRingsDef(i);
-            yield return PlateletsDef(i);
-        }
+        int bismuth = Array.IndexOf(AllMetals, Metal.BismuthBronze);
+        yield return ChainRingsDef(bismuth);
+        yield return PlateletsDef(bismuth);
+    }
+
+    /// <summary>Teile, Ringe und Plättchen der Gruppe Metall (<see cref="MetalItems"/>).</summary>
+    internal static IEnumerable<ItemDef> MetalGroupDefs()
+    {
+        foreach (var def in PartDefs(i => MetalItems.Is(Kinds[i].Id))) yield return def;
+        for (int i = 0; i < AllMetals.Length; i++)
+            if (MetalItems.Is(ChainRings(AllMetals[i]))) yield return ChainRingsDef(i);
+        for (int i = 0; i < PlateletMetals.Length; i++)
+            if (MetalItems.Is(Platelets(PlateletMetals[i]))) yield return PlateletsDef(i);
     }
 
     /// <summary>Die Gegenstände: alle Teile, die drei zusammengebauten Stücke, Kettenringe, Plättchen und Nähzeug.</summary>

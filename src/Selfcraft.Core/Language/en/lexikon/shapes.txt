@@ -21,6 +21,8 @@ Bruchstein jedes Gesteins
 	Cobblestone of any rock
 Ton- und Kupferschindeln
 	Clay and copper shingles
+Beton in allen Farben, Asphalt
+	Concrete in every colour, asphalt
 Glas und Quarzglas (nur Halbblöcke)
 	Glass and quartz glass (slabs only)
 Quadermauern und polierter Stein

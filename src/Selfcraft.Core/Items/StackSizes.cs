@@ -17,7 +17,7 @@ public static class StackSizes
     public static readonly IReadOnlyList<(int Size, ushort[] Items)> Rows =
     [
         // ---------------- Großes und Schweres: einzeln ----------------
-        (1, [BlockIds.Millstone, BlockIds.Barrel, BlockIds.Tank, BlockIds.Anvil, BlockIds.CopperAnvil, BlockIds.BronzeAnvil, BlockIds.Bellows, BlockIds.Bloomery, BlockIds.BloomeryChimney,
+        (1, [BlockIds.Millstone, BlockIds.Barrel, BlockIds.Tank, BlockIds.Anvil, BlockIds.CopperAnvil, BlockIds.BronzeAnvil, BlockIds.Bellows, BlockIds.SmallBellows, BlockIds.LargeBellows, BlockIds.Bloomery, BlockIds.BloomeryChimney,
             BlockIds.TripHammer, BlockIds.StampMill, BlockIds.LargeGear, BlockIds.Brake, BlockIds.Clutch, BlockIds.Transmission, BlockIds.ClayOven, BlockIds.ArmorStand,
             BlockIds.Skep, BlockIds.SkepBees, BlockIds.LogHive, BlockIds.MagazineHive, BlockIds.AutoHive]),
         (1, [BlockIds.CementationFurnace, BlockIds.BlastFurnace, BlockIds.BlastHearth, BlockIds.FineryForge, BlockIds.ElectricFurnace, .. Stoves.Kinds.Select(k => k.First), // Öfen und Herde
@@ -49,7 +49,7 @@ public static class StackSizes
 
         // ---------------- Bleche, Zahnräder, kleines Tongeschirr ----------------
         (8, [ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate, ItemIds.BrassSheet, ItemIds.StainlessSheet, ItemIds.BoilerPlate, BlockIds.SolarPanel,
-            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets), ItemIds.Gear, ItemIds.CastIronGear, BlockIds.AngledGear, BlockIds.Distributor]),
+            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.PlateletMetals.Select(ArmorParts.Platelets), ItemIds.Gear, ItemIds.CastIronGear, BlockIds.AngledGear, BlockIds.Distributor]),
         (8, [.. Every(Metals.IsRawMold), .. Every(id => Metals.MoldOf(id) is not null), ItemIds.RawBowl, ItemIds.Bowl, ItemIds.RawCup, ItemIds.Cup, ItemIds.RawWashPan, ItemIds.RawOilLamp, ItemIds.OilLampEmpty, BlockIds.OilLamp,
             ItemIds.RawFlowerPot, ItemIds.RawFlowerBowl, Decor.FlowerPot, Decor.FlowerBowl, Decor.Planter, .. TorchHolders.Kinds.Select(k => k.First)]),
         (8, [ItemIds.BowStave, ItemIds.ShapedStave, ItemIds.SeasonedStave, ItemIds.GreenFlatStave, ItemIds.FlatStave, ItemIds.GreenLongStave, ItemIds.LongStave, ItemIds.GluedLimbs, ItemIds.CuredLimbs,
@@ -153,6 +153,7 @@ public static class StackSizes
         for (ushort id = Lanterns.First; id < Lanterns.End; id++) sizes[id] = sizes[Lamps.ByKey(LampKind.Lantern).First]; // jede Laterne wie die eiserne
         for (ushort id = Lanterns.SmallFirst; id < Lanterns.SmallEnd; id++) sizes[id] = sizes[Lanterns.SmallFirst];
         for (int tier = 1; tier <= Content.OreIds.RefractoryTiers; tier++) sizes[Gratings.Of(tier)] = sizes[Content.OreIds.FireGrating];
+        for (int i = 0; i < Content.SnuffedLamps.Count; i++) sizes[Content.HouseIds.Snuffed + i] = sizes[Content.SnuffedLamps.Lit((ushort)(Content.HouseIds.Snuffed + i))]; // gelöscht wie brennend
         return sizes;
     }
 
@@ -164,6 +165,10 @@ public static class StackSizes
         : Stowage.Is(id) ? Stowage.ItemOf(id) // Paket Chests
         : Content.FurnishIds.Is(id) ? Content.FurnishIds.ItemOf(id) // Paket Furnish
         : Content.HomeIds.Is(id) ? Content.HomeIds.ItemOf(id) // Paket Homeware
+        : Content.HandIds.ItemOf(id) is var hand and not 0 ? hand // Paket Handcraft
+        : Content.HouseIds.Is(id) ? Content.HouseIds.ItemOf(id) // Paket House
+        : Content.GardenIds.ItemOf(id) is var garden and not 0 ? garden // Paket Garden
+        : Content.EpochIds.Is(id) ? Content.EpochIds.ItemOf(id) // Paket Epochs
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

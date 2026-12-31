@@ -45,6 +45,7 @@ public partial class EntityRenderer
             KeepFloesOut(b, rig);
             ShowSounder(b, rig, delta);
         }
+        ShowFits(); // game/content/Animals.Boats.cs
         ShowBoatCables(); // EntityRenderer.BoatCable.cs
         ShowWagons(delta); // EntityRenderer.Wagons.cs
         ShowBoatLamps(); // EntityRenderer.BoatLamps.cs

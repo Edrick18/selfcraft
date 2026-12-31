@@ -145,6 +145,11 @@ public static partial class Models
             FlowerBoxPlants(list, block, items);
             return list;
         }
+        if (Content.GardenIds.Is(block)) // Paket Garden: was auf dem Grill liegt, wie voll die Regentonne ist
+        {
+            list.AddRange(GardenShown(block, items));
+            return list;
+        }
         if (Cells.IsDrive(block))
         {
             DriveContents(list, block, items); // Models.Cells.cs

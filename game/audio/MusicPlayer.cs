@@ -39,6 +39,9 @@ public partial class MusicPlayer : Node
     /// <summary>Wie viel von draußen zu hören ist, 0 bis 1 (<see cref="Hearing.Outside"/>).</summary>
     public required Func<float> Outside { get; init; }
 
+    /// <summary>Ein Radio in der Nähe spielt schon: Dieses Stück blendet aus, und es beginnt keines.</summary>
+    public Func<bool>? Quiet { get; init; }
+
     // ---------------- Für den Probelauf ----------------
 
     public Conductor Conductor => _conductor;
@@ -79,7 +82,7 @@ public partial class MusicPlayer : Node
     {
         if (!Arrived()) return;
         _under = Underwater() ? _under + delta : 0;
-        _conductor.Step(delta, GameSettings.MusicVolume > 0 && GameSettings.Volume > 0, _client.IsDead || _under > Dive || Storm(),
+        _conductor.Step(delta, GameSettings.MusicVolume > 0 && GameSettings.Volume > 0, _client.IsDead || _under > Dive || Storm() || Quiet?.Invoke() == true,
             Outdoors.At(_client.Calendar, _client.Stats?.Temperature ?? 15, _client.Weather.Precipitation, 0), Cover(), Outside());
 
         if (_conductor.Playing != _tune) Begin(_conductor.Playing);
@@ -115,11 +118,18 @@ public partial class MusicPlayer : Node
     private AudioStreamOggVorbis? Load(Tune tune)
     {
         ulong from = Time.GetTicksUsec();
+        var stream = ReadTune(tune);
+        ReadMs = (Time.GetTicksUsec() - from) / 1000.0;
+        return stream;
+    }
+
+    /// <summary>Ein Stück aus dem Ordner; auch das Radio spielt daraus. Läuft im Hintergrund.</summary>
+    internal static AudioStreamOggVorbis? ReadTune(Tune tune)
+    {
         string file = $"{Folder}/{Music.File(tune)}";
         var data = FileAccess.GetFileAsBytes(file);
         var stream = SoundFiles.Read(data) is null ? null : AudioStreamOggVorbis.LoadFromBuffer(data);
         if (stream is null) GD.PushWarning($"{file} lässt sich nicht lesen, es bleibt still");
-        ReadMs = (Time.GetTicksUsec() - from) / 1000.0;
         return stream;
     }
 

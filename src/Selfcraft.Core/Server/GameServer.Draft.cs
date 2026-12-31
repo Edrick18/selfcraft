@@ -43,6 +43,12 @@ public sealed partial class GameServer
     private bool UseHalter(PlayerSession s, ServerEntity e, CreatureDef def, CreatureBrain b, bool shift)
     {
         ushort held = s.Inventory.SelectedStack.Id;
+        if (e.Berth is not null) // steht an Bord (Content/Animals): Halfter oder Seil bindet es los
+        {
+            if (held is not (ItemIds.Halter or ItemIds.Rope)) return false;
+            Untie(s, e);
+            return true;
+        }
         if (!e.Harnessed)
         {
             if (held != ItemIds.Halter) return false;

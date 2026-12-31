@@ -70,7 +70,14 @@ internal sealed partial class AnimalRig
     /// <summary>Halbe Breite des Rumpfs: so hoch liegt ein Kadaver auf der Seite.</summary>
     public float HalfWidth => _entry.HalfWidth;
 
-    public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0) => AnimalMeshes.Get(kind, variant, breed) is { } entry ? new AnimalRig(entry, kind, variant, breed) : null;
+    public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0, byte antlers = Selfcraft.Core.Content.Animals.AntlerGrowth.Full)
+    {
+        bool full = antlers == Selfcraft.Core.Content.Animals.AntlerGrowth.Full;
+        if ((full ? AnimalMeshes.Get(kind, variant, breed) : AnimalMeshes.WithoutAntlers(kind, variant, breed)) is not { } entry) return null;
+        var rig = new AnimalRig(entry, kind, variant, breed);
+        if (!full && AnimalMeshes.Antlers(kind, variant, breed, antlers) is { } sprouts) rig._sprouts = rig.Dress(sprouts);
+        return rig;
+    }
 
     /// <summary>
     /// Einen Augenblick weiter. <paramref name="speed"/> waagerecht und <paramref name="air"/> senkrecht in Blöcken je Sekunde,
@@ -108,6 +115,7 @@ internal sealed partial class AnimalRig
         AnimalMotion.Moods(_pose, _entry.Figure.Gait, _mood, own, time, seed); // AnimalMotion.Moods.cs
         AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)AnimalMotion.Paced(_entry.Figure.Gait.Strike, Math.Min(_strike, 99), _lead), _side);
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
+        Enjoy(passed); // gestreichelt (Content/Animals)
         CarryRider(); // Content/Riding
         Apply();
     }
@@ -160,6 +168,7 @@ internal sealed partial class AnimalRig
         else _start = null;
         Apply();
         _mesh.Put("dead", p);
+        _sprouts?.Put("dead", p);
         return roll;
     }
 
@@ -191,6 +200,7 @@ internal sealed partial class AnimalRig
         AnimalMotion.Lying(_pose, _entry.Figure.Gait);
         Apply();
         _mesh.Put("dead", butchered ? 2f : 1f);
+        _sprouts?.Put("dead", 1f);
     }
 
     private void Apply()
@@ -221,7 +231,10 @@ internal sealed partial class AnimalRig
         _mesh.Put("item_light", _light);
         _mesh.Put("hurt", hurt ? 0.6f : 0f);
         _halter?.Put("item_light", _light);
+        _sprouts?.Put("item_light", _light);
+        _sprouts?.Put("hurt", hurt ? 0.6f : 0f);
         foreach (var piece in _tack.Values) piece.Put("item_light", _light); // Sattelzeug (Content/Riding)
         _blanket?.Put("item_light", _light);
+        LightGear(); // Halter und Bettrolle (Content/Animals)
     }
 }

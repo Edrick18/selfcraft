@@ -369,7 +369,7 @@ public static partial class Models
         y.Box(-1.05f, -1.9f, sheet - 0.8f, 1.05f, -1.2f, sheet + 0.8f, BoatTiles.Frame); // Block der Schot
         Mast(fine ? 5 : 3);
         y.On(BoatMover.Furled, boom); // die Gaffel liegt gerefft auf dem Tuch
-        y.Spar(new Vector3(0, 3.5f, -0.8f), new Vector3(0, 3.7f, s.Head + 1.6f), 2.04f, 1.6f, BoatTiles.Ash, BoatTiles.LogEnd);
+        y.Spar(new Vector3(0, 3.5f, -0.8f), new Vector3(0, 3.7f, s.Head + 1.6f), 1.92f, 1.6f, BoatTiles.Ash, BoatTiles.LogEnd);
         y.Box(-1.9f, 2.6f, -3.4f, 1.9f, 4.4f, -1, BoatTiles.Frame, grain: 2);
 
         // Segel: jede Bahn Tuch eine Rolle mehr am Baum; gesetzt wird es erst, wenn alle dran sind
@@ -483,7 +483,7 @@ public static partial class Models
         jobs.Add(() => Transom(y, hull, 12.4f));
         jobs.Add(() =>
         {
-            var inside = LineAt(SailLow, SailHigh, 0.6f, 2.4f);
+            var inside = LineAt(SailLow, SailHigh, 0.6f, 1.2f); // bis an die Bordwand: Auf den Stellplätzen steht nicht immer etwas darüber
             y.Boards(Cut(inside, -34, 34), floor - 0.9f, floor, 2.6f, BoatTiles.Teak, BoatTiles.LogEnd, gap: 0.2f);
         });
         jobs.Add(() => // Dollbord und Bugverschanzung
@@ -503,17 +503,13 @@ public static partial class Models
         });
         jobs.Add(() =>
         {
-            void Thwart(float z0, float z1)
+            // Stellplätze (Content/Animals/BoatFittings.cs): zwei flache Leisten je Platz; was darauf steht, zeichnet Models.BoatFit.cs
+            for (int slot = 0; slot < Content.Animals.BoatFittings.Rows; slot++)
             {
-                float w = System.Math.Min(hull.Inner(3, z0), hull.Inner(3, z1)) + 0.2f, mid = (z0 + z1) / 2;
-                y.Box(-w, bench - 1, z0, w, bench, mid - 0.1f, BoatTiles.Floor, grain: 0);
-                y.Box(-w, bench - 1, mid + 0.1f, w, bench, z1, BoatTiles.Floor, grain: 0);
-                y.Pair(w - 2.6f, bench - 2.1f, mid - 0.7f, w - 0.4f, bench - 0.9f, mid + 0.7f, BoatTiles.Frame, grain: 0);
+                var place = Content.Animals.BoatFittings.SlotAt(BoatKind.SailBoat, slot + Content.Animals.BoatFittings.Rows);
+                float cx = (float)place.X * 16, cz = (float)place.Z * 16;
+                foreach (float z in (float[])[-4.15f, 3.65f]) y.Pair(cx - 2.6f, floor - 0.1f, cz + z, cx + 2.6f, floor + 0.28f, cz + z + 0.5f, BoatTiles.Frame, grain: 0);
             }
-            Thwart(-27.8f, -23.4f);
-            float inner = hull.Inner(3, 0);
-            foreach (float x in (float[])[4.4f, 7.2f, 10]) y.Pair(x, bench - 1, -3, System.Math.Min(x + 2.65f, inner), bench, 17.4f, BoatTiles.Floor, grain: 2); // Seitenbänke
-            foreach (float z in (float[])[-1.4f, 14.6f]) y.Pair(5, floor - 0.2f, z, 6.2f, bench - 0.9f, z + 1.2f, BoatTiles.Frame, grain: 1);
             // Achterdeck, eine Stufe höher: Von dort sieht der Steuermann über alle hinweg
             float after = (float)y.Def.Seats[0].Y * 16, helm = after + BoatMotion.Bench * 16;
             y.Boards(Cut(LineAt(SailLow, SailHigh, 0.9f, 2), 19.4f, 36.6f), after - 0.9f, after, 2.6f, BoatTiles.Teak, BoatTiles.LogEnd, gap: 0.2f);
@@ -523,9 +519,9 @@ public static partial class Models
             y.Box(-6.9f, helm - 0.9f, 25.4f, 6.9f, helm, 30.6f, BoatTiles.Lagging, grain: 0);
             y.Box(-hull.Inner(3, mastZ), bench - 0.2f, mastZ - 2.8f, hull.Inner(3, mastZ), bench + 1.2f, mastZ + 2.8f, BoatTiles.Frame, grain: 0); // Mastbank
             // Laderaum: Truhe vor der Mastbank
-            y.Box(-5, floor, -9.6f, 5, floor + 4.6f, -4, BoatTiles.Crate, grain: 0);
-            y.Box(-5.3f, floor + 4.5f, -9.9f, 5.3f, floor + 5.5f, -3.7f, BoatTiles.Lagging, grain: 0);
-            foreach (float x in (float[])[-3.6f, 2.8f]) y.Box(x, floor - 0.02f, -10.05f, x + 0.9f, floor + 5.65f, -3.55f, BoatTiles.Brass, grain: 1);
+            y.Box(-3.1f, floor, -10.2f, 3.1f, floor + 4.6f, -2.4f, BoatTiles.Crate, grain: 2);
+            y.Box(-3.4f, floor + 4.5f, -10.5f, 3.4f, floor + 5.5f, -2.1f, BoatTiles.Lagging, grain: 2);
+            foreach (float z in (float[])[-9.2f, -4.3f]) y.Box(-3.55f, floor - 0.02f, z, 3.55f, floor + 5.65f, z + 0.9f, BoatTiles.Brass, grain: 1);
         });
         Spread(y, 1, jobs);
         Spread(y, 2, Caulking(y, hull));

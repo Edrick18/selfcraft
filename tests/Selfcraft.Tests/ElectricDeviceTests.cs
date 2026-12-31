@@ -130,7 +130,7 @@ public static class ElectricDeviceTests
 
         // Ein Barren kostet nicht weniger Erz als bisher
         var ore = Mechanics.Recipes.Where(r => r.Machine == ContainerKind.ElectricFurnace && r.InputCount > 1 && r.Extra == 0 && GlazingItems.MeltUnits(r.Input, out _) == 0
-                                                 && !MachiningItems.Swarfs.Any(s => s.Swarf == r.Input)).ToList(); // Späne: MachiningTests; Glas und Gold: GlazingTests, mit Zugabe: StainlessTests
+                                                 && !MachiningItems.Swarfs.Any(s => s.Swarf == r.Input) && !MetalItems.IsBits(r.Input)).ToList(); // Metallbruch: MetalScrapTests; Späne: MachiningTests; Glas und Gold: GlazingTests, mit Zugabe: StainlessTests
         Assert.True(ore.Count == 4 && ore.All(r => r.InputCount == Smithing.OrePerBloom && r.OutputCount == 1), $"Erz je Barren ({string.Join(", ", ore.Select(r => $"{r.Input}: {r.InputCount}"))})");
 
         // Elektrowerkzeuge: leer heißt bloße Hand, zerbrechen können sie nicht

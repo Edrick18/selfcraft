@@ -135,6 +135,9 @@ public sealed partial class GameServer
                     if (ContainerAt(p) is { } churn) TickChurn(churn, HandTurned(p) ? dt : 0);
                     if (!HandTurned(p)) _active.Remove(p);
                     break;
+                case ContainerKind.Bellows: // von Hand (GameServer.Bellows.cs)
+                    TickBellows(p, id, dt);
+                    break;
                 case ContainerKind.Lathe or ContainerKind.CasePress when MachineTools.IsMain(id): // GameServer.MachineTools.cs
                     if (ContainerAt(p) is { } lathe)
                     {
@@ -167,7 +170,7 @@ public sealed partial class GameServer
     private double GearingAt(BlockPos p) => _gearing.GetValueOrDefault(p, 1);
 
     /// <summary>Handmühle: Blöcke an den Seiten bremsen (Vintage Story); andere Maschinen nicht.</summary>
-    private double SideLoss(BlockPos p, ushort id) => id == BlockIds.Millstone ? Mechanics.MillEfficiency(_world, p) : 1;
+    private double SideLoss(BlockPos p, ushort id) => Content.Querns.Is(id) ? Mechanics.MillEfficiency(_world, p) : 1;
 
     // ---------------- Handmühle von Hand (Vintage-Treue 5) ----------------
 
@@ -182,7 +185,7 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, m.Pos)) return;
         ushort block = _world.GetBlock(m.Pos);
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress) { CrankPress(m.Pos); return; } // Getränke: Spindel drehen
-        if (block != BlockIds.Millstone && !Hives.IsExtractor(block) && !Meadow.IsChurn(block)) return;
+        if (!Content.Querns.Is(block) && !Hives.IsExtractor(block) && !Meadow.IsChurn(block) && !Metalwork.IsHandBellows(block)) return;
         _handTurned[m.Pos] = _workTick;
         _active.Add(m.Pos);
     }

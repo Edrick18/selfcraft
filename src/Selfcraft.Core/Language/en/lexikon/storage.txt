@@ -89,20 +89,23 @@ Braucht keine Kraft und speichert nichts. Was oben darauf fällt, rutscht hinab.
 	Needs no shaft power and stores nothing. Whatever falls on top slides down. The lower end points the way you are looking when you place it.
 Am Ende gehen die Dinge in einen Behälter oder Lagerzugang davor oder eine Stufe tiefer, oder in die nächste, tiefer gesetzte Rutsche, sonst fallen sie heraus. Vor einer Wand bleiben sie liegen.
 	At the end, things go into a container or storage access in front of it or one step lower, or into the next chute placed lower down; otherwise they fall out. In front of a wall they stay put.
-Das Band wird von der Holzrolle angetrieben. Die Kraft kommt an der Rolle von der Seite, quer zur Bahn.
-	The belt is driven by the wooden roller. The shaft power enters the roller from the side, across the run.
+Das Band wird von der Rolle angetrieben. Die Kraft kommt an der Rolle von der Seite, quer zur Bahn.
+	The belt is driven by the roller. The shaft power enters the roller from the side, across the run.
 # {0} Belt.MaxLane
 Eine Bahn ist eine gerade Reihe in gleicher Richtung. Sie läuft mit der schnellsten angetriebenen Rolle darin, höchstens {0} Blöcke weit von ihr.
 	A run is a straight row in the same direction. It moves at the speed of the fastest driven roller in it, up to {0} blocks away from that roller.
 # {0} Mechanics.Demand(BlockIds.BeltRoller), {1} Belt.Speed(PowerNet.SteamSpin):0.0
 Eine Rolle braucht {0} Kraft. Mit Dampfantrieb läuft das Band etwa {1} Blöcke je Sekunde. Dinge und Spieler fahren mit.
 	A roller needs {0} shaft power. Driven by steam, the belt moves about {1} blocks per second. Things and players ride along.
+# {0} BeltKind.Rubber.SpeedFactor:0, {1} BeltKind.Rubber.MaxLane, {2} BeltKind.Rubber.MaxLink
+Das Gummiförderband der Industrie läuft auf Stahlrollen {0}-mal so schnell, trägt bis {1} Blöcke weit und lässt sich bis {2} Blöcke lang ziehen. Mit Holz verbindet es sich nicht.
+	The rubber conveyor belt of the Industrial Age runs on steel rollers {0} times as fast, carries up to {1} blocks far and can be drawn up to {2} blocks long. It does not connect to wood.
 Am Ende fallen die Dinge in Behälter oder Lagerzugang davor (gleiche Höhe oder eins höher) oder in eine Rutsche davor. Vor niedrigen Blöcken bleiben sie am Bandende liegen.
 	At the end, things drop into a container or storage access in front of it (same height or one higher) or into a chute in front of it. In front of low blocks they stay at the end of the belt.
 Band mit dem Bandverbinder ziehen
 	Laying a belt with the belt connector
-Zwei Holzrollen in gerader Linie setzen (nach Norden-Süden oder Osten-Westen), auf gleicher Höhe oder in einer Schräge von 45 Grad (Höhenunterschied so groß wie der Abstand, mindestens 2).
-	Place two wooden rollers in a straight line (north-south or east-west), at the same height or on a 45-degree slope (height difference as large as the distance, at least 2).
+Zwei Rollen derselben Sorte in gerader Linie setzen (nach Norden-Süden oder Osten-Westen), auf gleicher Höhe oder in einer Schräge von 45 Grad (Höhenunterschied so groß wie der Abstand, mindestens 2).
+	Place two rollers of the same kind in a straight line (north-south or east-west), at the same height or on a 45-degree slope (height difference as large as the distance, at least 2).
 Mit dem Bandverbinder in der Hand Rechtsklick auf die erste, dann auf die zweite Rolle. Die fehlenden Förderbänder kommen aus dem Inventar. Die Bahn läuft von der ersten zur zweiten.
 	With the belt connector in hand, right-click the first roller, then the second. The missing conveyor belts come from your inventory. The run goes from the first to the second.
 Noch ein Rechtsklick auf die erste Rolle bricht ab.

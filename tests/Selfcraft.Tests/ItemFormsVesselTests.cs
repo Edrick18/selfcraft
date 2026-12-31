@@ -66,12 +66,13 @@ public static class ItemFormsVesselTests
         // dazu seit den Obstbäumen neun Säfte und neun Weine (je Liter, Eimer, Becher) und Olivenöl (Liter, Eimer),
         // seit den Obstbränden zwölf Brände (je Liter, Eimer, Becher)
         // und vier Gussformen (roh und gebrannt) für Plättchen, Suchwerkzeuge und Stielhammerkopf
-        // und die Waschpfanne voll Knochenerde
-        Assert.Equal(213, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
-        Assert.Equal(213, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
-        Assert.Equal(41, Cups.Count(), "Becher");
-        Assert.Equal(57, Buckets.Count(), "Eimer");
-        Assert.Equal(56, Liters.Count(), "Liter");
+        // und die Waschpfanne voll Knochenerde,
+        // Paket Handcraft: fünf Maischen, fünf Getränke und sechs Brände (Liter und Eimer, die Getränke auch im Becher)
+        Assert.Equal(256, Models.VesselFormIds.Count, "so viele Gegenstände der Gruppe");
+        Assert.Equal(256, Models.VesselFormIds.Distinct().Count(), "jeder nur einmal in der Liste");
+        Assert.Equal(52, Cups.Count(), "Becher");
+        Assert.Equal(73, Buckets.Count(), "Eimer");
+        Assert.Equal(72, Liters.Count(), "Liter");
         Assert.Equal(36, Molds.Count(), "Gussformen");
 
         foreach (var d in Items)

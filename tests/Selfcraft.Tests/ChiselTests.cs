@@ -24,7 +24,7 @@ public static class ChiselTests
             ushort id = Chiseled.Of(material);
             var def = BlockRegistry.Get(id);
             var mat = BlockRegistry.Get(material);
-            Assert.True(mat.Render == RenderKind.Opaque, $"{mat.Name} ist ein voller Block");
+            Assert.True(mat.Render == RenderKind.Opaque || MoreCuts.PassesLight(id), $"{mat.Name} ist ein voller Block");
             Assert.True(Chiseled.Is(id) && Chiseled.MaterialOf(id) == material && Chiseled.Base(id) == material && Chiseled.CanChisel(material)
                 && Chiseled.CanChisel(id), $"{mat.Name}: Kennung {id}");
             Assert.True(def.Render == RenderKind.Chiseled && def.Solid && def.Hardness == mat.Hardness && def.Drop == mat.Drop

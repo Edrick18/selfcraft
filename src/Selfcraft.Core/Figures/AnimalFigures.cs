@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Numerics;
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.Entities;
 
 namespace Selfcraft.Core.Figures;
@@ -10,10 +11,27 @@ namespace Selfcraft.Core.Figures;
 /// </summary>
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), Figure?> Made = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), Figure?> Made = new(), Bald = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte, byte), Figure?> Sprouts = new();
 
     /// <summary>Die Figur einer Art, oder null, wenn sie keine hat (Karren). Einmal gebaut, danach aus dem Speicher.</summary>
     public static Figure? Of(EntityKind kind, byte variant = 0, byte breed = 0) => Made.GetOrAdd((kind, variant, breed), k => Make(k.Item1, k.Item2, k.Item3));
+
+    /// <summary>Dasselbe Tier ohne Geweih; für alle, die keines abwerfen, die gewöhnliche Figur.</summary>
+    public static Figure? WithoutAntlers(EntityKind kind, byte variant, byte breed) => !AntlerGrowth.Grows(kind, breed, variant) ? Of(kind, variant, breed)
+        : Bald.GetOrAdd((kind, variant, breed), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, AntlerGrowth.None) : Deer(k.Item2, k.Item3, DeerLook.Deer, AntlerGrowth.None));
+
+    /// <summary>Nur das wachsende Geweih dieses Tiers in der Stufe <paramref name="stage"/>, an denselben Gelenken; null, wenn es keines trägt.</summary>
+    public static Figure? AntlersFor(EntityKind kind, byte variant, byte breed, byte stage) => stage == AntlerGrowth.None || !AntlerGrowth.Grows(kind, breed, variant) ? null
+        : Sprouts.GetOrAdd((kind, variant, breed, stage), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, k.Item4, only: true) : Deer(k.Item2, k.Item3, DeerLook.Deer, k.Item4, only: true));
+
+    /// <summary>Die Quader des ausgewachsenen Geweihs dieser Rasse, in Blöcken: Daraus entsteht das Stück, das am Boden liegt (Mitte und drei halbe Kanten).</summary>
+    public static List<(Vector3 At, Vector3 X, Vector3 Y, Vector3 Z)> AntlerSolids(EntityKind kind, byte breed)
+    {
+        var solids = new List<(Vector3, Vector3, Vector3, Vector3)>();
+        var figure = kind == EntityKind.Wapiti ? Deer(Livestock.Male, Breeds.RedDeer, DeerLook.Elk, only: true, solids: solids) : Deer(Livestock.Male, breed, DeerLook.Deer, only: true, solids: solids);
+        return [.. solids.Select(s => (s.Item1 * figure.Scale, s.Item2 * figure.Scale, s.Item3 * figure.Scale, s.Item4 * figure.Scale))];
+    }
 
     /// <summary>Alle Figuren im Voraus bauen (im Hintergrund), damit das erste Tier nicht stockt.</summary>
     public static void Prepare()

@@ -57,8 +57,8 @@ Er hält {0} Schläge.
 	It lasts {0} blows.
 Muster
 	Patterns
-Gestampfte Erde zeigt ihre Lagen: fein, breit, wellig oder mit einem Band aus Kies.
-	Rammed earth shows its layers: fine, wide, wavy or with a band of gravel.
+Gestampfte Erde zeigt ihre Lagen: fein, breit, wellig, mit einem Band aus Kies, mit dunklen Lagen oder ganz ohne.
+	Rammed earth shows its layers: fine, broad, wavy, with a band of gravel, with dark layers or none at all.
 Rechtsklick mit leerer Hand schaltet zum nächsten Muster.
 	Right-click with an empty hand to switch to the next pattern.
 Ein neuer Block nimmt das Muster der Wand an, gegen die du ihn setzt.

@@ -165,7 +165,7 @@ public sealed partial class GameServer
         RecountLooseBags();
         foreach (var (key, store) in _cells)
             if (Freezes(store) && Melt(store, IsPlugged(key, store) ? StoreClimate(store.Pos).Temperature : Heat.Ambient, false)) UpdateViewers(store);
-        foreach (var e in _entities.All) // Karren, Loren und Laderäume
+        foreach (var e in WithCargo()) // Karren, Loren und Laderäume
             if (e.Loot is { } hold && Freezes(hold))
             {
                 var at = e.Body.Position.ToBlockPos();

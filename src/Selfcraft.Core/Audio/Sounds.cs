@@ -111,6 +111,8 @@ public enum Sound : ushort
     FoxBark = 1040, HyenaLaugh, WapitiBugle, // Paket Wildlife: Fuchs, Hyäne, Röhren des Wapitibullen (Content/Wildlife)
     FluteCall = 1020, // Knochenflöte (Content/Riding)
     ChurnStroke = 1060, ElevatorStop, // Gruppe Wiese: ein Stoß im Butterfass, die Plattform des Aufzugs rastet ein (Synth.Meadow.cs)
+    LoopTap = 1540, LoopShower, LoopWasher, LoopFan, LoopClock, ToiletFlush, ClockChime, // Paket House (Synth.House.cs): Hahn, Dusche, Waschmaschine, Ventilator, Uhr, Spülung, Stundenschlag
+    SpadeBuzz = 1080, BladeWhir, DiscCut, DriverWhir, CoreGrind, // Akkugeräte (Content/Epochs/Synth.Epochs.cs)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -203,6 +205,9 @@ public static partial class Sounds
         Sound.LoopSpray => new(1, 12, true),
         Sound.DrillDig => new(3, 32),
         Sound.SawDig => new(3, 32),
+        Sound.SpadeBuzz or Sound.BladeWhir or Sound.CoreGrind => new(3, 28),
+        Sound.DiscCut => new(3, 36),
+        Sound.DriverWhir => new(3, 16),
         Sound.GateRattle => new(4, 32),
         Sound.Solder => new(4, 12),
         Sound.ScanPing => new(1, 8),
@@ -295,6 +300,7 @@ public static partial class Sounds
         Sound.HyenaLaugh => new(3, 48),
         Sound.WapitiBugle => new(3, 96),
         Sound.ChurnStroke or Sound.ElevatorStop => Synth.MeadowInfo(s),
+        >= Sound.LoopTap and <= Sound.ClockChime => Synth.HouseInfo(s),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
@@ -324,13 +330,15 @@ public static partial class Sounds
         if (id == BlockIds.StonySand || MoreSands.IsSand(id)) return SoundGround.Sand;
         if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
-        if (Decor.IsSoft(id) || Content.HomeIds.IsSoft(id) || Content.TimberworkPack.IsCover(id)) return SoundGround.Cloth;
+        if (Decor.IsSoft(id) || Content.HomeIds.IsSoft(id) || Content.HouseIds.IsSoft(id) || Content.TimberworkPack.IsCover(id) || Content.GardenIds.IsParasol(id)) return SoundGround.Cloth;
         if (Clutter.PieceOf(id) is { Stuff: ClutterStuff.Metal or ClutterStuff.Glass or ClutterStuff.Cloth } made) // Zierat klingt nach seinem Stoff
             return made.Stuff == ClutterStuff.Metal ? SoundGround.Metal : made.Stuff == ClutterStuff.Glass ? SoundGround.Glass : SoundGround.Cloth;
         if (BlockIds.IsTurf(id)) return SoundGround.Grass;
         if (Soil.IsDirt(id) || Soil.IsFarmland(id) || id == BlockIds.Peat
             || id is BlockIds.Clay or BlockIds.RedClay or MoreEarth.FireClay or BlockIds.Cob or BlockIds.MudBrick or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw)
             return SoundGround.Dirt;
+        if (Content.HousePack.GroundOf(id) is { } house) return house; // Paket House
+        if (Content.GardenIds.Is(id) && Content.GardenIds.GroundOf(id) is not SoundGround.None and var garden) return garden; // Paket Garden
         if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || Content.HomeIds.IsRailing(id) && Content.HomeIds.RailingStuff(id) == Content.HomeIds.IronRailing || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
@@ -544,6 +552,11 @@ public static partial class Sounds
     {
         Items.ItemIds.PowerDrill => Sound.DrillDig,
         Items.ItemIds.Chainsaw => Sound.SawDig,
+        Content.EpochIds.Spade => Sound.SpadeBuzz,
+        Content.EpochIds.Brushcutter or Content.EpochIds.HedgeTrimmer => Sound.BladeWhir,
+        Content.EpochIds.Grinder => Sound.DiscCut,
+        Content.EpochIds.Driver => Sound.DriverWhir,
+        Content.EpochIds.CoreDrill => Sound.CoreGrind,
         _ => Sound.None,
     };
 

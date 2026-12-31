@@ -62,6 +62,8 @@ public static partial class Models
                 TrophyAntlers(c);
                 return c.Faced(facing);
             }));
+        else if (Content.Animals.AntlerGrowth.Is(id)) // das Geweih eines anderen Hirsches in seiner eigenen Form und Größe
+            list.AddRange(TrophyShape((1, facing, id), () => [.. HungAntlers(id, facing)]));
         else if (TrophyIds.FishOf(id) is { } fish)
             // so groß, wie er war: ein kapitaler reicht über das Schild hinaus
             list.AddRange(TrophyShape((2 + (int)fish.Kind * 4 + facing, id, extra), () =>

@@ -63,6 +63,8 @@ public static partial class Barrels
         .. Content.Chemistry.ChemistryItems.BarrelRecipes(), .. Content.GlazeIds.BarrelRecipes(), // Paket Chemistry: Borax- und Alaunlösung
         .. Content.TrophyIds.BarrelRecipes(), // Paket Deko: ausgestopfte Fische
         .. Content.DecoRoofIds.BarrelRecipes(), .. Content.DecoDaubIds.BarrelRecipes(), // Paket Deko: Strohdach verwittern lassen
+        .. Content.GrainBrews.BarrelRecipes(), // Paket Handcraft: Maische aus Mehl
+        .. Content.EpochPack.BarrelRecipes(), // Paket Epochs: Rohkautschuk
     ];
 
     /// <summary>

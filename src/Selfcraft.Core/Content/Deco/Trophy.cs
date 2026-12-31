@@ -120,7 +120,7 @@ public static class TrophyIds
 
     /// <summary>Darf das an die Halterung? Wie in Vintage Story: Geweih, Äxte, Klingen, Keulen, Speere, Bögen und Schilde.</summary>
     public static bool Mountable(ushort id) =>
-        id == ItemIds.Antler
+        Animals.AntlerGrowth.Is(id)
         || ItemRegistry.Tool(id) is { Kind: ToolKind.Sword or ToolKind.Spear }
         || ItemRegistry.Tool(id) is { Kind: ToolKind.Axe } && ToolMaterials.Of(id) is not null
         || ItemRegistry.Tool(id) is { Form: ToolForm.Club }

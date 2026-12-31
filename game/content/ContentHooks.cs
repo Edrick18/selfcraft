@@ -41,10 +41,13 @@ namespace Selfcraft.Game
                 case ContentId.Explore: ExploreNews(msg); break;
                 case ContentId.Classes: ClassesNews(msg); break;
                 case ContentId.Modes: ModesNews(msg); break;
+                case ContentId.Handcraft: HandcraftNews(msg); break;
+                case ContentId.Animals: AnimalsNews(msg); break;
             }
         }
 
         partial void TradeNews(ContentMsg msg);
+        partial void HandcraftNews(ContentMsg msg);
         partial void RidingNews(ContentMsg msg);
         partial void WildlifeNews(ContentMsg msg);
         partial void ToolsNews(ContentMsg msg);
@@ -63,6 +66,7 @@ namespace Selfcraft.Game
         partial void ExploreNews(ContentMsg msg);
         partial void ClassesNews(ContentMsg msg);
         partial void ModesNews(ContentMsg msg);
+        partial void AnimalsNews(ContentMsg msg);
     }
 
     public partial class Probe
@@ -91,6 +95,7 @@ namespace Selfcraft.Game
             ClassesSteps(steps);
             ModesSteps(steps);
             ShelfSteps(steps); // Paket Deco: Regale, Decken, Schmuck
+            AnimalsSteps(steps); // Tiere und Boote
             return steps;
         }
 
@@ -115,6 +120,7 @@ namespace Selfcraft.Game
         partial void ClassesSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ModesSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ShelfSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
+        partial void AnimalsSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
     }
 }
 
@@ -146,6 +152,9 @@ namespace Selfcraft.Game.Player
             ModesClick(held, creature, hit, ref done);
             WallClick(held, creature, hit, ref done); // Paket Timberwork: Auflagen (game/content/Walls.cs)
             HomewareClick(held, creature, hit, ref done); // Trageseile
+            if (!done) HandcraftClick(held, creature, hit, ref done); // freie Stützbalken
+            GardenClick(held, creature, hit, ref done); // Hecken, Schalung, Rankgitter
+            AnimalsClick(held, creature, hit, ref done); // Tiere und Boote
             return done;
         }
 
@@ -170,5 +179,8 @@ namespace Selfcraft.Game.Player
         partial void ModesClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void WallClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void HomewareClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void HandcraftClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void GardenClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void AnimalsClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
     }
 }

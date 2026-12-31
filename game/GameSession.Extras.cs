@@ -225,6 +225,7 @@ public partial class GameSession
             else if (Creatures.TryGet(creature.Kind) is not null) Say(GameAction.Attack, "angreifen");
         }
         else if (_player.AimedRope(_client.Inventory.SelectedStack) is not null) Say(GameAction.Use, "Seil abschneiden"); // Paket Homeware
+        else if (Crowbars.Is(held) && _player.AimedBeam() is not null) Say(GameAction.Use, "Balken abnehmen"); // Paket Handcraft
         else if (_player.Target is { } hit)
         {
             ushort block = _client.World.GetBlock(hit.Block);
@@ -253,11 +254,16 @@ public partial class GameSession
             {
                 if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
                 else if (Lanterns.Lined(block, Lanterns.LiningOf(_client.Inventory.SelectedStack)) is not null) Say(GameAction.Use, "auslegen");
+                else if (HouseHint(block, held) is { } house) Say(GameAction.Use, house); // Paket House
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
                 else if (Core.Content.HomeIds.IsCurtain(block) || Core.Content.HomeIds.IsShutter(block)) Say(GameAction.Use, "auf und zu"); // Paket Homeware
                 else if (Core.Content.HomeIds.IsFlowerBox(block)) Say(GameAction.Use, held == 0 ? "Pflanze herausnehmen" : "einpflanzen");
+                else if ((Core.Content.GardenRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) ?? Core.Content.GardenRules.Hint(block, held)) is { } garden) Say(GameAction.Use, garden); // Paket Garden
                 else if (Core.Content.HomeIds.IsRope(held)) Say(GameAction.Use, _client.RopeStart is null ? "Seil festmachen" : "Seil spannen");
+                else if (Core.Content.HandIds.IsBeamItem(held)) Say(GameAction.Use, _client.BeamStart is null ? "Balken ansetzen" : "Balken setzen"); // Paket Handcraft
+                else if (Core.Content.Cabinets.Is(block)) Say(GameAction.Use, CabinetHint(block, held));
+                else if (Signs.IsWritable(block) && Core.Content.WritingIds.IsPigment(held)) Say(GameAction.Use, "in dieser Farbe beschriften");
                 else if (Core.Content.FurnishIds.IsPlaque(block)) Say(GameAction.Use, "gravieren");
                 else if (Core.Content.FurnishIds.IsDummy(block)) Say(GameAction.Use, held == 0 ? "ausziehen" : "anziehen");
                 else if (Core.Content.FurnishIds.IsGomoku(block)) Say(GameAction.Use, held == 0 ? "Stein nehmen, mit Umschalt alle" : "Stein setzen");

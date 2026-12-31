@@ -167,7 +167,7 @@ public static partial class PowerNet
         if (Electrics.HasShaft(id)) return 1 << FacingDir(Facings.Of(id)); // Dynamo, Dampfgenerator, Elektromotor: Welle an der Rückseite
         ushort b = Facings.Base(id);
         if (b is BlockIds.Pump or BlockIds.Grabber) return 1 << 2;
-        if (b == BlockIds.BeltRoller) return Belt.ShaftPorts(id); // die Welle quer zur Bahn; das Band hat keinen Anschluss
+        if (b is BlockIds.BeltRoller or Content.EpochIds.RubberRoller) return Belt.ShaftPorts(id); // die Welle quer zur Bahn; das Band hat keinen Anschluss
         if (b == BlockIds.TripHammer) return 3 << HammerShaftDir(id); // Teil 4: die Nockenwelle läuft quer durch, an beiden Enden
         if (Stoves.Of(id) is { NeedsShaft: true }) // Herd mit Bratenwender: Rückseite und Seiten, nicht die Feuerluke vorn
         {
@@ -179,6 +179,7 @@ public static partial class PowerNet
         if (MachineTools.HasShaft(id)) return MachineTools.Ports(id); // Drehbank und Hülsenpresse
         if (Hives.IsExtractor(id)) return 1 << 2; // Honigschleuder: die Welle kommt von oben und dreht den Korb
         if (Meadow.IsElevatorWinch(id)) return 1 << FacingDir(Meadow.ElevatorFacing(id)); // Aufzugswinde: nur dort, wohin sie zeigt
+        if (Metalwork.IsLargeBellows(id)) return 3 << Metalwork.ShaftDir(id); // großer Blasebalg: die Welle geht quer durch
         return null;
     }
 
@@ -218,15 +219,15 @@ public static partial class PowerNet
     /// Teil 5: Richtung eines Blasebalgs beim Setzen: die Düse zum ersten Nachbarn mit Feuer (Esse, Ofen, Feuerstelle), sonst vom
     /// Spieler weg.
     /// </summary>
-    public static ushort BellowsFor(IBlockAccess w, BlockPos pos, int lookFacing)
+    public static ushort BellowsFor(IBlockAccess w, BlockPos pos, int lookFacing, ushort bellows = BlockIds.Bellows)
     {
         for (int i = 0; i < 4; i++)
         {
             int f = (lookFacing + i) & 3;
             var n = Step(pos, FacingDir(f));
-            if (ContainerRules.HasFire(ContainerRules.KindOf(w.GetBlock(n.X, n.Y, n.Z)))) return MachineFacings.Make(BlockIds.Bellows, f);
+            if (ContainerRules.HasFire(ContainerRules.KindOf(w.GetBlock(n.X, n.Y, n.Z)))) return Facings.Make(bellows, f);
         }
-        return MachineFacings.Make(BlockIds.Bellows, lookFacing);
+        return Facings.Make(bellows, lookFacing);
     }
 
     /// <summary>Teil 4: der Amboss, auf den ein Hammerwerk schlägt (der Block, auf den sein Kopf zeigt).</summary>

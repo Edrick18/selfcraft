@@ -404,6 +404,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(MeadowFloor))) await MeadowFloor(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(MeadowThings))) await MeadowThings(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(MeadowElevator))) await MeadowElevator(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MetalFigures))) await MetalFigures(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MetalThings))) await MetalThings(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(MetalBellows))) await MetalBellows(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterShow))) await ClutterShow(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterItems))) await ClutterItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
@@ -422,6 +425,26 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(HomeSorts))) await HomeSorts(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HomeBlankets))) await HomeBlankets(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HomeItems))) await HomeItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandCabinets))) await HandCabinets(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandDoors))) await HandDoors(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandWalls))) await HandWalls(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandCuts))) await HandCuts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandBeams))) await HandBeams(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HandItems))) await HandItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseKitchen))) await HouseKitchen(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseBath))) await HouseBath(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseLiving))) await HouseLiving(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseLamps))) await HouseLamps(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseSorts))) await HouseSorts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HouseItems))) await HouseItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GardenYard))) await GardenYard(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GardenConcrete))) await GardenConcrete(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GardenDoors))) await GardenDoors(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GardenSorts))) await GardenSorts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(GardenItems))) await GardenItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(EpochFigures))) await Tried(nameof(EpochFigures), () => EpochFigures(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(EpochThings))) await Tried(nameof(EpochThings), () => EpochThings(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(EpochWork))) await Tried(nameof(EpochWork), () => EpochWork(s)); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);

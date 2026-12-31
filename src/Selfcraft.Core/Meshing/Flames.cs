@@ -58,6 +58,7 @@ public static class Flames
     public static IReadOnlyList<FireSpot> Of(ushort id) => Facings.Base(id) switch
     {
         _ when Clutter.Is(id) => ClutterFlames(id), // Zierat: Lampen und Feuerschale brennen erst wiederhergestellt
+        _ when Content.SnuffedLamps.Is(id) => None, // von Hand gelöscht
         _ when Lamps.Is(id) => Models.LampFlames(id),
         _ when Lamps.IsOilMounted(id) => [Models.OilFlame(id)],
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),

@@ -40,6 +40,8 @@ public static partial class Models
         RangePots,
         RangePots,
         RangePots, // Elektroherd (Modell in Models.ElectricMachines.cs)
+        RangePots, // Induktionsherd (Content/Epochs/Models.EpochStove.cs)
+        [new(8, HearthGrate, 7, 0.8f)], // nach allen Herden der offene Kamin (Models.House.Living.cs)
     ];
 
     private static ModelBox[] Stove(ushort id)
@@ -700,6 +702,7 @@ public static partial class Models
             "twin_hearth" => [Fire(8, 1.6f, 11.4f, 4.6f, 3.4f), Smoke(8, 15.4f, 2.9f)],
             "brick_stove" => [Fire(5.2f, 2, 12.1f, 3.4f, 2), Smoke(8, 16, 3.1f)],
             "jack_range" => [Fire(5.2f, 2, 12.1f, 3.4f, 2), Smoke(8, 16, 3)],
+            "fireplace" or "stone_fireplace" or "white_fireplace" => [Fire(8, 3.2f, 7, 7.5f, 6.5f), Smoke(8, 15.9f, 5)], // Paket House
             _ => [Spot(FireLook.Steam, 11.6f, 16, 3.2f, 2, 0, false)],
         };
     }

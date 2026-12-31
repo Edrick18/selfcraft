@@ -18,6 +18,7 @@ public static partial class Models
     {
         if (Wardrobe.PinSpecies(id) is { } species) return ButterflyPin(species);
         var g = Wardrobe.Info(id)!;
+        if (g.Look != Fashion.None) return FashionForm(g); // moderne Kleidung: Models.EpochClothes.cs
         var b = new ArmorFormBuilder();
         int m = Cloth(g.Main), s = Cloth(g.Second), t = Cloth(g.Trim);
         List<ModelBox> In(System.Action<ArmorFormBuilder> build, params (int From, int To)[] swaps)

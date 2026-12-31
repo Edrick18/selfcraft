@@ -204,7 +204,7 @@ public static partial class TextureAtlas
     {
         if (tile >= BlockRegistry.TileFormMaterial0 && tile < BlockRegistry.TileFormMaterial0 + MaterialFormParts.Count) return IngotStyle(tile - BlockRegistry.TileFormMaterial0, x, y);
         int armor = tile - BlockRegistry.TileFormArmor0;
-        if (armor is >= ArmorFormTiles.Plate and < ArmorFormTiles.Chain) return ArmorPlateStyle(Items.ArmorParts.AllMetals[armor - ArmorFormTiles.Plate], x, y);
+        if (ArmorFormTiles.MetalOf(armor) is >= 0 and var worn && armor - ArmorFormTiles.MetalAt(worn) == ArmorFormTiles.Plate) return ArmorPlateStyle(Items.ArmorParts.AllMetals[worn], x, y);
         if (armor == ArmorFormTiles.Brass) return Rolled(9300, x, y, BrassLook);
         if (tile >= BlockRegistry.TileModern0) return ModernStyle(tile, x, y);
         if (tile >= BlockRegistry.TileGate0) return GateStyle(tile - BlockRegistry.TileGate0, x, y);

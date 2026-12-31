@@ -83,10 +83,10 @@ public static class Breeds
     public const byte Roe = 0, RedDeer = 1, Moose = 2, Reindeer = 3, Whitetail = 4, Brocket = 5, Marsh = 6, WaterDeer = 7, Pudu = 8, Taruca = 9, Chital = 10, Guemal = 11, Fallow = 12;
 
     /// <summary>Wildschweine und Wildschafe.</summary>
-    public const byte Boar = 0, Warthog = 1, RiverHog = 2, Mouflon = 0, Bighorn = 1;
+    public const byte Boar = 0, Warthog = 1, RiverHog = 2, ElderBoar = 3, Mouflon = 0, Bighorn = 1;
 
-    /// <summary>Ziegen: 0 steht für alle Rassen aus <see cref="Livestock.GoatClimates"/>, die keine eigene Figur haben.</summary>
-    public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4, Muskox = 5, Takin = 6;
+    /// <summary>Ziegen: 0 ist die gescheckte Hausziege, die es nur noch über den Befehl /tier gibt; jede Zeile aus <see cref="Livestock.GoatClimates"/> hat ihre eigene Rasse.</summary>
+    public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4, Muskox = 5, Takin = 6, Angora = 7, Sirohi = 8, Valais = 9, NubianGoat = 10, DagestanTur = 11;
 
     /// <summary>Rinder.</summary>
     public const byte Aurochs = 0, Wisent = 1, Bison = 2;
@@ -238,6 +238,14 @@ public static class Breeds
             Name = "Pinselohrschwein", Nocturnal = true,
             Lives = p => p.Zone == ClimateZone.Temperate && HotWetWood(p.Mean, p.Rain, p.Y) && p.Wooded(0.5) ? 1 : 0,
         },
+        // Alter Keiler (pig-adult.json, eurasian-elder: Leben 45 gegen 15, Schaden 10 und 8 gegen 5 und 4, Fleisch 18 ± 4, ein großes Fell, Fett 4, größerer Körper):
+        // ein seltener Einzelgänger, dort ein Zehntel so häufig wie der Keiler
+        new(EntityKind.Pig, ElderBoar, "Alte Bache", "Alter Keiler", "Kräftiger Frischling")
+        {
+            Name = "Alter Keiler", Size = 1.24, Health = 3, Damage = 2, Knock = 1.5, Nocturnal = true,
+            Drops = [new(ItemIds.RawMeat, 18, 4), new(ItemIds.Hide, 4), new(ItemIds.Tallow, 4)],
+            Lives = p => p.Mean <= 20 ? 0.1 : 0,
+        },
         // Mufflon: Hügel und Bergwald; oben im kahlen Gebirge und in der Kälte steht das Dickhornschaf
         new(EntityKind.Sheep, Mouflon, "Mutterschaf", "Widder", "Lamm") { Name = "Wildschaf", Lives = p => IsBare(p) ? 0.2 : 1 },
         // Dickhornschaf (dort gleiche Werte)
@@ -264,6 +272,12 @@ public static class Breeds
             Drops = [new(ItemIds.RawMeat, 16, 3), new(ItemIds.Hide, 3), new(ItemIds.Tallow, 1.7, 0.5)],
             Lives = p => GoatRow("Goldtakin", p) && p.Open(0.4) ? 1 : 0,
         },
+        // Die Hausziegen und der Tur (goat-adult.json; Leben und Schaden im Verhältnis zu 19 und 7,5 wie oben)
+        new(EntityKind.Goat, Angora, "Angoraziege", "Angorabock", "Angorazicklein") { Name = "Angoraziege", Size = 0.94, Damage = 0.93, Lives = p => GoatRow("Angoraziege", p) ? 1 : 0 },
+        new(EntityKind.Goat, Sirohi, "Sirohiziege", "Sirohibock", "Sirohizicklein") { Name = "Sirohiziege", Size = 1.02, Damage = 0.8, Lives = p => GoatRow("Sirohi", p) ? 1 : 0 },
+        new(EntityKind.Goat, Valais, "Schwarzhalsziege", "Schwarzhalsbock", "Schwarzhalszicklein") { Name = "Schwarzhalsziege", Damage = 0.93, Lives = p => GoatRow("Walliser Schwarzhals", p) ? 1 : 0 },
+        new(EntityKind.Goat, NubianGoat, "Nubische Ziege", "Nubischer Ziegenbock", "Nubisches Zicklein") { Name = "Nubische Ziege", Size = 1.08, Damage = 0.8, Lives = p => GoatRow("Nubische Ziege", p) ? 1 : 0 },
+        new(EntityKind.Goat, DagestanTur, "Dagestan-Turgeiß", "Dagestan-Tur", "Dagestan-Turkitz") { Name = "Dagestan-Tur", Size = 1.14, Health = 1.05, Lives = p => GoatRow("Dagestan-Tur", p) ? 1 : 0 },
         // Auerochse: Wiese, Savanne und einzeln in der Heide
         new(EntityKind.Cattle, Aurochs, "Kuh", "Stier", "Kalb") { Name = "Auerochse", Lives = p => IsWisentWood(p) || IsPrairie(p) ? 0.5 : 1 },
         // Wisent (kein Rind in Vintage Story, alles vorläufig): feuchter, kühler Wald
@@ -319,7 +333,8 @@ public static class Breeds
     public const double ArcticBelow = -10;
 
     /// <summary>Hat diese Ziegenrasse der Klimatabelle eine eigene Figur?</summary>
-    private static bool Own(string goat) => goat is "Alpensteinbock" or "Nubischer Steinbock" or "Schraubenziege" or "Schneeziege" or "Moschusochse" or "Goldtakin";
+    private static bool Own(string goat) => goat is "Alpensteinbock" or "Nubischer Steinbock" or "Schraubenziege" or "Schneeziege" or "Moschusochse" or "Goldtakin"
+        or "Angoraziege" or "Sirohi" or "Walliser Schwarzhals" or "Nubische Ziege" or "Dagestan-Tur";
 
     private static bool GoatRow(string goat, Place p) => Livestock.GoatFits(p.Mean, p.Rain, p.Y, goat);
 
@@ -356,6 +371,9 @@ public static class Breeds
             return null;
         }
     }
+
+    /// <summary>Welche Rasse die Jungen dieser Rasse haben: Der alte Keiler ist nur ein altes Wildschwein, seine Frischlinge sind gewöhnliche.</summary>
+    public static byte Offspring(EntityKind kind, byte breed) => kind == EntityKind.Pig && breed == ElderBoar ? Boar : breed;
 
     /// <summary>Wie viele Rassen die Art hat, mindestens eine.</summary>
     public static int Count(EntityKind kind) => System.Math.Max(1, Defs.Count(d => d.Kind == kind));

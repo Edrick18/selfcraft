@@ -26,12 +26,14 @@ public static partial class Models
         or BlockRegistry.TileTorchFlame // Flamme und Glut der Fackel
         or BlockRegistry.TileLampFlame // Flamme einer Lampe in der Hand und am Boden
         || QuenchGlows(tile) // glühendes Metall (Models.Quench.cs)
+        || Content.HousePack.Glows(tile) // Lampenschirme, Röhren, Skala (Paket House)
         || BlockRegistry.IsCaveGlow(tile) // Leuchtpilze und Glühwürmchen
         || Clutter.IsGlowTile(tile) // Zierat: erleuchtetes Laternenglas, Glut in der Feuerschale
         || ElectricLineGlows(tile) // Strom: Glaskolben, Lampenschirm, Ladelampen des Akkus
         || ControlsGlows(tile) // Steuerkasten: Lämpchen und Schauzeichen
         || CellsGlow(tile) // Denkendes Lager: Lämpchen und Anzeigen
         || Outfit.Glows(tile) // Ausrüstung: Stirnlampe, Schirm des Scanners, Leselampe
+        || tile == Et(Content.EpochTiles.HobOn) || tile == Et(Content.EpochTiles.PanelOn) || tile == Et(Content.EpochTiles.Led) // späte Epochen
         || ElectricGlows(tile) // Heizdrähte, Kochplatten, Anzeige und Meldeglas der Strom-Geräte
         || ChipsGlows(tile) // Moderne: frisches Zinn, Arbeitslampe, Lötautomat
         || EstateGlows(tile) // Portal und Klimagerät
@@ -683,7 +685,7 @@ public static partial class Models
         foreach (var (x, z) in Sides)
         {
             ushort b = at(x, 0, z);
-            if (Facings.Base(b) != BlockIds.Bellows) continue;
+            if (!World.Metalwork.IsBellows(b)) continue;
             var (dx, _, dz) = PowerNet.Dirs[PowerNet.FacingDir(Facings.Of(b))];
             if (dx != -x || dz != -z) continue;
             return Separate([.. Forge(id == BlockIds.ForgeLit), .. TurnBoxes(FacingOf(x, z), ForgeWindWall())]);

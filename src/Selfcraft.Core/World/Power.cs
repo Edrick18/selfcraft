@@ -78,7 +78,7 @@ public static partial class PowerNet
         if (Content.ToolItems.IsWheel(id)) return 3 << (Content.ToolItems.WheelAxis(id) * 2); // Paket Tools: die Welle geht durch
         if (IsTransmission(id)) return TransmissionLinked(id) ? 3 << (TransmissionAxis(id) * 2) : 0; // getrennt: zwei Netze
         if (Rotors.Is(id)) return Rotors.State(id).Axis == 0 ? 0b000011 : 0b110000;
-        if (id == BlockIds.Millstone) return 0b001100; // Vintage Story: Handmühle nur von oben oder unten
+        if (Content.Querns.Is(id)) return 0b001100; // Vintage Story: Handmühle nur von oben oder unten
         if (Draft.IsGin(id)) return 0b001100; // Göpel: die Welle geht senkrecht durch, ringsum läuft das Tier
         if (Content.Thrown.ScrewLift.Is(id)) return 0b001100; // Archimedische Schraube: die Welle geht senkrecht durch
         if (MachinePorts(id) is { } machine) return machine; // Alles bewegt sich, Teil 3: Rückseite, oben oder längs
@@ -251,6 +251,6 @@ public static partial class PowerNet
     }
 
     /// <summary>Dreht sich der Block (oder ein Teil davon) sichtbar mit?</summary>
-    public static bool Spins(ushort id) => Meadow.IsElevatorWinch(id) || Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || IsAxle(id) || IsSpur(id) || IsGear(id) || id == BlockIds.Millstone || id == BlockIds.LargeGear || id == BlockIds.Distributor
-        || IsBrake(id) || IsTransmission(id) || BackDriven(id) || Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Facings.Base(id) is BlockIds.Pump or BlockIds.Grabber or BlockIds.TripHammer or BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller; // Teil 3: Wellenstummel, Teil 4: Nockenwelle, Teil 5: Rollen (das Band dreht nur seine Leisten)
+    public static bool Spins(ushort id) => Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id) || Electrics.HasShaft(id) || Draft.IsGin(id) || Rotors.Is(id) || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || IsAxle(id) || IsSpur(id) || IsGear(id) || Content.Querns.Is(id) || id == BlockIds.LargeGear || id == BlockIds.Distributor
+        || IsBrake(id) || IsTransmission(id) || BackDriven(id) || Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Facings.Base(id) is BlockIds.Pump or BlockIds.Grabber or BlockIds.TripHammer or BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller || Content.EpochIds.IsLane(id); // Teil 3: Wellenstummel, Teil 4: Nockenwelle, Teil 5: Rollen (das Band dreht nur seine Leisten)
 }

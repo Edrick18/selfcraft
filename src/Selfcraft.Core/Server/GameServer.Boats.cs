@@ -121,6 +121,7 @@ public sealed partial class GameServer
         else ride.Parts.Add(new ItemStack(held.Id, n));
         ride.Added += n;
         if (ride.Added >= step.Count) (ride.Step, ride.Added) = (ride.Step + 1, 0);
+        if (ride.Finished) { FirstFit(e); ShowFit(e); } // Content/Animals
         EmitSound(BoatNoise.Building(held.Id), e.Body.Position);
         SendToKnowing(e.Id, BoatStateOf(e));
     }
@@ -149,6 +150,7 @@ public sealed partial class GameServer
         if (sawed && !Boards.IsSaw(s.Inventory.SelectedStack)) return;
         if (ride.Riders.Any(r => r != 0)) { s.Conn.Send(new ChatMsg(ChatKind.Reply, $"Im {ride.Def.Name} sitzt noch jemand.")); return; }
         if (e.Loot is { IsEmpty: false }) { s.Conn.Send(new ChatMsg(ChatKind.Reply, "Der Laderaum ist nicht leer.")); return; }
+        if (FitInTheWay(ride) is { } load) { s.Conn.Send(new ChatMsg(ChatKind.Reply, load)); return; } // Content/Animals
         HaulForGood(e, ride);
         s.AttackCooldown = ToolForms.AttackSeconds(ItemRegistry.Tool(s.Inventory.SelectedStack));
         var at = e.Body.Position + new Vec3d(0, ride.Def.Draft + 0.3, 0);
@@ -157,6 +159,7 @@ public sealed partial class GameServer
             WearSelected(s);
             EmitSound(Sound.BreakWood, at);
         }
+        foreach (var part in TakeFit(ride)) GiveOrDrop(s, part, at, send: false); // vor den Teilen: fehlende Bänke gehen von den Brettern ab
         RemoveBoat(e);
         GiveOrDrop(s, new ItemStack(ride.Def.Item, 1), at, send: false);
         foreach (var part in ride.Parts) GiveOrDrop(s, part, at, send: false);
@@ -168,6 +171,7 @@ public sealed partial class GameServer
     {
         foreach (var p in _players.Values.Where(p => p.Boat == e).ToList()) LeaveBoat(p);
         CloseViewers(e.Id);
+        SpillFit(e); // Content/Animals
         _entities.Remove(e);
     }
 
@@ -184,9 +188,13 @@ public sealed partial class GameServer
     private void Board(PlayerSession s, ServerEntity e)
     {
         var ride = e.Boat!;
-        int seat = System.Array.IndexOf(ride.Riders, 0);
-        if (seat < 0 || seat >= ride.Def.Seats.Length) return; // in den Mast klettert man erst vom Boot aus
-        if (s.KnownEntities.Add(e.Id)) s.Conn.Send(SpawnMsgOf(e)); // beim Beitreten weiß sein Spiel noch nichts von dem Boot
+        int seat = OpenSeat(ride); // GameServer.BoatFit.cs
+        if (seat < 0) return;
+        if (s.KnownEntities.Add(e.Id)) // beim Beitreten weiß sein Spiel noch nichts von dem Boot
+        {
+            s.Conn.Send(SpawnMsgOf(e));
+            s.Conn.Send(FitOf(e));
+        }
         TakeSeat(s, e, seat);
     }
 
@@ -258,7 +266,7 @@ public sealed partial class GameServer
     /// </summary>
     private void ReturnAboard(PlayerSession s)
     {
-        var near = _entities.All.Where(e => e is { Removed: false, Boat: { Finished: true } ride } && ride.Riders.Take(ride.Def.Seats.Length).Contains(0) && HullGap(ride, s.Position) < 4)
+        var near = _entities.All.Where(e => e is { Removed: false, Boat: { Finished: true } ride } && OpenSeat(ride) >= 0 && HullGap(ride, s.Position) < 4)
             .MinBy(e => (e.Body.Position - s.Position).Length);
         if (near is not null) { Board(s, near); return; }
         var feet = s.Position.ToBlockPos();

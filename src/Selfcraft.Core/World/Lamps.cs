@@ -87,17 +87,18 @@ public static class Lamps
 
     public static LampKind ByKey(string key) => Kinds.First(k => k.Key == key);
 
-    public static bool Is(ushort id) => id >= BlockIds.LampFrom && id < BlockIds.LampEnd || IsCandled(id) || IsBunch(id) || Lanterns.Has(id);
+    /// <summary>Eine Lampe mit Flamme, auch eine von Hand gelöschte (<see cref="Content.SnuffedLamps"/>).</summary>
+    public static bool Is(ushort id) => (id = Content.SnuffedLamps.Lit(id)) >= BlockIds.LampFrom && id < BlockIds.LampEnd || IsCandled(id) || IsBunch(id) || Lanterns.Has(id);
 
     // ---------------- Kerzenbund ----------------
 
     /// <summary>So viele Kerzen passen zusammen (Vintage Story).</summary>
     public const int MaxBunch = 9;
 
-    public static bool IsBunch(ushort id) => id is >= Content.JoineryIds.Bunch2 and <= Content.JoineryIds.Bunch9;
+    public static bool IsBunch(ushort id) => Content.SnuffedLamps.Lit(id) is >= Content.JoineryIds.Bunch2 and <= Content.JoineryIds.Bunch9;
 
     /// <summary>Kerzen an dieser Stelle: 1 für die einzelne, 2 bis <see cref="MaxBunch"/> im Bund, 0 für alles andere.</summary>
-    public static int BunchCount(ushort id) => IsBunch(id) ? id - Content.JoineryIds.Bunch2 + 2 : id == Candle ? 1 : 0;
+    public static int BunchCount(ushort id) => IsBunch(id) ? Content.SnuffedLamps.Lit(id) - Content.JoineryIds.Bunch2 + 2 : Content.SnuffedLamps.Lit(id) == Candle ? 1 : 0;
 
     public static ushort Bunch(int candles) => candles <= 1 ? Candle : (ushort)(Content.JoineryIds.Bunch2 + System.Math.Min(candles, MaxBunch) - 2);
 
@@ -118,9 +119,9 @@ public static class Lamps
     public const int MaxCandles = 8;
 
     /// <summary>Radleuchter mit eingesteckten Kerzen; der leere ist die gewöhnliche Lampe (<see cref="LampKind.First"/>).</summary>
-    public static bool IsCandled(ushort id) => id >= BlockIds.ChandelierLitFrom && id <= BlockIds.ChandelierLitLast;
+    public static bool IsCandled(ushort id) => (id = Content.SnuffedLamps.Lit(id)) >= BlockIds.ChandelierLitFrom && id <= BlockIds.ChandelierLitLast;
 
-    public static int CandlesOn(ushort id) => IsCandled(id) ? id - BlockIds.ChandelierLitFrom + 1 : 0;
+    public static int CandlesOn(ushort id) => IsCandled(id) ? Content.SnuffedLamps.Lit(id) - BlockIds.ChandelierLitFrom + 1 : 0;
 
     public static ushort WithCandles(int candles) => candles <= 0 ? ByKey("chandelier").First : (ushort)(BlockIds.ChandelierLitFrom + candles - 1);
 
@@ -129,6 +130,7 @@ public static class Lamps
 
     public static LampKind? Of(ushort id)
     {
+        id = Content.SnuffedLamps.Lit(id);
         if (IsCandled(id)) return ByKey("chandelier");
         if (IsBunch(id)) return Kinds[0]; // die Kerze
         if (Lanterns.Has(id)) return Lanterns.KindOf(id);
@@ -141,6 +143,7 @@ public static class Lamps
     /// <summary>Art der Anbringung und Richtung; <c>Top</c> ist der Kopf der hohen Straßenlampe.</summary>
     public static (Mount Mount, int Facing, bool Top) Placement(ushort id)
     {
+        id = Content.SnuffedLamps.Lit(id);
         if (IsCandled(id)) return (Mount.Ceiling, 0, false);
         if (IsBunch(id)) return (Mount.Floor, 0, false);
         var k = Of(id)!;
@@ -254,7 +257,7 @@ public static class Lamps
         if (k.Tall)
         {
             var other = pos.Offset(0, top ? -1 : 1, 0);
-            return !world.IsLoaded(other.X, other.Y, other.Z) || world.GetBlock(other.X, other.Y, other.Z) == Make(k, Mount.Floor, top: !top);
+            return !world.IsLoaded(other.X, other.Y, other.Z) || Content.SnuffedLamps.Lit(world.GetBlock(other.X, other.Y, other.Z)) == Make(k, Mount.Floor, top: !top);
         }
         if (mount == Mount.Ceiling) return Solid(world, pos.Offset(0, 1, 0), side: false, 2);
         return Solid(world, PowerNet.Step(pos, PowerNet.FacingDir(facing)), side: true, PowerNet.FacingDir(facing));

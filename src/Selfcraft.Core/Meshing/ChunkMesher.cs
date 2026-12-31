@@ -577,7 +577,7 @@ public static partial class ChunkMesher
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
             && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id) && !Content.HandIds.Is(def.Id) && !Content.HouseIds.Is(def.Id) && !Content.GardenIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)

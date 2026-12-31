@@ -72,7 +72,7 @@ public sealed partial class GameServer
         int pots = 0;
         for (int pot = 0; pot < station.Pots; pot++)
             if (PotHeat(c, station, pot) is > 0 and <= Stoves.SteamTemperature) pots++;
-        return pots * Electrics.StoveWattsPerPot;
+        return pots * station.WattsPerPot;
     }
 
     /// <summary>Heiß, solange genug Strom kommt; das Kochen selbst macht <see cref="TickStove"/>.</summary>

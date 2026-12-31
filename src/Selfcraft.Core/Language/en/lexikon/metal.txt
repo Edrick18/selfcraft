@@ -215,8 +215,8 @@ Den Tiegel auf der Feuerstelle in das Feld „Garen“ stellen oder in der Esse 
 	Put the crucible in the “Cook” slot of the campfire or the “Crucible” slot of the forge.
 Erz oder Barren in die Felder „Im Gefäß“ (Feuerstelle) oder „Im Tiegel“ (Esse) legen.
 	Put ore or ingots in the “In the pot” slots (campfire) or “In the crucible” slots (forge).
-Die Esse brennt mit Holzkohle, Koks oder Kohle und wird heißer als die Feuerstelle. Mit einem Blasebalg daneben noch heißer.
-	The forge burns charcoal, coke or coal and gets hotter than the campfire. With bellows next to it, it gets hotter still.
+Die Esse brennt mit Holzkohle, Koks oder Kohle und wird heißer als die Feuerstelle. Mit einem Blasebalg noch heißer, solange er bläst.
+	The forge burns charcoal, coke or coal and gets hotter than the campfire. With bellows it gets hotter still, as long as they blow.
 # {0} Casting.MeltSeconds(Casting.UnitsPerIngot):0, {1} Casting.MeltSeconds(1):0
 Das Schmelzen dauert {0} Sekunden je Barren, mindestens {1} Sekunden.
 	Melting takes {0} seconds per ingot, {1} seconds at least.
@@ -230,8 +230,8 @@ Gusseisen (Roheisen)
 Glas (Glasgemenge)
 	Glass (glass mix)
 # {0} Heat.ForgeBonus:0, {1} Heat.BellowsBonus:0
-Die Esse bringt {0} °C dazu, ein Blasebalg an einer ihrer Seiten weitere {1} °C. Zinn und Blei schmelzen über jedem Holzfeuer, Kupfer braucht Kohle; mit Braunkohle geht es gerade noch, aber langsam.
-	The forge adds {0} °C, bellows on one of its sides another {1} °C. Tin and lead melt over any wood fire, copper needs coal. Lignite just about manages it, but slowly.
+Die Esse bringt {0} °C dazu, ein Blasebalg weitere {1} °C. Zinn und Blei schmelzen über jedem Holzfeuer, Kupfer braucht Kohle; mit Braunkohle geht es gerade noch, aber langsam.
+	The forge adds {0} °C, bellows another {1} °C. Tin and lead melt over any wood fire, copper needs coal. Lignite just about manages it, but slowly.
 Was in den Tiegel darf
 	What can go into the crucible
 # {0} Casting.UnitsPerNugget
@@ -292,8 +292,6 @@ Messing mischen
 # {0} MachiningItems.BrassNote
 {0} Gebraucht wird es für Hülsen und feine Teile (siehe Genau arbeiten).
 	{0} It is used for cartridge cases and fine parts (see Precision work).
-Gießen
-	Casting
 Die gebrannte Gussform mit Rechtsklick auf festen, ebenen Boden mit Platz darüber stellen.
 	Place the fired mold with right-click on solid, level ground with space above it.
 Mit dem Tiegel voll flüssigem Metall in der Hand Rechtsklick auf die Form: Sie füllt sich, der Rest bleibt im Tiegel.
@@ -305,6 +303,8 @@ Rechtsklick ohne Tiegel zeigt auch, wie voll die Form ist.
 	Right-clicking without a crucible also shows how full the mold is.
 Gussformen halten beliebig viele Güsse. Nur die Ambossform zerbricht, wenn du den Amboss herausnimmst.
 	Molds last for any number of castings. Only the anvil mold breaks when you take the anvil out.
+Gieße unter einem Dach: Kommt Regen oder Wasser an eine Form mit flüssigem Metall, zerspringt sie. Ein Teil des Metalls ist dann verloren, der Rest liegt als Metallbruch da.
+	Pour under a roof: if rain or water reaches a mold with liquid metal in it, the mold shatters. Some of the metal is lost, the rest lies there as metal bits.
 Zerschlägt man eine Form mit fertigem, erstarrtem Guss, fällt das Stück heraus. Halb volle oder noch flüssige Formen verlieren ihren Inhalt.
 	If you break a mold with a finished, solid casting in it, the piece drops out. Half-full molds and molds that are still liquid lose their contents.
 Form
@@ -404,8 +404,12 @@ Barren, Luppen und angefangene Stücke ins Feld „Erhitzen“ legen.
 # {0} Forging.GlowedThroughWithin:0
 Greifer und Trichter holen das Stück wieder heraus, sobald es durchgeglüht ist (höchstens {0} °C unter der Glut).
 	Grabbers and hoppers take the piece out again as soon as it is heated through (no more than {0} °C below the heat of the embers).
-Ein Blasebalg an einer Seite der Esse macht sie heißer. Beim Setzen dreht er die Düse selbst zum Feuer.
-	Bellows on one side of the forge make it hotter. When you place them, the nozzle turns toward the fire by itself.
+Ein Blasebalg an einer Seite der Esse macht sie heißer und bringt sie doppelt so schnell auf Hitze. Beim Setzen dreht er die Düse selbst zum Feuer.
+	Bellows on one side of the forge make it hotter and heat it up twice as fast. When you place them, the nozzle turns toward the fire by itself.
+Den einfachen und den kleinen Blasebalg tritt man: leere Hand, rechte Taste halten. Ein paar Stöße reichen für eine Weile.
+	The simple and the small bellows are worked by hand: empty hand, hold the right mouse button. A few strokes last for a while.
+Der große hängt an einer Welle und bläst von selbst. Mehr dazu auf der Seite „Blasebälge“.
+	The large bellows hang on a shaft and blow by themselves. More on the page “Bellows”.
 schmiedbar ab
 	workable from
 Heißes Metall und Zange

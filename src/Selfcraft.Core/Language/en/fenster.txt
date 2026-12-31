@@ -23,6 +23,8 @@ abschlagen
 	chip off
 abschrecken ab
 	quench from
+abtrocknen
+	dry off
 Adresse, z. B. 192.168.1.20
 	Address, e.g. 192.168.1.20
 Alle
@@ -67,6 +69,8 @@ anlassen ab
 	temper from
 anziehen
 	put on
+anzünden
+	light
 Art des Schlags wählen
 	choose the kind of strike
 Auch belegt von:
@@ -75,6 +79,8 @@ auf und zu
 	open and close
 Aufgebrachte Bienen
 	Angry bees
+aufhängen
+	hang up
 Auftrag abbrechen
 	Cancel order
 Aufträge
@@ -85,6 +91,8 @@ Aus
 	Off
 aus
 	off
+aus und an
+	off and on
 Aus – Brennstoff fehlt
 	Off – no fuel
 aus, sonst an
@@ -95,12 +103,22 @@ Ausführen
 	Run
 Ausgenommen
 	Butchered
+ausgießen
+	pour out
 auslegen
 	line
+auslöschen
+	put out
 ausnehmen (halten)
 	butcher (hold)
 ausziehen
 	take off
+Balken abnehmen
+	take down the beam
+Balken ansetzen
+	start the beam
+Balken setzen
+	set the beam
 Bank abräumen
 	Clear bench
 Beenden
@@ -295,6 +313,8 @@ FSR 2 glättet schon selbst, TAA ruht so lange.
 	FSR 2 already smooths edges, so TAA is paused.
 Funkbrett
 	Radio board
+füllen
+	fill
 Fürs Heimnetz öffnen
 	Open to home network
 Fürs Internet öffnen
@@ -344,6 +364,10 @@ Größere kleine Karte
 	Larger minimap
 Größeres Fenster
 	Larger window
+Hahn auf und zu
+	tap on and off
+Hahn, mit Umschalt Stöpsel ziehen
+	tap, with Shift pull the plug
 Hebel: hinab
 	Lever: down
 Hebel: hinauf
@@ -369,8 +393,16 @@ Herstellen im Raster
 	Craft in the grid
 Herstellung
 	Crafting
+herunternehmen
+	take down
+hineinlegen
+	put in
+hinlegen
+	lie down
 hinsetzen
 	sit down
+hinsetzen, mit Umschalt spülen
+	sit down, with Shift flush
 hoch
 	high
 # {0} y
@@ -389,6 +421,8 @@ Im Raster: {0}
 # {0} Math.Floor(OptionApply.UiScale * 100)
 In diesem Fenster gehen höchstens {0} %.
 	This window allows at most {0}%.
+in dieser Farbe beschriften
+	write in this color
 In dieser Welt gibt es keine Karte. Ein Admin kann sie mit /karte an erlauben.
 	This world has no map. An admin can allow it with /map on.
 # {0} size.X:0, {1} size.Y:0, {2} planned.X:0, {3} planned.Y:0
@@ -509,6 +543,8 @@ meißeln
 	chisel
 Menge
 	Amount
+Mit Farbpulver in der Hand wird die Schrift farbig, mit Holzkohle wieder dunkel.
+	With color powder in your hand the writing becomes colored, with charcoal dark again.
 Mitnehmen
 	Take
 mittel
@@ -677,6 +713,8 @@ Server-Takt {0} ms
 	Server tick {0} ms
 setzen
 	place
+sich ansehen
+	look at yourself
 Siehe auch
 	See also
 snow
@@ -747,6 +785,8 @@ Ton setzen
 	add clay
 Ton wegnehmen
 	remove clay
+Uhrzeit ablesen
+	read the time
 Umschalt und Rechtsklick nimmt sie ab
 	Shift and right-click takes it down
 und
@@ -797,6 +837,8 @@ Was du verloren hast, liegt am Ort deines Todes.
 	What you lost is where you died.
 Waschpfanne
 	Panning dish
+Wasser trinken
+	drink water
 # {0} c.Setting2, {1} Wagons.TankLitres:0
 Wasser: {0} von {1} Litern
 	Water: {0} of {1} liters

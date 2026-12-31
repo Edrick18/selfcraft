@@ -43,7 +43,7 @@ public sealed partial class GameServer
         }
 
         // Nie das Feld im Chunk verändern: neue Form, dann ersetzen
-        var bits = (byte[])(_world.ShapeAt(pos) ?? Chiseled.Full()).Clone();
+        var bits = (byte[])(MoreCuts.ShapeOf(_world, pos, current) ?? Chiseled.Full()).Clone();
         if (Chiseled.Carve(bits, m.X, m.Y, m.Z, m.Width) == 0) return;
         EmitSound(Sound.Chisel, pos.Center);
 
@@ -75,6 +75,8 @@ public sealed partial class GameServer
         StowageRemoved(pos, removed);
         DropFurnishFrom(pos);
         DropHomeFrom(pos);
+        DropHouseFrom(pos);
+        DropGardenFrom(pos);
         TrophyRemoved(pos);
         TimberRemoved(pos, removed);
     }

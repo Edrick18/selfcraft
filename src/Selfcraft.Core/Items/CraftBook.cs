@@ -32,9 +32,9 @@ public static class CraftBook
 
     /// <summary>
     /// Nutzt sich eine Zutat ab (Werkzeug, Rüstung), das Ergebnis aber nicht, werden Halbblöcke und Schornsteine wieder zum vollen Block, Holzblöcke wieder zu
-    /// Brettern oder ein Korb wieder zu Schilf, oder kommt es darauf an, was in einem Rähmchen ist?
+    /// Brettern, ein Korb wieder zu Schilf oder Metall zu Bruch, oder kommt es darauf an, was in einem Rähmchen ist?
     /// </summary>
-    public static bool Dismantles(Recipe r) => HiveItems.NeedsLook(r) || Shapes.IsSlab(r.Inputs[0]) || Shapes.IsChimney(r.Inputs[0]) || Boards.Is(r.Output.Id) || r.Inputs[0] == BlockIds.ReedBasket || ItemRegistry.Get(r.Output.Id).Durability == 0 && r.Inputs.Any(i => ItemRegistry.Get(i).Durability > 0);
+    public static bool Dismantles(Recipe r) => MetalItems.IsScrapRecipe(r.Id) || HiveItems.NeedsLook(r) || Shapes.IsSlab(r.Inputs[0]) || Shapes.IsChimney(r.Inputs[0]) || Boards.Is(r.Output.Id) || r.Inputs[0] == BlockIds.ReedBasket || ItemRegistry.Get(r.Output.Id).Durability == 0 && r.Inputs.Any(i => ItemRegistry.Get(i).Durability > 0);
 
     /// <summary>Zutaten, die nur eines zulassen, zuerst: Eine Auswahl nimmt ihnen dann nichts weg.</summary>
     private static CraftNeed[] Needs(Recipe r) => [.. r.Inputs

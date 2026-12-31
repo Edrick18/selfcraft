@@ -37,7 +37,8 @@ internal static partial class PlayerShapes
         var second = Paint(o, slot, g.Second);
         var trim = Paint(o, slot, g.Trim);
         b.On(Bone.Body, Vector3.Zero);
-        switch (g.Cut)
+        if (g.Look != Fashion.None) FashionShoulder(b, f, o, g, main, second, trim);
+        else switch (g.Cut)
         {
             case GarbCut.Cloak: Cloak(b, f, o, g, main, second, trim); break;
             case GarbCut.Sash: SashWorn(b, f, main, second, trim); break;

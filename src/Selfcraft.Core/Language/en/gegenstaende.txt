@@ -278,7 +278,7 @@ Auf festen Boden setzen, Rechtsklick öffnet ihn; anzünden wie die Feuerstelle.
 	Place on solid ground, right-click to open it; light it like the campfire. The fuel lasts {0} times as long as there, the embers {1} game hours.
 Auf festen Boden setzen, Rechtsklick öffnet ihn; kein eigenes Feuer: Hitze und Antrieb kommen als Dampf. Die Rückseite direkt oder über Wasserrohre an den Rohrstutzen einer brennenden Dampfmaschine mit Wasser anschließen.
 	Place on solid ground, right-click to open it; no fire of its own: heat and drive come as steam. Connect the back, directly or through water pipes, to the pipe socket of a burning steam engine with water.
-# {0} Electrics.StoveWattsPerPot:0
+# {0} stove.WattsPerPot:0
 Auf festen Boden setzen, Rechtsklick öffnet ihn; kein Feuer: Er heizt mit Strom, {0} W je Topf, und nur, solange etwas zu kochen darauf steht.
 	Place on solid ground, right-click to open it; no fire: it heats with electric power, {0} W per pot, and only while there is something on it to cook.
 Auf hartem Boden
@@ -1300,6 +1300,8 @@ Einen Holzeimer mit Umschalt und Rechtsklick auf den Boden stellen, mindestens {
 	Set a wooden bucket on the ground with Shift and right-click, take at least {0} combs in your hand, look at the bucket and hold the right mouse button.
 Einen Kürbis allein ins Raster legen; auf dem Acker säen: ab Stufe 3 treibt die Pflanze Ranken, an blühenden Ranken wachsen Kürbisse
 	Put a pumpkin alone in the crafting grid; sow on farmland: from stage 3 on, the plant sends out vines, and pumpkins grow on flowering vines
+Einen Rehbock mit fertigem Gehörn erlegen und den Kadaver mit dem Messer ausnehmen, oder im März sein abgeworfenes aufheben
+	Hunt a roebuck with finished antlers and butcher the carcass with the knife, or pick up the ones it sheds in March
 Einen rohen Rührkuchen im Lehmbackofen backen
 	Bake a raw cake in the clay oven
 Einen Rührkuchen aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke
@@ -1436,9 +1438,15 @@ Erzscanner
 # {0} missing, {1} fill.Count, {2} bandsHeld
 Es fehlen {0} Förderbänder (gebraucht {1}, dabei {2}).
 	{0} conveyor belts are missing (needed {1}, carried {2}).
+# {0} missing, {1} fill.Count, {2} bandsHeld
+Es fehlen {0} Gummiförderbänder (gebraucht {1}, dabei {2}).
+	{0} rubber conveyor belts are missing (needed {1}, carried {2}).
 # {0} fill.Count, {1} bandsHeld
 Es fehlt 1 Förderband (gebraucht {0}, dabei {1}).
 	1 conveyor belt is missing (needed {0}, carried {1}).
+# {0} fill.Count, {1} bandsHeld
+Es fehlt 1 Gummiförderband (gebraucht {0}, dabei {1}).
+	1 rubber conveyor belt is missing (needed {0}, carried {1}).
 Es fehlt Metall
 	Metal missing
 # {0} ShroomFarm.GrassPerCrock
@@ -1722,8 +1730,6 @@ färben
 # {0} Draft.FlumeRadius, {1} Draft.FlumeUse:0.#
 Führt Wasser vom Schöpfrad weiter, waagerecht und nach unten, auch in Rohre. Mit Wasser hält sie Äcker im Umkreis von {0} Blöcken feucht; je Rinne versickern {1} Liter je Minute
 	Carries water on from the scoop wheel, level and downward, also into pipes. With water in it, it keeps fields within {0} blocks moist; each flume loses {1} liters per minute
-füllen
-	fill
 # {0} Pies.PerLayer, {1} inPie.Satiety:0, {2} ItemRegistry.FoodGroupNames[(int)inPie.Group]
 Füllung für Pasteten: je Schicht {0} Stück, je Stück +{1} Sättigung ({2})
 	Filling for pies: {0} pieces per layer, +{1} satiety per piece ({2})
@@ -1961,8 +1967,8 @@ Gewehrpatronen
 	rifle cartridges
 Gewehrschaft
 	Rifle stock
-Geweih
-	Antlers
+Geweih (beliebig)
+	Antlers (any)
 Gewöhnlichen grauen Stein gibt es nur in alten Ruinen, dort abbauen; braucht eine Kupferspitzhacke; ganz bleibt der Block nur, wenn man beim Abbauen schleicht
 	Ordinary gray stone is found only in old ruins, mine it there; needs a copper pickaxe; the block stays whole only if you mine it while sneaking
 Gewölbter Ziegel aus gebranntem Ton. Für Ziegeldächer
@@ -2066,6 +2072,8 @@ Gräten
 	Fish bones
 Grüner Bambussetzling
 	Green bamboo sapling
+Gummiförderband
+	Rubber conveyor belt
 Gusseisen
 	Cast iron
 # {0} Casting.UnitsPerIngot, {1} Heat.MeltPoint(Metal.CastIron):0, {2} cost, {3} how
@@ -2272,6 +2280,8 @@ Holzrahmen mit {0} Haken aus Bronze. Er hängt unter der Decke, steckt zwischen 
 	Wooden frame with {0} bronze hooks. It hangs from the ceiling, fits between two walls or stands on its own legs. Right-click with meat, fish or cheese to hang up one piece, with Shift as many as fit; with an empty hand you take down what is finished. Smoking goes on as long as a smoking pan smolders below, and is fastest in a small, enclosed chamber.
 Holzrolle
 	Wooden roller
+Holzrolle und Stahlrolle passen nicht zusammen: Beide Rollen müssen von derselben Sorte sein.
+	A wooden roller and a steel roller do not go together: both rollers must be of the same kind.
 Holzschindel
 	Wooden shingle
 Holzstampfer
@@ -2606,6 +2616,8 @@ keines gebraucht
 	none used
 keins
 	none
+Keramik
+	Ceramic
 Kerben schneiden
 	Cut the notches
 Kessel voll
@@ -3288,6 +3300,8 @@ Mammutbaumsetzling
 	Redwood sapling
 Mammutbaumzapfen
 	Redwood cone
+Manganstahl
+	Manganese steel
 Maniokbrot
 	Cassava bread
 Maniokmehl
@@ -3343,9 +3357,11 @@ Met
 	Mead
 Met (Liter)
 	Mead (liters)
-# {0} Metals.Name(AllMetals[i])
+# {0} Metals.Name(PlateletMetals[i])
 Metallplättchen aus {0}
 	{0} platelets
+Meteoreisen
+	Meteoric Iron
 meteoriciron
 	=
 Milch
@@ -3364,6 +3380,9 @@ Minztee im Kochtopf
 	Mint tea in the cooking pot
 mit
 	with
+# {0} Content.EpochTools.Task(id)
+Mit Akku: {0}. Zerbricht nie; ist die Ladung leer, taugt es so viel wie die bloße Hand, bis die Ladestation es füllt
+	Battery-powered: {0}. Never breaks; when the charge is empty, it is only as good as your bare hand until the charging station fills it
 # {0} LiquidName(r.Liquid), {1} per, {2} r.ItemsPerLiter, {3} NameOf(r.Item), {4} After(r.Hours), {5} LiquidName(r.OutLiquid), {6} r.OutPerLiter, {7} CapacityOf(r.Liquid), {8} LiquidName(r.Liquid)
 Mit dem Holzeimer {0} ins Fass gießen und je {1} {2} {3} ins Feld „Zutat“ legen. Es muss für die ganze Flüssigkeit reichen; dann wird sie {4} zu {5} (aus 1 l werden {6} l, darum fasst das Fass nur {7} l {8}). Heraus holt man sie mit dem leeren Eimer.
 	Pour {0} into the barrel with the wooden bucket and put {2} {3} per {1} into the “Ingredient” slot. There must be enough for all of the liquid; then it turns into {5} {4} (1 l makes {6} l, so the barrel only takes {7} l of {8}). Take it out with an empty bucket.
@@ -3457,7 +3476,7 @@ Mit seinem Schnabel schabt er an den Korallen.
 # {0} Outfit.HeatBedWatts:0, {1} Outfit.HeatedWarmth:0
 Mit Strom ({0} W, nur in der Nacht) wärmt die Decke um {1} °C: Darin schläfst du auch durchgefroren und im Winter ein. Ohne Strom ist es ein gewöhnliches Bett.
 	With power ({0} W, only at night), the blanket warms you by {1} °C: you fall asleep in it even when chilled to the bone and in winter. Without power it is an ordinary bed.
-# {0} Stoves.PantryReach
+# {0} stove.PantryReach
 Mit Strom kocht er von allein, ohne Leitung aus allen Truhen, Gefäßen und Kühlschränken bis {0} Blöcke weit: Er stellt die fertige Mahlzeit in den nächsten Behälter mit Platz und holt Kochtopf, Zutaten oder Bratgut, so wie man zuletzt selbst gekocht hat. Nimmt man Topf oder Bratgut aus „Garen“, vergisst er es.
 	With power it cooks by itself, without any line, from all chests, vessels and fridges up to {0} blocks away: it puts the finished meal into the nearest container with room and fetches the cooking pot, ingredients or food to roast, just as you last cooked by hand. If you take the pot or the food out of “Cook”, it forgets.
 # {0} Outfit.AlarmRange:0
@@ -3874,8 +3893,8 @@ Rechtsklick schickt einen Ping in Blickrichtung. Der Schirm zeigt ungefähr, wo 
 	Right-click to send a ping in the direction you are looking. The screen shows roughly where ore lies within {0} blocks. It does not say how far up or down. Charges in the charging station.
 Regenwurm
 	Earthworm
-Rehbock, Hirsch, Elch oder Rentier erlegen und den Kadaver mit dem Messer ausnehmen (nur Männchen tragen eines, beim Rentier auch die Kuh)
-	Hunt a roebuck, stag, moose, or reindeer and butcher the carcass with the knife (only males have antlers, but reindeer cows do too)
+Rehgehörn
+	Roe antlers
 # {0} StaveHours:0
 Reicht frisch für den einfachen Bogen. Für alle anderen trocknet er auf dem Trockengestell, bei gutem Wetter {0} Spielstunden
 	Good enough fresh for the simple bow. For all others it dries on the drying rack, {0} game hours in good weather
@@ -4289,16 +4308,28 @@ Schutz: {0}
 # {0} guard.Level
 Schutzstufe {0}
 	Protection tier {0}
+Schutzweste
+	Body armor
+# {0} spot, {1} (1 - ArmorParts.CeramicHolds) * 100:0
+Schutzweste der Moderne für die Stelle „{0}“: Gewebe und Keramik, kommt ohne Polster über die Kleidung, bremst wenig und stört beim Zielen nicht. Mit einem ganzen Satz richten Kugeln nur {1} % aus
+	Modern body armor for the spot “{0}”: fabric and ceramic, worn over the clothes without padding, slows little and does not disturb your aim. With a full set, bullets do only {1}% of their damage
 schwach
 	weak
 schwache Gerbbrühe
 	weak tanning liquor
 Schwache Gerbbrühe (Liter)
 	Weak tanning liquor (liters)
+Schwarzbronze
+	Black bronze
 Schwarzbärenfell
 	Black bear fur
 Schwarzpulver
 	Black powder
+Schweißerschutz
+	Welding gear
+# {0} spot, {1} ArmorParts.WeldingHolds * 100:0
+Schweißerschutz für die Stelle „{0}“: Spaltleder, kommt ohne Polster über die Kleidung und bremst kaum. Ein ganzer Satz hält {1} % von Feuer, Lava, glühendem Metall, kochendem Wasser und Blitz ab
+	Welding gear for the spot “{0}”: split leather, worn over the clothes without padding, hardly slows you. A full set keeps off {1}% of the harm from fire, lava, glowing metal, boiling water and lightning
 Schwere Luke aus genieteten Platten, sonst wie die Falltür aus Holz: Rechtsklick öffnet und schließt sie, eine Leiter führt hindurch
 	Heavy hatch of riveted plates, otherwise like the wooden trapdoor: right-click opens and closes it, a ladder leads through
 Schwere Revolverhülse
@@ -4327,7 +4358,7 @@ Schwert
 	Sword
 schwert
 	sword
-# {0} boat.Name, {1} boat.Seats.Length, {2} hold, {3} parts
+# {0} boat.Name, {1} boat.SeatsAtFirst, {2} hold, {3} parts
 Schwimmt der Kiel, wird daraus Stück für Stück ein {0} mit {1} Plätzen{2}. Der Reihe nach kommt daran: {3}.
 	Once the keel is afloat, it is built up piece by piece into {0:a} with {1} seats{2}. These go on in order: {3}.
 # {0} Boats.Get(BoatKind.Raft).Seats.Length
@@ -4436,6 +4467,9 @@ sledge
 	=
 sofort
 	immediately
+# {0} stove.CookSpeed:0
+Sofort heiß und {0}-mal so schnell. Fertiges hält er warm und frisch, solange Strom anliegt. Für zwei Töpfe braucht er ein isoliertes Kabel, durch blankes Kupfer geht zu wenig.
+	Hot at once and {0} times as fast. It keeps finished food warm and fresh as long as it has power. Two pots need an insulated cable, bare copper lets too little through.
 Sojabohnen
 	Soybeans
 Sojabohnen abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 11 Tagen
@@ -4462,6 +4496,8 @@ soup
 	=
 spalten
 	split
+Spaltleder
+	Split leather
 # {0} (int)info.Grade, {1} size, {2} drive
 Spannt eine Stange ein und dreht sie schlank: Stangen, Schrauben, Achsen, Rohre. Güte {0}, {1}, {2}
 	Clamps a rod and turns it thin: rods, screws, axles, tubes. Grade {0}, {1}, {2}
@@ -4486,6 +4522,11 @@ Spitzhacke
 	Pickaxe
 spitzhacke
 	pickaxe
+Splitterschutz
+	Splinter armor
+# {0} spot, {1} ArmorParts.SplinterHolds * 100:0
+Splitterschutz der Industrie für die Stelle „{0}“: Manganstahl auf Drillich, braucht darunter nur das Polster und keine Kette. Ein ganzer Satz nimmt Sprengungen und Steinschlag {1} % ihrer Kraft
+	Industrial splinter armor for the spot “{0}”: manganese steel on drill cloth, needs only padding underneath and no mail. A full set takes {1}% of the force out of blasts and falling rock
 Sprühverband
 	Spray bandage
 Spulen
@@ -4510,6 +4551,8 @@ Stahlrahmen
 	Steel frame
 Stahlrohr
 	Steel tube
+Stahlrolle
+	Steel roller
 Stahlspitzhacke
 	Steel pickaxe
 Stahlspäne
@@ -4640,6 +4683,8 @@ Stell ihn ab und klick mit der leeren Schüssel darauf: eine Portion. Mit Bienen
 # {0} Cells.CrafterWatts:0
 Stellt an der Lagerleitung von allein her, was im Lagerfenster unter „Herstellbar“ bestellt ist: Zutaten und Werkzeug holt er aus dem Lager, das Fertige legt er hinein. Braucht beim Arbeiten {0} W
 	On the storage line, it makes whatever is ordered under “Craftable” in the storage window by itself: it takes ingredients and tools from storage and puts the finished items back in. Needs {0} W while working
+Steppleinen
+	Quilted linen
 Steriler Verband
 	Sterile bandage
 Steuerplatine
@@ -5031,6 +5076,8 @@ voll, verdeckelt
 # {0} kind
 voll, verdeckelt, {0}
 	full, capped, {0}
+Vom Rehbock: im März abgeworfen am Boden oder aus dem Kadaver. Auf ein Brett gesetzt, schmückt es die Wand
+	From a roebuck: shed on the ground in March or taken from the carcass. Mounted on a board, it decorates the wall
 vom Schalter getrennt
 	cut off by the switch
 Von allein heißt: Er stellt die fertige Mahlzeit in eine Kiste direkt daneben und holt daraus Kochtopf, Zutaten oder Bratgut und Brennstoff, so wie man zuletzt selbst gekocht hat. Nimmt man Topf oder Bratgut aus „Garen“, vergisst er es.
@@ -5044,8 +5091,6 @@ Von allem etwas
 	A bit of everything
 Von Auerochse, Ziegenbock und Widder beim Ausnehmen, oder ein Geweih mit dem Messer schneiden
 	From aurochs, billy goats and rams when you butcher them, or cut an antler with the knife
-Von einem Hirsch: den Kadaver mit dem Messer ausnehmen. Auf ein Brett gesetzt, schmückt es die Wand
-	From a stag: butcher the carcass with the knife. Mounted on a board, it decorates the wall
 Von Hand
 	By hand
 # {0} Soldering.Pads.Length, {1} barren, {2} Chips.SolderTableWatts:0
@@ -5128,7 +5173,7 @@ Weiße, steile Gänge tief im Gestein. Gibt Quarz; in jedem stecken ein paar Nes
 # {0} PowerNet.DirName(PowerNet.SpurDir(id)) + LinkNote(world, pos…
 Welle nach {0}
 	Shaft towards {0}
-# {0} PowerNet.DirName(PowerNet.HammerShaftDir(id)), {1} PowerNet.DirName(PowerNet.HammerShaftDir(id) + 1) + LinkNote…
+# {0} PowerNet.DirName(Metalwork.ShaftDir(id)), {1} PowerNet.DirName(Metalwork.ShaftDir(id) + 1) + LinkNote(worl…
 Welle {0}–{1}
 	Shaft {0}–{1}
 # {0} LinkNote(world, pos, id)
@@ -5406,7 +5451,7 @@ Zu viel zum Ansetzen: höchstens {0} l, der Rest muss heraus.
 # {0} what, {1} share * 100:0.#, {2} min * 100:0, {3} max * 100:0
 Zu viel {0} für Wismutbronze ({1} %, gebraucht {2} bis {3} %).
 	Too much {0} for bismuth bronze ({1}%, needs {2} to {3}%).
-# {0} Belt.MaxLinkLength, {1} length
+# {0} kind.MaxLink, {1} length
 Zu weit auseinander: höchstens {0} Blöcke mit beiden Rollen (hier {1}).
 	Too far apart: at most {0} blocks including both rollers ({1} here).
 # {0} share * 100:0.#, {1} Metals.BronzeTinMin * 100:0, {2} Metals.BronzeTinMax * 100:0
@@ -5618,8 +5663,8 @@ Zündhütchen
 {0} aus der Obstpresse ins Fass gießen und {1} Spieltage stehen lassen, dann mit dem Tonbecher schöpfen: {2}. Er steigt leicht zu Kopf.
 	Pour {0} from the fruit press into the barrel and leave it for {1} game days, then ladle it out with the clay cup: {2}. It goes to your head a little.
 # {0} Shapes.Materials.Length
-{0} Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln und (nur als Halbblock) Glas
-	{0} materials: wood, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, stainless steel, stone path, cobblestone, shingles and (as slabs only) glass
+{0} Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln, Beton, Asphalt und (nur als Halbblock) Glas
+	{0} materials: wood, solid earth, cob, dry stone, mudbrick, brick, ashlar, polished stone, stainless steel, stone path, cobblestone, shingles, concrete, asphalt and (as slabs only) glass
 # {0} l.Magazine
 {0} Betäubungspfeile
 	{0} tranquilizer {0?dart|darts}
@@ -5708,8 +5753,8 @@ Zündhütchen
 {0} Harz und {1} Holzkohle im Kochtopf über dem Feuer, das gibt {2} Pechleim
 	{0} resin and {1} charcoal in the cooking pot over the fire make {2} pitch glue
 # {0} d.Name, {1} Distilling.BeerPerSpirit, {2} brandy.Name
-{0} in den Kessel und Wasser ins Kühlfass gießen: je {1} l tropft 1 l {2} in die Vorlage (ohne Wasser doppelt so viel Wein). Mit dem Tonbecher Rechtsklick auf die Destille.
-	Pour {0} into the kettle and water into the cooling barrel: every {1} l drips 1 l of {2} into the receiver (without water twice as much wine). Then right-click the still with the clay cup.
+{0} in den Kessel und Wasser ins Kühlfass gießen: je {1} l tropft 1 l {2} in die Vorlage (ohne Wasser doppelt so viel). Mit dem Tonbecher Rechtsklick auf die Destille.
+	Pour {0} into the kettle and water into the cooling barrel: every {1} l drip 1 l of {2} into the receiver (twice as much is needed without water). Right-click the still with a clay cup.
 # {0} ItemRegistry.Get(Workpieces.Material(w.Kind)).Name
 {0} in die Hand, Rechtsklick auf festen Boden, Vorlage wählen und alles Überzählige wegschlagen. Wer die Vorlage trifft, zerbricht den Stein.
 	Take {0} in your hand, right-click solid ground, choose a pattern and knock away everything that does not belong to it. If you hit the pattern itself, the stone breaks.
@@ -6055,6 +6100,9 @@ Zündhütchen
 # {0} m.Name
 {0}brechstange
 	{0} crowbar
+# {0} Metals.Name(m)
+{0}bruch
+	{0} bits
 # {0} Dyes.Adjective(d)
 {0}e Farbe
 	{0} paint

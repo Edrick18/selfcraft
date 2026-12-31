@@ -149,7 +149,7 @@ public static class MapMarkTests
     {
         var made = Recipes.All.Select(r => r.Output.Id).ToHashSet();
         var reasons = Unnamed.SelectMany(u => u.Ids).ToHashSet();
-        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || made.Contains(Selfcraft.Core.Content.TimberworkPack.ItemOf(id)) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.FurnishIds.Is(id) && made.Contains(Selfcraft.Core.Content.FurnishIds.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
+        bool Built(ushort id) => made.Contains(id) || made.Contains(Facings.Base(id)) || made.Contains(Modern.ItemOf(id)) || made.Contains(Selfcraft.Core.Content.TimberworkPack.ItemOf(id)) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.HandIds.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id) || Selfcraft.Core.Content.GardenIds.Is(id) || Selfcraft.Core.Content.FurnishIds.Is(id) && made.Contains(Selfcraft.Core.Content.FurnishIds.ItemOf(id)) || Shapes.Is(id) || Roofs.Is(id) || Chiseled.Is(id) || ContainerRules.KindOf(id) != ContainerKind.None; // auch jede Drehung und jede Maschine in Betrieb
         bool Wild(BlockDef d) => !Built(d.Id) && (d.Material is BlockMaterial.Plant or BlockMaterial.Leaves or BlockMaterial.Soil || d.Render == RenderKind.Plant
             || BlockIds.IsWildOnly(d.Id) || BlockRegistry.IsLoose(d.Id)
             || d.Material == BlockMaterial.Stone && d.Render == RenderKind.Opaque);

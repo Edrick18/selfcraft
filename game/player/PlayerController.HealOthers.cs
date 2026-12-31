@@ -30,6 +30,7 @@ public partial class PlayerController
     private void UpdateTreatTarget()
     {
         int aim = AimedTreatable();
+        _treatsBeast = aim < 0 && AimedBeast(ref aim); // ein verletztes Tier (content/Animals.cs)
         if (aim >= 0)
         {
             // der Spieler steht davor: was dahinter liegt, wird nicht angeklickt
@@ -44,7 +45,8 @@ public partial class PlayerController
     /// <summary>Die Anwendung ist fertig: an den anderen Spieler, den man verarztet, sonst an einen selbst.</summary>
     private void SendEat()
     {
-        if (TreatTarget >= 0) _client.HealOther(TreatTarget);
+        if (TreatTarget >= 0 && _treatsBeast) _client.TreatBeast(TreatTarget);
+        else if (TreatTarget >= 0) _client.HealOther(TreatTarget);
         else _client.Eat();
     }
 

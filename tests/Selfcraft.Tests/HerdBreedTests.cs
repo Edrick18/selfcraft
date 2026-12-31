@@ -17,7 +17,7 @@ public static class HerdBreedTests
     [Test]
     public static void BreedsLiveWhereTheyBelong()
     {
-        Assert.True(At(EntityKind.Pig, 10, 0.6, 5, ClimateZone.Temperate) is [Breeds.Boar] && At(EntityKind.Pig, 26, 0.2, 5, ClimateZone.Savanna) is [Breeds.Warthog], "Wildschwein im Wald, Warzenschwein in der heißen Savanne");
+        Assert.True(At(EntityKind.Pig, 10, 0.6, 5, ClimateZone.Temperate) is [Breeds.Boar, Breeds.ElderBoar] && At(EntityKind.Pig, 26, 0.2, 5, ClimateZone.Savanna) is [Breeds.Warthog], "Wildschwein im Wald, Warzenschwein in der heißen Savanne");
         Assert.True(At(EntityKind.Sheep, 10, 0.5, 10, ClimateZone.Temperate) is [Breeds.Mouflon] && At(EntityKind.Sheep, -8, 0.4, 10, ClimateZone.Tundra) is [Breeds.Mouflon, Breeds.Bighorn]
             && At(EntityKind.Sheep, 8, 0.4, 60, ClimateZone.Temperate) is [Breeds.Mouflon, Breeds.Bighorn], "Mufflon in den Hügeln, Dickhornschaf im kahlen Gebirge und in der Kälte");
         Assert.True(At(EntityKind.Goat, -8, 0.4, 70, ClimateZone.Tundra) is [Breeds.AlpineIbex, ..] && At(EntityKind.Goat, 30, 0.1, 30, ClimateZone.Desert).Contains(Breeds.NubianIbex), "Steinböcke im kalten und im heißen Gebirge");

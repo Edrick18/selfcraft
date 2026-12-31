@@ -38,6 +38,8 @@ public static partial class AnimalFigures
     private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed, bool bridle = false)
     {
         if (!bridle && Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
+        // Am Kopf nach dem gewöhnlichen Schwein gemessen: Der alte Keiler hat denselben Schädel, seine Hauer hielten die Riemen sonst vom Fell ab
+        var skull = kind == EntityKind.Pig && breed == Breeds.ElderBoar ? Of(kind, variant, Breeds.Boar)! : animal;
         var b = new FigureBuilder { Texels = 64 };
         foreach (var (joint, parent, pivot) in animal.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
         var head = animal.Gait.At(Joint.Head);
@@ -70,7 +72,7 @@ public static partial class AnimalFigures
             var up = Vector3.Normalize(to - from);
             var across = Vector3.Cross(Vector3.UnitX, up);
             float length = (to - from).Length(), slack = 0.3f * e;
-            var cut = new[] { -0.5f, 0, 0.5f }.SelectMany(k => Cut(animal, joint, from + across * strap * k, up))
+            var cut = new[] { -0.5f, 0, 0.5f }.SelectMany(k => Cut(joint == Joint.Head ? skull : animal, joint, from + across * strap * k, up))
                 .Where(p => MathF.Abs(p.X) < most * e && p.Y > -slack && p.Y < length + slack).Select(p => p with { X = MathF.Abs(p.X) }).ToList();
             var hull = Hull(cut, thick);
             float grow = Air + thick / 2;
@@ -109,7 +111,7 @@ public static partial class AnimalFigures
         {
             float t = i / (float)Steps;
             float x = i == Steps ? poll.X + thick * 0.55f
-                : Cut(animal, Joint.Head, nose with { X = 0 } + way * t, side).Where(p => MathF.Abs(p.X) < 1.12f * e && MathF.Abs(p.Y) < strap * 0.6f).Select(p => MathF.Abs(p.X)).DefaultIfEmpty(0).Max() + Air + thick / 2;
+                : Cut(skull, Joint.Head, nose with { X = 0 } + way * t, side).Where(p => MathF.Abs(p.X) < 1.12f * e && MathF.Abs(p.Y) < strap * 0.6f).Select(p => MathF.Abs(p.X)).DefaultIfEmpty(0).Max() + Air + thick / 2;
             while (line.Count > 1 && (line[^1].Y - line[^2].Y) * (t - line[^2].X) <= (x - line[^2].Y) * (line[^1].X - line[^2].X)) line.RemoveAt(line.Count - 1);
             line.Add(new(t, x));
         }

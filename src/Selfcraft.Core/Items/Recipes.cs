@@ -37,8 +37,11 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
     /// <summary>Zählt bei „Ton“ nur der blaue Ton? Beim Lehmputz gibt der rote eine andere Farbe (Vintage Story).</summary>
     public bool BlueClayOnly { get; init; }
 
+    /// <summary>Ist mit dem Eichenbrett nur das eichene gemeint? Für Stücke, die es je Holz gibt, die aber jeden Nagel nehmen.</summary>
+    public bool OneWood { get; init; }
+
     /// <summary>Ist diese Zutat genau so gemeint, ohne Auswahl?</summary>
-    public bool Strict(ushort want) => Exact || BlueClayOnly && want == Recipes.AnyClay;
+    public bool Strict(ushort want) => Exact || BlueClayOnly && want == Recipes.AnyClay || OneWood && want == Recipes.AnyBoard;
 
     /// <summary>
     /// Unterscheidet sich dieses Rezept von anderen nur in den Mengen (ein Fett reicht für bis zu vier Häute)? Dann steht das mit der größten Menge
@@ -73,7 +76,7 @@ public sealed record Recipe(int Id, ItemStack Output, ushort[] Inputs, ToolKind 
         int n = Inputs.Length + Tools.Length;
         if (Shape is null)
         {
-            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (BlockIds.OilLamp or Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails or Recipes.AnyBerry or MeadowItems.AnyWoundHerb or MeadowItems.AnySeasoning) && !Ores.IsSharedChunk(i)))
+            if (Amounts is not null || Inputs.Any(i => Recipes.IsGroup(i) && i is not (ItemIds.Antler or BlockIds.OilLamp or Recipes.AnyLog or Recipes.AnyGear or Recipes.AnyPlanks or Recipes.AnyBoard or Recipes.AnyClay or Recipes.AnyNails or Recipes.AnyBerry or MeadowItems.AnyWoundHerb or MeadowItems.AnySeasoning) && !Ores.IsSharedChunk(i)))
                 throw new InvalidOperationException($"Rezept {Id}: Mengen und Erdsorten nur mit Form");
             return Enumerable.Range(0, n).ToArray();
         }
@@ -148,6 +151,7 @@ public static class Recipes
         .. Content.Wardrobe.Recipes(), // Garderobe: Rezeptnummern 44000–44999
         .. OverlayItems.Recipes(), // Auflagen auf Blockflächen: Rezeptnummern 45000–45499
         .. MeadowItems.Recipes(), // Wiese: Rezeptnummern 47000–47499
+        .. MetalItems.Recipes(), // Metall: Rezeptnummern 51000–51999
         .. MasonryItems.Recipes(), // Baustoffe: Rezeptnummern 2250–2299
         .. DyeItems.Recipes(), // Farben: Rezeptnummern 2300–2349
         .. DecorItems.Recipes(), // Schmuck: Rezeptnummern 2350–2399
@@ -211,7 +215,7 @@ public static class Recipes
         foreach (var form in new[] { ArmorForm.Padding, ArmorForm.Chain, ArmorForm.Plate })
         foreach (var stuff in Enum.GetValues<ArmorStuff>())
         {
-            if (stuff == ArmorStuff.BismuthBronze || !ArmorParts.Exists(s.Spot, form, stuff)) continue; // Wismutbronze nummeriert das Paket Erze
+            if (stuff == ArmorStuff.BismuthBronze || stuff >= ArmorStuff.BlackBronze || !ArmorParts.Exists(s.Spot, form, stuff)) continue; // Wismutbronze nummeriert das Paket Erze, die späteren ihre Gruppe
             ushort part = ArmorParts.Id(s.Spot, form, stuff);
             int no = 800 + part - ItemIds.ArmorPart0;
             yield return form switch
@@ -251,6 +255,24 @@ public static class Recipes
             (ArmorSpot.Shins, "M_/z_/_z", "r_/Lr", 1, 2, 2, 4, 4, 1, 1, 2),
         ];
 
+    /// <summary>
+    /// Geschneidertes Polster (Vintage Story: tailoredgambeson): das Polster aus Leinen in beliebiger Farbe, statt des einen Zwirns liegt Nähzeug darin. Rosa Leinen gehört
+    /// nicht zu „Leinen (jede Farbe)“ und hat darum eigene Rezepte.
+    /// </summary>
+    internal static IEnumerable<Recipe> TailoredRecipes(int first)
+    {
+        foreach (var s in ArmorSpots())
+        {
+            ushort part = ArmorParts.Id(s.Spot, ArmorForm.Padding, ArmorStuff.Tailored);
+            int kit = s.Tied.IndexOf('z');
+            string lay = s.Tied[..kit] + 'k' + s.Tied[(kit + 1)..];
+            Recipe From(int no, ushort linen) => Laid(no, part, lay, ('M', linen, s.Cloth), ('k', ItemIds.SewingKit, 1), ('z', ItemIds.Cordage, 1));
+            yield return From(first + (int)s.Spot, AnyLinen);
+            var pink = From(first + 10 + (int)s.Spot, Content.GlazeIds.PinkLinen);
+            yield return pink with { Output = pink.Output with { Hue = 1 + (int)Content.Wardrobe.Pink } };
+        }
+    }
+
     // jeder Buchstabe der Lage ist ein Feld mit seiner Zutat
     private static Recipe Laid(int no, ushort part, string lay, params (char Mark, ushort Item, int Count)[] goods)
     {
@@ -272,11 +294,12 @@ public static class Recipes
             ushort part = ArmorParts.Id(s.Spot, form, ArmorParts.StuffOf(m));
             return Laid(no(part), part, lay ?? s.Tied, ('M', one.Item, one.Count), ('z', two.Item, two.Count));
         }
+        bool Made(ArmorForm form) => ArmorParts.Exists(s.Spot, form, ArmorParts.StuffOf(m)); // Lamellen gibt es nicht aus Meteoreisen
         // Schuppen: am Helm auf Leder genietet, sonst auf Leinen genäht
         yield return Outer(ArmorForm.Scale, s.Spot == ArmorSpot.Helm ? (ItemIds.Leather, 2) : (ItemIds.Linen, 1), (platelets, s.Scales / 2));
         // mit Riemen aus Rohhaut geschnürt; die Plättchen des Brustpanzers brauchen vier Felder, in zweien wären es mehr als ein Stapel
         string laced = s.Spot == ArmorSpot.Chest ? "z_z/zMz" : s.Tied;
-        yield return Outer(ArmorForm.Lamellar, (ItemIds.Hide, s.Pelts), (platelets, s.Lamellae / laced.Count(c => c == 'z')), laced);
+        if (Made(ArmorForm.Lamellar)) yield return Outer(ArmorForm.Lamellar, (ItemIds.Hide, s.Pelts), (platelets, s.Lamellae / laced.Count(c => c == 'z')), laced);
         yield return Outer(ArmorForm.Brigandine, (Forging.Plate(m), s.Sheets), (ItemIds.Leather, s.Lining / 2)); // Bleche zwischen zwei Lagen Leder
     }
 
@@ -305,6 +328,24 @@ public static class Recipes
             foreach (var r in OuterRecipes(s, m, _ => first++)) yield return r;
         }
         yield return VisorRecipe(m, _ => first++);
+    }
+
+    /// <summary>
+    /// Die Rezepte aller Rüstungsteile aus einem Metall der Gruppe Metall (<see cref="MetalItems"/>), Nummer = <paramref name="first"/> + Platz des Teils in seinem
+    /// Block. Mengen wie bei den übrigen Metallen.
+    /// </summary>
+    internal static IEnumerable<Recipe> MetalArmorRecipes(int first, Metal m)
+    {
+        int No(ushort part) => first + part - MetalItems.ArmorOf(m);
+        var stuff = ArmorParts.StuffOf(m);
+        foreach (var s in ArmorSpots())
+        {
+            yield return ChainRecipe(No(ArmorParts.Id(s.Spot, ArmorForm.Chain, stuff)), s, m);
+            yield return PlateRecipe(No(ArmorParts.Id(s.Spot, ArmorForm.Plate, stuff)), s, m);
+            if (!ArmorParts.PlateletMetals.Contains(m)) continue;
+            foreach (var r in OuterRecipes(s, m, No)) yield return r;
+        }
+        yield return VisorRecipe(m, No);
     }
 
     /// <summary>
@@ -691,8 +732,8 @@ public static class Recipes
         // Vintage Story: Windrotor aus zwei Stämmen mit Harz und Fett; Segel kommen einzeln dazu (je 4 ein Satz)
         yield return Carpentry(49, BlockIds.Windmill, 1, "_T_/_T_/###", false, (resin, 1), (BlockIds.Log, 2), (fat, 1));
         // Handmühle (Vintage Story, quern.json): vier Blöcke hartes Gestein einer Art, zwei Stöcke, Hammer und Meißel
-        foreach (var (id, rock) in new[] { (50, BlockIds.Granite), (4103, BlockIds.Basalt), (4104, Rocks.Andesite) })
-            yield return new Recipe(id, new ItemStack(BlockIds.Millstone, 1), [stick, rock, stick, rock, rock, rock], ToolKind.Hammer)
+        foreach (var (id, rock, mill) in new[] { (50, BlockIds.Granite, BlockIds.Millstone), (4103, BlockIds.Basalt, Content.Querns.Block(0)), (4104, Rocks.Andesite, Content.Querns.Block(1)) })
+            yield return new Recipe(id, new ItemStack(mill, 1), [stick, rock, stick, rock, rock, rock], ToolKind.Hammer)
                 { More = [ToolKind.Chisel], Shape = "###/###/T_T" };
         yield return R(51, BlockIds.Sawmill, 1, N(boards, 3), N(fePlate, 2), N(gear, 1), N(axle, 1));
         // Hammerwerk (Vintage Story: Gestell aus 3 Brettern, Nockenklotz aus 8 Brettern, Achse und Fett, Hammer mit 8 Brettern und einem
@@ -978,7 +1019,7 @@ public static class Recipes
     public static string CostOf(ushort output) => All_.First(r => r.Output.Id == output).InputText;
 
     /// <summary>Steht die Zutat für eine Auswahl?</summary>
-    public static bool IsGroup(ushort want) => want is MeadowItems.AnyWoundHerb or MeadowItems.AnySeasoning or BlockIds.Sand or BlockIds.Gravel or BlockIds.OilLamp || want == AnySoil || want == AnyLinen || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || want == AnyBerry || want == NatureItems.AnyPiece || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
+    public static bool IsGroup(ushort want) => want is ItemIds.Antler or MeadowItems.AnyWoundHerb or MeadowItems.AnySeasoning or BlockIds.Sand or BlockIds.Gravel or BlockIds.OilLamp || want == AnySoil || want == AnyLinen || want == PoorSoil || want == AnyLog || want == AnyGear || want == AnyPlanks || want == AnyBoard || want == AnyClay || want == AnyNails || want == AnyBerry || want == NatureItems.AnyPiece || Ores.IsSharedChunk(want) || Bowyer.IsGroup(want);
 
     /// <summary>Passt der Gegenstand zur Zutat?</summary>
     public static bool Accepts(ushort want, ushort have) =>
@@ -1001,6 +1042,7 @@ public static class Recipes
         || want == MeadowItems.AnyWoundHerb && MeadowItems.IsWoundHerb(have)
         || want == MeadowItems.AnySeasoning && MeadowItems.Seasons(have)
         || want == ItemIds.Hide && have == Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: ein Pelz taugt wie ein Rohfell und verdirbt nicht
+        || want == ItemIds.Antler && Content.Animals.AntlerGrowth.Is(have) // jedes Geweih
         || Bowyer.Accepts(want, have)
         || AsBronze(have) == want
         || Ores.IsSharedChunk(want) && Ores.MainChunk(want) == Ores.MainChunk(have); // jedes Erz desselben Metalls
@@ -1024,13 +1066,14 @@ public static class Recipes
         : want == MeadowItems.AnyWoundHerb ? MeadowItems.AllWoundHerbs
         : want == MeadowItems.AnySeasoning ? MeadowItems.Seasonings
         : want == ItemIds.Hide ? [ItemIds.Hide, Content.Chemistry.ChemistryItems.Pelt]
+        : want == ItemIds.Antler ? Content.Animals.AntlerGrowth.Items
         : Ores.IsSharedChunk(want) ? Ores.ChunksLike(want)
         : Bowyer.IsGroup(want) ? [want, Bowyer.Other(want)]
         : BismuthFor(want) is var bismuth and not 0 ? [want, bismuth]
         : IsGroup(want) ? Enumerable.Range(0, Soil.Tiers).Select(Soil.Dirt).Where(d => Accepts(want, d)) : [want];
 
     public static string IngredientName(ushort want) =>
-        want == MeadowItems.AnyWoundHerb ? "Wundkraut (beliebig)" : want == MeadowItems.AnySeasoning ? "Würzkraut (beliebig)" :
+        want == ItemIds.Antler ? "Geweih (beliebig)" : want == MeadowItems.AnyWoundHerb ? "Wundkraut (beliebig)" : want == MeadowItems.AnySeasoning ? "Würzkraut (beliebig)" :
         want == AnyLinen ? "Leinen (jede Farbe)" : want == AnySoil ? "Erde (beliebig)" : want == BlockIds.Sand ? "Sand (beliebig)" : want == BlockIds.Gravel ? "Kies (beliebig)" : want == AnyRockWall ? "Trockenmauer, Bruchstein oder Fels" : want == PoorSoil ? "Erde (karg oder mittel)" : want == AnyLog ? "Stamm (beliebig)" : want == AnyGear ? "Zahnrad (Holz oder Gusseisen)" : want == AnyPlanks ? "Bretterblock (beliebig)" : want == AnyBoard ? "Brett (beliebig)" : want == AnyNails ? "Nägel und Bänder (beliebig)" : want == AnyClay ? "Ton (blau oder rot)" : want == AnyBerry ? "Beeren (beliebig)" : want == NatureItems.AnyPiece ? "Korallenstück (beliebig)" : want == ItemIds.Hide ? "Rohfell oder Pelz" : Ores.IsSharedChunk(want) ? $"{Ores.ChunkWord(want)} (beliebig)" : Bowyer.IsGroup(want) ? Bowyer.GroupName(want) : ItemRegistry.Get(want).Name;
 
     /// <summary>Wie viel von der Zutat im Inventar liegt (alle passenden Sorten).</summary>
@@ -1080,7 +1123,7 @@ public static class Recipes
     /// <summary>Taugt dieses Stück als das Werkzeug des Rezepts? Sägen können auch Kurbelsäge und Kettensäge (<see cref="Boards.IsSaw(ToolInfo)"/>).</summary>
     public static bool Serves(ItemStack s, ToolKind kind) => Serves(ItemRegistry.Tool(s), kind);
 
-    public static bool Serves(ToolInfo? tool, ToolKind kind) => tool is not null && (tool.Kind == kind || kind == ToolKind.Saw && Boards.IsSaw(tool));
+    public static bool Serves(ToolInfo? tool, ToolKind kind) => tool is not null && (tool.Kind == kind && tool.Form is not (ToolForm.HedgeTrimmer or ToolForm.Brushcutter or ToolForm.PowerSpade) || kind == ToolKind.Saw && Boards.IsSaw(tool));
 
     /// <summary>Hat das Inventar alle Zutaten (und das Werkzeug)?</summary>
     public static bool CanMake(Recipe r, Inventory inv) =>

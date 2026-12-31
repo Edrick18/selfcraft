@@ -44,6 +44,11 @@ public enum ContentId : byte
     Timberwork, // Holzbau und Wandschmuck (nur Blöcke)
     Furnish,    // Möbel, Bilder und Metall (eigene Bereiche: FurnishIds)
     Homeware,   // Textilien, Schilde und Einrichtung (eigene Bereiche: HomeIds)
+    Handcraft,  // Bauen und Handwerk (eigene Bereiche: HandIds)
+    House,      // Küche, Bad, Wohnen und Lampen (eigene Bereiche: HouseIds)
+    Garden,     // Beton, Asphalt, Hecken, Garten (eigene Bereiche: GardenIds)
+    Epochs,     // Industrie, Strom und Moderne: Gummi, Akkugeräte, Rüstung, Kleidung (eigene Bereiche: EpochIds)
+    Animals,    // Tiere und Boote (eigene Bereiche: AnimalIds)
 }
 
 /// <summary>

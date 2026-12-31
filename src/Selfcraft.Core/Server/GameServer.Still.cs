@@ -24,7 +24,7 @@ public sealed partial class GameServer
         {
             ushort distils = Drinks.ByLiquid(carried)?.Distils ?? 0;
             int slot = distils != 0 ? Distilling.KettleSlot : carried == ItemIds.WaterLiquid ? Distilling.CoolSlot : -1;
-            if (slot < 0) return Reply(s, "In den Kessel kommen Bier und Obstwein, ins Kühlfass Wasser.");
+            if (slot < 0) return Reply(s, "In den Kessel kommen Bier, Obstwein und Met, ins Kühlfass Wasser.");
             var there = c.Slots[slot];
             if (!there.IsEmpty && there.Id != carried) return Reply(s, $"Im Kessel ist noch {Barrels.LiquidName(there.Id)}.");
             int max = slot == Distilling.KettleSlot ? Distilling.KettleLiters : Distilling.CoolLiters;

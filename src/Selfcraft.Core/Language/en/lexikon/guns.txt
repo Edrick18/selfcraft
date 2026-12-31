@@ -125,8 +125,6 @@ Lauf und Schaft wechselst du nur an der Waffenbank, alles andere auch unterwegs.
 	Barrel and stock can only be changed at the gunsmith's bench, everything else can be changed anywhere. A weapon needs both, so you can only swap them.
 Beim Wechsel des Laufs kommt die Ladung zurück ins Gepäck, sonst bleibt die Waffe geladen.
 	When you change the barrel, the load goes back into your inventory; otherwise the weapon stays loaded.
-Visiere
-	Sights
 Durch ein Zielfernrohr blickst du, sobald du angelegt hast. Es holt das Ziel heran, aber daneben siehst du nichts, und das Anlegen dauert länger.
 	You look through a scope as soon as you have taken aim. It brings the target closer, but you see nothing around it, and taking aim takes longer.
 Das Rotpunktvisier vergrößert nicht. Es hilft beim schnellen Zielen.

@@ -77,9 +77,12 @@ public sealed partial class GameServer
         var hostility = _info.Settings.CreatureHostility;
         var pos = e.Body.Position;
         var lure = TickHusbandry(e, def, b);
+        if (e.Removed) return; // seinen Wunden erlegen (Content/Animals)
+        if (KeepsStill(e, b)) { b.Swing = 0; return; } // liegt verletzt oder wird gestreichelt
         if (Helpless(e, def, b)) { b.Swing = 0; return; } // schläft oder hängt an der Leine (GameServer.Outfit.Hunt.cs)
         if (e.Body.OnGround || e.Body.InWater) b.Beast.StoodAt = pos.Y;
         if (b.Swing > 0) SwingOn(e, def, b);
+        if (StandsAboard(e)) { b.Swing = 0; return; } // angebunden auf einem Boot (Content/Animals)
         if (RidingThink(e, def, b)) return; // auf dem Weg zum Köder in einer Falle (Content/Riding)
         if (WaterCreatures.Is(def.Kind)) // Krebs, Frosch, Ente, Qualle … (GameServer.WaterCreatures.cs)
         {
@@ -438,6 +441,7 @@ public sealed partial class GameServer
     /// </summary>
     private void CreatureDies(ServerEntity e, CreatureDef def, bool torn = false, bool drops = true)
     {
+        if (Collapses(e, def)) return; // ein Reittier bricht erst zusammen (Content/Animals)
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         EmitDying(e, def);
         DropGear(e); // Pflug oder Karren hinter dem Zugtier (GameServer.Draft.Plow.cs)
@@ -459,6 +463,7 @@ public sealed partial class GameServer
         else if (Remains.LeavesCarcass(def))
         {
             var carcass = _entities.SpawnRemains(EntityKind.Carcass, def.Kind, e.Body.Position, e.Yaw, e.Nutrition, e.Brain?.Variant ?? 0, e.Breed);
+            carcass.Care.Antlers = e.Care.Antlers;
             carcass.Body.Velocity = e.Body.Velocity with { X = e.Body.Velocity.X * 0.3, Z = e.Body.Velocity.Z * 0.3 };
         }
         else

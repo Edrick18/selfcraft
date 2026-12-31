@@ -200,7 +200,7 @@ public static partial class Lexicon
                 .Where(id => ItemRegistry.Tool(id) is null && Hunting.ProjectileOf(id) is null && !ItemRegistry.Get(id).Key.Contains("arrowhead")),
         ]);
 
-        string chiselStuff = string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).Except(LaidLogs.Blocks).Where(m => !Rocks.Pairs.Contains(m) || Rocks.Is(m)).Select(m => ItemRegistry.Get(m).Name)) + ", Quadermauern, polierter Stein und Kalkputz jeder Art";
+        string chiselStuff = string.Join(", ", Chiseled.Materials.Except(Masonry.Pairs).Except(LaidLogs.Blocks).Except(MoreCuts.Materials).Where(m => !Rocks.Pairs.Contains(m) || Rocks.Is(m)).Select(m => ItemRegistry.Get(m).Name)) + ", Quadermauern, polierter Stein und Kalkputz jeder Art";
 
         yield return new LexiconPage("guide:meisseln", Craft, "Meißeln",
         [
@@ -211,7 +211,8 @@ public static partial class Lexicon
                 $"Blicke auf den Block und klicke links. F wählt die Breite des Würfels: {string.Join(", ", Chiseled.Widths)} (von {Chiseled.Size} je Block).",
                 "Jeder Schlag nutzt den Meißel um einen Punkt ab, jeder dritte auch den Hammer (beim schweren Meißel jeder sechste).",
                 "Ist der letzte Würfel weg, ist der Block weg. Was darauf keinen Halt mehr hat, fällt herunter.",
-                "Herausgeschlagene Würfel geben nichts. Baust du den gemeißelten Block ab, bekommst du einen ganzen Block seines Materials.",
+                "Herausgeschlagene Würfel geben nichts. Baust du den gemeißelten Block ab, bekommst du einen ganzen Block seines Materials. Passt der Rest in einen Halbblock oder eine Treppe, bekommst du nur dieses Teil.",
+                "Treppen und Halbblöcke lassen sich auch meißeln: Du fängst mit ihrer Form an.",
                 "Halbe Stufen kann man ohne Sprung hinaufgehen.",
                 "Eine gemeißelte Wand schließt Raum und Keller weiter ab, solange kein Loch ganz hindurchgeht."),
             P.Heading("Was sich meißeln lässt"),
@@ -266,9 +267,9 @@ public static partial class Lexicon
                 "Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.",
                 $"Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {Doors.CrudeFallChance * 100:0} % aus den Angeln und liegt dann als Gegenstand da.",
                 "Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.",
-                "Holztür, Falltür, Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.",
+                "Holztür, Falltür (beide auch mit Fenster), Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.",
                 "Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte)."),
-            P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor, Content.FurnishIds.WindowDoor),
+            P.Recipes(BlockIds.CrudeDoor, BlockIds.WoodDoor, BlockIds.IronDoor, Content.JoineryIds.BarDoor, Content.FurnishIds.WindowDoor, Content.HandIds.PaneDoor),
             P.Heading("Große Holztore"),
             P.Text("Ein großes Tor ist ein einziger Flügel über mehrere Blöcke, mit Brettern und Nägeln in jedem Holz gebaut: hohe Tür (1 × 3) und Tore mit 2 × 2, 2 × 3 und 2 × 4 Blöcken."),
             P.List(
@@ -290,7 +291,7 @@ public static partial class Lexicon
                 "Ein Hubtor hebt sich Reihe für Reihe von unten nach oben und senkt sich von oben nach unten. Kommt jemand dazwischen, geht es wieder auf.",
                 "Ein offenes Tor schließt du an seinen Schienen am Rand oder oben am Kasten.",
                 "Falltür und Rolltor schließen einen Raum oder Keller ab wie eine Tür. Durch Fallgatter und Zauntore zieht es hindurch."),
-            P.Recipes(BlockIds.WoodHatch, BlockIds.IronHatch, Content.JoineryIds.BarHatch, BlockIds.Portcullis, BlockIds.RollGate),
+            P.Recipes(BlockIds.WoodHatch, Content.HandIds.PaneHatch, BlockIds.IronHatch, Content.JoineryIds.BarHatch, BlockIds.Portcullis, BlockIds.RollGate),
             P.Show(BlockIds.WoodHatch, BlockIds.Portcullis, BlockIds.RollGate),
             P.See("guide:erdbau", "guide:meisseln", "guide:brenngrube", "guide:getraenke", "guide:maschinen", "guide:leitern", "guide:licht"),
         ],
@@ -301,6 +302,7 @@ public static partial class Lexicon
             .. Variants(BlockIds.CrudeDoor, Doors.States), .. Variants(BlockIds.WoodDoor, Doors.States), .. Variants(BlockIds.IronDoor, Doors.States),
             .. Enumerable.Range(0, BigGates.Woods).SelectMany(w => Enumerable.Range(0, BigGates.Sizes).Select(k => BigGates.Item(w, (GateSize)k))), // große Holztore
             .. Variants(Content.JoineryIds.BarDoor, Doors.States), .. Variants(Content.FurnishIds.WindowDoor, Doors.States), .. Variants(Content.JoineryIds.BarHatch, Gates.HatchStates),
+            .. Variants(Content.HandIds.PaneDoor, Content.HandIds.Woods * Doors.States), .. Variants(Content.HandIds.PaneHatch, Content.HandIds.Woods * Gates.HatchStates),
             .. Variants(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom),
             .. Variants(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom), .. Variants(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight),
         ]);
@@ -375,7 +377,7 @@ public static partial class Lexicon
 
         var spotRows = spots.Select(s => $"{ArmorParts.SpotName(s)}|{ArmorRules.SlotName((int)ArmorParts.Zone(s))}|{ArmorParts.Coverage(s) * 100:0} %")
             .Prepend("Stelle|Zone|Anteil an der Zone").ToArray();
-        var stuffRows = Enum.GetValues<ArmorStuff>().Where(x => x is not (ArmorStuff.Bone or ArmorStuff.Leather or ArmorStuff.Wood) && !ArmorParts.IsBear(x)).Select(stuff => // Holz, Bär: guide:kleidung
+        var stuffRows = Enum.GetValues<ArmorStuff>().Where(x => x is not (ArmorStuff.Bone or ArmorStuff.Leather or ArmorStuff.Wood) && !ArmorParts.IsBear(x) && !ArmorParts.IsLate(x)).Select(stuff => // Holz, Bär: guide:kleidung
         {
             string At(ArmorForm form) => ArmorParts.Exists(ArmorSpot.Chest, form, stuff) ? $"{ArmorParts.Protection(form, stuff) * 100:0} %" : "–";
             var any = ArmorParts.Exists(ArmorSpot.Chest, ArmorForm.Padding, stuff) ? ArmorForm.Padding : ArmorForm.Plate;
@@ -444,8 +446,8 @@ public static partial class Lexicon
             P.Heading("Schichten"),
             P.List(
                 "Polster (Leinen oder Fell) liegt innen. Es wärmt, bremst nicht und schützt wenig.",
-                $"Kette (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze) braucht das Polster darunter. Rundum bremst sie um {chainLoad:0} %.",
-                "Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, jede aus allen fünf Metallen, oder Leder aus gegerbten Fellen ganz ohne Metall. Form und Material sind unabhängig.",
+                $"Kette aus einem von neun Metallen braucht das Polster darunter. Rundum bremst sie um {chainLoad:0} %.",
+                "Außen liegt eine Bauart nach Wahl: Platte, Schuppen, Lamellen oder Brigantine, oder Leder aus gegerbten Fellen ganz ohne Metall. Silber und Gold sind zu weich dafür, aus ihnen gibt es nur Kette und Platte; Lamellen gibt es nicht aus Meteoreisen. Form und Material sind unabhängig.",
                 "Die Bauart bestimmt vor allem, wie viel die Rüstung abhält und wie sehr sie bremst, das Metall die Schutzstufe und die Haltbarkeit. Jedes Teil darf aus einem anderen sein."),
             P.Table(stuffRows),
             P.Text($"Die Prozente gelten für einen Treffer auf dieses Teil. Es zählt immer die beste heile Schicht an der Stelle. Unter Platte und Schuppen steckt die Kette schon in deren Zahl, unter Lamellen, Brigantine und Leder hält sie noch {ArmorParts.SecondLayer * 100:0} % vom Rest ab."),
@@ -472,8 +474,12 @@ public static partial class Lexicon
             P.Heading("Visier und Helmzier"),
             P.List(
                 "Beide brauchen einen Helm am Ständer (jede äußere Bauart) und haben je ein eigenes Feld.",
-                $"Visier (Kupfer, Bronze, Eisen, Stahl oder Wismutbronze): deckt das Gesicht. Von jedem Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Es bremst um {visorLoad:0.#} % und hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
+                $"Visier (aus jedem Rüstungsmetall): deckt das Gesicht. Von jedem Treffer am Kopf kommt {ArmorParts.VisorHolds * 100:0} % weniger durch. Es bremst um {visorLoad:0.#} % und hält {visorDurability} Treffer. Ohne Visier trifft ein Schlag aufs Gesicht den Helm.",
                 "Helmzier (Leinen, Fell oder Knochen): reiner Schmuck, schützt nicht, wiegt nichts und nutzt sich nicht ab."),
+            P.Heading("Geschneidertes Polster"),
+            P.Text($"Aus Steppleinen näht man ein feineres Polster: wie das aus Leinen, aber statt des einen Zwirns liegt Nähzeug im Raster. Es hält {ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Tailored) * 100:0} % statt {ArmorParts.Protection(ArmorForm.Padding, ArmorStuff.Linen) * 100:0} % ab und nimmt die Farbe des Leinens an, aus dem es genäht ist. Zwölf gibt es: ungefärbt, die zehn Farben und Rosa. Fertig genäht färbt man es im Fass wie ein Leinenkleid, nur nicht in Rosa."),
+            P.Show([.. spots.Select(x => ArmorParts.Id(x, ArmorForm.Padding, ArmorStuff.Tailored))]),
+            P.Recipes([.. spots.Take(2).Select(x => ArmorParts.Id(x, ArmorForm.Padding, ArmorStuff.Tailored))]),
             P.Heading("Teile herstellen"),
             P.List(
                 "Rüstung ist teuer. Fang mit einem Teil an, statt auf den ganzen Satz zu sparen: Jede Stelle schützt für sich.",
@@ -486,7 +492,7 @@ public static partial class Lexicon
             P.Table(costRows),
             P.Table(plateletRows),
             P.Text($"Die Zahlen sind die Mengen für das ganze Rezept, auf die Felder verteilt wie oben beschrieben, ohne den Zwirn. Ein Rohfell ist nur eine kleine Haut: Aus Rohfell braucht ein Polster {Recipes.PeltsPerLinen}-mal so viele Stücke wie aus Leinen."),
-            P.Recipes([.. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets)]),
+            P.Recipes([.. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.PlateletMetals.Select(ArmorParts.Platelets)]),
             P.Text("Die Rezepte, hier mit Leinen und Kupfer; Fell und die anderen Metalle gehen genauso."),
             P.Recipes([.. spots.Select(Linen)]),
             P.Recipes([.. spots.Select(CopperMail)]),
@@ -517,11 +523,11 @@ public static partial class Lexicon
                 "Ein kaputtes Teil bleibt im Stück und bremst weiter, schützt und wärmt aber nicht mehr. Zum Flicken oder Austauschen das Stück am Ständer zerlegen.",
                 "Ein einzelnes abgenutztes Teil flickst du auch im Herstellraster: Teil und Material hineinlegen, ohne Nähzeug.",
                 "Helme, Brustpanzer und Beinschienen aus alten Spielständen zählen als voller Satz aus Leinenpolster, Kette und Platte ihres Metalls. Herstellen kann man sie nicht mehr."),
-            P.See("guide:schaden", "guide:gerben", "guide:kampf", "guide:heilen", "guide:ruinen", "guide:amboss", "guide:herstellen", "guide:wetter"),
+            P.See("guide:spaete_ruestung", "guide:schaden", "guide:gerben", "guide:kampf", "guide:heilen", "guide:ruinen", "guide:amboss", "guide:herstellen", "guide:wetter"),
         ],
         [
             BlockIds.ArmorStand, ItemIds.SewingKit, ItemIds.HeadArmor, ItemIds.BodyArmor, ItemIds.LegArmor,
-            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets),
+            .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.PlateletMetals.Select(ArmorParts.Platelets),
             .. Enumerable.Range(0, ArmorParts.Count).Select(ArmorParts.IdAt),
         ]);
 

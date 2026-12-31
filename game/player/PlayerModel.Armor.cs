@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Players;
+using Selfcraft.Core.World;
 using Selfcraft.Game.World;
 
 namespace Selfcraft.Game.Player;
@@ -24,7 +26,7 @@ internal readonly record struct ArmDress(List<ArmRing> Rings, Color Hand, float 
 /// Leder (<see cref="IsLeather"/>) ist kein Metall: dort bleibt <see cref="Outer"/> leer, die äußere Schicht zeigt <see cref="HasOuter"/>.
 /// </summary>
 internal readonly record struct SpotArmor(ArmorStuff? Padding, ToolMaterial? Chain, ToolMaterial? Outer, ArmorForm Form = ArmorForm.Plate,
-    ArmorStuff Hide = ArmorStuff.Leather)
+    ArmorStuff Hide = ArmorStuff.Leather, Dye? Tint = null)
 {
     public bool Any => Padding is not null || Chain is not null || HasOuter;
 
@@ -35,7 +37,10 @@ internal readonly record struct SpotArmor(ArmorStuff? Padding, ToolMaterial? Cha
     public bool IsPelt => Form == ArmorForm.Pelt;
 
     /// <summary>Es gibt eine äußere Schicht, aus Metall oder aus Leder.</summary>
-    public bool HasOuter => Outer is not null || IsLeather;
+    public bool HasOuter => Outer is not null || IsLeather || IsLate;
+
+    /// <summary>Außen sitzt eine der späten Rüstungen (Paket Epochs, <see cref="Hide"/>): kein Metall der Werkzeuge, eigene Formen.</summary>
+    public bool IsLate => Form is ArmorForm.Splinter or ArmorForm.Welding or ArmorForm.Ballistic || Form == ArmorForm.Visor && ArmorParts.IsLate(Hide);
 
     /// <summary>Das Polster zeigt sich nur, wo keine Kette darüberliegt.</summary>
     public ArmorStuff? ShownPadding => Chain is null ? Padding : null;
@@ -77,7 +82,7 @@ internal readonly struct ArmorSet
             var metal = info.Stuff == ArmorStuff.Wood ? PlayerShapes.WoodScales : ArmorParts.MetalOf(info.Stuff) is { } m ? ToolMaterials.Get(m) : null;
             s = info.Layer switch
             {
-                ArmorLayer.Padding => s with { Padding = info.Stuff },
+                ArmorLayer.Padding => s with { Padding = info.Stuff, Tint = Wardrobe.DyeOf(part) },
                 ArmorLayer.Chain => s with { Chain = metal },
                 _ => s with { Outer = metal, Form = info.Form, Hide = info.Stuff },
             };
@@ -111,10 +116,17 @@ internal static partial class PlayerShapes
     /// <summary>Farbe einer Platte; polierter Stahl etwas dunkler, sonst ginge er im Licht unter.</summary>
     private static Color PlateColor(ToolMaterial m) => m.Style == ToolStyle.Refined ? MetalColor(m).Darkened(0.07f) : MetalColor(m);
 
-    private static (Color Color, float Grain, FigurePattern Pattern) PadCloth(ArmorStuff stuff) =>
-        stuff == ArmorStuff.Fur ? (PadFur, 0.8f, FigurePattern.Fur) : (Quilted, 1f, FigurePattern.None);
+    private static (Color Color, float Grain, FigurePattern Pattern) PadCloth(ArmorStuff stuff, Dye? tint = null) =>
+        stuff == ArmorStuff.Fur ? (PadFur, 0.8f, FigurePattern.Fur) : (tint is { } d ? PadTone(d) : Quilted, 1f, FigurePattern.None);
 
-    private static Color PadTrim(ArmorStuff stuff) => stuff == ArmorStuff.Fur ? FurTrim : Stitch;
+    /// <summary>Saum und Nähte; am gefärbten Polster dunkler als sein Tuch.</summary>
+    private static Color PadTrim(ArmorStuff stuff, Dye? tint = null) => stuff == ArmorStuff.Fur ? FurTrim : tint is { } d ? PadTone(d).Darkened(0.38f) : Stitch;
+
+    private static Color PadTone(Dye d)
+    {
+        var (r, g, b) = Wardrobe.ToneOf(d);
+        return new Color(r / 255f, g / 255f, b / 255f);
+    }
 
     /// <summary>Was die Kleidung am Rumpf aufträgt (auch der Hosenbund, den die Rüstung überdeckt).</summary>
     private static float TorsoUnder(Outfit o) => MathF.Max(MathF.Max(TorsoThick(o.Shirt), TorsoThick(o.Coat)), LegThick(o.Trousers));
@@ -164,13 +176,19 @@ internal static partial class PlayerShapes
         var helm = o.Armor[ArmorSpot.Helm];
         void OnHead() => b.On(Bone.Body, new Vector3(0, -HeadRise, 0));
         OnHead();
-        if (helm.ShownPadding is { } stuff) PaddedCoif(b, stuff, !helm.HasOuter);
+        if (helm.ShownPadding is { } stuff) PaddedCoif(b, stuff, !helm.HasOuter, helm.Tint);
         if (helm.Chain is { } chain) MailCoif(b, f, chain, TorsoOver(o), helm.HasOuter);
         OnHead();
         var visor = o.Armor[ArmorSpot.Visor].Outer;
         var crest = o.Armor.Crest;
         Ring[] crown;
-        if (helm.IsLeather)
+        if (o.Armor[ArmorSpot.Visor] is { IsLate: true } face) LateFace(b, face.Hide); // PlayerModel.ArmorEpochs.cs
+        if (helm.IsLate)
+        {
+            crown = LateHelmet(b, f, helm.Hide, TorsoOver(o));
+            OnHead();
+        }
+        else if (helm.IsLeather)
         {
             int at = b.List.Count;
             crown = LeatherCap(b);
@@ -203,10 +221,10 @@ internal static partial class PlayerShapes
     }
 
     /// <summary>Polsterhaube: gesteppte Leinenhaube oder Fellkappe über Ohren und Nacken, das Gesicht bleibt frei.</summary>
-    private static void PaddedCoif(Builder b, ArmorStuff stuff, bool open)
+    private static void PaddedCoif(Builder b, ArmorStuff stuff, bool open, Dye? tint)
     {
-        var (c, grain, pattern) = PadCloth(stuff);
-        var trim = PadTrim(stuff);
+        var (c, grain, pattern) = PadCloth(stuff, tint);
+        var trim = PadTrim(stuff, tint);
         if (open) // unter einem Helm ohne Kuppe: sie stieße durch seine Spitze
         {
             var dome = Dome(Hug(1.772f, 0.2f, 0.191f, 0.196f), 1.908f);
@@ -214,8 +232,8 @@ internal static partial class PlayerShapes
             b.Round(trim, grain, pattern, Hug(1.765f, 0.206f, 0.198f, 0.202f), Hug(1.794f, 0.2055f, 0.1975f, 0.2015f)); // Stirnrand
             if (stuff != ArmorStuff.Fur)
             {
-                Ridge(b, dome, 0.006f, 0.003f, Stitch, 0);
-                Ridge(b, dome, 0.0055f, 0.0024f, Stitch, 0, across: true);
+                Ridge(b, dome, 0.006f, 0.003f, trim, 0);
+                Ridge(b, dome, 0.0055f, 0.0024f, trim, 0, across: true);
             }
         }
         var wall = Hug(0, 0.199f, 0.1865f, 0.197f) with { Cut = 0.04f }; // so wenig gerundet, dass die Ecken des Kopfes darin bleiben
@@ -375,10 +393,15 @@ internal static partial class PlayerShapes
         var chest = o.Armor[ArmorSpot.Chest];
         float under = TorsoUnder(o);
         b.On(Bone.Body, Vector3.Zero);
-        if (chest.ShownPadding is { } stuff) PaddedDoublet(b, f, under + PadOver, stuff);
+        if (chest.ShownPadding is { } stuff) PaddedDoublet(b, f, under + PadOver, stuff, chest.Tint);
         var thighs = o.Armor[ArmorSpot.Thighs]; // über Schenkelkette oder -rüstung endet das Hemd kurz, sonst sähe man sie kaum
         bool shortHem = thighs.Chain is not null || thighs.HasOuter;
         if (chest.Chain is { } chain) MailShirt(b, f, under + ChainOver, chain, !chest.HasOuter, shortHem);
+        if (chest.IsLate)
+        {
+            LateTorso(b, f, under + PlateOver, chest.Hide, shortHem);
+            return;
+        }
         if (chest.IsLeather)
         {
             int at = b.List.Count;
@@ -431,10 +454,10 @@ internal static partial class PlayerShapes
     }
 
     /// <summary>Wams: dickes Polster um den Rumpf bis über die Hüften, Leinen in Steppnähten, Fell mit hellem Saum.</summary>
-    private static void PaddedDoublet(Builder b, Frame f, float g, ArmorStuff stuff)
+    private static void PaddedDoublet(Builder b, Frame f, float g, ArmorStuff stuff, Dye? tint)
     {
-        var (c, grain, pattern) = PadCloth(stuff);
-        var trim = PadTrim(stuff);
+        var (c, grain, pattern) = PadCloth(stuff, tint);
+        var trim = PadTrim(stuff, tint);
         b.On(Bone.Body, Vector3.Zero);
         Shell(b, f, g, 0.9f, c, grain, pattern);
         float wide = f.Hip + g, deep = f.HipDeep + g;
@@ -450,9 +473,17 @@ internal static partial class PlayerShapes
         foreach (float x in new[] { -0.168f, -0.088f, -0.008f, 0.072f, 0.152f })
         {
             float at = x * f.Chest / 0.27f;
-            Front(b, f, g, at, at + 0.01f, 0.82f, 1.43f, 0.0025f, Stitch, 0);
-            Back(b, f, g, at, at + 0.01f, 0.82f, 1.43f, 0.0025f, Stitch, 0);
+            Front(b, f, g, at, at + 0.01f, 0.82f, 1.43f, 0.0025f, trim, 0);
+            Back(b, f, g, at, at + 0.01f, 0.82f, 1.43f, 0.0025f, trim, 0);
         }
+        if (stuff != ArmorStuff.Tailored) return;
+        // geschneidert: Quernähte ringsum und vorn eine Reihe Knebel
+        foreach (float y in new[] { 0.99f, 1.12f, 1.25f, 1.38f })
+        {
+            Front(b, f, g, -f.Chest * 0.8f, f.Chest * 0.8f, y, y + 0.007f, 0.0025f, trim, 0);
+            Back(b, f, g, -f.Chest * 0.8f, f.Chest * 0.8f, y, y + 0.007f, 0.0025f, trim, 0);
+        }
+        foreach (float y in new[] { 0.94f, 1.06f, 1.18f, 1.3f, 1.41f }) Front(b, f, g, -0.03f, 0.03f, y, y + 0.014f, 0.008f, Horn, 0);
     }
 
     /// <summary>
@@ -635,17 +666,18 @@ internal static partial class PlayerShapes
 
         if (shoulder.ShownPadding is { } sp)
         {
-            var (c, grain, pattern) = PadCloth(sp);
+            var (c, grain, pattern) = PadCloth(sp, shoulder.Tint);
             float h = a + 0.005f + s + PadOver;
             b.Mid(h, -0.096f, 0.073f, -(h - 0.004f), h - 0.004f, c, grain, pattern);
-            b.Mid(h + 0.004f, -0.1f, -0.076f, -h, h, PadTrim(sp), grain, pattern);
+            b.Mid(h + 0.004f, -0.1f, -0.076f, -h, h, PadTrim(sp, shoulder.Tint), grain, pattern);
         }
         if (shoulder.Chain is { } sc)
         {
             float h = a + 0.005f + s + ChainOver;
             b.Mid(h, -0.11f, 0.079f, -(h - 0.004f), h - 0.004f, MetalColor(sc), 0.5f, FigurePattern.Rings);
         }
-        if (shoulder.IsLeather)
+        if (shoulder.IsLate) LateShoulder(b, a + s, side, shoulder.Hide);
+        else if (shoulder.IsLeather)
         {
             int at = b.List.Count;
             ShoulderLeather(b, a + s, side);
@@ -659,17 +691,18 @@ internal static partial class PlayerShapes
 
         if (upper.ShownPadding is { } up)
         {
-            var (c, grain, pattern) = PadCloth(up);
+            var (c, grain, pattern) = PadCloth(up, upper.Tint);
             float h = a + s + PadOver;
             b.Mid(h, -0.305f, -0.015f, -(h - 0.004f), h - 0.004f, c, grain, pattern);
-            foreach (float y in new[] { -0.222f, -0.13f }) b.Mid(h + 0.003f, y, y + 0.014f, -(h - 0.001f), h - 0.001f, PadTrim(up), grain, pattern);
+            foreach (float y in new[] { -0.222f, -0.13f }) b.Mid(h + 0.003f, y, y + 0.014f, -(h - 0.001f), h - 0.001f, PadTrim(up, upper.Tint), grain, pattern);
         }
         if (upper.Chain is { } uc)
         {
             float h = a + s + ChainOver;
             b.Mid(h, -0.318f, -0.01f, -(h - 0.004f), h - 0.004f, MetalColor(uc), 0.5f, FigurePattern.Rings);
         }
-        if (upper.IsLeather)
+        if (upper.IsLate) LateSleeve(b, a + s + PlateOver, side, upper.Hide, false);
+        else if (upper.IsLeather)
         {
             int at = b.List.Count;
             UpperArmLeather(b, a + s + PlateOver, side);
@@ -683,11 +716,11 @@ internal static partial class PlayerShapes
 
         if (fore.ShownPadding is { } fp)
         {
-            var (c, grain, pattern) = PadCloth(fp);
+            var (c, grain, pattern) = PadCloth(fp, fore.Tint);
             float h = a - 0.005f + s + PadOver;
             b.Mid(h, -0.488f, -0.283f, -(h + 0.002f), h - 0.008f, c, grain, pattern);
-            b.Mid(h + 0.004f, -0.492f, -0.466f, -(h + 0.006f), h - 0.004f, PadTrim(fp), grain, pattern);
-            b.Mid(h + 0.003f, -0.39f, -0.376f, -(h + 0.005f), h - 0.005f, PadTrim(fp), grain, pattern);
+            b.Mid(h + 0.004f, -0.492f, -0.466f, -(h + 0.006f), h - 0.004f, PadTrim(fp, fore.Tint), grain, pattern);
+            b.Mid(h + 0.003f, -0.39f, -0.376f, -(h + 0.005f), h - 0.005f, PadTrim(fp, fore.Tint), grain, pattern);
         }
         if (fore.Chain is { } fc)
         {
@@ -695,7 +728,8 @@ internal static partial class PlayerShapes
             b.Mid(h, -0.496f, -0.278f, -(h + 0.006f), h - 0.008f, MetalColor(fc), 0.5f, FigurePattern.Rings);
             if (!fore.HasOuter) b.Mid(h + 0.004f, -0.49f, -0.462f, -(h + 0.006f), h - 0.004f, Leather, 0.6f);
         }
-        if (fore.IsLeather)
+        if (fore.IsLate) LateSleeve(b, a - 0.005f + s + PlateOver, side, fore.Hide, true);
+        else if (fore.IsLeather)
         {
             int at = b.List.Count;
             ForearmLeather(b, a - 0.005f + s + PlateOver, side);
@@ -866,16 +900,21 @@ internal static partial class PlayerShapes
         OnThigh(b, f, side);
         if (spot.ShownPadding is { } stuff)
         {
-            var (c, grain, pattern) = PadCloth(stuff);
+            var (c, grain, pattern) = PadCloth(stuff, spot.Tint);
             float g = l + PadOver + 0.003f; // die Schenkel sind flacher als die Hüfte: sonst stünde der Hosenboden davor
             Limb(b, f, side, w + g, 0.385f, 0.776f, -(d + g), d + g, c, grain, pattern);
             foreach (float y in new[] { 0.485f, 0.6f, 0.715f })
-                Limb(b, f, side, w + g + 0.003f, y, y + 0.012f, -(d + g + 0.003f), d + g + 0.003f, PadTrim(stuff), grain, pattern);
+                Limb(b, f, side, w + g + 0.003f, y, y + 0.012f, -(d + g + 0.003f), d + g + 0.003f, PadTrim(stuff, spot.Tint), grain, pattern);
         }
         if (spot.Chain is { } chain)
         {
             float g = l + ChainOver;
             Limb(b, f, side, w + g, 0.368f, 0.782f, -(d + g), d + g, MetalColor(chain), 0.5f, FigurePattern.Rings);
+        }
+        if (spot.IsLate)
+        {
+            LateThigh(b, f, side, l + PlateOver + CoatLift(o), spot.Hide);
+            return;
         }
         if (spot.IsLeather)
         {
@@ -946,10 +985,15 @@ internal static partial class PlayerShapes
 
         if (spot.ShownPadding is { } stuff)
         {
-            var (c, grain, pattern) = PadCloth(stuff);
+            var (c, grain, pattern) = PadCloth(stuff, spot.Tint);
             Joint(l + PadOver + 0.005f, c, grain, pattern);
         }
         if (spot.Chain is { } chain) Joint(l + ChainOver + 0.003f, MetalColor(chain), 0.5f, FigurePattern.Rings);
+        if (spot.IsLate)
+        {
+            LateKnee(b, f, side, l + PlateOver + CoatLift(o), spot.Hide);
+            return;
+        }
         if (spot.IsLeather)
         {
             int at = b.List.Count;
@@ -1001,11 +1045,11 @@ internal static partial class PlayerShapes
         OnShin(b, f, side);
         if (spot.ShownPadding is { } stuff)
         {
-            var (c, grain, pattern) = PadCloth(stuff);
+            var (c, grain, pattern) = PadCloth(stuff, spot.Tint);
             float g = ShinOver(o, PadOver);
             Limb(b, f, side, sw + g, 0.094f, 0.392f, -(sd + g), sd + g, c, grain, pattern);
             foreach (float y in new[] { 0.13f, 0.23f, 0.33f })
-                Limb(b, f, side, sw + g + 0.003f, y, y + 0.012f, -(sd + g + 0.003f), sd + g + 0.003f, PadTrim(stuff), grain, pattern);
+                Limb(b, f, side, sw + g + 0.003f, y, y + 0.012f, -(sd + g + 0.003f), sd + g + 0.003f, PadTrim(stuff, spot.Tint), grain, pattern);
         }
         if (spot.Chain is { } chain)
         {
@@ -1014,6 +1058,11 @@ internal static partial class PlayerShapes
             if (!spot.HasOuter)
                 foreach (float y in new[] { 0.11f, 0.316f })
                     Limb(b, f, side, sw + g + 0.006f, y, y + 0.028f, -(sd + g + 0.006f), sd + g + 0.006f, Leather, 0.6f);
+        }
+        if (spot.IsLate)
+        {
+            LateShin(b, f, side, ShinOver(o, PlateOver), spot.Hide);
+            return;
         }
         if (spot.IsLeather)
         {
@@ -1111,9 +1160,9 @@ internal static partial class PlayerShapes
         {
             if (spot.ShownPadding is { } stuff)
             {
-                var (c, grain, pattern) = PadCloth(stuff);
+                var (c, grain, pattern) = PadCloth(stuff, spot.Tint);
                 rings.Add(new ArmRing(wide + 0.08f, from, to, c, grain, pattern));
-                rings.Add(new ArmRing(wide + 0.11f, to - 0.018f, to - 0.003f, PadTrim(stuff), grain, pattern));
+                rings.Add(new ArmRing(wide + 0.11f, to - 0.018f, to - 0.003f, PadTrim(stuff, spot.Tint), grain, pattern));
             }
             if (spot.Chain is { } chain) rings.Add(new ArmRing(wide + 0.13f, from, to, MetalColor(chain), 0.5f, FigurePattern.Rings));
         }
@@ -1148,6 +1197,9 @@ internal static partial class PlayerShapes
                     break;
             }
         }
+        if (shoulder.IsLate) LateRings(rings, wide + 0.24f, 0, top - 0.004f, shoulder.Hide, false); // späte Rüstungen
+        if (upper.IsLate) LateRings(rings, wide + 0.18f, top + 0.006f, elbow - 0.004f, upper.Hide, false);
+        if (fore.IsLate) LateRings(rings, wide + 0.18f, elbow + 0.004f, end, fore.Hide, true);
         // gehärtetes Leder
         if (shoulder.IsLeather)
         {

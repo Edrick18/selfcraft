@@ -1,0 +1,445 @@
+Ahornhecke
+	Maple hedge
+Alle anderen werfen mit Rechtsklick ein, was sie in der Hand haben, auch auf geschütztem Grund. Heraus bekommen sie nichts mehr.
+	Everyone else right-clicks to drop in whatever they are holding, even on protected land. They get nothing back out.
+# {0} GardenRules.ClimbDays:0, {1} GardenRules.GrowTemperature:0
+Alle {0} Tage wird sie dichter, dann blüht sie und greift auf das nächste Gitter, den Pfosten darüber und die Balken über. Unter {1} °C ruht sie.
+	Every {0} days it grows denser, then it blooms and spreads to the next trellis, the post above and the beams beyond. Below {1} °C it rests.
+# {0} GardenRules.HedgeHeight
+Auf Erde oder Gras gepflanzt wächst sie in einigen Tagen auf Blockhöhe, höchstens {0} übereinander. Rechtsklick mit der Schere schneidet sie, im Schleichen schneidet er einen Durchgang.
+	Planted on soil or grass it grows to full block height within a few days, at most {0} high. Right-click with shears to trim it, sneaking cuts a passage.
+auflegen
+	put on the grate
+aufspannen
+	open
+Aus festem Beton werden mit dem Hammer Treppen und Halbblöcke.
+	A hammer turns hardened concrete into stairs and slabs.
+Aus zwei Baumsamen derselben Art und zwei Stöcken. Beim Schneiden fällt Laub ab, aus dreien und drei Stöcken steckst du weitere. Sie wachsen auf Erde und Gras.
+	Made from two tree seeds of the same kind and two sticks. Trimming drops leaves; three of those and three sticks make more. They grow on soil and grass.
+Beton gießt du aus Zement, Sand, Kies und Wasser. Er kommt weich aus dem Raster und wird erst in der Welt fest.
+	You mix concrete from cement, sand, gravel and water. It leaves the grid soft and only hardens in the world.
+Beton hineingießen
+	Pour in concrete
+Beton und Asphalt
+	Concrete and asphalt
+Birkenhecke
+	Birch hedge
+Blauer Briefkasten
+	Blue mailbox
+Blauregen
+	Wisteria
+Blauregen im Topf
+	Potted wisteria
+Blutahornhecke
+	Crimson maple hedge
+Brunnen, Regentonne und Dachrinne
+	Well, rain barrel and gutter
+Bänke und Tische wachsen nebeneinander zusammen. Auf Bank und Stuhl setzt du dich mit Rechtsklick. Mit weißem oder grünem Farbstoff streichst du sie.
+	Benches and tables join up side by side. Right-click a bench or chair to sit down. White or green dye paints them.
+clematis
+	=
+# {0} GardenIds.HueKey(h)
+concrete{0}
+	=
+# {0} MetalNames[m]
+Dachrinne aus {0}
+	{0} gutter
+Dachrinnen kommen an die Wand unter die Traufe, so dass das Dach dahinter ansteigt.
+	Gutters go on the wall under the eaves, with the roof rising behind them.
+Das gehört nicht auf den Grill.
+	That doesn't belong on the grill.
+Den Klinker in der Handmühle oder der Mühle zu Zement mahlen.
+	Grind the clinker into cement in the quern or the mill.
+# {0} HoursLeft(pos)
+Der Beton ist in {0} Stunden fest.
+	The concrete will be hard in {0} hours.
+# {0} c.Text
+Der Briefkasten gehört {0}. Nimm in die Hand, was du einwerfen willst.
+	This mailbox belongs to {0}. Hold what you want to drop in.
+Der Briefkasten ist voll.
+	The mailbox is full.
+Der Brunnen ist leer, das Grundwasser läuft nach.
+	The well is empty, groundwater is seeping back in.
+Der Grill braucht Holzkohle.
+	The grill needs charcoal.
+Der Grill ist noch nicht an: mit Fackel oder Feuerbohrer anzünden.
+	The grill isn't lit yet: light it with a torch or a fire drill.
+Der Rost ist voll.
+	The grate is full.
+Der Sonnenschirm geht mit Rechtsklick auf und zu.
+	Right-click opens and closes the parasol.
+Die Glut ist bereit.
+	The embers are ready.
+Die Pflanze braucht unter dem Gitter oder Pfosten Erde zum Wurzeln.
+	The plant needs soil to root in below the trellis or post.
+Die Regentonne ist leer.
+	The rain barrel is empty.
+Die Regentonne ist voll.
+	The rain barrel is full.
+Die Schere schneidet sie zurück und gibt einen Ableger.
+	Shears cut it back and give you a cutting.
+Drei gemahlener Kalk und ein Ton geben vier Rohmehl.
+	Three ground lime and one clay make four raw meal.
+Durchgang schneiden
+	Cut a passage
+Efeu
+	Ivy
+Efeu im Topf
+	Potted ivy
+Eichenhecke
+	Oak hedge
+Ein Brunnen braucht gewachsenen Boden, drei Blöcke tief, und zwei freie Blöcke übereinander.
+	A well needs natural ground, three blocks deep, and two free blocks one above the other.
+Ein Durchgang braucht eine Hecke, die zwei Blöcke hoch ist und daneben weitergeht.
+	A passage needs a hedge that is two blocks high and continues beside it.
+Ein Fallrohr hängt unter einer Dachrinne, unter einem anderen Fallrohr oder an einer Wand.
+	A downpipe hangs below a gutter, below another downpipe or on a wall.
+# {0} GardenRules.BeamReach
+Ein Pergolabalken liegt auf einem Pfosten oder reicht bis zu {0} Blöcke von Pfosten oder Wand weg.
+	A pergola beam rests on a post or reaches up to {0} blocks from a post or wall.
+Ein Pergolapfosten steht auf festem Boden oder auf einem anderen.
+	A pergola post stands on solid ground or on another post.
+Ein Rankgitter lehnt an der Wand oder steht frei, mehrere werden zu einem.
+	A trellis leans on a wall or stands free, several join into one.
+Ein Rankgitter lehnt an einer Wand, steht auf festem Boden oder auf einem anderen.
+	A trellis leans on a wall, stands on solid ground or on another trellis.
+Ein Sonnenschirm braucht zwei freie Blöcke übereinander.
+	A parasol needs two free blocks one above the other.
+# {0} ConcretePerCement
+Ein Zement, ein Sand, zwei Kies und ein Liter Wasser geben {0} frischen Beton. Ein Farbstoff färbt acht davon.
+	One cement, one sand, two gravel and one litre of water make {0} fresh concrete. One dye colours eight of them.
+Eine Dachrinne hängt unter der Traufe: an einer Wand, am Dach oder neben einer anderen.
+	A gutter hangs under the eaves: on a wall, on the roof or next to another gutter.
+# {0} GardenRules.HedgeHeight
+Eine Hecke wächst auf Erde oder Gras, höchstens {0} Blöcke hoch.
+	A hedge grows on soil or grass, at most {0} blocks high.
+Eine Jalousie hängt vor einem Fenster, an einer Wand oder unter einer gleichen.
+	A blind hangs in front of a window, on a wall or below another of its kind.
+# {0} GardenRules.YoungDays:0, {1} GardenRules.LowDays:0, {2} GardenRules.HedgeHeight
+Eine junge Hecke wird in etwa {0} Tagen kniehoch, nach {1} weiteren füllt sie den Block. Dann kannst du eine zweite daraufsetzen, höchstens {2} übereinander.
+	A young hedge reaches knee height in about {0} days and fills the block after {1} more. Then you can plant a second one on top, at most {2} high.
+Eine Tür, durch die man sieht und die Licht hereinlässt.
+	A door you can see through and that lets the light in.
+# {0} GardenRules.CureHours:0
+Einfach hingesetzt ist er nach {0} Stunden fest und glatt.
+	Simply set down, it is hard and smooth after {0} hours.
+# {0} c.Text
+Eingeworfen bei {0}.
+	Dropped in for {0}.
+Er gart anderthalbmal so schnell wie die Feuerstelle. Fertiges verbrennt nicht.
+	It cooks one and a half times as fast as the campfire. Finished food doesn't burn.
+Er gehört dem, der ihn aufstellt. Nur er öffnet ihn.
+	It belongs to whoever puts it up. Only they can open it.
+Er steht auf gewachsenem Boden, drei Blöcke tief darf nichts hohl sein.
+	It stands on natural ground, with no hollow within three blocks below.
+Es fehlt noch Holzkohle.
+	It still needs charcoal.
+# {0} MetalNames[m]
+Fallrohr aus {0}
+	{0} downpipe
+# {0} GardenRules.BarrelLiters
+Fasst {0} l. Regen läuft durch Fallrohr und Dachrinne vom Dach hinein, unter freiem Himmel auch direkt. Rechtsklick mit Eimer oder Gießkanne schöpft, mit leerer Hand siehst du den Stand.
+	Holds {0} l. Rain runs in from the roof through downpipe and gutter, or straight in under open sky. Right-click with a bucket or watering can to draw water, with an empty hand to check the level.
+Frischer Beton
+	Fresh concrete
+Frischer Beton, der frei stehend fest geworden ist.
+	Fresh concrete that hardened standing free.
+# {0} Dyes.Adjective((Dye)(h - 1)).ToLowerInvariant()
+Frischer Beton, {0}
+	Fresh concrete, {0}
+Führt das Wasser aus der Dachrinne hinunter in eine Regentonne.
+	Carries the water from the gutter down into a rain barrel.
+Gartenbank
+	Garden bench
+Gartenmöbel, Grill und Briefkasten
+	Garden furniture, grill and mailbox
+Gartenstuhl
+	Garden chair
+Gartentisch
+	Garden table
+# {0} GardenRules.MailSlots
+Gehört dem, der ihn aufstellt: Nur er kann ihn öffnen. Alle anderen werfen mit Rechtsklick ein, was sie in der Hand haben. Das Fähnchen steht, solange etwas darin liegt. Fasst {0} Stapel.
+	Belongs to whoever puts it up: only they can open it. Everyone else right-clicks to drop in what they are holding. The flag stays up while there is something inside. Holds {0} stacks.
+Geißblatt
+	Honeysuckle
+Geißblatt im Topf
+	Potted honeysuckle
+Gelbe Straßenfarbe
+	Yellow road paint
+Gelber Briefkasten
+	Yellow mailbox
+Gesinterte, schwarzgraue Brocken. Handmühle oder Mühle machen Zement daraus.
+	Sintered, blackish grey lumps. The quern or the mill turns them into cement.
+Gießen
+	Casting
+Glastür
+	Glass door
+Glastür mit Stahlrahmen
+	Glass door with steel frame
+Glastüren schwingen wie jede Tür, lassen aber Licht und Blick hindurch.
+	Glass doors swing like any door but let light and sight through.
+Glastüren, Schiebetüren und Jalousien
+	Glass doors, sliding doors and blinds
+Grüne Gartenbank
+	Green garden bench
+Grüner Briefkasten
+	Green mailbox
+Grüner Gartenstuhl
+	Green garden chair
+Grüner Gartentisch
+	Green garden table
+Grüner Pergolabalken
+	Green pergola beam
+Grüner Pergolapfosten
+	Green pergola post
+Grünes Rankgitter
+	Green trellis
+Hecken
+	Hedges
+Hecken und Kletterpflanzen
+	Hedges and climbers
+hineingießen
+	pour in
+# {0} GardenRules.GrillPlaces
+Holzkohle hineinlegen, mit Fackel oder Feuerbohrer anzünden, bis zu {0} Stücke auflegen. Er gart schneller als die Feuerstelle. Im Regen geht er aus, außer unter einem Dach oder einem offenen Sonnenschirm.
+	Put in charcoal, light it with a torch or a fire drill and lay on up to {0} pieces. It cooks faster than the campfire. Rain puts it out unless it is under a roof or an open parasol.
+honeysuckle
+	=
+Hängt unter der Traufe und sammelt den Regen von der Dachfläche dahinter. Über einem Fallrohr läuft er ab.
+	Hangs under the eaves and collects the rain from the roof behind it. Above a downpipe it drains off.
+Hängt vor einem Fenster. Rechtsklick stellt alle zusammenhängenden um: geschlossen und dunkel, halb offen mit Streifenlicht, hochgezogen.
+	Hangs in front of a window. Right-click switches all connected ones: closed and dark, half open with striped light, or pulled up.
+# {0} now
+Im Brunnen stehen {0} l Wasser.
+	The well holds {0} l of water.
+Im Kessel liegt schon anderer Brennstoff.
+	There is already other fuel in the bowl.
+Im Regen geht er nicht an. Ein offener Sonnenschirm hält ihn trocken.
+	It won't light in the rain. An open parasol keeps it dry.
+# {0} now, {1} GardenRules.BarrelLiters
+In der Regentonne sind {0} von {1} l Wasser.
+	The rain barrel holds {0} of {1} l of water.
+In einer Schalung gegossen, man sieht noch jedes Brett.
+	Cast in a formwork, you can still make out every board.
+ivy
+	=
+Jalousie aus dunklem Holz
+	Dark wood blind
+Jalousie aus hellem Holz
+	Light wood blind
+Jalousie aus Stahl
+	Steel blind
+Jalousien
+	Blinds
+# {0} GardenRules.RoofDepth
+Jeder Block Dach hinter der Rinne liefert Wasser, bis zu {0} Blöcke tief. Rechtsklick auf die Tonne mit leerer Hand sagt dir, wie viele es sind und wie voll sie ist.
+	Every roof block behind the gutter adds water, up to {0} blocks deep. Right-click the barrel with an empty hand to learn how many there are and how full it is.
+# {0} ClinkerHeat:0
+Kalk und Ton, fein gemischt. In einer Feuerstelle mit Holzkohle wird daraus ab {0} °C Zementklinker.
+	Lime and clay, finely mixed. In a campfire with charcoal it turns into cement clinker from {0} °C.
+# {0} GardenRules.CureHours:0
+Kasten aus Brettern. Rechtsklick mit frischem Beton gießt ihn voll, nach {0} Stunden nimmst du ihn mit einem Rechtsklick wieder ab. Der Beton behält die Fugen der Bretter.
+	A box of boards. Right-click with fresh concrete to fill it, after {0} hours another right-click takes it off again. The concrete keeps the joints of the boards.
+Kiefernhecke
+	Pine hedge
+# {0} (GardenRules.AsphaltPace - 1) * 100:0
+Kies und Sand, mit Pech gebunden. Darauf läufst du {0} % schneller.
+	Gravel and sand bound with pitch. You walk {0} % faster on it.
+Klematis
+	Clematis
+Klematis im Topf
+	Potted clematis
+Kletterpflanzen
+	Climbers
+Kletterrose
+	Climbing rose
+Kletterrose im Topf
+	Potted climbing rose
+Kohle nachlegen
+	Add fuel
+Lehnt an der Wand oder steht frei. Mehrere werden zu einem. Daran klettern Pflanzen im Topf hinauf.
+	Leans on a wall or stands free. Several join into one. Potted plants climb up it.
+# {0} GardenRules.BeamReach
+Liegt auf einem Pfosten und reicht bis zu {0} Blöcke weiter. Seitlich angesetzt läuft er vom angeklickten Block weg.
+	Rests on a post and reaches up to {0} blocks further. Placed against a side it runs away from the block you clicked.
+Malt Markierungen auf Asphalt, Beton und Stein: Rechtsklick auf den Boden, F wählt das Muster. Es liegt in deiner Blickrichtung. Mit dem Messer kratzt du es wieder ab.
+	Paints markings on asphalt, concrete and stone: right-click the ground, F picks the pattern. It follows the direction you face. A knife scrapes it off again.
+Mehr passt nicht unter den Rost.
+	No more fits under the grate.
+Mehrere nebeneinander werden eine Tafel.
+	Several side by side become one long table.
+# {0} (GardenRules.AsphaltPace - 1) * 100:0
+Mit Pech gebundener Splitt. Auf Asphalt läufst du {0} % schneller als auf Gras, schneller als auf jedem anderen Weg. Auch seine Treppen und Halbblöcke zählen.
+	Chippings bound with pitch. On asphalt you walk {0} % faster than on grass, faster than on any other path. Its stairs and slabs count too.
+Mit Rechtsklick in eine leere Schalung gegossen bekommt er die Fugen der Bretter. Ist er fest, nimmt ein Rechtsklick die Schalung ab, du kannst sie immer wieder verwenden.
+	Poured into an empty formwork with a right-click, it takes on the joints of the boards. Once it is hard, a right-click removes the formwork, which you can use again and again.
+Mit Sand, Kies und Wasser gemischt wird er zu frischem Beton.
+	Mixed with sand, gravel and water it becomes fresh concrete.
+Mit Umschalt und Schere schneidest du in eine zwei Blöcke hohe Hecke einen Durchgang mit Bogen.
+	With Shift and shears you cut an arched passage into a hedge two blocks high.
+niedrig schneiden
+	trim low
+# {0} GardenIds.HueKey(h)
+parasol{0}
+	=
+Pergolabalken
+	Pergola beam
+# {0} GardenRules.BeamReach
+Pergolabalken liegen auf Pfosten und reichen bis zu {0} Blöcke weit.
+	Pergola beams rest on posts and reach up to {0} blocks.
+Pergolapfosten
+	Pergola post
+Rankender Wein
+	Climbing grape vine
+Rankgitter
+	Trellis
+Rankgitter und Pergola
+	Trellis and pergola
+Rechtsklick auf ein Rankgitter oder einen Pergolapfosten über Erde pflanzt sie. Sie wächst nach oben und zur Seite weiter, solange dort etwas zum Klettern ist.
+	Right-click a trellis or a pergola post above soil to plant it. It keeps growing upwards and sideways as long as there is something to climb.
+Rechtsklick auf ein Rankgitter oder einen Pergolapfosten über Erde pflanzt sie. Sie wächst nach oben und zur Seite weiter, solange dort etwas zum Klettern ist. Ausgewachsen trägt der Wein Trauben.
+	Right-click a trellis or a pergola post above soil to plant it. It keeps growing upwards and sideways as long as there is something to climb. Fully grown, the vine bears grapes.
+# {0} GardenRules.TrimBlocks, {1} GardenRules.NeatDays:0
+Rechtsklick mit der Schere schneidet sie glatt, bis zu {0} Blöcke auf einmal. Noch ein Schnitt macht sie niedrig. Nach rund {1} Tagen treibt sie wieder aus.
+	Right-click with shears trims it smooth, up to {0} blocks at once. Another cut makes it low. After about {1} days it sprouts again.
+# {0} GardenRules.WellLiters, {1} GardenRules.WellLitersPerHour:0
+Rechtsklick mit Eimer oder Gießkanne schöpft. {0} l stehen darin, wenn er voll ist, je Stunde laufen {1} l nach.
+	Right-click with a bucket or watering can to draw water. It holds {0} l when full, and {1} l flow back per hour.
+# {0} GardenRules.GrillPlaces
+Rechtsklick mit Fleisch, Fisch und anderem, das man einzeln gart, legt es auf den Rost. {0} Stücke passen darauf, mit leerer Hand nimmst du sie herunter, das Gare zuerst.
+	Right-click with meat, fish and other food that cooks on its own to lay it on the grate. {0} pieces fit, with an empty hand you take them off, cooked ones first.
+# {0} GardenRules.GrillFuelMost
+Rechtsklick mit Holzkohle oder Kohle füllt den Kessel, höchstens {0} Stück. Zum Anzünden Fackel oder Feuerbohrer halten.
+	Right-click with charcoal or coal fills the bowl, at most {0} pieces. Hold a torch or a fire drill to light it.
+Rechtsklick schiebt sie zur Seite. Zwei gleiche nebeneinander gehen zusammen auseinander.
+	Right-click slides it to the side. Two of a kind next to each other part together.
+Rechtsklick stellt alle zusammenhängenden um: geschlossen lassen sie kein Licht durch, halb offen etwas, hochgezogen alles.
+	Right-click switches all connected ones: closed they let no light through, half open a little, pulled up all of it.
+Rechtsklick: hinsetzen.
+	Right-click: sit down.
+Rechtsklick: hinsetzen. Mehrere nebeneinander werden eine lange Bank.
+	Right-click: sit down. Several side by side become one long bench.
+Regen löscht ihn. Ein Dach oder ein offener Sonnenschirm daneben hält ihn trocken.
+	Rain puts it out. A roof or an open parasol beside it keeps it dry.
+Regenwasser vom Dach
+	Rainwater from the roof
+Rohmehl
+	Raw meal
+# {0} ClinkerHeat:0
+Rohmehl in der Feuerstelle brennen: Es braucht {0} °C, also Holzkohle oder Steinkohle. Heraus kommt Zementklinker.
+	Fire the raw meal in the campfire: it needs {0} °C, so charcoal or hard coal. Out comes cement clinker.
+Roter Briefkasten
+	Red mailbox
+Schalung
+	Formwork
+Schalung abnehmen
+	Remove the formwork
+Schalung mit festem Beton
+	Formwork with hardened concrete
+Schalung mit frischem Beton
+	Formwork with fresh concrete
+Schiebetür aus Glas
+	Sliding glass door
+Schiebetür aus Holz
+	Sliding wooden door
+Schiebetüren gleiten zur Seite und brauchen keinen Platz im Raum. Setzt du zwei gleiche nebeneinander, gehen sie zusammen auseinander und wieder zu.
+	Sliding doors glide aside and take up no space in the room. Place two of a kind next to each other and they part and close together.
+Schmaler Stahlrahmen, viel Glas.
+	Slim steel frame, plenty of glass.
+Schnee zählt nicht, nur Regen.
+	Snow doesn't count, only rain.
+# {0} GardenRules.CureHours:0
+Setzen und warten: Nach {0} Stunden ist er fest und glatt. In eine Schalung gegossen wird er Schalungsbeton. Vor dem Aushärten kannst du ihn mit einem Farbstoff einfärben.
+	Place it and wait: after {0} hours it is hard and smooth. Poured into a formwork it becomes board-marked concrete. Before it hardens you can colour it with a dye.
+Sie hängen vor einem Fenster, an der Wand oder unter einer gleichen. Mehrere werden eine große.
+	They hang in front of a window, on a wall or below another of their kind. Several become one large blind.
+Sie verbinden sich miteinander und mit Mauern. Hindurch kommt niemand.
+	They connect with each other and with walls. Nobody gets through.
+Sitzen im Freien
+	Seats outdoors
+Sonnenschirm
+	Parasol
+Steht das Fähnchen, ist Post da.
+	When the flag is up, there is mail.
+Straßenfarbe malt Linien, Pfeile, Zebrastreifen und Parkplätze auf den Boden, in Weiß oder Gelb. F wählt das Muster, es liegt in deiner Blickrichtung. Ein Messer kratzt es wieder ab.
+	Road paint puts lines, arrows, zebra crossings and parking spaces on the ground, in white or yellow. F picks the pattern, it follows the direction you face. A knife scrapes it off again.
+Trauben pflücken
+	Pick grapes
+Trägt Pergolabalken. Eine Kletterpflanze an seinem Fuß wächst hinauf und über die Balken.
+	Carries pergola beams. A climber at its foot grows up it and across the beams.
+Türen
+	Doors
+# {0} c.Slots[GardenRules.GrillFuelSlot].Count
+Unter dem Rost liegen {0} Stück Brennstoff.
+	There are {0} pieces of fuel under the grate.
+Unter dem Rost liegt keine Holzkohle.
+	There is no charcoal under the grate.
+Unter ein Stück Rinne hängst du Fallrohre bis zum Boden, darunter die Regentonne.
+	Below a piece of gutter you hang downpipes down to the ground, and under them the rain barrel.
+verstellen
+	adjust
+Vom Kalk zum Zement
+	From lime to cement
+Vom Rankenden Wein pflückst du mit Rechtsklick Trauben, sie wachsen nach.
+	Right-click a climbing grape vine to pick grapes, they grow back.
+Wasser schöpfen
+	Draw water
+Wasserstand ansehen
+	Check the water level
+Weinstock im Topf
+	Potted grape vine
+Weiße Gartenbank
+	White garden bench
+Weiße Jalousie
+	White blind
+Weiße Straßenfarbe
+	White road paint
+Weißer Gartenstuhl
+	White garden chair
+Weißer Gartentisch
+	White garden table
+Weißer Pergolabalken
+	White pergola beam
+Weißer Pergolapfosten
+	White pergola post
+Weißes Rankgitter
+	White trellis
+wisteria
+	=
+Zement
+	Cement
+Zementklinker
+	Cement clinker
+Zieh sie aus wilder Ranke im Topf. Rechtsklick auf ein Gitter oder einen Pfosten, unter dem Erde ist, pflanzt sie ein.
+	Grow them from a wild vine in a pot. Right-click a trellis or post with soil below it to plant them.
+zuklappen
+	close
+zurückschneiden
+	cut back
+# {0} GardenRules.WellLiters, {1} GardenRules.WellLitersPerHour:0
+Zwei Blöcke hoch, auf gewachsenem Boden. Rechtsklick mit Eimer oder Gießkanne schöpft. Er fasst {0} l, je Stunde laufen {1} l nach.
+	Two blocks high, on natural ground. Right-click with a bucket or watering can to draw water. It holds {0} l, and {1} l flow back per hour.
+Zwei Blöcke hoch. Rechtsklick spannt ihn auf oder klappt ihn zu. Offen hält er einen Block weit ringsum den Regen vom Grill ab.
+	Two blocks high. Right-click opens or closes it. Open, it keeps the rain off the grill within one block all around.
+Zypressenhecke
+	Cypress hedge
+# {0} Level(liters)
+{0} Ohne Fallrohr und freien Himmel kommt kein Regen hinein.
+	{0} Without a downpipe or open sky no rain gets in.
+# {0} Level(liters), {1} area
+{0} Regen läuft von {1} Block Fläche hinein.
+	{0} Rain runs in from {1} block of roof.
+# {0} Level(liters), {1} area
+{0} Regen läuft von {1} Blöcken Fläche hinein.
+	{0} Rain runs in from {1} blocks of roof.
+# {0} Dyes.Adjective((Dye)(hue - 1))
+{0}er Beton
+	{0} concrete
+# {0} Dyes.Adjective((Dye)(h - 1))
+{0}er Schalungsbeton
+	{0} board-marked concrete
+# {0} Dyes.Adjective((Dye)(h - 1))
+{0}er Sonnenschirm
+	{0} parasol
+öffnen oder einwerfen
+	open or drop in

@@ -89,7 +89,7 @@ public static class ArmorText
         if (ArmorParts.Info(s.Id) is { Form: ArmorForm.Crest }) return ItemRegistry.Get(s.Id).Name;
         if (ArmorParts.AssembledZone(s.Id) is not { } zone) return ItemRegistry.Describe(s, nowMinutes);
         if (MainPart(ArmorParts.Of(s, book)) is not { } main) return ArmorParts.ZoneName(zone);
-        string form = main.Form is ArmorForm.Padding or ArmorForm.Plate or ArmorForm.Leather or ArmorForm.Pelt ? "" : $", {ArmorParts.FormName(main.Form)}";
+        string form = main.Form is ArmorForm.Padding or ArmorForm.Plate or ArmorForm.Leather or ArmorForm.Pelt || ArmorParts.IsLate(main.Stuff) ? "" : $", {ArmorParts.FormName(main.Form)}";
         return $"{ArmorParts.ZoneName(zone)} ({ArmorParts.StuffName(main.Stuff)}{form})";
     }
 
@@ -125,6 +125,7 @@ public static class ArmorText
                     lines.Add(GuardText(ArmorParts.GuardOf(part.Form, part.Stuff)));
                 }
             }
+            if (ArmorParts.AdvantageText(part) is { } own) lines.Add(own);
             AddLoadAndWarmth(lines, ArmorParts.PieceLoad(alone, zone), ArmorParts.PieceWarmth(alone, zone));
             return string.Join("\n", lines);
         }

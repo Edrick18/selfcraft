@@ -17,6 +17,9 @@ public static partial class Sounds
         ContainerKind.IceChest => (Sound.Lid, Sound.LidClose, 1, 0.88f),
         ContainerKind.Fridge => (Sound.Lid, Sound.LidClose, 0.6f, 1.2f),
         ContainerKind.IceCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.6f, 1.05f),
+        ContainerKind.HouseCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.5f, 1.35f), // Paket House
+        ContainerKind.HouseSmallCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.4f, 1.55f),
+        ContainerKind.WashingMachine => (Sound.OvenDoor, Sound.OvenDoor, 0.5f, 1.4f),
         ContainerKind.Vessel => (Sound.PotLid, Sound.PotLid, 1, 1),
         ContainerKind.ReedBasket => (Sound.BagOpen, Sound.BagClose, 1, 0.85f), // Geflecht knistert
         ContainerKind.Barrel => (Sound.Lid, Sound.LidClose, 0.7f, 0.8f),
@@ -100,10 +103,10 @@ public static partial class Sounds
         foreach (var part in parts)
             switch (ArmorParts.Info(part.Id)?.Form)
             {
-                case ArmorForm.Leather or ArmorForm.Pelt or ArmorForm.Makeshift: leather++; break;
+                case ArmorForm.Leather or ArmorForm.Pelt or ArmorForm.Makeshift or ArmorForm.Welding or ArmorForm.Ballistic: leather++; break;
                 case ArmorForm.Lamellar when ArmorParts.Info(part.Id)!.Stuff == ArmorStuff.Wood: leather++; break; // Holz klingt nicht nach Blech
                 case ArmorForm.Chain or ArmorForm.Scale: mail++; break;
-                case ArmorForm.Plate or ArmorForm.Lamellar or ArmorForm.Brigandine: plate++; break;
+                case ArmorForm.Plate or ArmorForm.Lamellar or ArmorForm.Brigandine or ArmorForm.Splinter: plate++; break;
             }
         int most = System.Math.Max(plate, System.Math.Max(mail, leather));
         if (most == 0) return (Sound.None, 0);

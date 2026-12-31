@@ -501,11 +501,11 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.EpochIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
-        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id);
+        || Stoves.Of(id) is { Faced: true } || Electrics.IsFaced(id) || Modern.KindAt(id) is { Faced: true } || Clutter.Is(id) || Metalwork.FacingBase(id) != 0;
 
     /// <summary>Erste Kennung (zugleich der Gegenstand), bei anderen Blöcken der Block selbst.</summary>
     public static ushort Base(ushort id) => id switch
@@ -534,10 +534,15 @@ public static class Facings
         _ when Content.FloraIds.FacingBase(id) is var flora and not 0 => flora, // Paket Flora
         _ when Content.FurnishIds.FacingBase(id) is var furnish and not 0 => furnish, // Paket Furnish
         _ when Content.HomeIds.FacingBase(id) is var home and not 0 => home, // Paket Homeware
+        _ when Content.HandIds.FacingBase(id) is var hand and not 0 => hand, // Paket Handcraft
+        _ when Content.HouseIds.FacingBase(id) is var house and not 0 => house, // Paket House
+        _ when Content.GardenIds.FacingBase(id) is var garden and not 0 => garden, // Paket Garden
+        _ when Content.EpochIds.FacingBase(id) is var late and not 0 => late, // Paket Epochs
         _ when Nature.FacingBase(id) is var beast and not 0 => beast, // trockene Kadaver
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
         _ when Content.TrophyIds.IsMount(id) => Content.TrophyIds.MountFacingBase(id), // Paket Deko
+        _ when Metalwork.FacingBase(id) is var metalwork and not 0 => metalwork, // Gruppe Metall: Blasebälge
         _ when Clutter.Is(id) => Clutter.Base(id), // Ruinen-Zierat: morsch und wiederhergestellt je ihre erste Richtung
         _ when Sleeping.Is(id) => Sleeping.Base(id),
         _ when Ladders.Is(id) => Ladders.ItemOf(id),
@@ -592,12 +597,12 @@ public static class Doors
 
     private static bool IsOakDoor(ushort id) =>
         id >= BlockIds.WoodDoor && id < BlockIds.IronDoor + States || id >= BlockIds.CrudeDoor && id < BlockIds.CrudeDoor + States || BeehiveKiln.IsDoor(id) || Content.JoineryIds.IsBarDoor(id)
-        || Content.FurnishIds.IsWindowDoor(id);
+        || Content.FurnishIds.IsWindowDoor(id) || Content.HandIds.IsPaneDoor(id) || Content.GardenIds.IsDoor(id);
 
     /// <summary>Erste Kennung der Tür (zugleich der Gegenstand).</summary>
     public static ushort Base(ushort id) => WoodVariants.Like(id, OakBase(WoodVariants.Oak(id)));
 
-    private static ushort OakBase(ushort id) => Content.FurnishIds.IsWindowDoor(id) ? Content.FurnishIds.WindowDoor : Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
+    private static ushort OakBase(ushort id) => Content.HandIds.IsPaneDoor(id) ? Content.HandIds.ItemOf(id) : Content.GardenIds.IsDoor(id) ? Content.GardenIds.DoorBase(id) : Content.FurnishIds.IsWindowDoor(id) ? Content.FurnishIds.WindowDoor : Content.JoineryIds.IsBarDoor(id) ? Content.JoineryIds.BarDoor : BeehiveKiln.IsDoor(id) ? Content.OreIds.KilnDoor
         : id >= BlockIds.CrudeDoor ? BlockIds.CrudeDoor : id >= BlockIds.IronDoor ? BlockIds.IronDoor : BlockIds.WoodDoor;
 
     /// <summary>Vintage Story: die einfache Tür fällt bei jedem Öffnen oder Schließen mit 8 % Wahrscheinlichkeit aus den Angeln.</summary>
@@ -641,6 +646,7 @@ public static class Doors
     /// <summary>Das Türblatt: Nur daran stößt man, und nur wer es ansieht, meint die Tür, ob sie zu ist oder offen steht.</summary>
     public static GateBox Leaf(ushort id)
     {
+        if (Content.GardenIds.IsSlider(id)) return Content.GardenShapes.SliderBox(id); // Paket Garden: gleitet zur Seite
         var b = Box(Facing(id), IsOpen(id));
         return new(b.X0, b.Y0, b.Z0, b.X1, b.Y1, b.Z1);
     }
@@ -1060,7 +1066,7 @@ public static partial class BlockRegistry
     public const int TileCortex = TileBoneHandled0 + 4, TileWoodEnd = TileBoneHandled0 + 5;
     // Lagerblöcke (gemalt in TextureAtlas.Storage.cs): Beschläge, Holz, Messing, Flechtwerk, Stroh, Seil, Lagerbuch, Zifferblatt,
     // Öffnung des Lagerzugangs, je Stufe eine Schrankfront, dann die Symbole der Lagerblöcke (Vorratsgefäß: TileVesselItem)
-    public const int TileStoreIron = TileShields0 + 18, TileStoreFrame = TileStoreIron + 1, TileBrass = TileStoreIron + 2,
+    public const int TileStoreIron = TileShields0 + 30, TileStoreFrame = TileStoreIron + 1, TileBrass = TileStoreIron + 2,
         TileWickerRim = TileStoreIron + 3, TileStraw = TileStoreIron + 4, TileRope = TileStoreIron + 5, TileLedger = TileStoreIron + 6,
         TileGauge = TileStoreIron + 7, TilePortMouth = TileStoreIron + 8, TileCupboard0 = TileStoreIron + 9,
         TileStoreIcon0 = TileCupboard0 + 4, TileChestIcon = TileStoreIcon0, TileInputChestIcon = TileStoreIcon0 + 1,
@@ -1140,11 +1146,11 @@ public static partial class BlockRegistry
     public static readonly int TileStoneAge0 = TileMaterials0 + Items.ToolMaterials.AddedTiles;
     // Rüstungs-Baukasten: je Teil ein Symbol (80), die drei ganzen Stücke, Kettenringe je Metall, Nähzeug, der Ständer
     public static readonly int TileArmorPart0 = TileStoneAge0 + Items.StoneAgeMaterials.AddedTiles;
-    public static readonly int TileArmorPiece0 = TileArmorPart0 + Items.ArmorParts.Count, TileChainRings0 = TileArmorPiece0 + 3,
+    public static readonly int TileArmorPiece0 = TileArmorPart0 + Items.ArmorParts.EarlyCount, TileChainRings0 = TileArmorPiece0 + 3,
         TileSewingKit = TileChainRings0 + Items.ArmorParts.AllMetals.Length, TileArmorStandItem = TileSewingKit + 1;
     public static readonly int TilePlatelets0 = TileArmorStandItem + 1; // je Metall eines
     // Gerben (Schritt 3): das Leder, die Gerbbrühe im Fass und der Eimer damit
-    public static readonly int TileLeather = TilePlatelets0 + Items.ArmorParts.AllMetals.Length, TileTanLiquid = TileLeather + 1, TileBucketTan = TileLeather + 2;
+    public static readonly int TileLeather = TilePlatelets0 + Items.ArmorParts.PlateletMetals.Length, TileTanLiquid = TileLeather + 1, TileBucketTan = TileLeather + 2;
     // Alte Truhen in Bauwerken (RuinChests, TextureAtlas.RuinChests.cs): je Epoche vier Kacheln, dahinter ein Symbol je Block
     public static readonly int TileRuin0 = TileBucketTan + 1, TileRuinIcon0 = TileRuin0 + RuinChests.EpochCount * RuinChests.TilesPerEpoch;
     // Heilmittel (Items/Healing*.cs, Meshing/TextureAtlas.Healing*.cs): 40 Kacheln, Kräuter 0–9, Verbände 10–24, Tinkturen 25–39 (je ein Teil malt seine)
@@ -1155,7 +1161,7 @@ public static partial class BlockRegistry
     public const int HealPartTiles = 29;
     // Formen der übrigen Gegenstände (Meshing/Models.Forms*.cs, TextureAtlas.Forms*.cs): je Gruppe ein Bereich Kacheln für die Oberflächen ihrer Quader
     public static readonly int TileForm0 = TileHealPart0 + HealPartTiles;
-    public const int FormFoodTiles = 96, FormVesselTiles = 96, FormMaterialTiles = 128, FormArmorTiles = 128, FormPlantTiles = 48,
+    public const int FormFoodTiles = 96, FormVesselTiles = 96, FormMaterialTiles = 128, FormArmorTiles = 160, FormPlantTiles = 48,
         FormTiles = FormFoodTiles + FormVesselTiles + FormMaterialTiles + FormArmorTiles + FormPlantTiles;
     public static readonly int TileFormFood0 = TileForm0, TileFormVessel0 = TileFormFood0 + FormFoodTiles, TileFormMaterial0 = TileFormVessel0 + FormVesselTiles,
         TileFormArmor0 = TileFormMaterial0 + FormMaterialTiles, TileFormPlant0 = TileFormArmor0 + FormArmorTiles;
@@ -1177,7 +1183,7 @@ public static partial class BlockRegistry
     public const int QuenchGlow0 = 8, QuenchTiles = QuenchGlow0 + 5;
     // Handsägen (Items/Boards.cs): die Symbole malt ihr Körper, je Metall eine Kachel
     public static readonly int TileHandSaw0 = TileQuench0 + QuenchTiles;
-    public const int HandSawTiles = 5;
+    public const int HandSawTiles = 9;
     // Standkorb (World/ReedBaskets.cs): das Symbol zeichnet TextureAtlas.Storage.cs aus dem Modell
     public static readonly int TileReedBasket = TileHandSaw0 + HandSawTiles;
 
@@ -1212,7 +1218,11 @@ public static partial class BlockRegistry
     public static readonly int TileHome0 = TileOverlay0 + Overlays.TileCount; // Textilien und Einrichtung (Content/Homeware)
     public static readonly int TileMeadow0 = TileHome0 + HomePack.AllTiles; // Kräuter, Waldboden, Butterfass, Aufzug (World/Meadow.cs)
     public static readonly int TileFinds0 = TileMeadow0 + Meadow.TileCount; // weiterer Zierat: Knochen, Wracks, Tanks, Kleider (World/Clutter.Finds.cs)
-    public static readonly int TileCount = TileFinds0 + Clutter.FindTiles;
+    public static readonly int TileWork0 = TileFinds0 + Clutter.FindTiles; // Bauen und Handwerk (Content/Handcraft)
+    public static readonly int TileHouse0 = TileWork0 + HandcraftPack.AllTiles; // Küche, Bad, Wohnen, Lampen (Content/House)
+    public static readonly int TileGarden0 = TileHouse0 + HousePack.AllTiles; // Beton, Asphalt und Garten (Content/Garden)
+    public static readonly int TileEpoch0 = TileGarden0 + GardenPack.AllTiles; // späte Epochen (Content/Epochs)
+    public static readonly int TileCount = TileEpoch0 + EpochTiles.Count;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1299,8 +1309,8 @@ public static partial class BlockRegistry
             { Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 1, 15, 14, 15), ItemTile = TileInputChestIcon },
         new(BlockIds.OutputChest, "output_chest", "Ausgabetruhe", RenderKind.Model, true, 1.2f, BlockIds.OutputChest, TileChestTop, TileOutputChest, TileChestTop)
             { Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 1, 15, 14, 15), ItemTile = TileOutputChestIcon },
-        new(BlockIds.Bellows, "bellows", "Blasebalg", RenderKind.Model, true, 0.8f, BlockIds.Bellows, TileBellowsTop, TileBellowsSide, TileBellowsTop)
-            { Material = BlockMaterial.Wood, Box = (1, 0, 2, 15, 8, 14), ItemTile = TileSteamIcon0 + 2 },
+        new(BlockIds.Bellows, "bellows", "Einfacher Blasebalg", RenderKind.Model, true, 0.8f, BlockIds.Bellows, TileBellowsTop, TileBellowsSide, TileBellowsTop)
+            { Interactable = true, Material = BlockMaterial.Wood, Box = (1, 0, 2, 15, 8, 14), ItemTile = TileSteamIcon0 + 2 },
         new(BlockIds.BrickWall, "brick_wall", "Ziegelmauer", RenderKind.Opaque, true, 2.2f, BlockIds.BrickWall, TileBrickWall, TileBrickWall, TileBrickWall)
             { Material = BlockMaterial.Stone },
         new(BlockIds.Bloomery, "bloomery", "Rennofen", RenderKind.Model, true, 2.0f, BlockIds.Bloomery, TileOvFire, TileOvFire, TileOvFire)
@@ -1386,7 +1396,7 @@ public static partial class BlockRegistry
         if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
         all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
-        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
@@ -1414,6 +1424,19 @@ public static partial class BlockRegistry
         }
         all = [.. all, .. home];
         all = Meadow.Append(all, gap); // Kräuter, Waldboden, Butterfass, Aufzug (55000–56999, World/Meadow.cs)
+        all = HousePack.Append(all, gap); // Küche, Bad, Wohnen, Lampen (57000–58999, Content/House)
+        var garden = Enumerable.Repeat(gap, GardenIds.First - all.Length).ToList(); // Beton, Asphalt und Garten (59000–60999, Content/Garden), vorn der dritte Formenbereich
+        garden.AddRange(Shapes.ThirdDefs(all, ContentPacks.Of(ContentId.Garden).Blocks(), gap));
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Garden)], all.Concat(garden).Select(x => x.Key)))
+        {
+            garden.AddRange(Enumerable.Repeat(gap, own.Id - all.Length - garden.Count));
+            garden.Add(own);
+        }
+        all = [.. all, .. garden];
+        var late = ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Epochs)], all.Select(x => x.Key)); // späte Epochen (61000–61499, Content/Epochs), ohne Lücken dazwischen
+        foreach (var own in late) all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = Metalwork.Append(all, gap); // Blasebälge (61500–61999, World/Metalwork.cs)
+        all = MoreCuts.Append(all, gap); // gemeißelte Fassungen weiterer Baustoffe, Bauen und Handwerk (62600–64999, Content/Handcraft)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");
         return all;

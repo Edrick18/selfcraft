@@ -21,7 +21,7 @@ public static partial class BlockIds
 /// </summary>
 public static class Shapes
 {
-    public const int PerMaterial = 16, MaterialLimit = 64, MoreLimit = 96, Stairs = 0, Slabs = 8, SlabStates = 6, Chimneys = 14;
+    public const int PerMaterial = 16, MaterialLimit = 64, MoreLimit = 96, ThirdLimit = 32, Stairs = 0, Slabs = 8, SlabStates = 6, Chimneys = 14;
 
     /// <summary>Baustoffe des ersten Bereichs und wie sie im Namen heißen („Treppe aus …“). Nur hinten anfügen: die Reihenfolge legt Kennungen fest.</summary>
     private static readonly (ushort Block, string Name)[] First =
@@ -69,10 +69,25 @@ public static class Shapes
         .. Enumerable.Range(0, MoreRocks.Polishes).Select(i => (MoreRocks.Polished(i), "poliertem " + MoreRocks.Of(i))),
         .. MoreTiles.Blocks.Select((b, k) => (b, MoreTiles.Of(k))),
         .. MoreWoods.OldPlanks, // alte und verbrannte Bretter
+        .. Content.BrickPatterns.ShapeStuffs, // Läufer- und Binderverband (Paket Handcraft)
     ];
 
-    /// <summary>Alle Baustoffe: erst <see cref="First"/>, dann <see cref="More"/>.</summary>
-    public static readonly (ushort Block, string Name)[] Materials = [.. First, .. More];
+    /// <summary>Baustoffe des dritten Bereichs (<see cref="GardenIds.ShapesFrom"/>, Platz für <see cref="ThirdLimit"/>): Beton glatt und mit Schalungsfugen, Asphalt. Nur hinten anfügen.</summary>
+    private static readonly (ushort Block, string Name)[] Third =
+    [
+        .. Enumerable.Range(0, GardenIds.Hues).Select(h => ((ushort)(GardenIds.Smooth + h), Dyed(h, "Beton"))),
+        .. Enumerable.Range(0, GardenIds.Hues).Select(h => ((ushort)(GardenIds.Boarded + h), Dyed(h, "Schalungsbeton"))),
+        (GardenIds.Asphalt, "Asphalt"),
+    ];
+
+    /// <summary>„Beton“, „rotem Beton“.</summary>
+    private static string Dyed(int hue, string noun) => hue == 0 ? noun : Dyes.Adjective((Dye)(hue - 1)).ToLowerInvariant() + "em " + noun;
+
+    /// <summary>Alle Baustoffe: erst <see cref="First"/>, dann <see cref="More"/> und <see cref="Third"/>.</summary>
+    public static readonly (ushort Block, string Name)[] Materials = [.. First, .. More, .. Third];
+
+    /// <summary>Ab dieser Stelle der Liste steht der dritte Bereich.</summary>
+    public static int ThirdFrom => First.Length + More.Length;
 
     /// <summary>So viele Baustoffe stehen im ersten Bereich.</summary>
     public static int FirstCount => First.Length;
@@ -84,11 +99,14 @@ public static class Shapes
     /// <summary>Kennung zur Stelle (Baustoff · <see cref="PerMaterial"/> + Zustand), in seinem der beiden Bereiche.</summary>
     private static ushort Id(int material, int state) => (ushort)(material < First.Length
         ? BlockIds.ShapesFrom + material * PerMaterial + state
-        : BlockIds.Shapes2From + (material - First.Length) * PerMaterial + state);
+        : material < First.Length + More.Length ? BlockIds.Shapes2From + (material - First.Length) * PerMaterial + state
+        : GardenIds.ShapesFrom + (material - First.Length - More.Length) * PerMaterial + state);
 
     /// <summary>Stelle zur Kennung; −1: in keinem der Formenbereiche.</summary>
     private static int Index(ushort id) =>
-        id >= BlockIds.Shapes2From ? id < BlockIds.Shapes2End ? First.Length * PerMaterial + id - BlockIds.Shapes2From : -1
+        id >= GardenIds.ShapesFrom ? id < GardenIds.ShapesEnd ? (First.Length + More.Length) * PerMaterial + id - GardenIds.ShapesFrom : -1
+        : id >= BlockIds.Shapes2From + More.Length * PerMaterial ? -1
+        : id >= BlockIds.Shapes2From ? id < BlockIds.Shapes2End ? First.Length * PerMaterial + id - BlockIds.Shapes2From : -1
         : id >= BlockIds.ShapesFrom && id < BlockIds.ShapesFrom + First.Length * PerMaterial ? id - BlockIds.ShapesFrom : -1;
 
     public static bool Is(ushort id) => Index(id) is >= 0 and var i && i < Known.Length && Known[i];
@@ -101,7 +119,7 @@ public static class Shapes
     /// zweiten Bereichs haben keinen.
     /// </summary>
     public static bool TakesChimney(ushort block) =>
-        !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone && !More.Any(m => m.Block == block);
+        !Trees.IsPlanks(block) && block != BlockIds.StainlessWall && block != Paths.Stone && !More.Any(m => m.Block == block) && !Third.Any(m => m.Block == block);
 
     /// <summary>Ein Glasblock: daraus gibt es nur Halbblöcke, die man wie Glas sieht und die kein Licht abhalten.</summary>
     public static bool IsGlassMaterial(ushort block) => block == Glazing.Block || GlazeIds.IsGlass(block);
@@ -361,6 +379,10 @@ public static class Shapes
     /// <summary>Wie oben für den zweiten Bereich, <see cref="MoreLimit"/> · <see cref="PerMaterial"/> Stück.</summary>
     internal static IEnumerable<BlockDef> MoreDefs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap) =>
         Defs(defs, content, gap, First.Length, More.Length, MoreLimit);
+
+    /// <summary>Ebenso für den dritten Bereich, <see cref="ThirdLimit"/> · <see cref="PerMaterial"/> Stück.</summary>
+    internal static IEnumerable<BlockDef> ThirdDefs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap) =>
+        Defs(defs, content, gap, First.Length + More.Length, Third.Length, ThirdLimit);
 
     private static IEnumerable<BlockDef> Defs(IReadOnlyList<BlockDef> defs, IEnumerable<BlockDef> content, BlockDef gap, int first, int count, int limit)
     {

@@ -97,12 +97,14 @@ public static partial class Lexicon
                     $"{N(BlockIds.RadioBoard)}|{W(Electrics.RadioWatts)}",
                     $"{N(BlockIds.Charger)}|{W(Electrics.ChargerWatts)} beim Laden",
                     $"{N(BlockIds.ElectricStove)}|{W(Electrics.StoveWattsPerPot)} je Topf",
+                    $"{N(Content.EpochIds.Induction)}|{W(Stoves.ByKey(Stoves.InductionKey).WattsPerPot)} je Topf",
                     $"{N(BlockIds.ElectricFurnace)}|{W(Electrics.FurnaceWatts)}",
                     $"{N(BlockIds.MillingMachine)}|{W(MachineTools.MillWatts)} beim Fräsen",
                     $"{N(BlockIds.MachiningCenter)}|{W(MachineTools.CenterWatts)}, leer {W(MachineTools.CenterIdleWatts)}",
                     $"{N(BlockIds.ElectricMotor)}|{W(Electrics.MotorWattsPerForce)} je Kraft, leer {W(Electrics.MotorIdleWatts)}"),
                 LexiconPart.Heading("Lampen"),
                 LexiconPart.Text($"Elektrische Lampen brennen nicht ab, und Regen macht ihnen nichts aus. Ein Stromschalter in der Leitung macht sie aus. Wo es heller als {Entities.Darkness.MaxLight} ist, bleiben Monster weg."),
+                LexiconPart.Text("Rechtsklick mit leerer Hand schaltet eine einzelne Lampe aus und wieder an."),
                 LexiconPart.Table([
                     "Lampe|Licht von 15|hält Monster fern (Blöcke)|braucht|wo",
                     .. ElectricLamps.Kinds.Select(k => $"{k.Name}|{k.Light}|{k.SafeRadius}|{W(k.Watts)}|"
@@ -151,7 +153,8 @@ public static partial class Lexicon
                     "Sie zerbrechen nie. Ist die Ladung leer, taugen sie nur noch so viel wie die bloße Hand: Fels und Stämme geben dann nicht nach.",
                     $"Die Ladestation füllt sie wieder: {ElectricItems.ChargePerSecond:0} Schläge je Sekunde bei vollem Strom. Auch Erzscanner, Stirnlampe, Druckluftharpune und Betäubungsgewehr laden dort."),
                 LexiconPart.Recipes(ItemIds.PowerDrill, ItemIds.Chainsaw, BlockIds.Charger),
-                LexiconPart.See("guide:strom", "guide:edelstahl", "guide:lager", "guide:kochherde", "guide:licht", "guide:stirnlampe", "guide:erzscanner", "guide:maschinen"),
+                LexiconPart.Text("Spaten, Freischneider, Heckenschere, Winkelschleifer, Schrauber und Kernbohrer mit Akku haben ihre eigene Seite."),
+                LexiconPart.See("guide:akkugeraete", "guide:strom", "guide:edelstahl", "guide:lager", "guide:kochherde", "guide:licht", "guide:stirnlampe", "guide:erzscanner", "guide:maschinen"),
             ],
             [
                 .. lamps, BlockIds.ElectricMotor, BlockIds.DoorDrive, BlockIds.RadioBoard, BlockIds.ElectricFurnace, BlockIds.Fridge, BlockIds.Charger,

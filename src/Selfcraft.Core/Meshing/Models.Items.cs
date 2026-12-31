@@ -90,6 +90,9 @@ public static partial class Models
                     : itemId == BlockIds.Construct ? ConstructFrame()
                     : Content.FurnishIds.Is(itemId) && FurnishItem(itemId) is { } furnish ? furnish // Paket Furnish
                     : Content.HomeIds.Is(itemId) && HomeItem(itemId) is { } home ? home // Paket Homeware
+                    : Content.HandIds.Is(itemId) && HandItem(itemId) is { } handcraft ? handcraft // Paket Handcraft
+                    : Content.HouseIds.Is(itemId) && HouseItem(itemId) is { } house ? house // Paket House
+                    : Content.GardenIds.Is(itemId) && GardenItem(itemId) is { } garden ? garden // Paket Garden
                     : Gates.Is(itemId) ? GateItem(itemId)
                     : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
                     : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
@@ -106,10 +109,16 @@ public static partial class Models
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId) || Nature.Is(itemId)) FitInBlock(m, 0.78f);
-                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
-                if (itemId == BlockIds.Millstone) Emit(m, ProcMillRunner, 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
+                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
+                if (Content.Querns.Is(itemId)) Emit(m, QuernTiles(ProcMillRunner, itemId), 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
+                if (World.Metalwork.IsBellows(itemId)) // Blasebälge mit Deckel und Welle, klein genug für die Faust
+                {
+                    foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
+                    foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
+                    FitInBlock(m, 0.78f);
+                }
                 // Bremse, Übertragung, Verteiler: mit Welle und Zahnrädern; Dynamo, Dampfgenerator und Motor: mit Läufer
                 if (PowerSpin(itemId) is not null || World.Electrics.HasShaft(itemId))
                     foreach (var part in Spinning(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -210,7 +219,7 @@ public static partial class Models
             Emit(fire, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
             return fire;
         }
-        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct
+        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct && !Content.HouseIds.Is(itemId)
             && !Content.Explore.ExploreIds.IsVersetzer(itemId); // hat ein eigenes Modell (Paket Erkunden); das Strom-Symbol wäre nur eine glatte Platte
         bool turning = LookOf(itemId) == ItemLook.Flat && !HasForm(itemId); // in der Hand nur ein ausgestanztes Bild
         if (!electric && !turning) return Item(itemId);

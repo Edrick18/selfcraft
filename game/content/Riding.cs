@@ -17,7 +17,8 @@ public partial class PlayerController
     partial void RidingClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
     {
         if (creature is { } id && _client.Entities.TryGetValue(id, out var beast) && beast.Kind is EntityKind.Deer or EntityKind.Wapiti
-            && (Tacks.Is(held.Id) || held.IsEmpty && _client.MountStates.ContainsKey(id)))
+            && (Tacks.Is(held.Id) || _client.MountStates.ContainsKey(id)
+                && (held.IsEmpty || Core.Content.Animals.Holders.IsBedroll(held.Id) || KeyMap.Held(GameAction.Sneak) && Core.Content.Animals.Holders.Takes(held.Id))))
         {
             _client.UseMount(id, KeyMap.Held(GameAction.Sneak));
             _placeTimer = 1e9; // einmal je Klick

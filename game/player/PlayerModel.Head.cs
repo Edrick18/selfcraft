@@ -32,7 +32,12 @@ internal static partial class PlayerShapes
                 _ => Core.Content.Wardrobe.Info(o.Hat) is { } g ? GarbCover(g) : new(9, 9, false, false),
             };
         // Schuppen-, Lamellenhelm, Brigantinenkappe und Lederhaube sitzen tief über Ohren und Nacken, das Gesicht bleibt frei
-        HeadCover cover = helm.Form != ArmorForm.Plate && helm.HasOuter ? new(1.75f, 1.56f, true, false, 1.77f) : helm.Plate?.Style switch
+        HeadCover cover = helm.IsLate ? helm.Form switch
+        {
+            ArmorForm.Welding => new(1.755f, 1.0f, true, false, 1.768f),
+            ArmorForm.Splinter => new(1.75f, 1.64f, true, false, 1.768f),
+            _ => new(1.76f, 1.64f, true, false, 1.77f),
+        } : helm.Form != ArmorForm.Plate && helm.HasOuter ? new(1.75f, 1.56f, true, false, 1.77f) : helm.Plate?.Style switch
         {
             ToolStyle.Hammered => new(1.746f, 1.746f, true, false, 1.77f),
             ToolStyle.Cast => new(1.75f, 1.58f, false, false, 1.77f),

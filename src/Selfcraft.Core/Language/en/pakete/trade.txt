@@ -90,8 +90,6 @@ Die Skizze zeigt nichts, das du nicht schon kennst.
 	The sketch shows nothing you don't already know.
 Die Zahlen links und rechts: Stück je Posten und Preis; darunter, wie oft er es noch hat oder nimmt.
 	The numbers on each side: items per lot and price; below, how often he still has or takes it.
-Dir fehlen Münzen.
-	You are short of coins.
 # {0} net
 Du bekommst {0} Münzen
 	You receive {0} {0?coin|coins}

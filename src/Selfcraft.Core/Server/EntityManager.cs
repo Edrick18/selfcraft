@@ -82,6 +82,13 @@ internal sealed class ServerEntity
     public float Health { get; set; }
     public CreatureBrain? Brain { get; init; }
 
+    /// <summary>Tier und Kadaver: Geweih, Verbände, Streicheln (Content/Animals).</summary>
+    public Content.Animals.BeastCare Care { get; } = new();
+
+    /// <summary>Tier: An welchem Pfosten auf welchem Boot es steht, und ob ein Seil aus dem Gepäck es hält (GameServer.BoatFit.cs).</summary>
+    public Berth? Berth { get; set; }
+    public bool RopedAboard { get; set; }
+
     /// <summary>Jagd: ein Pfeil oder Speer im Flug oder steckend; der Gegenstand steht in <see cref="Item"/>.</summary>
     public ShotState? Shot { get; init; }
 

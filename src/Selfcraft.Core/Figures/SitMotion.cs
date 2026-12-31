@@ -40,6 +40,8 @@ public static class SitMotion
     public static SeatPose Pose(SeatDef seat)
     {
         float hip = HipHeight(seat);
+        if (seat.Stretched) // zurückgelehnt, die Beine lang, die Hände auf dem Rand
+            return new(hip, -0.35f, 0, new(0.38f, seat.Arms / 16 + 0.06f, -0.45f), new(-0.38f, seat.Arms / 16 + 0.06f, -0.45f), new(0.1f, hip - 0.06f, -0.9f), new(-0.1f, hip - 0.06f, -0.9f), false, 0);
         Vector3 Hand(int side) => seat.Arms > 0 ? new(side * 0.37f, seat.Arms / 16 + 0.05f, -0.24f) : new(side * 0.16f, hip + 0.1f, -0.27f);
         return new(hip, seat.Arms > 0 ? -0.1f : -0.03f, 0, Hand(1), Hand(-1), new(0.12f, 0.02f, -0.4f), new(-0.12f, 0.02f, -0.37f), false);
     }

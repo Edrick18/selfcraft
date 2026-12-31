@@ -15,6 +15,9 @@ public static class ShapeItems
     /// <summary>Rezepte der Baustoffe im zweiten Formenbereich, drei je Stoff.</summary>
     public const int FirstRecipe2 = 36000;
 
+    /// <summary>Ebenso im dritten Formenbereich (Beton und Asphalt, im Bereich des Pakets Garden).</summary>
+    public const int FirstRecipe3 = GardenIds.FirstRecipe + 800;
+
     /// <summary>Je Baustoff zwei Rezepte ab hier, bis <see cref="Shapes.MaterialLimit"/> Baustoffe.</summary>
     public const int FirstChimneyRecipe = 2900, BlocksPerChimneys = 6, ChimneysMade = 6;
 
@@ -27,7 +30,7 @@ public static class ShapeItems
     /// </summary>
     public static ToolKind ToolOf(ushort block) =>
         Shapes.IsGlassMaterial(block) ? ToolKind.Saw
-        : block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) || Shingles.Is(block) || MoreTiles.IsBlock(block) ? ToolKind.Hammer
+        : block is BlockIds.BrickWall or BlockIds.FireBrickWall or BlockIds.SlagBrick or BlockIds.StainlessWall || OreIds.IsColoredWall(block) || Shingles.Is(block) || MoreTiles.IsBlock(block) || Content.BrickPatterns.Is(block) || BrickCourses.Is(block) || GardenIds.IsConcrete(block) || block == GardenIds.Asphalt ? ToolKind.Hammer
         : Modern.GroupOf(block) is ModernGroup.Masonry or ModernGroup.Rocks || StoneRocks.RockOf(block) is not null || MoreRocks.RockOf(block) is not null ? ToolKind.Chisel : ToolKind.None;
 
     public static IEnumerable<Recipe> Recipes()
@@ -36,7 +39,7 @@ public static class ShapeItems
         {
             ushort block = Shapes.Materials[m].Block, slab = Shapes.Slab(m);
             var tool = ToolOf(block);
-            int id = m < Shapes.FirstCount ? FirstRecipe + m * 3 : FirstRecipe2 + (m - Shapes.FirstCount) * 3;
+            int id = m < Shapes.FirstCount ? FirstRecipe + m * 3 : m < Shapes.ThirdFrom ? FirstRecipe2 + (m - Shapes.FirstCount) * 3 : FirstRecipe3 + (m - Shapes.ThirdFrom) * 3;
             // Die Blöcke liegen selbst wie eine Treppe, das Werkzeug in ihrer freien Ecke
             if (Shapes.HasStairs(block)) yield return new(id, new ItemStack(Shapes.Stair(m), StairsMade), [block, block, block], tool) { Shape = tool == ToolKind.None ? "#_/##" : "#T/##", Exact = true };
             yield return new(id + 1, new ItemStack(slab, SlabsPerBlock), [block], tool) { Shape = tool == ToolKind.None ? "#" : "T/#", Exact = true };
@@ -90,7 +93,7 @@ public static class ShapeItems
     {
         if (Shapes.IsChimney(id))
             return $"Außen ein Block, innen ein Zug von unten nach oben. Übereinander gesetzt bis ins Freie zieht der Rauch aus dem Raum darunter ab, die Wärme bleibt. Gibt es aus {Shapes.ChimneyMaterials.Length} Baustoffen: feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Schlackenstein, Quader und polierter Stein. Oben bekommt er von selbst einen Kranz";
-        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln und (nur als Halbblock) Glas";
+        string material = Shapes.Materials.Length + " Baustoffen: Holz, feste Erde, Stampflehm, Trockenmauerwerk, Lehmziegel, Ziegel, Quader, polierter Stein, Edelstahl, Steinweg, Bruchstein, Schindeln, Beton, Asphalt und (nur als Halbblock) Glas";
         return Shapes.IsStair(id)
             ? $"Steigt vom Betrachter weg an, man geht sie hinauf, ohne zu springen. Gibt es aus {material}. Quer daneben gesetzt werden daraus Ecken, an Decke oder oberer Wandhälfte hängt sie kopfüber"
             : $"Halb so hoch wie ein Block, unten, oben oder mit Umschalt aufrecht, an der Wand oder frei. Gibt es aus {material}. Zwei gleiche im selben Block werden wieder der volle Block";

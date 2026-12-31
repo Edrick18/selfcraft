@@ -17,6 +17,12 @@ public sealed partial class PlayerController
     {
         var (eye, look, _) = AimThrough(screen); // PlayerController.View.cs
         var block = VoxelRaycast.Cast(_client.World, eye, look, Reach, VoxelRaycast.IsSelectable, fit: true);
+        if (BoatSlotUnder(eye, look, _client.PickCreature(eye, look, AttackReach)?.Id, block?.Distance) is { Slot: < Selfcraft.Core.Content.Animals.BoatFittings.ShieldCode } load
+            && _client.BoatFits.TryGetValue(load.Boat, out var fit) && Selfcraft.Core.Content.Animals.BoatFittings.IsLoad(fit.ItemAt(load.Slot)))
+        {
+            _client.UseBoatSlot(load.Boat, load.Slot, sneak: false, beside: true); // Truhe an Bord
+            return;
+        }
         if (_client.PickCreature(eye, look, AttackReach) is { } thing && (block is not { } wall || thing.Distance < wall.Distance)) _client.OpenBeside(default, thing.Id);
         else if (block is { } hit) _client.OpenBeside(hit.Block);
     }

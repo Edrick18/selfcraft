@@ -45,25 +45,55 @@ public static class ElectricLamps
         return kinds;
     }
 
-    public static bool Is(ushort id) => id >= BlockIds.ElectricLampFrom && id < BlockIds.ElectricEnd;
+    /// <summary>Eine der elektrischen Lampen, auch eine von Hand ausgeschaltete.</summary>
+    public static bool Is(ushort id) => id >= BlockIds.ElectricLampFrom && id < BlockIds.ElectricEnd || IsSwitchedOff(id);
+
+    // ---------------- Schalter an der Lampe ----------------
+
+    /// <summary>Alle Stellungen aller Arten; so viele Kennungen haben die von Hand ausgeschalteten ab <see cref="Content.HouseIds.LampsOff"/>.</summary>
+    public static readonly int AllPlaces = Kinds.Sum(k => k.Places);
+
+    /// <summary>Von Hand ausgeschaltet: bleibt dunkel, auch wenn Strom da ist.</summary>
+    public static bool IsSwitchedOff(ushort id) => id >= Content.HouseIds.LampsOff && id < Content.HouseIds.LampsOff + AllPlaces;
+
+    /// <summary>Dieselbe Lampe an derselben Stelle, eingeschaltet und (noch) ohne Strom; andere Kennungen bleiben.</summary>
+    public static ushort Plain(ushort id)
+    {
+        if (!IsSwitchedOff(id)) return id;
+        int n = id - Content.HouseIds.LampsOff;
+        foreach (var k in Kinds)
+        {
+            if (n < k.Places) return (ushort)(k.First + n);
+            n -= k.Places;
+        }
+        return id;
+    }
+
+    /// <summary>Dieselbe Lampe, von Hand ausgeschaltet.</summary>
+    public static ushort SwitchedOff(ushort id)
+    {
+        if (IsSwitchedOff(id) || Of(id) is not { } kind) return id;
+        return (ushort)(Content.HouseIds.LampsOff + Kinds.TakeWhile(k => k != kind).Sum(k => k.Places) + (id - kind.First) % kind.Places);
+    }
 
     public static ElectricLampKind? Of(ushort id)
     {
+        id = Plain(id);
         if (!Is(id)) return null;
         foreach (var k in Kinds)
             if (id < k.First + k.Variants) return k;
         return null;
     }
 
-    public static bool IsOn(ushort id) => Of(id) is { } k && id - k.First >= k.Places;
+    public static bool IsOn(ushort id) => !IsSwitchedOff(id) && Of(id) is { } k && id - k.First >= k.Places;
 
-    public static ushort With(ushort id, bool on) => Of(id) is not { } k || IsOn(id) == on ? id : (ushort)(id + (on ? k.Places : -k.Places));
+    public static ushort With(ushort id, bool on) => IsSwitchedOff(id) ? With(Plain(id), on) : Of(id) is not { } k || IsOn(id) == on ? id : (ushort)(id + (on ? k.Places : -k.Places));
 
     /// <summary>Anbringung und Richtung (zur Wand); <c>Top</c> ist der Kopf der Hoflampe.</summary>
     public static (Mount Mount, int Facing, bool Top) Placement(ushort id)
     {
         var k = Of(id)!;
-        int o = (id - k.First) % k.Places;
+        int o = (Plain(id) - k.First) % k.Places;
         if (k.Floor && o-- == 0) return (Mount.Floor, 0, false);
         if (k.Wall)
         {

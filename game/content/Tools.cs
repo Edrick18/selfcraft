@@ -17,7 +17,7 @@ namespace Selfcraft.Game.Player
             if (CrowbarClick(held, h)) { done = true; return; } // Crowbar.cs
             ushort block = _client.World.GetBlock(h.Block);
             bool sneak = KeyMap.Held(GameAction.Sneak);
-            if (ToolItems.IsWrench(held.Id) && ToolRules.CanTurn(block))
+            if ((ToolItems.IsWrench(held.Id) || held.Id == EpochIds.Driver) && ToolRules.CanTurn(block) || held.Id == EpochIds.Driver && sneak && EpochTools.CanSpin(block))
             {
                 _client.UseBlock(h.Block, sneak: sneak);
                 _placeTimer = 1e9; // je Druck ein Schritt

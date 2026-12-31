@@ -37,7 +37,7 @@ public static class Soldering
     {
         BoardSlot => item == ItemIds.CircuitBoard,
         ChipSlot => item == ItemIds.Chip,
-        TinSlot => item == Metals.Ingot(Metal.Tin),
+        TinSlot => PointsOf(item) > 0,
         _ => false,
     };
 
@@ -68,6 +68,9 @@ public static class Soldering
 
     /// <summary>Zinn in Lötpunkten: ein Barren reicht für drei Platinen; ein Klecks kostet mehr als ein Punkt.</summary>
     public const int PointsPerIngot = 48, PointsPerJoint = 1, PointsPerBlob = 2;
+
+    /// <summary>Lötpunkte je Barren: Zinn, oder Weichlot (Blei und Zinn), das leichter fließt und weiter reicht; 0 lötet nicht.</summary>
+    public static int PointsOf(ushort item) => item == Metals.Ingot(Metal.Tin) ? PointsPerIngot : item == Content.OreIds.LeadSolder ? PointsPerIngot * 3 / 2 : 0;
 
     /// <summary>So lange (Sekunden) darf der Kolben auf einer Stelle bleiben, dann läuft das Zinn auseinander.</summary>
     public const double HoldSeconds = 0.8;

@@ -7,11 +7,11 @@ namespace Selfcraft.Core.Help;
 /// <summary>Seiten über die wilden Tiere: je Art ihre Rassen, wo sie leben, was sie tun und was dagegen hilft. Zahlen kommen aus <see cref="Breeds"/> und <see cref="Temper"/>.</summary>
 public static partial class Lexicon
 {
-    /// <summary>Eine Zeile je Rasse, in der Reihenfolge ihrer Nummern; <paramref name="homes"/>: wo sie lebt.</summary>
+    /// <summary>Eine Zeile je Rasse, in der Reihenfolge ihrer Nummern; <paramref name="homes"/>: wo sie lebt, leer für eine, die nirgends vorkommt.</summary>
     private static LexiconPart BreedTable(EntityKind kind, params string[] homes)
     {
         var rows = new List<string> { "Rasse|lebt|Leben|Schaden|bemerkt dich ab|zu nah ab" };
-        rows.AddRange(Breeds.Of(kind).Select(b =>
+        rows.AddRange(Breeds.Of(kind).Where(b => homes[b.Id].Length > 0).Select(b =>
         {
             var def = Breeds.Def(kind, b.Id);
             var (notice, near) = Temper.Of(kind, b.Id) is { } t ? (t.Notice, !t.Grazer && t.Far == Act.Flee ? t.Notice : System.Math.Max(System.Math.Max(t.AvoidsAt, t.FleesAt), t.Near)) : (Hunger.PersonRange(kind, 10), Hunger.Scent);
@@ -120,20 +120,21 @@ public static partial class Lexicon
                 "Sie fliehen vor dir. Axis- und Damhirsche ziehen in Rudeln und folgen einem Leittier.",
                 "Spießhirsch, Wasserreh und Pudu sind klein, leben allein und springen erst spät davon.",
                 "Kein Hirsch vermehrt sich bei dir, auch nicht gefüttert."),
-            P.See("guide:tiere", "guide:jagd", "guide:bogenbau", "guide:kadaver"),
-        ], [ItemIds.Antler]);
+            P.See("guide:geweihe", "guide:tiere", "guide:jagd", "guide:bogenbau", "guide:kadaver"),
+        ], []);
 
         var (sow, boar, warthog) = (Wild(EntityKind.Pig, Breeds.Boar), Wild(EntityKind.Pig, Breeds.Boar).Bull!, Wild(EntityKind.Pig, Breeds.Warthog));
-        var river = Wild(EntityKind.Pig, Breeds.RiverHog).Bull!;
+        var (river, elder) = (Wild(EntityKind.Pig, Breeds.RiverHog).Bull!, Wild(EntityKind.Pig, Breeds.ElderBoar).Bull!);
         yield return new LexiconPage("guide:wildschweine", Farm, "Wildschweine",
         [
-            BreedTable(EntityKind.Pig, "überall, wo es nicht heiß ist", "heiße Savanne", "heißer, feuchter Wald"),
+            BreedTable(EntityKind.Pig, "überall, wo es nicht heiß ist", "heiße Savanne", "heißer, feuchter Wald", "wie das Wildschwein, selten"),
             P.Text(Distances),
             P.List(
                 $"Wildschweine traben davon, sobald sie dich bemerken. Der Keiler bleibt: Er droht ab {boar.Near:0} Blöcken und stößt ab {boar.ChargesAt:0}.",
                 $"Die Bache greift jeden an, der den Frischlingen näher als {sow.YoungRange:0} Blöcke kommt.",
                 "Am Tag liegt die Rotte viel und bemerkt dich später, nachts ist sie auf den Beinen.",
                 $"Das Warzenschwein rennt schon ab {warthog.FleesAt:0} Blöcken weit davon. In die Enge getrieben kämpft es fast sofort.",
+                $"Der alte Keiler ist grau, vernarbt und groß wie ein Kalb. Er zieht allein oder mit einer alten Bache und weicht niemandem: Er droht ab {elder.Near:0} Blöcken und stößt ab {elder.ChargesAt:0}, dreimal so zäh und doppelt so hart wie ein junger.",
                 $"Das Pinselohrschwein lebt im Regenwald und ist nachts unterwegs. Der Keiler droht ab {river.Near:0} Blöcken und stößt ab {river.ChargesAt:0}."),
             P.See("guide:tiere", "guide:herden", "guide:jagd", "guide:zugtiere"),
         ], []);
@@ -154,8 +155,9 @@ public static partial class Lexicon
         var muskox = Wild(EntityKind.Goat, Breeds.Muskox);
         yield return new LexiconPage("guide:ziegen", Farm, "Ziegen und Steinböcke",
         [
-            BreedTable(EntityKind.Goat, "trockenes Bergland, je nach Gegend", "kaltes Hochgebirge", "heißes, trockenes Bergland", "mildes Hochgebirge", "kalte Gipfel",
-                "offene Tundra und Eis im hohen Norden", "kühles, offenes Hochland"),
+            BreedTable(EntityKind.Goat, "", "kaltes Hochgebirge", "heißes, trockenes Bergland", "mildes Hochgebirge", "kalte Gipfel",
+                "offene Tundra und Eis im hohen Norden", "kühles, offenes Hochland",
+                "kühles, trockenes Hochland", "heißes Land mit etwas Regen", "kühles, trockenes Hügelland", "warmes, trockenes Hügelland", "mildes, auch feuchtes Hochgebirge"),
             P.Text(Distances),
             P.List(
                 $"Steinböcke, Schraubenziegen und Schneeziegen fliehen bergauf und springen {snow.Climbs} Blöcke hohe Felsstufen hinauf. Ein Wolf kommt dort nicht nach.",
@@ -163,6 +165,11 @@ public static partial class Lexicon
                 $"Die Schneeziege rennt nicht weg. Sie geht langsam beiseite, droht ab {snow.Near:0} Blöcken und stößt ab {snow.ChargesAt:0}.",
                 $"Moschusochsen fliehen, sobald du näher als {muskox.FleesAt:0} Blöcke kommst. Triffst du einen, wehrt sich nur der Bulle, und der in der Hälfte der Fälle; beim Goldtakin ist es genauso.",
                 "Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf."),
+            P.Heading("Hausziegen und Tur"),
+            P.List(
+                "Angoraziege, Sirohiziege, Schwarzhalsziege und Nubische Ziege fliehen früh, klettern aber nicht. Sie passen gut in einen Pferch und geben Milch wie alle Ziegen.",
+                "Die Angoraziege trägt lange weiße Locken, die Schwarzhalsziege ist vorn schwarz und hinten weiß, die Sirohiziege rostbraun gefleckt mit Glöckchen an der Kehle, die Nubische Ziege hat eine gewölbte Nase und sehr lange Ohren.",
+                "Der Dagestan-Tur ist eine Bergziege mit dicken, glatten Hörnern. Er springt Felsstufen hinauf wie ein Steinbock."),
             P.See("guide:tiere", "guide:herden", "guide:bogenbau", "guide:jagd"),
         ], []);
 

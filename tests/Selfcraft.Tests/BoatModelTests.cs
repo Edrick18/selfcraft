@@ -86,6 +86,7 @@ public static class BoatModelTests
             for (int i = 0; i < def.Seats.Length; i++)
             {
                 var seat = def.Seats[i];
+                if (Selfcraft.Core.Content.Animals.BoatFittings.SlotOfSeat(def.Kind, i) >= 0) boxes = [.. boxes, .. BoatFitTests.Standing(def.Kind, Selfcraft.Core.Content.Animals.BoatFittings.SlotOfSeat(def.Kind, i), Selfcraft.Core.Content.Animals.AnimalIds.BoatSeat)]; // Bank auf dem Stellplatz
                 float x = (float)seat.X * Px, z = (float)seat.Z * Px, bench = ((float)seat.Y + BoatMotion.Bench) * Px;
                 bool found = boxes.Any(b =>
                 {
@@ -94,10 +95,10 @@ public static class BoatModelTests
                 });
                 Assert.True(found, $"{def.Name}, Platz {i}: keine Bank bei ({x:0.0}, {bench:0.0}, {z:0.0}) px");
                 // vor der Bank ist Fußboden, und zwar genau dort, wo die Füße stehen
-                float feet = (float)seat.Y * Px, front = z - 6;
-                float under = boxes.Where(b => b.RotX == 0 && b.RotY == 0 && b.RotZ == 0 && b.X0 <= x + 2 && b.X1 >= x - 2 && b.Z0 <= front && b.Z1 >= front && b.Y1 < bench)
+                float feet = (float)seat.Y * Px, front = z - 6, stance = Selfcraft.Core.Content.Animals.BoatFittings.SlotOfSeat(def.Kind, i) >= 0 ? 1.2f : 2; // am Bug läuft der Boden spitz zu
+                float under = boxes.Where(b => b.RotX == 0 && b.RotY == 0 && b.RotZ == 0 && b.X0 <= x + stance && b.X1 >= x - stance && b.Z0 <= front && b.Z1 >= front && b.Y1 < bench)
                     .Select(b => b.Y1).DefaultIfEmpty(-99).Max();
-                Assert.True(MathF.Abs(under - feet) < 1.2f, $"{def.Name}, Platz {i}: Boden bei {under:0.0} statt {feet:0.0} px");
+                Assert.True(MathF.Abs(under - feet) < 1.2f, $"{def.Name}, Platz {i}: Boden bei {under:0.0} statt {feet:0.0} px: {string.Join(", ", boxes.Where(b => b.RotX == 0 && b.RotY == 0 && b.RotZ == 0 && b.X0 <= x + stance && b.X1 >= x - stance && b.Z0 <= front && b.Z1 >= front && b.Y1 < bench).Select(b => $"{b.X0:0.0}…{b.X1:0.0}/{b.Y0:0.0}…{b.Y1:0.0}/{b.Z0:0.0}…{b.Z1:0.0}"))}");
             }
         }
     }

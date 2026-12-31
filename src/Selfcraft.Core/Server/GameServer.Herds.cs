@@ -145,7 +145,7 @@ public sealed partial class GameServer
             for (int i = 0; i < n; i++)
             {
                 var at = pos + new Vec3d((_rng.NextDouble() - 0.5) * 1.5, 0.2, (_rng.NextDouble() - 0.5) * 1.5);
-                SpawnAnimal(def.Kind, _rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale, b.Generation + 1, at, 0.3f, b.HerdId, e.Breed); // das Junge erbt die Rasse
+                SpawnAnimal(def.Kind, _rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale, b.Generation + 1, at, 0.3f, b.HerdId, Breeds.Offspring(def.Kind, e.Breed)); // das Junge erbt die Rasse
             }
         }
 
@@ -153,7 +153,7 @@ public sealed partial class GameServer
         if (def.Kind == EntityKind.Raccoon) return RaidBushes(e, b); // Content/Wildlife
         if (!def.Breeds) return null; // Rehe vermehren sich nicht (Vintage Story)
         if (Livestock.Sex(b.Variant) == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
-            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && o.Breed == e.Breed && o.Brain is { } mate && Livestock.Sex(mate.Variant) == Livestock.Male
+            && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && Breeds.Offspring(o.Kind, o.Breed) == Breeds.Offspring(def.Kind, e.Breed) && o.Brain is { } mate && Livestock.Sex(mate.Variant) == Livestock.Male
                                       && (o.Body.Position - pos).Length <= Livestock.MaleRange))
         {
             b.PregnantUntil = now + def.PregnancyDays * 24;
@@ -262,7 +262,7 @@ public sealed partial class GameServer
         double clock = (double)_tickCount / TicksPerSecond;
         if (!finish)
         {
-            if (b.Sleep <= 0 && _rng.NextDouble() < Livestock.MilkAggroChance(b.Generation)) // im Schlaf wehrt sich keines
+            if (b.Sleep <= 0 && _rng.NextDouble() < Livestock.MilkAggroChance(b.Generation) * (e.Care.PetUntil > now ? Content.Animals.Care.PettedMilkUnrest : 1)) // im Schlaf wehrt sich keines
             {
                 // Unruhig: kein Melken, das Tier wehrt sich eine Weile (aggressiveondamage)
                 s.ButcherTarget = -1;

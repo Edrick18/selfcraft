@@ -18,7 +18,7 @@ public static class DecorItems
     [
         new(ItemIds.RawFlowerPot, "raw_flower_pot", "Ungebrannter Blumentopf", Modern.IconTile(ItemIds.RawFlowerPot)),
         new(ItemIds.RawFlowerBowl, "raw_flower_bowl", "Ungebrannte Blumenschale", Modern.IconTile(ItemIds.RawFlowerBowl)),
-        new(ItemIds.Antler, "antler", "Geweih", Modern.IconTile(ItemIds.Antler)),
+        new(ItemIds.Antler, "antler", "Rehgehörn", Modern.IconTile(ItemIds.Antler)),
     ];
 
     public static IEnumerable<Recipe> Recipes()
@@ -58,7 +58,7 @@ public static class DecorItems
         _ when Clays.Base(id) == Decor.FlowerPot => "Für eine Pflanze. Rechtsklick mit Blume, Farn, Pilz, Kaktus oder Eichensamen stellt sie hinein, mit leerer Hand nimmst du sie heraus",
         _ when Clays.Base(id) == Decor.FlowerBowl => "Flache Schale für drei kleine Pflanzen. Rechtsklick stellt sie hinein, mit leerer Hand nimmst du sie heraus",
         Decor.Planter => "Kübel aus Brettern für drei Pflanzen. Mehrere nebeneinander bilden einen Kasten",
-        ItemIds.Antler => "Von einem Hirsch: den Kadaver mit dem Messer ausnehmen. Auf ein Brett gesetzt, schmückt es die Wand",
+        ItemIds.Antler => "Vom Rehbock: im März abgeworfen am Boden oder aus dem Kadaver. Auf ein Brett gesetzt, schmückt es die Wand",
         Decor.Antlers => "Jagdbeute auf einem Brett, für die Wand",
         Decor.Wreath => "Aus Stroh gebunden, mit Beeren. Hängt an der Wand",
         _ when Decor.IsHanging(id) => "Gewebtes Tuch an einer Stange für die Wand. Rechtsklick mit demselben Behang verlängert ihn nach unten; gleiche nebeneinander werden zu einem breiten",

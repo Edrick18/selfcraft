@@ -14,9 +14,6 @@ Auf einen Ast oder Stamm gepfropft, wächst er sechsmal von zehn an und trägt s
 	Grafted onto a branch or trunk, it takes six times out of ten and bears its own variety. That way one tree carries several varieties.
 Baum|Jahresmittel|erfriert unter
 	Tree|Yearly mean|Freezes below
-# {0} d.Name
-Becher {0}
-	Cup of {0}
 Beerenbrand
 	Berry brandy
 Beim Ansehen sagt der Baum, wie weit er ist. Im Gewächshaus ist es wärmer.

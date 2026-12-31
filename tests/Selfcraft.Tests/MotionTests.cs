@@ -257,8 +257,8 @@ public static class MotionTests
             Assert.True(Facings.Base(id) == BlockIds.Bellows && Facings.Of(id) == f && BlockRegistry.Get(id).Drop == BlockIds.Bellows, $"{name}: Richtung, gibt den Blasebalg");
             Assert.True(!PowerNet.BackDriven(id) && !Mechanics.IsMechanical(id), $"{name}: ohne Kraftanschluss");
             Assert.True(Models.Driven(id) is [{ Kind: DriveKind.Breathe } lidPart] && lidPart.Dir == PowerNet.FacingDir(f), $"{name}: Deckel mit gedreht");
-            var nozzle = Models.Block(id)!.Single(b => b.Tile == BlockRegistry.TileAnvilSide || b.Tile == BlockRegistry.TileAnvilTop);
             var (dx, _, dz) = PowerNet.Dirs[PowerNet.FacingDir(f)];
+            var nozzle = Models.Block(id)!.MaxBy(b => (b.X0 + b.X1 - 16) * dx + (b.Z0 + b.Z1 - 16) * dz); // das vorderste Teil
             Assert.True((nozzle.X0 + nozzle.X1) / 2 - 8 is var nx && (nozzle.Z0 + nozzle.Z1) / 2 - 8 is var nz && nx * dx + nz * dz > 5, $"{name}: Düse vorn");
             var w = new Blocks();
             w.Map[PowerNet.Step(spot, PowerNet.FacingDir(f))] = BlockIds.Forge;

@@ -201,7 +201,7 @@ public sealed partial class FurnishPack : ContentPack
             { Shape = "_#_/###/_#_", Amounts = [1, 2, 4, 8, 1] };
         // Spielsteine: ein Barren gibt zwanzig, eingeschmolzen wird daraus wieder einer
         for (int i = 0; i < StoneMetals.Length; i++)
-            yield return new(no + 30 + i, new ItemStack((ushort)(FurnishIds.Stone0 + i), StonesPerIngot), [Metals.Ingot(StoneMetals[i])], ToolKind.Chisel) { Shape = "T/#" };
+            yield return new(no + 30 + i, new ItemStack((ushort)(FurnishIds.Stone0 + i), StonesPerIngot), [Metals.Ingot(StoneMetals[i])], ToolKind.Chisel) { Shape = "T#" }; // Meißel über Barren: Metallbruch
         // Tafeln: ein Blech und Nägel; Metalle ohne Blech treibt der Hammer aus zwei Barren
         for (int m = 0; m < FurnishIds.PlaqueMetals.Length; m++)
         {

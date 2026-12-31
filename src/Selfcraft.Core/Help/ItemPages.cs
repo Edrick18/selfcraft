@@ -208,6 +208,7 @@ public static partial class Lexicon
         if (MoreSands.IsCleanGravel(id)) return BlockIds.Gravel;
         if (!ItemRegistry.IsBlockId(id))
         {
+            if (Forging.PieceMetal(id) is { } metal) return ToolMaterials.Id(metal, MaterialPart.Ingot); // angefangenes Schmiedestück: die Seite seines Barrens
             if (CrystalOres.KindOf(id) is var (crystal, _)) return CrystalOres.Of(crystal, OreGrade.Medium);
             if (OreLumps.Is(id)) return OreLumps.InGrade(id, OreGrade.Medium);
             return Liquid(id);
@@ -231,6 +232,11 @@ public static partial class Lexicon
         if (Anvils.Is(id)) return Anvils.Base(id);
         if (Content.FurnishIds.Is(id)) return Content.FurnishIds.ItemOf(id); // Paket Furnish
         if (Content.HomeIds.Is(id)) return Content.HomeIds.ItemOf(id); // Paket Homeware
+        if (Content.HandIds.ItemOf(id) is var hand and not 0) return hand; // Paket Handcraft
+        if (Content.HouseIds.Is(id)) return Content.HouseIds.ItemOf(id); // Paket House
+        if (Content.SnuffedLamps.Is(id)) return ItemFor(Content.SnuffedLamps.Lit(id));
+        if (Content.GardenIds.ItemOf(id) is var garden and not 0) return garden; // Paket Garden
+        if (Content.EpochIds.Is(id)) return Content.EpochIds.ItemOf(id); // Paket Epochs
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);
@@ -250,7 +256,7 @@ public static partial class Lexicon
         if (PowerNet.IsBrake(id)) return BlockIds.Brake;
         if (PowerNet.IsTransmission(id)) return BlockIds.Transmission;
         if (id == BlockIds.ClutchEngaged) return BlockIds.Clutch;
-        if (Belt.IsSlope(id)) return BlockIds.Conveyor;
+        if (Belt.IsSlope(id)) return Belt.KindOf(id)!.Belt;
         if (Sleeping.Of(id) is { } bed) return bed.Item;
         if (Lamps.IsWallTorch(id)) id = Lamps.TorchState(id);
         if (id == BlockIds.TorchBurnedOut) return BlockIds.Torch;

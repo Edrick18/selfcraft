@@ -122,6 +122,7 @@ public sealed partial class GameServer
         if (!WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return; // Tiere auf fremdem Land führt niemand weg
         if (b.Sleep > 0) { RopeCreature(s, e, def, b); return; } // Betäubungsgewehr: ans Seil nehmen
         if (UseHalter(s, e, def, b, shift)) return; // Halfter anlegen, führen, abnehmen (GameServer.Draft.cs)
+        if (s.Inventory.SelectedStack.IsEmpty) Pet(e, def, b); // streicheln (Content/Animals), dabei sieht man es sich an
         if (Livestock.Of(def.Kind) is { } stock)
         {
             DescribeLivestock(s, e, stock, b);
@@ -203,10 +204,10 @@ public sealed partial class GameServer
         var loot = new BlockContainer(default, ContainerKind.Carcass);
         if (Creatures.TryGet(e.Species) is not null)
         {
-            var drops = Remains.Loot(Breeds.Def(e.Species, e.Breed), e.Variant, e.Nutrition, _rng, e.Eaten);
+            var drops = Remains.Loot(Breeds.Def(e.Species, e.Breed), e.Variant, e.Nutrition, _rng, e.Eaten, e.Breed, e.Care.Antlers ?? Content.Animals.AntlerGrowth.Full);
             var knife = ItemRegistry.Tool(s.Inventory.SelectedStack.Id); // Werkzeug-Varianten: das Hackmesser holt mehr heraus
             for (int i = 0; i < drops.Count && i < loot.Slots.Length; i++)
-                loot.Slots[i] = drops[i].Id == ItemIds.Antler ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
+                loot.Slots[i] = Content.Animals.AntlerGrowth.Is(drops[i].Id) ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
         }
         e.Loot = loot;
         WearSelected(s);
@@ -224,6 +225,7 @@ public sealed partial class GameServer
 
     private static ContainerMsg LootState(ServerEntity e)
     {
+        if (e.Id < 0) return CargoState(e); // Truhe, Kiste oder Korb an Bord (Content/Animals)
         if (e.Loot!.Kind == ContainerKind.SaddleBags) // Reittier (Content/Riding)
             return new ContainerMsg(ContainerKind.SaddleBags, default, (ItemStack[])e.Loot.Slots.Clone(), false, 0, 0);
         if (e.Kind == EntityKind.Cart)
@@ -298,6 +300,7 @@ public sealed partial class GameServer
     /// </summary>
     private Vec3d? TickHusbandry(ServerEntity e, CreatureDef def, CreatureBrain b)
     {
+        TickCare(e, def, b); // Wunden, Geweih (Content/Animals)
         double now = GameHours;
         double daysPerTick = Dt * _calendar.DaysPerSecond * _worked, hoursPerTick = daysPerTick * 24;
 
@@ -592,6 +595,8 @@ public sealed partial class GameServer
             Harnessed = e.Harnessed, Work = (byte)e.Work, WorksAt = e.WorksAt is { } at ? [at.X, at.Y, at.Z] : null,
             Plow = e.Gear is { Plow: { IsEmpty: false } plow } ? new SavedContainer.SavedStack { Id = plow.Id, Count = plow.Count, Data = plow.Data, Extra = plow.Extra } : null,
             BehindAnimal = e.Kind == EntityKind.Cart && AnimalBefore(e) is not null,
+            Care = Content.Animals.SavedCare.Of(e.Care),
+            Berth = e.Berth is { } berth ? [berth.Boat, berth.Post, e.RopedAboard ? 1 : 0] : null,
             Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant, e.Breed) ? mind.Beast.Fed : null,
         })
         .ToList();
@@ -629,6 +634,7 @@ public sealed partial class GameServer
                 var r = _entities.SpawnRemains(kind, (EntityKind)a.Species, pos, a.Yaw, a.Nutrition ?? 0.6f, a.Variant, a.Breed);
                 r.Age = a.Age;
                 r.Eaten = a.Eaten;
+                a.Care?.To(r.Care);
                 if (kind == EntityKind.Carcass && a.Loot is { } saved)
                 {
                     r.Loot = new BlockContainer(default, ContainerKind.Carcass);
@@ -643,6 +649,7 @@ public sealed partial class GameServer
             e.Health = a.Health > 0 ? System.Math.Min(a.Health, e.Def!.Health) : e.Def!.Health; // Schwein, Schaf und Ziege hatten in alten Welten mehr
             var b = e.Brain!;
             if (a.Fed is { } fed) b.Beast.Fed = System.Math.Clamp(fed, 0, 1);
+            a.Care?.To(e.Care);
             if (a.Wild) b.Beast.Penned = true; // eingesperrt, bis jemand nachsieht (GameServer.Pens.cs)
             else b.Tame = true;
             b.ManureTimer = a.ManureTimer > 0 ? a.ManureTimer : ManureInterval();
@@ -660,10 +667,12 @@ public sealed partial class GameServer
             if (Livestock.IsYoung(b.Variant) && Livestock.Of(kind) is { } young) e.Health = System.Math.Min(e.Health, young.BabyHealth);
             if (b.HerdId >= _nextHerd) _nextHerd = b.HerdId + 1;
             e.Harnessed = a.Harnessed;
+            if (a.Berth is { } berth) _boarders.Add((e, berth)); // GameServer.BoatFit.cs
             if (a.WorksAt is [var wx, var wy, var wz]) (e.Work, e.WorksAt) = ((DraftWork)a.Work, new BlockPos(wx, wy, wz));
             if (a.Plow is { Id: ItemIds.Plow } plow && e.Harnessed) HitchPlow(e, new ItemStack(plow.Id, 1, plow.Data, plow.Extra));
         }
         HitchAfterLoad(hitched);
+        BoardAfterLoad();
         LoadWagons(wagons);
     }
 

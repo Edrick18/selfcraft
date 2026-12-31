@@ -199,11 +199,17 @@ public static partial class TextureAtlas
     /// <summary>Metall: Hammerschläge, Glanzstreifen und was das Metall ausmacht (Grünspan, Rost, Spiegelglanz).</summary>
     private static (byte R, byte G, byte B, byte A) Metal32(Metal metal, int x, int y, bool edge)
     {
-        var c = MetalColor(metal);
+        var c = metal == Metal.Gold ? (R: 232, G: 176, B: 56) : MetalColor(metal); // Gold satter als der Barren, sonst wirkt es in der Hand wie Stein
         double r = c.R, g = c.G, b = c.B;
         double v = (Hashing.Unit(4191, x, y, 1) - 0.5) * 8;
         if (edge)
         {
+            if (metal is Metal.Gold or Metal.BlackBronze) // farbiges Metall glänzt in seiner Farbe, zu Weiß hin würde es blass
+            {
+                double shine = metal == Metal.Gold ? 1.1 : 1.45;
+                v += (x + y) % 9 == 1 ? 30 : (x + y) % 9 == 5 ? -14 : 0;
+                return Rgb(r * shine + v, g * shine * 1.06 + v, b * shine * (metal == Metal.Gold ? 1.5 : 1) + v * 0.8);
+            }
             r += (255 - r) * 0.42; g += (255 - g) * 0.42; b += (255 - b) * 0.42;
             v += (x + y) % 9 == 1 ? 30 : (x + y) % 9 == 5 ? -14 : 0;
             return Rgb(r + v, g + v, b + v);

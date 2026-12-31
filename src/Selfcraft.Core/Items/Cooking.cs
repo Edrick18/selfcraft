@@ -630,7 +630,7 @@ public static partial class Cooking
         ItemIds.RawPoultry => (ItemIds.CookedPoultry, 150, 30),
         ItemIds.RawBushmeat => (ItemIds.CookedBushmeat, 150, 30),
         ItemIds.RawFillet => (ItemIds.FriedFillet, 150, 30),
-        ItemIds.CattailRoot => (ItemIds.CookedCattailRoot, 150, 30),
+        ItemIds.CattailRoot or Content.HandIds.PapyrusRoot => (ItemIds.CookedCattailRoot, 150, 30),
         // Vintage Story: an der Feuerstelle wird aus jedem Teig und jedem Brot gleich verkohltes Brot (200 °C, Teig 20 s, Brot 15 s)
         _ when Breads.IsDough(id) => (Breads.Charred[Breads.KindOf(id)], 200, 20),
         _ when Breads.IsPartBaked(id) || Breads.IsPerfect(id) => (Breads.Charred[Breads.KindOf(id)], 200, 15),
@@ -639,15 +639,22 @@ public static partial class Cooking
         ItemIds.Egg => (ItemIds.CookedEgg, 150, 15),
         // Vintage-Treue 7, Teil 4b: Branntkalk wie in Vintage Story aus 2 gemahlenem Kalk bei 825 °C (vorher aus dem Kalksteinblock)
         ItemIds.Lime => (ItemIds.Quicklime, 825, 20),
+        Content.GardenIds.RawMeal => (Content.GardenIds.Clinker, Content.GardenPack.ClinkerHeat, Content.GardenPack.ClinkerSeconds), // Paket Garden: Zement
         // Vintage-Treue 6, Teil 3: Feuerstein brennen (Vintage Story: ab 1000 °C in der Feuerstelle)
         ItemIds.Flint => (ItemIds.CalcinedFlint, 1000, 13),
-        _ => GrowBags.Steam(id) ?? WaterlifeItems.Fry(id) ?? (0, 0, 0), // Krebs, Muscheln, Froschschenkel
+        _ when Content.RoastFishes.Fry(new ItemStack(id, 1)) is { } fish => fish,
+        _ => GrowBags.Steam(id) ?? WaterlifeItems.Fry(id) ?? Content.EpochPack.Fire(id) ?? (0, 0, 0), // Krebs, Muscheln, Froschschenkel
     };
+
+    /// <summary>Dasselbe für einen Stapel: Bei einem ganzen Fisch zählt, wie groß er gefangen wurde (<see cref="Content.RoastFishes"/>).</summary>
+    public static (ushort Output, double MeltPoint, double Seconds) Single(ItemStack input) => Content.RoastFishes.Fry(input) ?? Single(input.Id);
 
     /// <summary>
     /// So lange braucht ein Stück bei dieser Temperatur: Wie in Vintage Story geht es so vielmal schneller, wie das Feuer heißer ist als nötig
     /// (höchstens 30-fach); <paramref name="speed"/> ist, wie viel schneller ein Herd kocht als die Feuerstelle.
     /// </summary>
-    public static double PieceSeconds(ushort id, double temperature, double speed = 1) =>
-        Single(id) is { Output: not 0 } s ? s.Seconds / speed / System.Math.Clamp(System.Math.Floor(temperature / s.MeltPoint), 1, 30) : 0;
+    public static double PieceSeconds(ushort id, double temperature, double speed = 1) => PieceSeconds(new ItemStack(id, 1), temperature, speed);
+
+    public static double PieceSeconds(ItemStack input, double temperature, double speed = 1) =>
+        Single(input) is { Output: not 0 } s ? s.Seconds / speed / System.Math.Clamp(System.Math.Floor(temperature / s.MeltPoint), 1, 30) : 0;
 }

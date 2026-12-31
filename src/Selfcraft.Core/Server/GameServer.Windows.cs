@@ -18,7 +18,7 @@ public sealed partial class GameServer
         public bool Open => Block is not null || Entity is not null;
     }
 
-    private BlockContainer? LootOf(int? entity) => entity is { } id && _entities.Get(id) is { Removed: false, Loot: { } loot } ? loot : null;
+    private BlockContainer? LootOf(int? entity) => entity is { } id && Holding(id) is { Removed: false, Loot: { } loot } ? loot : null;
 
     private BlockContainer? SideContainer(PlayerSession s, int window) =>
         window < 0 || window >= SideWindows.Max ? null : s.Sides[window].Block is { } pos ? ContainerAt(pos) : LootOf(s.Sides[window].Entity);
@@ -153,7 +153,7 @@ public sealed partial class GameServer
 
     /// <summary>Das Ding, dessen Laderaum oder Ausbeute dieser Behälter ist; nur unter den offenen Fenstern dieses Spielers.</summary>
     private ServerEntity? LootOwner(PlayerSession s, BlockContainer c) =>
-        s.Sides.Select(w => w.Entity).Prepend(s.OpenLoot).Select(id => id is { } n ? _entities.Get(n) : null).FirstOrDefault(e => e is { Removed: false } && ReferenceEquals(e.Loot, c));
+        s.Sides.Select(w => w.Entity).Prepend(s.OpenLoot).Select(id => id is { } n ? Holding(n) : null).FirstOrDefault(e => e is { Removed: false } && ReferenceEquals(e.Loot, c));
 
     // ---------------- Im Takt ----------------
 
@@ -168,8 +168,8 @@ public sealed partial class GameServer
         }
     }
 
-    private bool ReachesLoot(PlayerSession s, int entity) => _entities.Get(entity) is { Removed: false, Loot: not null } e
-        && (e.Kind == Entities.EntityKind.Carcass || WithHim(s, e) || ClaimAllows(s, e.Body.Position.ToBlockPos(), Content.ClaimRight.Use))
+    private bool ReachesLoot(PlayerSession s, int entity) => Holding(entity) is { Removed: false, Loot: not null } e
+        && (e.Kind == Entities.EntityKind.Carcass || WithHim(s, e) || e.Id < 0 && s.Boat?.Boat == e.Boat || ClaimAllows(s, e.Body.Position.ToBlockPos(), Content.ClaimRight.Use))
         && (e.Boat is { } hold ? HullGap(hold, s.Position) : (e.Body.Position - s.Position).Length) <= (e.Wagon is null ? ContainerReach : PlayerAttackReach + 2);
 
     /// <summary>Der neue Stand eines Blocks für alle, die ihn in einem Nebenfenster haben.</summary>

@@ -6,7 +6,7 @@ namespace Selfcraft.Game.World;
 /// Muster auf dem Stoff: Kettenringe, Fellbüschel, geflochtenes Stroh, genarbtes Leder und Naht (Stiche aus hellem Garn auf einem
 /// dunklen Wulst). Die Zahl geht so an den Shader. <see cref="Glow"/> ist kein Muster: Das Stück leuchtet selbst und bleibt immer hell.
 /// </summary>
-public enum FigurePattern { None, Rings, Fur, Straw, Leather, Stitch, Glow, Veil }
+public enum FigurePattern { None, Rings, Fur, Straw, Leather, Stitch, Glow, Veil, Denim, Knit, Check }
 
 /// <summary>
 /// Grafik-Plan, Teil 8: Stoff für die Klötzchen von Spielerfiguren, eigenem Arm, Karren und Knochen (Tiere und Monster: <see cref="BlockMaterials.Animals"/>). Statt einer flachen Farbe:
@@ -75,6 +75,19 @@ public static class FigureMaterial
                     float turn = length(lpos.xz) > 0.001 ? atan(lpos.z, lpos.x) * 0.28 : 0.0;
                     vec2 g = fract(vec2(axis.y > 0.5 ? lpos.x : turn, axis.y > 0.5 ? lpos.z : lpos.y) * 58.0);
                     if (min(g.x, g.y) > 0.3) discard;
+                } else if (pattern == 8) { // Jeansköper: feine Schrägen, helle Schussfäden, längs etwas ausgewaschen
+                    float s = fract((uv.x + uv.y * 2.0) * 44.0);
+                    tex *= (s < 0.3 ? 1.17 : 0.95) * (0.94 + 0.12 * hash(vec3(floor(uv.x * 64.0), floor(uv.y * 9.0), 2.0)));
+                } else if (pattern == 9) { // gestrickt: Reihen aus kleinen V
+                    vec2 g = uv * vec2(44.0, 40.0);
+                    float side = abs(fract(g.x) - 0.5);
+                    float v = fract(g.y - side * 1.3);
+                    tex *= (v < 0.28 ? 0.76 : 1.07) * (side > 0.42 ? 0.84 : 1.0);
+                } else if (pattern == 10) { // Karo: breite dunkle Bahnen längs und quer, dazwischen ein heller Faden
+                    vec2 g = fract(uv * 11.0 + 0.27);
+                    float bands = step(g.x, 0.46) + step(g.y, 0.46);
+                    tint *= bands > 1.5 ? 0.22 : (bands > 0.5 ? 0.55 : 1.0);
+                    if ((g.x > 0.7 && g.x < 0.76) || (g.y > 0.7 && g.y < 0.76)) tint = mix(tint, vec3(0.92, 0.84, 0.66), 0.55);
                 } else { // Naht: helle Stiche längs des Streifens, mittig auf dem dunklen Wulst
                     vec2 ext = axis.x > 0.5 ? half_size.zy : (axis.y > 0.5 ? half_size.xz : half_size.xy);
                     bool lengthways = ext.x > ext.y;

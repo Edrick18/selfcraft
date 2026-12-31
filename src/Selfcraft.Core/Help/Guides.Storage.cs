@@ -77,17 +77,18 @@ public static partial class Lexicon
                 LexiconPart.Recipes(BlockIds.Hopper, BlockIds.Chute),
                 LexiconPart.Heading("Förderband"),
                 LexiconPart.List(
-                    "Das Band wird von der Holzrolle angetrieben. Die Kraft kommt an der Rolle von der Seite, quer zur Bahn.",
+                    "Das Band wird von der Rolle angetrieben. Die Kraft kommt an der Rolle von der Seite, quer zur Bahn.",
                     $"Eine Bahn ist eine gerade Reihe in gleicher Richtung. Sie läuft mit der schnellsten angetriebenen Rolle darin, höchstens {Belt.MaxLane} Blöcke weit von ihr.",
                     $"Eine Rolle braucht {Mechanics.Demand(BlockIds.BeltRoller)} Kraft. Mit Dampfantrieb läuft das Band etwa {Belt.Speed(PowerNet.SteamSpin):0.0} Blöcke je Sekunde. Dinge und Spieler fahren mit.",
+                    $"Das Gummiförderband der Industrie läuft auf Stahlrollen {BeltKind.Rubber.SpeedFactor:0}-mal so schnell, trägt bis {BeltKind.Rubber.MaxLane} Blöcke weit und lässt sich bis {BeltKind.Rubber.MaxLink} Blöcke lang ziehen. Mit Holz verbindet es sich nicht.",
                     "Am Ende fallen die Dinge in Behälter oder Lagerzugang davor (gleiche Höhe oder eins höher) oder in eine Rutsche davor. Vor niedrigen Blöcken bleiben sie am Bandende liegen."),
                 LexiconPart.Heading("Band mit dem Bandverbinder ziehen"),
                 LexiconPart.List(
-                    "Zwei Holzrollen in gerader Linie setzen (nach Norden-Süden oder Osten-Westen), auf gleicher Höhe oder in einer Schräge von 45 Grad (Höhenunterschied so groß wie der Abstand, mindestens 2).",
+                    "Zwei Rollen derselben Sorte in gerader Linie setzen (nach Norden-Süden oder Osten-Westen), auf gleicher Höhe oder in einer Schräge von 45 Grad (Höhenunterschied so groß wie der Abstand, mindestens 2).",
                     "Mit dem Bandverbinder in der Hand Rechtsklick auf die erste, dann auf die zweite Rolle. Die fehlenden Förderbänder kommen aus dem Inventar. Die Bahn läuft von der ersten zur zweiten.",
                     "Noch ein Rechtsklick auf die erste Rolle bricht ab.",
                     $"Höchstens {Belt.MaxLinkLength} Blöcke mit beiden Rollen. Über Schrägen müssen 3 Blöcke frei bleiben. Schrägen baut nur der Bandverbinder."),
-                LexiconPart.Recipes(BlockIds.Conveyor, BlockIds.BeltRoller, ItemIds.BandLink),
+                LexiconPart.Recipes(BlockIds.Conveyor, BlockIds.BeltRoller, Content.EpochIds.RubberBelt, Content.EpochIds.RubberRoller, ItemIds.BandLink),
                 LexiconPart.Heading("Greifer"),
                 LexiconPart.List(
                     $"Braucht Kraft von oben ({Mechanics.Demand(BlockIds.Grabber)}). Er greift hinter sich und legt vor sich ab; beim Setzen zeigt er von dir weg.",
@@ -103,7 +104,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(Content.Thrown.ScrewLift.Straight, Content.Thrown.ScrewLift.Ported),
                 LexiconPart.See("guide:lager", "guide:raeder", "guide:maschinen"),
             ],
-            [BlockIds.Conveyor, BlockIds.BeltRoller, ItemIds.BandLink, BlockIds.Chute, BlockIds.Hopper, BlockIds.Grabber, Content.Thrown.ScrewLift.Straight, Content.Thrown.ScrewLift.Ported]);
+            [BlockIds.Conveyor, BlockIds.BeltRoller, Content.EpochIds.RubberBelt, Content.EpochIds.RubberRoller, ItemIds.BandLink, BlockIds.Chute, BlockIds.Hopper, BlockIds.Grabber, Content.Thrown.ScrewLift.Straight, Content.Thrown.ScrewLift.Ported]);
 
         // ---------------- Karren ----------------
         yield return new LexiconPage("guide:karren", Storage, "Karren",

@@ -37,7 +37,7 @@ public static partial class Models
             case ElectricPart.Fridge: FridgeBody(l, on); break;
             case ElectricPart.Charger: ChargerBody(l, on); break;
             case ElectricPart.RadioBoard: RadioBody(l, on); break;
-            case ElectricPart.Stove: ElectricRange(l, on); break;
+            case ElectricPart.Stove: if (Content.EpochIds.IsStove(id)) InductionRange(l, on); else ElectricRange(l, on); break;
             default: return ElectricStub(id);
         }
         return StoveTurn(Facings.Of(id), l);

@@ -27,6 +27,15 @@ public sealed class FigureBuilder
     /// <summary>Wie stark alles, was folgt, von selbst leuchtet, 0 bis 1.</summary>
     public float Glow { get; set; }
 
+    /// <summary>Alles, was folgt, wird nicht gebaut: für Figuren, von denen nur ein Teil gebraucht wird (ein Geweih ohne sein Tier).</summary>
+    public bool Muted { get; set; }
+
+    /// <summary>So viel dicker werden Ketten (<see cref="Chain"/>), die folgen: Ein verkleinertes Geweih im Bast bliebe sonst fadendünn.</summary>
+    public float ChainWidth { get; set; } = 1;
+
+    /// <summary>Schreibt die gebauten Quader mit, wenn gesetzt: Mitte und drei halbe Kanten.</summary>
+    public List<(Vector3 At, Vector3 X, Vector3 Y, Vector3 Z)>? Solids { get; set; }
+
     /// <summary>So viel dunkler ist der Rand jeder Fläche ab fünf Bildpunkten Breite.</summary>
     private const float Rim = 0.1f;
 
@@ -79,8 +88,8 @@ public sealed class FigureBuilder
         for (int i = 0; i + 1 < points.Length; i++)
         {
             var d = Vector3.Normalize(points[i + 1] - points[i]);
-            float t = thickness[i] / 2;
-            Beam(joint, points[i] - d * (i == 0 ? 0 : t * 0.6f), points[i + 1] + d * (i + 2 == points.Length ? 0 : t * 0.4f), thickness[i], t, t, paint);
+            float t = thickness[i] * ChainWidth / 2;
+            Beam(joint, points[i] - d * (i == 0 ? 0 : t * 0.6f), points[i + 1] + d * (i + 2 == points.Length ? 0 : t * 0.4f), 2 * t, t, t, paint);
         }
     }
 
@@ -110,6 +119,8 @@ public sealed class FigureBuilder
     /// <summary>Quader um <paramref name="at"/> mit den halben Kanten <paramref name="x"/>, <paramref name="y"/> und <paramref name="z"/> (rechtwinklig zueinander).</summary>
     public void Cuboid(Joint joint, Vector3 at, Vector3 x, Vector3 y, Vector3 z, Paint paint)
     {
+        if (Muted) return;
+        Solids?.Add((Place(at), x * _scale, y * _scale, z * _scale));
         for (int axis = 0; axis < 3; axis++)
         for (int sign = -1; sign <= 1; sign += 2)
         {

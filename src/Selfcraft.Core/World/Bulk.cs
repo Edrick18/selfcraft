@@ -53,6 +53,9 @@ public static class Bulk
         new("Getriebe, Bremse, Kupplung und Übertragung", id => PowerNet.IsGear(id) || id == BlockIds.Distributor || PowerNet.IsBrake(id) || PowerNet.IsTransmission(id) || PowerNet.IsClutch(id),
             id => One(Fit(id))),
         new("Polsterhocker und Blumenkästen", id => Content.HomeIds.IsPouf(id) || Content.HomeIds.IsFlowerBox(id), id => One(Fit(id))), // Paket Homeware
+        new("Hängeschränke, Waschbecken, Toiletten, Standuhren, Ventilatoren und Stehlampen", Content.HousePack.IsBulky, id => One(Fit(id))), // Paket House
+        new("Garten: Möbel, Hecken, Brunnen, Rankgitter (Paket Garden)", id => Content.GardenIds.HasBody(id) && !Content.GardenIds.IsPergola(id) && !Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))),
+        new("Pergola und Sonnenschirm", id => Content.GardenIds.IsPergola(id) || Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))), // nur Pfosten und Balken; Sparren, Laub und Tuch ragen darüber hinaus
         new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
         new("Lagerleitung und Wasserrohr", id => id is BlockIds.StoragePipe or BlockIds.WaterPipe, _ => Pipe(2, Every)),
@@ -122,6 +125,9 @@ public static class Bulk
         new("Metalltafeln, Gemälde und Wandteppiche", id => Content.FurnishIds.IsPlaque(id) || Content.Hangings.Is(id), null, OnWall),
         new("Gewebte Teppiche, Vorhänge und Fensterläden", id => Content.HomeIds.IsRug(id) || Content.HomeIds.IsCurtain(id) || Content.HomeIds.IsShutter(id), null, OnWall), // Paket Homeware
         new("Sitzkissen", Content.HomeIds.IsCushion, null, Loose),
+        new("Spiegel, Handtuchhalter, Garderoben, Uhren, Lampen und Ventilatoren an Wand und Decke", Content.HouseIds.IsFlat, null, OnWall), // Paket House
+        new("Geschirr, Tischlampen und Radios", Content.HouseIds.IsLoose, null, Loose),
+        new("Jalousien, Dachrinnen und Fallrohre", id => Content.GardenIds.IsBlind(id) || Content.GardenIds.IsGutter(id) || Content.GardenIds.IsDownpipe(id), null, OnWall), // Paket Garden
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),
         new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork
         new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
@@ -139,7 +145,7 @@ public static class Bulk
 
     /// <summary>Stehende Lampen, auch Mast und Kopf der hohen.</summary>
     private static bool StandingLamp(ushort id) => Clays.Base(id) == BlockIds.OilLamp || Lamps.Is(id) && Lamps.Placement(id).Mount == Mount.Floor
-        || ElectricLamps.Is(id) && ElectricLamps.Placement(id).Mount == Mount.Floor;
+        || ElectricLamps.Is(id) && ElectricLamps.Placement(id).Mount == Mount.Floor || Content.SnuffedLamps.Is(id) && StandingLamp(Content.SnuffedLamps.Lit(id));
 
     /// <summary>In welche Gruppe der Block gehört; null bei vollen Blöcken und bei neuen, die noch niemand eingeordnet hat.</summary>
     public static BulkGroup? GroupOf(ushort id)
@@ -205,7 +211,7 @@ public static class Bulk
     public static bool InWay(ushort id) => Has(id) && Forms[id]!.Boxes[0].Any(b => b.Y1 > Physics.PlayerBody.StepHeight * 16);
 
     /// <summary>Sucht sich dieses Ding beim Setzen selbst Boden, Wand oder Decke? Ob es dort aufhält, steht erst danach fest.</summary>
-    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item);
+    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item) || Content.HouseIds.Is(item) || Content.GardenIds.PlacesItself(item);
 
     /// <summary>Oberkante des Körpers in der Mitte dieses Blocks, 0 ohne Körper; die Leiter steht nur am Rand.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>

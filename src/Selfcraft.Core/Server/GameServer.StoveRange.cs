@@ -110,7 +110,7 @@ public sealed partial class GameServer
     /// </summary>
     private List<BlockContainer> PantriesNear(BlockContainer c)
     {
-        const int r = Stoves.PantryReach;
+        int r = StationOf(c)?.PantryReach ?? Stoves.PantryReach;
         if (Now - c.PantriesAt >= PantrySearchSeconds)
         {
             c.PantriesAt = Now;
@@ -263,7 +263,7 @@ public sealed partial class GameServer
         if (input.Id == ItemIds.CookingPot)
             return (output.IsEmpty || Cooking.IsPotProduct(output.Id)) && Cooking.Evaluate(c.Slots.AsSpan(Stoves.ContentFirst(pot), Stoves.ContentSlots), station.Servings).Cooks
                 ? Cooking.PotMinTemperature : 0;
-        return Cooking.Single(input.Id) is { Output: not 0 } single && input.Count >= Cooking.InputPer(input.Id)
+        return Cooking.Single(input) is { Output: not 0 } single && input.Count >= Cooking.InputPer(input.Id)
                && (output.IsEmpty || output.Id == single.Output && output.Count < ItemRegistry.MaxStack(output.Id))
             ? single.MeltPoint : 0;
     }

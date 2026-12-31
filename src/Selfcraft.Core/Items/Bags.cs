@@ -104,7 +104,7 @@ public static class Bags
         ItemIds.MagnetiteChunk, ItemIds.Sphalerite, ItemIds.Bismuthinite, ItemIds.Chromite, ItemIds.Saltpeter, ItemIds.Phosphorite, ItemIds.Coal, ItemIds.Lignite, ItemIds.Anthracite,
         ItemIds.Coke, ItemIds.Quartz, ItemIds.GoldNugget, ItemIds.GoldOre, ItemIds.Salt, ItemIds.Lime, ItemIds.Quicklime, ItemIds.Bloom, ItemIds.PigIron, ItemIds.Slag, ItemIds.BlisterSteel,
         ItemIds.CopperPlate, ItemIds.BronzePlate, ItemIds.IronPlate, ItemIds.SteelPlate, Forging.Plate(Metal.BismuthBronze),
-        ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite, ItemIds.Sulfur, ItemIds.LeadIngot, ItemIds.BrassIngot, .. MachiningItems.Swarfs.Select(x => x.Swarf),
+        ItemIds.Pyrite, ItemIds.Galena, ItemIds.Cerussite, ItemIds.Sulfur, ItemIds.LeadIngot, ItemIds.BrassIngot, .. MachiningItems.Swarfs.Select(x => x.Swarf), .. MetalItems.BitMetals.Select(MetalItems.Bits),
         Content.Chemistry.ChemistryItems.Borax, Content.Chemistry.ChemistryItems.Alum, // die Brocken aus dem Schichtgestein
         .. new[] { Metal.Copper, Metal.Tin, Metal.Bronze, Metal.Iron, Metal.Steel, Metal.Gold, Metal.Stainless, Metal.BismuthBronze }.Select(Metals.Ingot),
     ];

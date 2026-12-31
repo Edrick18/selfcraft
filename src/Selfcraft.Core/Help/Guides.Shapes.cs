@@ -24,6 +24,7 @@ public static partial class Lexicon
                     $"{Named(ToolKind.None)}|keines",
                     "Bruchstein jedes Gesteins|keines",
                     "Ton- und Kupferschindeln|Hammer",
+                    "Beton in allen Farben, Asphalt|Hammer",
                     "Glas und Quarzglas (nur Halbblöcke)|Säge",
                     $"{Named(ToolKind.Hammer)}|Hammer",
                     "Quadermauern und polierter Stein|Meißel"),

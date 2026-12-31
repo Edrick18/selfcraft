@@ -15,6 +15,8 @@ public enum OverlayGroup : byte
     Scribble, // Kritzeleien
     Symbol,   // alte Zeichen
     Relief,   // aus dem Stein gemeißelt, mit Körper
+    Leather,  // Bezug aus genähtem Leder
+    Road,     // Straßenmarkierung
 }
 
 /// <summary>
@@ -223,6 +225,25 @@ public static partial class Overlays
         Add(OverlayGroup.Relief, "relief_tree", "Relief: Baum", 2, 2);
         Add(OverlayGroup.Relief, "relief_stag", "Relief: Hirsch", 2, 2);
         Add(OverlayGroup.Relief, "relief_snake", "Relief: Schlange", 3);
+        // Bezüge (Paket Handcraft)
+        Add(OverlayGroup.Leather, "leather", "Lederbezug");
+        // Straßenmarkierungen (Paket Garden), am Boden in Blickrichtung
+        Add(OverlayGroup.Road, "road_line", "Mittellinie");
+        Add(OverlayGroup.Road, "road_dash", "Gestrichelte Mittellinie");
+        Add(OverlayGroup.Road, "road_double", "Doppelte Linie");
+        Add(OverlayGroup.Road, "road_edge", "Randlinie, links");
+        Add(OverlayGroup.Road, "road_edge_right", "Randlinie, rechts");
+        Add(OverlayGroup.Road, "road_curve", "Linie, um die Ecke");
+        Add(OverlayGroup.Road, "road_tee", "Linie, Einmündung");
+        Add(OverlayGroup.Road, "road_stop", "Haltelinie");
+        Add(OverlayGroup.Road, "road_yield", "Wartelinie");
+        Add(OverlayGroup.Road, "road_zebra", "Zebrastreifen");
+        Add(OverlayGroup.Road, "road_hatch", "Sperrfläche");
+        Add(OverlayGroup.Road, "road_arrow", "Pfeil geradeaus", high: 2);
+        Add(OverlayGroup.Road, "road_arrow_left", "Pfeil links", high: 2);
+        Add(OverlayGroup.Road, "road_arrow_right", "Pfeil rechts", high: 2);
+        Add(OverlayGroup.Road, "road_bike", "Fahrrad", 2, 2);
+        Add(OverlayGroup.Road, "road_parking", "Parkplatz");
         return [.. all];
     }
 
@@ -299,7 +320,7 @@ public static partial class Overlays
     public static bool Holds(ushort block, ushort entry) => IsRelief(entry) ? TakesRelief(block) : Carries(block);
 
     /// <summary>Darf man dieses Muster hier anbringen?</summary>
-    public static bool Fits(ushort block, OverlayGroup group) => group == OverlayGroup.Relief ? TakesRelief(block) : IsDrawn(group) ? TakesPaint(block) : Carries(block);
+    public static bool Fits(ushort block, OverlayGroup group) => group == OverlayGroup.Relief ? TakesRelief(block) : IsDrawn(group) || group == OverlayGroup.Road ? TakesPaint(block) : Carries(block);
 
     // ---------------- Lage ----------------
 

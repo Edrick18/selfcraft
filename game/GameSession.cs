@@ -155,6 +155,7 @@ public partial class GameSession : Node3D
         _entities.LeadHandOf = id => id != _client.PlayerId ? _others.LeadHand(id) : (_player.SeenFromOutside ? _mirror.LeadHand(id) : null) ?? _player.WireHand;
         AddChild(_wires);
         AddChild(_ropes = new RopeRenderer(_client, _renderer) { Hand = _wires.Hand }); // Paket Homeware
+        AddChild(_beams = new BeamRenderer(_client, _renderer) { Aim = () => _player.BeamAim(_player.Target)?.At ?? _player.WireHand }); // Paket Handcraft
         _estate = new EstateRenderer(_client, _renderer);
         AddChild(_estate);
         _displays = new DisplayRenderer(_client, _renderer);
@@ -198,6 +199,7 @@ public partial class GameSession : Node3D
         _watch.Add(StainlessRenderer.Wants, _stainless.Refresh);
         _watch.Add(IceboxRenderer.Wants, _iceboxes.Refresh);
         _watch.Add(MachineToolRenderer.Wants, _machineTools.Refresh);
+        ConnectHouse(); // GameSession.House.cs
         _watch.Add(FireRenderer.Wants, _fires.Refresh);
         _creatures = new Creatures(_audio, _client) { Listener = () => _player.WorldPosition, Night = () => _sky.Daylight < 0.35f };
         AddChild(_creatures);
@@ -254,6 +256,7 @@ public partial class GameSession : Node3D
             HammerSparks++;
         };
         // Handmühle: Mehlstaub, solange sie dreht und Mahlgut im Auge liegt
+        _rotors.Trodden = pos => _client.Displays.TryGetValue(pos, out var shown) && Blowing.View(shown).Moving;
         _rotors.BellowsBlew += pos => _audio.Play(Sound.Breath, pos.Center);
         _rotors.QuernTurned += (pos, rubs) =>
         {
@@ -518,6 +521,7 @@ public partial class GameSession : Node3D
         StepGuns();
         _particles.Daylight = _sky.Daylight;
         _sprinklers.Daylight = _sky.Daylight;
+        StepHouse(delta);
         _works.Daylight = _sky.Daylight;
         _rolling.Daylight = _sky.Daylight;
         StepHives(); // GameSession.Hives.cs
@@ -601,6 +605,7 @@ public partial class GameSession : Node3D
                 _stainless.OnChunkUnloaded(u.Pos);
                 _iceboxes.OnChunkUnloaded(u.Pos);
                 _machineTools.OnChunkUnloaded(u.Pos);
+                _house.OnChunkUnloaded(u.Pos);
                 _fires.OnChunkUnloaded(u.Pos);
                 break;
             case ClientEvent.BlockChanged b:
@@ -613,6 +618,7 @@ public partial class GameSession : Node3D
                 _stainless.Refresh(b.Pos);
                 _iceboxes.Refresh(b.Pos);
                 _machineTools.Refresh(b.Pos);
+                _house.Refresh(b.Pos);
                 _fires.Refresh(b.Pos);
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
@@ -1011,6 +1017,11 @@ public partial class GameSession : Node3D
                 _hud.SetLookAt("Aufzugsplattform", BlockMaterials.Icon(Selfcraft.Core.Items.MeadowItems.ElevatorPlatform), state: _player.ElevatorState(lift)); // PlayerController.Elevator.cs
                 return;
             }
+            if (_player.AimedFitting() is var (fitting, fitState))
+            {
+                _hud.SetLookAt(Selfcraft.Core.Items.ItemRegistry.Get(fitting).Name, BlockMaterials.Icon(fitting), state: fitState); // Ausbau am Boot: game/content/Animals.Boats.cs
+                return;
+            }
             if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
             {
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart)
@@ -1074,7 +1085,7 @@ public partial class GameSession : Node3D
             {
                 // Umbau Schritt 7: Meißel in der Hand: wie viel noch steht, wie breit er schlägt (F), ob der Hammer fehlt
                 bool hammer = Selfcraft.Core.Items.ItemRegistry.Tool(_client.OffHand.Id)?.Kind == Selfcraft.Core.Items.ToolKind.Hammer;
-                var shape = _client.World.ShapeAt(hit.Block);
+                var shape = MoreCuts.ShapeOf(_client.World, hit.Block, id);
                 string left = shape is null ? "voller Block" : $"noch {Chiseled.Count(shape)} von {Chiseled.Cells} Würfeln";
                 _hud.SetLookAt(def.Name, BlockMaterials.Icon(Chiseled.Base(id)),
                     hammer ? "" : "Braucht einen Hammer in der Nebenhand", !hammer, $"{left} · Breite {_player.ChiselWidth}");

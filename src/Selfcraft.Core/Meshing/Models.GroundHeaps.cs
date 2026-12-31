@@ -261,7 +261,7 @@ public static partial class Models
     private static (float Length, float Width, float Height)? TrueBar(ushort item)
     {
         if (GroundPiles.HeapOf(item) is not { Shape: PileShape.Bars or PileShape.Bricks or PileShape.Tiles } || item == ItemIds.PeatPiece) return null;
-        if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick || Content.OreIds.IsKilnBrick(item)) return (6, 4, 2);
+        if (item is ItemIds.Brick or ItemIds.RawBrick or ItemIds.FireBrick or ItemIds.RawFireBrick || Content.OreIds.IsKilnBrick(item) || Content.HouseIds.IsCeramic(item)) return (6, 4, 2);
         if (Content.GlazeIds.IsTileItem(item)) return (7, 6, 1); // Keramikfliesen, so groß wie in der Vorlage geformt
         ushort raw = Content.DecoRoofIds.IsRoofTile(item) ? ItemIds.RawRoofTile : item; // alle kommen aus derselben Vorlage
         if (Workpieces.Making(raw).FirstOrDefault() is { } shaped)

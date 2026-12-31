@@ -257,5 +257,5 @@ public static class Rooms
 
     /// <summary>Verdeckt der gemeißelte Block den Himmel, weil kein Loch von oben nach unten durch ihn geht?</summary>
     private static bool Covers(IBlockAccess world, BlockPos p, ushort id) =>
-        id != BlockIds.Construct && (world is not IShapeAccess shapes || shapes.ShapeAt(p) is not { } bits || !GoesThrough(bits, new BlockPos(0, 1, 0)));
+        id != BlockIds.Construct && !MoreCuts.IsClear(id) && (world is not IShapeAccess shapes || shapes.ShapeAt(p) is not { } bits || !GoesThrough(bits, new BlockPos(0, 1, 0)));
 }

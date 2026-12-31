@@ -47,6 +47,10 @@ internal static partial class PlayerShapes
             Weave.Leather => new(color, 0.55f),
             Weave.Metal or Weave.Glass => new(color, 0.15f),
             Weave.Petal or Weave.Bone or Weave.Wood => new(color, 0.45f),
+            Weave.Denim => new(color, 0.7f, FigurePattern.Denim),
+            Weave.Check => new(color, 0.5f, FigurePattern.Check),
+            Weave.Nylon or Weave.Reflex => new(color, 0.25f),
+            Weave.Plastic => new(color, 0.14f),
             _ => new(color, 1),
         };
     }
@@ -96,7 +100,7 @@ internal static partial class PlayerShapes
 
     // ---------------- Dicken ----------------
 
-    private static float GarbTorso(Garb g, bool sleeve) => (g.Cut, Wardrobe.Fabrics[(int)g.Main].Weave) switch
+    private static float GarbTorso(Garb g, bool sleeve) => FashionTorso(g, sleeve) is > 0 and var thick ? thick : (g.Cut, Wardrobe.Fabrics[(int)g.Main].Weave) switch
     {
         (GarbCut.Coat, Weave.Fur) => sleeve ? 0.017f : 0.026f,
         (GarbCut.Coat, _) => sleeve ? 0.014f : 0.022f,
@@ -107,7 +111,7 @@ internal static partial class PlayerShapes
         _ => sleeve ? 0.004f : 0.01f,
     };
 
-    private static float GarbLeg(Garb g) => g.Cut == GarbCut.Skirt ? 0.012f : g.Has(Trimming.Tight) ? 0.004f : g.Has(Trimming.Wide) ? 0.014f
+    private static float GarbLeg(Garb g) => FashionLeg(g) is > 0 and var thick ? thick : g.Cut == GarbCut.Skirt ? 0.012f : g.Has(Trimming.Tight) ? 0.004f : g.Has(Trimming.Wide) ? 0.014f
         : Wardrobe.Fabrics[(int)g.Main].Weave switch { Weave.Fur => 0.015f, Weave.Wool or Weave.Leather => 0.01f, _ => 0.008f };
 
     private static float GarbFoot(Garb g) => g.Cut switch { GarbCut.Boot => g.Has(Trimming.FurTrim) ? 0.026f : 0.022f, GarbCut.Shoe => 0.014f, GarbCut.Clogs => 0.012f, _ => 0 };
@@ -273,6 +277,7 @@ internal static partial class PlayerShapes
     /// <summary>Hemd, Weste oder Kleid. <paramref name="under"/>: unter einem offenen Mantel, ohne alles, was aufträgt.</summary>
     private static void GarbTop(Builder b, Frame f, Outfit o, Garb s, bool under)
     {
+        if (s.Look != Fashion.None) { FashionTop(b, f, o, s, under); return; } // moderne Kleidung: PlayerModel.Fashion.cs
         float g = GarbTorso(s, false), st = GarbTorso(s, true);
         bool encased = Encased(o), bare = !encased, longHem = s.Has(Trimming.Long) || s.Cut == GarbCut.Dress;
         var main = Paint(o, ShirtSlot, s.Main);
@@ -427,6 +432,7 @@ internal static partial class PlayerShapes
     /// <summary>Mäntel: geschlossen mit Knöpfen oder Gürtel oder vorn offen mit Besatz.</summary>
     private static void GarbCoat(Builder b, Frame f, Outfit o, Garb c)
     {
+        if (c.Look != Fashion.None) { FashionCoat(b, f, o, c); return; }
         const int slot = Garments.CoatSlot;
         float g = GarbTorso(c, false), hip = HipOver(o, slot, g), deep = f.ChestDeep + g;
         bool encased = Encased(o), chest = o.Armor[ArmorSpot.Chest].Any, open = c.Has(Trimming.Open) && !encased, longHem = c.Has(Trimming.Long);
@@ -516,6 +522,7 @@ internal static partial class PlayerShapes
 
     private static void GarbLegs(Builder b, Frame f, Outfit o, Garb t)
     {
+        if (t.Look != Fashion.None) { FashionLegs(b, f, o, t); return; }
         float g = GarbLeg(t);
         bool encased = Encased(o), girded = Girded(o), covered = HemsOf(o).Exists(h => h.Low < 0.5f);
         var main = Paint(o, LegsSlot, t.Main);
@@ -611,6 +618,7 @@ internal static partial class PlayerShapes
 
     private static void GarbFeet(Builder b, Frame f, Outfit o, Garb s)
     {
+        if (s.Look != Fashion.None) { FashionFeet(b, f, o, s); return; }
         var main = Paint(o, FeetSlot, s.Main);
         var second = Paint(o, FeetSlot, s.Second);
         var trim = Paint(o, FeetSlot, s.Trim);
@@ -698,6 +706,7 @@ internal static partial class PlayerShapes
 
     private static void GarbHands(Builder b, Frame f, Outfit o, Garb h)
     {
+        if (h.Look != Fashion.None) { FashionHands(b, f, o, h); return; }
         const int slot = Garments.HandsSlot;
         var main = Paint(o, slot, h.Main);
         var second = Paint(o, slot, h.Second);

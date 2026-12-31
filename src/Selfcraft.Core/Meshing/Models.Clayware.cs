@@ -179,7 +179,7 @@ public static partial class Models
         if (id == ItemIds.HerbTea) return (HealingParts.Tile(HealingParts.TeaSurface), CupFull);
         if (id == ItemIds.Tincture) return (HealingParts.Tile(HealingParts.TinctureSurface), CupFull);
         if (id == ItemIds.HealingDraught) return (HealingParts.Tile(HealingParts.DraughtSurface), CupFull);
-        if (Drinks.ByCup(id) is { } drink) return (VesselForms.DrinkSurface(drink), drink.Liquid == ItemIds.BeerLiquid ? CupFoam : CupFull);
+        if (Drinks.ByCup(id) is { } drink) return (VesselForms.DrinkSurface(drink), drink.Liquid == ItemIds.BeerLiquid || Content.GrainBrews.Foams(drink.Liquid) ? CupFoam : CupFull);
         if (HealingTinctures.TopTileOfCup(id) is var surface and >= 0) return (surface, CupFull);
         return null;
     }

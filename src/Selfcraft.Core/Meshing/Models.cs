@@ -162,6 +162,7 @@ public static partial class Models
     private static IReadOnlyList<ModelBox>? BuildBlock(ushort id)
     {
         if (ContentPacks.Owner(id)?.BlockModel(id) is { } own) return own; // Inhaltspakete
+        if (id >= Content.HouseIds.LampsOff && HouseBlock(id) is { } dark) return dark; // von Hand gelöschte Lampen (Models.House.cs)
         if (World.BigGates.Is(id)) return World.BigGates.IsHinge(id) ? BigGateModel(id) : []; // nur der Angelblock zeigt das Tor (Models.BigGates.cs)
         int stage = Firepits.BuildStage(id);
         if (stage >= 0) return [GrassMat, .. Logs(stage, BlockRegistry.TileLogSide)];
@@ -296,8 +297,8 @@ public static partial class Models
             var (a, b) = PowerNet.GearDirs(id);
             built = [new SpinPart(GearWheel, a), new SpinPart(GearWheel, b)]; // gegenläufig über PowerNet.PortSign
         }
-        else if (id == BlockIds.Millstone) built = [new SpinPart(ProcMillRunner, 2), new SpinPart(ProcMillSpindle, 2)];
-        else built = DraftWorksSpin(id) ?? ElevatorSpin(id) ?? RollingSpin(id) ?? MachiningSpin(id) ?? HivesSpin(id) ?? GinShaft(id) ?? PowerSpin(id) ?? MachineSpin(id) ?? ElectricSpin(id) ?? BandSpin(id) ?? (PowerNet.IsHammer(id) ? HammerSpin(id) : []);
+        else if (Querns.Is(id)) built = [new SpinPart(QuernTiles(ProcMillRunner, id), 2), new SpinPart(ProcMillSpindle, 2)];
+        else built = DraftWorksSpin(id) ?? ElevatorSpin(id) ?? LargeBellowsSpin(id) ?? RollingSpin(id) ?? MachiningSpin(id) ?? HivesSpin(id) ?? GinShaft(id) ?? PowerSpin(id) ?? MachineSpin(id) ?? ElectricSpin(id) ?? BandSpin(id) ?? (PowerNet.IsHammer(id) ? HammerSpin(id) : []);
         // gegen Flimmern auch gegen den festen Teil des Blocks und gegeneinander (in Ruhe)
         var seen = FacesIn(FixedPart(id), 4, -8);
         built = [.. built.Select(p => p with { Boxes = Separate(p.Boxes, p.Dir, 0, seen) })];

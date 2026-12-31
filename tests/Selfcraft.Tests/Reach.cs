@@ -93,6 +93,7 @@ internal sealed class Reach
             foreach (var d in c.Drops) found.TryAdd(d.Item, $"{c.Name} erlegen");
         foreach (var b in Breeds.All) // manche Rassen geben Eigenes (Schwarz- und Eisbärenpelz)
             foreach (var d in b.Drops ?? []) found.TryAdd(d.Item, $"{b.Name} erlegen");
+        foreach (ushort antler in Core.Content.Animals.AntlerGrowth.Items) found.TryAdd(antler, "abgeworfen am Boden"); // GameServer.Care.cs
         return found;
     });
 
@@ -258,6 +259,7 @@ internal sealed class Reach
         new("Krug am Fass mit Wein füllen", [ItemIds.JugWine], [Stowage.Jug], [ItemIds.BucketGrapeWine], [BlockIds.Barrel]),
         new("im Tiegel schmelzen", [ItemIds.CrucibleMolten], [ItemIds.Crucible], [ItemIds.CopperNugget], [ItemIds.Charcoal]),
         new("Hochofen: läuft mit dem Roheisen ab", [ItemIds.Slag], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
+        new("abgeworfen am Boden", [.. Core.Content.Animals.AntlerGrowth.Items]),
         new("Kadaver ausnehmen: Hirsch", [ItemIds.Antler, ItemIds.RawSinew], Kind(ToolKind.Knife)),
         new("in Erde graben", [ItemIds.Worm], Kind(ToolKind.Shovel)),
         new("angeln", [.. Fishes.All.Select(f => f.Item)], [ItemIds.StickRod], [ItemIds.Worm]),
@@ -270,7 +272,13 @@ internal sealed class Reach
         .. Trees.All.Where(t => LaidLogs.Peeled(t.Log) != 0).Select(t => new Deed("liegenden Stamm schälen", LaidLogs.HasBark(t.Log) ? [ItemIds.OakBark, LaidLogs.Peeled(t.Log)] : [LaidLogs.Peeled(t.Log)], [t.Log], Kind(ToolKind.Knife))),
         new("geschälten Stamm beschnitzen", [.. CarvedLogs.Items], LaidLogs.PeeledItems, Kind(ToolKind.Knife)),
         .. GroundWork.All.Select(t => new Deed($"am Boden {t.Verb}", [t.Output.Id], [t.Input], t.Held != 0 ? [t.Held] : Kind(t.Tool))), // Käse, Klumpen und Kristallerz, Fisch, Brot, Haut
-        new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
+        .. ToolMaterials.All.Select(m => m.Metal).Select(m => new Deed("ein angefangenes Schmiedestück vom Amboss nehmen", [Forging.PieceItem(m)], [Metals.Ingot(m)],
+            Each(d => Anvils.Is(d.Id)), Kind(ToolKind.Hammer), Kind(ToolKind.Tongs), [BlockIds.Forge])),
+        new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
+        .. Enumerable.Range(0, Core.Content.GardenIds.Hedges).Select(k => new Deed("Hecke schneiden", [Trees.Def(Core.Content.GardenIds.HedgeTrees[k]).Leaves], [Core.Content.GardenIds.HedgeId(k)],
+            [.. ItemRegistry.All.Where(d => Core.Content.ToolItems.IsShears(d.Id)).Select(d => d.Id)])),
+        .. Enumerable.Range(0, Core.Content.GardenIds.Hues).Select(k => new Deed("Beton gießen und fest werden lassen", // glatt, wie er liegt, und aus der Schalung
+            [(ushort)(Core.Content.GardenIds.Smooth + k), (ushort)(Core.Content.GardenIds.Boarded + k)], [(ushort)(Core.Content.GardenIds.Fresh + k)], [Core.Content.GardenIds.Formwork])),
     ];
 
     private bool Act()

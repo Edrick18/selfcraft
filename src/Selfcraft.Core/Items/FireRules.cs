@@ -134,6 +134,8 @@ public static class FireRules
             ItemIds.RawFlowerBowl => Decor.FlowerBowl,
             _ when Content.WaterCans.Fired(id) is var can and not 0 => can, // Paket Water
             _ when Content.GlazeIds.Fired(id) is var tile and not 0 => tile,
+            Content.HouseIds.RawCeramic => Content.HouseIds.Ceramic, // Paket House
+            _ when Content.EpochPack.Fired(id) is var pot and not 0 => pot, // Paket Epochs: Graphittiegel
         _ => Stowage.Fired(id), // Paket Chests
         };
     }
@@ -190,7 +192,7 @@ public static class FireRules
             ItemIds.RawVessel or ItemIds.RawFlowerBowl => (1, 1),
             ItemIds.RawBowl or ItemIds.Bowl or ItemIds.RawCup or ItemIds.Cup or ItemIds.RawCookingPot or ItemIds.CookingPot or ItemIds.RawCrucible or ItemIds.Crucible
                 or ItemIds.RawWashPan or ItemIds.WashPan or ItemIds.RawOilLamp or ItemIds.OilLampEmpty or ItemIds.RawCrock or ItemIds.Crock
-                or ItemIds.RawFlowerPot => (4, 1),
+                or ItemIds.RawFlowerPot or Content.EpochIds.RawCrucible or Content.EpochIds.Crucible => (4, 1),
             _ => (0, 0),
         };
     }
@@ -200,6 +202,7 @@ public static class FireRules
     {
         ItemIds.RawBrick or ItemIds.RawFireBrick or Content.OreIds.RawRedBrick => 12,
         >= Content.OreIds.RawRefractory0 and <= Content.OreIds.RawRefractory0 + 2 => 12,
+        Content.HouseIds.RawCeramic => 12, // Paket House
         ItemIds.RawRoofTile or Content.DecoRoofIds.RawRed or Content.DecoRoofIds.RawFire => RoofingItems.TilesPerPit,
         Content.GlazeIds.RawTileBlue or Content.GlazeIds.RawTileRed or Content.GlazeIds.RawTileFire => Content.GlazeIds.TilesPerPit,
         _ => 0,

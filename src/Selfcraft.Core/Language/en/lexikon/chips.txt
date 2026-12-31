@@ -39,9 +39,9 @@ Daneben gedrückt gibt es einen Klecks, ebenso, wenn du zu lange auf derselben S
 	If you press next to a point you get a blob, and also if you stay on the same point for too long. Click the blob to take it off again. It only costs a little more tin.
 Sitzen alle Punkte und ist kein Klecks mehr da, ist die Steuerplatine fertig. Rechtsklick nimmt sie ab. Mit einer Platine in der Hand liegt gleich die nächste da.
 	Once every dot is in place and no blob is left, the control board is finished. Right-click takes it off. If you have a circuit board in your hand, the next one is put down right away.
-# {0} boards
-Ein Zinnbarren reicht für {0} Platinen. Was übrig ist, bleibt auf der Rolle.
-	One tin ingot is enough for {0} circuit boards. Whatever is left stays on the roll.
+# {0} boards, {1} Soldering.PointsOf(Content.OreIds.LeadSolder) / Soldering.Po…
+Ein Zinnbarren reicht für {0} Platinen, einer aus Weichlot für {1}. Was übrig ist, bleibt auf der Rolle.
+	One tin ingot is enough for {0} circuit boards, one of lead solder for {1}. Whatever is left stays on the roll.
 Mit leerer Hand kommt eine Platine zurück, an der noch nichts gelötet ist. Umschalt und Rechtsklick räumt den ganzen Tisch ab; schon gesetztes Zinn ist dann weg.
 	With an empty hand you take back a circuit board that has no solder on it yet. Shift and right-click clears the whole table; any tin already set is then lost.
 Zum Abbauen auf den Rand oder die Beine des Tisches zielen, nicht auf die Platine.

@@ -52,6 +52,9 @@ public static class Drinks
         /// <summary>Getränke der Pakete: Kachel ihres Spiegels, gezählt ab der ersten Kachel des Pakets (Orchard); −1 sonst.</summary>
         public int Surface { get; init; } = -1;
 
+        /// <summary><see cref="Surface"/> zählt ab den Spiegeln des Pakets Handcraft (<see cref="Content.GrainBrews"/>).</summary>
+        public bool Work { get; init; }
+
         /// <summary>Was die Destille daraus macht: Flüssigkeit des Brands (0 = kommt nicht in den Kessel).</summary>
         public ushort Distils { get; init; }
     }
@@ -73,19 +76,20 @@ public static class Drinks
         new("Wodka", ItemIds.VodkaLiquid, ItemIds.BucketVodka, ItemIds.CupVodka, Alcohol: DistilledAlcohol, Distilled: true),
         // Teil 5: Honig aus der Presse (Vintage Story: 5 Waben je Liter, hier 3, damit ein voller Korb einen Liter gibt), Met 1 : 1 in 14 Tagen
         new("Honig", ItemIds.HoneyLiquid, ItemIds.BucketHoney, 0, ItemIds.Honeycomb, ItemIds.MeadLiquid, Hours: MeadHours, FruitCount: CombsPerLiter, FruitLiters: 1),
-        new("Met", ItemIds.MeadLiquid, ItemIds.BucketMead, ItemIds.CupMead, Alcohol: FermentedAlcohol, Plain: true),
+        new("Met", ItemIds.MeadLiquid, ItemIds.BucketMead, ItemIds.CupMead, Alcohol: FermentedAlcohol, Plain: true) { Distils = Content.GrainBrews.Spirit(Content.GrainBrews.Count) },
         // Stoffe aus der Natur: zum Brennen, nicht zum Trinken; es kommt aber aus derselben Presse
         new("Leinöl", ItemIds.LinseedOil, ItemIds.BucketLinseedOil, 0, ItemIds.FlaxGrain, FruitCount: StuffItems.GrainPerLiter, FruitLiters: 1),
         // Obstbäume: Säfte, Weine und Olivenöl (Content/Orchard)
         .. Content.Orchard.OrchardItems.DrinkList(),
+        .. Content.GrainBrews.DrinkList(), // Paket Handcraft: Bier und Brand aus Mehl
     ];
 
     /// <summary>So lange ist Saft frisch und so lange Gegorenes (Vintage Story: juiceportion, ciderportion), dazu je 48 Stunden am Verderben.</summary>
     public const double JuiceHours = 168, CiderHours = 3360, SpoilHours = 48;
 
-    /// <summary>Frist in Spielstunden; 0 = verdirbt nicht (Gebranntes, Honig, Öl und die Würze, die erst Bier wird).</summary>
+    /// <summary>Frist in Spielstunden; 0 = verdirbt nicht (Gebranntes, Honig, Öl und Würze und Maische, die erst Bier werden).</summary>
     public static double ShelfHours(Drink d) =>
-        d.Distilled ? 0 : d.Alcohol > 0 ? CiderHours : d.Ferments != 0 && d.Liquid != ItemIds.HoneyLiquid && d.Liquid != ItemIds.WortLiquid ? JuiceHours : 0;
+        d.Distilled ? 0 : d.Alcohol > 0 ? CiderHours : d.Ferments != 0 && d.Liquid != ItemIds.HoneyLiquid && d.Liquid != ItemIds.WortLiquid && !d.Work ? JuiceHours : 0;
 
     public static Drink? ByLiquid(ushort id) => Find(d => d.Liquid == id);
     public static Drink? ByBucket(ushort id) => Find(d => d.Bucket == id);

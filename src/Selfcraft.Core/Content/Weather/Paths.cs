@@ -46,7 +46,8 @@ public static class Footing
     public static double PaceOf(ushort id) =>
         SnowLayers.Of(id) is > 0 and var layers ? SnowLayers.Pace(layers)
         : Paths.IsStone(id) ? StonePath
-        : Paths.IsWood(id) ? WoodPath : 1;
+        : Paths.IsWood(id) ? WoodPath
+        : Content.GardenRules.PaceOf(id); // Asphalt
 
     /// <summary>
     /// Tempo an dieser Stelle der Füße: der Block, auf dem man steht, mal der, in dem die Füße stecken (Schnee, Holzweg). Wie in Vintage

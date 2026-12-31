@@ -360,6 +360,12 @@ public enum ToolForm : byte
     Pike,        // Pike: zweihändig, am weitesten
     PowerDrill,  // Bohrhammer: liegt am Bügelgriff in der Faust, bohrt
     Chainsaw,    // Kettensäge: liegt am Bügelgriff in der Faust, sägt
+    PowerSpade,  // Akkuspaten: gräbt eine ganze Fläche (Paket Epochs, ebenso die folgenden)
+    Brushcutter, // Freischneider: mäht rundum
+    HedgeTrimmer, // Heckenschere: nimmt das Laub eines ganzen Würfels
+    Grinder,     // Winkelschleifer: trennt Gestein in ganzen Blöcken und altes Metall
+    Driver,      // Akkuschrauber: baut Maschinen ab und dreht sie
+    CoreDrill,   // Kernbohrer: tief durch jedes Gestein
 }
 
 /// <summary>
@@ -814,8 +820,8 @@ public static class ItemRegistry
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
 
-    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899).</summary>
-    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs()];
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099).</summary>
+    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
     {
@@ -949,6 +955,7 @@ public static class ItemRegistry
         if (Wrapping.Is(s.Id)) return Wrapping.Describe(s, nowMinutes);
         if (BerryItems.Describe(s, fresh) is { } cutting) return cutting;
         if (HiveItems.Describe(s) is { } hive) return hive;
+        if (Metalwork.IsCrudeBellows(s.Id) && s.Extra > 0) return $"{def.Name} ({Blowing.Line(s.Id, s.Extra)})";
         if (Honey.Describe(s) is { } honey) return honey;
         if (World.Fishes.OfItem(s.Id) is not null) return FishItems.Describe(s, fresh);
         if (Content.TrophyIds.IsStuffed(s.Id)) return Content.TrophyIds.Describe(s);

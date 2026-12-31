@@ -150,15 +150,19 @@ public static class ThrownTests
         g.A.UseEntity(id);
         g.Until(() => (g.Boat().Flags & BoatFlags.Anchor) != 0 && g.A.Inventory[0].IsEmpty, "der Anker hängt");
 
-        // ohne Webleinen geht es reihum durch vier Plätze
+        // ohne Webleinen geht es reihum durch das Steuer und die vier Bänke, die ein neues Boot hat
         g.Hold(ItemStack.Empty, 1);
         g.Board(id);
+        var seats = new HashSet<int>();
         for (int i = 0; i < 6; i++)
         {
             g.A.BoatAction(BoatAct.NextSeat);
             g.Ticks(3);
-            Assert.True(g.Boat().Riders.Take(4).Contains(g.A.PlayerId), "nie in den Mast");
+            int seat = Array.IndexOf(g.Boat().Riders, g.A.PlayerId);
+            Assert.True(seat >= 0 && !Boats.Get(BoatKind.SailBoat).IsCrow(seat), "nie in den Mast");
+            seats.Add(seat);
         }
+        Assert.Equal(Boats.Get(BoatKind.SailBoat).SeatsAtFirst, seats.Count, "jeder Platz kommt dran");
         g.A.BoatAction(BoatAct.Leave);
         g.Until(() => g.A.Aboard is null, "ausgestiegen");
 
@@ -173,7 +177,7 @@ public static class ThrownTests
         {
             g.A.BoatAction(BoatAct.NextSeat);
             g.Ticks(3);
-            crow = g.Boat().Riders.Length == 5 && g.Boat().Riders[4] == g.A.PlayerId;
+            crow = Boats.Get(BoatKind.SailBoat).IsCrow(Array.IndexOf(g.Boat().Riders, g.A.PlayerId));
         }
         Assert.True(crow, "oben im Mast");
         Assert.True(g.Server.PositionForTest("Anna")!.Value.Y > g.Surface + 3, "hoch über dem Wasser");

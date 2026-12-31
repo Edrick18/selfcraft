@@ -153,11 +153,13 @@ public sealed partial class GameServer
     private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false, bool bullet = false)
     {
         if (Untouchable(s)) return false;
+        amount = ArmorParts.Special(s.Armor, _armorBook, cause, amount); // Schweißer- und Splitterschutz (Content/Epochs)
         if (cause is DamageCause.Creature or DamageCause.Player)
         {
             if (!bullet && HurtClock - s.HurtAt < Combat.GraceSeconds) return false; // wie beim Tier: eine Kugel prallt nicht ab
             if (from is { } attacker) amount = BlockWithShield(s, amount, attacker, shot);
             if (amount <= 0) return true; // ganz abgefangen: Die Rüstung bekommt nichts ab
+            if (bullet) amount = ArmorParts.Bullet(s.Armor, _armorBook, amount); // Keramikplatten
             if (s.Armor.Any(a => !a.IsEmpty)) amount = Combat.Through(amount, level, StrikeArmor(s, type));
             if (amount > Combat.GraceFrom) s.HurtAt = HurtClock;
         }
@@ -651,6 +653,7 @@ public sealed partial class GameServer
                 {
                     s.Conn.Send(SpawnMsgOf(e));
                     if (e.Boat is not null) s.Conn.Send(BoatStateOf(e));
+                    if (e.Boat is { Fit.Items.Length: > 0 }) s.Conn.Send(FitOf(e)); // Content/Animals
                     if (e.Wagon is not null) IntroduceWagon(s, e);
                     if (e.Harnessed) s.Conn.Send(HarnessOf(e));
                     if (e.BehindAnimal is not null || e.Gear is { Down: true }) s.Conn.Send(GearOf(e));
@@ -690,7 +693,7 @@ public sealed partial class GameServer
     /// Wie ein Ding den Spielen gemeldet wird. Gegenstände: Kennung und Anzahl. Kadaver und Knochen: Tierart im
     /// Gegenstandsfeld. Tiere, Kadaver und Knochen: Ernährungszustand (und „ausgenommen“) im Anzahlfeld, Rasse und Stimmung im Feld für das Aussehen.
     /// </summary>
-    private static EntitySpawnMsg SpawnMsgOf(ServerEntity e)
+    private EntitySpawnMsg SpawnMsgOf(ServerEntity e)
     {
         if (e.Kind == EntityKind.Item) return new(e.Id, e.Kind, e.Body.Position, e.Yaw, e.Item.Id, (ushort)e.Item.Count, HeldLook.Extra(e.Item));
         if (e.Shot is { } shot) return new(e.Id, e.Kind, e.Body.Position, e.Yaw, e.Item.Id, Hunting.PackPitch(shot.Pitch), HeldLook.Extra(e.Item));
@@ -700,7 +703,7 @@ public sealed partial class GameServer
         if (e.Fall is { } fall) return new(e.Id, e.Kind, e.Body.Position, e.Yaw, fall.Block, (ushort)(fall.Body.Moving ? 0 : 2 + fall.Body.Side)); // 0: fällt schon, 1: gerade hinunter, ab 2: seine Seite
         ushort species = Remains.Is(e.Kind) ? (ushort)e.Species : Figures.AnimalFigures.Variants(e.Kind) > 1 ? e.Brain?.Variant ?? 0 : (ushort)0;
         return new(e.Id, e.Kind, e.Body.Position, e.Yaw, species, Remains.Pack(e.Nutrition, e.Loot is not null, Remains.Is(e.Kind) ? e.Variant : (byte)0),
-            BeastLook.Pack(e.Breed, e.Brain?.Beast.Mood ?? Mood.Calm));
+            BeastLook.Pack(e.Breed, e.Brain?.Beast.Mood ?? Mood.Calm) | Content.Animals.BeastMarks.Pack(MarksOf(e)));
     }
 
     /// <summary>Ein Ding neu melden, wenn sich etwas Sichtbares geändert hat (ausgenommen, Ernährungszustand).</summary>

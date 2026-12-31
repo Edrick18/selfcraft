@@ -54,5 +54,12 @@ public static partial class UiTheme
         line.AddThemeColorOverride("selection_color", new Color("b0793a", 0.6f));
     }
 
+    /// <summary>Farbe der Schrift auf dem Schild; null: eingebrannt.</summary>
+    public static void SignInk(LineEdit line, Color? ink)
+    {
+        foreach (string color in (string[])["font_color", "font_selected_color"]) line.AddThemeColorOverride(color, ink ?? Burnt);
+        line.AddThemeColorOverride("font_outline_color", ink is { } c ? new Color(c.R * 0.35f, c.G * 0.35f, c.B * 0.35f, 0.55f) : new Color("6b4a2a", 0.4f));
+    }
+
     private static StyleBox SignLine(bool chosen) => new PaintedBox((w, h, seed) => Inks.Rule(w, h, chosen, seed), looks: 4).Inset(6, 4, 6);
 }

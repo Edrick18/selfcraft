@@ -51,6 +51,7 @@ public sealed partial class GameServer
             _ when TreeSeeds.IsSapling(block) && TreeSeeds.Growth(TreeSeeds.KindOf(block)!.Value) is var (days, spread) => (days + (_rng.NextDouble() * 2 - 1) * spread) * 24 / rate,
             _ when Content.FloraIds.Grows(block) => FloraHours(block), // Paket Flora
             _ when Meadow.IsFreshBundle(block) => Content.HerbBundles.DryHours,
+            _ when Content.GardenIds.Is(block) => GardenHours(block), // Paket Garden
             _ => WildStuffs.RegrowHours(block),
         };
     }
@@ -109,6 +110,9 @@ public sealed partial class GameServer
                 break;
             case var _ when Meadow.IsFreshBundle(block): // aufgehängte Kräuter sind trocken
                 SetPlant(pos, Content.HerbBundles.Dried(Content.HerbBundles.IndexOf(block)));
+                break;
+            case var _ when Content.GardenIds.Is(block): // Paket Garden: Beton, Hecken, Kletterpflanzen
+                GardenTimerDone(pos, block, temp);
                 break;
             case BlockIds.ResinLogPicked or MoreWoods.AcaciaResinPicked:
                 SetPlant(pos, WildStuffs.WithResin(block, true));

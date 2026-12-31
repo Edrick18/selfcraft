@@ -25,8 +25,6 @@ Bretter mit Metallreif, das Bild ist mit zwei Farben aufgemalt.
 	Planks with a metal rim, the picture is painted on in two colors.
 Bretter mit Reif und Buckel aus Metall. Je besser das Metall, desto länger hält er.
 	Planks with a metal rim and boss. The better the metal, the longer it lasts.
-Da steht jemand im Weg.
-	Someone is in the way.
 # {0} Rope.MaxLength:0
 Das ist zu weit: Ein Trageseil reicht höchstens {0} Blöcke.
 	That is too far: a support rope reaches {0} blocks at most.
@@ -211,9 +209,6 @@ Zwischen dem einfachen Holzschild und dem aus vollem Metall: Bretter mit einem R
 # {0} def.Name, {1} def.Wide, {2} def.Deep
 {0} braucht {1} mal {2} freie Blöcke auf festem Boden.
 	{0} needs {1} by {2} free blocks on solid ground.
-# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name
-{0} ist im Weg.
-	{0} is in the way.
 # {0} Designs[d].Name, {1} name
 {0} mit {1}beschlag
 	{0} with {1} fittings

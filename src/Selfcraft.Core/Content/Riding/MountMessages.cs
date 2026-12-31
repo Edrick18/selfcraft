@@ -1,3 +1,4 @@
+using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Net;
 
@@ -45,14 +46,14 @@ public sealed record MountLeaveMsg() : ContentMsg
     protected override void WriteBody(BinaryWriter w) { }
 }
 
-/// <summary>An alle, die das Tier sehen: was es trägt, wer darauf sitzt, wer hinten mitreitet (0: niemand) welche Satteldecke (0: keine, <see cref="Content.DecoBlankets.Code"/>) und welche Laterne (0: keine).</summary>
-public sealed record MountStateMsg(int Entity, Tack Tack, int Rider, int Passenger, byte Blanket = 0, ushort Lantern = 0) : ContentMsg
+/// <summary>An alle, die das Tier sehen: was es trägt, wer darauf sitzt, wer hinten mitreitet (0: niemand) welche Satteldecke (0: keine, <see cref="Content.DecoBlankets.Code"/>) und welche Laterne (0: keine), was in den beiden Haltern vorn steckt und welche Bettrolle hinten liegt (0: keine).</summary>
+public sealed record MountStateMsg(int Entity, Tack Tack, int Rider, int Passenger, byte Blanket = 0, ushort Lantern = 0, ItemStack Right = default, ItemStack Left = default, ushort Bedroll = 0) : ContentMsg
 {
     public const byte Number = 5;
     public override ContentId Pack => ContentId.Riding;
     public override byte Kind => Number;
-    protected override void WriteBody(BinaryWriter w) { w.Write(Entity); w.Write((ushort)Tack); w.Write(Rider); w.Write(Passenger); w.Write(Blanket); w.Write(Lantern); }
-    public static MountStateMsg Read(BinaryReader r) => new(r.ReadInt32(), (Tack)r.ReadUInt16(), r.ReadInt32(), r.ReadInt32(), r.ReadByte(), r.ReadUInt16());
+    protected override void WriteBody(BinaryWriter w) { w.Write(Entity); w.Write((ushort)Tack); w.Write(Rider); w.Write(Passenger); w.Write(Blanket); w.Write(Lantern); w.Write(Right); w.Write(Left); w.Write(Bedroll); }
+    public static MountStateMsg Read(BinaryReader r) => new(r.ReadInt32(), (Tack)r.ReadUInt16(), r.ReadInt32(), r.ReadInt32(), r.ReadByte(), r.ReadUInt16(), r.ReadStack(), r.ReadStack(), r.ReadUInt16());
 }
 
 /// <summary>Vom Spieler: die Knochenflöte blasen.</summary>

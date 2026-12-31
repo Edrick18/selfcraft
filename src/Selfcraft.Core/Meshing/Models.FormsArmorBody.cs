@@ -90,7 +90,7 @@ public static partial class Models
     private static void PlateCuirass(ArmorFormBuilder b, int m, bool withShoulders)
     {
         int pl = F.Plate + m, br = F.Bright + m, sd = F.Shadow + m;
-        switch (m)
+        switch (AfStyle(m))
         {
             case 0: // Kupfer: getriebene Brust- und Rückenscheibe an Lederriemen
                 Octagon(b, 0, 0.6f, 4.2f, 1.9f, 2.9f, sd);                                  // Rand der Scheibe (dunkler, etwas größer)

@@ -159,7 +159,7 @@ internal static partial class PlayerShapes
         else if (o.Coat == ItemIds.Parka) Parka(b, f, o);
         else if (Core.Content.Wardrobe.Info(o.Coat) is { } coat) // PlayerModel.Wardrobe.cs
         {
-            if (coat.Has(Core.Content.Trimming.Open) && !Encased(o)) // vorn offen: darunter sieht man das Hemd
+            if ((coat.Has(Core.Content.Trimming.Open) || coat.Look == Core.Content.Fashion.Blazer) && !Encased(o)) // vorn offen: darunter sieht man das Hemd
             {
                 if (o.Shirt == ItemIds.LinenShirt) LinenShirt(b, f, o);
                 else if (o.Shirt == ItemIds.FurVest) FurVest(b, f, o);

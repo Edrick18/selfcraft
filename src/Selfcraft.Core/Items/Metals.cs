@@ -365,7 +365,7 @@ public static class Metals
         // Formen des Pakets Erze: Plättchen (nur die Metalle, aus denen es Rüstung gibt), die Köpfe der Suchwerkzeuge und des Hammerwerks
         switch (s)
         {
-            case MoldShape.Platelets: return m is Metal.Copper or Metal.Bronze or Metal.BismuthBronze ? ArmorParts.Platelets(m) : (ushort)0;
+            case MoldShape.Platelets: return m is Metal.Copper or Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? ArmorParts.Platelets(m) : (ushort)0;
             case MoldShape.HelveHead: return m is Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? Content.OreIds.HelveHead(m) : (ushort)0;
             case MoldShape.ProspectingPick:
                 return Castable(m) && Content.OreIds.PickMetals.Contains(m) ? Content.ToolHeads.HeadOf(Content.OreIds.Pick(m)) : (ushort)0;

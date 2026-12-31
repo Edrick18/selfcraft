@@ -31,6 +31,7 @@ public sealed partial class GameServer
         if (PlayerById(player) is not { } s) return false;
         ushort held = s.Inventory.SelectedStack.Id;
         if (ToolItems.IsWrench(held)) return UseWrench(s, pos, block, sneak);
+        if (held == EpochIds.Driver) return UseDriver(s, pos, block, sneak); // Akkuschrauber (Content/Epochs)
         if (held == ToolItems.WormGrunter) return sneak && UseGrunter(s, pos, block);
         return ToolItems.IsWheel(block) && Sharpening.Can(held) && UseWheel(s, pos);
     }
@@ -180,7 +181,7 @@ public sealed partial class GameServer
     /// </summary>
     private void ShearLeaves(PlayerSession s, BlockPos hit, ushort broken)
     {
-        if (BlockRegistry.Get(broken).Material != BlockMaterial.Leaves) return;
+        if (BlockRegistry.Get(broken).Material != BlockMaterial.Leaves || s.Sneaking && s.Inventory.SelectedStack.Id == EpochIds.HedgeTrimmer) return;
         // Treffpunkt: wo der Blick den Block trifft (daneben: das Auge)
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
         var dir = Hunting.Direction(s.Yaw, s.Pitch);
@@ -197,7 +198,7 @@ public sealed partial class GameServer
         int taken = 0;
         foreach (var p in near)
         {
-            if (taken >= ToolRules.ShearExtra || !ToolItems.IsShears(s.Inventory.SelectedStack.Id)) return; // genug, oder zerbrochen
+            if (taken >= ToolRules.ShearsTake(s.Inventory.SelectedStack)) return; // genug, oder zerbrochen
             ushort id = _world.GetBlock(p);
             var def = BlockRegistry.Get(id);
             if (def.Material != BlockMaterial.Leaves || !def.Breakable || TradeForbids(s, p) || !ClaimAllows(s, p, ClaimRight.All)) continue;

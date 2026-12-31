@@ -48,7 +48,7 @@ public static partial class Lexicon
                 LexiconPart.Recipes(ItemIds.WoodRammer),
                 LexiconPart.Heading("Muster"),
                 LexiconPart.List(
-                    "Gestampfte Erde zeigt ihre Lagen: fein, breit, wellig oder mit einem Band aus Kies.",
+                    "Gestampfte Erde zeigt ihre Lagen: fein, breit, wellig, mit einem Band aus Kies, mit dunklen Lagen oder ganz ohne.",
                     "Rechtsklick mit leerer Hand schaltet zum nächsten Muster.",
                     "Ein neuer Block nimmt das Muster der Wand an, gegen die du ihn setzt."),
                 LexiconPart.Recipes(Earthen.PackedLight, Earthen.Rammed0, Earthen.RammedLight0),

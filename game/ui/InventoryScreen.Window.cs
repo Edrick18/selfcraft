@@ -93,9 +93,13 @@ public partial class InventoryScreen
         ContainerKind.LargeChest => Stowage.LargeChest, // Paket Chests
         ContainerKind.TreasureChest => Core.Content.FurnishIds.Treasure, // Paket Furnish
         ContainerKind.Crate => Stowage.Crate,
+        Core.Content.GardenIds.MailboxKind => Core.Content.GardenIds.Mailbox, // Paket Garden
         ContainerKind.Cupboard => Shelves.Cupboard,
         ContainerKind.BedChest => Sleeping.ByKey("chest_bed").First,
         ContainerKind.Desk => Furniture.Desk,
+        ContainerKind.HouseCabinet => Core.Content.HouseIds.Make(Core.Content.HousePart.Drawers), // Paket House
+        ContainerKind.HouseSmallCabinet => Core.Content.HouseIds.Make(Core.Content.HousePart.WallCabinet),
+        ContainerKind.WashingMachine => Core.Content.HouseIds.Make(Core.Content.HousePart.Washer),
         ContainerKind.InputChest => BlockIds.InputChest,
         ContainerKind.OutputChest => BlockIds.OutputChest,
         ContainerKind.Hopper => BlockIds.Hopper,

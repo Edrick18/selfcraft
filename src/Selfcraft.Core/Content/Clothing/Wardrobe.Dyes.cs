@@ -11,8 +11,8 @@ namespace Selfcraft.Core.Content;
 /// </summary>
 public static partial class Wardrobe
 {
-    /// <summary>Aussehen-Kennungen: 62000 + Stelle in <see cref="Dyeable"/> × 16 + Farbe. Kein Gegenstand und kein Block liegt dort.</summary>
-    public const ushort FirstLook = 62000, EndLook = 63000;
+    /// <summary>Aussehen-Kennungen: 38800 + Stelle in <see cref="Dyeable"/> × 16 + Farbe. Kein Gegenstand und kein Block liegt dort.</summary>
+    public const ushort FirstLook = 38800, EndLook = 40000;
 
     private const int LookStep = 16;
 
@@ -21,6 +21,8 @@ public static partial class Wardrobe
     [
         ItemIds.LinenShirt, ItemIds.LinenTrousers, ItemIds.LinenHood, ItemIds.LinenShoes, ItemIds.LinenCape, ItemIds.FaceCloth,
         .. Enumerable.Range(0, All.Length).Where(i => All[i].Dyes).Select(Of),
+        .. Enumerable.Range(0, ArmorParts.BodySpots).Select(s => (ushort)(MetalItems.Tailored0 + s)), // geschneidertes Polster (Wardrobe.Tailored.cs)
+        .. EpochClothes.Ids.Where(id => EpochClothes.Info(id)!.Dyes), // die modernen
     ];
 
     private static readonly Dictionary<ushort, int> DyeIndex = Dyeable.Select((id, i) => (id, i)).ToDictionary(p => p.id, p => p.i);
@@ -28,7 +30,7 @@ public static partial class Wardrobe
     public static bool Carries(ushort id) => DyeIndex.ContainsKey(id);
 
     /// <summary>Die Farbe eines Kleidungsstücks, null ungefärbt.</summary>
-    public static Dye? DyeOf(ItemStack s) => s.Hue > 0 && s.Hue <= Dyes.Count && Carries(s.Id) ? (Dye)(s.Hue - 1) : null;
+    public static Dye? DyeOf(ItemStack s) => s.Hue > 0 && s.Hue <= Dyes.Count + (IsTailored(s.Id) ? 1 : 0) && Carries(s.Id) ? (Dye)(s.Hue - 1) : null;
 
     public static ItemStack Dyed(ItemStack s, Dye d) => Carries(s.Id) ? s with { Hue = (byte)(1 + (int)d) } : s;
 
@@ -36,7 +38,7 @@ public static partial class Wardrobe
     public static string Named(ItemStack s, string name)
     {
         if (DyeOf(s) is not { } d) return name;
-        string color = Dyes.Noun(d).ToLowerInvariant();
+        string color = ColorName(d).ToLowerInvariant();
         int at = name.IndexOf(" (", System.StringComparison.Ordinal);
         return at < 0 ? $"{name} ({color})" : $"{name[..(at + 2)]}{color}, {name[(at + 2)..]}";
     }
@@ -51,7 +53,7 @@ public static partial class Wardrobe
     {
         if (look < FirstLook || look >= EndLook) return (look, null);
         int index = (look - FirstLook) / LookStep, hue = (look - FirstLook) % LookStep;
-        return index < Dyeable.Length && hue is > 0 and <= Dyes.Count ? (Dyeable[index], (Dye)(hue - 1)) : ((ushort)0, null);
+        return index < Dyeable.Length && hue is > 0 and <= Dyes.Count + 1 ? (Dyeable[index], (Dye)(hue - 1)) : ((ushort)0, null);
     }
 
     // ---------------- Färben ----------------
@@ -87,7 +89,7 @@ public static partial class Wardrobe
     // ---------------- Kacheln des Gegenstands ----------------
 
     /// <summary>Hinter den Stoffen: helles Tuch und dunkler Saum je Farbe.</summary>
-    public static int FirstDyeTile => Fabrics.Length;
+    public static int FirstDyeTile => (int)Fab.Jade + 1; // die Stoffe dahinter liegen beim Paket Epochs
 
     /// <summary>So viele Kacheln malt die Garderobe.</summary>
     public const int TileCount = (int)Fab.Jade + 1 + 2 * Dyes.Count;
@@ -95,6 +97,7 @@ public static partial class Wardrobe
     /// <summary>Die Kachel eines Leinenstücks in dieser Farbe; was nicht aus ungefärbtem Leinen ist (Leder, Messing), bleibt.</summary>
     public static int Dyed(int tile, Dye d)
     {
+        if (TailoredTile(tile, d) is { } quilt) return quilt;
         int first = Tile(Fab.Linen);
         bool cloth = tile == first || tile == ArmorFormTiles.Tile(ArmorFormTiles.Linen) || tile == ArmorFormTiles.Tile(ArmorFormTiles.Hood);
         bool hem = tile == Tile(Fab.Hem) || tile == ArmorFormTiles.Tile(ArmorFormTiles.Twine) || tile == ArmorFormTiles.Tile(ArmorFormTiles.HoodEdge)

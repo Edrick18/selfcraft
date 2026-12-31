@@ -42,7 +42,7 @@ public static partial class Lexicon
                     $"Die {Soldering.Pads.Length} offenen Lötstellen glänzen kupfern. Ein kurzer Linksklick auf eine Stelle setzt einen Punkt aus Zinn.",
                     "Daneben gedrückt gibt es einen Klecks, ebenso, wenn du zu lange auf derselben Stelle bleibst. Ein Klick auf den Klecks nimmt ihn wieder ab. Er kostet nur etwas mehr Zinn.",
                     "Sitzen alle Punkte und ist kein Klecks mehr da, ist die Steuerplatine fertig. Rechtsklick nimmt sie ab. Mit einer Platine in der Hand liegt gleich die nächste da.",
-                    $"Ein Zinnbarren reicht für {boards} Platinen. Was übrig ist, bleibt auf der Rolle.",
+                    $"Ein Zinnbarren reicht für {boards} Platinen, einer aus Weichlot für {Soldering.PointsOf(Content.OreIds.LeadSolder) / Soldering.PointsPerBoard}. Was übrig ist, bleibt auf der Rolle.",
                     "Mit leerer Hand kommt eine Platine zurück, an der noch nichts gelötet ist. Umschalt und Rechtsklick räumt den ganzen Tisch ab; schon gesetztes Zinn ist dann weg.",
                     "Zum Abbauen auf den Rand oder die Beine des Tisches zielen, nicht auf die Platine."),
                 LexiconPart.Recipes(BlockIds.SolderTable),

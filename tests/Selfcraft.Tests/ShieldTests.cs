@@ -17,11 +17,11 @@ public static class ShieldTests
         select (metal, size, Shields.Of(metal, size));
 
     [Test]
-    public static void EighteenShields()
+    public static void ThirtyShields()
     {
         var shields = All().ToList();
-        Assert.Equal(18, shields.Count, "drei Größen aus sechs Werkstoffen");
-        Assert.Equal(18, shields.Select(s => s.Id).Distinct().Count(), "eigene Kennungen");
+        Assert.Equal(30, shields.Count, "drei Größen aus zehn Werkstoffen");
+        Assert.Equal(30, shields.Select(s => s.Id).Distinct().Count(), "eigene Kennungen");
         foreach (var (metal, size, id) in shields)
         {
             var def = ItemRegistry.Get(id);
@@ -63,7 +63,7 @@ public static class ShieldTests
             Assert.True(solid > 150, $"Bild zu leer ({solid})");
             return pixels.ToString();
         }).ToList();
-        Assert.Equal(18, icons.Distinct().Count(), "achtzehn verschiedene Bilder");
+        Assert.Equal(30, icons.Distinct().Count(), "dreißig verschiedene Bilder");
     }
 
     [Test]

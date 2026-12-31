@@ -97,6 +97,7 @@ public static partial class Models
                 new DrivenPart(HammerHead, HelveDir(id), DriveKind.Fixed, (0, 1, 0), (0, 0, 0))];
         if (Draft.HasWorksShaft(id)) return Draft.IsStampMill(id) ? StampDriven(id) : []; // Pochwerk (Models.Draft.Works.cs)
         if (Facings.Base(id) == BlockIds.Bellows) return [BellowsLid with { Dir = BodyDir(id) }];
+        if (Metalwork.Is(id)) return MetalworkDriven(id); // Models.Bellows.cs
         int dir = BodyDir(id);
         switch (Facings.Base(id))
         {
@@ -110,7 +111,8 @@ public static partial class Models
             case BlockIds.SteamEngine or BlockIds.SteamEngineLit:
                 // Schwungrad an der Seite, Kolbenstange mit Kreuzkopf und Gestänge oben (Models.Steam)
                 return SteamEngineDriven(dir);
-            case BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller:
+            case BlockIds.Conveyor or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.BeltRoller
+                or Content.EpochIds.RubberBelt or Content.EpochIds.RubberUp or Content.EpochIds.RubberDown or Content.EpochIds.RubberRoller:
                 return BandDriven(id); // Förderband als Bahn (Models.Band.cs): Leisten, bei der Rolle die Walze
             case BlockIds.Grabber:
             {

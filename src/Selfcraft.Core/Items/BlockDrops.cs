@@ -40,6 +40,7 @@ public static class BlockDrops
             || tool.Kind == Content.WeatherPack.ShovelKind && SnowLayers.Is(block.Id)
             || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
             || tool.Kind == Crowbars.Kind && Crowbars.Pries(block.Id)
+            || tool.Form == ToolForm.Driver && Content.EpochTools.Unscrews(block.Id)
             || tool.Kind == Content.OreIds.ProspectingPick && block.Material == BlockMaterial.Stone); // Paket Erze: wie in Vintage Story eine Spitzhacke
 
     /// <summary>
@@ -113,6 +114,7 @@ public static class BlockDrops
         if (!CanHarvest(def, tool)) return list;
         if (Content.Forage.ForageRules.Drops(blockId, rng) is { } forage) return forage; // Larven und Termiten
         if (Content.FloraDrops.Roll(blockId, rng) is { } flora) return flora; // Paket Flora
+        if (Content.GardenRules.Drops(blockId) is { } garden) return garden; // Paket Garden
         if (NatureItems.Roll(blockId, rng) is { } natural) return natural; // Natur: Korallenfels, Teichbinse, verzweigtes Laub
         if (tool?.Kind == Crowbars.Kind && Crowbars.Salvage(blockId, rng) is { Count: > 0 } pried) return [.. pried, .. Clutter.Is(blockId) ? Content.Wardrobe.ClosetDrops(blockId, rng) : []]; // Brechstange: Bretter aus morschem Holz
         if (Clutter.Is(blockId)) return [.. Clutter.Drops(blockId), .. Content.Wardrobe.ClosetDrops(blockId, rng)]; // Ruinen-Zierat: morsch zerfällt er, im Kleiderschrank hängt noch etwas

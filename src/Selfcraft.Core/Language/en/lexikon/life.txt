@@ -88,6 +88,8 @@ Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Dec
 	Placed on the side of a block, a lamp goes on the wall. Placed on the underside of a block, it goes on the ceiling. Otherwise it goes on the ground, if the lamp can do that.
 Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.
 	Without support they drop as an item. Doors do not support anything.
+Rechtsklick mit leerer Hand löscht eine Lampe, noch einer zündet sie wieder an.
+	Right-click with an empty hand puts a lamp out, another one lights it again.
 # {0} Lamps.MaxCandles, {1} Lamps.LightWith(1), {2} Lamps.LightWith(Lamps.MaxCandles)
 Der Radleuchter hängt leer und dunkel. Mit Kerzen in der Hand Rechtsklick steckt eine ein, bis {0}; eine leuchtet wie eine Kerze ({1}), jede weitere eine Stufe heller bis {2}. Abgebaut gibt er die Kerzen zurück. Die Zahlen in der Tabelle gelten für den vollen.
 	The chandelier hangs empty and dark. Right-click with candles in your hand to set one in, up to {0}; one shines like a candle ({1}), each more is one step brighter up to {2}. Breaking it gives the candles back. The numbers in the table are for a full one.

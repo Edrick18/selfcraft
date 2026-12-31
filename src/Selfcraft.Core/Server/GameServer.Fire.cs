@@ -225,7 +225,7 @@ public sealed partial class GameServer
     {
         var input = c.Slots[inputSlot];
         if (input.Id == ItemIds.CookingPot) return TickPot(c, dt, t, inputSlot, outputSlot, contentFirst, ref progress, speed, servings);
-        if (Cooking.Single(input.Id) is not { Output: not 0 } single)
+        if (Cooking.Single(input) is not { Output: not 0 } single)
         {
             if (input.Id is not (ItemIds.Crucible or ItemIds.CrucibleMolten)) progress = 0;
             return false;
@@ -235,7 +235,7 @@ public sealed partial class GameServer
         int most = System.Math.Min(input.Count / per, output.IsEmpty || output.Id == single.Output ? ItemRegistry.MaxStack(single.Output) - output.Count : 0);
         if (most <= 0) progress = 0;
         if (most <= 0 || t < single.MeltPoint) return false;
-        progress += dt / Cooking.PieceSeconds(input.Id, t, speed);
+        progress += dt / Cooking.PieceSeconds(input, t, speed);
         if (progress < 1) return false;
         int made = System.Math.Min(most, (int)progress); // nach einem langen Takt auch mehrere
         progress = made < most ? progress - made : 0;
@@ -313,7 +313,7 @@ public sealed partial class GameServer
                        : $"{potName}: {r.Product.Count} × {ItemRegistry.Get(r.Product.Id).Name}")
                    + (t < Cooking.PotMinTemperature ? $", kocht ab {Cooking.PotMinTemperature:0} °C" : $", {progress * 100:0} %");
         }
-        if (Cooking.Single(input.Id) is { Output: not 0 } single)
+        if (Cooking.Single(input) is { Output: not 0 } single)
         {
             string name = ItemRegistry.Get(input.Id).Name;
             if (t < single.MeltPoint) return $"{name}: gart ab {single.MeltPoint:0} °C";
@@ -323,7 +323,7 @@ public sealed partial class GameServer
             // wie weit das Feuer noch reicht, damit man vor dem Weggehen genug nachlegt
             var fuel = c.Slots[ContainerRules.FuelSlot];
             double burns = (c.BurnLeft + (fuel.IsEmpty ? 0 : fuel.Count * FireRules.FuelSeconds(fuel.Id))) * fuelLasts;
-            int pieces = (int)(burns / Cooking.PieceSeconds(input.Id, t, speed) + progress);
+            int pieces = (int)(burns / Cooking.PieceSeconds(input, t, speed) + progress);
             return text + $". Der Brennstoff reicht {(pieces > left ? "für alle" : pieces > 0 ? $"noch für {pieces}" : "nicht mehr")}";
         }
         return Hardening.HoldsHeat(input.Id) ? Hardening.Status(input) : "";
@@ -617,6 +617,7 @@ public sealed partial class GameServer
         BlockIds.TapHole => FireRules.IgniteSecondsFire,      // Hochofen-Weg B, Teil 2: zündet den Herd daneben an
         BlockIds.SmokePan => FireRules.IgniteSecondsFire,
         _ when Content.Blasting.Bombs.Of(block) is not null => 1, // Sprengen: Lunte anzünden (auch eine, die ihre verloren hat)
+        _ when Content.GardenIds.IsGrill(block) => Content.GardenIds.IsGrillLit(block) ? 0 : FireRules.IgniteSecondsFire, // Paket Garden
         _ => ContainerRules.KindOf(block) is ContainerKind.Smelter or ContainerKind.Bloomery or ContainerKind.Forge or ContainerKind.BlastFurnace
             or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery && !IsLitBlock(block) ? FireRules.IgniteSecondsFire : 0,
     };
@@ -706,6 +707,9 @@ public sealed partial class GameServer
         if (ContainerAt(pos) is not { } c) return;
         switch (c.Kind)
         {
+            case Content.GardenIds.GrillKind: // Paket Garden
+                LightGrill(s, c);
+                break;
             case ContainerKind.Campfire:
             {
                 var fuel = c.Slots[ContainerRules.FuelSlot];

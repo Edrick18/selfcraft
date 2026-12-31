@@ -78,6 +78,7 @@ public static partial class Lexicon
                     "Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer Gaslaterne und Radleuchter leuchten sie auch in der Hand.",
                     "Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.",
                     "Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.",
+                    "Rechtsklick mit leerer Hand löscht eine Lampe, noch einer zündet sie wieder an.",
                     $"Der Radleuchter hängt leer und dunkel. Mit Kerzen in der Hand Rechtsklick steckt eine ein, bis {Lamps.MaxCandles}; eine leuchtet wie eine Kerze ({Lamps.LightWith(1)}), jede weitere eine Stufe heller bis {Lamps.LightWith(Lamps.MaxCandles)}. Abgebaut gibt er die Kerzen zurück. Die Zahlen in der Tabelle gelten für den vollen.",
                     "Elektrische Lampen brauchen ein Kabel, dafür kann man sie ausschalten (siehe Elektrische Lampen und Geräte)."),
                 LexiconPart.Table(lampRows),

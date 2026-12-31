@@ -26,10 +26,10 @@ public static partial class Models
     /// weit, bis sie frei liegt, nach außen oder innen, wohin es kürzer ist. Immer nur nach innen zu rücken schöbe einen Beschlag von einer Fläche auf die
     /// nächste, bis er im Holz verschwindet.
     /// </summary>
-    private static IReadOnlyList<ModelBox> SeparateThin(IReadOnlyList<ModelBox> boxes)
+    private static IReadOnlyList<ModelBox> SeparateThin(IReadOnlyList<ModelBox> boxes, IEnumerable<Plane>? beside = null)
     {
         var result = new ModelBox[boxes.Count];
-        var seen = new List<Plane>();
+        var seen = new List<Plane>(beside ?? []); // Flächen von Teilen, die schon stehen
         for (int k = 0; k < boxes.Count; k++)
         {
             var b = boxes[k];

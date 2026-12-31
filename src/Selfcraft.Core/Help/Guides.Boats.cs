@@ -54,7 +54,7 @@ public static partial class Lexicon
                 LexiconPart.Heading("Die acht Boote"),
                 LexiconPart.Table([
                     "Boot|Zeit|Plätze|Laderaum|Blöcke je Sekunde",
-                    .. Boats.All.Select(b => $"{b.Name}|{EpochName(b.Epoch)}|{b.Seats.Length}|{(b.Storage == 0 ? "–" : $"{b.Storage} Felder")}|{b.Speed:0.#}")]),
+                    .. Boats.All.Select(b => $"{b.Name}|{EpochName(b.Epoch)}|{b.SeatsAtFirst}|{(b.Storage == 0 ? "–" : $"{b.Storage} Felder")}|{b.Speed:0.#}")]),
                 LexiconPart.List([.. Boats.All.Select(b => $"{b.Name}: {Purpose(b.Kind)}")]),
                 LexiconPart.Text($"Zum Vergleich: Rennend schaffst du {PlayerBody.SprintSpeed * Server.WorldRules.WalkPace(Rules):0.#} Blöcke je Sekunde."),
                 LexiconPart.Heading("Winter"),
@@ -66,9 +66,9 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Floß und nackter Kiel: Ein Linksklick hebt sie auf.",
                     $"Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {ItemRegistry.Get(ItemIds.CrankSaw).Name} oder {ItemRegistry.Get(ItemIds.Chainsaw).Name}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.",
-                    "Es darf niemand darin sitzen, und der Laderaum muss leer sein."),
+                    "Es darf niemand darin sitzen, der Laderaum und alle Truhen müssen leer sein, und kein Tier darf mehr angebunden sein."),
                 .. Makeable([.. BoatItems.Ids, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]),
-                LexiconPart.See("guide:angeln", "guide:karren", "guide:gewaesser", "guide:fluesse", "guide:wetter", "guide:mehrspieler"),
+                LexiconPart.See("guide:bootsausbau", "guide:angeln", "guide:karren", "guide:gewaesser", "guide:fluesse", "guide:wetter", "guide:mehrspieler"),
             ],
             [.. BoatItems.Ids, .. Harbor.Kinds.Select(k => k.First), .. HarborItems.Ids]);
     }

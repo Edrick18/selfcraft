@@ -12,7 +12,7 @@ namespace Selfcraft.Core.Meshing;
 public static partial class Models
 {
     /// <summary>Stoffe; ab <see cref="Split"/> die der Zäune (<see cref="FenceBox"/>), ab <see cref="Weave"/> ohne Maserung.</summary>
-    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber, Split, Bark, Cane, GreenCane, Cord, Weave, DryStone, Rock, Pale }
+    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber, Pane, Split, Bark, Cane, GreenCane, Cord, Weave, DryStone, Rock, Pale }
 
     /// <summary>
     /// Ein Quader vor dem Drehen; schräge Teile liegen um (Ox, Oy, Oz) gedreht (<paramref name="RotY"/> nur an stehenden runden Hölzern).
@@ -66,6 +66,7 @@ public static partial class Models
                     GateStuff.Slat => BlockRegistry.TileGateSlat,
                     GateStuff.Case => BlockRegistry.TileGateCase,
                     GateStuff.Track => BlockRegistry.TileGateTrack,
+                    GateStuff.Pane => Glazing.Tile(Glazing.TileClear),
                     _ => BlockRegistry.TileGateRubber,
                 },
             };
@@ -77,7 +78,7 @@ public static partial class Models
 
     private static ModelBox[] HatchModel(ushort id)
     {
-        var parts = Gates.ItemOf(id) == BlockIds.IronHatch ? IronHatchParts() : Content.JoineryIds.IsBarHatch(id) ? BarHatchParts() : WoodHatchParts();
+        var parts = Gates.ItemOf(id) == BlockIds.IronHatch ? IronHatchParts() : Content.JoineryIds.IsBarHatch(id) ? BarHatchParts() : Content.HandIds.IsPaneHatch(id) ? PaneHatchParts() : WoodHatchParts();
         bool open = Gates.IsOpen(id), high = Gates.IsHigh(id);
         const float t = Gates.Plate;
         return [.. parts.Select(p => (open, high) switch

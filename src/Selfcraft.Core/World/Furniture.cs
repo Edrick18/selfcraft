@@ -7,9 +7,10 @@ namespace Selfcraft.Core.World;
 /// <summary>
 /// Ein Sitzplatz. <paramref name="Height"/>: Oberkante der Sitzfläche in Pixeln, <paramref name="Behind"/>: so weit sitzt man hinter der Mitte des
 /// Blocks (Pixel, zur Lehne hin), <paramref name="Recovery"/>: so viel schneller erholt man sich, <paramref name="Arms"/>: Höhe der Armlehnen in
-/// Pixeln (0: keine), <paramref name="Turns"/>: Man sitzt nach allen Seiten (Hocker), der Körper dreht sich mit dem Blick.
+/// Pixeln (0: keine), <paramref name="Turns"/>: Man sitzt nach allen Seiten (Hocker), der Körper dreht sich mit dem Blick,
+/// <paramref name="Stretched"/>: die Beine liegen ausgestreckt auf der Sitzfläche (Badewanne).
 /// </summary>
-public sealed record SeatDef(float Height, float Behind, double Recovery, float Arms = 0, bool Turns = false);
+public sealed record SeatDef(float Height, float Behind, double Recovery, float Arms = 0, bool Turns = false, bool Stretched = false);
 
 /// <summary>
 /// Bauen und Einrichten, Gruppe „Möbel“: Sitzmöbel und Tische, für jede Epoche etwas. Kennungen ab <see cref="BlockIds.FurnitureFrom"/>.
@@ -77,7 +78,7 @@ public static class Furniture
     public static bool Is(ushort id) => Modern.GroupOf(id) == ModernGroup.Furniture && Modern.Is(id);
 
     /// <summary>Platten, auf die man etwas stellt.</summary>
-    public static bool IsTable(ushort id) => Is(id) && Modern.ItemOf(id) is StoneTable or SideTable or WoodTable or SteelTable or Desk;
+    public static bool IsTable(ushort id) => Content.GardenIds.IsTable(id) || Is(id) && Modern.ItemOf(id) is StoneTable or SideTable or WoodTable or SteelTable or Desk;
 
     /// <summary>Wächst mit gleichen Nachbarn zusammen (<see cref="Mask"/>).</summary>
     public static bool IsJoining(ushort id) => Is(id) && Modern.ItemOf(id) is Bench or WoodTable or SteelTable;
@@ -111,10 +112,11 @@ public static class Furniture
     private static readonly SeatDef StumpSeat = new(7, 0, 1.1, Turns: true), FurSeat = new(7.8f, 0, 1.15, Turns: true), TripodSeat = new(7, 0, 1.15, Turns: true),
         BenchSeat = new(7, 0, 1.2), ChairSeat = new(7.4f, -0.4f, 1.3), LeatherSeat = new(7, 0.6f, 1.5, Arms: 10.9f), TubeSeat = new(7, 0, 1.4), CushionSeat = new(3.4f, 0, 1.2, Turns: true), PoufSeat = new(8.6f, 0, 1.3, Turns: true), // Paket Homeware
        
-        SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f);
+        SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f),
+        GardenBench = new(7.2f, -0.6f, 1.3), GardenChair = new(7.2f, -0.6f, 1.35, Arms: 10.4f); // Paket Garden
 
     /// <summary>Der Sitzplatz dieses Blocks, null bei allem, worauf man nicht sitzt.</summary>
-    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : !Is(id) ? null : Modern.ItemOf(id) switch
+    public static SeatDef? SeatOf(ushort id) => Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : Content.HouseIds.Is(id) ? Content.HousePack.SeatOf(id) : Content.GardenIds.IsBench(id) ? GardenBench : Content.GardenIds.IsChair(id) ? GardenChair : !Is(id) ? null : Modern.ItemOf(id) switch
     {
         Stump => id == Stump ? StumpSeat : FurSeat,
         Tripod => TripodSeat,
@@ -133,6 +135,8 @@ public static class Furniture
     public static int SitFacing(IBlockAccess world, BlockPos p, ushort id, int look)
     {
         if (Content.TimberworkPack.IsChair(id)) return Content.TimberworkPack.ChairLooks(id);
+        if (Content.HouseIds.Is(id)) return Content.HousePack.SitFacing(world, p, id);
+        if (Content.GardenIds.IsSeat(id)) return Content.GardenIds.Facing(id) + 2 & 3; // die Lehne steht an der Wand, man schaut von ihr weg
         if (!Content.HomeIds.IsSeat(id) && Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
         bool bench = !Content.HomeIds.IsSeat(id) && Modern.ItemOf(id) == Bench;
         int[] ways = bench ? BenchWays(AxisOf(id), look) : [look & 3, look + 1 & 3, look + 3 & 3, look + 2 & 3];

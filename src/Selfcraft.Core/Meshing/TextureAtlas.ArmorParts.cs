@@ -53,7 +53,7 @@ public static partial class TextureAtlas
         if (tile == BlockRegistry.TileLeather) return LeatherItemTexel(px, py);
         if (tile < BlockRegistry.TileArmorPiece0)
             return ArmorPartTexel(ArmorParts.Info(ArmorParts.IdAt(tile - BlockRegistry.TileArmorPart0))!, px, py);
-        if (tile >= BlockRegistry.TilePlatelets0) return PlateletsTexel(ArmorParts.AllMetals[tile - BlockRegistry.TilePlatelets0], px, py);
+        if (tile >= BlockRegistry.TilePlatelets0) return PlateletsTexel(ArmorParts.PlateletMetals[tile - BlockRegistry.TilePlatelets0], px, py);
         if (tile < BlockRegistry.TileChainRings0) return AssembledTexel((ArmorPiece)(tile - BlockRegistry.TileArmorPiece0), px, py);
         if (tile < BlockRegistry.TileSewingKit) return ChainRingsTexel(ArmorParts.AllMetals[tile - BlockRegistry.TileChainRings0], px, py);
         if (tile == BlockRegistry.TileSewingKit) return SewingKitTexel(px, py);
@@ -173,6 +173,7 @@ public static partial class TextureAtlas
         double light = (0.45 - v) * 24 - u * 18;
         switch (layer)
         {
+            case ArmorLayer.Padding when stuff == ArmorStuff.Tailored: return TailoredCloth(0, depth == 1, px, py);
             case ArmorLayer.Padding when stuff == ArmorStuff.Linen:
             {
                 if (depth == 1) return Rgb(142 + n * 6, 124 + n * 6, 94 + n * 4);
@@ -191,7 +192,7 @@ public static partial class TextureAtlas
             }
             case ArmorLayer.Chain:
             {
-                var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+                var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
                 // Ringgeflecht: je Ring 4 × 3 Punkte, jede zweite Reihe um einen halben Ring versetzt
                 int row = py / 3, sx = px + row % 2 * 2, col = sx % 4, line = py % 3;
                 bool ring = line == 1 ? col is 0 or 3 : col is 1 or 2;
@@ -211,7 +212,7 @@ public static partial class TextureAtlas
             }
             default:
             {
-                var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+                var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
                 if (depth == 1) return Rgb(c.R * 0.42, c.G * 0.42, c.B * 0.42);
                 // gewölbt: hell links der Mitte, dunkel zum Rand
                 double h = u + 0.35;
@@ -235,6 +236,8 @@ public static partial class TextureAtlas
                         tone = tone * 0.7 - 22 + n * 7;
                         if (Hashing.Unit(8303, px / 2, py / 2, 5) < 0.08) return Rgb(146 + tone * 0.5, 82 + tone * 0.4, 52 + tone * 0.3);
                         break;
+                    case ArmorStuff.BlackBronze or ArmorStuff.MeteoricIron or ArmorStuff.Silver or ArmorStuff.Gold: // TextureAtlas.Metalwork.cs
+                        return WorkedLater(stuff, px, py, tone, depth);
                     default: // Stahl: blank, schräge Glanzstreifen
                         tone += 16 + ((px + py) % 14 is 0 or 1 ? 40 : (px + py) % 14 == 2 ? 18 : 0);
                         break;
@@ -306,7 +309,7 @@ public static partial class TextureAtlas
         }
         if (part.Layer == ArmorLayer.Outer)
         {
-            var c = MetalColor(metal!.Value);
+            var c = ArmorTone(metal!.Value);
             var (lines, rivets) = PlateDetails(part.Spot);
             int mx = x > 16 ? 31 - px : px; // Niete und Flügel gespiegelt
             if (at.Bit == ArmorBit.Trim) // Helmrand
@@ -369,7 +372,7 @@ public static partial class TextureAtlas
     private static (byte R, byte G, byte B, byte A) BeltTexel(Metal? metal, int px, int py)
     {
         if (px is >= 14 and <= 17 && py is >= 3 and <= 5)
-            return px is 15 or 16 && py == 4 ? Rgb(70, 46, 28) : metal is { } m ? Tone(MetalColor(m), 30) : Rgb(196, 168, 110);
+            return px is 15 or 16 && py == 4 ? Rgb(70, 46, 28) : metal is { } m ? Tone(ArmorTone(m), 30) : Rgb(196, 168, 110);
         return Rgb(py == 2 ? 138 : py == 6 ? 82 : 112, py == 2 ? 92 : py == 6 ? 52 : 70, py == 2 ? 56 : py == 6 ? 32 : 44);
     }
 
@@ -394,7 +397,7 @@ public static partial class TextureAtlas
         double x = px + 0.5, y = py + 0.5;
         if (OuterShape(part.Spot, x, y) is not { } at) return Clear;
         bool Inside(double a, double b) => OuterShape(part.Spot, a, b) is { Bit: ArmorBit.Body or ArmorBit.Opening or ArmorBit.Trim };
-        var c = MetalColor(ArmorParts.MetalOf(part.Stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(part.Stuff)!.Value);
         switch (at.Bit)
         {
             case ArmorBit.Cord:
@@ -420,7 +423,7 @@ public static partial class TextureAtlas
     /// <summary>Metall in der Verarbeitung seines Werkstoffs (wie bei den Platten): Grünspan, gegossen warm, Rost und matt, blank.</summary>
     private static (byte R, byte G, byte B, byte A) Worked(ArmorStuff stuff, int px, int py, double tone)
     {
-        var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
         switch (stuff)
         {
             case ArmorStuff.Copper:
@@ -436,6 +439,8 @@ public static partial class TextureAtlas
                 if (Hashing.Unit(8703, px / 2, py / 2, 13) < 0.08) return Rgb(146 + tone * 0.5, 82 + tone * 0.4, 52 + tone * 0.3);
                 tone = tone * 0.75 - 24;
                 break;
+            case ArmorStuff.BlackBronze or ArmorStuff.MeteoricIron or ArmorStuff.Silver or ArmorStuff.Gold: // TextureAtlas.Metalwork.cs
+                return WorkedLater(stuff, px, py, tone, 4);
             default:
                 tone += 18 + ((px + py) % 14 is 0 or 1 ? 38 : 0);
                 break;
@@ -455,7 +460,7 @@ public static partial class TextureAtlas
     /// <summary>Überlappende runde Schuppen, Reihe um Reihe um eine halbe versetzt; die obere liegt auf der unteren.</summary>
     private static (byte R, byte G, byte B, byte A) ScaleTexel(ArmorStuff stuff, int px, int py, int depth, double light)
     {
-        var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
         int row = (py + 1) / 4 - 2; // die oberste Reihe, die hierher reichen kann
         double dx = 0;
         while (row < (py + 1) / 4 && !InScale(row, px, py, out dx)) row++;
@@ -472,7 +477,7 @@ public static partial class TextureAtlas
     /// <summary>Senkrechte schmale Lamellen in Reihen, oben gerundet und quer mit Flachszwirn verschnürt.</summary>
     private static (byte R, byte G, byte B, byte A) LamellaTexel(ArmorStuff stuff, int px, int py, int depth, double light)
     {
-        var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
         int lx = (px + 2) % 4, ly = (py + 6) % 9; // lx 0 ist die Fuge, ly 0 die Kante zur Reihe darüber
         if (ly == 5 && depth > 1) return lx is 0 or 1 ? Rgb(226, 204, 150) : lx == 2 ? Rgb(134, 98, 58) : Worked(stuff, px, py, light - 20);
         if (lx == 0 || ly == 0 || depth == 1) return Rgb(c.R * 0.34, c.G * 0.34, c.B * 0.34);
@@ -490,7 +495,7 @@ public static partial class TextureAtlas
         Func<double, double, bool> inside)
     {
         double x = px + 0.5, y = py + 0.5, n = Hashing.Unit(8711, px, py, 14) * 2 - 1;
-        var c = MetalColor(ArmorParts.MetalOf(part.Stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(part.Stuff)!.Value);
         if (depth == 1) return Rgb(92 + n * 5, 78 + n * 4, 56 + n * 3);
         // unten schauen die Plättchen unter dem Stoff hervor
         if (!inside(x, y + 3)) return px % 4 == 3 || inside(x, y + 2) && !inside(x, y + 3) && inside(x, y + 2.5)
@@ -518,7 +523,7 @@ public static partial class TextureAtlas
         static bool Face(double x, double y) => InPolygon(x, y, [6, 6, 16, 4, 26, 6, 27, 16, 23, 23, 16, 29, 9, 23, 5, 16]);
         static bool Hinge(double x, double y) => InEllipse(x, y, x < 16 ? 4.5 : 27.5, 11, 3.2, 3.2);
         double x = px + 0.5, y = py + 0.5, side = System.Math.Abs(x - 16);
-        var c = MetalColor(ArmorParts.MetalOf(stuff)!.Value);
+        var c = ArmorTone(ArmorParts.MetalOf(stuff)!.Value);
         if (Hinge(x, y))
         {
             double hx = x - (x < 16 ? 4.5 : 27.5), hy = y - 11, d = hx * hx + hy * hy;
@@ -612,7 +617,7 @@ public static partial class TextureAtlas
         double cx = px + 0.5, cy = py + 0.5;
         if (Seg(px, py, 14, 13, 24, 27) <= 0.9 || Seg(px, py, 18, 13, 14, 25) <= 0.9)
             return (px + py) % 3 == 0 ? Rgb(112, 80, 46) : Rgb(202, 166, 110);
-        var c = MetalColor(metal);
+        var c = ArmorTone(metal);
         (int X, int Y)[] blanks = [(3, 2), (18, 3), (1, 15), (19, 17), (10, 9)];
         for (int i = blanks.Length - 1; i >= 0; i--) // das letzte liegt oben
         {
@@ -653,13 +658,13 @@ public static partial class TextureAtlas
                 Func<double, double, bool> padding = (a, b) => b is >= 25 and < 30 && Mirror(a) >= 4;
                 if (helm(x, y))
                 {
-                    if (y >= 14 && y < 17) return Tone(MetalColor(Metal.Steel), y < 15 ? 36 : y > 16 ? -56 : -8);
-                    if (y < 14 && System.Math.Abs(x - 16) < 1) return Tone(MetalColor(Metal.Steel), x < 16 ? 52 : -40);
+                    if (y >= 14 && y < 17) return Tone(ArmorTone(Metal.Steel), y < 15 ? 36 : y > 16 ? -56 : -8);
+                    if (y < 14 && System.Math.Abs(x - 16) < 1) return Tone(ArmorTone(Metal.Steel), x < 16 ? 52 : -40);
                     return Plate(16, 11, 2, 17, helm);
                 }
                 if (hood(x, y))
                 {
-                    if (y < 23 && m is >= 14.8) return Tone(MetalColor(Metal.Steel), x < 16 ? 30 : -30); // Nasenschutz
+                    if (y < 23 && m is >= 14.8) return Tone(ArmorTone(Metal.Steel), x < 16 ? 30 : -30); // Nasenschutz
                     return InEllipse(x, y, 16, 18, 5.6, 6) ? Rgb(48, 36, 30) : Mail((a, b) => hood(a, b) || helm(a, b) || padding(a, b));
                 }
                 return padding(x, y) ? Cloth((a, b) => padding(a, b) || hood(a, b)) : Clear;
@@ -674,7 +679,7 @@ public static partial class TextureAtlas
                 if (pauldron(x, y)) return Plate(6.5, 5.5, 4.5, 12.5, pauldron);
                 if (breast(x, y))
                 {
-                    if (y > 8 && System.Math.Abs(x - 16) < 1) return Tone(MetalColor(Metal.Steel), x < 16 ? 52 : -40);
+                    if (y > 8 && System.Math.Abs(x - 16) < 1) return Tone(ArmorTone(Metal.Steel), x < 16 ? 52 : -40);
                     return Plate(16, 9, 4, 23, breast);
                 }
                 if (shirt(x, y)) return Mail((a, b) => shirt(a, b) || breast(a, b) || hem(a, b));
@@ -690,7 +695,7 @@ public static partial class TextureAtlas
                 if (y is >= 2 and < 6)
                 {
                     if (m < 3) return Clear;
-                    if (px is >= 14 and <= 17 && py is >= 3 and <= 4) return Tone(MetalColor(Metal.Steel), 30);
+                    if (px is >= 14 and <= 17 && py is >= 3 and <= 4) return Tone(ArmorTone(Metal.Steel), 30);
                     return Rgb(py == 2 ? 138 : py == 5 ? 82 : 112, py == 2 ? 92 : py == 5 ? 52 : 70, py == 2 ? 56 : py == 5 ? 32 : 44);
                 }
                 if (knee(x, y)) return Plate(9.3, 4.6, 14.7, 22.3, knee);
@@ -709,7 +714,7 @@ public static partial class TextureAtlas
     {
         double x = px + 0.5, y = py + 0.5;
         if (Seg(px, py, 13, 22, 20, 15) <= 1.1) return (px + py) % 3 == 0 ? Rgb(112, 80, 46) : Rgb(176, 140, 88);
-        var c = MetalColor(metal);
+        var c = ArmorTone(metal);
         (double X, double Y)[] rings = [(10, 10), (21, 9), (8.5, 21), (22.5, 20.5), (15.5, 17)];
         for (int i = rings.Length - 1; i >= 0; i--) // der letzte liegt oben
         {

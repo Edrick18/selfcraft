@@ -187,7 +187,7 @@ public static class DecoShelfTests
         Assert.Equal((byte)0, DecoBlankets.Code(ItemStack.Empty), "keine Decke");
         Assert.True(DecoBlankets.ByCode(0) is null && DecoBlankets.ByCode(21) is null, "unbekannte Zahl zeigt nichts");
         Assert.True(Tacks.IsGearSlot(ContainerKind.SaddleBags, Mounts.BlanketSlot), "„Alles nehmen“ und Sortieren lassen sie liegen");
-        Assert.Equal(Mounts.LanternSlot + 1, ContainerRules.SlotCount(ContainerKind.SaddleBags), "Decke, Medaillon, Sitz und Laterne hinter der Ladung");
+        Assert.Equal(Mounts.LeftHolder + 1, ContainerRules.SlotCount(ContainerKind.SaddleBags), "Decke, Medaillon, Sitz, Laterne und die Halter hinter der Ladung");
     }
 
     [Test]

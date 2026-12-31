@@ -24,10 +24,10 @@ public static partial class Lexicon
         foreach (ushort id in fuels)
             fuelRows.Add($"{NameOf(id)}|{FireRules.FuelSeconds(id):0}|{Heat.FuelTemperature(id):0}");
         var cookRows = new List<string> { "Aus|wird|ab °C|Sekunden je Stück" };
-        foreach (ushort id in new[]
-                 {
-                     ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawFillet, ItemIds.Egg, ItemIds.Wheat, ItemIds.Dough, ItemIds.Lime, ItemIds.Flint,
-                 })
+        foreach (ushort id in (ushort[])
+                 [
+                     ItemIds.RawMeat, ItemIds.RawPoultry, ItemIds.RawFillet, .. Content.RoastFishes.Examples, ItemIds.Egg, ItemIds.Wheat, ItemIds.Dough, ItemIds.Lime, ItemIds.Flint,
+                 ])
         {
             var (output, temperature, seconds) = Cooking.Single(id);
             int per = Cooking.InputPer(id);
@@ -237,13 +237,13 @@ public static partial class Lexicon
         ]);
 
         // ---------------- Kochherde ----------------
-        string[] epochs = ["", "Kupfer", "Bronze", "Eisen", "Mechanik", "Industrie", "Strom"];
+        string[] epochs = ["", "Kupfer", "Bronze", "Eisen", "Mechanik", "Industrie", "Strom", "Moderne"];
         var stoveRows = new List<string> { "Herd|Epoche|Töpfe|Glut (Spielstunden)" };
         stoveRows.AddRange(Stoves.Kinds.Select(k => $"{k.Name}|{epochs[k.Epoch]}|{k.Pots}|{(k.HasFire ? $"{k.EmberHours:0}" : "–")}"));
 
         yield return new LexiconPage("guide:kochherde", Fire, "Kochherde",
         [
-            P.Text("Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Schneller ist keiner: Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle. Gebacken wird nur im Lehmbackofen."),
+            P.Text("Ab der Kupferzeit gibt es je Epoche einen Herd. Jeder kann etwas Neues und behält, was die Vorgänger konnten. Tempo und Portionen (bis 6 je Topf) sind wie an der Feuerstelle, nur der Induktionsherd kocht doppelt so schnell. Gebacken wird nur im Lehmbackofen."),
             P.Table([.. stoveRows]),
             P.List(
                 $"{Stoves.Kinds[0].Name}: Brennstoff hält {Stoves.Kinds[0].FuelLasts:0.#}-mal so lange wie in der Feuerstelle.",
@@ -251,12 +251,13 @@ public static partial class Lexicon
                 $"{Stoves.Kinds[2].Name}: geschlossen, Regen löscht ihn nicht, die Glut hält das Essen warm, und er wärmt das ganze Haus.",
                 $"{Stoves.Kinds[3].Name}: kocht an einer Welle von allein aus der Kiste daneben.",
                 $"{Stoves.Kinds[4].Name}: kein eigenes Feuer; Hitze und Antrieb kommen als Dampf aus der Dampfmaschine.",
-                $"{Stoves.Kinds[5].Name}: kein Feuer, kein Brennstoff und kein Rohr; ein Kabel genügt."),
+                $"{Stoves.Kinds[5].Name}: kein Feuer, kein Brennstoff und kein Rohr; ein Kabel genügt.",
+                $"{Stoves.Kinds[6].Name}: sofort heiß, {Stoves.Kinds[6].CookSpeed:0}-mal so schnell, holt aus Vorräten bis {Stoves.Kinds[6].PantryReach} Blöcke weit und hält Fertiges warm und frisch, solange Strom anliegt."),
             P.Recipes([.. Stoves.Kinds.Select(k => k.First)]),
             P.Heading("Aufstellen und heizen"),
             P.List(
                 "Auf festen Boden setzen; die Vorderseite zeigt zu dir. Rechtsklick öffnet. Abbauen gibt Herd und Inhalt.",
-                "Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd und Elektroherd).",
+                "Brennstoff in „Brennstoff“, dann mit Feuerbohrer oder Fackel in der Hand 3 Sekunden die rechte Taste halten (nicht bei Dampfherd, Elektroherd und Induktionsherd).",
                 "Er nimmt Stück für Stück aus dem Feld. Ohne etwas zum Garen und fast heiß brennt er viermal langsamer.",
                 "Umschalt + Rechtsklick von außen legt ein Stück Brennstoff oder ein Stück zum Braten hinein.",
                 "Nach dem Ausgehen bleibt Glut: Neuer Brennstoff fängt von selbst Feuer. Man sieht sie nur im Fenster.",
@@ -272,18 +273,18 @@ public static partial class Lexicon
             P.List(
                 $"Bratenwender: die Welle an die Rückseite oder eine Seite (nicht vorn), er braucht {Mechanics.Demand(Stoves.Kinds[3].First)} Kraft. Ohne Kraft bedienst du ihn wie den gemauerten Herd.",
                 $"Dampfherd: Wasserrohre von seiner Rückseite zum Speisewasserstutzen einer Dampfmaschine führen (oder ihn direkt daran stellen). Brennt sie und hat Wasser, ist er {Stoves.SteamTemperature:0} °C heiß und braucht weder Feuer noch Welle.",
-                $"Elektroherd: ein Kabel an eine Seite. Er braucht {Electrics.StoveWattsPerPot:0} W je Topf, der kocht."),
+                $"Elektroherd: ein Kabel an eine Seite. Er braucht {Electrics.StoveWattsPerPot:0} W je Topf, der kocht, der Induktionsherd {Stoves.Kinds[6].WattsPerPot:0} W, dafür nur halb so lange."),
             P.Heading("Von allein aus der Kiste"),
             P.List(
                 "Truhe, Vorratsgefäß, Trichter oder Legenest direkt an einer der sechs Seiten.",
-                $"Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {Stoves.PantryReach} Blöcke weit.",
+                $"Der Elektroherd braucht keine Kiste an der Seite: Er kocht mit Strom aus allen Truhen, Vorratsgefäßen, Kühlschränken und Gefriertruhen bis {Stoves.PantryReach} Blöcke weit, der Induktionsherd bis {Stoves.Kinds[6].PantryReach}.",
                 "Koche einmal selbst. Danach merkt er sich je Topf Zutaten und Mengen, beim Feld „Garen“ das Bratgut.",
                 "Er stellt die fertige Mahlzeit in die Kiste und holt leeren Kochtopf und Zutaten wieder heraus. Leg also leere Töpfe mit hinein.",
                 "Der Bratenwender holt sich auch Brennstoff (heiß genug für das Gargut). Ist er ganz aus, zünde ihn einmal an.",
                 "Fehlt etwas, wartet er; das Fenster sagt, worauf. Nimmst du Topf oder Bratgut selbst aus „Garen“, vergisst er es."),
             P.See("guide:feuerstelle", "guide:kochtopf", "guide:backofen", "guide:raeder", "guide:dampf", "guide:strom", "guide:wetter"),
         ],
-        [.. Variants(BlockIds.StoveFrom, BlockIds.StoveEnd - BlockIds.StoveFrom), .. Variants(BlockIds.ElectricStove, Stoves.Kinds[5].Variants)]);
+        [.. Variants(BlockIds.StoveFrom, BlockIds.StoveEnd - BlockIds.StoveFrom), .. Variants(BlockIds.ElectricStove, Stoves.Kinds[5].Variants), .. Variants(Content.EpochIds.Induction, Stoves.Kinds[6].Variants)]);
 
         // ---------------- Backofen ----------------
         string toppings = string.Join(", ", ItemRegistry.All.Where(d => Sandwiches.IsTopping(d.Id)).Select(d => d.Name));
@@ -441,6 +442,7 @@ public static partial class Lexicon
                 $"Saft wird nach {Drinks.WineHours / 24:0} Tagen Wein.",
                 $"Keimkorn: 1 Liter Wasser je 4 Körner (Dinkel, Roggen, Reis oder Amaranth), {Barrels.After(Barrels.SproutHours)} sind sie gekeimt. Im heißen Backofen wird daraus Malz (bis {Baking.GrainPerSpot} je Platz).",
                 $"Würze: 1 Malz je Liter Wasser, alles auf einmal, fertig {Barrels.After(Barrels.MashHours)}. Nach weiteren {Drinks.AleHours / 24:0} Tagen werden aus {Drinks.AleLiters} Litern Würze 1 Liter Bier.",
+                $"Maische: Dinkel-, Roggen-, Reis-, Amaranth- oder Maniokmehl statt Malz, 1 je Liter Wasser. Sie gärt ebenso lange und ebenso knapp, jede zu ihrer eigenen Sorte.",
                 $"Honig aus der Presse wird nach {Drinks.MeadHours / 24:0} Tagen 1 : 1 zu Met.",
                 $"Mindestens {Dairy.CurdLiters} Liter Milch mit einem Stück Eingelegtem geben nach {Dairy.CurdHours:0} Stunden {Dairy.QuarkPerBatch} Quark.",
                 $"Heilmittel: Wodka mit {HealingTinctures.HerbsPerLiter} Schafgarbe oder Lavendel je Liter wird {Barrels.After(HealingTinctures.SteepHours)} zu Kräutertinktur, aus 1 Liter werden {HealingTinctures.YieldPerLiter} (darum fasst das Fass nur {Barrels.CapacityOf(ItemIds.VodkaLiquid)} Liter Wodka). "
@@ -451,12 +453,12 @@ public static partial class Lexicon
             P.Heading("Destille"),
             P.Recipes(BlockIds.Still),
             P.List(
-                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier oder Obstwein in den Kessel, Wasser in das Kühlfass.",
-                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka; ohne Kühlwasser nur halb so viel.",
+                "Auf eine Feuerstelle setzen. Rechtsklick mit Eimer: Bier, Obstwein oder Met in den Kessel, Wasser in das Kühlfass.",
+                $"Solange das Feuer darunter brennt, destilliert sie: {Distilling.SecondsPerLiter:0} Sekunden je Liter. {Distilling.BeerPerSpirit} Liter geben 1 Liter: Bier Wodka, ein Obstwein seinen Obstbrand, Brotfruchtwein Brotfruchtwodka, Met Metbrand und jedes Mehlbier seinen eigenen Brand; ohne Kühlwasser nur halb so viel.",
                 "Im Kessel und in der Vorlage steht immer nur eine Sorte. Für eine andere erst leeren.",
                 "Mit Becher oder leerem Eimer holst du den Brand heraus. Rechtsklick mit leerer Hand zeigt den Stand."),
             P.Heading("Alkohol"),
-            P.Text($"Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {Vitals.SoberSeconds / 60:0} Minuten. Wodka und Obstbrände sind stärker und nähren nicht, Met gibt nur Sättigung."),
+            P.Text($"Alkohol steigt zu Kopf, die Sicht schwankt. Er verfliegt in bis zu {Vitals.SoberSeconds / 60:0} Minuten. Wodka und andere Brände sind stärker und nähren nicht, Met gibt nur Sättigung."),
             P.See("guide:bienen", "guide:heilen", "guide:ackerbau", "guide:herden", "guide:backofen", "guide:bauen", "guide:vorraete"),
         ],
         [

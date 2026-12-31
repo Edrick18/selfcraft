@@ -12,6 +12,9 @@ public static class Casting
 {
     public const int UnitsPerNugget = 5, UnitsPerIngot = 100;
 
+    /// <summary>So viel Metallbruch bleibt, wenn eine Form mit so viel flüssigem Metall zerspringt: 70 bis 80 % der Menge, der Rest ist verloren.</summary>
+    public static int BitsAfterShatter(int units, double roll) => (int)(units * (0.7 + 0.1 * roll) / UnitsPerNugget);
+
     /// <summary>So viele Brocken passen in jedes der vier Felder des Tiegels (Vintage Story: 128; im Gepäck stapeln sie bis 64).</summary>
     public const int NuggetsPerSlot = 128;
 
@@ -65,6 +68,8 @@ public static class Casting
         if (Content.FurnishPack.MeltUnits(s.Id, out metal) is var stones and > 0) return stones; // Paket Furnish: Spielsteine
         if (MachiningItems.MeltUnits(s.Id, out metal) is var brass and > 0) return brass; // Werkzeugmaschinen: Messing und Späne
         if (OreMetals.MeltUnits(s.Id, out metal) is var ore and > 0) return ore; // Paket Erze: Silber, Nickel und die Legierungsbarren
+        if (MetalItems.MeltUnits(s.Id, out metal) is var scrap and > 0) return scrap; // Gruppe Metall: Bruch, Blech und Teile
+        metal = Metal.Copper;
         // Klumpen und Kristallerz fehlen hier mit Absicht: erst zerschlagen (OreLumps)
         if (Metals.IngotMetal(s.Id) is { } m && (m == Metal.Tin || Metals.Castable(m)))
         {

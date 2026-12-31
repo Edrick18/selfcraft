@@ -71,7 +71,7 @@ public static partial class Models
     private static void PlateHelm(ArmorFormBuilder b, int m, int style = -1, bool collar = true)
     {
         int pl = F.Plate + m, br = F.Bright + m, sd = F.Shadow + m;
-        switch (style < 0 ? m : style)
+        switch (style < 0 ? AfStyle(m) : style)
         {
             case 0: // Kupferzeit: getriebene Kappe mit genietetem Rand und Wangenklappen
                 OpenCap(b, pl, sd, 3.7f, cap: false);

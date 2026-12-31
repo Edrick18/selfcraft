@@ -181,6 +181,8 @@ Auf dem {0} lässt sich {1} nicht schmieden, dafür braucht es {2}.
 	{1} cannot be forged on the {0}. For that you need {2}.
 Auf der Mitte ist kein Platz mehr.
 	There is no room left in the middle.
+Auf der Rolle ist schon anderes Lot.
+	There is already other solder on the roll.
 Auf der Weiche steht ein Zug.
 	A train is standing on the switch.
 Auf welchem Bildschirm das Spiel steht.
@@ -567,6 +569,9 @@ Der Radleuchter ist voll.
 	The chandelier is full.
 Der Rennofen braucht Holzkohle, Koks, Steinkohle oder Anthrazit.
 	The bloomery needs charcoal, coke, hard coal or anthracite.
+# {0} MetalItems.BitsPerIngot
+Der Rennofen braucht {0} Stück Metallbruch derselben Sorte.
+	The bloomery needs {0} metal bits of the same kind.
 Der Rüstungsständer braucht zwei freie Blöcke übereinander.
 	The armor stand needs two free blocks, one above the other.
 Der Schacht ist versperrt.
@@ -1275,8 +1280,8 @@ immer dieselbe Stelle
 	always the same place
 in den Flammen umgekommen
 	died in the flames
-In den Kessel kommen Bier und Obstwein, ins Kühlfass Wasser.
-	Beer and fruit wine go into the kettle, water into the cooling barrel.
+In den Kessel kommen Bier, Obstwein und Met, ins Kühlfass Wasser.
+	Beer, fruit wine and mead go into the kettle, water into the cooling barrel.
 In den Waben ist kein Platz.
 	There is no room in the combs.
 In der Dampfmaschine liegt kein Brennstoff.
@@ -1883,10 +1888,6 @@ Pause noch {0}
 	still resting for {0}
 Pfeil hoch
 	Up arrow
-Pfeil links
-	Left arrow
-Pfeil rechts
-	Right arrow
 Pfeil runter
 	Down arrow
 Platz wechseln
@@ -2323,6 +2324,8 @@ Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
 	From north to south. The world lies around its centre; beyond it there is nothing.
 Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
 	From west to east. The world lies around its centre; beyond it there is nothing.
+Vor der Düse steht kein Ofen.
+	There is no furnace in front of the nozzle.
 Vor der Wand ist kein Boden.
 	There is no ground in front of the wall.
 Vor der Wand ist kein Platz.
@@ -2386,6 +2389,8 @@ Was liegen bleibt, wenn du stirbst.
 	What stays behind when you die.
 Was lose ist, rutscht nach, wenn du darunter gräbst.
 	Loose ground slides down when you dig beneath it.
+Wasser auf flüssigem Metall: Die Gussform ist zersprungen.
+	Water on liquid metal: the mold has shattered.
 Wasser fehlt
 	Water is missing
 # {0} Litres(w.Supply), {1} Litres(w.Demand)
@@ -2631,6 +2636,8 @@ Zum Schmieden brauchst du einen Hammer aus Metall.
 	You need a metal hammer for forging.
 Zum Stampfen braucht man die leere Hand.
 	Churning takes an empty hand.
+Zum Treten braucht man die leere Hand.
+	You need an empty hand to work the bellows.
 Zum Verbinden brauchst du Nähzeug.
 	You need a sewing kit to join them.
 Zwei Portionen Obst reichen.

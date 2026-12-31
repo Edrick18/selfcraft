@@ -113,7 +113,8 @@ public static class Electrics
     // ---------------- Kennungen ----------------
 
     public static bool Is(ushort id) => id >= BlockIds.ElectricFrom && id < BlockIds.ElectricEnd || Overheads.Is(id) || Constructs.IsInWall(id)
-        || Modern.PartOf(id) != ElectricPart.None || Content.Explore.ExploreIds.IsPowered(id);
+        || Modern.PartOf(id) != ElectricPart.None || Content.Explore.ExploreIds.IsPowered(id)
+        || Content.HouseIds.IsPowered(id) || ElectricLamps.IsSwitchedOff(id) || Content.EpochIds.IsStove(id);
 
     /// <summary>
     /// Was das Stromnetz an dieser Stelle sieht: den Block, oder das Kabel im Konstruktionsblock, der dort offen oder verkleidet steht
@@ -132,6 +133,9 @@ public static class Electrics
     {
         _ when Constructs.IsInWall(id) => ElectricPart.Duct,
         _ when Content.Explore.ExploreIds.IsPowered(id) => ElectricPart.Device, // der reparierte Versetzer (Content/Explore)
+        _ when Content.HouseIds.IsPowered(id) => ElectricPart.Device, // Geräte und Lampen des Pakets House
+        _ when ElectricLamps.IsSwitchedOff(id) => ElectricPart.Lamp,
+        _ when Content.EpochIds.IsStove(id) => ElectricPart.Stove, // Induktionsherd (Content/Epochs)
         >= BlockIds.ModernFrom => Modern.PartOf(id),
         >= BlockIds.PowerPole and < BlockIds.Insulator => ElectricPart.Pole,
         >= BlockIds.Insulator and < BlockIds.OverheadEnd => ElectricPart.Insulator,
@@ -164,6 +168,7 @@ public static class Electrics
     {
         _ when Modern.Is(id) => Modern.ItemOf(id), // auch ohne Strom: Was an der Wand hängt, fällt über CheckElectricHold herunter
         _ when Content.Explore.ExploreIds.IsVersetzer(id) => id, // unzerstörbar, fällt nie herunter (Content/Explore)
+        _ when Content.HouseIds.Is(id) => Content.HouseIds.ItemOf(id),
         ElectricPart.None => id,
         ElectricPart.Cable => Cables.ItemOf(id),
         ElectricPart.Duct => BlockIds.CableDuct,
@@ -177,7 +182,7 @@ public static class Electrics
         ElectricPart.Fridge => BlockIds.Fridge,
         ElectricPart.Charger => BlockIds.Charger,
         ElectricPart.RadioBoard => BlockIds.RadioBoard,
-        ElectricPart.Stove => BlockIds.ElectricStove,
+        ElectricPart.Stove => Content.EpochIds.IsStove(id) ? Content.EpochIds.Induction : BlockIds.ElectricStove,
         ElectricPart.Pole => BlockIds.PowerPole,
         ElectricPart.Insulator => BlockIds.Insulator,
         _ => ElectricLamps.Of(id)!.First,
@@ -213,6 +218,7 @@ public static class Electrics
         ElectricPart.Switch or ElectricPart.Relay => IsOn(id),
         ElectricPart.Pole or ElectricPart.Insulator or ElectricPart.Transformer or ElectricPart.Rail => true,
         ElectricPart.Solar => true, // eine Reihe Platten braucht nur ein Kabel
+        ElectricPart.Device => Content.HouseIds.Conducts(id), // Leuchtröhren und Lichterketten geben ihn weiter
         _ => false,
     };
 
@@ -249,6 +255,7 @@ public static class Electrics
     public static int MountDir(ushort id) => PartOf(id) switch
     {
         _ when Modern.Is(id) => Modern.Hangs(id) ? PowerNet.FacingDir(Modern.FacingOf(id)) : -1,
+        _ when Content.HouseIds.Is(id) => Content.HouseIds.MountDir(id),
         ElectricPart.Cable => Cables.MountDir(id),
         ElectricPart.Insulator => Overheads.InsulatorMount(id),
         ElectricPart.Switch or ElectricPart.DoorDrive => PowerNet.FacingDir(Facings.Of(id)),

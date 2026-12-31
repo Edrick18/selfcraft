@@ -68,7 +68,8 @@ public static class OverlayItems
     {
         if (PigmentHue(item) > 0) return Offered.GetOrAdd(-1, _ => [.. Overlays.Looks.Where(l => Overlays.IsDrawn(l.Group))]);
         if (ItemRegistry.Tool(item)?.Kind == ToolKind.Chisel) return Offered.GetOrAdd(-2, _ => [.. Overlays.Looks.Where(l => l.Group == OverlayGroup.Relief)]);
-        return !Is(item) ? [] : Offered.GetOrAdd(item >= Plaster0 ? Plaster0 : item, i => [.. Overlays.Looks.Where(l => ItemFor(l) == i)]);
+        return !Is(item) && item != Content.HandIds.LeatherCover && !Content.GardenIds.IsRoadPaint(item) ? []
+            : Offered.GetOrAdd(Content.GardenIds.IsRoadPaint(item) ? Content.GardenIds.WhiteRoadPaint : Is(item) && item >= Plaster0 ? Plaster0 : item, i => [.. Overlays.Looks.Where(l => ItemFor(l) == i)]);
     }
 
     /// <summary>Der Gegenstand, der dieses Muster anbringt (Putz steht für jede Farbe beim weißen); 0 für Malerei und Reliefs.</summary>
@@ -78,6 +79,8 @@ public static class OverlayItems
         OverlayGroup.Paper => PaperScraps,
         OverlayGroup.Rust => Rust,
         OverlayGroup.Tracks => TrackStamp,
+        OverlayGroup.Leather => Content.HandIds.LeatherCover,
+        OverlayGroup.Road => Content.GardenIds.WhiteRoadPaint, // Paket Garden, gelb ebenso
         OverlayGroup.Growth => look.Key[..4] switch { "moss" => Moss, "lich" => Lichen, "mold" => Mold, "dead" => DeadFungi, _ => Barnacles },
         OverlayGroup.Dirt => look.Key[..4] switch { "grim" => Grime, "soil" => Soil, "pebb" => Pebbles, _ => Dust },
         _ => 0,
@@ -85,7 +88,7 @@ public static class OverlayItems
 
     /// <summary>Farbton der Auflage, die dieser Gegenstand mit diesem Muster hinterlässt.</summary>
     public static int HueFor(ushort item, OverlayLook look) =>
-        Overlays.IsDrawn(look.Group) ? PigmentHue(item) : look.Group == OverlayGroup.Plaster ? Overlays.PlasterHue((Dye)(item - Plaster0)) : look.Key == "pebbles_wet" ? Overlays.Damp : Overlays.NoHue;
+        Overlays.IsDrawn(look.Group) ? PigmentHue(item) : look.Group == OverlayGroup.Plaster ? Overlays.PlasterHue((Dye)(item - Plaster0)) : look.Group == OverlayGroup.Road ? item == Content.GardenIds.YellowRoadPaint ? Overlays.PlasterHue(Dye.Yellow) : Overlays.Chalk : look.Key == "pebbles_wet" ? Overlays.Damp : Overlays.NoHue;
 
     /// <summary>Wie viele Stück das Anbringen kostet; Malfarbe nur manchmal eines (<see cref="PigmentUse"/>), Stempel und Meißel keines.</summary>
     public static int Cost(OverlayLook look) => Overlays.IsDrawn(look.Group) || look.Group is OverlayGroup.Tracks or OverlayGroup.Relief ? 0 : look.Cells;
@@ -104,7 +107,7 @@ public static class OverlayItems
     public static ushort Scraped(ushort entry)
     {
         var look = Overlays.LookOf(entry);
-        return look.Group is OverlayGroup.Growth or OverlayGroup.Paper ? ItemFor(look) : (ushort)0;
+        return look.Group is OverlayGroup.Growth or OverlayGroup.Paper or OverlayGroup.Leather ? ItemFor(look) : (ushort)0;
     }
 
     // ---------------- Rezepte ----------------

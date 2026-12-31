@@ -174,7 +174,8 @@ public sealed partial class GameServer
     {
         _ when Modern.Is(id) => ModernWatts(p, id),
         _ when Content.Explore.ExploreIds.IsVersetzer(id) => VersetzerDraw(p, id), // Content/Explore
-        ElectricPart.Lamp => ElectricLamps.Placement(id).Top ? 0 : ElectricLamps.Of(id)!.Watts,
+        _ when Content.HouseIds.IsPowered(id) => HouseWatts(p, id), // Paket House
+        ElectricPart.Lamp => ElectricLamps.Placement(id).Top || ElectricLamps.IsSwitchedOff(id) ? 0 : ElectricLamps.Of(id)!.Watts,
         ElectricPart.Motor => System.Math.Max(Electrics.MotorIdleWatts, _motorWants.GetValueOrDefault(p) * Electrics.MotorWattsPerForce),
         ElectricPart.DoorDrive => Electrics.DoorDriveWatts,
         ElectricPart.Furnace => ElectricFurnaceWatts(p),
@@ -191,7 +192,7 @@ public sealed partial class GameServer
         switch (Electrics.PartOf(id))
         {
             case ElectricPart.Lamp:
-                if (ElectricLamps.Placement(id).Top) break; // schaltet der Fuß
+                if (ElectricLamps.Placement(id).Top || ElectricLamps.IsSwitchedOff(id)) break; // schaltet der Fuß; von Hand aus bleibt aus
                 SetElectric(p, id, share.Enough);
                 if (ElectricLamps.OtherHalf(p, id) is { } head && ElectricLamps.Is(_world.GetBlock(head))) SetElectric(head, _world.GetBlock(head), share.Enough);
                 break;
@@ -207,6 +208,7 @@ public sealed partial class GameServer
             case ElectricPart.Charger: ServeCharger(p, id, share, dt); break;
             case ElectricPart.Stove: ServeElectricStove(p, id, share, dt); break;
             case ElectricPart.Device when Content.Explore.ExploreIds.IsVersetzer(id): ServeVersetzer(p, id, share, dt); break;
+            case ElectricPart.Device when Content.HouseIds.IsPowered(id): ServeHouse(p, id, share, dt); break;
             case ElectricPart.Device: ServeModern(p, id, share, dt); break;
             default: SetElectric(p, id, share.Enough); break; // Funkbrett
         }

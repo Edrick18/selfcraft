@@ -79,6 +79,9 @@ public static partial class TextureAtlas
         [new(0, 128, 101, 77, 0.3), new(11, 98, 76, 58, 0.2), new(20, 138, 103, 74, 0.35)],
         [new(0, 124, 98, 75), new(6.5, 101, 77, 57), new(12.5, 137, 109, 82), new(19, 110, 82, 60), new(26, 130, 97, 70)],
         [new(0, 120, 94, 72, 0.1), new(10, 118, 100, 80, 1), new(16.5, 104, 80, 60, 0.1), new(25, 130, 102, 78, 0.2)],
+        [new(0, 122, 96, 73)], // ohne Lagen (PlainRammed)
+        [new(0, 118, 92, 70), new(3.5, 70, 54, 42), new(6, 126, 99, 76), new(10.5, 76, 58, 44), new(12, 114, 88, 66), new(17.5, 66, 51, 40), new(20.5, 129, 102, 78), new(25, 74, 57, 43), new(27, 116, 90, 68)],
+        [new(0, 124, 97, 74, 0.25), new(10, 66, 51, 40, 0.15), new(17, 132, 103, 77, 0.3), new(26, 78, 60, 46, 0.15)],
     ];
 
     private static readonly Lift[][] LightLifts =
@@ -87,6 +90,9 @@ public static partial class TextureAtlas
         [new(0, 188, 158, 119, 0.3), new(11, 158, 121, 84, 0.2), new(20, 198, 173, 136, 0.35)],
         [new(0, 184, 154, 115), new(6.5, 158, 122, 85), new(12.5, 198, 172, 134), new(19, 166, 130, 92), new(26, 190, 158, 116)],
         [new(0, 182, 151, 113, 0.1), new(10, 172, 152, 124, 1), new(16.5, 160, 126, 90, 0.1), new(25, 192, 164, 125, 0.2)],
+        [new(0, 182, 152, 114)],
+        [new(0, 184, 154, 115), new(3.5, 122, 92, 64), new(6, 194, 166, 127), new(10.5, 130, 98, 68), new(12, 178, 146, 106), new(17.5, 116, 87, 61), new(20.5, 200, 174, 136), new(25, 128, 97, 67), new(27, 182, 150, 111)],
+        [new(0, 188, 158, 119, 0.25), new(10, 118, 89, 62, 0.15), new(17, 196, 170, 131, 0.3), new(26, 134, 102, 71, 0.15)],
     ];
 
     /// <summary>
@@ -97,6 +103,7 @@ public static partial class TextureAtlas
     {
         int px = (int)x, py = (int)y;
         var lifts = (light ? LightLifts : DarkLifts)[(int)layers];
+        if (layers == EarthLayers.FineDark) layers = EarthLayers.Fine; // gleiche Körnung wie die dünnen Lagen
         double bend = layers == EarthLayers.Wavy ? 3.6 : layers == EarthLayers.Fine ? 1.5 : 1.3;
         double v = y + Value(common + (int)layers, x, 0.5, 16) * bend + Value(common + 5 + (int)layers, x, 0.5, 8) * bend * 0.45;
         v += (Hashing.Unit(seed + 9, px, py, 1) - 0.5) * (layers == EarthLayers.Fine ? 1.2 : 0.9); // krümelige Grenzen: Erde, keine Bretter

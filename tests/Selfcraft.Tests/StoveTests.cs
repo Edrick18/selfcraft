@@ -44,25 +44,25 @@ public static class StoveTests
             Assert.True(Enumerable.Range(0, icon.Length / 4).Count(i => icon[i * 4 + 3] >= 128) > 15, $"{kind.Name}: Symbol");
             Assert.True(Models.Item(kind.First).VertexCount > 0 && ItemCatalog.Source(kind.First).Contains("Rechtsklick"), $"{kind.Name}: Gegenstand mit Erklärung");
             var recipes = Recipes.All.Where(r => r.Output.Id == kind.First).ToArray();
-            // der Elektroherd steht bei den Rezepten der Epoche Strom
-            Assert.True(recipes.Length == 1 && recipes[0].Id == (kind.Electric ? 1219 : 771 + 2 * kind.Index) && recipes[0].Inputs.All(ItemRegistry.Exists)
+            // der Elektroherd steht bei den Rezepten der Epoche Strom, der Induktionsherd beim Paket Epochs
+            Assert.True(recipes.Length == 1 && recipes[0].Id == (kind.Key == Stoves.InductionKey ? 50022 : kind.Electric ? 1219 : 771 + 2 * kind.Index) && recipes[0].Inputs.All(ItemRegistry.Exists)
                 && Enumerable.Range(0, recipes[0].Inputs.Length).All(i => recipes[0].Amount(i) <= ItemRegistry.MaxStack(recipes[0].Inputs[i])), $"{kind.Name}: Rezept");
         }
         Recipes.CheckDistinct();
         // die ersten fünf lückenlos in der ersten Reihe, der Elektroherd lückenlos bei den Strom-Blöcken in der zweiten
-        Assert.True(ids.SequenceEqual(Enumerable.Range(BlockIds.StoveFrom, BlockIds.StoveEnd - BlockIds.StoveFrom).Concat(Enumerable.Range(BlockIds.ElectricStove, 8)))
+        Assert.True(ids.SequenceEqual(Enumerable.Range(BlockIds.StoveFrom, BlockIds.StoveEnd - BlockIds.StoveFrom).Concat(Enumerable.Range(BlockIds.ElectricStove, 8)).Concat(Enumerable.Range(Selfcraft.Core.Content.EpochIds.Induction, 8)))
             && BlockIds.StoveEnd <= ItemIds.FirstItem, "die Herd-Kennungen sind lückenlos");
 
         // Die Leiter: je Epoche ein Herd, jeder behält, was der vorige kann
-        Assert.True(Stoves.Kinds.Select(k => k.Epoch).SequenceEqual([1, 2, 3, 4, 5, 6]), "sechs Stufen");
-        Assert.True(Stoves.Kinds.All(k => k.FuelLasts == 2 && k.Servings == 6 && k.CookSpeed == 1), "gleiches Tempo, Brennstoff doppelt so lang");
-        Assert.True(Stoves.Kinds.Select(k => k.Pots).SequenceEqual([1, 2, 2, 2, 2, 2]), "zwei Töpfe ab Bronze");
-        Assert.True(Stoves.Kinds.Select(k => k.Closed).SequenceEqual([false, false, true, true, true, true]), "geschlossen ab Eisen");
-        Assert.True(Stoves.Kinds.Select(k => k.HeatsHouse).SequenceEqual([false, false, true, true, true, true]), "Haus ab Eisen");
-        Assert.True(Stoves.Kinds.Select(k => k.Automatic).SequenceEqual([false, false, false, true, true, true]), "von allein ab Mechanik");
-        Assert.True(Stoves.Kinds.Select(k => k.NeedsShaft).SequenceEqual([false, false, false, true, false, false]), "Welle nur am Bratenwender");
-        Assert.True(Stoves.Kinds.Select(k => k.Steam).SequenceEqual([false, false, false, false, true, false]), "Dampf in der Industrie");
-        Assert.True(Stoves.Kinds.Select(k => k.Electric).SequenceEqual([false, false, false, false, false, true]), "Strom zuletzt");
+        Assert.True(Stoves.Kinds.Select(k => k.Epoch).SequenceEqual([1, 2, 3, 4, 5, 6, 7]), "sieben Stufen");
+        Assert.True(Stoves.Kinds.All(k => k.FuelLasts == 2 && k.Servings == 6 && k.CookSpeed == (k.Key == Stoves.InductionKey ? 2 : 1)), "gleiches Tempo bis auf den Induktionsherd, Brennstoff doppelt so lang");
+        Assert.True(Stoves.Kinds.Select(k => k.Pots).SequenceEqual([1, 2, 2, 2, 2, 2, 2]), "zwei Töpfe ab Bronze");
+        Assert.True(Stoves.Kinds.Select(k => k.Closed).SequenceEqual([false, false, true, true, true, true, true]), "geschlossen ab Eisen");
+        Assert.True(Stoves.Kinds.Select(k => k.HeatsHouse).SequenceEqual([false, false, true, true, true, true, true]), "Haus ab Eisen");
+        Assert.True(Stoves.Kinds.Select(k => k.Automatic).SequenceEqual([false, false, false, true, true, true, true]), "von allein ab Mechanik");
+        Assert.True(Stoves.Kinds.Select(k => k.NeedsShaft).SequenceEqual([false, false, false, true, false, false, false]), "Welle nur am Bratenwender");
+        Assert.True(Stoves.Kinds.Select(k => k.Steam).SequenceEqual([false, false, false, false, true, false, false]), "Dampf in der Industrie");
+        Assert.True(Stoves.Kinds.Select(k => k.Electric).SequenceEqual([false, false, false, false, false, true, true]), "Strom zuletzt");
         Assert.True(Stoves.Kinds.All(k => k.HasFire == (k.Epoch <= 4)), "eigenes Feuer bis zur Mechanik");
 
         var jack = Stove("jack_range");

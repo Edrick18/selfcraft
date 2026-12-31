@@ -68,7 +68,7 @@ public static class GroundHeaps
         new(PileShape.Bars, GroundPiles.Bars, 1, 4, [.. System.Enum.GetValues<Metal>().Select(Metals.Ingot).Where(i => i != 0).Distinct(), ItemIds.BlisterSteel, ItemIds.PigIron]),
         new(PileShape.Bricks, 24, 1, 4, ItemIds.RawBrick, ItemIds.Brick, ItemIds.RawFireBrick, ItemIds.FireBrick,
             Content.OreIds.RawRedBrick, Content.OreIds.CreamBrick, Content.OreIds.GrayBrick, Content.OreIds.BlackBrick, Content.OreIds.ClinkerBrick,
-            Content.OreIds.TanBrick, Content.OreIds.OrangeBrick, Content.OreIds.BrownBrick),
+            Content.OreIds.TanBrick, Content.OreIds.OrangeBrick, Content.OreIds.BrownBrick, Content.HouseIds.RawCeramic, Content.HouseIds.Ceramic),
         new(PileShape.Bars, 32, 1, 4, ItemIds.PeatPiece),
         new(PileShape.Boards, 48, 1, 4, [.. Items.Boards.All]),
         new(PileShape.Tiles, 64, 1, 16, [ItemIds.RawRoofTile, ItemIds.RoofTile, ItemIds.WoodShingle, .. Content.DecoRoofIds.All]),
@@ -124,7 +124,7 @@ public static class GroundHeaps
     [
         ItemIds.Flour, ItemIds.Wheat, ItemIds.RoastedGrain, ItemIds.Rye, ItemIds.Amaranth, ItemIds.Rice, ItemIds.SoakedGrain, ItemIds.Malt, ItemIds.FlaxGrain, ItemIds.Soybean, ItemIds.Sunflower,
         ItemIds.Peanut, ItemIds.Hide, .. GroundPiles.Staves,
-        .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.AllMetals.Select(ArmorParts.Platelets),
+        .. ArmorParts.AllMetals.Select(ArmorParts.ChainRings), .. ArmorParts.PlateletMetals.Select(ArmorParts.Platelets),
     ];
 
     private static readonly Dictionary<ushort, PileKind> ByItem = All.SelectMany(h => h.Items.Select(i => (i, h))).ToDictionary(p => p.i, p => p.h);
