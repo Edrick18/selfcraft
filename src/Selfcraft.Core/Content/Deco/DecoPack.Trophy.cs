@@ -213,7 +213,7 @@ public sealed partial class DecoPack
             LexiconPart.Text("Jagdbeute und Waffen, die man nicht mehr braucht, schmücken die Wand."),
             LexiconPart.Heading("Geweihhalterung"),
             LexiconPart.Text("Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, "
-                + "einen Speer, einen Bogen, einen Schild oder einen ausgestopften Fisch."),
+                + "einen Speer, einen Bogen, einen Schild, einen ausgestopften Fisch, die Trophäe eines Tiers oder den Kopf eines Monsters."),
             LexiconPart.List("Mit dem Stück in der Hand anklicken: Es hängt.", "Mit leerer Hand anklicken: Man nimmt es wieder herunter.",
                 "Fällt die Wand, fällt alles herunter."),
             LexiconPart.Recipes(TrophyIds.MountOf(0), TrophyIds.MountOf(1), TrophyIds.MountOf(2)),
@@ -230,7 +230,8 @@ public sealed partial class DecoPack
             LexiconPart.Heading("Ausgestopfte Fische"),
             LexiconPart.Text("Ein roher Fisch zieht 18 Stunden mit einem Liter Boraxlösung im Fass. Danach hält er für immer und behält seine Größe."),
             LexiconPart.List("Er kommt an die Geweihhalterung oder liegt am Boden.", "Ein großer Fang füllt mehr vom Brett als ein kleiner."),
-            LexiconPart.Show([.. Fishes.All.Select(f => TrophyIds.StuffedOf(f.Kind))]));
+            LexiconPart.Show([.. Fishes.All.Select(f => TrophyIds.StuffedOf(f.Kind))]),
+            LexiconPart.See("guide:rassen"));
     }
 
     private string? TrophySource(ushort id) => TrophyIds.IsStuffed(id) ? "Ein roher Fisch mit einem Liter Boraxlösung im Fass." : null;

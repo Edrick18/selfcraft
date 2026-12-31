@@ -23,6 +23,9 @@ public partial class Probe
         steps.Add(("NeueTiere", NewAnimalsLook)); // Probe.Animals2.cs
         steps.Add(("Falter", ButterflyLook));
         steps.Add(("FalterDinge", ButterflyThings));
+        steps.Add(("Gegendmonster", RegionalMonsterLook)); // Probe.NewMonsters.cs
+        steps.Add(("Gegendkampf", RegionalMonsterFights));
+        steps.Add(("Monsterbeute", MonsterLootLook));
     }
 
     private async Task WildlifeLook(GameSession s)

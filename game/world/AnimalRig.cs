@@ -62,6 +62,9 @@ internal sealed partial class AnimalRig
     /// <summary>Zieht es einen Pflug oder Karren? Dann stemmt es sich im Schritt ins Geschirr und fällt auch bei Eile nicht in Galopp.</summary>
     public bool Pulling { get; set; }
 
+    /// <summary>Schaf mit kurzem Vlies: Sein Geschirr sitzt enger.</summary>
+    public bool Shorn { get; private set; }
+
     private const double PullingGait = 3.1; // Gang wie bei diesem Tempo
 
     /// <summary>Größe gegen die Maße der Figur; Junge sind klein.</summary>
@@ -73,9 +76,11 @@ internal sealed partial class AnimalRig
     public static AnimalRig? Create(EntityKind kind, byte variant, byte breed = 0, byte antlers = Selfcraft.Core.Content.Animals.AntlerGrowth.Full)
     {
         if (kind == EntityKind.Sheep) antlers = Selfcraft.Core.Content.Wool.Fleece.Drawn(antlers, variant); // Vlies statt Geweih (Content/Wool)
+        bool shorn = kind == EntityKind.Sheep && (antlers & 7) < Selfcraft.Core.Content.Wool.Fleece.Half;
         bool full = antlers == Selfcraft.Core.Content.Animals.AntlerGrowth.Full;
         if ((full ? AnimalMeshes.Get(kind, variant, breed) : AnimalMeshes.WithoutAntlers(kind, variant, breed)) is not { } entry) return null;
         var rig = new AnimalRig(entry, kind, variant, breed);
+        rig.Shorn = shorn;
         if (!full && AnimalMeshes.Antlers(kind, variant, breed, antlers) is { } sprouts) rig._sprouts = rig.Dress(sprouts);
         return rig;
     }
@@ -144,8 +149,14 @@ internal sealed partial class AnimalRig
         _side = -_side;
     }
 
-    /// <summary>Zuckt unter einem Treffer.</summary>
-    public void Flinch() => _flinch = 0;
+    /// <summary>Zuckt unter einem Treffer. Ein Moorschlund, der gerade mit der Zunge ausholt, klappt dabei das Maul zu: Der Schlag ist abgebrochen.</summary>
+    public void Flinch()
+    {
+        _flinch = 0;
+        if (_entry.Figure.Gait.Strike == StrikeKind.Lash && _strike < _lead) _strike = AnimalMotion.LashLead + 0.45;
+    }
+
+    private bool _tucked;
 
     /// <summary>Beginnt umzufallen, aus der Haltung heraus, in der <paramref name="alive"/> gerade war (es selbst oder das Tier zu diesem Kadaver).</summary>
     public void StartFall(AnimalRig? alive)
@@ -211,7 +222,7 @@ internal sealed partial class AnimalRig
         {
             var q = _pose.RotationOf(joints[i].Joint);
             _skeleton.SetBonePoseRotation(i, new Quaternion(q.X, q.Y, q.Z, q.W));
-            if (joints[i].Joint == Joint.Eyes) _skeleton.SetBonePoseScale(i, AnimalMeshes.ToGodot(_pose.ScaleOf(Joint.Eyes)));
+            if (joints[i].Joint == Joint.Eyes || _pose.Tuck > 0 || _tucked) _skeleton.SetBonePoseScale(i, AnimalMeshes.ToGodot(_pose.ScaleOf(joints[i].Joint)));
             if (joints[i].Parent is null) _skeleton.SetBonePosePosition(i, AnimalMeshes.ToGodot(joints[i].Pivot + _pose.Offset) * _entry.Figure.Scale);
             else if (_pose.ShiftOf(joints[i].Joint) is var shift && shift != _shift[i])
             {
@@ -219,6 +230,7 @@ internal sealed partial class AnimalRig
                 _skeleton.SetBonePosePosition(i, AnimalMeshes.ToGodot(joints[i].Pivot - joints[_entry.Figure.IndexOf(joints[i].Parent!.Value)].Pivot + shift) * _entry.Figure.Scale);
             }
         }
+        _tucked = _pose.Tuck > 0; // der Urnenkriecher zieht seine Glieder ein
         if (_pose.Squash == _squash) return;
         _squash = _pose.Squash;
         _skeleton.Scale = AnimalMeshes.ToGodot(_squash); // der Ursprung liegt am Boden

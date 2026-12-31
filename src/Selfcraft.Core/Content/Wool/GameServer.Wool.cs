@@ -67,7 +67,7 @@ public sealed partial class GameServer
         var (input, output) = (c.Slots[WoolWorks.InSlot], c.Slots[WoolWorks.OutSlot]);
         if (WoolWorks.Takes(kind.Part, held.Id))
         {
-            if (!input.IsEmpty && (input.Id != held.Id || input.Hue != held.Hue)) return Reply(s, "Erst das aufbrauchen, was schon darauf ist.");
+            if (!input.IsEmpty && (input.Id != held.Id || input.Hue != held.Hue || input.Extra != held.Extra)) return Reply(s, "Erst das aufbrauchen, was schon darauf ist.");
             int put = System.Math.Min(sneak ? 1 : held.Count, WoolWorks.MostIn - input.Count);
             if (put <= 0) return Reply(s, "Mehr passt nicht darauf.");
             c.Slots[WoolWorks.InSlot] = held.WithCount(input.Count + put);
@@ -114,7 +114,7 @@ public sealed partial class GameServer
             seconds -= left;
             c.Progress = 0;
             var (input, output) = (c.Slots[WoolWorks.InSlot], c.Slots[WoolWorks.OutSlot]);
-            c.Slots[WoolWorks.OutSlot] = new ItemStack(step.Out, output.Count + step.Gives) { Hue = WoolWorks.HueAfter(step, input) };
+            c.Slots[WoolWorks.OutSlot] = WoolWorks.Made(step, input, output.Count + step.Gives);
             c.Slots[WoolWorks.InSlot] = input.WithCount(input.Count - step.Need);
             if (part is WoolPart.WeightLoom or WoolPart.TreadleLoom or WoolPart.PowerLoom) EmitSound(Sound.WearCloth, c.Pos.Center, 0.6f, 1.1f); // ein Stück Tuch ist fertig
         }
@@ -167,7 +167,7 @@ public sealed partial class GameServer
         if (!_woolWork.Remove(player, out var work) || work.Tool != tool || now - work.Since < step.Seconds - 0.3) return;
         var material = s.Inventory[slot];
         s.Inventory.SetSlot(slot, material.WithCount(material.Count - step.Need));
-        GiveOrDrop(s, new ItemStack(step.Out, 1) { Hue = WoolIds.IsColoured(step.Out) ? material.Hue : (byte)0 }, s.Position + new Vec3d(0, 1, 0), send: false);
+        GiveOrDrop(s, new ItemStack(step.Out, 1, 0, Fleece.HasGrade(step.Out) ? Fleece.GradeOf(material) : 0) { Hue = WoolIds.IsColoured(step.Out) ? material.Hue : (byte)0 }, s.Position + new Vec3d(0, 1, 0), send: false);
         SendInventory(s);
         _woolWork[player] = (tool, now); // wer weiter hält, arbeitet gleich weiter
     }

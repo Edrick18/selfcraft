@@ -36,7 +36,8 @@ public static class FarSeasons
 
     /// <summary>
     /// Was heute oben liegt, für alle Zellen samt Rand in der Reihenfolge von <see cref="FarTile.At"/>. Land: Firn, Schneeschicht oder der Boden der Kachel;
-    /// Wasser: das Eis, 0 wo es offen ist, auch unter überhängenden Ästen; Land unter einer Krone: deren Laub, es trägt in der Ferne keinen Schnee.
+    /// Wasser: das Eis, 0 wo es offen ist, auch unter überhängenden Ästen; Land unter einer Krone: deren Laub, es trägt in der Ferne keinen Schnee, oder was heute auf dem
+    /// Felsbogen oder Dach liegt (<see cref="FarTile.IsSolid"/>).
     /// </summary>
     /// <param name="frost">Stand im Jahr, null in einer Welt ohne Jahreszeiten.</param>
     public static void Today(FarTile tile, SeasonFrost? frost, Span<ushort> top)
@@ -46,8 +47,10 @@ public static class FarSeasons
         for (int i = 0; i < tile.Top.Length; i++)
         {
             bool water = tile.Water[i] > 0;
-            if (tile.Crown[i] > 0 && !water) { top[i] = tile.Leaves[i]; continue; }
-            top[i] = water ? (ushort)0 : tile.Top[i];
+            bool rock = tile.Crown[i] > 0 && FarTile.IsSolid(tile.Leaves[i]); // Fels und Dächer tragen Schnee
+            if (tile.Crown[i] > 0 && !water) top[i] = tile.Leaves[i];
+            else top[i] = water ? (ushort)0 : tile.Top[i];
+            if (tile.Crown[i] > 0 && !water && !rock) continue;
             int code = tile.Frost[i] - 1;
             if (code < 0) continue;
             if (tile.Temperature[i] != last)
@@ -64,7 +67,7 @@ public static class FarSeasons
                 if (ice - cooling < Coldest + (code >> 1) / (Colds - 1.0) * (Mildest - Coldest)) top[i] = (code & 1) != 0 ? BlockIds.SnowyIce : BlockIds.Ice;
                 continue;
             }
-            int h = tile.Ground[i];
+            int h = tile.Ground[i] + (rock ? tile.Crown[i] : 0);
             double above = h - line - ((code >> 8) / (Lines - 1.0) * 2 - 1) * MostOff;
             bool glacier = tile.Top[i] == Content.FloraIds.GlacierIce; // darauf liegt nur eine Schicht Schnee, an den Seiten schaut das Eis heraus
             if (above > 0) top[i] = glacier ? BlockIds.SnowLayer : BlockIds.Firn;

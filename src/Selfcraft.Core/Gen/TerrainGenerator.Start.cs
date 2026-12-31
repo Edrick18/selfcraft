@@ -83,7 +83,7 @@ public sealed partial class TerrainGenerator
                 if (r < mainland && !StartsOnMainland(sx, sz)) continue; // zuerst: auf offener See ist sonst jede Stelle umsonst gerechnet
                 var g = GroundAt(sx, sz);
                 if (g.Height < Sea + 3 || g.Flooded || HasTree(sx, sz, g.Height) || IsCaveMouth(sx, sz) || MayCarryCactus(sx, sz, g.Height) || SpringWithin(sx, sz, StartClear + 8)) continue;
-                if (NeedlesAt(sx, sz) || OverhangNear(sx, sz, StartClear)) continue; // nicht zwischen Felsnadeln und nicht unter einem Überhang
+                if (NeedlesAt(sx, sz) || OverhangNear(sx, sz, StartClear) || SinkholeNear(sx, sz, StartClear)) continue; // nicht zwischen Felsnadeln, nicht unter einem Überhang, nicht am Rand eines Trichters
                 var pos = new BlockPos(sx, g.Height + 1, sz);
                 if (bestValue < 0) (best, bestValue) = (pos, 0); // zur Not die erste Säule an Land
                 if (!MayStart(sx, sz, g.Height) || tried.Exists(t => System.Math.Abs(t.X - sx) < apart && System.Math.Abs(t.Z - sz) < apart)) continue;

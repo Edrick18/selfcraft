@@ -18,6 +18,7 @@ namespace Selfcraft.Game;
 public partial class Probe
 {
     private const int WorldVisits = 6, Settled = 3;
+    private const string MeshPool = "Buffers.Spare";
 
     private sealed record WorldHold(double Private, double Working, double Heap, double Committed, double Engine, double Video, double Objects, double Resources, int Threads, int Handles);
 
@@ -90,6 +91,14 @@ public partial class Probe
             held.Add(now);
             if (round == Settled) _staticSizes = StaticSizes();
             Tell(round, now);
+            // Eine Hintergrundaufgabe darf nach dem Hinausgehen noch zu Ende rechnen und hält die Welt solange fest; danach muss sie frei sein
+            int waited = 0;
+            for (; waited < 20 && refs.Any(r => r.Ref.IsAlive); waited++)
+            {
+                await Seconds(1);
+                HoldNow();
+            }
+            if (waited > 0) Note($"  Die Welt war erst {waited} s später frei");
             var alive = refs.Where(r => r.Ref.IsAlive).Select(r => r.Name).ToArray();
             var lone = LoneNodes();
             if (lone.Count > 0) Fail($"Nach Besuch {round} Knoten ohne Eltern: {CountByType(lone)}");
@@ -103,7 +112,10 @@ public partial class Probe
         if (held.Count == WorldVisits + 1)
         {
             var (settled, last) = (held[Settled], held[^1]);
-            Limit(".NET", settled.Heap, last.Heap, 20, "MB");
+            // Die Puffer der nahen Netze füllen sich über mehrere Besuche bis zu ihrer Zahl (WorldRenderer.MaxUrgentJobs); sie zählen für sich
+            double pool = StaticSizes().GetValueOrDefault(MeshPool) / 1048576.0, before = _staticSizes!.GetValueOrDefault(MeshPool) / 1048576.0;
+            Limit(".NET ohne den Vorrat der Netze", settled.Heap - before, last.Heap - pool, 20, "MB");
+            if (pool > 300) Fail($"Der Vorrat der Netze belegt {pool:0} MB, erlaubt sind 300");
             Limit("Godot", settled.Engine, last.Engine, 10, "MB");
             Limit("Grafik", settled.Video, last.Video, 40, "MB");
             // Der angeforderte Speicher (Private) springt je Lauf zufällig um gut 300 MB hin und her; belegt wächst ohne Leck um 26 bis 74 MB, mit dem Leck vom 24.12.2026 waren es 1000

@@ -39,8 +39,6 @@ immer, wenn sie kein eigenes Feuer hat
 	always, if it has no fire of its own
 nur, während er schlägt
 	only while it is striking
-immer
-	always
 # {0} Steam.RadiatorTarget:0
 wenn der Raum sonst kälter wäre als {0} °C
 	if the room would otherwise be colder than {0} °C

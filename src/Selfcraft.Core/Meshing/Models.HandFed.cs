@@ -19,7 +19,7 @@ public static partial class Models
         {
             if (items[i].IsEmpty) continue;
             var (x, z, turn, lean) = NestSpots[i];
-            Place(list, FoodEgg(items[i].Id == ItemIds.FertileEgg).Select(b => b with { RotY = turn, RotZ = b.RotZ * lean }),
+            Place(list, InBreed(FoodEgg(items[i].Id == ItemIds.FertileEgg), items[i]).Select(b => b with { RotY = turn, RotZ = b.RotZ * lean }),
                 8 + (x - 8) * NestWide - 8 * EggInNest, 1.1f, 8 + (z - 8) * NestWide - 8 * EggInNest, EggInNest);
         }
     }

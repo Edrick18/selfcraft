@@ -6,7 +6,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Gen;
 
 /// <summary>Wie das Lager eines Händlers gebaut ist, je nach Gegend.</summary>
-public enum CampType : byte { Forest, Water, Desert, Cold, Ruin, Plains }
+public enum CampType : byte { Forest, Water, Desert, Cold, Ruin, Plains, Treehouse }
 
 /// <summary>
 /// Das Lager eines Händlers: seine Zelle im Raster (<see cref="TradeGrid"/>), Bauart, Händlerart und der Bau als <see cref="StructurePlan"/>.
@@ -21,8 +21,14 @@ public sealed record TradeCamp(int CellX, int CellZ, CampType Type, TraderKind K
     /// <summary>So weit (Blöcke) reicht der Schutz unter und über die Bodenhöhe.</summary>
     public const int Below = 7, Above = 12;
 
-    /// <summary>So hoch liegt der Boden, auf dem Händler und Tresen stehen, über der Planungshöhe (auf Pfählen eins höher).</summary>
-    public int Floor => Type == CampType.Water ? 2 : 1;
+    /// <summary>So hoch liegt der Boden, auf dem Händler und Tresen stehen, über der Planungshöhe (auf Pfählen eins höher, im Baumhaus auf der Bühne).</summary>
+    public int Floor => Type switch { CampType.Water => 2, CampType.Treehouse => CampBuilds.Lift + 1, _ => 1 };
+
+    /// <summary>Höhe, auf der man vor dem Lager steht, über der Planungshöhe.</summary>
+    public int FloorOnLand => Type == CampType.Treehouse ? 1 : Floor;
+
+    /// <summary>So weit reicht der Schutz über die Bodenhöhe: beim Baumhaus bis über die Krone.</summary>
+    public int Top => Type == CampType.Treehouse ? CampBuilds.TreehouseTop : Above;
 
     public int X => Plan.X;
     public int Z => Plan.Z;
@@ -57,7 +63,7 @@ public sealed record TradeCamp(int CellX, int CellZ, CampType Type, TraderKind K
 
     /// <summary>Liegt der Block im geschützten Bereich des Lagers?</summary>
     public bool Contains(BlockPos p) =>
-        System.Math.Abs(p.X - X) <= Radius && System.Math.Abs(p.Z - Z) <= Radius && p.Y >= GroundY - Below && p.Y <= GroundY + Above;
+        System.Math.Abs(p.X - X) <= Radius && System.Math.Abs(p.Z - Z) <= Radius && p.Y >= GroundY - Below && p.Y <= GroundY + Top;
 
     /// <summary>Kennzeichen für Nachrichten und Spielstand: die Zelle.</summary>
     public (int, int) Cell => (CellX, CellZ);
@@ -76,6 +82,7 @@ public static partial class CampBuilds
     [
         Make(CampType.Forest, Forest), Make(CampType.Water, Water), Make(CampType.Desert, Desert),
         Make(CampType.Cold, Cold), Make(CampType.Ruin, Ruin), Make(CampType.Plains, Plains),
+        MakeTree(OakHouse),
     ];
 
     private static StructureDef Make(CampType type, Action<StructureContext> build) =>

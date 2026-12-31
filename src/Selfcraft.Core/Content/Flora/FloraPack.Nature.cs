@@ -17,5 +17,5 @@ public sealed partial class FloraPack
     /// <summary>Die Texte der Gruppe Natur stehen für sich, ohne „Fundort:“.</summary>
     public override bool Explains(ushort id) => NatureItems.Help(id) is not null || MeadowItems.Help(id) is not null || DeadWoodItems.Help(id) is not null;
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => id == NatureItems.Bracelet ? Models.JewelForm(DecoJewels.Coral) : NatureItems.Is(id) ? Models.NatureItemForm(id) : Models.MeadowItemForm(id);
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => id == NatureItems.Bracelet ? Models.JewelForm(DecoJewels.Coral) : NatureItems.Is(id) ? Models.NatureItemForm(id) : Models.SinkPlantForm(id) ?? Models.MeadowItemForm(id);
 }

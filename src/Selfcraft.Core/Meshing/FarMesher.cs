@@ -70,6 +70,9 @@ public static class FarMesher
 
         /// <summary>Ist unter der Krone Luft? Und so viel Himmelslicht (0–1) kommt dort noch an; 1 unter freiem Himmel.</summary>
         public readonly bool[] Airy = new bool[Row * Row];
+
+        /// <summary>Ist die Krone Fels oder gebaut (<see cref="FarTile.IsSolid"/>)?</summary>
+        public readonly bool[] Solid = new bool[Row * Row];
         public readonly float[] Light = new float[Row * Row];
         public readonly int[] Open = new int[Row * Row];
         /// <summary>Schichten der Wände, die in dieser Reihe noch weitergehen.</summary>
@@ -143,6 +146,7 @@ public static class FarMesher
             // Luft unter der Krone: Sie bleibt mindestens eine Stufe dick
             int bottom = s.Crown[i] && tile.Under[i] > 0 && tile.Key.Level <= FarTile.UnderUntil ? System.Math.Min(Rounded(land + tile.Under[i], leafy), s.Top[i] - leafy) : 0;
             airy |= s.Airy[i] = bottom > root;
+            s.Solid[i] = s.Crown[i] && FarTile.IsSolid(tile.Leaves[i]);
             (s.Ground[i], s.Water[i], s.Block[i], s.Root[i]) = (ground, water, block, System.Math.Max(root, bottom));
         }
         if (tile.Key.Level == 0) Taper(tile, s);
@@ -151,7 +155,7 @@ public static class FarMesher
         for (int x = 0, sum = 0; x < Row; x++)
         {
             int i = z * Row + x;
-            if (s.Crown[i]) sum++;
+            if (s.Crown[i] && !s.Solid[i]) sum++;
             s.Crowns[(z + 1) * (Row + 1) + x + 1] = s.Crowns[z * (Row + 1) + x + 1] + sum;
         }
     }
@@ -232,7 +236,8 @@ public static class FarMesher
         for (int i = 0; i < s.Open.Length; i++) s.Open[i] = System.Math.Min(s.Open[i], System.Math.Min(i % Row > 0 ? s.Open[i - 1] : far, i >= Row ? s.Open[i - Row] : far) + cell);
         for (int i = s.Open.Length - 1; i >= 0; i--) s.Open[i] = System.Math.Min(s.Open[i], System.Math.Min(i % Row < Row - 1 ? s.Open[i + 1] : far, i < s.Open.Length - Row ? s.Open[i + Row] : far) + cell);
         for (int i = 0; i < s.Open.Length; i++)
-            if (s.Airy[i]) s.Light[i] = 1 - (ShadeBase + ShadeDeeper / cell * (System.Math.Min(System.Math.Min((s.Top[i] - s.Root[i]) * BlockDef.LeafOpacity, s.Open[i]), 12) - 1)) / 15f;
+            if (s.Airy[i] && s.Solid[i]) s.Light[i] = 1 - System.Math.Min(System.Math.Max(s.Open[i] - cell / 2, 1), 12) / 15f; // durch Fels kommt nichts, nur von der Seite
+            else if (s.Airy[i]) s.Light[i] = 1 - (ShadeBase + ShadeDeeper / cell * (System.Math.Min(System.Math.Min((s.Top[i] - s.Root[i]) * BlockDef.LeafOpacity, s.Open[i]), 12) - 1)) / 15f;
     }
 
     private const float ShadeBase = 1.4f, ShadeDeeper = 0.6f;
@@ -277,18 +282,21 @@ public static class FarMesher
             ref var look = ref s.Looks[at];
             if (what == Flat.CrownBottom)
             {
-                Paint(tile, s, i, cx, cz, tile.Leaves[i], top: false, out look);
+                PaintCrown(tile, s, i, cx, cz, out look);
                 look.Sky = s.Light[i];
                 if (look.Kind == SideLook.Leaves) look.Shade = LeafUnder;
                 continue;
             }
             // Schnee auf der Krone lässt den Boden darunter frei
-            Paint(tile, s, i, cx, cz, what == Flat.CrownTop ? s.Block[i] != BlockIds.SnowLayer ? tile.Leaves[i] : s.Block[i] : crown && tile.Water[i] == 0 ? tile.Top[i] : s.Block[i], top: true, out look);
+            bool rock = s.Solid[i];
+            Paint(tile, s, i, cx, cz, what == Flat.CrownTop ? s.Block[i] != BlockIds.SnowLayer && !(rock && s.Block[i] == BlockIds.Firn) || tile.Water[i] > 0 ? tile.Leaves[i] : s.Block[i] : crown && tile.Water[i] == 0 ? tile.Top[i] : s.Block[i],
+                top: true, out look, y: rock && what == Flat.CrownTop ? s.Top[i] : -1);
             if (what == Flat.Ground) look.Sky *= s.Light[i];
+            else if (rock) look.Sky = 1; // auch über Wasser
             // Was höher steht, verdunkelt den Fuß: So viele Stufen, wie der Hang auf der Breite der Zelle hat, liegen in Wirklichkeit in ihr
             float rise = 0;
             foreach (int n in (ReadOnlySpan<int>)[i - 1, i + 1, i - Row, i + Row]) rise += System.Math.Clamp(heights[n] - heights[i], 0, cell) / (float)cell;
-            look.Shade = (crown ? LeafTop : 1) * (1 - StepShade * System.Math.Min(rise, 1.5f));
+            look.Shade = (crown && !rock ? LeafTop : 1) * (1 - StepShade * System.Math.Min(rise, 1.5f));
         }
         for (int cz = 0; cz < N; cz++)
         for (int cx = 0; cx < N; cx++)
@@ -500,7 +508,7 @@ public static class FarMesher
         var (cx, cz) = dx != 0 ? (line, along) : (along, line);
         int i = FarTile.At(cx, cz), n = FarTile.At(cx + dx, cz + dz), cell = tile.Key.Cell;
         Look look;
-        if (leafy) Paint(tile, s, i, cx, cz, tile.Leaves[i], top: false, out look);
+        if (leafy) PaintCrown(tile, s, i, cx, cz, out look);
         else
         {
             var kind = SideOf(tile, s, i, n, cell);
@@ -655,6 +663,13 @@ public static class FarMesher
         }
         if ((top || bank) && s.Water[i] == 0 && id != BlockIds.SnowLayer && BlockIds.IsLandCover(id)) look.Growth = Growth(tile, s, i, cell, id) / (top ? 1 : 2);
         look.Mark = Orientations[look.Tile] switch { 0 or 4 => MarkFixed, 2 or 5 => MarkTurns, _ => MarkMirrors };
+    }
+
+    /// <summary>Eine Krone von der Seite oder von unten: Laub, oder was an einem Felsbogen oder Dach dort sitzt.</summary>
+    private static void PaintCrown(FarTile tile, Scratch s, int i, int cx, int cz, out Look look)
+    {
+        Paint(tile, s, i, cx, cz, s.Solid[i] ? tile.Flank[i] : tile.Leaves[i], top: false, out look, y: s.Solid[i] ? s.Root[i] : -1);
+        if (s.Solid[i]) look.Sky = 1;
     }
 
     private static int Code(FarTile tile, int i, bool leaves, int level) =>

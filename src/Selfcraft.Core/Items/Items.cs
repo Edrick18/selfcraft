@@ -824,8 +824,8 @@ public static class ItemRegistry
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
 
-    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649, dazu Content/Late).</summary>
-    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FieldItems.Defs(), .. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs(), .. DeadWoodItems.Defs(), .. Content.Riding.Curbs.Defs(), .. Content.LateItems.Defs()];
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649, dazu Content/Late, Beute der Monster 29800–29879).</summary>
+    private static IEnumerable<ItemDef> CoreSecondRow() => [.. FieldItems.Defs(), .. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs(), .. DeadWoodItems.Defs(), .. Content.Riding.Curbs.Defs(), .. Content.LateItems.Defs(), .. MonsterLoot.Defs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
     {

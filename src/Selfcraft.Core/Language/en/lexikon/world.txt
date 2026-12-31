@@ -54,14 +54,10 @@ Welche Zone wo liegt, hängt von Wärme und Regen ab. Nach Süden wird es wärme
 	Which zone lies where depends on heat and rain. It gets warmer to the south and colder to the north, and mountains are colder than valleys.
 Was du dort findest
 	What you find there
-Heide
-	Heath
 lila Heidekraut, Ginster, heller Sand
 	purple heather, broom, pale sand
 Stöcke vom Ginster, Schafe; der Boden ist karg
 	sticks from broom, sheep; the soil is poor
-Savanne
-	Savanna
 hohes gelbes Gras, rissige Erde, einzelne Akazien
 	tall yellow grass, cracked earth, scattered acacias
 viel Trockengras, wenig Holz

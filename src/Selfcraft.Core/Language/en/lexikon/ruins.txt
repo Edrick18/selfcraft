@@ -19,6 +19,9 @@ im Dunkeln (Licht höchstens {0}), bei Tag und bei Nacht
 	in the dark (light {0} at most), by day and by night
 im Freien, nachts
 	outdoors, at night
+# {0} RegionalMonsters.FirstDay(EntityKind.Urnback) + 1
+manchmal statt eines Klüftlings oder Schlickgängers, frühestens am {0}. Tag
+	sometimes instead of a Cragling or Mire walker, day {0} at the earliest
 im Freien, in Bauwerken der Stein- und Kupferzeit
 	outdoors, in Stone Age and Copper Age structures
 Bewohner

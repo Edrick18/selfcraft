@@ -54,6 +54,7 @@ public static partial class Lexicon
         [
             (EntityKind.Crawler, $"im Dunkeln (Licht höchstens {StructureLife.DarkLight}), bei Tag und bei Nacht"),
             (EntityKind.Mudwalker, "im Freien, nachts"),
+            (EntityKind.Urnback, $"manchmal statt eines Klüftlings oder Schlickgängers, frühestens am {RegionalMonsters.FirstDay(EntityKind.Urnback) + 1}. Tag"),
             (EntityKind.Wolf, "im Freien, in Bauwerken der Stein- und Kupferzeit"),
         ];
         var residentRows = new List<string> { "Bewohner|Er erscheint|Greift an mit|Am leichtesten zu verwunden mit" };

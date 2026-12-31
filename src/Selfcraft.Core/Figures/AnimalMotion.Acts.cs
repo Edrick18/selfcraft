@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Selfcraft.Core.Figures;
 
 /// <summary>Womit ein Wesen zuschlägt: Biss, Kopfstoß, Geweih, Hauer, Hörner nach dem Aufbäumen, Pranke; Schlammarm, Steinkrallen; Hörner von unten (Rind); Dorn, Sprung mit Biss, Stampfen; Tritt mit dem Vorderlauf (Hirsche ohne Geweih).</summary>
-public enum StrikeKind : byte { None, Bite, Butt, Gore, Hook, Rear, Paw, Slam, Hack, Toss, Spit, Pounce, Quake, Snap, Stab, Kick }
+public enum StrikeKind : byte { None, Bite, Butt, Gore, Hook, Rear, Paw, Slam, Hack, Toss, Spit, Pounce, Quake, Snap, Stab, Kick, Lash, Heave, Lance, Flail, Gulp, Snip }
 
 /// <summary>Angriff, Zucken bei Treffern und Umfallen beim Tod. Längen in Beinlängen des Tiers.</summary>
 public static partial class AnimalMotion
@@ -28,6 +28,12 @@ public static partial class AnimalMotion
     {
         StrikeKind.Spit => (SpitLead, SpitSeconds),
         StrikeKind.Quake => (QuakeLead, QuakeSeconds),
+        StrikeKind.Lash => (LashLead, LashSeconds), // die Monster der Gegenden (AnimalMotion.NewMonsters.cs)
+        StrikeKind.Heave => (HeaveLead, HeaveSeconds),
+        StrikeKind.Lance => (LanceLead, LanceSeconds),
+        StrikeKind.Flail => (FlailLead, FlailSeconds),
+        StrikeKind.Gulp => (GulpLead, GulpSeconds),
+        StrikeKind.Snip => (SnipLead, SnipSeconds),
         _ => (StrikeLead, StrikeSeconds),
     };
 
@@ -94,6 +100,7 @@ public static partial class AnimalMotion
         void Turn(Joint joint, Vector3 atWind, Vector3 atHit) => pose[joint] += atWind * wind + atHit * hit;
         void Stand(float tiltWind, float tiltHit, float liftWind, float liftHit, float aheadWind, float aheadHit, (Joint, Vector2)? paw = null, float rear = 0) =>
             Plant(pose, gait, tiltWind * wind + tiltHit * hit, liftWind * wind + liftHit * hit, aheadWind * wind + aheadHit * hit, weight, paw, rear);
+        if (RegionalStrike(pose, gait, t, wind, hit, weight, side)) return;
         switch (gait.Strike)
         {
             case StrikeKind.Slam: Slam(pose, gait, t, wind, hit, weight, side); return;
@@ -172,7 +179,7 @@ public static partial class AnimalMotion
             pose[Joint.Body] += new Vector3(-0.12f, 0, 0.2f * side) * e; // haben keinen Hals
             return;
         }
-        if (gait.Kind >= GaitKind.Fluke) // zucken mit dem ganzen Leib
+        if (gait.Kind >= GaitKind.Fluke && !IsRegional(gait.Kind)) // zucken mit dem ganzen Leib
         {
             pose[Joint.Body] += new Vector3(0.08f, 0.16f * side, 0.14f * side) * e;
             pose[Joint.Tail] += new Vector3(0, -0.22f * side, 0) * e;
@@ -205,6 +212,7 @@ public static partial class AnimalMotion
         GaitKind.Scurrier => ScatterSeconds,
         GaitKind.Hulk => CollapseSeconds,
         GaitKind.Crab or GaitKind.Frog or GaitKind.Jelly => WaterFallSeconds,
+        GaitKind.Rimestilt or GaitKind.Stumpling or GaitKind.Palegill => 1.1f,
         >= GaitKind.Fluke => 0.9f,
         _ => MathF.Min(1.08f, 0.55f + 0.42f * gait.LegLength * scale), // auch ein Elch liegt nach gut einer Sekunde
     };
@@ -220,6 +228,7 @@ public static partial class AnimalMotion
         {
             pose.Clear();
             p = System.Math.Clamp(p, 0, 1);
+            if (RegionalFall(pose, gait, p)) return 0;
             switch (gait.Kind)
             {
                 case GaitKind.Shambler: Melt(pose, gait, p); break;

@@ -10,16 +10,21 @@ public static partial class AnimalFigures
     /// und Brust und hellem Sattel; Mutterschaf graubraun und schlicht mit kurzem Hals; Lamm hell mit großem Kopf und dicken Beinen.
     /// Das Dickhornschaf auf demselben Bauplan ist schwerer, gleichmäßig hellbraun, ohne Mähne und Sattel, mit großem weißem Spiegel und weißem Maul; der
     /// Widder trägt dicke, eng gerollte Schnecken, das Mutterschaf kurze Säbel.
+    /// Die Hausschafe stehen auf demselben Bauplan, tragen aber immer ihr Vlies: das Merinoschaf cremeweiß mit Halsfalten, die Heidschnucke mit schwarzem Kopf und
+    /// Hörnern bei beiden, das Karakulschaf schwarz mit Hängeohren und Fettschwanz, das Fuchsschaf mit fuchsrotem Kopf und ohne Hörner.
     /// </summary>
     /// <param name="shorn">Frisch geschoren: schmaler und bis auf das kurze Unterhaar kahl (Content/Wool).</param>
     /// <param name="wool">Nur die Wolle in dieser Stufe, an denselben Gelenken; sie kommt über das geschorene Tier.</param>
     private static Figure Sheep(byte variant, byte breed, bool shorn = false, int wool = 0)
     {
         bool ram = variant == Livestock.Male, lamb = Livestock.IsYoung(variant), big = breed == Breeds.Bighorn;
+        bool merino = breed == Breeds.Merino, heath = breed == Breeds.HeathSheep, karakul = breed == Breeds.Karakul, foxy = breed == Breeds.FoxSheep, domestic = Content.Wool.Fleece.Of(breed).Domestic;
+        bool dressed = domestic && !shorn && !lamb && wool == 0; // ein Hausschaf ohne Angabe steht im vollen Vlies da
+        shorn |= dressed;
         var b = new FigureBuilder();
-        var coat = Coat.Rgb(big ? lamb ? 0xA8967D : ram ? 0x7D634A : 0x8D745A : lamb ? 0x9C876C : ram ? 0x66503F : 0x7B6650);
-        var dark = Coat.Rgb(big ? lamb ? 0x7D6A54 : ram ? 0x4B3828 : 0x5C4835 : lamb ? 0x6F5C48 : ram ? 0x2F241D : 0x4B3D31);
-        var pale = Coat.Rgb(big ? 0xE4DDCE : lamb ? 0xD3C9B6 : 0xCBC0AC);
+        var coat = Coat.Rgb(merino ? lamb ? 0xF0E8DA : 0xE6D8C2 : heath ? lamb ? 0x2F2B2A : 0x26221F : karakul ? lamb ? 0x1D1917 : 0x211C1A : foxy ? lamb ? 0x8E4A26 : ram ? 0x8F4C28 : 0x9C5730 : big ? lamb ? 0xA8967D : ram ? 0x7D634A : 0x8D745A : lamb ? 0x9C876C : ram ? 0x66503F : 0x7B6650);
+        var dark = Coat.Rgb(merino ? 0xCDB79C : heath ? 0x161312 : karakul ? 0x120F0E : foxy ? 0x6B3519 : big ? lamb ? 0x7D6A54 : ram ? 0x4B3828 : 0x5C4835 : lamb ? 0x6F5C48 : ram ? 0x2F241D : 0x4B3D31);
+        var pale = Coat.Rgb(merino ? 0xF6EFE3 : heath ? 0x3B3533 : karakul ? 0x2E2725 : foxy ? 0xB06A3C : big ? 0xE4DDCE : lamb ? 0xD3C9B6 : 0xCBC0AC);
         var saddle = Coat.Rgb(0xA89A82);
         float w = big ? ram ? 1.16f : 1.06f : ram ? 1.08f : 1, front = lamb ? 0.075f : 0, rear = lamb ? -0.07f : 0; // das Lamm ist kurz: Beine rücken zusammen
         var skull = lamb ? new Vector3(0, 1.0f, -0.375f) : ram ? new Vector3(0, 1.07f, -0.49f) : new Vector3(0, 1.045f, -0.465f);
@@ -33,7 +38,7 @@ public static partial class AnimalFigures
         LegPivots(b, Joint.BackLeft, new(0.115f, 0.75f, 0.3f + rear), new(0.115f, 0.36f, 0.418f + rear), new(0.115f, 0.09f, 0.373f + rear));
 
         var size = Livestock.Scale(variant) * (float)Breeds.Of(EntityKind.Sheep, breed)!.Size;
-        if (wool > 0) return SheepWool(b, wool, w, ram, big, Coat.Rgb(Content.Wool.Fleece.Of(breed).Rgb), size);
+        if (wool > 0) return SheepWool(b, wool, w, ram, big, Coat.Rgb(Content.Wool.Fleece.Of(breed).Rgb), size, heath);
         var stubble = Coat.Rgb(Content.Wool.Fleece.Of(breed).Stubble);
         if (shorn) w *= 0.93f;
 
@@ -41,6 +46,12 @@ public static partial class AnimalFigures
         Vector3 Hide(Vector3 p, Vector3 n)
         {
             float patch = Coat.Noise(p, 8, 2) - 0.5f;
+            if (domestic && lamb)
+            {
+                // Lammlocken: kleine Wirbel, beim Karakul eng und glänzend
+                float curl = MathF.Sin(p.X * 80 + 6 * patch) * MathF.Sin(p.Y * 80 + 5 * patch) * MathF.Sin(p.Z * 80 + 7 * patch);
+                return Coat.Mix(coat, karakul || heath ? Coat.Rgb(0x5A5350) : pale, Coat.Step(0.1f, 0.6f, curl) * (karakul ? 0.75f : 0.5f)) * (1 + 0.08f * curl);
+            }
             if (shorn) return ShornHide(p, n, stubble);
             var c = Coat.Mix(coat, coat * 1.16f, Coat.Step(0.6f, 1f, n.Y));
             c = Coat.Mix(c, dark, Coat.Step(0.78f, 0.6f, p.Y + 0.07f * patch) * (lamb ? 0.2f : 0.4f)); // zum Bauch hin dunkler
@@ -58,7 +69,7 @@ public static partial class AnimalFigures
         Vector3 Body(Vector3 p, Vector3 n)
         {
             var c = Hide(p, n);
-            if (shorn) return Coat.Pelt(c, p, n, new Vector3(0, -0.6f, 1), 0.45f);
+            if (shorn || domestic) return Coat.Pelt(c, p, n, new Vector3(0, -0.6f, 1), 0.45f);
             float edge = p.Y - (lamb ? 0.605f : 0.575f) - 0.05f * (Coat.Noise(p, 14) - 0.5f);
             if (n.Y < 0.5f && p.Z < 0.44f + end)
             {
@@ -102,9 +113,15 @@ public static partial class AnimalFigures
         }
         else
         {
-            float thick = ram ? big ? 1.36f : 1.22f : 1;
+            float thick = ram ? big ? 1.36f : 1.22f : domestic ? 1.06f : 1;
             b.Beam(Joint.Neck, new(0, 0.785f, -0.25f), new(0, 0.97f, -0.405f), 0.24f * thick, 0.115f, 0.15f * thick, Neck);
             b.Beam(Joint.Neck, new(0, 0.905f, -0.365f), H(0, 0.03f, -0.01f), 0.184f * thick, 0.095f, 0.115f * thick, Neck);
+        }
+        if (merino && !lamb)
+        {
+            // Halsfalten: zwei Hautwülste quer unter der Kehle
+            for (int i = 0; i < 2; i++)
+                b.Box(Joint.Neck, new(0, 0.795f + 0.062f * i, -0.485f - 0.036f * i), new(0.225f - 0.02f * i, 0.04f, 0.07f), Neck, 0.75f);
         }
         if (ram && !big && !shorn)
         {
@@ -116,11 +133,12 @@ public static partial class AnimalFigures
         }
 
         // Kopf: Schädel, schräg abfallende Schnauze mit hellem Maul, dunkle Nase und eigener Kiefer
-        var mask = Coat.Mix(coat, dark, big ? 0.12f : ram ? 0.6f : lamb ? 0.08f : 0.3f);
+        var mask = Coat.Mix(coat, dark, domestic ? 0.15f : big ? 0.12f : ram ? 0.6f : lamb ? 0.08f : 0.3f);
         Vector3 Face(Vector3 p, Vector3 n)
         {
             var q = (p - skull) / k;
             var c = Coat.Mix(mask, dark, Coat.Step(0.4f, 0.9f, n.Y) * 0.4f);
+            if (domestic) return Coat.Pelt(karakul && !lamb ? Coat.Mix(c, Coat.Rgb(0x4A3A30), Coat.Step(0.55f, 0.7f, Coat.Noise(p, 13, 4)) * 0.5f) : c, p, n, new Vector3(0, 0.3f, 1), 0.6f);
             c = Coat.Mix(c, pale, Coat.Step(0.066f, 0.034f, new Vector2(q.Z + 0.1f, q.Y - 0.062f).Length()) * (ram ? 0.35f : 0.5f)); // heller Augenring
             c = Coat.Mix(c, pale, Coat.Step(0.0f, -0.05f, q.Y) * 0.4f);
             return Coat.Pelt(c, p, n, new Vector3(0, 0.3f, 1), 0.6f);
@@ -129,27 +147,39 @@ public static partial class AnimalFigures
         b.Beam(Joint.Head, H(0, 0.04f, 0.045f), H(0, 0.035f, -0.145f), 0.166f * k, 0.075f * k, 0.09f * k, Face); // Schädel
         b.Beam(Joint.Head, H(0, 0.05f, -0.08f), H(0, -0.012f, -0.27f), 0.12f * k, 0.053f * k, 0.06f * k, Face); // Schnauze
         b.Beam(Joint.Head, H(0, 0.004f, -0.235f), H(0, -0.024f, -0.32f), 0.108f * k, 0.042f * k, 0.047f * k, Mouth); // Maul
-        b.Beam(Joint.Head, H(0, 0.002f, -0.3f), H(0, -0.007f, lamb ? -0.342f : -0.329f), 0.056f * k, 0.016f * k, 0.02f * k, (p, _) => Coat.Grain(Coat.Rgb(0x2B211D), p)); // Nase
+        b.Beam(Joint.Head, H(0, 0.002f, -0.3f), H(0, -0.007f, lamb ? -0.342f : -0.329f), 0.056f * k, 0.016f * k, 0.02f * k, (p, _) => Coat.Grain(Coat.Rgb(merino ? 0xB98B7E : 0x2B211D), p)); // Nase
         b.Beam(Joint.Jaw, H(0, -0.052f, -0.035f), H(0, -0.07f, -0.295f), 0.094f * k, 0.036f * k, 0.03f * k, (p, n) => (p.Z - skull.Z) / k < -0.2f * snout ? Mouth(p, n) : Face(p, n));
-        SquareEyes(b, H(0.0845f, 0.062f, -0.1f), new Vector2(0.05f, 0.04f) * k, Coat.Rgb(lamb ? 0x4A3420 : 0x6B5230));
+        SquareEyes(b, H(0.0845f, 0.062f, -0.1f), new Vector2(0.05f, 0.04f) * k, Coat.Rgb(heath || karakul ? 0xA98545 : lamb ? 0x4A3420 : 0x6B5230));
 
         // Ohren: kurze Platten, seitlich abstehend, innen hell
         FigureBuilder.Both(s =>
         {
             Vector3 Ear(Vector3 p, Vector3 n) => Coat.Pelt(n.Z < -0.5f ? Coat.Mix(Coat.Mix(pale, Coat.Rgb(0xA07F70), 0.35f), coat, 0.35f) : Coat.Mix(coat, dark, ram && !big ? 0.6f : 0.35f), p, n, Vector3.UnitX, 0.6f);
             float droop = (lamb ? -0.38f : -0.12f) * s;
+            if (karakul)
+            {
+                // lange Hängeohren
+                b.Beam(Of(s, Joint.EarLeft), H(s * 0.078f, 0.072f, -0.012f), H(s * 0.128f, 0.02f, -0.02f), 0.02f, 0.034f * k, 0.034f * k, Ear);
+                b.Beam(Of(s, Joint.EarLeft), H(s * 0.122f, 0.034f, -0.018f), H(s * 0.139f, -0.115f, -0.034f), 0.017f, 0.04f * k, 0.036f * k, Ear);
+                return;
+            }
             b.Box(Of(s, Joint.EarLeft), H(s * 0.114f, lamb ? 0.062f : 0.074f, -0.008f), new Vector3(0.1f, 0.066f, 0.02f) * k, Ear, 0.25f, s * -0.5f, droop);
             b.Box(Of(s, Joint.EarLeft), H(s * 0.162f, lamb ? 0.043f : 0.068f, 0.018f), new Vector3(0.056f, 0.046f, 0.015f) * k, Ear, 0.25f, s * -0.66f, droop);
         });
 
         // Schneckenhörner: von der Stirn nach hinten außen, unter dem Ohr herum bis neben die Wange; Mutterschafe tragen nur Stummel
         var (hornLight, hornDark) = big ? (Coat.Rgb(0xA08D6B), Coat.Rgb(0x5B4933)) : (Coat.Rgb(0x8F8064), Coat.Rgb(0x4A3C2C));
-        if (ram && big) // dick wie ein Arm, eine volle Windung, die Spitze neben dem Auge
+        if (heath) (hornLight, hornDark) = (Coat.Rgb(0x8A8174), Coat.Rgb(0x3B342D));
+        if (foxy) { } // hornlos
+        else if (merino && !ram || karakul && !ram) { }
+        else if (ram && big) // dick wie ein Arm, eine volle Windung, die Spitze neben dem Auge
             FigureBuilder.Both(s => CaprineHorn(b, t =>
             {
                 float turn = (-38 + 325 * t) * MathF.PI / 180, r = 0.158f - 0.05f * t;
                 return H(s * (0.062f + 0.115f * Coat.Step(0.02f, 0.5f, t) + 0.06f * Coat.Step(0.55f, 1, t)), 0.012f + r * MathF.Cos(turn), 0.03f + r * MathF.Sin(turn));
             }, t => 0.034f + 0.098f * MathF.Pow(1 - t, 0.62f), 13, hornLight, hornDark));
+        else if (heath && !lamb && !ram) // auch die Schnucke trägt Hörner: Sicheln nach hinten und außen
+            FigureBuilder.Both(s => CaprineHorn(b, t => H(s * (0.042f + 0.12f * t), 0.09f + 0.16f * t - 0.12f * t * t, -0.05f + 0.19f * t * t + 0.05f * t), t => 0.05f - 0.026f * t, 6, hornLight, hornDark));
         else if (!lamb && big) // Mutterschaf: kurze Säbel nach hinten
             FigureBuilder.Both(s => CaprineHorn(b, t => H(s * (0.04f + 0.05f * t), 0.09f + 0.15f * t - 0.05f * t * t, -0.05f + 0.13f * t * t + 0.03f * t), t => 0.046f - 0.022f * t, 4, hornLight, hornDark));
         else if (ram)
@@ -162,9 +192,29 @@ public static partial class AnimalFigures
             FigureBuilder.Both(s => CaprineHorn(b, t => H(s * (0.038f + 0.014f * t), 0.095f + 0.07f * t, -0.05f + 0.045f * t * t), t => 0.034f - 0.012f * t, 2, hornLight, hornDark));
 
         // Schwanz: kurz, dunkel vor dem hellen Spiegel
-        Vector3 Tail(Vector3 p, Vector3 n) => Coat.Pelt(Coat.Mix(coat, dark, lamb ? 0.35f : 0.8f), p, n, -Vector3.UnitY, 0.8f);
+        Vector3 Tail(Vector3 p, Vector3 n) => Coat.Pelt(Coat.Mix(coat, dark, lamb ? 0.35f : domestic ? 0.2f : 0.8f), p, n, -Vector3.UnitY, 0.8f);
+        var locks = Coat.Rgb(Content.Wool.Fleece.Of(breed).Rgb);
+        Vector3 Woolen(Vector3 p, Vector3 n) => lamb ? Hide(p, n) : Coat.Pelt(Coat.Mix(locks, coat, 0.35f * Coat.Noise(p, 22, 6)), p, n, -Vector3.UnitY, 1);
+        if (karakul)
+        {
+            // Fettschwanz: ein breites Polster, das bis zu den Sprunggelenken hängt, mit dünner Spitze
+            float f = lamb ? 0.62f : 1;
+            b.Beam(Joint.Tail, new(0, 0.9f, 0.47f + end), new(0, 0.66f, 0.57f + end), 0.27f * f, 0.07f * f, 0.06f * f, Woolen);
+            b.Beam(Joint.Tail, new(0, 0.7f, 0.55f + end), new(0, 0.56f, 0.565f + end), 0.21f * f, 0.055f * f, 0.05f * f, Woolen);
+            b.Beam(Joint.TailTip, new(0, 0.6f, 0.565f + end), new(0, 0.44f, 0.56f + end), 0.07f * f, 0.024f, 0.024f, Woolen);
+        }
+        else if (domestic)
+        {
+            // Wollschwanz: bei der Heidschnucke kurz, sonst bis zu den Keulen
+            float l = heath ? 0.6f : 1;
+            b.Beam(Joint.Tail, new(0, 0.9f, 0.485f + end), new(0, 0.9f - 0.16f * l, 0.545f + end), 0.09f, 0.03f, 0.03f, Woolen);
+            b.Beam(Joint.TailTip, new(0, 0.9f - 0.13f * l, 0.538f + end), new(0, 0.9f - 0.32f * l, 0.555f + end), 0.074f, 0.024f, 0.024f, Woolen);
+        }
+        else
+        {
         b.Beam(Joint.Tail, new(0, 0.885f, 0.475f + end), new(0, 0.79f, 0.522f + end), 0.066f, 0.02f, 0.02f, Tail);
         b.Beam(Joint.TailTip, new(0, 0.81f, 0.515f + end), new(0, 0.735f, 0.53f + end), 0.05f, 0.015f, 0.015f, Tail);
+        }
 
         // Beine: Schulter und Keule als Platten außen am Rumpf, darunter gerade Läufe mit hellen Stiefeln, vorn ein dunkler Streif
         Vector3 Plate(Vector3 p, Vector3 n)
@@ -175,6 +225,7 @@ public static partial class AnimalFigures
         Vector3 LegCoat(Vector3 p, Vector3 n)
         {
             float edge = p.Y + 0.05f * (Coat.Noise(p, 18) - 0.5f);
+            if (domestic) return Coat.Pelt(Coat.Mix(coat, dark, 0.2f), p, n, -Vector3.UnitY, 0.8f); // Läufe wie der Kopf
             var c = Coat.Mix(coat, dark, lamb ? 0.12f : big ? 0.55f : ram ? 0.75f : 0.45f);
             if (n.X * p.X < 0 && p.Y > 0.45f) c = Coat.Mix(c, pale, 0.4f); // Innenseite hell
             float white = Coat.Step(lamb ? 0.52f : 0.4f, lamb ? 0.38f : 0.27f, edge);
@@ -206,6 +257,7 @@ public static partial class AnimalFigures
             CaprineHoof(b, foot, s * 0.116f, 0.342f + z, leg, 0.052f);
         });
 
+        if (dressed) AddWool(b, 4, w / 0.93f, ram, big, locks, heath);
         return b.Build(new Gait(GaitKind.Walker)
         {
             LegLength = 0.74f, Stride = 1.05f, Graze = lamb ? (-1.88f, 0.9f) : (-1.8f, 0.95f), GrazeDrop = lamb ? 0 : ram ? 0.04f : 0.09f, RunNeck = -0.4f, TailSwing = lamb ? 0.55f : 0.3f, TailRun = lamb ? 0.8f : 0.3f, Flex = 0.09f, Strike = StrikeKind.Butt,

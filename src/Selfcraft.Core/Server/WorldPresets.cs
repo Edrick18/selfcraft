@@ -23,7 +23,7 @@ public static class WorldPresets
             ("tod", (int)DeathPenalty.KeepAll), ("heilung", 1.5), ("winter", 0), ("hunger", 0.5), ("verderben", 0.5), ("feuer", 0),
             ("kreaturen", (int)CreatureHostility.Passive)),
         new("wildnis", "Wildnis", "Härter: Tiere schlagen fester zu, Wunden heilen langsam, Vorräte halten kürzer.",
-            ("lebenspunkte", 10), ("heilung", 0.5), ("hunger", 1.5), ("verderben", 1.5), ("staerke", 1.5)),
+            ("lebenspunkte", 10), ("heilung", 0.5), ("hunger", 1.5), ("verderben", 1.5), ("staerke", 1.5), ("monsterstaerke", 1.5)),
     ];
 
     /// <summary>Die Regeln, die mindestens eine Vorlage ändert: An ihnen sieht man, worin sich die Vorlagen unterscheiden.</summary>

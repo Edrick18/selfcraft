@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Meshing;
@@ -8,9 +9,16 @@ namespace Selfcraft.Game.World;
 /// <summary>Zeichner des Fernlands, Teil Netze: legt die Flächen auf dem Hintergrund-Thread in die Grafikkarte, mit so wenig je Ecke, wie ihr Stoff braucht.</summary>
 public partial class FarRenderer
 {
-    /// <summary>Felder zum Umfüllen, je Thread einmal: Eine Kachel hat bis zu einem Megabyte Ecken, als neue Felder hielte ihr Aufräumen das Spiel an.</summary>
+    /// <summary>Felder zum Umfüllen, geteilt: Eine Kachel hat bis zu einem Megabyte Ecken, als neue Felder hielte ihr Aufräumen das Spiel an. Es gibt
+    /// höchstens so viele, wie zugleich gebaut wird; je Thread gehalten waren es nach und nach auf allen Arbeitsfäden zusammen über 400 MB.</summary>
     private sealed class Buffers
     {
+        private static readonly ConcurrentBag<Buffers> Spare = [];
+
+        public static Buffers Rent() => Spare.TryTake(out var b) ? b : new Buffers();
+
+        public void Return() => Spare.Add(this);
+
         public Vector3[] At = [], Normals = [], Corners = [];
         public Vector2[] Uvs = [], Looks = [];
         public Color[] Colors = [];
@@ -28,12 +36,16 @@ public partial class FarRenderer
         }
     }
 
-    [ThreadStatic] private static Buffers? _own;
-
     private static ArrayMesh? Upload(MeshData opaque, MeshData liquid)
     {
         if (opaque.Indices.Count + liquid.Indices.Count == 0) return null;
-        var b = _own ??= new Buffers();
+        var b = Buffers.Rent();
+        try { return Upload(b, opaque, liquid); }
+        finally { b.Return(); }
+    }
+
+    private static ArrayMesh Upload(Buffers b, MeshData opaque, MeshData liquid)
+    {
         var mesh = new ArrayMesh();
         if (opaque.Indices.Count > 0)
         {

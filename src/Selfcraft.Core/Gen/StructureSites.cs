@@ -140,8 +140,8 @@ internal sealed class SiteSearch
 
     public double Roll(int salt) => Hashing.Unit(_salt, _cx, salt, _cz);
 
-    /// <summary>Weder zwischen Felsnadeln noch im großen Sumpf; Überhänge weichen den Bauwerken selbst aus.</summary>
-    public bool Open(int x, int z) => !Gen.NeedlesAt(x, z) && Gen.MarshAt(x, z) <= 0.5;
+    /// <summary>Weder zwischen Felsnadeln noch im großen Sumpf; Überhänge weichen den Bauwerken selbst aus. Nicht in einen Einsturztrichter.</summary>
+    public bool Open(int x, int z) => !Gen.NeedlesAt(x, z) && Gen.MarshAt(x, z) <= 0.5 && !Gen.SinkholeNear(x, z, TerrainGenerator.SinkSites);
 
     /// <summary>Ganze Zahl von <paramref name="from"/> bis <paramref name="to"/>, beide eingeschlossen.</summary>
     public int Pick(int salt, int from, int to) => from + (int)(Roll(salt) * (to - from + 1));

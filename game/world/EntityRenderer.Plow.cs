@@ -58,7 +58,7 @@ public partial class EntityRenderer
     private readonly Dictionary<int, Team> _teams = new();
     private readonly Dictionary<int, int> _carts = new(); // Tier → Karren
     private readonly List<int> _unhitched = new();
-    private static readonly Dictionary<(EntityKind, byte, byte), (ArrayMesh Mesh, Vector3 Ring, Vector3 Back)> HarnessMeshes = new();
+    private static readonly Dictionary<(EntityKind, byte, byte, bool), (ArrayMesh Mesh, Vector3 Ring, Vector3 Back)> HarnessMeshes = new();
     private static ArrayMesh? _plowMesh, _barMesh;
 
     /// <summary>Die Schar reißt an dieser Stelle Erde auf und wirft sie zur Seite (Ort, Richtung, Boden darunter).</summary>
@@ -209,11 +209,12 @@ public partial class EntityRenderer
 
     private Team Hitch(Visual v, AnimalRig rig, (EntityKind Kind, byte Variant, byte Breed) species)
     {
-        if (!HarnessMeshes.TryGetValue(species, out var shape))
+        var worn = (species.Kind, species.Variant, species.Breed, rig.Shorn);
+        if (!HarnessMeshes.TryGetValue(worn, out var shape))
         {
-            var figure = AnimalFigures.Of(species.Kind, species.Variant, species.Breed)!;
+            var figure = AnimalFigures.UnderHarness(species.Kind, species.Variant, species.Breed, rig.Shorn)!;
             var h = Models.DraftHarness(figure, yoke: species.Kind == EntityKind.Cattle);
-            HarnessMeshes[species] = shape = (MeshOf(h.Boxes), AnimalMeshes.ToGodot(h.Ring), AnimalMeshes.ToGodot(h.Back));
+            HarnessMeshes[worn] = shape = (MeshOf(h.Boxes), AnimalMeshes.ToGodot(h.Ring), AnimalMeshes.ToGodot(h.Back));
         }
         // Der Rumpf dreht sich um sein Gelenk; das Geschirr ist wie die Figur vom Boden zwischen den Füßen aus gemessen
         var harness = new BoneAttachment3D { BoneName = nameof(Joint.Body) };

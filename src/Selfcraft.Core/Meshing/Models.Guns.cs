@@ -826,6 +826,7 @@ public static partial class Models
             var hue = Clays.HueOf(s);
             return Hardening.Look(s) == 0 ? ToneCache.GetOrAdd((s.Id, hue), _ => Relayered(Item(s.Id), l => WareTiles.Clay(l, (int)hue))) : Relayered(Item(s with { Hue = 0 }, book), l => WareTiles.Clay(l, (int)hue));
         }
+        if (HerdbookItem(s) is { } marked) return marked; // Ei, Fell und Trophäe einer Rasse (Content/Herdbook)
         if (Content.Wardrobe.DyeOf(s) is { } dye) return ClothCache.GetOrAdd((s.Id, dye), _ => Relayered(Item(s.Id), l => Content.Wardrobe.Dyed(l, dye))); // gefärbtes Leinen
         if (GrowBags.IsLive(s.Id)) return GrowBagMesh(s); // Zuchtsack (Models.ShroomFarm.cs)
         if (GunState.Has(s.Id)) return GunMesh(GunLook.Of(s, book), inHand: true);

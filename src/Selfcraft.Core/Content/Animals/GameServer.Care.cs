@@ -111,7 +111,7 @@ public sealed partial class GameServer
         b.TargetPlayer = null;
         b.WanderTarget = null;
         SendToKnowing(e.Id, new BeastPetMsg(e.Id));
-        var voice = CreatureNoise.Voice(e.Kind, b.Variant, _calendar.HourOfDay, false, _rng.NextDouble());
+        var voice = CreatureNoise.Voice(e.Kind, b.Variant, _calendar.HourOfDay, false, _rng.NextDouble(), e.Breed);
         if (voice != Sound.None && Sounds.Call(e.Kind) != Sound.None)
             EmitSound(voice, e.Body.Position + new Vec3d(0, def.Height * 0.7, 0), 0.45f, CreatureNoise.Pitch(voice, e.Kind, b.Variant) * CreatureVoices.Own(e.Id) * 0.94f); // leise und etwas tiefer
         EmitSound(Sound.WearCloth, e.Body.Position + new Vec3d(0, def.Height * 0.7, 0), 0.35f, 0.8f); // die Hand im Fell

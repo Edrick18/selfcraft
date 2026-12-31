@@ -75,6 +75,7 @@ public static class Remains
     public static List<ItemStack> Loot(CreatureDef def, byte variant, double nutrition, Random rng, double eaten = 0, byte breed = 0, byte antlers = Content.Animals.AntlerGrowth.Full)
     {
         var result = RollDrops(def, nutrition, rng, variant, eaten);
+        for (int i = 0; i < result.Count; i++) result[i] = Content.Herdbook.BreedMarks.From(result[i], def.Kind, breed); // dem Fell sieht man die Rasse an
         if (Livestock.IsYoungOf(def.Kind, variant)) return result; // ohne Geweih und Horn, die Sehnen sind noch zu dünn
         if (def.Kind is EntityKind.Deer or EntityKind.Wapiti && !def.Antlerless && (variant == Livestock.Male || def.FemaleAntlers) && antlers == Content.Animals.AntlerGrowth.Full)
             result.Add(new ItemStack(Content.Animals.AntlerGrowth.ItemOf(def.Kind, breed), 1)); // im Bast taugt es noch nicht

@@ -39,6 +39,14 @@ public sealed partial class WoolPack
 
     public override string? Uses(ushort id) => id is WoolIds.Yarn or WoolIds.Cloth or WoolIds.Felt ? "Die Farbe bleibt beim Weben, Stricken und Nähen erhalten." : null;
 
+    /// <summary>Eine Rasse in der Wolltabelle.</summary>
+    private static string WoolRow(byte breed)
+    {
+        var kind = Fleece.Of(breed);
+        string color = kind.Wild == Fleece.White ? "weiß" : kind.Wild == Fleece.Black ? "schwarz" : kind.Wild == Fleece.Orange ? "goldgelb" : kind.Wild == Fleece.Gray ? "grau" : "braun, gezüchtet weiß";
+        return $"{Breeds.Of(EntityKind.Sheep, breed)!.Name}|{kind.Base:0.#}|{color}|{(kind.Grade == Fleece.Medium ? "mittel" : Fleece.GradeName(kind.Grade))}";
+    }
+
     public override IEnumerable<LexiconPage> Pages()
     {
         static ushort One(WoolPart part) => WoolIds.Item(part);
@@ -53,9 +61,11 @@ public sealed partial class WoolPack
                     $"Eine Schere in die Hand, auf das Schaf blicken und die rechte Taste {Fleece.Seconds:0} Sekunden halten. Lämmer haben noch keine Wolle.",
                     "Wilde Schafe wehren sich. Ab der dritten Generation halten sie still.",
                     $"Danach ist das Schaf kahl. Nach {Fleece.GrowDays * Fleece.ShearFrom:0.#} Tagen kannst du wieder scheren, nach {Fleece.GrowDays:0} Tagen ist das Vlies voll. Wie weit es ist, siehst du am Tier, genau sagt es ein Rechtsklick.",
-                    "Schwere Tiere und jede Generation in deiner Obhut geben mehr. Gezüchtete Schafe tragen ein dichtes, helles Vlies, wilde Mufflons braunes Haar, Dickhornschafe graues.",
+                    "Schwere Tiere und jede Generation in deiner Obhut geben mehr. Gezüchtete Schafe tragen ein dichtes, helles Vlies, wilde Mufflons braunes Haar, Dickhornschafe graues. Hausschafe tragen von Anfang an Wolle.",
                     "Auch beim Ausnehmen bleibt etwas Wolle vom Fell."),
                 LexiconPart.Show(WoolIds.RawWool, ToolItems.ShearsOf(ToolItems.ToolMetals[0])),
+                LexiconPart.Table(["Rasse|Rohwolle|Farbe|Feinheit", .. Breeds.Of(EntityKind.Sheep).Select(b => WoolRow(b.Id))]),
+                LexiconPart.Text("Rohwolle je volle Schur bei einem gut genährten Tier der ersten Generation. Feine Wolle gibt an Spinnrad und Spinnmaschine mehr Garn, grobe weniger. Dafür verfilzt grobe in der Walkmühle leichter und braucht ein Stück weniger."),
                 LexiconPart.Heading("Waschen, kämmen, spinnen"),
                 LexiconPart.List(
                     $"Rohwolle in ein Fass mit Wasser legen, {WoolRecipes.WashPerLiter} Stück je Liter. Nach {WoolRecipes.WashHours:0} Stunden ist sie sauber.",
@@ -64,7 +74,7 @@ public sealed partial class WoolPack
                     "Das Spinnrad macht aus derselben Wolle mehr Garn."),
                 LexiconPart.Recipes(WoolIds.Cards, WoolIds.Spindle, One(WoolPart.Wheel)),
                 LexiconPart.Heading("Färben"),
-                LexiconPart.Text("Wolle, Garn, Stoff, Filz und fertige Wollkleider nehmen in jedem Farbbad Farbe an, ohne Beize. Je zwei Liter färben vier Garn oder vier Wolle oder ein Stück Stoff. Braune und graue Wolle hat ihre Farbe schon vom Schaf."),
+                LexiconPart.Text("Wolle, Garn, Stoff, Filz und fertige Wollkleider nehmen in jedem Farbbad Farbe an, ohne Beize. Je zwei Liter färben vier Garn oder vier Wolle oder ein Stück Stoff. Farbige Wolle hat ihre Farbe schon vom Schaf."),
                 LexiconPart.Heading("Weben und walken"),
                 LexiconPart.List(
                     "Rechtsklick mit Garn oder Zwirn spannt auf, dann die rechte Taste halten. Am Tuch siehst du, wie weit du bist.",
@@ -72,7 +82,7 @@ public sealed partial class WoolPack
                     "Filz ist gewalkter Stoff. Er wärmt am besten und wird zu Hüten, Umhängen und Jacken.",
                     "Leinen kannst du weiter im Raster machen. Am Webstuhl geht es auch, der Maschinenwebstuhl spart dabei Zwirn."),
                 LexiconPart.Recipes(One(WoolPart.WeightLoom), One(WoolPart.TreadleLoom), WoolIds.Cloth, WoolIds.Felt),
-                LexiconPart.See("guide:spinnerei", "guide:wollkleider", "guide:tierpflege", "guide:farben"),
+                LexiconPart.See("guide:spinnerei", "guide:wollkleider", "guide:schafe", "guide:tierpflege", "guide:farben"),
             ], [WoolIds.RawWool, WoolIds.Washed, WoolIds.Roving, WoolIds.Yarn, WoolIds.Cloth, WoolIds.Felt, WoolIds.Cards, WoolIds.Spindle, One(WoolPart.Wheel), One(WoolPart.WeightLoom), One(WoolPart.TreadleLoom)]);
 
         yield return new LexiconPage("guide:spinnerei", Lexicon.Power, "Spinnerei und Weberei",

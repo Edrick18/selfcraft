@@ -391,9 +391,9 @@ public static class StructureLifeTests
             Assert.True(text.Contains(needle), $"„{needle}“ steht im Artikel");
         // die Bewohner mit ihren Werten aus den Tieren
         var residents = TableOf(page, "Bewohner|Er erscheint");
-        Assert.Equal(4, residents.Count, "Kopf und drei Bewohner");
-        Assert.True(residents[1].StartsWith("Klüftling|") && residents[2].StartsWith("Schlickgänger|") && residents[3].StartsWith("Wolf|"), "Klüftling, Schlickgänger, Wolf");
-        Assert.True(residents[1].EndsWith("|Hieb|wuchten") && residents[2].EndsWith("|Wucht|stechen") && residents[3].EndsWith("|Stich|stechen"), "Angriff und schwache Stelle aus den Werten der Tiere");
+        Assert.Equal(5, residents.Count, "Kopf und vier Bewohner");
+        Assert.True(residents[1].StartsWith("Klüftling|") && residents[2].StartsWith("Schlickgänger|") && residents[3].StartsWith("Urnenkriecher|") && residents[4].StartsWith("Wolf|"), "Klüftling, Schlickgänger, Urnenkriecher, Wolf");
+        Assert.True(residents[1].EndsWith("|Hieb|wuchten") && residents[2].EndsWith("|Wucht|stechen") && residents[3].EndsWith("|Hieb|wuchten") && residents[4].EndsWith("|Stich|stechen"), "Angriff und schwache Stelle aus den Werten der Tiere");
     }
 
     [Test]

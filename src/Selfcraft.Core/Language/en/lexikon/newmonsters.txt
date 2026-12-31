@@ -1,0 +1,51 @@
+# {0} NewMonsters.HomeOf(c.Kind), {1} RegionalMonsters.FirstDay(c.Kind) + 1
+{0}, frühestens am {1}. Tag
+	{0}, day {1} at the earliest
+Monster der Gegenden
+	Regional monsters
+# {0} RegionalMonsters.MostTogether
+Sümpfe, Wüsten, Schnee, dichte Wälder, tiefe Höhlenseen und alte Bauwerke haben jeweils ein Monster, das nur dort lebt. Es kommt selten und statt eines gewöhnlichen: Mehr Monster werden es dadurch nicht, und mehr als {0} davon leben nie nah beieinander. In den ersten Nächten siehst du keines.
+	Swamps, deserts, snow, dense forests, deep cave lakes and old structures each have a monster that lives only there. It is rare and takes the place of a common one: there are no more monsters than before, and never more than {0} of them live close together. You will see none in the first nights.
+Auch sie meiden das Licht, holen sichtbar aus und sind langsamer als du, wenn du rennst. Jedes hat eine Schwäche.
+	They too avoid light, wind up visibly and are slower than you when you run. Each has a weakness.
+Er liegt im Sumpf wie eine Bülte mit Rohrkolben. Erst wenn du nahe kommst, klappt er auf, und seine Zunge zieht dich heran.
+	It lies in the swamp like a tussock with cattails. Only when you come close does it flip open, and its tongue pulls you in.
+# {0} NewMonsters.WeakSpot:0.#
+Die Zunge schießt geradeaus. Geh zur Seite, sobald er das Maul aufreißt. Triffst du ihn in diesem Augenblick, wirkt der Schlag {0}-mal so stark, und die Zunge bleibt drin.
+	The tongue shoots straight ahead. Step aside as soon as it opens its mouth. Hit it at that moment and the blow is {0} times as strong, and the tongue stays in.
+Er schwimmt unter dem Sand, nur der gezackte Grat schaut heraus. Unter dir bricht er hervor und wirft dich um.
+	It swims beneath the sand with only its jagged ridge showing. It bursts out below you and knocks you over.
+Eingegraben ist er kaum zu verwunden. Stell dich auf Stein oder festen Boden: Dort muss er laufen, ist langsam und nimmt mehr Schaden. Ein Hammer sprengt seine Platten.
+	Buried, it can hardly be hurt. Stand on stone or firm ground: there it has to walk, is slow and takes more damage. A hammer cracks its plates.
+Er stakst auf vier Eisbeinen über den Schnee und sticht mit einem Vorderbein zu, hart und weit.
+	It stalks across the snow on four legs of ice and stabs with a front leg, hard and far.
+# {0} GameServer.RimestiltStuck:0.#, {1} NewMonsters.WeakSpot:0.#
+Kurz vor dem Stich zielt er nicht mehr nach. Weichst du dann aus, steckt sein Bein {0} Sekunden lang im Boden, und jeder Treffer wirkt {1}-mal so stark.
+	Just before the stab it stops aiming. Dodge then, and its leg is stuck in the ground for {0} seconds, and every hit is {1} times as strong.
+Solange du ihn ansiehst, ist er ein Baumstumpf. Drehst du dich um, kommt er näher.
+	As long as you look at it, it is a tree stump. Turn around and it comes closer.
+# {0} NewMonsters.AxeBite:0.#
+Behalte ihn im Blick und geh rückwärts, oder nimm das Beil: Es wirkt gegen ihn {0}-mal so stark wie sonst.
+	Keep your eyes on it and walk backwards, or take the axe: against it, it is {0} times as strong as usual.
+Er lebt an Höhlenseen in der Tiefe. Augen hat er keine, dafür hört er dich gehen und noch weiter rennen.
+	It lives by cave lakes deep down. It has no eyes, but it hears you walk, and run from even further away.
+Wer schleicht oder stillsteht, ist für ihn nicht da. Hat er dich gehört, sucht er noch kurz dort, wo das Geräusch war.
+	Whoever sneaks or stands still does not exist for it. Once it has heard you, it searches for a while where the noise was.
+In alten Bauwerken steht manche Urne, die keine ist. Kommst du ihr nahe, wachsen ihr Beine und Scheren.
+	In old structures some urns are not urns. Come close and they grow legs and claws.
+# {0} NewMonsters.UrnBlows
+Klingen gleiten am Ton ab. Nach {0} Schlägen mit Keule oder Hammer springt die Urne. Darunter ist er weich.
+	Blades slip off the clay. After {0} blows with a club or hammer the urn shatters. Underneath it is soft.
+Monsterbeute
+	Monster loot
+Jedes Monster lässt etwas fallen, das es nur von ihm gibt. Daraus baust du Hilfen für unterwegs. Beute liegt nur da, wenn du es selbst getötet hast.
+	Every monster drops something that comes from it alone. You turn it into aids for your travels. There is loot only if you killed it yourself.
+Stoff
+	Material
+Daraus wird
+	Turns into
+Benutzen
+	Using
+# {0} (int)(1 / MonsterLoot.TrophyChance)
+Etwa jedes {0}. Monster hinterlässt seinen Kopf als Trophäe. Sie passt an jede Geweihhalterung und bringt nichts, außer dass man sie sieht.
+	About one monster in {0} leaves its head as a trophy. It fits any antler mount and does nothing except look good.

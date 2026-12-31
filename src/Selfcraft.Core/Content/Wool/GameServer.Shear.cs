@@ -13,7 +13,7 @@ public sealed partial class GameServer
     private double FleeceLength(ServerEntity e) => Fleece.Length(e.Care.ShornAt, GameHours);
 
     /// <summary>Was man vom Vlies dieses Schafs sieht (<see cref="Fleece.LookOf"/>).</summary>
-    private byte FleeceLook(ServerEntity e, CreatureBrain b) => Fleece.LookOf(FleeceLength(e), b.Generation);
+    private byte FleeceLook(ServerEntity e, CreatureBrain b) => Fleece.LookOf(FleeceLength(e), b.Generation, e.Breed);
 
     private void HandleShear(PlayerSession s, ServerEntity e, LivestockDef def, CreatureBrain b, bool finish)
     {
@@ -41,7 +41,7 @@ public sealed partial class GameServer
         }
         if (s.ButcherTarget != e.Id || clock - s.ButcherStart < Fleece.Seconds - 0.5) return; // Spielraum für Bildrate und Laufzeit
         s.ButcherTarget = -1;
-        var wool = Fleece.Wool(e.Breed, b.Generation >= Fleece.WoollyGeneration, Fleece.Yield(e.Breed, e.Nutrition, b.Generation, length));
+        var wool = Fleece.Wool(e.Breed, Fleece.WearsWool(e.Breed, b.Generation), Fleece.Yield(e.Breed, e.Nutrition, b.Generation, length));
         e.Care.ShornAt = GameHours;
         WearSelected(s);
         GiveOrDrop(s, wool, e.Body.Position + new Vec3d(0, 0.6, 0));

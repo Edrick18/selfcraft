@@ -104,7 +104,8 @@ public sealed partial class GameServer
 
         var (sky, block) = LightRegion.At(_world, x, y, z);
         if (StructureLife.PickKind(StructureLife.For(def), sky, block, daylight, _rng.NextDouble()) is not { } kind) return null;
-        if (!StructureLife.HasRoom(kind, near, monsters, hunters)) return null;
+        kind = OfTheRuin(kind, at); // GameServer.NewMonsters.cs
+        if (!StructureLife.HasRoom(kind, near, monsters, hunters, MonsterCap)) return null;
         var creature = Creatures.Get(kind);
         if (creature.Category == CreatureCategory.Predator && (TooEarlyForHunters || TooNearForHunter(kind, 0, at) || !GetsAway(x, y, z))) return null; // GameServer.Packs.cs, GameServer.Straying.cs
         if (new EntityBody(creature.HalfWidth, creature.Height).Collides(_world, at)) return null;

@@ -189,16 +189,40 @@ public sealed class FarBuckets(int level)
     /// Was eine Zelle statt des Landes zeigt, null, wo zu wenig verändert ist. Flaches (Felder, Rodungen, Gruben) zählt ab der halben Zelle. Was aufragt, zählt
     /// schon ab knapp einem Drittel, und wenn es hoch genug ist, noch früher: Ein Turm bleibt eine Landmarke, auch wenn er schmaler ist als die Zelle.
     /// </summary>
+    /// <remarks>
+    /// Was hängt (ein Felsbogen, eine Brücke), zählt wie Aufragendes. Offen bleibt die Zelle darunter, wenn darin nicht auch etwas bis zum Boden reicht: Eine Hauswand ist
+    /// nur eine kleine Zelle dick, und dahinter hängt das Dach.
+    /// </remarks>
     public BuiltCell? Shown((int X, int Z) at)
     {
         if (!Cells.TryGetValue(at, out var some)) return null;
         if (level == 0) return some[0] with { Index = 0, Was = 0 };
         int side = 1 << level, all = side * side, tall = 0, rise = 0;
+        if (some.Exists(IsHung))
+        {
+            int hung = 0, walls = 0, high = 0;
+            foreach (var c in some)
+                if (IsHung(c)) (hung, high) = (hung + 1, high + c.Crown);
+                else if (c.Ground >= c.Was + Raised) (walls, high) = (walls + 1, high + c.Ground - c.Was);
+            some = level <= FarTile.UnderUntil && hung > walls * 4 && ((hung + walls) * 10 >= all * 3 || high * 3 >= all * side * 2) ? some.FindAll(IsHung) : some.ConvertAll(Filled);
+            if (IsHung(some[0])) return Mixed(some, false);
+        }
         foreach (var c in some)
             if (c.Ground >= c.Was + Raised) (tall, rise) = (tall + 1, rise + c.Ground - c.Was);
         bool up = tall * 10 >= all * 3 || rise * 3 >= all * side * 2; // im Mittel ein Drittel der Zellbreite hoch
         if (!up && some.Count * 2 < all) return null;
+        return Mixed(some, up);
+    }
 
+    /// <summary>Hängt in dieser kleinen Zelle etwas Festes mit Luft darunter?</summary>
+    private static bool IsHung(BuiltCell c) => c.Under > 0 && c.Crown > 0 && FarTile.IsSolid(c.Leaves);
+
+    /// <summary>Dasselbe bis zum Boden gefüllt: So sieht es aus, wo eine Stufe keine Unterkante kennt.</summary>
+    private static BuiltCell Filled(BuiltCell c) => !IsHung(c) ? c : c with { Ground = (byte)(c.Ground + c.Crown), Water = 0, Crown = 0, Under = 0, Top = c.Leaves, Leaves = 0 };
+
+    /// <summary>Mittel der kleinen Zellen; <paramref name="up"/>: nur derer, die aufragen.</summary>
+    private BuiltCell Mixed(List<BuiltCell> some, bool up)
+    {
         int n = 0, wet = 0;
         foreach (var c in some)
             if (!up || c.Ground >= c.Was + Raised) (n, wet) = (n + 1, wet + (c.Water > 0 ? 1 : 0));

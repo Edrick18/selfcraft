@@ -60,6 +60,10 @@ public sealed record BreedDef(EntityKind Kind, byte Id, string Female, string Ma
     /// <summary>Wie gern es an einer Stelle lebt; 0: dort nie.</summary>
     public Func<Place, double> Lives { get; init; } = _ => 1;
 
+    /// <summary>Junghenne und Junghahn, nur bei Hühnern; null: wie die Art.</summary>
+    public string? Pullet { get; init; }
+    public string? Cockerel { get; init; }
+
     /// <summary>Name der Rasse, wie im Lexikon und am Kadaver.</summary>
     public string Name { get => field ?? Male; init; }
 }
@@ -85,6 +89,9 @@ public static class Breeds
     /// <summary>Wildschweine und Wildschafe.</summary>
     public const byte Boar = 0, Warthog = 1, RiverHog = 2, ElderBoar = 3, Mouflon = 0, Bighorn = 1;
 
+    /// <summary>Hausschafe: Sie tragen immer Wolle (<see cref="Content.Wool.Fleece"/>).</summary>
+    public const byte Merino = 2, HeathSheep = 3, Karakul = 4, FoxSheep = 5;
+
     /// <summary>Ziegen: 0 ist die gescheckte Hausziege, die es nur noch über den Befehl /tier gibt; jede Zeile aus <see cref="Livestock.GoatClimates"/> hat ihre eigene Rasse.</summary>
     public const byte PlainGoat = 0, AlpineIbex = 1, NubianIbex = 2, Markhor = 3, SnowGoat = 4, Muskox = 5, Takin = 6, Angora = 7, Sirohi = 8, Valais = 9, NubianGoat = 10, DagestanTur = 11;
 
@@ -93,6 +100,12 @@ public static class Breeds
 
     /// <summary>Hasen. Der Schneehase trägt im Winter das Kennzeichen <see cref="WinterCoat"/>.</summary>
     public const byte FieldHare = 0, SnowHare = 1, Rabbit = 2, CapeHare = 3;
+
+    /// <summary>Hühner. Wie viel sie legen, ob sie brüten und was sie frieren lässt, steht in <see cref="HenHabits"/>.</summary>
+    public const byte Fowl = 0, Leghorn = 1, Brahma = 2, Silkie = 3, Araucana = 4;
+
+    /// <summary>Waschbären, Hyänen, Gazellen und Wapitis.</summary>
+    public const byte Raccoon = 0, CrabEater = 1, Cozumel = 2, Spotted = 0, Striped = 1, BrownHyena = 2, Thomson = 0, Dorcas = 1, Dama = 2, Elk = 0, Roosevelt = 1, Tule = 2;
 
     private static readonly BreedDef[] Defs =
     [
@@ -306,7 +319,137 @@ public static class Breeds
             Size = 0.95, Speed = 1.05,
             Lives = p => p.Temperature >= 22 && p.Temperature <= 40 && p.Rain >= 0.2 && p.Rain <= 0.45 && p.Wooded(0.25) && p.Open(0.75) ? 1 : 0,
         },
+        // Ab hier echte Rassen und Unterarten ohne Vorbild in Vintage Story; Zahlen von Claude, vorläufig. Was die eigene Form einer Art ist, lebt überall weiter.
+        // Huhn: das Landhuhn überall, die anderen in ihrem Klima
+        new(EntityKind.Chicken, Fowl, "Henne", "Hahn", "Küken") { Name = "Landhuhn", Lives = p => IsColdYard(p) ? 0.5 : 1 },
+        // Leghorn: Mittelmeerland, warm und eher trocken; leicht und flink
+        new(EntityKind.Chicken, Leghorn, "Leghornhenne", "Leghornhahn", "Leghornküken")
+        {
+            Name = "Leghorn", Pullet = "Leghorn-Junghenne", Cockerel = "Leghorn-Junghahn", Size = 0.95, Health = 0.9, Speed = 1.2,
+            Drops = [new(ItemIds.RawPoultry, 1.25, 0.25), new(ItemIds.Feather, 10, 3)],
+            Lives = p => p.Temperature >= 12 && p.Rain <= 0.55 ? 0.8 : 0,
+        },
+        // Brahma: das große Fleischhuhn mit befiederten Füßen, kühles Land
+        new(EntityKind.Chicken, Brahma, "Brahmahenne", "Brahmahahn", "Brahmaküken")
+        {
+            Name = "Brahma", Pullet = "Brahma-Junghenne", Cockerel = "Brahma-Junghahn", Size = 1.4, Health = 1.8, Speed = 0.8, Knock = 2,
+            Drops = [new(ItemIds.RawPoultry, 3.5, 0.5), new(ItemIds.Feather, 20, 5)],
+            Lives = p => IsColdYard(p) ? 1 : 0,
+        },
+        // Seidenhuhn: klein, mit Federn wie Fell, warmes, feuchtes Land
+        new(EntityKind.Chicken, Silkie, "Seidenhenne", "Seidenhahn", "Seidenküken")
+        {
+            Name = "Seidenhuhn", Pullet = "Seiden-Junghenne", Cockerel = "Seiden-Junghahn", Size = 0.8, Health = 0.8, Speed = 0.8,
+            Drops = [new(ItemIds.RawPoultry, 1, 0.25), new(ItemIds.Feather, 16, 4)],
+            Lives = p => p.Temperature >= 14 && p.Rain > 0.55 ? 0.8 : 0,
+        },
+        // Araucana: schwanzlos, mit Federbommeln an den Ohren und türkisen Eiern; Hügel und Bergland
+        new(EntityKind.Chicken, Araucana, "Araucanahenne", "Araucanahahn", "Araucanaküken")
+        {
+            Name = "Araucana", Pullet = "Araucana-Junghenne", Cockerel = "Araucana-Junghahn", Health = 1.1,
+            Lives = p => p.AboveSea >= 18 && p.Temperature is >= 3 and <= 18 ? 0.9 : 0,
+        },
+        // Waschbär: gemäßigtes Land; im Heißen und Nassen die beiden anderen
+        new(EntityKind.Raccoon, Raccoon, "Waschbärin", "Waschbär", "Waschbärjunges") { Name = "Waschbär", Lives = p => p.Mean <= 24 ? 1 : 0 },
+        // Krabbenwaschbär: hochbeinig, kurzhaarig, an Ufern und in Sümpfen
+        new(EntityKind.Raccoon, CrabEater, "Krabbenwaschbärin", "Krabbenwaschbär", "Junger Krabbenwaschbär")
+        {
+            Name = "Krabbenwaschbär", Size = 1.12, Health = 1.2, Damage = 1.2, Speed = 1.15, Nocturnal = true,
+            Lives = p => HotAndWet(p) ? 1 : 0,
+        },
+        // Cozumel-Waschbär: der Zwerg der heißen Küsten
+        new(EntityKind.Raccoon, Cozumel, "Cozumel-Waschbärin", "Cozumel-Waschbär", "Junger Cozumel-Waschbär")
+        {
+            Name = "Cozumel-Waschbär", Size = 0.74, Health = 0.6, Damage = 0.5, Speed = 0.95, Nocturnal = true,
+            Drops = [new(ItemIds.RawBushmeat, 1, 0.5), new(ItemIds.Hide, 1)],
+            Lives = p => HotAndWet(p) && p.Coast ? 1.5 : 0,
+        },
+        // Tüpfelhyäne: das Rudel der Savanne
+        new(EntityKind.Hyena, Spotted, "Tüpfelhyäne", "Tüpfelhyänenrüde", "Tüpfelhyänenwelpe") { Name = "Tüpfelhyäne", Lives = p => p.Rain < 0.3 || p.Coast ? 0.5 : 1 },
+        // Streifenhyäne: klein und scheu, im Trockenen
+        new(EntityKind.Hyena, Striped, "Streifenhyäne", "Streifenhyänenrüde", "Streifenhyänenwelpe")
+        {
+            Name = "Streifenhyäne", Size = 0.82, Health = 0.7, Damage = 0.6, Speed = 0.95, Nocturnal = true,
+            Drops = [new(ItemIds.RawBushmeat, 3, 1), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.4)],
+            Lives = p => p.Rain <= 0.4 ? 0.8 : 0,
+        },
+        // Schabrackenhyäne: ein Einzelgänger mit langem Mantel, an der Küste und im Hochland
+        new(EntityKind.Hyena, BrownHyena, "Schabrackenhyäne", "Schabrackenhyänenrüde", "Schabrackenhyänenwelpe")
+        {
+            Name = "Schabrackenhyäne", Size = 0.94, Health = 0.85, Damage = 0.8, Nocturnal = true,
+            Drops = [new(ItemIds.RawBushmeat, 4, 1), new(ItemIds.Hide, 1.5, 0.5), new(ItemIds.Tallow, 0.6)],
+            Lives = p => p.Coast || p.Temperature <= 20 ? 0.9 : 0,
+        },
+        // Thomsongazelle: die Herden der Savanne
+        new(EntityKind.Gazelle, Thomson, "Thomsongazelle", "Thomsonbock", "Thomsonkitz") { Name = "Thomsongazelle", Lives = p => p.Rain < 0.25 ? 0.4 : 1 },
+        // Dorkasgazelle: klein, blass und die schnellste, in der trockensten Steppe
+        new(EntityKind.Gazelle, Dorcas, "Dorkasgazelle", "Dorkasbock", "Dorkaskitz")
+        {
+            Name = "Dorkasgazelle", Size = 0.84, Health = 0.75, Speed = 1.08,
+            Drops = [new(ItemIds.RawMeat, 8, 2), new(ItemIds.Hide, 1), new(ItemIds.Tallow, 0.5, 0.2)],
+            Lives = p => p.Rain <= 0.32 ? 1 : 0,
+        },
+        // Damagazelle: die größte, hochbeinig, rostrot und weiß; selten
+        new(EntityKind.Gazelle, Dama, "Damagazelle", "Damabock", "Damakitz")
+        {
+            Name = "Damagazelle", Size = 1.3, Health = 1.4, Speed = 1.03, Knock = 1.5,
+            Drops = [new(ItemIds.RawMeat, 19, 4), new(ItemIds.Hide, 2), new(ItemIds.Tallow, 1.5, 0.4)],
+            Lives = p => p.Rain <= 0.42 && p.Temperature >= 21 ? 0.35 : 0,
+        },
+        // Wapiti: Bergwald und kühles Land
+        new(EntityKind.Wapiti, Elk, "Wapitikuh", "Wapitihirsch", "Wapitikalb") { Name = "Wapiti", Lives = p => p.Rain >= 0.65 ? 0.5 : 1 },
+        // Roosevelt-Wapiti: der schwerste, im nassen Wald
+        new(EntityKind.Wapiti, Roosevelt, "Roosevelt-Wapitikuh", "Roosevelt-Wapitihirsch", "Roosevelt-Wapitikalb")
+        {
+            Name = "Roosevelt-Wapiti", Size = 1.12, Health = 1.25, Damage = 1.2, Speed = 0.92, ChaseSpeed = 5.8, Knock = 1.8,
+            Drops = [new(ItemIds.RawMeat, 26, 5), new(ItemIds.Hide, 7, 1.5), new(ItemIds.Tallow, 3, 0.5)],
+            Lives = p => p.Rain >= 0.6 && p.Temperature >= -4 ? 1 : 0,
+        },
+        // Tule-Wapiti: der kleinste, im trockenen, offenen Land
+        new(EntityKind.Wapiti, Tule, "Tule-Wapitikuh", "Tule-Wapitihirsch", "Tule-Wapitikalb")
+        {
+            Name = "Tule-Wapiti", Size = 0.86, Health = 0.8, Damage = 0.8, Speed = 1.06, ChaseSpeed = 6.4, Knock = 3,
+            Drops = [new(ItemIds.RawMeat, 14, 3), new(ItemIds.Hide, 5, 1), new(ItemIds.Tallow, 1.5, 0.4)],
+            Lives = p => p.Rain <= TuleDry && p.Temperature >= -2 ? 1 : 0,
+        },
+        // Hausschafe. Merinoschaf: feine Wolle, mildes, eher trockenes Land
+        new(EntityKind.Sheep, Merino, "Merinoschaf", "Merinowidder", "Merinolamm")
+        {
+            Name = "Merinoschaf", Size = 1.02, Speed = 0.92, Damage = 0.8,
+            Lives = p => p.Temperature is >= 8 and <= 20 && p.Rain <= 0.48 && p.AboveSea < 45 ? 0.35 : 0,
+        },
+        // Heidschnucke: klein, grau mit schwarzem Kopf, in der Heide
+        new(EntityKind.Sheep, HeathSheep, "Heidschnucke", "Schnuckenbock", "Schnuckenlamm")
+        {
+            Name = "Heidschnucke", Size = 0.88, Health = 0.9, Speed = 1.05,
+            Drops = [new(ItemIds.RawMeat, 7, 2), new(ItemIds.Hide, 3, 0.7), new(ItemIds.Tallow, 1, 0.3)],
+            Lives = p => p.Zone == ClimateZone.Heath && p.Temperature >= 0 ? 1.2 : 0,
+        },
+        // Karakulschaf: schwarz, mit Fettschwanz, in der warmen Steppe
+        new(EntityKind.Sheep, Karakul, "Karakulschaf", "Karakulwidder", "Karakullamm")
+        {
+            Name = "Karakulschaf", Size = 1.05, Health = 1.1, Speed = 0.95,
+            Drops = [new(ItemIds.RawMeat, 10, 2), new(ItemIds.Hide, 4, 1), new(ItemIds.Tallow, 4, 1)],
+            Lives = p => p.Zone == ClimateZone.Savanna || p.Temperature >= 14 && p.Rain <= 0.4 ? 0.8 : 0,
+        },
+        // Fuchsschaf: fuchsroter Kopf, goldenes Vlies, im feuchten Hügelland
+        new(EntityKind.Sheep, FoxSheep, "Fuchsschaf", "Fuchswidder", "Fuchslamm")
+        {
+            Name = "Fuchsschaf", Speed = 0.95, Damage = 0.9,
+            Lives = p => p.Zone == ClimateZone.Temperate && p.Temperature is >= 2 and <= 13 && p.Rain is >= 0.55 and <= 0.85 && p.AboveSea is >= 8 and < 45 ? 0.4 : 0,
+        },
     ];
+
+    /// <summary>So trocken muss es für den Tule-Wapiti sein, und bis zu so vielen Grad hält er es dann aus.</summary>
+    public const double TuleDry = 0.42, TuleWarm = 13;
+
+    /// <summary>Kühles Land, in dem noch Hühner leben (<see cref="Wildlife.ChickenAbove"/>).</summary>
+    private static bool IsColdYard(Place p) => p.Temperature < 9;
+
+    /// <summary>Heiß und nass genug für Krabben- und Cozumel-Waschbär.</summary>
+    private static bool HotAndWet(Place p) => HotAndWet(p.Mean, p.Rain);
+
+    public static bool HotAndWet(double mean, double rain) => mean is >= 20 and <= 36 && rain >= 0.5;
 
     /// <summary>Klima und Höhe wie in deer-adult.json; die Höhe als Anteil wie dort (1 = Meeresspiegel).</summary>
     private static bool DeerHome(Place p, double coldest, double hottest, double dry, double wet, double thin, double thick, double low, double high) =>
@@ -366,8 +509,16 @@ public static class Breeds
         (EntityKind, byte, byte)? By(Func<string, string> spell)
         {
             foreach (var b in Defs)
+            {
+                if (b.Kind == EntityKind.Chicken) // Hühner zählen ihre Varianten anders
+                {
+                    foreach (var (text, variant) in new[] { (b.Female, Chickens.Hen), (b.Male, Chickens.Rooster), (b.Young, Chickens.Chick), (b.Name, Chickens.Hen) })
+                        if (spell(text).Equals(name, StringComparison.OrdinalIgnoreCase)) return (b.Kind, b.Id, variant);
+                    continue;
+                }
                 foreach (var (text, variant) in new[] { (b.Female, Livestock.Female), (b.Male, Livestock.Male), (b.Young, Livestock.BabyFemale), (b.Name, Livestock.Female) })
                     if (spell(text).Equals(name, StringComparison.OrdinalIgnoreCase)) return (b.Kind, b.Id, variant);
+            }
             return null;
         }
     }
@@ -399,7 +550,13 @@ public static class Breeds
 
     /// <summary>Name eines bestimmten Tiers, etwa „Schwarzbärin“; Arten ohne Rassen heißen wie bisher (<see cref="Livestock.Name"/>).</summary>
     public static string Name(EntityKind kind, byte breed, byte variant) =>
-        Of(kind, breed) is not { } b ? Livestock.Name(kind, variant) : Livestock.IsYoung(variant) ? b.Young : Livestock.Sex(variant) == Livestock.Male ? b.Male : b.Female;
+        Of(kind, breed) is not { } b ? Livestock.Name(kind, variant)
+        : kind == EntityKind.Chicken ? variant switch
+        {
+            Chickens.Hen => b.Female, Chickens.Rooster => b.Male, Chickens.Chick => b.Young,
+            Chickens.HenPoult => b.Pullet ?? Chickens.Name(variant), Chickens.RoosterPoult => b.Cockerel ?? Chickens.Name(variant), _ => b.Female,
+        }
+        : Livestock.IsYoung(variant) ? b.Young : Livestock.Sex(variant) == Livestock.Male ? b.Male : b.Female;
 
     /// <summary>
     /// Welche Rasse der Art an dieser Stelle erscheint, <paramref name="roll"/> von 0 bis 1; null, wenn hier keine lebt. <paramref name="deepWinter"/>:

@@ -53,6 +53,7 @@ public static partial class AnimalMotion
     public static void Moods(AnimalPose pose, Gait gait, in MoodMix mix, double speed, double time, int seed)
     {
         if (mix.None) return;
+        if (IsRegional(gait.Kind)) RegionalMood(pose, gait, mix, speed, time, seed);
         if (gait.Kind == GaitKind.Hopper) Press(pose, gait, mix, speed);
         if (gait.Kind != GaitKind.Walker || gait.FrontLimb is null) return;
         float still = 1 - Coat.Step(0.05f, 0.7f, (float)speed);
@@ -158,7 +159,7 @@ public static partial class AnimalMotion
         if (share <= 0) return;
         float round = (float)((time + seed * 1.1) % Every / Stroke) * MathF.Tau, swing = 0.34f * MathF.Cos(round) * share, fold = MathF.Max(0, -MathF.Sin(round)) * share;
         float sink = (1 - MathF.Cos(swing)) * (1 - fold); // zurück bleibt der Huf am Boden, vor hebt ihn die Schulter
-        pose.Shift(Joint.FrontLeft, pose.ShiftOf(Joint.FrontLeft) + new Vector3(0, gait.FrontLeg * (0.08f * fold - sink), 0));
+        pose.Shift(Joint.FrontLeft, pose.ShiftOf(Joint.FrontLeft) + new Vector3(0, gait.FrontLeg * (0.1f * fold - sink), 0));
         pose[Joint.FrontLeft] += new Vector3(swing + 0.25f * fold, 0, 0);
         pose[Joint.FrontLeftLower] += new Vector3(-0.95f * fold, 0, 0);
         pose[Joint.FrontLeftFoot] += new Vector3(-swing * (1 - fold) - 0.3f * fold, 0, 0);

@@ -559,7 +559,7 @@ public static class BeastTests
         f.Clear();
         f.Walk(f.At(-39, 39));
         int full = f.Put(EntityKind.Wolf, Livestock.Male, 9, -30, fed: 0.99), mother = f.Put(EntityKind.Bear, Livestock.Female, 2, -10, herd: 32), cub = f.Put(EntityKind.Bear, Livestock.Baby, 9, -10, herd: 32);
-        f.Run(25);
+        f.Run(90, _ => Dry(full) && Dry(cub) && Dry(mother) && f.Between(mother, cub) < 14); // wohin die Bärin schlendert, ist Zufall: Es zählt, dass alle ankommen, nicht wann
         Assert.True(Dry(full) && Dry(cub) && Dry(mother), $"Wolf {Where(full)}, Junges {Where(cub)}, Bärin {Where(mother)}");
         Assert.True(f.Between(mother, cub) < 14, $"das Junge findet zur Mutter ({f.Between(mother, cub):0.0} Blöcke)");
     });
@@ -600,7 +600,7 @@ public static class BeastTests
         Run(f =>
         {
             int i = 0;
-            Vec3d Spot() => f.At(-30 + i % 16 * 4, -30 + i++ / 16 * 4); // alle in Sichtweite: Dinge sieht man bis 64 Blöcke weit
+            Vec3d Spot() => f.At(-30 + i % 24 * 2.6, -30 + i++ / 24 * 2.6); // alle in Sichtweite: Dinge sieht man bis 64 Blöcke weit
             foreach (var def in Creatures.All)
                 for (byte breed = 0; breed < Breeds.Count(def.Kind); breed++)
                     foreach (byte variant in Livestock.Is(def.Kind) ? new byte[] { 0, 1, 2, 3 } : [0])

@@ -311,6 +311,7 @@ public sealed partial class TerrainGenerator
                 break;
         }
         if (lake) LakeGround(x, z, h, g.Water, ref top, ref under);
+        else if (g.Flooded && g.Water > Sea && kind != SurfaceKind.River) SinkBed(x, z, ref top, ref under);
         else if (kind is SurfaceKind.Land or SurfaceKind.Bare or SurfaceKind.Beach)
             ClimateGround(x, z, h, drop, kind == SurfaceKind.Bare, kind == SurfaceKind.Beach, ref top, ref under, ref deep, firn);
         return new Surface(kind, top, under, deep);

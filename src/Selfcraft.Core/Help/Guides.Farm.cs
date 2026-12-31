@@ -145,7 +145,8 @@ public static partial class Lexicon
                 "Rechtsklick auf das Nest nimmt alle Eier heraus. Mit einem Ei in der Hand legst du es hinein, etwa ein befruchtetes zum Brüten.",
                 "Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im vollen Nest, brütet die Henne einige Tage, dann schlüpfen Küken.",
                 $"Küken werden nach {Chickens.GrowHours(Chickens.Chick):0} Stunden zu Junghennen oder -hähnen, diese nach {Chickens.GrowHours(Chickens.HenPoult):0} bzw. {Chickens.GrowHours(Chickens.RoosterPoult):0} Stunden erwachsen.",
-                "Rechtsklick auf ein Huhn zeigt Art, Generation und ob es satt genug zum Legen ist."),
+                "Rechtsklick auf ein Huhn zeigt Rasse, Generation und ob es satt genug zum Legen ist.",
+                "Es gibt fünf Hühnerrassen: für viele Eier, viel Fleisch oder fleißiges Brüten. Der Hahn muss von derselben Rasse sein. Mehr steht unter „Rassen, Eier und Trophäen“."),
             P.Show(ItemIds.Egg, ItemIds.FertileEgg),
             P.Heading("Milch, Quark und Käse"),
             P.List(
@@ -154,7 +155,7 @@ public static partial class Lexicon
                 $"Leg ein Leinen auf den Boden oder einen Tisch, nimm 4 Quark in die Hand und halte die rechte Taste, bis die Molke heraus ist. Mit 10 Salz aus dem Gepäck gibt das 4 Laibe frischen Käse, und das Leinen kannst du wieder nehmen.",
                 $"{NameOf(ItemIds.CheeseYoung)} in Truhe oder Gefäß im Keller reift in {Dairy.RipenMinutes / (24 * 60)} Tagen zu Käse."),
             P.Recipes(ItemIds.CheeseYoung),
-            P.See("guide:zugtiere", "guide:kadaver", "guide:jagd", "guide:vorraete", "guide:getraenke", "guide:bauen", "guide:kochtopf"),
+            P.See("guide:rassen", "guide:zugtiere", "guide:kadaver", "guide:jagd", "guide:vorraete", "guide:getraenke", "guide:bauen", "guide:kochtopf"),
         ],
         [
             BlockIds.Henbox, BlockIds.Trough, ItemIds.Egg, ItemIds.FertileEgg, ItemIds.BucketMilk, ItemIds.Quark, ItemIds.CheeseYoung,
@@ -183,6 +184,7 @@ public static partial class Lexicon
                 "Ein Rohfell ist eine kleine Haut. Je größer das Tier, desto mehr Stücke gibt es.",
                 "Wild ist im Herbst fett und im Winter mager. In harten Wintern ist es auch seltener.",
                 "Das Hackmesser bringt im Schnitt die Hälfte mehr.",
+                "Schleichst du beim Ausnehmen, gibt es von manchen Tieren eine Trophäe: siehe „Rassen, Eier und Trophäen“.",
                 $"Zum Schlachten taugt es auch: Zahmes, ausgewachsenes Vieh ab der {Server.GameServer.SlaughterGeneration}. Generation stirbt mit einem Hieb, und die Herde bleibt ruhig stehen. Reittiere, angebundene Tiere, Jungtiere und frühere Generationen trifft es nur wie ein schwaches Messer.",
                 "Große Tiere geben auch Sehnen, Auerochse, Ziegenbock und Widder dazu Horn. Beides braucht man zum Bogenbau.",
                 "Jungtiere geben eine kleine Ausbeute gleich am Boden, Küken nichts."),

@@ -35,8 +35,12 @@ public static partial class Models
             .MinBy(z => Bellies(z).Max() - Bellies(z).Min() + (z - behind) * 0.1f);
         // Zotteln, die daneben tiefer hängen, drückt das Leder an den Bauch
         float tight = Bellies(girthZ).Min();
-        Vector3 Pressed(Vector3 p) => p with { Y = System.MathF.Max(p.Y, tight) };
-        var girth = StrapAround([.. new[] { -strap, 0, strap }.SelectMany(d => Cut(2, girthZ + d, Joint.Body)).Select(e => Across(Pressed(e.A), Pressed(e.B)))], thick, Air, true);
+        // und am Rücken stehen Wollbüschel neben der Mitte nicht über dem Riemen
+        float ridge = new[] { -strap, 0, strap }.Select(d => Cut(2, girthZ + d, Joint.Body).Select(Ridge).Max()).Min() + 0.55f;
+        static float Ridge((Vector3 A, Vector3 B) e) => e.A.X * e.B.X > 0 ? float.MinValue : e.A.X == e.B.X ? System.MathF.Max(e.A.Y, e.B.Y) : float.Lerp(e.A.Y, e.B.Y, e.A.X / (e.A.X - e.B.X)); // Höhe genau in der Mitte
+        Vector3 Pressed(Vector3 p) => p with { Y = System.Math.Clamp(p.Y, tight, System.MathF.Max(tight, ridge)) };
+        List<float> girthPads = [], bandPads = [];
+        var girth = StrapAround([.. new[] { -strap, 0, strap }.SelectMany(d => Cut(2, girthZ + d, Joint.Body)).Select(e => Across(Pressed(e.A), Pressed(e.B)))], thick, Air, true, girthPads);
         float low = girth[0].X, top = girth[^1].X;
 
         // Höhe des Brustblatts: möglichst nah an der Mitte, aber dort, wo die Brust vor dem Hals liegt. Die schmale Wamme gibt unter dem Riemen nach
@@ -49,24 +53,25 @@ public static partial class Models
         int leather = PlTile(6), bronze = PlTile(2), wood = PlTile(0), end = PlTile(1), pad = PlTile(7);
 
         // um den Leib
-        Hoop(girth, girthZ, strap, thick, leather, float.MinValue, float.MaxValue);
+        Hoop(girth, girthZ, strap, thick, leather, float.MinValue, float.MaxValue, pads: girthPads);
         // um die Brust, vorn quer und an beiden Seiten nach hinten zum Gurt
         // Die Schulterblätter gleiten beim Gehen unter dem Riemen vor und zurück: Er drückt sich ein Stück in sie hinein, sonst stünde er dazwischen ab
         float press = 0.28f * unit;
         Vector3 Into(Vector3 p) => p with { X = System.MathF.CopySign(System.MathF.Max(0, System.MathF.Abs(p.X) - press), p.X) };
+        Vector3 Till(Vector3 p, Vector3 other) => p.Z <= girthZ ? p : Vector3.Lerp(other, p, (girthZ - other.Z) / (p.Z - other.Z)) with { Z = girthZ }; // am Gurt ist Schluss
         var chest = new[] { -strap, 0, strap }.SelectMany(d => Cut(1, height + d, Joint.Body).Concat(Cut(1, height + d, Joint.FrontLeft, Joint.FrontRight).Select(e => (A: Into(e.A), B: Into(e.B))))
                 .Concat(Cut(1, height + d, Joint.Neck).Where(Firm)))
-            .Where(e => e.A.Z < girthZ && e.B.Z < girthZ).Select(e => new StrapEdge(new(e.A.Z, System.MathF.Abs(e.A.X)), new(e.B.Z, System.MathF.Abs(e.B.X)))).ToList();
+            .Where(e => e.A.Z < girthZ || e.B.Z < girthZ).Select(e => (A: Till(e.A, e.B), B: Till(e.B, e.A))).Select(e => new StrapEdge(new(e.A.Z, System.MathF.Abs(e.A.X)), new(e.B.Z, System.MathF.Abs(e.B.X)))).ToList();
         var hitch = new Vector2(girthZ, StrapAt(girth, height) + thick / 2);
         chest.Add(new(hitch, hitch));
-        var band = StrapAround(chest, thick, Air, false);
+        var band = StrapAround(chest, thick, Air, false, bandPads);
         l.Add(new(-band[0].Y - thick / 2, height - strap, band[0].X - thick / 2, band[0].Y + thick / 2, height + strap, band[0].X + thick / 2, leather));
         for (int i = 0; i + 1 < band.Count; i++)
             foreach (int s in (int[])[-1, 1])
             {
                 var (a, b) = (band[i], band[i + 1]);
                 float dz = b.X - a.X, dx = s * (b.Y - a.Y), half = System.MathF.Sqrt(dz * dz + dx * dx) / 2 + thick * 0.4f, z = (a.X + b.X) / 2, x = s * (a.Y + b.Y) / 2, wide = strap * (0.98f - 0.025f * i); // jeder etwas schmaler, sonst deckten sich ihre Kanten
-                l.Add(new(x - thick / 2, height - wide, z - half, x + thick / 2, height + wide, z + half, leather, RotY: Degrees(System.MathF.Atan2(dx, dz)), Ox: x, Oy: height, Oz: z));
+                l.Add(new(x - thick / 2 - (s > 0 ? bandPads[i] : 0), height - wide, z - half, x + thick / 2 + (s < 0 ? bandPads[i] : 0), height + wide, z + half, leather, RotY: Degrees(System.MathF.Atan2(dx, dz)), Ox: x, Oy: height, Oz: z));
             }
         int straps = l.Count;
 
@@ -91,7 +96,7 @@ public static partial class Models
         return new HarnessShape(Separate(l), straps, new Vector3(ringX + thick, height, girthZ) / 16, new Vector3(0, top + thick * 0.45f + 0.5f * unit, girthZ) / 16);
 
         // Ein Riemen quer um das Tier, zwischen zwei Höhen; oben und unten schließt er sich, wenn die Höhen es zulassen
-        void Hoop(List<Vector2> way, float z, float wide, float thickness, int tile, float from, float till, int endTile = -1)
+        void Hoop(List<Vector2> way, float z, float wide, float thickness, int tile, float from, float till, int endTile = -1, List<float>? pads = null)
         {
             float t = thickness / 2;
             if (from < way[0].X) l.Add(new(-way[0].Y - t, way[0].X - t, z - wide, way[0].Y + t, way[0].X + t, z + wide, tile, endTile));
@@ -104,7 +109,8 @@ public static partial class Models
                 foreach (int s in (int[])[-1, 1])
                 {
                     float dy = b.X - a.X, dx = s * (b.Y - a.Y), half = System.MathF.Sqrt(dy * dy + dx * dx) / 2 + t * 0.8f, y = (a.X + b.X) / 2, x = s * (a.Y + b.Y) / 2, w = wide * (0.98f - 0.025f * i);
-                    l.Add(new(x - t, y - half, z - w, x + t, y + half, z + w, tile, endTile, RotZ: Degrees(System.MathF.Atan2(-dx, dy)), Ox: x, Oy: y, Oz: z));
+                    float pad = pads?[i] ?? 0;
+                    l.Add(new(x - t - (s > 0 ? pad : 0), y - half, z - w, x + t + (s < 0 ? pad : 0), y + half, z + w, tile, endTile, RotZ: Degrees(System.MathF.Atan2(-dx, dy)), Ox: x, Oy: y, Oz: z));
                 }
             }
         }
@@ -128,9 +134,10 @@ public static partial class Models
     /// <summary>
     /// Die Mittellinie eines Riemens, um die rechte Hälfte eines Umrisses gespannt: straff über alles, was vorsteht; in Mulden schmiegt sich das
     /// Leder an. Die Punkte sind (längs, außen); längs steigt an.
+    /// <paramref name="pads"/>: so dick ist jedes Stück innen gefüttert, damit es auch über einer Mulde aufliegt, etwa zwischen Wollbüscheln.
     /// <paramref name="closed"/>: Er läuft auch am Ende über die Mitte auf die andere Seite.
     /// </summary>
-    private static List<Vector2> StrapAround(List<StrapEdge> outline, float thick, float air, bool closed)
+    private static List<Vector2> StrapAround(List<StrapEdge> outline, float thick, float air, bool closed, List<float>? pads = null)
     {
         var hull = new List<Vector2>();
         foreach (var p in outline.SelectMany(e => (Vector2[])[e.A, e.B]).OrderBy(p => p.X).ThenByDescending(p => p.Y))
@@ -158,18 +165,26 @@ public static partial class Models
             var (highest, bump) = (a, 0.05f);
             for (int k = 1; k < 32; k++)
             {
-                float along = float.Lerp(a.X, b.X, k / 32f);
-                var coat = outline.Where(e => System.MathF.Min(e.A.X, e.B.X) <= along && System.MathF.Max(e.A.X, e.B.X) >= along)
-                    .Select(e => new Vector2(along, float.Lerp(e.A.Y, e.B.Y, System.MathF.Abs(e.B.X - e.A.X) < 1e-4f ? 0 : (along - e.A.X) / (e.B.X - e.A.X)))).DefaultIfEmpty(a).MaxBy(p => p.Y);
+                var coat = Coat(a, b, k / 32f);
                 float off = Vector2.Dot(a - coat, side);
                 if (off > gap) (deepest, gap) = (coat, off);
                 if (-off > bump) (highest, bump) = (coat, -off);
             }
             bool over = bump > 0.05f;
             var next = over ? highest : deepest + side * gap * 0.12f;
-            if (!over && gap <= 0.2f || hull.Count > 24 || System.MathF.Min((next - a).Length(), (b - next).Length()) < thick * (over ? 0.2f : 0.6f)) continue;
+            if (!over && gap <= 0.2f || hull.Count > 24 || System.MathF.Min((next - a).Length(), (b - next).Length()) < thick * (over ? 0.2f : 1.5f)
+                || !over && System.MathF.Min(next.X - a.X, b.X - next.X) < thick * 0.5f) continue; // in einen Spalt taucht er nicht hinein
             hull.Insert(i + 1, next);
             i += 2; // die beiden neuen Stücke noch einmal ansehen
+        }
+
+        for (int i = 0; pads is not null && i + 1 < hull.Count; i++)
+        {
+            var (a, b) = (hull[i], hull[i + 1]);
+            var side = Out(a, b);
+            float hollow = 0;
+            for (int k = 1; k < 32; k++) hollow = System.MathF.Max(hollow, Vector2.Dot(a - Coat(a, b, k / 32f), side));
+            pads.Add(System.Math.Clamp(hollow - 0.2f, 0, 1.6f));
         }
 
         float grow = air + thick / 2;
@@ -182,6 +197,13 @@ public static partial class Models
         }
         return way;
 
+        // wo das Fell zwischen zwei Punkten steht
+        Vector2 Coat(Vector2 a, Vector2 b, float share)
+        {
+            float along = float.Lerp(a.X, b.X, share);
+            return outline.Where(e => System.MathF.Min(e.A.X, e.B.X) <= along && System.MathF.Max(e.A.X, e.B.X) >= along)
+                .Select(e => new Vector2(along, float.Lerp(e.A.Y, e.B.Y, System.MathF.Abs(e.B.X - e.A.X) < 1e-4f ? 0 : (along - e.A.X) / (e.B.X - e.A.X)))).DefaultIfEmpty(a).MaxBy(p => p.Y);
+        }
         static Vector2 Out(Vector2 a, Vector2 b) { var d = Vector2.Normalize(b - a); return new(-d.Y, d.X); }
         static float Turn(Vector2 a, Vector2 b, Vector2 c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
     }

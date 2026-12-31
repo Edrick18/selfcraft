@@ -61,7 +61,7 @@ public partial class Probe
 
     private async Task VisitCamp(GameSession s, TradeCamp camp)
     {
-        var front = camp.World(0, camp.Floor, 5);
+        var front = camp.World(0, camp.Floor, camp.Type == CampType.Treehouse ? 4 : 5); // im Baumhaus steht dort das Geländer
         s.Client.SendChat(At(new Vec3d(front.X + 0.5, front.Y + 0.2, front.Z + 0.5)));
         await Until(() => s.Client.World.HasChunk(camp.Counter.Chunk) && s.Client.World.GetBlock(camp.Counter) == TradeIds.Counter, 60, $"Lager {camp.Type} geladen");
         await Until(() => s.Renderer.IsMeshed(camp.Counter.Chunk), 60, $"Lager {camp.Type} gebaut");

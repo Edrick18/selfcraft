@@ -72,7 +72,7 @@ public static class Music
     public static bool Threatens(EntityKind kind) => Creatures.TryGet(kind)?.Category is CreatureCategory.Monster or CreatureCategory.Predator;
 
     /// <summary>Diese Klänge schickt der Server, sobald ein Raubtier jemanden aufs Korn nimmt oder ein Monster aus der Ferne angreift.</summary>
-    public static bool Threatens(Sound sound) => sound is Sound.WolfGrowl or Sound.BearGrowl or Sound.ThornSpit or Sound.HulkQuake;
+    public static bool Threatens(Sound sound) => sound is Sound.WolfGrowl or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar or Sound.ThornSpit or Sound.HulkQuake;
 }
 
 /// <summary>

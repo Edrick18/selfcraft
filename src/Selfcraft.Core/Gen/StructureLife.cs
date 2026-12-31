@@ -113,11 +113,11 @@ public static class StructureLife
     /// Ist noch Platz für diesen Bewohner? An der Markierung höchstens <see cref="MaxResidents"/> Bewohner im Umkreis; sonst gelten die
     /// Grenzen der Kreaturen im Spiel (Monster und Raubtiere je Spieler im Umkreis von 96 Blöcken, wie beim gewöhnlichen Erscheinen).
     /// </summary>
-    public static bool HasRoom(EntityKind kind, int residentsNearMarker, int monstersAroundPlayer, int huntersAroundPlayer)
+    public static bool HasRoom(EntityKind kind, int residentsNearMarker, int monstersAroundPlayer, int huntersAroundPlayer, int mostMonsters = GameServer.MonstersPerPlayer)
     {
         if (residentsNearMarker >= MaxResidents) return false;
         return Creatures.Get(kind).Category == CreatureCategory.Monster
-            ? monstersAroundPlayer < GameServer.MonstersPerPlayer
+            ? monstersAroundPlayer < mostMonsters
             : huntersAroundPlayer < Hunger.MostHunters;
     }
 }

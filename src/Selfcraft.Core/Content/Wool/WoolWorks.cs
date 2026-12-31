@@ -54,14 +54,34 @@ public static class WoolWorks
 
     public static WoolStep? StepFor(WoolPart part, ushort item) => item == 0 ? null : Array.Find(Steps, s => s.Part == part && s.In == item);
 
+    /// <summary>Der Arbeitsgang für genau dieses Material: Er hängt bei kardierter Wolle an ihrer Feinheit.</summary>
+    public static WoolStep? StepFor(WoolPart part, ItemStack input) => StepFor(part, input.Id) is { } step ? Graded(step, Fleece.GradeOf(input)) : null;
+
+    /// <summary>
+    /// Feine Wolle zieht sich an Spinnrad und Spinnmaschine zu mehr Garn aus, grobe zu weniger; dafür verfilzt grobe in der Walkmühle leichter und braucht ein Stück weniger.
+    /// </summary>
+    public static WoolStep Graded(WoolStep step, byte grade) => step.In != WoolIds.Roving ? step : (step.Part, grade) switch
+    {
+        (WoolPart.Wheel, Fleece.Fine) => step with { Gives = step.Gives + 1 },
+        (WoolPart.Wheel, Fleece.Coarse) => step with { Gives = step.Gives - 1 },
+        (WoolPart.SpinFrame, Fleece.Fine) => step with { Gives = step.Gives + 2 },
+        (WoolPart.SpinFrame, Fleece.Coarse) => step with { Gives = step.Gives - 2 },
+        (WoolPart.FullingMill, Fleece.Coarse) => step with { Need = step.Need - 1 },
+        _ => step,
+    };
+
+    /// <summary>Was bei einem Arbeitsgang herauskommt: Die Farbe geht mit, die Feinheit nur bis zum Spinnen.</summary>
+    public static ItemStack Made(WoolStep step, ItemStack input, int count) =>
+        new(step.Out, count, 0, Fleece.HasGrade(step.Out) ? Fleece.GradeOf(input) : 0) { Hue = HueAfter(step, input) };
+
     public static bool Takes(WoolPart part, ushort item) => StepFor(part, item) is not null;
 
     /// <summary>Passt dieses Material zu dem, was schon aufliegt?</summary>
-    public static bool Fits(WoolPart part, ItemStack held, ItemStack input) => Takes(part, held.Id) && (input.IsEmpty || input.Id == held.Id && input.Hue == held.Hue && input.Count < MostIn);
+    public static bool Fits(WoolPart part, ItemStack held, ItemStack input) => Takes(part, held.Id) && (input.IsEmpty || input.Id == held.Id && input.Hue == held.Hue && input.Extra == held.Extra && input.Count < MostIn);
 
     /// <summary>Der Arbeitsgang, der jetzt läuft, wenn Kraft da ist: genug Material, und die fertige Ware ist dieselbe und hat noch Platz.</summary>
     public static WoolStep? Running(WoolPart part, ItemStack input, ItemStack output) =>
-        StepFor(part, input.Id) is { } step && input.Count >= step.Need && (output.IsEmpty || output.Id == step.Out && output.Hue == HueAfter(step, input) && output.Count + step.Gives <= MostOut) ? step : null;
+        StepFor(part, input) is { } step && input.Count >= step.Need && (output.IsEmpty || output.SameKind(Made(step, input, 1)) && output.Count + step.Gives <= MostOut) ? step : null;
 
     /// <summary>Die Farbe des Materials geht mit, außer an Leinen: Das trägt seine Farbe in der Kennung.</summary>
     public static byte HueAfter(WoolStep step, ItemStack input) => WoolIds.IsColoured(step.Out) ? input.Hue : (byte)0;
@@ -100,7 +120,7 @@ public static class WoolWorks
         if (!v.Out.IsEmpty) lines.Add($"Fertig: {v.Out.Count} {ItemRegistry.Describe(v.Out)}");
         if (lines.Count == 0) lines.Add("Leer");
         else if (Running(kind.Part, v.In, v.Out) is not null) lines.Add($"{v.Percent} %");
-        else if (StepFor(kind.Part, v.In.Id) is { } step && v.In.Count < step.Need) lines.Add($"Es fehlen noch {step.Need - v.In.Count}");
+        else if (StepFor(kind.Part, v.In) is { } step && v.In.Count < step.Need) lines.Add($"Es fehlen noch {step.Need - v.In.Count}");
         return string.Join("\n", lines);
     }
 

@@ -1,5 +1,6 @@
 using System.Net;
 using Selfcraft.Core.Client;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -58,6 +59,7 @@ public static class CombatTests
             (EntityKind.Dolphin, 0.1f), (EntityKind.Seal, 0.15f), (EntityKind.SeaTurtle, 0.4f), (EntityKind.Ray, 0), (EntityKind.Octopus, 0), (EntityKind.ReefShark, 0.15f), (EntityKind.Whale, 0.3f),
             (EntityKind.Gull, 0), (EntityKind.Heron, 0),
             (EntityKind.Fox, 0), (EntityKind.Raccoon, 0), (EntityKind.Hyena, 0.1f), (EntityKind.Gazelle, 0), (EntityKind.Wapiti, 0.05f),
+            (EntityKind.Bogmaw, 0.3f), (EntityKind.Duneplow, 0.4f), (EntityKind.Rimestilt, 0.2f), (EntityKind.Stumpling, 0.35f), (EntityKind.Palegill, 0.1f), (EntityKind.Urnback, 0.7f),
         };
         foreach (var (kind, value) in armor) Assert.Equal(value, Creatures.Get(kind).Armor, Creatures.Get(kind).Name);
         Assert.Equal(Creatures.All.Count, armor.Length, "jede Art ist geprüft");
@@ -429,15 +431,20 @@ public static class CombatTests
             // Ein Erzblock gibt einen Klumpen: Es zählt, was der Hammer daraus macht
             return Enumerable.Range(0, 20000).Average(_ => BlockDrops.Roll(block, tool, rng).Select(s => OreLumps.Is(s.Id) ? OreLumps.Chunks(s.Id) : s).Where(s => s.Id == item).Sum(s => s.Count));
         }
-        foreach (var (kind, item, avg, least, most, block) in new[]
-                 {
+        foreach (var (kind, item, avg, least, most, block) in ((EntityKind, ushort, double, int, int, ushort)[])
+                 [
                      (EntityKind.Mudwalker, ItemIds.ClayBall, 2.5, 2, 3, BlockIds.Clay), (EntityKind.Mudwalker, ItemIds.LimoniteChunk, 0.1, 0, 1, Minerals.Block(OreVariant.Limonite, OreGrade.Medium)),
                      (EntityKind.Crawler, ItemIds.Flint, 1.5, 1, 2, BlockIds.FlintVein), (EntityKind.Crawler, ItemIds.Quartz, 0.2, 0, 1, Glazing.QuartzVein),
                      (EntityKind.Spitter, ItemIds.Thorn, 3, 2, 4, BlockIds.Air), // Dornen und Knochen gibt kein Block her
                      (EntityKind.Scurrier, ItemIds.Bone, 0.5, 0, 1, BlockIds.Air), (EntityKind.Scurrier, ItemIds.Saltpeter, 0.3, 0, 1, BlockIds.SaltpeterOre),
                      (EntityKind.Hulk, ItemIds.IronOreChunk, 2.5, 2, 3, BlockIds.IronOre), (EntityKind.Hulk, ItemIds.Coal, 0.9, 0, 1, BlockIds.CoalOre),
                      (EntityKind.Scurrier, Core.Content.Thrown.ThrownItems.BoneArrow, 0.3, 0, 1, BlockIds.Air), // Knochenpfeile wachsen auch in keinem Block
-                 })
+                     (EntityKind.Stumpling, ItemIds.Stick, 2, 1, 3, BlockIds.Air), (EntityKind.Urnback, ItemIds.ClayBall, 1.5, 1, 2, BlockIds.Clay),
+                     .. Monsters.Where(c => MonsterLoot.StuffOf(c.Kind) != ItemIds.Thorn).Select(c => // der eigene Stoff jeder Art: höchstens zwei, den gibt kein Block her
+                         c.Drops.Single(d => d.Item == MonsterLoot.StuffOf(c.Kind)) is { Avg: > 1 } ? (c.Kind, MonsterLoot.StuffOf(c.Kind), 1.5, 1, 2, BlockIds.Air)
+                             : (c.Kind, MonsterLoot.StuffOf(c.Kind), c.Drops.Single(d => d.Item == MonsterLoot.StuffOf(c.Kind)).Avg, c.Kind == EntityKind.Hulk ? 1 : 0, 1, BlockIds.Air)),
+                     .. Monsters.Select(c => (c.Kind, MonsterLoot.TrophyOf(c.Kind), MonsterLoot.TrophyChance, 0, 1, BlockIds.Air)),
+                 ])
         {
             string what = $"{Creatures.Get(kind).Name}, {ItemRegistry.Get(item).Name}";
             var drop = Creatures.Get(kind).Drops.Single(d => d.Item == item);
@@ -445,10 +452,10 @@ public static class CombatTests
             Assert.True(System.Math.Abs(rolls.Average() - avg) < 0.03 && rolls.Min() == least && rolls.Max() == most, $"{what}: im Mittel {rolls.Average():0.00}, {rolls.Min()} bis {rolls.Max()}");
             Assert.True(block == BlockIds.Air || drop.Avg < Mined(block, item) + 0.05, $"{what}: {drop.Avg} je Monster, {Mined(block, item):0.00} je Block");
             string source = ItemCatalog.Source(item);
-            Assert.True(source.Contains("Beute von Monstern: ", StringComparison.Ordinal) && source.Contains($"{Creatures.Get(kind).Name} ({(least > 0 ? $"{least} bis {most}" : $"{avg * 100:0} %")})", StringComparison.Ordinal)
+            Assert.True(source.Contains("Beute von Monstern: ", StringComparison.Ordinal) && source.Contains($"{Creatures.Get(kind).Name} ({(most > 1 ? $"{least} bis {most}" : $"{avg * 100:0} %")})", StringComparison.Ordinal)
                         && (item == ItemIds.Bone || !source.Contains("Kadaver")), $"{what}: {source}");
         }
-        Assert.Equal(10, Monsters.Sum(c => c.Drops.Length), "alle Beutestücke der Monster geprüft");
+        Assert.Equal(33, Monsters.Sum(c => c.Drops.Length), "alle Beutestücke der Monster geprüft");
     }
 
     [Test]

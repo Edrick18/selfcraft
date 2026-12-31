@@ -41,6 +41,11 @@ public static class CampLooksTests
             string name = $"{type} {look}, gedreht {turn}, {kind}";
             if (b.At(0, f, 1) != TradeIds.Counter) faults.Add($"{name}: kein Tresen");
             if (b.Solid(0, f, 0) || b.Solid(0, f + 1, 0) || !b.Solid(0, f - 1, 0)) faults.Add($"{name}: der Händler steht nicht frei auf festem Boden");
+            if (type == CampType.Treehouse)
+            {
+                if (!Climbs(b)) faults.Add($"{name}: vom Boden führt kein Weg vor den Tresen");
+                continue;
+            }
             // von der Kante des Platzes bis vor den Tresen: gehen, höchstens einen Block hinauf
             int y = type == CampType.Water ? 1 : f, z = type == CampType.Water ? 6 : 7;
             for (; z >= 2; z--)
@@ -51,6 +56,28 @@ public static class CampLooksTests
             if (z < 2 && y != f) faults.Add($"{name}: der Weg endet auf Höhe {y} statt {f}");
         }
         Assert.True(faults.Count == 0, string.Join("\n", faults.Take(20)));
+    }
+
+    /// <summary>Zu Fuß von der Kante des Platzes über die Treppe vor den Tresen, höchstens einen Block hinauf je Schritt, und ebenso bis in die Kammer.</summary>
+    private static bool Climbs(Built b)
+    {
+        var been = new HashSet<(int X, int Y, int Z)> { (0, 1, 7) };
+        var queue = new Queue<(int X, int Y, int Z)>(been);
+        bool Free(int x, int y, int z) => !b.Solid(x, y, z) && !b.Solid(x, y + 1, z);
+        while (queue.Count > 0)
+        {
+            var (x, y, z) = queue.Dequeue();
+            foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            foreach (int up in new[] { 0, 1, -1 })
+            {
+                var to = (X: x + dx, Y: y + up, Z: z + dz);
+                // auf einen Zaun kommt niemand: er ist höher als ein Block
+                if (Math.Abs(to.X) > TradeCamp.Radius || Math.Abs(to.Z) > TradeCamp.Radius || !Free(to.X, to.Y, to.Z) || !b.Solid(to.X, to.Y - 1, to.Z) || b.At(to.X, to.Y - 1, to.Z) == BlockIds.BoardFence) continue;
+                if (up == 1 && b.Solid(x, y + 2, z) || up == -1 && b.Solid(to.X, y + 1, to.Z)) continue;
+                if (been.Add(to)) queue.Enqueue(to);
+            }
+        }
+        return been.Contains((0, b.Camp.Floor, 2)) && been.Contains((-3, b.Camp.Floor, -4));
     }
 
     /// <summary>Alles steht auf etwas und im geschützten Bereich, Laternen hängen an etwas, Schmuck hat Platz.</summary>
@@ -68,7 +95,7 @@ public static class CampLooksTests
             {
                 if (id == BlockIds.Air || p.Y <= top) continue;
                 if (!b.Camp.Contains(p) && System.Math.Max(System.Math.Abs(p.X - b.Camp.X), System.Math.Abs(p.Z - b.Camp.Z)) > TradeCamp.Radius) faults.Add($"{name}: {BlockRegistry.Get(id).Name} außerhalb bei {p.X - b.Camp.X} {p.Z - b.Camp.Z}");
-                if (p.Y > top + TradeCamp.Above) faults.Add($"{name}: {BlockRegistry.Get(id).Name} zu hoch");
+                if (p.Y > top + b.Camp.Top) faults.Add($"{name}: {BlockRegistry.Get(id).Name} zu hoch");
                 bool Holds(int x, int y, int z) => b.Blocks.TryGetValue(p.Offset(x, y, z), out ushort n) && n != BlockIds.Air && BlockRegistry.IsSolid(n);
                 if (Clutter.PieceOf(id) is { } piece)
                 {

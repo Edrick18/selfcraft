@@ -8,7 +8,7 @@ namespace Selfcraft.Core.Help;
 public static partial class Lexicon
 {
     /// <summary>Eine Zeile je Rasse, in der Reihenfolge ihrer Nummern; <paramref name="homes"/>: wo sie lebt, leer für eine, die nirgends vorkommt.</summary>
-    private static LexiconPart BreedTable(EntityKind kind, params string[] homes)
+    internal static LexiconPart BreedTable(EntityKind kind, params string[] homes)
     {
         var rows = new List<string> { "Rasse|lebt|Leben|Schaden|bemerkt dich ab|zu nah ab" };
         rows.AddRange(Breeds.Of(kind).Where(b => homes[b.Id].Length > 0).Select(b =>
@@ -32,7 +32,7 @@ public static partial class Lexicon
             P.List(
                 "Schleichst du, bemerken dich Tiere erst auf die halbe Entfernung. Rennst du, hören sie dich anderthalbmal so weit. Hinter Hügeln und Mauern fällst du weniger auf.",
                 "Hebt ein Tier den Kopf und sieht her, hat es dich bemerkt. Bleib stehen oder geh langsam zurück.",
-                "Drohen erkennst du: Der Bär richtet sich auf und brummt, der Wolf senkt den Kopf und knurrt, Hirsche und Rinder scharren mit dem Huf. Geh langsam zurück, dann passiert meist nichts. Wer vor einem drohenden Raubtier wegrennt, wird verfolgt.",
+                "Drohen erkennst du: Der Bär richtet sich auf und wird laut, der Wolf senkt den Kopf und knurrt, Hirsche und Rinder scharren mit dem Huf. Geh langsam zurück, dann passiert meist nichts. Wer vor einem drohenden Raubtier wegrennt, wird verfolgt.",
                 "Eine Mutter mit Jungen warnt nur kurz. Halte dich von Jungtieren fern.",
                 "Rohes Fleisch oder roher Fisch in der Hand lockt hungrige Raubtiere an."),
             P.Heading("Hunger und Jagd"),
@@ -46,7 +46,7 @@ public static partial class Lexicon
             P.List(
                 "Eingesperrte wilde Tiere gewöhnen sich an dich und lassen dich doppelt so nah heran. An Futter und Trog stört sie nur, wer rennt.",
                 "Gefüttert werden Tiere zahm. Dann benehmen sich alle Rassen gleich und laufen höchstens weg, wenn du auf sie zurennst. Rasse und Aussehen geben sie an die Jungen weiter."),
-            P.See("guide:baeren", "guide:woelfe", "guide:hirsche", "guide:wildschweine", "guide:schafe", "guide:ziegen", "guide:rinder", "guide:hasen", "guide:fuechse", "guide:waschbaeren", "guide:hyaenen", "guide:gazellen", "guide:wapitis", "guide:herden", "guide:jagd", "guide:kampf"),
+            P.See("guide:baeren", "guide:woelfe", "guide:hirsche", "guide:wildschweine", "guide:schafe", "guide:ziegen", "guide:rinder", "guide:hasen", "guide:fuechse", "guide:waschbaeren", "guide:hyaenen", "guide:gazellen", "guide:wapitis", "guide:rassen", "guide:herden", "guide:jagd", "guide:kampf"),
         ], []);
 
         var (brown, polar) = (Wild(EntityKind.Bear, Breeds.Brown), Wild(EntityKind.Bear, Breeds.Polar));
@@ -71,9 +71,13 @@ public static partial class Lexicon
             P.Heading("Pandabär und Sonnenbär"),
             P.List(
                 "Sie jagen nicht, auch nicht hungrig, und holen sich weder Fleisch noch Fisch. Jeder ist allein unterwegs, und sie vermehren sich nicht.",
-                $"Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {panda.Near:0} Blöcke, richtet er sich auf und brummt.",
+                $"Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {panda.Near:0} Blöcke, richtet er sich auf und bellt.",
                 $"Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {sunBear.Near:0} Blöcke, wehrt er sich.",
                 "Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe."),
+            P.Heading("Stimmen"),
+            P.List(
+                "Du hörst, welcher Bär vor dir steht: Der Braunbär brummt, der Schwarzbär bläst und klappert mit den Zähnen, der Eisbär faucht tief und lang, der Pandabär bellt, der Sonnenbär brüllt heiser.",
+                "In Ruhe grunzt der Schwarzbär, der Eisbär schnaubt, der Pandabär blökt wie ein Lamm, und der Sonnenbär summt."),
             P.Heading("Honig"),
             P.List(
                 "Offen liegender Honig lockt jeden Bären, auch einen satten: Honigwaben und Eimer mit Honig am Boden. Vom Eimer bleibt nur der leere liegen.",
@@ -144,15 +148,22 @@ public static partial class Lexicon
         ], []);
 
         var ram = Wild(EntityKind.Sheep, Breeds.Bighorn).Rutting!;
-        yield return new LexiconPage("guide:schafe", Farm, "Wildschafe",
+        yield return new LexiconPage("guide:schafe", Farm, "Schafe",
         [
-            BreedTable(EntityKind.Sheep, "Wiese, Hügel und Bergwald", "kahles Gebirge und Tundra"),
+            BreedTable(EntityKind.Sheep, "Wiese, Hügel und Bergwald", "kahles Gebirge und Tundra", "mildes, eher trockenes Land", "Heide", "warme Steppe und Savanne", "feuchtes Hügelland, kühl bis mild"),
             P.Text(Distances),
             P.List(
                 "Wildschafe traben aus dem Weg. Kommst du trotzdem näher, fliehen sie bergauf.",
                 "Das Dickhornschaf steht gern auf Felsbändern und springt zwei Blöcke hohe Felsstufen hinauf.",
                 $"Von Mitte September bis Ende November messen sich die Dickhornwidder: Sie nehmen Anlauf und stoßen die Hörner gegeneinander. Dann dulden sie auch dich nicht, drohen ab {ram.Near:0} Blöcken und stoßen ab {ram.ChargesAt:0}."),
-            P.See("guide:tiere", "guide:herden", "guide:jagd"),
+            P.Heading("Hausschafe"),
+            P.List(
+                "Sie tragen von Anfang an dichte Wolle, lassen dich näher heran als Wildschafe und ziehen in größeren Herden.",
+                "Das Merinoschaf gibt die meiste und feinste Wolle, weiß. Der Widder trägt gedrehte Hörner.",
+                "Die Heidschnucke ist klein, langhaarig und grau, mit schwarzem Kopf. Ihre Wolle ist grob und wenig, dafür ist sie flink und wachsam.",
+                $"Das Karakulschaf ist schwarz, hat Schlappohren und einen Fettschwanz: Es gibt viel Talg. Der Widder weicht nicht, er droht ab {Wild(EntityKind.Sheep, Breeds.Karakul).Bull!.Near:0} Blöcken.",
+                "Das Fuchsschaf hat einen fuchsroten Kopf ohne Hörner und ein goldgelbes Vlies. Es flieht bergauf wie ein Wildschaf."),
+            P.See("guide:tiere", "guide:wolle", "guide:rassen", "guide:herden", "guide:jagd"),
         ], []);
 
         var snow = Wild(EntityKind.Goat, Breeds.SnowGoat);

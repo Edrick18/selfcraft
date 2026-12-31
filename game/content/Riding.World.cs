@@ -26,7 +26,7 @@ public partial class EntityRenderer
     {
         foreach (var (id, state) in _client.MountStates)
             if ((state.Rider == player || state.Passenger == player) && _visuals.TryGetValue(id, out var v) && _client.Entities.TryGetValue(id, out var e))
-                return (Mounts.RiderFeet(v.Current, v.Yaw, e.Kind, (byte)e.ItemId, pillion: state.Passenger == player), v.Yaw);
+                return (Mounts.RiderFeet(v.Current, v.Yaw, e.Kind, Mounts.Shaped((byte)e.ItemId, e.Breed), pillion: state.Passenger == player), v.Yaw);
         return null;
     }
 
@@ -110,6 +110,9 @@ internal sealed partial class AnimalRig
         _pose[Joint.Jaw] = default;
     }
 
+    /// <summary>Geschlecht und Rasse des Reittiers, für alles, was auf ihm liegt.</summary>
+    private byte Shape => Mounts.Shaped(_who.Variant, _who.Breed);
+
     private MeshInstance3D? _blanket;
 
     /// <summary>Welche Satteldecke zu sehen ist (0: keine).</summary>
@@ -129,7 +132,7 @@ internal sealed partial class AnimalRig
                 : (part & Tack.Medallion) != 0 ? Tack.Medallion | Tack.Design1 | Tack.Design2 : part;
             bool on = (tack & kind) == part;
             if (_tack.TryGetValue(part, out var node)) node.Visible = on;
-            else if (on && TackMesh(_who.Kind, _who.Variant, part, Blanket != 0) is { } entry) _tack[part] = Dress(entry);
+            else if (on && TackMesh(_who.Kind, Shape, part, Blanket != 0) is { } entry) _tack[part] = Dress(entry);
         }
     }
 
@@ -151,9 +154,9 @@ internal sealed partial class AnimalRig
         _tack.Clear();
         Worn = Tack.None;
         if (blanket == 0) return;
-        var key = (_who.Kind, _who.Variant, blanket);
+        var key = (_who.Kind, Shape, blanket);
         if (!BlanketMeshes.TryGetValue(key, out var entry))
-            BlanketMeshes[key] = entry = AnimalFigures.BlanketFor(_who.Kind, _who.Variant, blanket) is { } figure ? AnimalMeshes.Build(figure) : null;
+            BlanketMeshes[key] = entry = AnimalFigures.BlanketFor(_who.Kind, Shape, blanket) is { } figure ? AnimalMeshes.Build(figure) : null;
         if (entry is not null) _blanket = Dress(entry);
     }
 
@@ -170,8 +173,8 @@ internal sealed partial class AnimalRig
         _lantern?.QueueFree();
         _lantern = null;
         if (lantern == 0) return;
-        var key = (_who.Kind, _who.Variant, lantern);
-        if (!LanternMeshes.TryGetValue(key, out var entry)) LanternMeshes[key] = entry = AnimalMeshes.Build(AnimalFigures.LanternFor(_who.Kind, _who.Variant, lantern));
+        var key = (_who.Kind, Shape, lantern);
+        if (!LanternMeshes.TryGetValue(key, out var entry)) LanternMeshes[key] = entry = AnimalMeshes.Build(AnimalFigures.LanternFor(_who.Kind, Shape, lantern));
         _lantern = Dress(entry);
     }
 

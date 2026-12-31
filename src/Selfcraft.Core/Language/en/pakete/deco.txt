@@ -12,8 +12,8 @@ Amethystkristalle in Höhlen abschlagen; sie wachsen nur tief unter dem Meeressp
 	Knock off amethyst crystals in caves; they only grow deep below sea level
 An der Halterung hängt schon etwas.
 	Something already hangs on the mount.
-An die Halterung kommen Geweih, Axt, Schwert, Keule, Speer, Bogen oder Schild.
-	The mount takes antlers, an axe, a sword, a club, a spear, a bow or a shield.
+An die Halterung kommen Geweih, Trophäe, Axt, Schwert, Keule, Speer, Bogen oder Schild.
+	The mount takes antlers, a trophy, an axe, a sword, a club, a spear, a bow or a shield.
 Armband aus Ahornsamen
 	Maple seed bracelet
 Armband aus Akaziensamen
@@ -301,8 +301,8 @@ Eimer mit Färbebad in Rosa
 # {0} MoreTiles.PerRock
 Ein Block Travertin gibt unter der Säge {0} Fliesen. Verlegt werden sie wie die aus Ton.
 	One block of travertine gives {0} tiles under the saw. They are laid like the clay ones.
-Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, einen Speer, einen Bogen, einen Schild oder einen ausgestopften Fisch.
-	A board on the wall with leather on it, square, diamond or shield shaped. Antlers, an axe, a sword, a club, a spear, a bow, a shield or a stuffed fish hang on it.
+Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, einen Speer, einen Bogen, einen Schild, einen ausgestopften Fisch, die Trophäe eines Tiers oder den Kopf eines Monsters.
+	A board on the wall with leather on it, square, diamond or shield shaped. Antlers, an axe, a sword, a club, a spear, a bow, a shield, a stuffed fish, an animal trophy or a monster's head hang on it.
 Ein Bücherregal zeigt, was darin steht: Jedes Buch hat den Rücken in der Farbe seines Einbands. Das Schriftrollenregal ist ein schräges Gitter für Pergamente, Schatzkarten und Gleiterpläne.
 	A bookshelf shows what is in it: every book has a spine in the colour of its cover. The scroll rack is a slanted lattice for parchment, treasure maps and glider plans.
 Ein genieteter Block desselben Metalls, mit dem Hammer glatt geschlagen

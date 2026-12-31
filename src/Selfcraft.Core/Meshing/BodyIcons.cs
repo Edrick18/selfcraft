@@ -156,7 +156,7 @@ public static class BodyIcons
     /// Das Bild eines bestimmten Stücks: eine Schusswaffe mit ihren Teilen, ein Schaft in seinem Holz, ein volles Rähmchen (<see cref="HeldLook"/>). Wird nicht behalten.
     /// </summary>
     public static byte[] Render(ItemStack s, GunBook? book) =>
-        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.WoodOf(s) > 0 || Content.Wardrobe.DyeOf(s) is not null || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
+        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.HerdbookItem(s) is not null || Models.WoodOf(s) > 0 || Content.Wardrobe.DyeOf(s) is not null || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
 
     internal static byte[] Render(ushort itemId, View view) => Render(itemId, view, Models.IconBody(itemId));
 

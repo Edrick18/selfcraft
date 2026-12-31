@@ -1433,6 +1433,8 @@ public static partial class BlockRegistry
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Steel)], all.Select(x => x.Key))) // Puddelofen, Konverter, Supraleiterkabel (51300–51499, Content/Steel)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = LateBlocks.Append(all, gap); // zweite Ausführungen für Strom und Moderne (51500–51699, Content/Late)
+        all = MonsterLoot.Append(all, gap); // aus der Beute der Monster (51700–51799, Content/Wildlife/MonsterLoot.cs)
+        all = SinkPlants.Append(all, gap); // Pflanzen der Einsturztrichter (51800–51999, World/SinkPlants.cs)
         var home = Enumerable.Repeat(gap, HomeIds.First - all.Length).ToList(); // Textilien und Einrichtung (52000–54999, Content/Homeware)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Homeware)], all.Select(x => x.Key)))
         {
@@ -2102,7 +2104,7 @@ public static partial class BlockRegistry
     /// und Ähnliches gehen unter.
     /// </summary>
     public static bool GivesWay(ushort id) => Get(id).Replaceable && !(Content.JoineryIds.IsFern(id) || id is Content.JoineryIds.Cobweb or BlockIds.BigLeaf or BlockIds.Bromeliad || BlockIds.IsReed(id)
-        || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || Content.WildFlowers.Is(id)
+        || id >= BlockIds.Flower0 && id < BlockIds.Flower0 + BlockIds.FlowerKinds || Content.WildFlowers.Is(id) || SinkPlants.Is(id)
         || id >= BlockIds.Mushroom0 && id < BlockIds.Mushroom0 + BlockIds.MushroomKinds || Mushrooms.Of(id) is not null);
 
     /// <summary>Quellwasser: Meer, See, Teich und Fluss (<see cref="Streams"/>), auch wo etwas darin wächst (<see cref="Waterlife"/>); ohne Reuse und Schollen.</summary>

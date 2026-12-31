@@ -215,7 +215,7 @@ public sealed partial class TerrainGenerator
             at[Mesa] = kind == LandformKind.Mesa ? weight : 0;
             at[Karst] = kind == LandformKind.Karst ? weight : 0;
             double walls = at[Walls] = kind is LandformKind.Mesa or LandformKind.Canyon or LandformKind.Karst ? weight : 0;
-            at[Inside] = (0.5 - System.Math.Sin(System.Math.Asin(1 - 2 * walls) / 3)) * FormFade; // Umkehrung von SmoothStep
+            at[Inside] = (0.5 - System.Math.Sin(System.Math.Asin(1 - 2 * walls) / 3)) * _gen.FormBlend; // Umkehrung von SmoothStep
             // Tafelberge, Schluchten und Karst haben keinen Kern, manche Hochgebirge sind Kalk- und Schieferberge
             at[Core] = Sea + CoreHeight + form.At(x, z, 78, 94) * 10 + walls * 90;
             if (alpine > 0) at[Core] += alpine * 75 * SmoothStep(-0.25, -0.05, form.At(x, z, 1300, 93));
@@ -324,7 +324,7 @@ public sealed partial class TerrainGenerator
             }
             // Schichtgestein der Landformen: über einer schrägen Fläche, die an ihrem Rand beginnt
             double inside = _here[Inside];
-            _beds = inside < 0.01 ? double.PositiveInfinity : inside >= FormFade - 0.5 ? double.NegativeInfinity : GeoLevel + 45 - inside + _gen._form.At(_x, _z, 19, 91) * 6;
+            _beds = inside < 0.01 ? double.PositiveInfinity : inside >= _gen.FormBlend - 0.5 ? double.NegativeInfinity : GeoLevel + 45 - inside + _gen._form.At(_x, _z, 19, 91) * 6;
         }
 
         /// <summary>Der nächste Großraum auf der Höhe <paramref name="y"/>, wenn alle anderen um mehr als <paramref name="play"/> weiter weg sind, sonst −1.</summary>

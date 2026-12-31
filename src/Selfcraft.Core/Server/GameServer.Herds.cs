@@ -20,7 +20,7 @@ public sealed partial class GameServer
     private ServerEntity SpawnAnimal(EntityKind kind, byte variant, int generation, Vec3d at, float nutrition, int herd, byte breed = 0)
     {
         ServerEntity e;
-        if (kind == EntityKind.Chicken) e = SpawnChicken(at, variant, generation, nutrition);
+        if (kind == EntityKind.Chicken) e = SpawnChicken(at, variant, generation, nutrition, breed);
         else
         {
             e = _entities.SpawnCreature(Creatures.Get(kind), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition, breed);

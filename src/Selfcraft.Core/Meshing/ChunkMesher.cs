@@ -566,6 +566,7 @@ public static partial class ChunkMesher
     public static bool IsGrassLike(BlockDef def) => def.Id is BlockIds.TallGrass or BlockIds.TallGrassCut or BlockIds.Fern
         or >= Content.JoineryIds.CinnamonFern and <= Content.JoineryIds.HartsTongue
         or >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds // Teil 11: Farn und Blumen wie Gras verschieden hoch und gedreht
+        or >= SinkPlants.First and < SinkPlants.End
         or >= Content.WildFlowers.First and < Content.WildFlowers.First + Content.WildFlowers.Count
         or >= BlockIds.Herb0 and < BlockIds.Herb0 + Content.Herbs.Count;
 
@@ -1004,6 +1005,8 @@ public static partial class ChunkMesher
             else if (def.Id == Content.JoineryIds.CinnamonFern) { height = 0.95f + 0.3f * u1; r = 0.6f; } // Paket Joinery: hoch und eng
             else if (def.Id == Content.JoineryIds.DeerFern) { height = 0.55f + 0.2f * u1; r = 0.68f; } // flach und breit
             else if (def.Id == Content.JoineryIds.HartsTongue) { height = 0.65f + 0.25f * u1; r = 0.56f; }
+            else if (def.Id == SinkPlants.Maidenhair) { height = 0.6f + 0.25f * u1; r = 0.6f; }
+            else if (def.Id == SinkPlants.Honesty) { height = 0.85f + 0.3f * u1; r = 0.52f; }
             float cx = x + 0.5f + (u2 - 0.5f) * 0.24f, cz = z + 0.5f + (u3 - 0.5f) * 0.24f;
             float angle = u4 * MathF.PI / 2;
             float dx = MathF.Cos(angle) * r, dz = MathF.Sin(angle) * r;

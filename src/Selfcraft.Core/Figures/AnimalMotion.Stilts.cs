@@ -32,6 +32,7 @@ public static partial class AnimalMotion
         GaitKind.Spitter => SpitterLegs,
         GaitKind.Scurrier => ScurrierLegs,
         GaitKind.Hulk => HulkLegs,
+        >= GaitKind.Bogmaw => RegionalLegs(gait.Kind),
         _ => [],
     };
 
@@ -76,7 +77,8 @@ public static partial class AnimalMotion
         var low = Between(lower / b, stand, Vector3.Normalize(d * l - bent * a), n);
         pose.Turn(leg.Upper, up);
         pose.Turn(leg.Lower, Quaternion.Inverse(up) * low);
-        pose.Turn(leg.Foot, Quaternion.Inverse(low) * back * to.Turn);
+        if (gait.Kind == GaitKind.Rimestilt) pose[leg.Foot] = Vector3.Zero; // seine Spitze ist ein Stück mit dem Bein
+        else pose.Turn(leg.Foot, Quaternion.Inverse(low) * back * to.Turn);
 
         // Drehung, die eine Richtung samt ihrer Querachse auf eine andere samt Querachse legt
         static Quaternion Between(Vector3 from, Vector3 side, Vector3 to, Vector3 across)

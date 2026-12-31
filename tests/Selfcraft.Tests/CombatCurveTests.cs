@@ -180,6 +180,25 @@ public static class CombatCurveTests
         Assert.True(plate > 0.98, $"in der Platte steht man sie durch: {plate:P0}");
     }
 
+    /// <summary>
+    /// Die Monster der Gegenden liegen auf derselben Kurve: In Kupfer schafft man eines, auch wer nie ausweicht und seine Schwäche nicht kennt; Eisen steckt es
+    /// weg, und Stahl fast umsonst. Den Urnenkriecher rechnet die Kurve mit heiler Urne, an der das Schwert abgleitet.
+    /// </summary>
+    [Test]
+    public static void TheRegionalMonstersFollowTheSameCurve()
+    {
+        Fighter copper = In(ArmorForm.Chain, Metal.Copper), iron = In(ArmorForm.Plate, Metal.Iron), steel = In(ArmorForm.Plate, Metal.Steel);
+        var wrong = new List<string>();
+        foreach (var def in NewMonsters.Defs)
+        {
+            double early = Mean(copper, def.Kind, 1), later = Mean(iron, def.Kind, 1), late = Mean(steel, def.Kind, 1);
+            string all = $"{def.Name}: Kupfer {early:0.0}, Eisen {later:0.0}, Stahl {late:0.0} Leben";
+            Console.WriteLine("    " + all);
+            if (early > Life / 2 || early < 0.5 || later > Life / 10 || late > later || late > 1) wrong.Add(all);
+        }
+        Assert.True(wrong.Count == 0, string.Join(" | ", wrong));
+    }
+
     [Test]
     public static void ItOnlyGetsEasier()
     {

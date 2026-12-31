@@ -93,7 +93,7 @@ public partial class PlayerController
         }
         _body.Yaw += Math.IEEERemainder(yaw - _mountYaw, 2 * Math.PI);
         _mountYaw = yaw;
-        _body.Position = seat?.Feet ?? Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0); // eine Stufe nimmt der Blick weich
+        _body.Position = seat?.Feet ?? Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, Mounts.Shaped((byte)e.ItemId, e.Breed)) + new Vec3d(0, mount.Lag, 0); // eine Stufe nimmt der Blick weich
         // hinten sähe man nur den Rücken des Lenkers: Man lehnt sich nach rechts und oben an dessen Schulter vorbei
         if (behind) _body.Position += new Vec3d(Math.Cos(yaw) * PeekRight, PeekUp, -Math.Sin(yaw) * PeekRight);
         _body.Velocity = Vec3d.Zero;
@@ -125,7 +125,7 @@ public partial class PlayerController
         {
             if (_client.MountId == 0 || !_client.Entities.TryGetValue(_client.MountId, out var e)) return false;
             var mount = _client.MountBody;
-            (yaw, feet) = (mount.Yaw, Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, (byte)e.ItemId) + new Vec3d(0, mount.Lag, 0));
+            (yaw, feet) = (mount.Yaw, Mounts.RiderFeet(mount.Position, mount.Yaw, e.Kind, Mounts.Shaped((byte)e.ItemId, e.Breed)) + new Vec3d(0, mount.Lag, 0));
         }
         var own = OwnFigure();
         own.Visible = true;

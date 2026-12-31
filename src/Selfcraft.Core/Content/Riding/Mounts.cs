@@ -86,9 +86,13 @@ public static class Mounts
 
     private static readonly Dictionary<(EntityKind, byte, float), (double Top, double Along)> Backs = new();
 
+    /// <summary>Geschlecht, Alter und Rasse in einem: Danach richten sich Rücken und Sattelzeug, denn die Wapitis sind verschieden groß.</summary>
+    public static byte Shaped(byte variant, byte breed) => (byte)(variant & 15 | breed << 4);
+
     /// <summary>Die Figur eines Reittiers: der Wapiti, oder ein früher gezähmter Rothirsch.</summary>
+    /// <param name="variant">Geschlecht und Alter, beim Wapiti auch die Rasse (<see cref="Shaped"/>).</param>
     public static Figure FigureOf(EntityKind kind, byte variant) =>
-        kind == EntityKind.Wapiti ? AnimalFigures.Of(EntityKind.Wapiti, variant)! : AnimalFigures.Of(EntityKind.Deer, variant, Breeds.RedDeer)!;
+        kind == EntityKind.Wapiti ? AnimalFigures.Of(EntityKind.Wapiti, (byte)(variant & 15), (byte)(variant >> 4))! : AnimalFigures.Of(EntityKind.Deer, variant, Breeds.RedDeer)!;
 
     /// <summary>Höhe des Rückens am Sattel (oder an dieser Stelle <paramref name="z"/>) und wie weit er vor der Mitte des Tiers liegt (Blöcke).</summary>
     public static (double Top, double Along) Back(EntityKind kind, byte variant, float z = SaddleZ)

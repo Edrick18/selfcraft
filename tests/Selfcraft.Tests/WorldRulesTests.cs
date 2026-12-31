@@ -841,6 +841,59 @@ public static class WorldRulesTests
         Assert.True(System.Math.Abs(usual / weak - 2) < 0.15, $"halb so stark {weak:0.00}, gewöhnlich {usual:0.00} Leben");
     }
 
+    [Test, Rule("monsterstaerke")]
+    public static void MonstersHurtAsMuchAsTheirOwnRuleSays()
+    {
+        using var f = new Field();
+        f.Server.SetTimeOfDayForTest(23);
+        float Bite(EntityKind kind)
+        {
+            f.Server.SetHealthForTest("Anna", 15);
+            f.Until(() => f.A.Stats!.Health > 14.9f, "gesund");
+            f.Server.SpawnWildForTest(kind, f.Feet.Offset(2, 0, 0).Center);
+            float after = 15;
+            f.Until(() => (after = f.A.Stats!.Health) < 14.8f, "gebissen", 30000);
+            f.Server.RemoveCreaturesNearForTest(f.Feet.Center, 30);
+            return 15 - after;
+        }
+        f.Change("monsterstaerke", 0.5);
+        float weak = Bite(EntityKind.Crawler), wolf = Bite(EntityKind.Wolf);
+        f.Change("monsterstaerke", 1.0);
+        float usual = Bite(EntityKind.Crawler), same = Bite(EntityKind.Wolf);
+        Assert.True(System.Math.Abs(usual / weak - 2) < 0.15, $"Klüftling: halb so stark {weak:0.00}, gewöhnlich {usual:0.00} Leben");
+        Assert.True(System.Math.Abs(same - wolf) < 0.15, $"dem Wolf ist es gleich ({wolf:0.00} und {same:0.00})");
+    }
+
+    /// <summary>In Welten von früher galt eine Stufe für beide: Sie gilt weiter, bis eine von beiden geändert wird.</summary>
+    [Test]
+    public static void InOldWorldsMonstersKeepTheStrengthOfTheAnimals()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize<WorldSettings>("{\"CreatureStrength\":2}")!;
+        var (animals, monsters) = (WorldRules.Find("staerke")!, WorldRules.Find("monsterstaerke")!);
+        Assert.Equal(2.0, monsters.Get(old), "die Monster schlagen zu wie bisher");
+        animals.Set(old, 0.5);
+        Assert.True(animals.Get(old) == 0.5 && monsters.Get(old) == 2, "die Tiere zu schonen ändert an den Monstern nichts");
+        monsters.Set(old, 1);
+        Assert.True(animals.Get(old) == 0.5 && monsters.Get(old) == 1, "und umgekehrt");
+        var again = System.Text.Json.JsonSerializer.Deserialize<WorldSettings>(System.Text.Json.JsonSerializer.Serialize(old))!;
+        Assert.True(again == old, "gespeichert und geladen dasselbe");
+    }
+
+    [Test, Rule("monsterzahl")]
+    public static void AsManyMonstersComeAsTheRuleSays()
+    {
+        int Monsters(double number)
+        {
+            using var f = new Field(With("monsterzahl", number));
+            f.Server.PassDaysForTest(3);
+            f.Server.SetTimeOfDayForTest(23.5);
+            f.Server.SpawnAnimalsForTest(3000);
+            return f.Server.CreaturesNearForTest(f.Feet.Center, 100).Count(c => Creatures.Get(c.Kind).Category == CreatureCategory.Monster);
+        }
+        int few = Monsters(0.5), many = Monsters(2);
+        Assert.True(few > 0 && few <= GameServer.MonstersPerPlayer / 2 + 2 && many > few && many <= GameServer.MonstersPerPlayer * 2 + 2, $"halb so viele: {few}, doppelt so viele: {many}");
+    }
+
     [Test, Rule("schonfrist")]
     public static void NoMonstersComeInTheGraceDays()
     {
@@ -1372,5 +1425,21 @@ public static class WorldRulesTests
         Assert.True(small.Shores > wide.Shores * 1.3, $"Küsten: klein {small.Shores}, weit {wide.Shores}");
         var (flat, many) = (Look(Land("gebirge", -1)), Look(Land("gebirge", 0.15)));
         Assert.True(flat.High < usual.High && many.High > usual.High, $"hohe Stellen: keine {flat.High}, gewöhnlich {usual.High}, häufig {many.High}");
+    }
+
+    [Test, Rule("landschaftsgroesse")]
+    public static void LandscapesFollowTheirRule()
+    {
+        int Borders(double size)
+        {
+            var gen = new TerrainGenerator(4711) { Options = WorldGenOptions.From(With("landschaftsgroesse", size)) };
+            int borders = 0;
+            for (int row = 0; row < 16; row++)
+                for (int x = 0; x < 400; x++)
+                    if (gen.LandformAt(Middle + x * 50, Middle + row * 900).Kind != gen.LandformAt(Middle + x * 50 + 50, Middle + row * 900).Kind) borders++;
+            return borders;
+        }
+        var (small, usual, large) = (Borders(0.5), Borders(1), Borders(2.5));
+        Assert.True(small > usual * 1.3 && large < usual * 0.7, $"Grenzen zwischen Landschaften: klein {small}, gewöhnlich {usual}, sehr groß {large}");
     }
 }

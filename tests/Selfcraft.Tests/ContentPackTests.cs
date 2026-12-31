@@ -272,6 +272,12 @@ public static class ContentPackTests
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Wool: alles darin");
                 continue;
             }
+            if (p.Id == ContentId.Herdbook) // ebenso, ohne Blöcke
+            {
+                Assert.True(p is { FirstItem: 29980, ItemSpan: 20, BlockSpan: 0, FirstRecipe: 54900, RecipeSpan: 50, FirstProbe: 11200 }, "Herdbook: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && !p.Blocks().Any() && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Herdbook: alles darin");
+                continue;
+            }
             if (p.Id == ContentId.Garden) // ebenso
             {
                 Assert.True(p is { FirstItem: 28200, ItemSpan: 200, FirstBlock: 59000, BlockSpan: 2000, FirstRecipe: 49000, RecipeSpan: 1000, FirstProbe: 9700 }, "Garden: Bereiche");

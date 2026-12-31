@@ -266,6 +266,7 @@ public static partial class Models
         _ when TreeSeeds.KindOf(item) is { } kind => TsSapling(kind)[1..],
         BlockIds.Fern => PfFern(),
         _ when Content.JoineryIds.IsNewFern(item) => JoineryFern(item),
+        _ when SinkPlants.Is(item) => SinkPlantForm(item),
         BlockIds.BigLeaf => PfBigLeafPlant(),
         BlockIds.Bromeliad => PfBromeliad(),
         >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds => PfFlower(item - BlockIds.Flower0),

@@ -123,12 +123,12 @@ public sealed partial class FloraPack : ContentPack
     [
         FloraIds.TallFern, FloraIds.Rafflesia, FloraIds.RafflesiaBrown, .. Enumerable.Range(0, FloraIds.CrotonColours).Select(FloraIds.Croton), FloraIds.SilverTorch,
         FloraIds.CowSkull, .. AllShells(), FloraIds.WildVine, FloraIds.Papyrus, FloraIds.GlacierIce, FloraIds.PackedGlacierIce,
-        .. NatureStacks(), .. MeadowStacks(),
+        .. NatureStacks(), .. MeadowStacks(), SinkPlants.Maidenhair, SinkPlants.Honesty,
     ];
 
     public override string? Source(ushort id)
     {
-        if (!FloraIds.Is(id)) return DeadWoodItems.Help(id) ?? MeadowItems.Help(id) ?? NatureItems.Help(id);
+        if (!FloraIds.Is(id)) return SinkPlants.Help(id) ?? DeadWoodItems.Help(id) ?? MeadowItems.Help(id) ?? NatureItems.Help(id);
         if (FloraIds.IsCroton(id)) return "Im Unterholz feucht-heißer Wälder (25 bis 40 °C im Jahresmittel), in Flecken einer Farbe";
         if (FloraIds.IsShell(id))
         {

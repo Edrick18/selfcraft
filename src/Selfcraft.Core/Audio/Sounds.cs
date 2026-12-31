@@ -109,12 +109,15 @@ public enum Sound : ushort
     BigSplash, // ein großer Fisch oder Wal schlägt aufs Wasser
     DartShot, BenchTap, // Betäubungsgewehr; der kleine Hammer an der Waffenbank
     FoxBark = 1040, HyenaLaugh, WapitiBugle, // Paket Wildlife: Fuchs, Hyäne, Röhren des Wapitibullen (Content/Wildlife)
+    CallBogmaw = 1043, CallDuneplow, CallRimestilt, CallStumpling, CallPalegill, CallUrnback, // Monster der Gegenden: Stimmen, Schläge, Graben, Ton, Klopfen (Synth.NewMonsters.cs)
+    TongueLash, PlowHeave, LanceStab, BranchFlail, GillGulp, ClawSnip, SandDig, UrnCrack, HollowKnock,
     FluteCall = 1020, // Knochenflöte (Content/Riding)
     ChurnStroke = 1060, ElevatorStop, // Gruppe Wiese: ein Stoß im Butterfass, die Plattform des Aufzugs rastet ein (Synth.Meadow.cs)
     LoopTap = 1540, LoopShower, LoopWasher, LoopFan, LoopClock, ToiletFlush, ClockChime, // Paket House (Synth.House.cs): Hahn, Dusche, Waschmaschine, Ventilator, Uhr, Spülung, Stundenschlag
     LoopHail = 1100, // Hagel prasselt nieder (Synth.Weather.cs)
     SpadeBuzz = 1080, BladeWhir, DiscCut, DriverWhir, CoreGrind, // Akkugeräte (Content/Epochs/Synth.Epochs.cs)
     SeedRun = 1090, ReaperCut, WinchRattle, LoopThresher, // Feldmaschinen: säen, mähen, die Winde zieht, die Dreschmaschine läuft (Synth.Fields.cs)
+    BlackBearHuff = 1660, PolarBearRoar, PandaBark, SunBearRoar, BlackBearGrunt, PolarBearChuff, PandaBleat, SunBearHum, // Paket Herdbook: so drohen und rufen die Bärenarten (Content/Herdbook/BearVoices.cs)
     StunZap = 1180, // Elektroschlagstock (Content/Late)
     PuddleStir = 1120, PuddleBoil, ConverterRoar, SteelPour, // Puddelofen und Konverter (Content/Steel/Synth.Steel.cs)
 }
@@ -301,9 +304,11 @@ public static partial class Sounds
         Sound.BigSplash => new(4, 40),
         Sound.DartShot => new(4, 14), // leise, damit die Herde stehen bleibt
         Sound.BenchTap => new(4, 18),
+        >= Sound.BlackBearHuff and <= Sound.SunBearHum => BearVoices.Info(s),
         Sound.FoxBark => new(3, 30),
         Sound.HyenaLaugh => new(3, 48),
         Sound.WapitiBugle => new(3, 96),
+        >= Sound.CallBogmaw and <= Sound.HollowKnock => Synth.NewMonsterInfo(s),
         Sound.ChurnStroke or Sound.ElevatorStop => Synth.MeadowInfo(s),
         >= Sound.LoopTap and <= Sound.ClockChime => Synth.HouseInfo(s),
         >= Sound.SeedRun and <= Sound.LoopThresher => Synth.FieldInfo(s),
@@ -451,7 +456,7 @@ public static partial class Sounds
     public static float TurnPitch(Sound s, float speed) => TurnsAt(s) is > 0 and var at ? System.Math.Clamp(speed / at, 0.8f, 1.25f) : 1;
 
     /// <summary>Womit sich ein Tier oder Wesen meldet (None: es ist still, wie der Hase).</summary>
-    public static Sound Call(EntityKind kind) => kind switch
+    public static Sound Call(EntityKind kind, byte breed = 0) => kind switch
     {
         EntityKind.Chicken => Sound.CallChicken,
         EntityKind.Pig => Sound.CallPig,
@@ -464,12 +469,18 @@ public static partial class Sounds
         EntityKind.Hyena => Sound.HyenaLaugh,
         EntityKind.Gazelle => Sound.CallGoat,
         EntityKind.Wolf => Sound.CallWolf,
-        EntityKind.Bear => Sound.CallBear,
+        EntityKind.Bear => BearVoices.Call(breed),
         EntityKind.Mudwalker => Sound.CallMud,
         EntityKind.Crawler => Sound.CallCrawler,
         EntityKind.Spitter => Sound.CallSpitter,
         EntityKind.Scurrier => Sound.CallScurrier,
         EntityKind.Hulk => Sound.CallHulk,
+        EntityKind.Bogmaw => Sound.CallBogmaw,
+        EntityKind.Duneplow => Sound.CallDuneplow,
+        EntityKind.Rimestilt => Sound.CallRimestilt,
+        EntityKind.Stumpling => Sound.CallStumpling,
+        EntityKind.Palegill => Sound.CallPalegill,
+        EntityKind.Urnback => Sound.CallUrnback,
         EntityKind.Frog => Sound.CallFrog,
         EntityKind.Duck => Sound.CallDuck,
         EntityKind.Dolphin => Sound.CallDolphin,
@@ -508,6 +519,7 @@ public static partial class Sounds
         EntityKind.Gazelle => 35,
         EntityKind.Wapiti => 40,
         EntityKind.Hulk => 13,
+        >= EntityKind.Bogmaw and <= EntityKind.Urnback => 12, // meist still: Man soll sie erst spät bemerken
         EntityKind.Duck => 13,
         EntityKind.Frog => 5, // nur am Abend und nachts (Creatures im Spiel)
         EntityKind.Gull => 9,

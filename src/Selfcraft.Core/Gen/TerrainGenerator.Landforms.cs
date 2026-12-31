@@ -27,6 +27,9 @@ public sealed partial class TerrainGenerator
     /// <summary>Mittlerer Abstand der Gegenden, wie weit ihre Mitten streuen (Anteil davon) und wie breit der Übergang am Rand ist.</summary>
     public const double FormCell = 900, FormJitter = 0.8, FormFade = 165;
 
+    /// <summary>Breite des Übergangs bei der gewählten Größe der Landschaftsformen: In kleinen wird er schmaler, in großen bleibt er, wie er ist.</summary>
+    private double FormBlend => FormFade * System.Math.Min(1, Options.LandformScale);
+
     /// <summary>
     /// Anteile der Formen an den Gegenden, in der Reihenfolge von <see cref="LandformKind"/>; der Rest ist gewöhnliches Land. Abseits der
     /// Gebirgszüge und auf ihnen: Hochgebirge liegt auf den Zügen, Ebenen und Rundhügel daneben, zusammen kommt heraus, was vorher überall
@@ -60,8 +63,9 @@ public sealed partial class TerrainGenerator
     /// <summary>Form der Gegend und ihr Gewicht ohne Rücksicht auf die Küste: 0 an der Grenze zu einer anderen Form, innen 1.</summary>
     private (LandformKind Kind, double Weight) FormRegion(int x, int z)
     {
-        double px = (x + _form.At(x, z, 420, 1) * 150 + _form.At(x, z, 120, 2) * 28) / FormCell;
-        double pz = (z + _form.At(x, z, 420, 3) * 150 + _form.At(x, z, 120, 4) * 28) / FormCell;
+        double scale = Options.LandformScale, wide = FormCell * scale;
+        double px = (x + _form.At(x, z, 420 * scale, 1) * (150 * scale) + _form.At(x, z, 120 * scale, 2) * (28 * scale)) / wide;
+        double pz = (z + _form.At(x, z, 420 * scale, 3) * (150 * scale) + _form.At(x, z, 120 * scale, 4) * (28 * scale)) / wide;
         int cz = (int)System.Math.Floor(pz);
         Span<double> qx = stackalloc double[9], qz = stackalloc double[9];
         Span<LandformKind> kinds = stackalloc LandformKind[9];
@@ -90,7 +94,7 @@ public sealed partial class TerrainGenerator
         other *= other;
         for (int i = 0; i < 9; i++)
             if (kinds[i] != kinds[near]) other = System.Math.Min(other, qx[i] * qx[i] + qz[i] * qz[i]);
-        return (kinds[near], SmoothStep(0, FormFade / FormCell, (System.Math.Sqrt(other) - System.Math.Sqrt(best)) / 2));
+        return (kinds[near], SmoothStep(0, FormBlend / wide, (System.Math.Sqrt(other) - System.Math.Sqrt(best)) / 2));
     }
 
     /// <summary>Mitte einer Gegend (Abweichung von der Mitte ihres Felds) und ihre Form.</summary>
@@ -109,7 +113,7 @@ public sealed partial class TerrainGenerator
         ulong h = Hashing.Mix(Hashing.Mix((ulong)(Seed + 2001) ^ (uint)ix) ^ (uint)iz);
         double jx = ((h & 0xFFFF) / 65536.0 - 0.5) * FormJitter, jz = ((h >> 16 & 0xFFFF) / 65536.0 - 0.5) * FormJitter;
         // Hochgebirge gehört auf die Gebirgszüge
-        double range = MountainRegion((int)((ix + (iz & 1) * 0.5 + 0.5 + jx) * FormCell), (int)((iz + 0.5 + jz) * FormCell));
+        double range = MountainRegion((int)((ix + (iz & 1) * 0.5 + 0.5 + jx) * FormCell * Options.LandformScale), (int)((iz + 0.5 + jz) * FormCell * Options.LandformScale));
         return slot = new FormSpot(ix, iz, jx, jz, FormOf((h >> 32 & 0xFFFF) / 65536.0, range > RangeForms));
     }
 

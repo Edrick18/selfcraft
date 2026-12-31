@@ -64,6 +64,8 @@ public static partial class Models
             }));
         else if (Content.Animals.AntlerGrowth.Is(id)) // das Geweih eines anderen Hirsches in seiner eigenen Form und Größe
             list.AddRange(TrophyShape((1, facing, id), () => [.. HungAntlers(id, facing)]));
+        else if (Content.Herdbook.Trophies.Of(items[0]) is not null) list.AddRange(HungTrophy(items[0], facing)); // Kopf eines Tiers (Content/Herdbook)
+        else if (MonsterLoot.TrophyKind(id) is { } monster) list.AddRange(TrophyOnMount(monster, facing)); // Models.MonsterLoot.cs
         else if (TrophyIds.FishOf(id) is { } fish)
             // so groß, wie er war: ein kapitaler reicht über das Schild hinaus
             list.AddRange(TrophyShape((2 + (int)fish.Kind * 4 + facing, id, extra), () =>

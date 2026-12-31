@@ -203,7 +203,7 @@ public sealed partial class GameServer
         if (!_players.TryGetValue(b.SwingAt, out var s) || s.Dead || !InBiteReach(e, def, s)) return;
         double dx = s.Position.X - e.Body.Position.X, dz = s.Position.Z - e.Body.Position.Z, dist = System.Math.Sqrt(dx * dx + dz * dz);
         if (dist > def.HalfWidth && -System.Math.Sin(e.Yaw) * dx - System.Math.Cos(e.Yaw) * dz < dist * StrikeCone) return;
-        float damage = def.Damage * (b.Variant == Livestock.Female ? def.FemaleDamage : 1) * _info.Settings.CreatureStrength;
+        float damage = def.Damage * (b.Variant == Livestock.Female ? def.FemaleDamage : 1) * StrengthOf(def);
         if (!HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, def.Attack, def.Level)) return;
         NoteBite(b, s); // GameServer.Pursuit.cs
         double push = Combat.Shove(damage);
@@ -257,7 +257,7 @@ public sealed partial class GameServer
         if (b.Swing > 0 && !Creatures.Get(e.Kind).StrikesRunning) speed = 0; // holt gerade aus
         bool jump = e.Body.Blocked && speed > 0 && (e.Body.InWater || e.Body.AtWater || e.Body.OnGround);
         if (jump && !e.Body.InWater && LeapsOnto(e, wishX, wishZ) is > 1 and var high) (jump, e.Body.Velocity) = (false, e.Body.Velocity with { Y = LeapSpeed(high) }); // GameServer.Grazers.cs
-        e.Body.Step(_world, wishX, wishZ, speed * Footing.Pace(_world, e.Body.Position), jump, Dt, b.Stun > 0 ? 2 : 10);
+        e.Body.Step(_world, wishX, wishZ, speed * Footing.Pace(_world, e.Body.Position) * CaltropPace(e), jump, Dt, b.Stun > 0 ? 2 : 10);
     }
 
     /// <summary>
@@ -372,7 +372,8 @@ public sealed partial class GameServer
         }
         double damage = strike.Damage;
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
-        HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
+        damage *= StrikeQuirk(e, def, b, weapon, strike.Type); // GameServer.NewMonsters.cs
+        HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, GuardNow(e, def), strike.Type), e.Body.Position - s.Position);
         if (charged) Shock(e, def, b);
         s.Vitals.Exert(Vitals.AttackSatiety * (weapon?.Form == Items.ToolForm.TitanAxe ? (float)Content.LateWeapons.TitanEffort : 1));
     }
@@ -388,6 +389,8 @@ public sealed partial class GameServer
         // Der schnellste Schwung dauert genauso lange: Kommt er wegen der Laufzeit etwas früher an, zählt er trotzdem
         if (!bullet && HurtClock - e.HurtAt < Combat.GraceSeconds - AttackSlack) return;
         if (through > Combat.GraceFrom) e.HurtAt = HurtClock;
+        through *= WeakNow(def, b);
+        DisturbQuirk(e, def, b, s); // GameServer.NewMonsters.cs
         if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
         b.Beast.HitAt = Clock;
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
@@ -396,7 +399,8 @@ public sealed partial class GameServer
 
         double dx = push.X, dz = push.Z;
         double dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
-        e.Body.Velocity += new Vec3d(dx / dist * def.Knock, def.Knock < 1 ? 0 : 4, dz / dist * def.Knock);
+        if (b.Quirk is not { Stuck: > 0 }) // ein festgefahrenes Bein hält stand
+            e.Body.Velocity += new Vec3d(dx / dist * def.Knock, def.Knock < 1 ? 0 : 4, dz / dist * def.Knock);
         b.Stun = def.Stagger;
         b.Provoked = true;
         // Vintage-Treue 7, Teil 3: Schweine und Schafe wehren sich; angeschlagen (unter 40 % Leben) fliehen sie meist.
@@ -555,7 +559,7 @@ public sealed partial class GameServer
             if (InstinctsForTest && !KeepPredatorsAwayForTest && PackComes(s, hunters)) TrySpawnAnimals(s, wild, hunters, onlyHunters: true); // GameServer.Packs.cs
             int places = Content.Animals.WildWinter.Places(AnimalsPerPlayer, WildShare(s.Position.X, s.Position.Z));
             if (animals < places + Hunger.MorePrey(hunters, places)) TrySpawnAnimals(s, wild, hunters);
-            if (monstersAllowed && monsters < MonstersPerPlayer)
+            if (monstersAllowed && monsters < MonsterCap)
             {
                 for (int i = 0; i < 3; i++) TrySpawnMonster(s, daylight);
             }
@@ -730,7 +734,7 @@ public sealed partial class GameServer
         // Wer hier erscheint, steht in MonsterNights: unter der Erde eher Klüftlinge, in der Tiefe der Erzrücken, draußen nachts die anderen
         var at = new Vec3d(x + 0.5, y + 0.05, z + 0.5);
         double days = _calendar.TotalDays - _calendar.StartTime - _info.Settings.GraceDays;
-        if (MonsterNights.Pick(sky, daylight > 0.5, y, days, HulkNear(at), _rng.NextDouble()) is { } kind) SpawnMonster(kind, at);
+        if (MonsterNights.Pick(sky, daylight > 0.5, y, days, HulkNear(at), _rng.NextDouble()) is { } kind) SpawnMonster(OfTheLand(kind, x, y, z, sky, days, at), at); // GameServer.NewMonsters.cs
     }
 
     /// <summary>Höhe des ersten freien Blocks über dem Boden an dieser Säule (nahe der Spielerhöhe), oder null.</summary>

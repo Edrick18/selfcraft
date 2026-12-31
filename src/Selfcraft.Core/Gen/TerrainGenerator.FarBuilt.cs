@@ -129,12 +129,13 @@ public sealed partial class TerrainGenerator
     private BuiltCell[] Differ(FarScan real, FarColumns natural)
     {
         const int n = FarBuilt.Side;
+        real = real.Opened(natural.Ground, natural.Side); // Felsbögen, Brücken und Dächer hängen: Darunter sieht man hindurch
         var found = new List<BuiltCell>();
         for (int i = 0; i < n * n; i++)
         {
             int cx = i % n, cz = i / n;
             double roll = FarRoll(real.X * n + cx, 0, real.Z * n + cz);
-            Gathered was = FarCell(natural.Grid, (cz * 2 + 1) * natural.Side + cx * 2 + 1, 2, roll), now = FarCell(real.Grid, cz * 2 * S + cx * 2, 2, roll);
+            Gathered was = FarCell(natural.Grid, (cz * 2 + 1) * natural.Side + cx * 2 + 1, 2, roll), now = FarCell(real.Grid, cz * 2 * S + cx * 2, 2, HangsIn(real, cz * 2 * S + cx * 2) ? 0 : roll);
             bool sameCrown = now.Crown > 0 == was.Crown > 0 && System.Math.Abs(now.Crown - was.Crown) <= FarSameCrown && System.Math.Abs(now.Under - was.Under) <= FarSameUnder
                 && Trees.IsLeaves(now.Leaves) == Trees.IsLeaves(was.Leaves) && now.Wood == was.Wood && now.Stem == was.Stem;
             if (sameCrown && now.Water > 0 && now.Water == was.Water) continue; // was unter Wasser steht, sieht aus der Ferne niemand
@@ -148,9 +149,22 @@ public sealed partial class TerrainGenerator
             bool grown = top is FarScan.Natural or BlockIds.Firn && same;
             ushort flank = grown ? oldFlank : FlankOf(real, now.Spot);
             if (flank == FarScan.Natural) flank = oldFlank;
+            if (now.Crown > 0 && FarTile.IsSolid(now.Leaves)) flank = SideIn(real, cz * 2 * S + cx * 2, now.Leaves);
             found.Add(new BuiltCell((byte)i, now.Ground, was.Ground, now.Water, now.Crown, grown ? oldTop : top, flank, now.Leaves, now.Under, now.Wood, now.Stem));
         }
         return [.. found];
+    }
+
+    /// <summary>Hängt in dieser Zelle etwas Festes? Dann zählt es schon mit der Hälfte der Säulen, wie Aufragendes auch.</summary>
+    private static bool HangsIn(FarScan real, int at) =>
+        real.Sides is { } sides && (sides[at] | sides[at + 1] | sides[at + S] | sides[at + S + 1]) != 0;
+
+    /// <summary>Seite des Hängenden, das oben diesen Block trägt.</summary>
+    private static ushort SideIn(FarScan real, int at, ushort top)
+    {
+        foreach (int k in (ReadOnlySpan<int>)[at, at + 1, at + S, at + S + 1])
+            if (real.Sides is { } sides && sides[k] != 0 && real.Leaves[k] == top) return sides[k];
+        return top;
     }
 
     /// <summary>

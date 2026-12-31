@@ -19,6 +19,9 @@ public sealed partial class TerrainGenerator
     /// <summary>Anteil der Lager, die sich in den Resten alter Mauern eingerichtet haben.</summary>
     private const double RuinShare = 0.12;
 
+    /// <summary>Anteil der Waldlager, die in einem großen Baum sitzen, und ab wie dichtem Wald (<see cref="Woodland"/>).</summary>
+    private const double TreehouseShare = 0.4, TreehouseWood = 0.12;
+
     private readonly ConcurrentDictionary<(int, int), Lazy<TradeCamp?>> _camps = new();
 
     /// <summary>Das Lager dieser Zelle oder null.</summary>
@@ -133,12 +136,16 @@ public sealed partial class TerrainGenerator
         heights.Sort();
         if (heights[0] <= Sea || heights[^1] - heights[0] > 3) return null;
         int ground = heights[12];
-        if (RiverAt(x, z).Edge < r + 8 || IsSwamp(x, z, ground) || NeedlesAt(x, z) || !CampClear(x, z) || LakesNear(x, z, r + 4).Count > 0) return null;
+        if (SinkholeNear(x, z, r + 6) || RiverAt(x, z).Edge < r + 8 || IsSwamp(x, z, ground) || NeedlesAt(x, z) || !CampClear(x, z) || LakesNear(x, z, r + 4).Count > 0) return null;
         if (Hashing.Unit(salt, x, 7, z) < RuinShare) return (CampType.Ruin, ground);
         var zone = ZoneAt(x, z);
         if (zone is ClimateZone.Desert or ClimateZone.Savanna) return (CampType.Desert, ground);
         if (zone is ClimateZone.Tundra or ClimateZone.Firn || MeanTemperature is { } t && t(x, z) < -2) return (CampType.Cold, ground);
-        return (Woodland(x, z) > 0.05 ? CampType.Forest : CampType.Plains, ground);
+        double wood = Woodland(x, z);
+        if (wood <= 0.05) return (CampType.Plains, ground);
+        // ein Baumhaus nur in dichterem Wald, der weder trocken noch kalt ist (Vintage Story: Regen ab 0,3, Temperatur ab -5, jedes dritte)
+        bool grand = wood > TreehouseWood && Rain(x, z, ground) >= 0.3 * 255 && (MeanTemperature is not { } mean || mean(x, z) >= -5);
+        return (grand && Hashing.Unit(salt, x, 8, z) < TreehouseShare ? CampType.Treehouse : CampType.Forest, ground);
     }
 
     /// <summary>Kein Bauwerk und kein Höhleneingang im Weg.</summary>

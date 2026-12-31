@@ -19,19 +19,27 @@ public sealed record CollarFit(Figure Figure, Vector3 Ring, int Straps, float Wi
 // Ziege, Schaf und Schwein und steht nirgends ab.
 public static partial class AnimalFigures
 {
-    private static readonly ConcurrentDictionary<(EntityKind, byte, byte), CollarFit?> Collars = new();
+    private static readonly ConcurrentDictionary<(EntityKind, byte, byte, bool), CollarFit?> Collars = new();
 
     /// <summary>Das Geschirr zu diesem Tier; null, wenn es nicht zieht (<see cref="Draft.Strength"/>).</summary>
-    public static CollarFit? CollarFor(EntityKind kind, byte variant, byte breed = 0) => Collars.GetOrAdd((kind, variant, breed), k => MakeCollar(k.Item1, k.Item2, k.Item3));
+    /// <param name="shorn">Für ein geschorenes Hausschaf: enger, sonst stünden die Riemen ohne das Vlies ab.</param>
+    public static CollarFit? CollarFor(EntityKind kind, byte variant, byte breed = 0, bool shorn = false) =>
+        Collars.GetOrAdd((kind, variant, breed, shorn && InFleece(kind, breed)), k => MakeCollar(k.Item1, k.Item2, k.Item3, k.Item4));
 
-    private static CollarFit? MakeCollar(EntityKind kind, byte variant, byte breed)
+    /// <summary>Worauf ein Geschirr liegt: die Figur, beim geschorenen Hausschaf die ohne Vlies.</summary>
+    public static Figure? UnderHarness(EntityKind kind, byte variant, byte breed, bool shorn) => shorn && InFleece(kind, breed) ? WithoutAntlers(kind, variant, breed) : Of(kind, variant, breed);
+
+    private static bool InFleece(EntityKind kind, byte breed) => kind == EntityKind.Sheep && Content.Wool.Fleece.Of(breed).Domestic;
+
+    private static CollarFit? MakeCollar(EntityKind kind, byte variant, byte breed, bool shorn)
     {
-        if (Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
+        if (Draft.Strength(kind, variant) <= 0 || UnderHarness(kind, variant, breed, shorn) is not { } animal) return null;
         var b = new FigureBuilder { Texels = 64 };
         foreach (var (joint, parent, pivot) in animal.Joints) b.Pivot(joint, parent, pivot.X, pivot.Y, pivot.Z);
         var gait = animal.Gait;
         float shoulder = gait.At(Joint.FrontLeft).Z, length = gait.At(Joint.BackLeft).Z - shoulder;
         float strap = 0.1f * length, thick = MathF.Max(0.014f, 0.02f * length); // Breite und Dicke der Riemen
+        float lift = InFleece(kind, breed) && !shorn ? 0.05f : 0.012f; // im Vlies spannt er sich über die Büschel, das Polster füllt die Mulden
         const float Air = 0.003f; // so viel Luft bleibt zum Fell, sonst flimmert es
         int straps = 0;
 
@@ -69,15 +77,15 @@ public static partial class AnimalFigures
         // Bauchgurt: rings um den Rumpf, gleich hinter den Vorderbeinen, wo ihn die Schulterblätter nicht mehr erreichen
         float girth = System.Math.Clamp(blades.SelectMany(p => p).Where(p => p.Y > at).Max(p => p.Z) + strap * 0.6f, shoulder + 0.3f * length, shoulder + 0.55f * length);
         var belly = Cut(trunk, Vector3.UnitZ, girth);
-        var ring = Hug(Around(belly, [], new(0, inside.Y), -90, 90), Air + thick / 2, thick);
+        var ring = Hug(Around(belly, [], new(0, inside.Y), -90, 90), Air + thick / 2, thick, lift);
         FigureBuilder.Both(s => Strap(ring, p => new Vector3(s * p.X, p.Y, girth), Vector3.UnitZ, 1, 1));
 
         // Brustriemen: waagerecht vom Bauchgurt über die Schulter um die Brust herum, tief genug, dass der Hals darüber frei bleibt
-        var chest = Hug(Around(Cut(trunk, Vector3.UnitY, at), Blades(Vector3.UnitY, at), new(0, girth), 0, -90), Air + thick * 0.43f, thick);
+        var chest = Hug(Around(Cut(trunk, Vector3.UnitY, at), Blades(Vector3.UnitY, at), new(0, girth), 0, -90), Air + thick * 0.43f, thick, lift);
         FigureBuilder.Both(s => Strap(chest, p => new Vector3(s * p.X, at, p.Y), Vector3.UnitY, 1.1f, 0.86f));
 
         // Riemen über den Widerrist: trägt den Brustriemen, an seinem Fuß hängen die Ringe
-        var over = Hug(Around(Cut(trunk, Vector3.UnitZ, withers), Blades(Vector3.UnitZ, withers), new(0, at - strap * 0.62f), 0, 90), Air + thick * 0.57f, thick);
+        var over = Hug(Around(Cut(trunk, Vector3.UnitZ, withers), Blades(Vector3.UnitZ, withers), new(0, at - strap * 0.62f), 0, 90), Air + thick * 0.57f, thick, lift);
         FigureBuilder.Both(s => Strap(over, p => new Vector3(s * p.X, p.Y, withers), Vector3.UnitZ, 0.8f, 1.14f));
 
         // vorn am Riemen, in seiner Mitte und hinten
@@ -211,12 +219,12 @@ public static partial class AnimalFigures
 
     /// <summary>
     /// Legt einen Riemen aus möglichst wenigen geraden Stücken auf den Umriss: Er schneidet nirgends ein und hebt nirgends weiter ab als
-    /// <c>Lift</c>. Danach rückt er um <paramref name="grow"/> nach außen, so weit liegt seine Mitte über dem Fell. Stücke unter
+    /// <paramref name="lift"/>. Danach rückt er um <paramref name="grow"/> nach außen, so weit liegt seine Mitte über dem Fell. Stücke unter
     /// <paramref name="least"/> sind nur erlaubt, wo es nicht anders geht. <c>Pad</c>: Polster auf der Innenseite des Stücks ab diesem Punkt.
     /// </summary>
-    private static List<(Vector2 At, float Pad)> Hug(List<(Vector2 High, Vector2 Low)> outline, float grow, float least)
+    private static List<(Vector2 At, float Pad)> Hug(List<(Vector2 High, Vector2 Low)> outline, float grow, float least, float lift)
     {
-        const float Lift = 0.012f, Cut = 0.0015f, Thickest = 0.13f;
+        const float Rest = 0.012f, Cut = 0.0015f, Thickest = 0.13f;
         var line = outline.Select(p => p.High).ToList();
         int n = line.Count;
         // außen liegt rechts oder links der Laufrichtung, je nachdem, wie herum der Umriss läuft
@@ -239,7 +247,7 @@ public static partial class AnimalFigures
                 for (int k = i + 1; k < j && lies; k++)
                 {
                     float under = side * Cross(chord, line[k] - line[i]) / span; // so weit liegt der Umriss unter dem Riemen
-                    lies = under > -Cut && under < Lift;
+                    lies = under > -Cut && under < lift;
                 }
                 if (lies) best[j] = (cost, i);
             }
@@ -252,7 +260,7 @@ public static partial class AnimalFigures
             var (from, chord) = (line[best[j].From], line[j] - line[best[j].From]);
             if (chord.Length() < 1e-3f) continue;
             float gap = Enumerable.Range(best[j].From, j - best[j].From + 1).Max(k => side * Cross(chord, outline[k].Low - from) / chord.Length());
-            pads.Add(System.Math.Clamp(gap - Lift, 0, Thickest));
+            pads.Add(System.Math.Clamp(gap - Rest, 0, Thickest));
         }
         way.Reverse();
         pads.Reverse();

@@ -10,7 +10,7 @@ namespace Selfcraft.Core.Content;
 /// Wesen, Vorkommen, Fallen); hier stehen ihre Artikel im Lexikon und die Pelze von Panda- und Sonnenbär mit ihrer Fellrüstung (Vintage Story: armor-hide.json),
 /// dazu die Schmetterlinge (<see cref="Butterflies"/>) und der Kescher.
 /// </summary>
-public sealed class WildlifePack : ContentPack
+public sealed partial class WildlifePack : ContentPack
 {
     public override ContentId Id => ContentId.Wildlife;
 
@@ -34,18 +34,22 @@ public sealed class WildlifePack : ContentPack
             yield return new ItemDef(Butterflies.ItemOf(i), "butterfly_" + Butterflies.All[i].Key, Butterflies.All[i].Name, FirstTile + i);
     }
 
-    public override int TileCount => ButterflyTextures.Count;
+    public override int TileCount => ButterflyTextures.Count + MonsterLoot.TileCount;
 
-    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => ButterflyTextures.Texel(index, x, y);
+    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) =>
+        index < ButterflyTextures.Count ? ButterflyTextures.Texel(index, x, y) : MonsterLootTextures.Texel(index - ButterflyTextures.Count, x, y);
 
     // die gefangenen Falter als Präparat; der Kescher ist ein Werkzeug und hat seinen Körper bei denen (Models.Tools.cs)
-    public override IReadOnlyList<Meshing.ModelBox>? ItemForm(ushort id) => Butterflies.SpeciesOf(id) is { } species ? Meshing.Models.ButterflySpecimen(species, FirstTile) : null;
+    public override IReadOnlyList<Meshing.ModelBox>? ItemForm(ushort id) => Butterflies.SpeciesOf(id) is { } species ? Meshing.Models.ButterflySpecimen(species, FirstTile)
+        : MonsterLoot.IsItem(id) ? Meshing.Models.LootForm(id) : null;
 
-    public override void Tick(GameServer server) => server.TickButterflies();
+    public override void Tick(GameServer server) => server.TickWildlife();
 
-    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(8, [ItemIds.PandaPelt, ItemIds.SunBearPelt])];
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(8, [ItemIds.PandaPelt, ItemIds.SunBearPelt]), (16, [MonsterLoot.MudCoat, MonsterLoot.GrowthBrew, MonsterLoot.GillBag, MonsterLoot.LureUrn]),
+        (8, [.. MonsterLoot.Kinds.Select(MonsterLoot.TrophyOf)])];
 
-    public override IEnumerable<ushort> WholeStacks() => [ItemIds.PandaPiece, ItemIds.SunBearPiece, .. Butterflies.All.Select((_, i) => Butterflies.ItemOf(i))];
+    public override IEnumerable<ushort> WholeStacks() => [ItemIds.PandaPiece, ItemIds.SunBearPiece, .. Butterflies.All.Select((_, i) => Butterflies.ItemOf(i)),
+        .. Enumerable.Range(MonsterLoot.Slime, MonsterLoot.Glaze - MonsterLoot.Slime + 1).Select(i => (ushort)i), MonsterLoot.Caltrops, MonsterLoot.BoundSand];
 
     public override IEnumerable<Recipe> Recipes()
     {
@@ -68,10 +72,11 @@ public sealed class WildlifePack : ContentPack
         ItemIds.SunBearPelt => "Beim Zerlegen eines erlegten Sonnenbären (mit dem Messer am Kadaver)",
         ItemIds.PandaPiece or ItemIds.SunBearPiece => "Aus einem Bärenpelz mit dem Messer zugeschnitten; daraus werden Rüstungsteile",
         ItemIds.ButterflyNet => "Fängt Schmetterlinge: mit der linken Maustaste nach einem Falter schlagen",
-        _ => Butterflies.SpeciesOf(id) is { } species ? $"Mit dem Kescher gefangen; fliegt tagsüber um Blumen und hohes Gras: {Butterflies.All[species].Home}" : null,
+        _ => Butterflies.SpeciesOf(id) is { } species ? $"Mit dem Kescher gefangen; fliegt tagsüber um Blumen und hohes Gras: {Butterflies.All[species].Home}" : MonsterLoot.Source(id),
     };
 
-    public override bool Explains(ushort id) => id is ItemIds.PandaPiece or ItemIds.SunBearPiece or ItemIds.ButterflyNet || Butterflies.SpeciesOf(id) is not null;
+    public override bool Explains(ushort id) => id is ItemIds.PandaPiece or ItemIds.SunBearPiece or ItemIds.ButterflyNet || Butterflies.SpeciesOf(id) is not null
+        || MonsterLoot.IsItem(id) || MonsterLoot.IsBlock(id);
 
     public override IEnumerable<Selfcraft.Core.Help.LexiconPage> Pages() => WildlifePages.All();
 }

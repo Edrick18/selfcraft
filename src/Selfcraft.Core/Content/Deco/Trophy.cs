@@ -126,5 +126,6 @@ public static class TrophyIds
         || ItemRegistry.Tool(id) is { Form: ToolForm.Club }
         || Hunting.IsSpear(id) || Hunting.IsBow(id)
         || ItemRegistry.Shield(id) is not null
-        || IsStuffed(id);
+        || MonsterLoot.TrophyKind(id) is not null
+        || IsStuffed(id) || Herdbook.Trophies.Is(id);
 }

@@ -107,7 +107,7 @@ public sealed partial class GameServer
                     b.WanderTarget = _rng.NextDouble() < 0.5 ? pos + new Vec3d(System.Math.Cos(a) * 1.6, 0, System.Math.Sin(a) * 1.6) : null;
                 }
                 if (b.WanderTarget is not null) speed = GoTo(b, pos, def.WalkSpeed, 0.2, ref wx, ref wz);
-                if (speed > 0 && !WaterCreatures.Bank(e.Kind, _world.GetBlock((pos + new Vec3d(wx * 0.5, -0.4, wz * 0.5)).ToBlockPos()))) (speed, b.WanderTarget) = (0, null);
+                if (speed > 0 && (pos + new Vec3d(wx * 0.5, -0.4, wz * 0.5)).ToBlockPos() is var step && !WaterCreatures.Bank(e.Kind, _world.GetBlock(step)) && !RockPerch(step.X, step.Y, step.Z, _world.GetBlock(step))) (speed, b.WanderTarget) = (0, null);
                 if (speed > 0) e.Yaw = TurnToward(e.Yaw, System.Math.Atan2(-wx, -wz), 5 * Dt);
                 e.Body.Step(_world, wx, wz, speed, false, Dt);
                 return;
@@ -177,6 +177,11 @@ public sealed partial class GameServer
         m.Look = 9 + _rng.NextDouble() * 9;
         var middle = m.Home ?? pos with { Y = RoofBelow(pos.X, pos.Z, pos.Y) };
         if (LeaderOf(e, b)?.Brain?.Sea?.Home is { } flock && (flock - pos).Length < 40) middle = flock;
+        if (_rng.NextDouble() < 0.7 && RockOver(middle) is { } rock)
+        {
+            m.Home = rock;
+            return rock;
+        }
         for (int i = 0; i < 12; i++)
         {
             // findet sich nahebei kein Wasser, etwa über einem Wald, sieht sie sich weiter um
@@ -197,6 +202,22 @@ public sealed partial class GameServer
         m.Home = middle;
         return middle;
     }
+
+    /// <summary>So weit sieht eine Möwe einen Felspfeiler, um den sie kreist.</summary>
+    private const double GullRock = 48;
+
+    /// <summary>Über dem nächsten Felspfeiler im Meer (<c>TerrainGenerator.SeaPillars.cs</c>), knapp unter seinem Gipfel; null, wenn keiner in der Nähe steht oder er noch nicht geladen ist.</summary>
+    private Vec3d? RockOver(Vec3d near)
+    {
+        if (_world.Generator.PillarNear(near.X, near.Z, GullRock) is not { } rock) return null;
+        int x = (int)System.Math.Floor(rock.X), z = (int)System.Math.Floor(rock.Z), top = _world.Generator.GroundAt(x, z).Height;
+        return top > WorldConstants.SeaLevel + 3 && _world.IsLoaded(x, top, z) ? new Vec3d(rock.X, top - 2, rock.Z) : null;
+    }
+
+    /// <summary>Oben auf einem Felspfeiler ruht sie auch auf Gras und blankem Fels.</summary>
+    private bool RockPerch(int x, int y, int z, ushort under) =>
+        y > WorldConstants.SeaLevel + 3 && BlockRegistry.Get(under) is { Solid: true, Render: RenderKind.Opaque } && _world.Generator.PillarNear(x + 0.5, z + 0.5, 12) is not null
+        && !BlockRegistry.IsSolid(_world.GetBlock(x, y + 1, z));
 
     /// <summary>Wohin sie stößt: auf einen Fisch dicht unter der Fläche, sonst irgendwo voraus ins offene Wasser.</summary>
     private Vec3d? GullPrey(ServerEntity e)
@@ -228,7 +249,7 @@ public sealed partial class GameServer
             ushort under = _world.GetBlock(bx, by, bz);
             var spot = new Vec3d(x, y, z);
             if (NearestPlayer(spot, 8) is not null) continue;
-            if (WaterCreatures.Bank(EntityKind.Gull, under) && !BlockRegistry.IsSolid(_world.GetBlock(bx, by + 2, bz))) return spot;
+            if ((WaterCreatures.Bank(EntityKind.Gull, under) || RockPerch(bx, by, bz, under)) && !BlockRegistry.IsSolid(_world.GetBlock(bx, by + 2, bz))) return spot;
             if (BlockRegistry.IsStillWater(under) && Waters.SurfaceAt(_world, x, y - 0.6, z, 0, 1) is { } top && OpenWater(x, z, top)) return spot with { Y = top - WaterCreatures.GullDraft };
         }
         return null;

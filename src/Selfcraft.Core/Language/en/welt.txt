@@ -282,6 +282,10 @@ Altes Zapffass
 # {0} string.Join(", ", parts)
 Am Bienenkorbofen fehlt noch: {0}.
 	The beehive kiln is still missing: {0}.
+Am Grund großer Einsturztrichter, in blassvioletten Flecken zwischen den Farnen; für Garten und Topf
+	On the floor of large sinkholes, in pale violet patches among the ferns; for garden and pot
+Am Grund großer Einsturztrichter, wo es schattig und feucht ist; für Garten und Topf
+	On the floor of large sinkholes, where it is shady and damp; for garden and pot
 # {0} string.Join(", ", plan.Steps.Select(s => { var parts = s.Par…
 Am Schnitzbock oder auf der Waffenbank, Schritt für Schritt: {0}.
 	At the shaving horse or on the gunsmith's bench, step by step: {0}.
@@ -306,6 +310,8 @@ Amphore
 	Amphora
 An den Flanken trägt sie ein rosa Band und überall dunkle Tupfen.
 	A pink band runs along its flanks, with dark speckles all over.
+an tiefen Höhlenseen
+	at deep cave lakes
 Ananas
 	Pineapple
 Andesit
@@ -352,6 +358,16 @@ Aquädukt
 	Aqueduct
 Arapaima
 	=
+Araucana-Junghahn
+	Araucana cockerel
+Araucana-Junghenne
+	Araucana pullet
+Araucanahahn
+	Araucana rooster
+Araucanahenne
+	Araucana hen
+Araucanaküken
+	Araucana chick
 Archimedische Schraube
 	Archimedean screw
 Arm
@@ -659,6 +675,8 @@ Bleiglanz
 # {0} wood.Name
 Bleiglasfenster aus {0}
 	{0} leaded window
+Blindkiemer
+	Blindgill
 blond
 	=
 Blume
@@ -694,6 +712,18 @@ Bootswrack, Heck
 	Boat wreck, stern
 Bootswrack, Mitte
 	Boat wreck, middle
+Borkenwicht
+	Stumpling
+Brahma-Junghahn
+	Brahma cockerel
+Brahma-Junghenne
+	Brahma pullet
+Brahmahahn
+	Brahma rooster
+Brahmahenne
+	Brahma hen
+Brahmaküken
+	Brahma chick
 Brasilianisches Tausendblatt
 	Parrot feather
 Braucht Messer
@@ -861,6 +891,10 @@ Chunk-Daten zu kurz
 	Chunk data too short
 copper
 	=
+Cozumel-Waschbär
+	Cozumel raccoon
+Cozumel-Waschbärin
+	Female Cozumel raccoon
 cremefarben
 	cream
 Cremefarbene Fliese
@@ -885,6 +919,12 @@ Dagestan-Turgeiß
 	Dagestan tur doe
 Dagestan-Turkitz
 	Dagestan tur kid
+Damabock
+	Dama gazelle buck
+Damagazelle
+	Dama gazelle
+Damakitz
+	Dama gazelle fawn
 Damhirsch
 	Fallow deer
 Damkalb
@@ -984,6 +1024,12 @@ Doppelte Linie
 	Double line
 Dorfruine
 	Village ruin
+Dorkasbock
+	Dorcas gazelle buck
+Dorkasgazelle
+	Dorcas gazelle
+Dorkaskitz
+	Dorcas gazelle fawn
 Dornspucker
 	Thorn spitter
 Drahtzieherei
@@ -1031,6 +1077,8 @@ Dynamo
 	=
 Döbel
 	Chub
+Dünenpflug
+	Dune plough
 Dünger
 	Fertilizer
 Dünner Zypressenstamm
@@ -1414,6 +1462,8 @@ Findling aus {0}
 	{0} boulder
 Firn
 	=
+Firnstelzer
+	Rime stilt
 # {0} inner[(inner.LastIndexOf(' ') + 1)..]
 First (Bretterdach, {0})
 	Ridge (board roof, {0})
@@ -1476,6 +1526,8 @@ Forellenbarsch
 	Largemouth bass
 Formenständer
 	mold rack
+Frauenhaarfarn
+	Maidenhair fern
 # {0} of
 Friedhofszaun aus {0}
 	{0} graveyard fence
@@ -1515,8 +1567,14 @@ Frühlingsblumen
 	Spring Flowers
 Fuchs
 	Fox
+Fuchslamm
+	Fox sheep lamb
+Fuchsschaf
+	Fox sheep
 Fuchswelpe
 	Fox pup
+Fuchswidder
+	Fox sheep ram
 Funkbrett (an)
 	Radio board (on)
 Futtertrog
@@ -2025,6 +2083,8 @@ Heidelbeersteckling
 	Blueberry cutting
 Heidelbeerstrauch
 	Blueberry bush
+Heidschnucke
+	Heath sheep
 Heizdeckenbett
 	Heated blanket bed
 Heizkörper
@@ -2222,6 +2282,8 @@ Im Tiegel: {0}
 # {0} Facings.Name(Facings.Of(id)), {1} ShortestStrip, {2} LongestStrip
 Im {0} fehlt eine Umlenkrolle, {1} bis {2} Blöcke weit weg und genauso hoch
 	A rope sheave is missing to the {0}, {1} to {2} blocks away and at the same height
+in alten Bauwerken
+	in old structures
 In alten Ruinen abbauen (nur dort zu finden, am seltensten von allen alten Brettern)
 	Mine in old ruins (found only there, the rarest of all aged planks)
 In alten Ruinen abbauen (nur dort zu finden, seltener als gewöhnliche alte Bretter)
@@ -2274,10 +2336,14 @@ Junge Kürbisranke
 	Young pumpkin vine
 Junger Braunbär
 	Brown bear cub
+Junger Cozumel-Waschbär
+	Cozumel raccoon kit
 Junger Eisbär
 	Polar bear cub
 Junger Kaphase
 	Young cape hare
+Junger Krabbenwaschbär
+	Crab-eating raccoon kit
 Junger Kürbis
 	Young pumpkin
 Junger Pandabär
@@ -2364,6 +2430,12 @@ Kapoklaub
 	Kapok leaves
 Kapokstamm
 	Kapok log
+Karakullamm
+	Karakul lamb
+Karakulschaf
+	Karakul sheep
+Karakulwidder
+	Karakul ram
 karg
 	barren
 Karpfen
@@ -2606,6 +2678,10 @@ Korn liegt im Kasten
 	There is grain in the box
 Kornblume
 	Cornflower
+Krabbenwaschbär
+	Crab-eating raccoon
+Krabbenwaschbärin
+	Female crab-eating raccoon
 Kraftquelle
 	Shaft power source
 Krake
@@ -2781,6 +2857,16 @@ Leeres Wandregal
 	Empty wall shelf
 Legenest
 	Nest box
+Leghorn-Junghahn
+	Leghorn cockerel
+Leghorn-Junghenne
+	Leghorn pullet
+Leghornhahn
+	Leghorn rooster
+Leghornhenne
+	Leghorn hen
+Leghornküken
+	Leghorn chick
 Lehm
 	Loam
 Lehmbackofen
@@ -2992,6 +3078,12 @@ Meersalz
 	Sea Salt
 mehr als
 	more than
+Merinolamm
+	Merino lamb
+Merinoschaf
+	Merino sheep
+Merinowidder
+	Merino ram
 Messer
 	Knife
 Messing-Fackelhalter
@@ -3050,6 +3142,10 @@ Mond und Sterne
 	Moon and stars
 Mondnacht
 	Moonlit night
+Mondviole
+	Perennial honesty
+Moorschlund
+	Bogmaw
 Moos
 	Moss
 Moos, dicht
@@ -3119,6 +3215,14 @@ Nach links
 	To the left
 Nach rechts
 	To the right
+nachts in der Wüste
+	at night in the desert
+nachts in dichten Wäldern
+	at night in dense forests
+nachts in Sümpfen
+	at night in swamps
+nachts in Tundra und Firn
+	at night in tundra and firn
 Nadel
 	Pin
 Nadelbäumen
@@ -3638,6 +3742,12 @@ Rollenrute
 	Reel rod
 Rolltor
 	Roller gate
+Roosevelt-Wapitihirsch
+	Roosevelt wapiti stag
+Roosevelt-Wapitikalb
+	Roosevelt wapiti calf
+Roosevelt-Wapitikuh
+	Roosevelt wapiti cow
 Rosa
 	Pink
 Rosa Helmling
@@ -3818,6 +3928,12 @@ Sattelzeug
 	Tack
 Savannengras
 	Savanna grass
+Schabrackenhyäne
+	Brown hyena
+Schabrackenhyänenrüde
+	Male brown hyena
+Schabrackenhyänenwelpe
+	Brown hyena cub
 # {0} damage:0.##, {1} level, {2} DamageTypes.Name(type)
 Schaden {0}, Schadensstufe {1}, {2}
 	Damage {0}, damage tier {1}, {2}
@@ -3960,6 +4076,10 @@ Schnell, mit gelbem Längsstreifen und gelbem Schwanz zieht sie durch die tiefe 
 	Fast, with a yellow stripe and a yellow tail, it cruises the deep sea.
 Schnitzbock
 	Shaving horse
+Schnuckenbock
+	Heath sheep ram
+Schnuckenlamm
+	Heath sheep lamb
 Schnurrbart
 	Mustache
 Schornstein
@@ -4136,6 +4256,16 @@ sehr hell
 	very light
 sehr viel
 	a great deal
+Seiden-Junghahn
+	Silkie cockerel
+Seiden-Junghenne
+	Silkie pullet
+Seidenhahn
+	Silkie rooster
+Seidenhenne
+	Silkie hen
+Seidenküken
+	Silkie chick
 Seilhaufen
 	Heap of rope
 Seilhängematte
@@ -4418,6 +4548,12 @@ Streben
 	Braces
 Streifen-Doktorfisch
 	Lined surgeonfish
+Streifenhyäne
+	Striped hyena
+Streifenhyänenrüde
+	Male striped hyena
+Streifenhyänenwelpe
+	Striped hyena cub
 Strichliste
 	Tally marks
 Strichliste, lang
@@ -4542,6 +4678,12 @@ Temmoku
 	=
 Thermometer
 	=
+Thomsonbock
+	Thomson's gazelle buck
+Thomsongazelle
+	Thomson's gazelle
+Thomsonkitz
+	Thomson's gazelle fawn
 Thunfisch
 	Tuna
 Tiegel
@@ -4676,10 +4818,22 @@ Trümmerschutt
 	Mixed debris
 Tuffquadern
 	Tuff ashlar
+Tule-Wapitihirsch
+	Tule wapiti stag
+Tule-Wapitikalb
+	Tule wapiti calf
+Tule-Wapitikuh
+	Tule wapiti cow
 Tänzer
 	Dancer
 Töpferstand
 	Potter's stall
+Tüpfelhyäne
+	Spotted hyena
+Tüpfelhyänenrüde
+	Male spotted hyena
+Tüpfelhyänenwelpe
+	Spotted hyena cub
 # {0} wood
 Tür aus {0}
 	{0} door
@@ -4689,6 +4843,8 @@ Türantrieb (wach)
 	Door drive (awake)
 Türkis
 	Turquoise
+türkis
+	turquoise
 Uhrwerklampe
 	Clockwork lamp
 Umgefallener Kleiderständer
@@ -4731,6 +4887,8 @@ Unterwäsche
 	Underwear
 uralten Brettern
 	very aged plank
+Urnenkriecher
+	Urnback
 Ventil offen
 	valve open
 Verbeugen
@@ -4950,6 +5108,12 @@ Wandregal mit Schuhen
 	Wall shelf with shoes
 Wandregal mit Spielzeug
 	Wall shelf with toys
+Wapitihirsch
+	Wapiti stag
+Wapitikalb
+	Wapiti calf
+Wapitikuh
+	Wapiti cow
 Warmer Schlot
 	Warm vent
 Wartelinie
@@ -4965,6 +5129,12 @@ Warzenkeiler
 	Warthog boar
 Waschbrett mit Zuber
 	Washtub with washboard
+Waschbär
+	Raccoon
+Waschbärin
+	Female raccoon
+Waschbärjunges
+	Raccoon kit
 Waschmaschine
 	Washing machine
 Waschpfanne mit Knochenerde

@@ -29,6 +29,10 @@ public static class SoundCaptions
         Sound.WolfGrowl => "Raubtier knurrt",
         Sound.WolfBite => "etwas beißt zu",
         Sound.BearGrowl => "Bär brummt drohend",
+        Sound.BlackBearHuff => "Schwarzbär klappert mit den Zähnen",
+        Sound.PolarBearRoar => "Eisbär faucht drohend",
+        Sound.PandaBark => "Pandabär bellt drohend",
+        Sound.SunBearRoar => "Sonnenbär brüllt heiser",
         Sound.BearSwipe => "Bär schlägt zu",
         Sound.MonsterStrike => "Monster schlägt zu",
         Sound.CallMud or Sound.CallCrawler or Sound.CallScurrier => "Monster",
@@ -36,6 +40,15 @@ public static class SoundCaptions
         Sound.CallHulk => "Erzrücken",
         Sound.ThornSpit => "Dorn fliegt",
         Sound.HulkQuake => "Boden bebt",
+        Sound.CallBogmaw => "Moorschlund",
+        Sound.CallDuneplow => "Dünenpflug",
+        Sound.CallRimestilt => "Firnstelzer",
+        Sound.CallStumpling => "Borkenwicht",
+        Sound.CallPalegill => "Blindkiemer",
+        Sound.CallUrnback => "Urnenkriecher",
+        >= Sound.TongueLash and <= Sound.ClawSnip => "Monster schlägt zu",
+        Sound.SandDig => "etwas gräbt im Sand",
+        Sound.UrnCrack => "Ton zerspringt",
         Sound.HeavyStep => "schwere Schritte",
         Sound.Thunder or Sound.ThunderFar when placed => "Sprengung",
         Sound.SandSlide or Sound.GravelSlide => "Sand und Kies rutschen",
@@ -55,6 +68,10 @@ public static class SoundCaptions
         Sound.WolfDie => "Raubtier stirbt",
         Sound.Howl => "Wölfe heulen",
         Sound.CallBear => "Bär",
+        Sound.BlackBearGrunt => "Schwarzbär grunzt",
+        Sound.PolarBearChuff => "Eisbär schnaubt",
+        Sound.PandaBleat => "Pandabär blökt",
+        Sound.SunBearHum => "Sonnenbär summt",
         Sound.BearDie => "Bär stirbt",
         Sound.MonsterDie => "Monster stirbt",
         Sound.CallCattle => "Rind",
@@ -197,9 +214,9 @@ public static class SoundCaptions
     };
 
     /// <summary>Steht in Rot da: Es will einem etwas tun oder fällt einem auf den Kopf.</summary>
-    public static bool IsDanger(Sound s, bool placed = true) => s is Sound.WolfGrowl or Sound.WolfBite or Sound.BearGrowl or Sound.BearSwipe or Sound.MonsterStrike or Sound.CallMud
+    public static bool IsDanger(Sound s, bool placed = true) => s is Sound.WolfGrowl or Sound.WolfBite or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar or Sound.BearSwipe or Sound.MonsterStrike or Sound.CallMud
         or Sound.CallCrawler or Sound.CallScurrier or Sound.CallSpitter or Sound.CallHulk or Sound.ThornSpit or Sound.HulkQuake or Sound.SandSlide or Sound.GravelSlide or Sound.TreeFall
-        or Sound.LoopValve || placed && s is (Sound.Thunder or Sound.ThunderFar);
+        or Sound.LoopValve or >= Sound.CallBogmaw and <= Sound.SandDig || placed && s is (Sound.Thunder or Sound.ThunderFar);
 
     /// <summary>So nah (Blöcke) klingt meistens das eigene Tun: Hammer, Hacke, der Schlag, den man selbst führt.</summary>
     public const double OwnReach = 6;

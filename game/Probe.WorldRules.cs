@@ -60,6 +60,9 @@ public partial class Probe
         await Seconds(0.4);
         InView(large.Frame, "Oberfläche 150 %");
         Shot("regeln_03_gross_150");
+        large.Rules.Scroll.EnsureControlVisible(large.Rules.Rows.First(r => r.Rule.Key == "gebirge"));
+        await Seconds(0.3);
+        Shot("regeln_03_gross_150_gerollt");
         large.Close();
         window.ContentScaleFactor = 1;
 

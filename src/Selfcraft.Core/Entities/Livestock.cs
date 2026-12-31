@@ -252,6 +252,9 @@ public static class Livestock
                 Add(Male, 1); Add(Female, rng.Next(1, 3));
                 for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
+            case EntityKind.Sheep when breed >= Entities.Breeds.Merino:
+                Add(Male, 1); Add(Female, breed == Entities.Breeds.Merino ? rng.Next(3, 6) : rng.Next(2, 5)); Young(rng.Next(0, 3)); // Hausschafe in größeren Herden
+                break;
             case EntityKind.Sheep:
                 Add(Male, 1); Add(Female, rng.Next(1, 4));
                 for (int i = rng.Next(0, 4); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
@@ -283,6 +286,12 @@ public static class Livestock
                 Add(Male, 1); Add(Female, rng.Next(1, 4));
                 for (int i = rng.Next(0, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Baby : BabyFemale);
                 break;
+            case EntityKind.Chicken when breed == Entities.Breeds.Leghorn:
+                Add(Chickens.Rooster, 1); Add(Chickens.Hen, rng.Next(3, 7)); Add(Chickens.Chick, rng.Next(0, 2));
+                break;
+            case EntityKind.Chicken when breed == Entities.Breeds.Silkie:
+                Add(Chickens.Rooster, 1); Add(Chickens.Hen, rng.Next(1, 4)); Add(Chickens.Chick, rng.Next(1, 5));
+                break;
             case EntityKind.Chicken:
                 Add(Chickens.Rooster, 1); Add(Chickens.Hen, rng.Next(2, 5)); Add(Chickens.Chick, rng.Next(0, 3));
                 break;
@@ -304,7 +313,7 @@ public static class Livestock
                 for (int i = breed == Entities.Breeds.Rabbit ? rng.Next(2, 5) : rng.Next(1, 3); i > 0; i--) list.Add(rng.NextDouble() < 0.5 ? Female : Male);
                 break;
             case var k when Content.NewAnimals.Is(k):
-                Content.NewAnimals.Herd(k, rng, list);
+                Content.NewAnimals.Herd(k, rng, list, breed);
                 break;
             default:
                 Add(0, 1);

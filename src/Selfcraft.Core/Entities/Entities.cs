@@ -53,6 +53,13 @@ public enum EntityKind : byte
     Hyena = 72,     // Hyäne
     Gazelle = 73,
     Wapiti = 74,    // das Reittier
+    // Monster der Gegenden (NewMonsters.cs)
+    Bogmaw = 46,    // Moorschlund, Sumpf
+    Duneplow = 47,  // Dünenpflug, Wüste
+    Rimestilt = 48, // Firnstelzer, Schnee
+    Stumpling = 49, // Borkenwicht, Wald bei Nacht
+    Palegill = 50,  // Blindkiemer, tiefe Höhlenseen
+    Urnback = 51,   // Urnenkriecher, alte Anlagen
     Butterfly = 75, // Schmetterling (Content/Wildlife): kein Tier mit Werten, die Art steht im Feld für die Rasse
 }
 
@@ -214,29 +221,30 @@ public static class Creatures
         // Schlickgänger: er schlägt mit schweren Schlammarmen (Wucht); Schlamm lässt sich schneiden und durchstechen, schluckt aber Wucht wie ein Kissen.
         // Beute: der Ton, aus dem er ist, selten ein Limonitbrocken (Mengen vorläufig, von Claude; ein kleiner Lohn, keine Mine)
         new(EntityKind.Mudwalker, "Schlickgänger", CreatureCategory.Monster, 0.32, 1.95, 9, 1.4, 3.7, 3f, 1.5,
-            [new(ItemIds.ClayBall, 2.5, 0.5), new(ItemIds.LimoniteChunk, 0.1)], Armor: 0.28f,
+            [new(ItemIds.ClayBall, 2.5, 0.5), new(ItemIds.LimoniteChunk, 0.1), new(Content.MonsterLoot.Slime, 0.7), new(Content.MonsterLoot.TrophyOf(EntityKind.Mudwalker), Content.MonsterLoot.TrophyChance)], Armor: 0.28f,
             Attack: DamageType.Blunt, ResistSlash: 0.96f, ResistPierce: 0.36f, ResistBlunt: 1.68f) { Fades = true, Level = 4, StrikePause = 2.1 },
         // Klüftling: er hackt mit Steinkrallen (Hieb); der Steinpanzer hält Klinge und Spitze gut ab, zerbricht aber unter einem Hammer.
         // Beute: Splitter seines Panzers, manchmal ein Kristall davon (Mengen vorläufig, von Claude)
         new(EntityKind.Crawler, "Klüftling", CreatureCategory.Monster, 0.45, 0.6, 5, 2.2, 5.2, 1.5f, 1.3,
-            [new(ItemIds.Flint, 1.5, 0.5), new(ItemIds.Quartz, 0.2)], Armor: 0.5f,
+            [new(ItemIds.Flint, 1.5, 0.5), new(ItemIds.Quartz, 0.2), new(Content.MonsterLoot.Claw, 0.6), new(Content.MonsterLoot.TrophyOf(EntityKind.Crawler), Content.MonsterLoot.TrophyChance)], Armor: 0.5f,
             Attack: DamageType.Slash, ResistSlash: 1.4f, ResistPierce: 1.2f, ResistBlunt: 0.4f) { GuardLevel = 2, Level = 5, StrikePause = 2.1 },
         // Dornspucker: ein Gewächs auf Wurzeln; er bleibt auf Abstand und schießt Dornen (Stich). Eine Klinge schneidet ihn um, zwischen den Ranken
         // findet eine Spitze wenig Halt. Reichweite und Schaden gelten für den Dorn (Regeln in GameServer.Monsters; alle Werte vorläufig, von Claude)
         new(EntityKind.Spitter, "Dornspucker", CreatureCategory.Monster, 0.35, 1.3, 6, 1.1, 3.2, 2.5f, 14,
-            [new(ItemIds.Thorn, 3, 1)], Armor: 0.15f,
+            [new(ItemIds.Thorn, 3, 1), new(Content.MonsterLoot.TrophyOf(EntityKind.Spitter), Content.MonsterLoot.TrophyChance)], Armor: 0.15f,
             Attack: DamageType.Pierce, ResistSlash: 0.4f, ResistPierce: 1.4f, ResistBlunt: 1.2f) { Fades = true, Level = 4, StrikeLead = Figures.AnimalMotion.SpitLead, StrikePause = 2.6 },
         // Huscher: klein, flink und zerbrechlich, kommt in der Meute; er beißt und ist schon wieder weg. An ihm klebt die Salpeterkruste der Höhlen
         new(EntityKind.Scurrier, "Huscher", CreatureCategory.Monster, 0.24, 0.5, 3.5f, 2.4, 6.6, 1.5f, 1.1,
-            [new(ItemIds.Bone, 0.5), new(ItemIds.Saltpeter, 0.3), new(Content.Thrown.ThrownItems.BoneArrow, Content.Thrown.ThrownItems.BoneArrowDrop)], Armor: 0.05f,
+            [new(ItemIds.Bone, 0.5), new(ItemIds.Saltpeter, 0.3), new(Content.Thrown.ThrownItems.BoneArrow, Content.Thrown.ThrownItems.BoneArrowDrop), new(Content.MonsterLoot.Ear, 0.5), new(Content.MonsterLoot.TrophyOf(EntityKind.Scurrier), Content.MonsterLoot.TrophyChance)], Armor: 0.05f,
             Attack: DamageType.Pierce, ResistSlash: 1.0f, ResistPierce: 0.8f, ResistBlunt: 1.2f) { Fades = true, GuardLevel = 0, Level = 3, StrikesRunning = true },
         // Erzrücken: ein Brocken aus Fels und Erz tief unter der Erde. Klingen und Spitzen gleiten ab, ein Hammer bricht ihn auf. Er ist zu breit für
         // einen engen Gang, und ein Treffer hält ihn nicht auf. Beute: das Erz von seinem Rücken, nie mehr als ein Block davon
         new(EntityKind.Hulk, "Erzrücken", CreatureCategory.Monster, 0.7, 1.5, 18, 0.9, 2.7, 7f, 3.2,
-            [new(ItemIds.IronOreChunk, 2.5, 0.5), new(ItemIds.Coal, 0.9)], Armor: 0.57f,
+            [new(ItemIds.IronOreChunk, 2.5, 0.5), new(ItemIds.Coal, 0.9), new(Content.MonsterLoot.Core, 1), new(Content.MonsterLoot.TrophyOf(EntityKind.Hulk), Content.MonsterLoot.TrophyChance)], Armor: 0.57f,
             Attack: DamageType.Blunt, ResistSlash: 1.42f, ResistPierce: 1.26f, ResistBlunt: 0.32f) { Knock = 0.6, Stagger = 0, GuardLevel = 3, Level = 3, StrikeLead = Figures.AnimalMotion.QuakeLead, StrikePause = 3.4 },
         .. WaterCreatures.Defs,
         .. Content.NewAnimals.Species,
+        .. NewMonsters.Defs,
     ];
 
     // Der Lebenstakt und das Zeichnen fragen das für jedes Wesen oft: eine Tabelle statt jedes Mal zu suchen

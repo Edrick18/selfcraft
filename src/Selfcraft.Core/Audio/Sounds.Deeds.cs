@@ -38,7 +38,7 @@ public static partial class Sounds
         if (Farming.CropOf(block) is not null) return Sound.Reap;
         var def = BlockRegistry.Get(block);
         if (def.Render == RenderKind.Plant && def.Material is BlockMaterial.Plant or BlockMaterial.Leaves && !def.Solid)
-            return tool?.Kind is ToolKind.Knife or ToolKind.Scythe ? Sound.Reap : Bees.IsFlower(block) || HealingHerbs.IsHerbBlock(block) || Content.WildFlowers.Is(block) ? Sound.Pluck : Sound.BreakLeaves;
+            return tool?.Kind is ToolKind.Knife or ToolKind.Scythe ? Sound.Reap : Bees.IsFlower(block) || HealingHerbs.IsHerbBlock(block) || Content.WildFlowers.Is(block) || SinkPlants.Is(block) ? Sound.Pluck : Sound.BreakLeaves;
         return Lying(block) ?? (IsPottery(block) ? Sound.BreakClay : Break(Ground(block)));
     }
 

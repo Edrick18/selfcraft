@@ -15,6 +15,7 @@ public static partial class CampBuilds
         [(-2, 1, 4, 3), (2, 1, 4, 1), (-2, 1, 6, 3)],  // Winterlager
         [(3, 1, 3, 1), (-3, 1, 3, 3), (-3, 1, 0, 3)],  // Ruinenlager
         [(-2, 1, 4, 3), (2, 1, 4, 1), (2, 1, 6, 1)],   // Ebenenlager
+        TreePlaces,                                    // Baumhaus
     ];
 
     private static StructureDef[]? _byKind;
@@ -25,7 +26,7 @@ public static partial class CampBuilds
         {
             int type = i / Looks, look = i % Looks;
             var def = look == 0 ? Defs[type] : MoreDefs[type * (Looks - 1) + look - 1];
-            var places = look == 0 ? ShowPlaces[type] : type == (int)CampType.Water ? DeckPlaces : LandPlaces;
+            var places = look == 0 ? ShowPlaces[type] : type switch { (int)CampType.Water => DeckPlaces, (int)CampType.Treehouse => TreePlaces, _ => LandPlaces };
             return Enum.GetValues<TraderKind>().Select(kind => def with { Build = c => { def.Build(c); Show(c, places, kind); } });
         }),
     ];

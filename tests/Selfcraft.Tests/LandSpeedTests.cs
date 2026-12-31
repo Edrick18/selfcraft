@@ -37,9 +37,9 @@ public static class LandSpeedTests
                 here += (cpu.TotalProcessorTime - from).TotalMilliseconds;
             }
             total += here;
-            Console.WriteLine($"    {seed}: {here / (places.Length * side * side * high):F3} ms je Chunk");
+            Say($"    {seed}: {here / (places.Length * side * side * high):F3} ms je Chunk");
         }
-        Console.WriteLine($"    {chunks} Chunks, im Mittel {total / chunks:F3} ms Rechenzeit je Chunk");
+        Say($"    {chunks} Chunks, im Mittel {total / chunks:F3} ms Rechenzeit je Chunk");
 
         static void Warm()
         {
@@ -48,5 +48,58 @@ public static class LandSpeedTests
             for (int y = 0; y < high; y++)
                 gen.Generate(new ChunkPos(C + x * 9, y, C + x * 5));
         }
+    }
+
+    /// <summary>
+    /// Fernland auf Wunsch: Rechenzeit und Netz je Kachel, einmal quer durchs Land und einmal dort, wo Überhänge, Brücken und Aquädukte stehen, und die Startplätze der
+    /// Prüfwelten.
+    /// </summary>
+    [Test]
+    public static void FarTileTimes()
+    {
+        if (Environment.GetEnvironmentVariable("SELFCRAFT_LANDZEIT") is not { Length: > 0 }) return;
+        const int C = WorldConstants.WorldCenter;
+        foreach (long seed in new long[] { 4711, 2025, 99, 20261438 })
+        {
+            var climate = new Climate(seed, new Core.Server.WorldSettings(), C);
+            Say($"    Startplatz {seed}: {new TerrainGenerator(seed).FindSpawn(C, C)}, mit Klima {new TerrainGenerator(seed) { MeanTemperature = climate.MeanTemperature }.FindSpawn(C, C)}");
+        }
+        for (int level = 0; level <= 3; level++)
+        foreach (bool built in new[] { false, true })
+        {
+            const long seed = 4711;
+            var climate = new Climate(seed, new Core.Server.WorldSettings(), C);
+            var gen = new TerrainGenerator(seed) { MeanTemperature = climate.MeanTemperature, Distant = true };
+            int span = FarLand.SpanOf(level);
+            var keys = built
+                ? gen.OverhangsIn(C - 2500, C - 2500, C + 2500, C + 2500).Select(b => (b.X, b.Z)).Concat(gen.Structures.Sites!.SitesIn(C - 2500, C - 2500, C + 2500, C + 2500).Where(s => s.Kind is SiteKind.Bridge or SiteKind.Aqueduct).Select(s => (s.X, s.Z)))
+                    .Select(p => new FarKey((byte)level, p.Item1 / span, p.Item2 / span)).Distinct().Take(40).ToArray()
+                : [.. Enumerable.Range(0, 36).Select(i => new FarKey((byte)level, C / span + (i % 6 - 3) * 3, C / span + (i / 6 - 3) * 3))];
+            foreach (var k in keys.Take(6)) gen.FarTileAt(k); // warmlaufen
+            var fresh = new TerrainGenerator(seed) { MeanTemperature = climate.MeanTemperature, Distant = true };
+            var thread = Stopwatch.StartNew();
+            var cpu = Process.GetCurrentProcess().TotalProcessorTime;
+            var tiles = keys.Select(k => fresh.FarTileAt(k)).ToList();
+            double tile = (Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalMilliseconds;
+            long bytes = 0, corners = 0;
+            cpu = Process.GetCurrentProcess().TotalProcessorTime;
+            foreach (var t in tiles) corners += Selfcraft.Core.Meshing.FarMesher.Build(t).Opaque.Indices.Count / 3;
+            double mesh = (Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalMilliseconds;
+            foreach (var t in tiles)
+            {
+                using var to = new MemoryStream();
+                using var w = new BinaryWriter(to);
+                t.Write(w);
+                bytes += to.Length;
+            }
+            Say($"    Stufe {level}, {(built ? "mit Bögen und Brücken" : "quer durchs Land")}: {tiles.Count} Kacheln, {tile / tiles.Count:F2} ms je Kachel, Netz {mesh / tiles.Count:F2} ms, {corners / tiles.Count} Dreiecke, {bytes / tiles.Count} Bytes");
+        }
+    }
+
+    /// <summary>Auf den Schirm und, wenn die Umgebungsvariable eine Datei nennt, auch dorthin: Von bestandenen Tests zeigen die Skripte sonst nichts.</summary>
+    internal static void Say(string line)
+    {
+        Console.WriteLine(line);
+        if (Environment.GetEnvironmentVariable("SELFCRAFT_LANDZEIT") is { } to && to.EndsWith(".txt")) File.AppendAllText(to, line + Environment.NewLine);
     }
 }

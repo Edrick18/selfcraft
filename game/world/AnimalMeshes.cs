@@ -16,11 +16,11 @@ internal static class AnimalMeshes
     /// <summary>Netz, Gelenke und die Bindung dazwischen, schon in der Größe des Spiels.</summary>
     public sealed record Entry(Figure Figure, ArrayMesh Mesh, Skin Skin, float HalfWidth);
 
-    private const int Width = 2048, Height = 3072; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
+    private const int Width = FigureSheet.Width, Height = FigureSheet.Height; // in jeder Reihenfolge Platz für alle Arten und Varianten, dazu die Fische
     private static readonly Dictionary<(EntityKind, byte, byte), Entry?> Cache = new();
     private static Image? _sheet;
     private static ImageTexture? _texture;
-    private static int _x, _y, _row;
+    private static readonly FigureSheet Places = new();
 
     // Bauen dürfen der Haupt-Thread und die Vorbereitung im Hintergrund (Prepare), immer nur einer zugleich
     private static readonly object Gate = new();
@@ -152,12 +152,9 @@ internal static class AnimalMeshes
     private static Vector2I Place(Figure f)
     {
         _sheet ??= Image.CreateEmpty(Width, Height, false, Image.Format.Rgb8);
-        if (_x + f.TextureWidth > Width) (_x, _y, _row) = (0, _y + _row, 0);
-        if (_y + f.TextureHeight > Height) throw new System.InvalidOperationException("Sammelbild der Tiere ist voll");
-        var at = new Vector2I(_x, _y);
+        if (Places.Place(f.TextureWidth, f.TextureHeight) is not var (x, y)) throw new System.InvalidOperationException("Sammelbild der Tiere ist voll");
+        var at = new Vector2I(x, y);
         _sheet.BlitRect(Image.CreateFromData(f.TextureWidth, f.TextureHeight, false, Image.Format.Rgb8, f.Pixels), new Rect2I(0, 0, f.TextureWidth, f.TextureHeight), at);
-        _x += f.TextureWidth;
-        _row = System.Math.Max(_row, f.TextureHeight);
         _stale = true;
         return at;
     }

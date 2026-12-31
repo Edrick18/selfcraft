@@ -18,8 +18,8 @@ Schleichst du, bemerken dich Tiere erst auf die halbe Entfernung. Rennst du, hö
 	If you sneak, animals notice you only at half the distance. If you run, they hear you from one and a half times as far. Behind hills and walls you stand out less.
 Hebt ein Tier den Kopf und sieht her, hat es dich bemerkt. Bleib stehen oder geh langsam zurück.
 	If an animal raises its head and looks at you, it has noticed you. Stand still or back away slowly.
-Drohen erkennst du: Der Bär richtet sich auf und brummt, der Wolf senkt den Kopf und knurrt, Hirsche und Rinder scharren mit dem Huf. Geh langsam zurück, dann passiert meist nichts. Wer vor einem drohenden Raubtier wegrennt, wird verfolgt.
-	You can tell a threat: the bear rears up and growls, the wolf lowers its head and snarls, deer and cattle paw the ground. Back away slowly, then usually nothing happens. If you run from a threatening predator, it chases you.
+Drohen erkennst du: Der Bär richtet sich auf und wird laut, der Wolf senkt den Kopf und knurrt, Hirsche und Rinder scharren mit dem Huf. Geh langsam zurück, dann passiert meist nichts. Wer vor einem drohenden Raubtier wegrennt, wird verfolgt.
+	You can tell a threat: the bear rears up and gets loud, the wolf lowers its head and snarls, deer and cattle paw the ground. Back away slowly, then usually nothing happens. If you run from a threatening predator, it chases you.
 Eine Mutter mit Jungen warnt nur kurz. Halte dich von Jungtieren fern.
 	A mother with young gives only a short warning. Stay away from young animals.
 Rohes Fleisch oder roher Fisch in der Hand lockt hungrige Raubtiere an.
@@ -76,13 +76,19 @@ Pandabär und Sonnenbär
 Sie jagen nicht, auch nicht hungrig, und holen sich weder Fleisch noch Fisch. Jeder ist allein unterwegs, und sie vermehren sich nicht.
 	They do not hunt, not even when hungry, and take neither meat nor fish. Each one is out on its own, and they do not breed.
 # {0} panda.Near:0
-Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {0} Blöcke, richtet er sich auf und brummt.
-	The panda is shy and mostly only threatens: if you come closer than {0} blocks, it rears up and growls.
+Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {0} Blöcke, richtet er sich auf und bellt.
+	The panda is shy and mostly only threatens: if you come closer than {0} blocks, it rears up and barks.
 # {0} sunBear.Near:0
 Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {0} Blöcke, wehrt er sich.
 	The sun bear is the smallest bear. It flees early, and if you stay closer than {0} blocks, it fights back.
 Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe.
 	You sew fur armour from their pelts just as from the other bear pelts. They do not hibernate.
+Stimmen
+	Voices
+Du hörst, welcher Bär vor dir steht: Der Braunbär brummt, der Schwarzbär bläst und klappert mit den Zähnen, der Eisbär faucht tief und lang, der Pandabär bellt, der Sonnenbär brüllt heiser.
+	You can hear which bear is in front of you: the brown bear growls, the black bear huffs and clacks its teeth, the polar bear gives a long, deep hiss, the panda barks, and the sun bear roars hoarsely.
+In Ruhe grunzt der Schwarzbär, der Eisbär schnaubt, der Pandabär blökt wie ein Lamm, und der Sonnenbär summt.
+	At rest the black bear grunts, the polar bear chuffs, the panda bleats like a lamb, and the sun bear hums.
 Offen liegender Honig lockt jeden Bären, auch einen satten: Honigwaben und Eimer mit Honig am Boden. Vom Eimer bleibt nur der leere liegen.
 	Honey lying in the open lures every bear, even a full one: honeycombs and buckets of honey on the ground. Of the bucket, only the empty one is left.
 Räum Honig in eine Truhe oder hinter einen Zaun. Oder wirf eine Wabe weg: Solange der Bär frisst, ist er beschäftigt.
@@ -133,8 +139,6 @@ lichter Wald, kühl bis mild
 	open forest, cool to mild
 heißer, dichter Wald
 	hot, dense forest
-warmes, feuchtes Land
-	warm, wet land
 nasses, offenes Land, mild
 	wet, open land, mild
 kühler, dichter Wald
@@ -171,8 +175,6 @@ Wildschweine
 	Wild boars
 überall, wo es nicht heiß ist
 	anywhere that is not hot
-heiße Savanne
-	hot savanna
 wie das Wildschwein, selten
 	like the wild boar, rare
 # {0} boar.Near:0, {1} boar.ChargesAt:0
@@ -192,12 +194,20 @@ Der alte Keiler ist grau, vernarbt und groß wie ein Kalb. Er zieht allein oder 
 # {0} river.Near:0, {1} river.ChargesAt:0
 Das Pinselohrschwein lebt im Regenwald und ist nachts unterwegs. Der Keiler droht ab {0} Blöcken und stößt ab {1}.
 	The red river hog lives in the rainforest and is out at night. The boar threatens from {0} blocks and charges from {1}.
-Wildschafe
-	Wild sheep
+Schafe
+	Sheep
 Wiese, Hügel und Bergwald
 	meadow, hills and mountain forest
 kahles Gebirge und Tundra
 	bare mountains and tundra
+mildes, eher trockenes Land
+	mild, fairly dry land
+Heide
+	Heath
+warme Steppe und Savanne
+	warm steppe and savanna
+feuchtes Hügelland, kühl bis mild
+	damp hill country, cool to mild
 Wildschafe traben aus dem Weg. Kommst du trotzdem näher, fliehen sie bergauf.
 	Wild sheep trot out of your way. If you still come closer, they flee uphill.
 Das Dickhornschaf steht gern auf Felsbändern und springt zwei Blöcke hohe Felsstufen hinauf.
@@ -205,6 +215,19 @@ Das Dickhornschaf steht gern auf Felsbändern und springt zwei Blöcke hohe Fels
 # {0} ram.Near:0, {1} ram.ChargesAt:0
 Von Mitte September bis Ende November messen sich die Dickhornwidder: Sie nehmen Anlauf und stoßen die Hörner gegeneinander. Dann dulden sie auch dich nicht, drohen ab {0} Blöcken und stoßen ab {1}.
 	From mid-September to the end of November the bighorn rams test each other: they take a run-up and clash horns. During that time they do not tolerate you either, threaten from {0} blocks and charge from {1}.
+Hausschafe
+	Domestic sheep
+Sie tragen von Anfang an dichte Wolle, lassen dich näher heran als Wildschafe und ziehen in größeren Herden.
+	They carry dense wool from the start, let you come closer than wild sheep and roam in larger flocks.
+Das Merinoschaf gibt die meiste und feinste Wolle, weiß. Der Widder trägt gedrehte Hörner.
+	The merino sheep gives the most and the finest wool, in white. The ram has curled horns.
+Die Heidschnucke ist klein, langhaarig und grau, mit schwarzem Kopf. Ihre Wolle ist grob und wenig, dafür ist sie flink und wachsam.
+	The heath sheep is small, long-haired and gray, with a black head. Its wool is coarse and scarce, but it is quick and alert.
+# {0} Wild(EntityKind.Sheep, Breeds.Karakul).Bull!.Near:0
+Das Karakulschaf ist schwarz, hat Schlappohren und einen Fettschwanz: Es gibt viel Talg. Der Widder weicht nicht, er droht ab {0} Blöcken.
+	The karakul sheep is black, with lop ears and a fat tail: it gives plenty of tallow. The ram does not back off; it threatens from {0} blocks.
+Das Fuchsschaf hat einen fuchsroten Kopf ohne Hörner und ein goldgelbes Vlies. Es flieht bergauf wie ein Wildschaf.
+	The fox sheep has a fox-red head without horns and a golden yellow fleece. It flees uphill like a wild sheep.
 Ziegen und Steinböcke
 	Goats and ibex
 kaltes Hochgebirge

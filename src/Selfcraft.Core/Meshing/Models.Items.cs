@@ -98,6 +98,7 @@ public static partial class Models
                     : Content.GardenIds.Is(itemId) && GardenItem(itemId) is { } garden ? garden // Paket Garden
                     : Content.Wool.WoolIds.Is(itemId) && WoolItem(itemId) is { } spun ? spun // Paket Wool
                     : Content.SteelIds.Is(itemId) && SteelItem(itemId) is { } works ? works // Paket Steel
+                    : LootBlockItem(itemId) is { } loot ? loot // Paket Wildlife: Dornenstreu
                     : Gates.Is(itemId) ? GateItem(itemId)
                     : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
                     : Content.TrophyIds.IsFigurehead(itemId) ? FigureheadItem(itemId) // Paket Deko: Figur samt Sockel
@@ -113,7 +114,7 @@ public static partial class Models
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? NatureItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, Graves.IsPillar(itemId) ? 0 : 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
-                if (Content.FloraIds.Is(itemId) || Nature.Is(itemId)) FitInBlock(m, 0.78f);
+                if (Content.FloraIds.Is(itemId) || Nature.Is(itemId) || itemId == Content.MonsterLoot.LureUrn) FitInBlock(m, 0.78f);
                 if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (Content.Querns.Is(itemId)) Emit(m, QuernTiles(ProcMillRunner, itemId), 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer

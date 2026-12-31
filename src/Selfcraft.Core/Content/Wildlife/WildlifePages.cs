@@ -1,3 +1,4 @@
+using Selfcraft.Core.Entities;
 using Selfcraft.Core.Help;
 using Selfcraft.Core.Items;
 using P = Selfcraft.Core.Help.LexiconPart;
@@ -49,9 +50,14 @@ public static class WildlifePages
 
         yield return new LexiconPage("guide:waschbaeren", Lexicon.Farm, "Waschbären",
         [
-            P.Text("Der Waschbär lebt in feuchtem, mildem Land. Er ist nachts unterwegs."),
+            P.Text("Waschbären sind nachts unterwegs."),
+            Lexicon.BreedTable(EntityKind.Raccoon, "feuchtes, mildes Land", "heißes, nasses Land", "heiße, nasse Küste"),
+            P.Text("Abstände in Blöcken, wenn du gehst. Schleichst du, sind sie halb so groß."),
             P.List(
-                "Er flieht vor dir, wehrt sich aber, wenn du ihn triffst.",
+                "Der Krabbenwaschbär ist hochbeinig, kurzhaarig und dunkel. Er geht aus dem Weg, droht aber dem, der ihm folgt.",
+                "Der Cozumel-Waschbär ist der kleinste, blass mit goldgelbem Schwanz. Er ist neugierig und kommt von selbst heran."),
+            P.List(
+                "Der Waschbär flieht vor dir, wehrt sich aber, wenn du ihn triffst.",
                 "Nachts holt er sich reife Beeren vom Strauch und sammelt Honigwaben, Beeren und Eier vom Boden. Eine Truhe oder ein Zaun hält ihn ab.",
                 "Er gibt Fleisch, Fell und etwas Talg.",
                 "Er vermehrt sich nicht. Seine Jungen gehen in die Korbfalle und wachsen in zwei Wochen heran."),
@@ -60,10 +66,13 @@ public static class WildlifePages
 
         yield return new LexiconPage("guide:hyaenen", Lexicon.Farm, "Hyänen",
         [
-            P.Text("Hyänen leben in kleinen Rudeln in der heißen Savanne."),
+            Lexicon.BreedTable(EntityKind.Hyena, "heiße Savanne", "trockene Savanne", "Küste und kühleres Hochland"),
+            P.Text("Abstände in Blöcken, wenn du gehst. Schleichst du, sind sie halb so groß."),
             P.List(
-                "Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.",
-                "Sie jagen Gazellen, Ziegen, Hasen und Jungtiere.",
+                "Tüpfelhyänen leben im Rudel. Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.",
+                "Die Streifenhyäne ist klein und scheu, allein oder zu zweit. Sie sträubt die Mähne und rennt fast immer nur zum Schein auf dich zu; auch hungrig greift sie niemanden an.",
+                "Die Schabrackenhyäne trägt einen langen, dunklen Mantel mit hellem Kragen. Sie lebt allein und droht lange, bevor sie zubeißt.",
+                "Tüpfel- und Schabrackenhyäne jagen Gazellen, Ziegen, Hasen und Jungtiere, die Streifenhyäne nur Hasen, Hühner und Jungtiere.",
                 "Sie geben Fleisch, Fell und Talg.",
                 "Welpen fängst du mit der Korbfalle. Gefüttert werden sie zahm und vermehren sich."),
             P.See("guide:tiere", "guide:fallen", "guide:kampf"),
@@ -71,9 +80,12 @@ public static class WildlifePages
 
         yield return new LexiconPage("guide:gazellen", Lexicon.Farm, "Gazellen",
         [
-            P.Text("Gazellen leben in Herden in der trockenen Savanne."),
+            Lexicon.BreedTable(EntityKind.Gazelle, "Savanne", "trockenste Savanne", "heiße, trockene Savanne, selten"),
+            P.Text("Abstände in Blöcken, wenn du gehst. Schleichst du, sind sie halb so groß."),
             P.List(
                 "Sie bemerken dich von Weitem, fliehen früh und schlagen dabei Haken. Schleich dich an oder jage sie aus der Deckung mit dem Bogen.",
+                "Die Dorkasgazelle ist klein, blass und die schnellste. Sie flieht als Erste und am weitesten.",
+                "Die Damagazelle ist die größte, vorn rostrot und hinten weiß. Sie sieht lange her, bevor die Herde flieht, und gibt gut anderthalbmal so viel Fleisch.",
                 "Sie fressen junge Feldfrüchte.",
                 "Sie geben viel Fleisch, ein Fell und Talg.",
                 "Sie vermehren sich nicht. Kitze fängt die Kastenfalle."),
@@ -83,8 +95,13 @@ public static class WildlifePages
         yield return new LexiconPage("guide:wapitis", Lexicon.Farm, "Wapitis",
         [
             P.Text("Der Wapiti ist der große Hirsch des Nordens und der Hügel und dein Reittier. Er lebt, wo es regnet und kühl ist: in der Heide, der Tundra und im kühlen Wald, im milden Land erst hoch in den Hügeln."),
+            Lexicon.BreedTable(EntityKind.Wapiti, "kühles Land und Hügel", "nasser, kühler Wald", "trockenes, offenes Land"),
+            P.Text("Abstände in Blöcken, wenn du gehst. Schleichst du, sind sie halb so groß."),
             P.List(
-                "Er flieht vor dir. Der Hirsch wehrt sich jedes zweite Mal, wenn du ihn triffst, und hält in der Brunft stand.",
+                "Der Roosevelt-Wapiti ist der schwerste und dunkelste, mit dickem Geweih. Er flieht spät, und der Hirsch stellt sich oft.",
+                "Der Tule-Wapiti ist klein, hell und schnell. Er zieht in großen Herden und flieht früh und weit."),
+            P.List(
+                "Der Wapiti flieht vor dir. Der Hirsch wehrt sich jedes zweite Mal, wenn du ihn triffst, und hält in der Brunft stand.",
                 "Den Hirsch hörst du weit röhren.",
                 "Er gibt Fleisch, Fell, Talg und Sehnen, der Hirsch auch sein Geweih.",
                 "Er vermehrt sich nicht. Ein Kalb fängst du mit der Kastenfalle und ziehst es groß."),

@@ -20,18 +20,18 @@ public static partial class AnimalFigures
     /// <summary>Dasselbe Tier ohne Geweih; für alle, die keines abwerfen, die gewöhnliche Figur.</summary>
     public static Figure? WithoutAntlers(EntityKind kind, byte variant, byte breed) => Content.Wool.Fleece.Grows(kind, variant) ? Bald.GetOrAdd((kind, variant, breed), k => Sheep(k.Item2, k.Item3, shorn: true)) // Content/Wool
         : !AntlerGrowth.Grows(kind, breed, variant) ? Of(kind, variant, breed)
-        : Bald.GetOrAdd((kind, variant, breed), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, AntlerGrowth.None) : Deer(k.Item2, k.Item3, DeerLook.Deer, AntlerGrowth.None));
+        : Bald.GetOrAdd((kind, variant, breed), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, AntlerGrowth.None, kin: k.Item3) : Deer(k.Item2, k.Item3, DeerLook.Deer, AntlerGrowth.None));
 
     /// <summary>Nur das wachsende Geweih dieses Tiers in der Stufe <paramref name="stage"/>, an denselben Gelenken; null, wenn es keines trägt.</summary>
     public static Figure? AntlersFor(EntityKind kind, byte variant, byte breed, byte stage) => Content.Wool.Fleece.Grows(kind, variant) ? (stage & 7) == 0 ? null : Sprouts.GetOrAdd((kind, variant, breed, stage), k => Sheep(k.Item2, k.Item3, wool: k.Item4 & 7))
         : stage == AntlerGrowth.None || !AntlerGrowth.Grows(kind, breed, variant) ? null
-        : Sprouts.GetOrAdd((kind, variant, breed, stage), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, k.Item4, only: true) : Deer(k.Item2, k.Item3, DeerLook.Deer, k.Item4, only: true));
+        : Sprouts.GetOrAdd((kind, variant, breed, stage), k => k.Item1 == EntityKind.Wapiti ? Deer(k.Item2, Breeds.RedDeer, DeerLook.Elk, k.Item4, only: true, kin: k.Item3) : Deer(k.Item2, k.Item3, DeerLook.Deer, k.Item4, only: true));
 
     /// <summary>Die Quader des ausgewachsenen Geweihs dieser Rasse, in Blöcken: Daraus entsteht das Stück, das am Boden liegt (Mitte und drei halbe Kanten).</summary>
     public static List<(Vector3 At, Vector3 X, Vector3 Y, Vector3 Z)> AntlerSolids(EntityKind kind, byte breed)
     {
         var solids = new List<(Vector3, Vector3, Vector3, Vector3)>();
-        var figure = kind == EntityKind.Wapiti ? Deer(Livestock.Male, Breeds.RedDeer, DeerLook.Elk, only: true, solids: solids) : Deer(Livestock.Male, breed, DeerLook.Deer, only: true, solids: solids);
+        var figure = kind == EntityKind.Wapiti ? Deer(Livestock.Male, Breeds.RedDeer, DeerLook.Elk, only: true, solids: solids, kin: breed) : Deer(Livestock.Male, breed, DeerLook.Deer, only: true, solids: solids);
         return [.. solids.Select(s => (s.Item1 * figure.Scale, s.Item2 * figure.Scale, s.Item3 * figure.Scale, s.Item4 * figure.Scale))];
     }
 
@@ -53,7 +53,7 @@ public static partial class AnimalFigures
         EntityKind.Wolf => Wolf(variant, breed),
         EntityKind.Bear => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Bear(variant, breed),
         EntityKind.Hare => HareLook(variant, breed) is var look && look != variant ? Of(kind, look, breed) : Hare(variant, breed),
-        EntityKind.Chicken => Chicken(variant),
+        EntityKind.Chicken => Chicken(variant, breed),
         EntityKind.Sheep => Sheep(variant, breed),
         EntityKind.Goat => Goat(variant, breed),
         EntityKind.Cattle => Cattle(variant, breed),
@@ -76,11 +76,17 @@ public static partial class AnimalFigures
         EntityKind.Whale => Whale(),
         EntityKind.Gull => Gull(), // AnimalFigures.ShoreBirds.cs
         EntityKind.Heron => Heron(),
-        EntityKind.Wapiti => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, Breeds.RedDeer, DeerLook.Elk),
-        EntityKind.Gazelle => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, 0, DeerLook.Gazelle),
+        EntityKind.Wapiti => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, Breeds.RedDeer, DeerLook.Elk, kin: breed),
+        EntityKind.Gazelle => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Deer(variant, 0, DeerLook.Gazelle, kin: breed),
         EntityKind.Fox => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Fox(variant, breed), // Content/Wildlife
-        EntityKind.Raccoon => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Raccoon(variant),
-        EntityKind.Hyena => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Hyena(variant),
+        EntityKind.Raccoon => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Raccoon(variant, breed),
+        EntityKind.Hyena => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Hyena(variant, breed),
+        EntityKind.Bogmaw => Bogmaw(), // die Monster der Gegenden (Entities/NewMonsters.cs)
+        EntityKind.Duneplow => Duneplow(),
+        EntityKind.Rimestilt => Rimestilt(),
+        EntityKind.Stumpling => Stumpling(),
+        EntityKind.Palegill => Palegill(),
+        EntityKind.Urnback => Urnback(),
         _ => null,
     };
 

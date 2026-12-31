@@ -133,7 +133,7 @@ public sealed partial class TerrainGenerator
         ledges = 1;
         double c = Continent(x, z);
         double inland = FormInland(c);
-        if (inland <= 0) return c < ChainSea + 0.1 ? WithIslands(x, z, CommonRelief(x, z, c)) : CommonRelief(x, z, c); // draußen im Meer liegen Inselketten
+        if (inland <= 0) return c < ChainSea + 0.1 ? WithPillars(x, z, WithIslands(x, z, CommonRelief(x, z, c))) : CommonRelief(x, z, c); // draußen im Meer liegen Inselketten und Felspfeiler
         var (kind, weight) = FormRegion(x, z);
         weight *= inland;
         return weight <= 0 ? CommonRelief(x, z, c) : Landform(x, z, weight < 1 ? CommonRelief(x, z, c) : 0, kind, weight, out ledges);
@@ -263,8 +263,15 @@ public sealed partial class TerrainGenerator
     /// </summary>
     private double DryHeight(int x, int z) => DryHeight(x, z, out _);
 
-    /// <summary>Wie oben; <paramref name="water"/>: Höhe des obersten Wasserblocks, Meereshöhe oder am Bach dessen Spiegel.</summary>
+    /// <summary>Wie oben; <paramref name="water"/>: Höhe des obersten Wasserblocks, Meereshöhe oder am Bach und im Einsturztrichter dessen Spiegel.</summary>
     private double DryHeight(int x, int z, out int water)
+    {
+        double height = DryNatural(x, z, out water);
+        return SinkholeAt(x, z) is { } hole ? Sunk(x, z, hole, height, ref water) : height;
+    }
+
+    /// <summary>Wie <see cref="DryHeight(int, int, out int)"/>, aber ohne Einsturztrichter: Danach suchen sie sich ihren Platz.</summary>
+    private double DryNatural(int x, int z, out int water)
     {
         double height = RawHeight(x, z, out double ledges), raw = height, form = 1 - ledges;
         var river = RiverAt(x, z);

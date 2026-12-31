@@ -87,8 +87,8 @@ public static class NewAnimals
 
     // ---------------- Rudel und Herden ----------------
 
-    /// <summary>Wie sich eine Herde dieser Art zusammensetzt (Varianten).</summary>
-    public static void Herd(EntityKind kind, Random rng, List<byte> list)
+    /// <summary>Wie sich eine Herde dieser Art und Rasse zusammensetzt (Varianten).</summary>
+    public static void Herd(EntityKind kind, Random rng, List<byte> list, byte breed = 0)
     {
         void Add(byte variant, int n) { for (int i = 0; i < n; i++) list.Add(variant); }
         void Young(int n) { for (int i = 0; i < n; i++) list.Add(rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale); }
@@ -101,11 +101,26 @@ public static class NewAnimals
                 else if (roll < 0.6) { Add(Livestock.Male, 1); Add(Livestock.Female, 1); }
                 else Add(roll < 0.8 ? Livestock.Male : Livestock.Female, 1);
                 break;
+            // Streifenhyäne: allein oder ein Paar, manchmal mit einem Welpen; Schabrackenhyäne: ein Einzelgänger
+            case EntityKind.Hyena when breed == Breeds.Striped:
+                if (roll < 0.5) { Add(Livestock.Male, 1); Add(Livestock.Female, 1); Young(roll < 0.2 ? 1 : 0); }
+                else Add(roll < 0.75 ? Livestock.Male : Livestock.Female, 1);
+                break;
+            case EntityKind.Hyena when breed == Breeds.BrownHyena:
+                Add(roll < 0.5 ? Livestock.Male : Livestock.Female, 1);
+                if (roll > 0.8) Young(rng.Next(1, 3));
+                break;
             case EntityKind.Hyena:
                 Add(Livestock.Male, 1); Add(Livestock.Female, rng.Next(1, 3)); Young(rng.Next(0, 3));
                 break;
+            case EntityKind.Gazelle when breed == Breeds.Dorcas:
+                Add(Livestock.Male, 1); Add(Livestock.Female, rng.Next(1, 3)); Young(rng.Next(0, 2));
+                break;
             case EntityKind.Gazelle:
                 Add(Livestock.Male, 1); Add(Livestock.Female, rng.Next(2, 5)); Young(rng.Next(0, 3));
+                break;
+            case EntityKind.Wapiti when breed == Breeds.Tule:
+                Add(Livestock.Male, 1); Add(Livestock.Female, rng.Next(3, 6)); Young(rng.Next(0, 3));
                 break;
             default:
                 Add(Livestock.Male, 1); Add(Livestock.Female, rng.Next(1, 4)); Young(rng.Next(0, 3));
@@ -128,10 +143,11 @@ public static class NewAnimals
         return kind switch
         {
             EntityKind.Fox => mean <= 15 && rain >= 0.25, // unter −10 °C der Polarfuchs (Breeds)
-            EntityKind.Raccoon => mean is >= -4 and <= 24 && rain >= 0.25,
+            EntityKind.Raccoon => mean is >= -4 and <= 24 && rain >= 0.25 || Breeds.HotAndWet(mean, rain), // dort Krabben- und Cozumel-Waschbär
             EntityKind.Hyena => mean >= 18,
             EntityKind.Gazelle => mean >= 17 && rain <= 0.55,
-            EntityKind.Wapiti => rain >= 0.2 && here >= -14 && here <= (y - WorldConstants.SeaLevel >= ElkHills ? 10 : 6),
+            EntityKind.Wapiti => rain >= 0.2 && here >= -14 && here <= (y - WorldConstants.SeaLevel >= ElkHills ? 10 : 6)
+                || rain is >= 0.2 and <= Breeds.TuleDry && here is >= -2 and <= Breeds.TuleWarm, // der Tule-Wapiti im trockenen, offenen Land
             _ => true,
         };
     }

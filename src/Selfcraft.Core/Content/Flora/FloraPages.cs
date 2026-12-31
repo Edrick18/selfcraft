@@ -13,7 +13,7 @@ public static class FloraPages
         ushort[] shown =
         [
             FloraIds.TallFern, FloraIds.Croton(2), FloraIds.Rafflesia, FloraIds.SilverTorch, FloraIds.CowSkull, FloraIds.Shell(ShellForm.Scallop, ShellColour.Plain),
-            FloraIds.Shell(ShellForm.Conch, ShellColour.Cinnamon), FloraIds.WildVine, FloraIds.Papyrus, OrchardItems.SaguaroFruit,
+            FloraIds.Shell(ShellForm.Conch, ShellColour.Cinnamon), SinkPlants.Maidenhair, SinkPlants.Honesty, FloraIds.WildVine, FloraIds.Papyrus, OrchardItems.SaguaroFruit,
         ];
         return new LexiconPage("guide:pflanzen_funde", Lexicon.World, "Pflanzen und Fundstücke",
         [
@@ -30,6 +30,10 @@ public static class FloraPages
             LexiconPart.List(
                 "Muscheln und Schnecken gibt es in sieben Formen und sechs Farben; an kühlen Küsten nur weiße. Rechtsklick hebt sie auf.",
                 "Sie schmücken Haus und Garten, und die Handmühle mahlt jede zu 2 Kalk."),
+            LexiconPart.Heading("Einsturztrichter"),
+            LexiconPart.List(
+                "Selten bricht das Land in weiten runden Trichtern ab. An ihrem schattigen Grund wachsen Frauenhaarfarn und Mondviole, in manchen liegt ein See.",
+                "Die Stufen in der Wand steigen einmal ringsum an: Wer ihnen folgt, kommt ohne Leiter hinunter und wieder hinaus."),
             LexiconPart.Heading("Ranken, Papyrus und Eis"),
             LexiconPart.List(
                 "Wilde Ranken hängen an Wänden, Stämmen und Laub; ohne Halt fallen sie. Drei geben ein Seil.",

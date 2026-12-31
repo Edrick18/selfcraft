@@ -202,7 +202,7 @@ public static class PursuitTests
     {
         f.Server.SeedForTest(8);
         var heard = new List<Sound>();
-        void Hear() => f.A.Poll(e => { if (e is ClientEvent.SoundPlayed { Sound: Sound.BearGrowl or Sound.BearSwipe } s) heard.Add(s.Sound); });
+        void Hear() => f.A.Poll(e => { if (e is ClientEvent.SoundPlayed { Sound: Sound.PolarBearRoar or Sound.BearGrowl or Sound.BearSwipe } s) heard.Add(s.Sound); });
 
         // satt; Anna steht vier Blöcke vor ihm, geht langsam zurück oder auf ihn zu. Mit 1,6 Blöcken je Sekunde stünde sie genau dann vor ihm still, wenn er
         // beißen darf, und ein Takt entschied; mit 1,2 geht sie da noch
@@ -239,12 +239,12 @@ public static class PursuitTests
             Assert.True(threat >= 0 && bite < 20 && bite - threat >= 2, $"hungrig auf {far} Blöcke: droht nach {threat:0.0} s, beißt nach {bite:0.0} s");
             Assert.True(f.Whole - f.Server.HealthForTest("Anna") > new WorldSettings().PlayerHealth, "mehr als das Leben, mit dem man anfängt");
             Assert.Eventually(() => heard.Contains(Sound.BearSwipe), Hear, "der Schlag ist zu hören");
-            Assert.True(heard[0] == Sound.BearGrowl, "und davor das Drohen");
+            Assert.True(heard[0] == Sound.PolarBearRoar && !heard.Contains(Sound.BearGrowl), "und davor das Drohen, mit seiner eigenen Stimme");
         }
 
         // Es ist die einzige Warnung: So weit sie einen bemerken, hört man es, aus der Ferne aber nie lauter als die eigenen Schritte
         float step = Sounds.Level(Sound.StepGrass);
-        foreach (var growl in new[] { Sound.WolfGrowl, Sound.BearGrowl })
+        foreach (var growl in new[] { Sound.WolfGrowl, Sound.BearGrowl, Sound.BlackBearHuff, Sound.PolarBearRoar, Sound.PandaBark, Sound.SunBearRoar })
         {
             double Ear(double blocks) => Sounds.Level(growl) + Loudness.ToDb(Sounds.Carry(growl, blocks));
             Assert.True(Ear(5) > step + 5 && Ear(15) < step && Ear(15) > step - 3 && Ear(25) > step - 10, $"{growl}: {Ear(5):0.0}, {Ear(15):0.0} und {Ear(25):0.0} LUFS auf 5, 15 und 25 Blöcke, Schritte {step:0.0}");

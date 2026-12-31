@@ -38,8 +38,9 @@ public sealed partial class TerrainGenerator
             double mean = MeanTemperature?.Invoke(x, z) ?? 10;
             tile.Temperature[i] = (byte)System.Math.Clamp(1 + System.Math.Round((mean - ColumnClimate.MinTemperature) / (ColumnClimate.MaxTemperature - ColumnClimate.MinTemperature) * 254), 1, 255);
             tile.Rain[i] = (byte)System.Math.Clamp(System.Math.Round(Rain(x, z, h)), 0, 255);
+            bool rock = changed?[i] > 0 && tile.Crown[i] > 0 && FarTile.IsSolid(tile.Leaves[i]); // schneit es ein, dann oben
             tile.Frost[i] = tile.Water[i] > 0 ? FarIce(x, z, h, tile.Water[i], tile.Temperature[i])
-                : changed?[i] > 0 && !Selfcraft.Core.Time.Weather.HoldsSnow(tile.Top[i]) ? (ushort)0 : FarSnow(x, z, h, tile.Temperature[i]);
+                : changed?[i] > 0 && !Selfcraft.Core.Time.Weather.HoldsSnow(rock ? tile.Leaves[i] : tile.Top[i]) ? (ushort)0 : FarSnow(x, z, rock ? h + tile.Crown[i] : h, tile.Temperature[i]);
             if (!InWorld(x, z)) (tile.Ground[i], tile.Water[i], tile.Crown[i], tile.Frost[i], tile.Litter[i]) = (0, 0, 0, 0, 0); // hinter dem Weltrand
         }
         ArrayPool<FarSpot>.Shared.Return(spots);

@@ -109,6 +109,7 @@ public static class Bulk
         new("Wasserpflanzen und Riffe", id => Waterlife.Is(id) || Waterlife.IsAfloat(id), null, "Bewuchs im Wasser, man schwimmt hindurch"),
         new("Leuchtpilz und Glühwürmchen", BlockIds.IsCaveGlow, null, Growth),
         new("Lava und rostige Spitzen", id => Content.Modes.ModeBlocks.IsLava(id) || id == Content.Explore.ExploreIds.Spikes, null, "man gerät hinein und verletzt sich"),
+        new("Dornenstreu", id => id == Content.MonsterLoot.Caltrops, null, "man gerät hinein, wird langsam und verletzt sich"),
         new("Lose Steine und Stöcke", id => BlockRegistry.Get(id).Render == RenderKind.Pebble, null, Loose),
         new("Reisig, Äste, Muscheln und Kiesel", id => id is BlockIds.BrushPile or BlockIds.FallenBranch or BlockIds.Shells or BlockIds.Driftwood or BlockIds.Pebbles or BlockIds.Molehill, null, Loose),
         new("Stocklage (Paket Joinery)", Content.JoineryIds.IsStickLayer, null, Loose),

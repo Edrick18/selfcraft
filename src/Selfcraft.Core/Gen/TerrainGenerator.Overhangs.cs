@@ -92,7 +92,7 @@ public sealed partial class TerrainGenerator
 
     /// <summary>Kein Bauwerk, kein Lager, kein Höhleneingang und kein Süßwasser im Weg.</summary>
     private bool Clear(int x, int z) => InWorld(x - OverhangReach, z - OverhangReach) && InWorld(x + OverhangReach, z + OverhangReach)
-        && RiverAt(x, z).Edge >= OverhangReach && LakesNear(x, z, OverhangReach).Count == 0
+        && RiverAt(x, z).Edge >= OverhangReach && LakesNear(x, z, OverhangReach).Count == 0 && !SinkholeNear(x, z, OverhangReach)
         && _structures.PlansNear(x, z, OverhangReach + 2).Count == 0 && TradeCampNear(x, z, OverhangReach + 2) is null
         && EntrancesNear(x, z, OverhangReach + MouthReach).Count == 0 && !NearHotSpring(x, z);
 

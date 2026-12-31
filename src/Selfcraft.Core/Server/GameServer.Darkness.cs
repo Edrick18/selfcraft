@@ -163,7 +163,7 @@ public sealed partial class GameServer
         PlayerSession? best = null;
         foreach (var s in _players.Values)
         {
-            if (Unseen(s) || (s.Position - pos).Length is var d && d > within || InLight(s)) continue;
+            if (Unseen(s) || (s.Position - pos).Length is var d && (d > within || d > MudSense && Muddy(s)) || InLight(s)) continue; // Schlicktarnung: GameServer.MonsterLoot.cs
             within = d;
             best = s;
         }
@@ -203,6 +203,7 @@ public sealed partial class GameServer
         else b.LurkTime = b.Bored = 0;
         if (target is null || b.Stun > 0) b.WindUp = 0; // aus dem Ausholen wird nichts
 
+        if (NewMonsters.Is(def.Kind)) TickQuirk(e, def, b, target is not null); // GameServer.NewMonsters.cs
         double wishX = 0, wishZ = 0, speed = 0;
         if (b.Stun > 0)
         {
@@ -211,7 +212,7 @@ public sealed partial class GameServer
         else if (foe is null && (lit || b.Path is not null)) speed = Hide(e, def, b, lit, top, ref wishX, ref wishZ);
         else if (target is not null)
         {
-            speed = Hunt(e, def, b, target, ref wishX, ref wishZ);
+            speed = LuredTo(e, def, b, foe) is { } urn ? BreakLure(e, def, b, urn, ref wishX, ref wishZ) : Hunt(e, def, b, target, ref wishX, ref wishZ); // Lockurne: GameServer.MonsterLoot.cs
             if (foe is null) StayInTheDark(e, b, here, top, around: true, ref wishX, ref wishZ, ref speed);
         }
         else if (b.FleeTime > 0 && b.FleeFrom is { } from)
@@ -220,12 +221,12 @@ public sealed partial class GameServer
             StayInTheDark(e, b, here, top, around: true, ref wishX, ref wishZ, ref speed);
         }
         else if (b.Bored <= 0 && hostility == CreatureHostility.Aggressive && NearestPlayer(pos, MonsterSense) is { } watched)
-            speed = Lurk(e, def, b, watched, here, top, ref wishX, ref wishZ);
+            speed = StaysPut(def, b) ? 0 : Lurk(e, def, b, watched, here, top, ref wishX, ref wishZ);
         else
         {
             b.LurkTime = System.Math.Max(0, b.LurkTime - Dt);
             var before = b.WanderTarget;
-            speed = Wander(e, def, b, ref wishX, ref wishZ);
+            speed = StaysPut(def, b) ? 0 : Wander(e, def, b, ref wishX, ref wishZ);
             if (b.WanderTarget is { } goal && goal != before && !Darkness.Is(BodyLight(goal, top))
                 || !StayInTheDark(e, b, here, top, around: false, ref wishX, ref wishZ, ref speed))
             {

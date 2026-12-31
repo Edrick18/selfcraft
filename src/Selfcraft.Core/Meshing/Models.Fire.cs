@@ -106,7 +106,7 @@ public static partial class Models
     {
         // gegen Flimmern auch gegen das Modell des Blocks darunter (beide in Pixeln von der Blockecke); ein ausgestopfter Fisch an der
         // Halterung um die Blockmitte, wie er geschnitzt ist (siehe ItemForm)
-        float around = Content.TrophyIds.IsMount(block) && items.Count > 0 && Content.TrophyIds.IsStuffed(items[0].Id) ? -8 : 0;
+        float around = Content.TrophyIds.IsMount(block) && items.Count > 0 && (Content.TrophyIds.IsStuffed(items[0].Id) || Content.Herdbook.Trophies.Is(items[0].Id)) ? -8 : 0;
         return Separate(ShownRaw(block, items), 4, around, FacesIn(FixedPart(block), 4, around));
     }
 

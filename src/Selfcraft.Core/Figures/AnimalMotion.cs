@@ -41,7 +41,15 @@ public sealed class AnimalPose
             MathF.Atan2(Vector3.Transform(Vector3.UnitX, q).Y, Vector3.Transform(Vector3.UnitY, q).Y));
     }
 
-    public Vector3 ScaleOf(Joint joint) => joint == Joint.Eyes ? new Vector3(1, 1 - 0.88f * Blink, 1) : Vector3.One;
+    /// <summary>0 bis 1: Kopf und Glieder sind eingezogen (Urnenkriecher in seiner Urne).</summary>
+    public float Tuck { get; set; }
+
+    public Vector3 ScaleOf(Joint joint) => joint switch
+    {
+        Joint.Eyes => new Vector3(1, 1 - 0.88f * Blink, 1),
+        Joint.Neck or Joint.MidLeft or Joint.MidRight or Joint.FrontLeft or Joint.FrontRight or Joint.BackLeft or Joint.BackRight when Tuck > 0 => new Vector3(1 - 0.72f * Tuck),
+        _ => Vector3.One,
+    };
 
     /// <summary>Mischt mit einer anderen Haltung: 0 ist ganz <paramref name="other"/>, 1 bleibt diese.</summary>
     public void MixFrom(AnimalPose other, float own)
@@ -53,13 +61,14 @@ public sealed class AnimalPose
         }
         Offset = Vector3.Lerp(other.Offset, Offset, own);
         Squash = Vector3.Lerp(other.Squash, Squash, own);
+        Tuck = float.Lerp(other.Tuck, Tuck, own);
     }
 
     public void Clear()
     {
         Array.Clear(_turn);
         Array.Clear(_shift);
-        (Offset, Squash, Blink, Grazing) = (Vector3.Zero, Vector3.One, 0, 0);
+        (Offset, Squash, Blink, Grazing, Tuck) = (Vector3.Zero, Vector3.One, 0, 0, 0);
     }
 }
 
@@ -109,6 +118,12 @@ public static partial class AnimalMotion
         pose.Clear();
         alert *= 1 - pain; // im Licht denkt kein Monster an Kampf
         float run = Run(speed), move = Coat.Step(0.05f, 0.7f, (float)speed), rest = 1 - move;
+        if (IsRegional(gait.Kind))
+        {
+            Rest(pose, gait, time, seed, rest * (1 - alert));
+            SetRegional(pose, gait, (float)(phase - System.Math.Floor(phase)), move, run, StrideAt(gait, speed), time, seed, alert, pain);
+            return;
+        }
         if (gait.Kind >= GaitKind.Crab)
         {
             SetWater(pose, gait, (float)(phase - System.Math.Floor(phase)), gait.Kind == GaitKind.Crab ? Coat.Step(0.03f, 0.3f, (float)speed) : move, run, speed, time, seed, air, wet, turn);

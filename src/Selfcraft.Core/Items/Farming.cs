@@ -331,7 +331,7 @@ public static class Farming
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
     public static ItemStack Spoiled(ItemStack s) =>
         Wrapping.Is(s.Id) ? Wrapping.Spoiled(s) :
-        LeftWhenSpoiled(s.Id) is var left and not 0 ? Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count)) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
+        LeftWhenSpoiled(s.Id) is var left and not 0 ? Content.Herdbook.BreedMarks.Like(s, Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count))) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
 
     /// <summary>
     /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die

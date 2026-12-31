@@ -449,15 +449,17 @@ public partial class LexiconScreen : CanvasLayer
         return box;
     }
 
-    /// <summary>Tabelle: Spalten mit '|', die erste Zeile ist der Kopf; die Spalten teilen sich die Breite nach ihrem längsten Eintrag.</summary>
+    /// <summary>Tabelle: Spalten mit '|', die erste Zeile ist der Kopf; die Spalten teilen sich die Breite nach ihrem längsten Eintrag, keine wird schmaler als ihr längstes Wort.</summary>
     private Control Table(IReadOnlyList<string> rows)
     {
         const int apart = 12;
-        var cells = rows.Select(r => Said(r).Split('|').Select(c => c.Trim()).ToArray()).ToList();
+        var cells = rows.Select(r => Said(r).Replace(" %", "\u00a0%").Replace(" °", "\u00a0°").Split('|') // Zahl und Einheit bleiben beisammen
+            .Select(c => c.Trim()).ToArray()).ToList();
         int columns = cells.Max(r => r.Length);
         var weight = Enumerable.Range(0, columns)
             .Select(i => (float)Math.Clamp(cells.Max(r => i < r.Length ? r[i].Length : 0) + 3, 8, 24)).ToArray(); // +3: der Abstand zwischen den Spalten frisst schmale Spalten sonst auf (Kopf „Dauer“ brach um); lange Texte dürfen ruhig umbrechen
-        float room = _width - UiTheme.TableHead.GetMinimumSize().X - apart * (columns - 1), all = weight.Sum();
+        float room = _width - UiTheme.TableHead.GetMinimumSize().X - apart * (columns - 1);
+        var widths = Shares(weight, cells, columns, room);
         var table = new VBoxContainer();
         table.AddThemeConstantOverride("separation", 0);
         for (int row = 0; row < cells.Count; row++)
@@ -467,11 +469,33 @@ public partial class LexiconScreen : CanvasLayer
             var line = new HBoxContainer();
             line.AddThemeConstantOverride("separation", apart);
             for (int i = 0; i < columns; i++)
-                line.AddChild(Laid(i < cells[row].Length ? cells[row][i] : "", MathF.Floor(room * weight[i] / all), 15, row == 0 ? UiFont.Heading : null));
+                line.AddChild(Laid(i < cells[row].Length ? cells[row][i] : "", widths[i], TableSize, row == 0 ? UiFont.Heading : null));
             band.AddChild(line);
             table.AddChild(band);
         }
         return table;
+    }
+
+    private const int TableSize = 15;
+
+    /// <summary>Breite je Spalte: nach Gewicht, aber jedes Wort bleibt ganz, solange alle zusammen Platz haben. Was dafür fehlt, geben die anderen ab.</summary>
+    private float[] Shares(float[] weight, List<string[]> cells, int columns, float room)
+    {
+        var plain = _body.GetThemeDefaultFont();
+        var least = Enumerable.Range(0, columns).Select(i => cells.SelectMany((r, row) => i < r.Length ? r[i].Split(' ').Select(w => Wide(row == 0 ? UiFont.Heading : plain, w)) : []).DefaultIfEmpty(0).Max()).ToArray();
+        var narrow = new bool[columns];
+        if (least.Sum() <= room)
+            for (bool again = true; again;)
+            {
+                again = false;
+                float left = room - Enumerable.Range(0, columns).Where(i => narrow[i]).Sum(i => least[i]), all = Enumerable.Range(0, columns).Where(i => !narrow[i]).Sum(i => weight[i]);
+                for (int i = 0; i < columns; i++)
+                    if (!narrow[i] && left * weight[i] / all < least[i]) narrow[i] = again = true;
+            }
+        float rest = room - Enumerable.Range(0, columns).Where(i => narrow[i]).Sum(i => least[i]), others = Enumerable.Range(0, columns).Where(i => !narrow[i]).Sum(i => weight[i]);
+        return [.. Enumerable.Range(0, columns).Select(i => MathF.Floor(narrow[i] ? least[i] : rest * weight[i] / others))];
+
+        static float Wide(Font font, string word) => MathF.Ceiling(font.GetStringSize(word, HorizontalAlignment.Left, -1, TableSize).X) + 2;
     }
 
     // ---------------- Laufend ----------------

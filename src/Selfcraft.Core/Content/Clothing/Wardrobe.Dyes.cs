@@ -38,6 +38,7 @@ public static partial class Wardrobe
     /// <summary>„Leinenkleid (rot)“; steht schon etwas in Klammern, kommt die Farbe davor.</summary>
     public static string Named(ItemStack s, string name)
     {
+        name = Herdbook.BreedMarks.Named(s, name); // Ei, Fell und Trophäe nennen ihre Rasse, Wolle ihre Feinheit
         if (DyeOf(s) is not { } d) return name;
         string color = ColorName(d).ToLowerInvariant();
         int at = name.IndexOf(" (", System.StringComparison.Ordinal);
@@ -63,7 +64,7 @@ public static partial class Wardrobe
     public static ItemStack Crafted(ItemStack output, ReadOnlySpan<ItemStack> grid)
     {
         output = Wool.WoolRecipes.Coloured(output, grid); // Teppich, Wandbehang, Kissen aus Wolle: je Farbe eine eigene Kennung
-        if (!Carries(output.Id)) return output;
+        if (!Carries(output.Id)) return Herdbook.BreedMarks.Crafted(output, grid);
         Span<int> count = stackalloc int[Dyes.Count];
         Dye? best = null;
         foreach (var s in grid)

@@ -173,10 +173,6 @@ Tier|Korbfalle|Kastenfalle
 	Animal|Basket trap|Crate trap
 Tragen und freilassen
 	Carrying and releasing
-Wapitikalb
-	Wapiti calf
-Waschbärjunges
-	Raccoon kit
 Wasserreh
 	Water deer
 Zaumzeug für lange Ritte: einmal vorwärts, und das Tier läuft weiter, bis du bremst. Legt man mit Rechtsklick auf ein Reittier

@@ -31,32 +31,48 @@ public static class AnimalFigureTests
             .SelectMany(c => Enumerable.Range(0, AnimalFigures.Variants(c.Kind)).Select(v => ($"{c.Name} {v}", AnimalFigures.Of(c.Kind, (byte)v)!))));
 
     /// <summary>
-    /// Die Bilder aller Figuren passen in das eine Sammelbild (<c>AnimalMeshes</c>: 2048 × 3072, reihenweise gefüllt), gleich wer zuerst erscheint.
+    /// Die Bilder aller Figuren passen in das eine Sammelbild (<see cref="FigureSheet"/>), gleich wer zuerst erscheint, auch mit jedem Vlies, Geweih und Geschirr.
     /// Läuft es über, fehlt im Spiel das Tier, das als letztes dazukommt.
     /// </summary>
     [Test]
     public static void SheetHoldsEveryoneInAnyOrder()
     {
-        const int width = 2048, height = 3072;
+        const int width = FigureSheet.Width, height = FigureSheet.Height;
+        static IEnumerable<byte> Stages(EntityKind kind) => Enumerable.Range(0, kind == EntityKind.Sheep ? 5 : 8).Select(i => (byte)(kind == EntityKind.Sheep ? Core.Content.Wool.Fleece.Woolly | i : i));
         var sizes = Everyone().Select(e => e.Figure).Concat(Enum.GetValues<FishKind>().Select(FishFigures.Of))
             .Concat(All().Select(a => AnimalFigures.HalterFor(a.Kind, a.Variant, a.Breed)?.Figure).OfType<Figure>())
+            .Concat(All().Where(a => Core.Content.Animals.AntlerGrowth.Grows(a.Kind, a.Breed, a.Variant) || Core.Content.Wool.Fleece.Grows(a.Kind, a.Variant))
+                .SelectMany(a => Stages(a.Kind).Select(s => AnimalFigures.AntlersFor(a.Kind, a.Variant, a.Breed, s)).Append(AnimalFigures.WithoutAntlers(a.Kind, a.Variant, a.Breed))).OfType<Figure>())
+            .Concat(All().SelectMany(a => new[] { false, true }.Select(shorn => AnimalFigures.CollarFor(a.Kind, a.Variant, a.Breed, shorn)?.Figure)).OfType<Figure>())
             .Distinct().Select(f => (W: f.TextureWidth, H: f.TextureHeight)).ToArray();
         var rng = new Random(1);
         int worst = 0;
         for (int round = 0; round < 500; round++)
         {
             rng.Shuffle(sizes);
-            int x = 0, y = 0, row = 0;
-            foreach (var (w, h) in sizes)
-            {
-                if (x + w > width) (x, y, row) = (0, y + row, 0);
-                x += w;
-                row = Math.Max(row, h);
-            }
-            worst = Math.Max(worst, y + row);
+            var sheet = new FigureSheet();
+            foreach (var (w, h) in sizes) Assert.True(sheet.Place(w, h) is not null, $"Platz für {w} × {h}");
+            worst = Math.Max(worst, sheet.Bottom);
         }
-        Console.WriteLine($"  Sammelbild: {sizes.Length} Figuren, höchstens {worst} von {height} Zeilen");
-        Assert.True(sizes.All(s => s.W <= width) && worst <= height * 0.95, $"{worst} von {height} Zeilen belegt");
+        Console.WriteLine($"  Sammelbild: {sizes.Length} Figuren, höchstens {worst} von {height} Zeilen, dicht gepackt {sizes.Sum(s => s.W * s.H) / width}");
+        Assert.True(sizes.All(s => s.W <= width) && worst <= height * 0.8, $"{worst} von {height} Zeilen belegt");
+    }
+
+    /// <summary>Kein Bild liegt auf einem anderen oder ragt hinaus, auch wenn es eng wird; ist nichts mehr frei, sagt es das.</summary>
+    [Test]
+    public static void SheetPlacesDoNotOverlap()
+    {
+        var rng = new Random(3);
+        var (sheet, taken) = (new FigureSheet(), new List<(int X, int Y, int W, int H)>());
+        for (int i = 0; i < 3000; i++)
+        {
+            var (w, h) = (rng.Next(8, 300), rng.Next(8, 260));
+            if (sheet.Place(w, h) is not var (x, y)) continue;
+            Assert.True(x >= 0 && y >= 0 && x + w <= FigureSheet.Width && y + h <= FigureSheet.Height, $"{w} × {h} bei {x}, {y} ragt hinaus");
+            Assert.True(!taken.Any(t => x < t.X + t.W && t.X < x + w && y < t.Y + t.H && t.Y < y + h), $"{w} × {h} bei {x}, {y} liegt auf einem anderen");
+            taken.Add((x, y, w, h));
+        }
+        Assert.True(taken.Count > 250 && sheet.Place(FigureSheet.Width, 300) is null && new FigureSheet().Place(FigureSheet.Width + 1, 8) is null, $"{taken.Count} liegen darin, dann ist es voll");
     }
 
     private static int[] VerticesOf(Figure f, params Joint[] joints) =>

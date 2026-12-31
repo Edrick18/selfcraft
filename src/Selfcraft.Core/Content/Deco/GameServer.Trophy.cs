@@ -127,7 +127,7 @@ public sealed partial class GameServer
         }
         else if (!TrophyIds.Mountable(held.Id))
         {
-            Reply(s, "An die Halterung kommen Geweih, Axt, Schwert, Keule, Speer, Bogen oder Schild.");
+            Reply(s, "An die Halterung kommen Geweih, Trophäe, Axt, Schwert, Keule, Speer, Bogen oder Schild.");
             return true;
         }
         else if (!c.Slots[0].IsEmpty)

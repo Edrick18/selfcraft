@@ -422,7 +422,7 @@ public sealed partial class GameServer
             {
                 // mehrere Körner in einem Takt sind ein Treffer, sonst stieße jedes einzelne das Tier zurück
                 var sum = hurt.GetValueOrDefault(struck);
-                hurt[struck] = (sum.Damage + (struck.Def is { } hide ? Combat.Through(b.Damage, b.Level, hide, DamageType.Pierce) : b.Damage), dir, b.Shooter); // Fische haben keinen Panzer
+                hurt[struck] = (sum.Damage + (struck.Def is { } hide ? Combat.Through(b.Damage, b.Level, GuardNow(struck, hide), DamageType.Pierce) : b.Damage), dir, b.Shooter); // Fische haben keinen Panzer
                 hits.Add((b.Position + dir * best, 0));
             }
             else if (wall is { } hit) hits.Add((b.Position + dir * hit.Distance, _world.GetBlock(hit.Block)));

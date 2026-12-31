@@ -123,6 +123,10 @@ regen
 	rain
 wald
 	forest
+monsterstaerke
+	monsterstrength
+monsterzahl
+	monstercount
 erz
 	ore
 kupfer
@@ -564,3 +568,18 @@ Geschnitzter {0}: {1}
 	Carved {0}: {1}
 PlayStation
 	=
+# Hühnerrassen und Unterarten des Wapitis im Lexikon (Tabelle)
+Landhuhn
+	Farm chicken
+Leghorn
+	=
+Brahma
+	=
+Seidenhuhn
+	Silkie
+Araucana
+	=
+Roosevelt-Wapiti
+	Roosevelt wapiti
+Tule-Wapiti
+	Tule wapiti

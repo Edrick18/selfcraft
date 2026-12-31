@@ -38,11 +38,12 @@ public static class Hunger
         _ => false,
     };
 
-    /// <summary>Jagt dieses Raubtier diese Beute? Der kleine Steppenwolf nimmt nur Hasen, Hühner und Junge, der Fuchs nur Hasen und Hühner, die Hyäne Gazellen, Ziegen, Hasen und Junge.</summary>
+    /// <summary>Jagt dieses Raubtier diese Beute? Der kleine Steppenwolf nimmt nur Hasen, Hühner und Junge, der Fuchs nur Hasen und Hühner, die Hyäne Gazellen, Ziegen, Hasen und Junge, die Streifenhyäne nur Hasen, Hühner und Junge.</summary>
     public static bool Takes(EntityKind hunter, byte itsBreed, EntityKind prey, byte variant, byte breed) =>
         IsPrey(prey, variant, breed) && hunter switch
         {
             EntityKind.Fox => prey is EntityKind.Hare or EntityKind.Chicken,
+            EntityKind.Hyena when itsBreed == Breeds.Striped => prey is EntityKind.Hare or EntityKind.Chicken || Livestock.IsYoung(variant),
             EntityKind.Hyena => prey is EntityKind.Gazelle or EntityKind.Goat or EntityKind.Hare || Livestock.IsYoung(variant),
             EntityKind.Wolf => itsBreed != Breeds.Steppe || prey is EntityKind.Hare or EntityKind.Chicken || Livestock.IsYoung(variant),
             _ => true,

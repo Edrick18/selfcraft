@@ -39,7 +39,7 @@ public enum StartingClimate
 /// Einstellungen beim Erstellen einer Welt. Standardwerte nach Vintage Story 1.21.6
 /// (Vault-Notiz „Selfcraft - Welteinstellungen“). Was ein Spieler davon wählen kann, steht in <see cref="WorldRules"/>.
 /// </summary>
-public sealed record WorldSettings
+public sealed record WorldSettings : IJsonOnDeserializing, IJsonOnDeserialized
 {
     // Spieler, Tod und Start
     public DeathPenalty DeathPenalty { get; set; } = DeathPenalty.DropAll;
@@ -100,6 +100,19 @@ public sealed record WorldSettings
     public CreatureHostility CreatureHostility { get; set; } = CreatureHostility.Aggressive;
     public float CreatureStrength { get; set; } = 1;
 
+    /// <summary>Wie hart Monster zuschlagen. In Spielständen von früher fehlt es: Dort schlugen sie so hart zu wie die Tiere, und dabei bleibt es.</summary>
+    public float MonsterStrength { get; set; } = 1;
+
+    void IJsonOnDeserializing.OnDeserializing() => MonsterStrength = float.NaN;
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (float.IsNaN(MonsterStrength)) MonsterStrength = CreatureStrength;
+    }
+
+    /// <summary>Wie viele Monster zugleich um einen Spieler leben (Faktor).</summary>
+    public float MonsterCount { get; set; } = 1;
+
     /// <summary>Wie schnell Tiere schwimmen (Faktor).</summary>
     public float CreatureSwimSpeed { get; set; } = 1;
 
@@ -120,6 +133,9 @@ public sealed record WorldSettings
 
     /// <summary>Weite der Kontinente und Meere als Faktor.</summary>
     public float ContinentScale { get; set; } = 1;
+
+    /// <summary>Größe der Landschaftsformen (Tafelberge, Schluchten, Ebenen, Sümpfe …) als Faktor.</summary>
+    public float LandformScale { get; set; } = 1;
 
     /// <summary>Mehr oder weniger Gebirge; 0 = gewöhnlich, −1 = keine.</summary>
     public float MountainShare { get; set; } = 0;

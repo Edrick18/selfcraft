@@ -20,7 +20,7 @@ public sealed partial class GameServer
     /// <summary>Wolf und Bär drohen, sobald sie ein Ziel haben, und auf der Jagd ab und zu wieder; nicht mitten im Biss.</summary>
     private void EmitGrowl(ServerEntity e, CreatureDef def, CreatureBrain b)
     {
-        if (b.NoiseWait > 0 || b.SinceStrike < 0.8 || CreatureNoise.Growl(e.Kind) is var growl && growl == Sound.None) return;
+        if (b.NoiseWait > 0 || b.SinceStrike < 0.8 || CreatureNoise.Growl(e.Kind, e.Breed) is var growl && growl == Sound.None) return;
         var at = e.Body.Position + new Vec3d(0, def.Height * 0.7, 0);
         bool free = MayNoise(growl, at, GrowlGap, 20);
         b.NoiseWait = free ? 8 + System.Random.Shared.NextDouble() * 6 : 0.5 + System.Random.Shared.NextDouble();
@@ -43,7 +43,7 @@ public sealed partial class GameServer
     {
         SendToKnowing(e.Id, new EntityHurtMsg(e.Id));
         if (e.Health <= 0) return;
-        var (cry, pitch) = CreatureNoise.Cry(e.Kind, e.Brain?.Variant ?? 0); // Krebse und Quallen sind stumm
+        var (cry, pitch) = CreatureNoise.Cry(e.Kind, e.Brain?.Variant ?? 0, e.Breed); // Krebse und Quallen sind stumm
         var at = e.Body.Position + new Vec3d(0, 0.6, 0);
         if (cry != Sound.None && MayNoise(cry, at, CryGap, 1.5)) EmitSound(cry, at, 1, pitch * CreatureVoices.Own(e.Id));
     }
@@ -52,7 +52,7 @@ public sealed partial class GameServer
     private void EmitDying(ServerEntity e, CreatureDef def, float gain = 1)
     {
         var at = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
-        var (sound, pitch) = CreatureNoise.Dying(e.Kind, e.Brain?.Variant ?? 0);
+        var (sound, pitch) = CreatureNoise.Dying(e.Kind, e.Brain?.Variant ?? 0, e.Breed);
         if (sound != Sound.None && MayNoise(sound, at, DyingGap, 12)) EmitSound(sound, at, gain, pitch * Vary());
     }
 

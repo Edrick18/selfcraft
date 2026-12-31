@@ -182,6 +182,7 @@ public sealed partial class TerrainGenerator
         double sticks = forest > 0.15 ? 0.045 : forest > -0.2 ? 0.01 : 0;
         if (Hashing.Unit(Seed, x, 17, z) < sticks) return BlockIds.LooseSticks;
         if (WildCropAt(x, z, h) is var crop && crop != BlockIds.Air) return crop;
+        if (SinkPlant(x, z, h) is var sunk && sunk != BlockIds.Air) return sunk;
         if (Undergrowth(x, z, h, forest) is var under && under != BlockIds.Air) return under;
         double meadow = _detail.Noise(x / 40.0 + 100, z / 40.0);
         double grass = MeadowGrassBase + System.Math.Max(0, meadow + 0.15) * MeadowGrassExtra; // Teil 11: dichter (vorher 0,06 + 0,45 × Wiese)

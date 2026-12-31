@@ -38,6 +38,7 @@ public static class ContentPacks
         new Animals.AnimalPack(),
         new Wool.WoolPack(),
         new SteelPack(),
+        new Herdbook.HerdbookPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -94,9 +95,10 @@ public static class ContentPacks
         : GardenIds.Is(id) || GardenIds.IsItem(id) ? Of(ContentId.Garden)
         : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
         : Wool.WoolIds.Is(id) || Wool.WoolIds.IsItem(id) ? Of(ContentId.Wool) // vor dem trockenen Holz, dessen Bereich bis 29699 reicht
+        : Herdbook.HerdbookPack.IsItem(id) ? Of(ContentId.Herdbook)
         : LateIds.Is(id) || LateIds.IsItem(id) ? Of(ContentId.Epochs)
         : SteelIds.Is(id) || SteelIds.IsItem(id) ? Of(ContentId.Steel)
-        : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) ? Of(ContentId.Flora)
+        : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) || SinkPlants.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)
         : MetalItems.Is(id) || Metalwork.Is(id) ? Of(ContentId.Ores)
@@ -104,6 +106,7 @@ public static class ContentPacks
         : Graves.Is(id) ? Of(ContentId.Masonry)
         : Riding.Curbs.IsItem(id) ? Of(ContentId.Riding)
         : FieldMachines.Is(id) || FieldItems.IsItem(id) ? Of(ContentId.Water)
+        : MonsterLoot.IsItem(id) || MonsterLoot.IsBlock(id) ? Of(ContentId.Wildlife)
         : null;
 
     // ---------------- Sammeln ----------------

@@ -33,15 +33,15 @@ internal sealed partial class AnimalRig
         _hung.Clear();
         if (gear.Bedroll != 0)
         {
-            var key = (_who.Kind, _who.Variant, gear.Bedroll);
-            if (!BedrollMeshes.TryGetValue(key, out var roll)) BedrollMeshes[key] = roll = AnimalMeshes.Build(AnimalFigures.BedrollFor(_who.Kind, _who.Variant, gear.Bedroll));
+            var key = (_who.Kind, Shape, gear.Bedroll);
+            if (!BedrollMeshes.TryGetValue(key, out var roll)) BedrollMeshes[key] = roll = AnimalMeshes.Build(AnimalFigures.BedrollFor(_who.Kind, Shape, gear.Bedroll));
             _gearNodes.Add(Dress(roll));
         }
         static AnimalFigures.HolderLoad Load(ItemStack s) => s.IsEmpty ? AnimalFigures.HolderLoad.None : Holders.IsPot(s.Id) ? AnimalFigures.HolderLoad.Pot : AnimalFigures.HolderLoad.Tool;
         var (right, left) = (Load(gear.Right), Load(gear.Left));
         if (right == AnimalFigures.HolderLoad.None && left == AnimalFigures.HolderLoad.None) return;
-        var belt = (_who.Kind, _who.Variant, right, left);
-        if (!HolderMeshes.TryGetValue(belt, out var straps)) HolderMeshes[belt] = straps = AnimalMeshes.Build(AnimalFigures.HolderFor(_who.Kind, _who.Variant, right, left));
+        var belt = (_who.Kind, Shape, right, left);
+        if (!HolderMeshes.TryGetValue(belt, out var straps)) HolderMeshes[belt] = straps = AnimalMeshes.Build(AnimalFigures.HolderFor(_who.Kind, Shape, right, left));
         _gearNodes.Add(Dress(straps));
         if (_hooks is null) _skeleton.AddChild(_hooks = new BoneAttachment3D { BoneName = nameof(Joint.Body) });
         if (!gear.Right.IsEmpty) Hang(gear.Right, 1, guns);
@@ -50,7 +50,7 @@ internal sealed partial class AnimalRig
 
     private void Hang(ItemStack s, int side, GunBook? guns)
     {
-        var (spot, _) = AnimalFigures.HolderSpot(_who.Kind, _who.Variant);
+        var (spot, _) = AnimalFigures.HolderSpot(_who.Kind, Shape);
         var at = AnimalMeshes.ToGodot(spot with { X = spot.X * side });
         var mesh = ItemMeshes.Get(s, guns);
         var box = mesh.GetAabb();

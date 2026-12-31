@@ -622,7 +622,7 @@ public sealed partial class TerrainGenerator
     /// Bis zu dieser Höhe darf es in der Säule Höhlen geben: an Seen und Bächen über dem Meer bleibt darüber Fels stehen, sonst stünde das
     /// Wasser an Luft. Anderswo ohne Grenze.
     /// </summary>
-    private int CaveTopAt(int x, int z, int water) => water <= Sea ? int.MaxValue : water - (LakeAt(x, z) is null ? StreamSeal : LakeSeal);
+    private int CaveTopAt(int x, int z, int water) => water <= Sea ? int.MaxValue : water - (LakeAt(x, z) is null && SinkholeAt(x, z) is null ? StreamSeal : LakeSeal);
 
     /// <summary>
     /// Höhe des Wassers neben einer gefluteten Säule, wenn es höher steht als hier: bis dorthin fällt es als fließendes Wasser herab. Genau so

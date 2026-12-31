@@ -20,6 +20,7 @@ public partial class ParticleRenderer
         EntityKind.Spitter => (Husks, true),
         EntityKind.Scurrier => (Soot, true),
         EntityKind.Hulk => (Ore, true),
+        >= EntityKind.Bogmaw and <= EntityKind.Urnback => RegionalCrumbs(kind), // ParticleRenderer.NewMonsters.cs
         _ => (Mud, false),
     };
 

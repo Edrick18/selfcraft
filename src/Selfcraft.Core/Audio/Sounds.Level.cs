@@ -85,12 +85,18 @@ public static partial class Sounds
         (-36, [LoopBees]),
 
         // Gefahr
-        (-22, [CallBear, CallMud, CallCrawler, CallSpitter, CallScurrier, ThornSpit]),
+        (-22, [CallBear, CallMud, CallCrawler, CallSpitter, CallScurrier, ThornSpit, BlackBearGrunt, PolarBearChuff, PandaBleat, SunBearHum]),
+        (-22, [BlackBearHuff, PolarBearRoar, PandaBark, SunBearRoar]),
         (-22, [WolfGrowl, WolfBite, BearGrowl, MonsterStrike, HitBlade, HitBlunt, ShieldWood, ShieldMetal, PlayerDeath]),
         (-21, [Hit, PlayerHurt, BearSwipe, MonsterDie]),
         (-26, [BeeSting, SnareSnap]),
         (-31, [Swing]),
         (-20, [CallHulk, HulkQuake]),
+        (-23, [CallBogmaw, CallDuneplow, CallRimestilt, CallStumpling, CallPalegill, CallUrnback]),
+        (-22, [TongueLash, PlowHeave, LanceStab, BranchFlail, GillGulp, ClawSnip]),
+        (-27, [SandDig]),
+        (-24, [UrnCrack]),
+        (-26, [HollowKnock]),
 
         // Der eigene Körper
         (-31, [Eat, Drink, Yawn]),
@@ -234,9 +240,9 @@ public static partial class Sounds
         Sound.BirdLark or Sound.BirdCrow or Sound.CallGull or Sound.TreeFall or Sound.LoopSurf or Sound.LoopFall or Sound.GunShot or Sound.GunShotDeep or Sound.GunShotLight
             or Sound.ShotRevolver or Sound.ShotPistol or Sound.ShotRapid or Sound.ShotRifle or Sound.ShotShell => 10,
         Sound.CallWolf or Sound.CallBear or Sound.CallMud or Sound.CallCrawler or Sound.CallSpitter or Sound.CallScurrier or Sound.CallHulk or Sound.CallWhale
-            or Sound.WhaleBlow or Sound.HyenaLaugh or Sound.WapitiBugle => 8, // Gefahr hört man, ehe sie da ist
+            or Sound.WhaleBlow or Sound.HyenaLaugh or Sound.WapitiBugle or >= Sound.BlackBearGrunt and <= Sound.SunBearHum or >= Sound.CallBogmaw and <= Sound.CallUrnback => 8, // Gefahr hört man, ehe sie da ist
         Sound.AnvilHit or Sound.HammerStrike or Sound.SteamStrike or Sound.IceCrack => 7,
-        Sound.WolfGrowl or Sound.BearGrowl => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
+        Sound.WolfGrowl or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
         _ => 4,
     };
 

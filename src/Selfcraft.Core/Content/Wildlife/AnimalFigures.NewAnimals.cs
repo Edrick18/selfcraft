@@ -25,10 +25,30 @@ public static partial class AnimalFigures
         new(0, 0.46f, -0.26f), new(0, 0.49f, -0.42f), 0.23f, new(0, 0.51f, -0.39f), new(0, 0.49f, -0.56f), 0.25f, new(0, 0.435f, -0.7f), 0.095f,
         0.104f, 0.36f, 0.4f, 0.17f, -0.22f, 0.3f, 0.082f, 0.095f);
 
+    /// <summary>Krabbenwaschbär: hochbeinig und schmal.</summary>
+    private static readonly PawShape CrabEaterShape = RaccoonShape with
+    {
+        Rump = new(0, 0.58f, 0.34f, 0.285f), Belly = new(0, 0.58f, 0.06f, 0.305f), Chest = new(0, 0.55f, -0.3f, 0.27f), RumpSize = new(0.09f, 0.125f), BellySize = new(0.095f, 0.13f), ChestSize = new(0.09f, 0.135f),
+        Neck0 = new(0, 0.57f, -0.26f), Neck1 = new(0, 0.62f, -0.43f), NeckWidth = 0.19f, Skull0 = new(0, 0.64f, -0.4f), Skull1 = new(0, 0.62f, -0.57f), SkullWidth = 0.215f, Nose = new(0, 0.558f, -0.74f),
+        Snout = 0.09f, HipX = 0.092f, FrontHip = 0.48f, BackHip = 0.5f, Knee = 0.23f, LegWidth = 0.066f, Paw = 0.088f,
+    };
+
+    /// <summary>Cozumel-Waschbär: klein, mit breitem Kopf und kurzer Schnauze.</summary>
+    private static readonly PawShape CozumelShape = RaccoonShape with
+    {
+        RumpSize = new(0.105f, 0.15f), BellySize = new(0.115f, 0.16f), SkullWidth = 0.275f, Nose = new(0, 0.44f, -0.655f), Snout = 0.1f,
+    };
+
     private static readonly PawShape HyenaShape = new(
         new(0, 0.55f, 0.44f, 0.24f), new(0, 0.62f, 0.12f, 0.285f), new(0, 0.73f, -0.38f, 0.33f), new(0.09f, 0.12f), new(0.1f, 0.14f), new(0.13f, 0.2f),
         new(0, 0.74f, -0.3f), new(0, 0.86f, -0.52f), 0.24f, new(0, 0.89f, -0.5f), new(0, 0.885f, -0.71f), 0.235f, new(0, 0.8f, -0.89f), 0.115f,
         0.12f, 0.64f, 0.52f, 0.27f, -0.27f, 0.32f, 0.1f, 0.11f);
+
+    /// <summary>Streifenhyäne: leichter gebaut, mit schmalerem Kopf.</summary>
+    private static readonly PawShape StripedShape = HyenaShape with
+    {
+        RumpSize = new(0.08f, 0.11f), BellySize = new(0.09f, 0.125f), ChestSize = new(0.115f, 0.175f), NeckWidth = 0.181f, SkullWidth = 0.205f, Snout = 0.1f, LegWidth = 0.083f, Paw = 0.098f, HipX = 0.112f,
+    };
 
     /// <summary>Fell und Fellfarben eines der drei.</summary>
     private sealed record PawCoats(Paint Body, Paint Neck, Paint Face, Paint Muzzle, Paint Leg, Paint PawPaint, Paint Ear, Paint Tail);
@@ -199,29 +219,31 @@ public static partial class AnimalFigures
 
     /// <summary>
     /// Der Waschbär ist gedrungen und grau, mit hohem rundem Rücken, schwarzer Maske in hellem Gesicht, runden Ohren, dunklen Pfoten und geringeltem
-    /// Schwanz.
+    /// Schwanz. Der Krabbenwaschbär steht rotbraun und kurzhaarig auf hohen schwarzen Läufen, mit dünnem Schwanz; der Cozumel-Waschbär ist klein und blass, mit
+    /// kurzer Schnauze und goldgelbem Schwanz.
     /// </summary>
-    private static Figure Raccoon(byte variant)
+    private static Figure Raccoon(byte variant, byte breed)
     {
-        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant);
+        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant), crab = breed == Breeds.CrabEater, dwarf = breed == Breeds.Cozumel;
         var b = new FigureBuilder();
-        var grey = Coat.Rgb(pup ? 0x8A857C : male ? 0x74706A : 0x7E7A72);
-        var dark = Coat.Rgb(pup ? 0x55514B : 0x46423D);
-        var light = Coat.Rgb(0xD5CFC1);
+        var grey = Coat.Rgb(crab ? pup ? 0x9A7552 : male ? 0x8A5F3C : 0x956A45 : dwarf ? pup ? 0xBBB19C : male ? 0xAFA48D : 0xB8AD97 : pup ? 0x8A857C : male ? 0x74706A : 0x7E7A72);
+        var dark = Coat.Rgb(crab ? pup ? 0x5E4430 : 0x452E1E : dwarf ? 0x857A66 : pup ? 0x55514B : 0x46423D);
+        var light = Coat.Rgb(crab ? 0xDCC39A : dwarf ? 0xEEE7D6 : 0xD5CFC1);
+        var gold = Coat.Rgb(crab ? 0xC08A4C : dwarf ? 0xDF9E38 : 0x7E7A72); // Schwanz zwischen den Ringen
         var black = Coat.Rgb(0x1C1917);
         Vector3 Fur(Vector3 c, Vector3 p, Vector3 n, float strength = 1) => Coat.Pelt(c, p, n, new Vector3(0, -0.4f, 1), strength);
-        float high = pup ? 0.86f : 1;
+        float high = pup ? 0.86f : 1, up = crab ? 0.13f : 0, coat = crab ? 0.7f : 1.3f; // der Kopf sitzt beim Krabbenwaschbären höher
 
         Vector3 Body(Vector3 p, Vector3 n)
         {
-            float y = p.Y / high + 0.07f * (Coat.Noise(p, 10) - 0.5f);
+            float y = p.Y / high - up * 0.6f + 0.07f * (Coat.Noise(p, 10) - 0.5f);
             var c = Coat.Mix(grey, dark, Coat.Step(0.57f, 0.68f, y) * 0.75f + 0.3f * Coat.Step(0.55f, 0.85f, Coat.Noise(p, 9, 3)));
             c = Coat.Mix(c, light, Coat.Step(0.4f, 0.31f, y) * 0.7f);
-            return Fur(c, p, n, 1.3f);
+            return Fur(c, p, n, coat);
         }
         Vector3 Face(Vector3 p, Vector3 n)
         {
-            float y = p.Y / high, x = MathF.Abs(p.X);
+            float y = p.Y / high - up, x = MathF.Abs(p.X);
             // Maske: schwarzes Band quer über die Augen, heller Saum darüber, weiße Schnauzenseiten darunter
             var c = Coat.Mix(grey, light, Coat.Step(0.548f, 0.562f, y) * Coat.Step(0.592f, 0.578f, y) * Coat.Step(0.02f, 0.04f, x));
             if (y is > 0.48f and < 0.55f && x > 0.018f) c = black;
@@ -231,22 +253,24 @@ public static partial class AnimalFigures
         }
         Vector3 Muzzle(Vector3 p, Vector3 n)
         {
-            float y = p.Y / high;
+            float y = p.Y / high - up;
             var c = Coat.Mix(light, dark, Coat.Step(0.455f, 0.475f, y) * Coat.Step(0.02f, 0.008f, MathF.Abs(p.X)) * 0.9f);
             return Fur(c, p, n, 0.5f);
         }
-        Vector3 Leg(Vector3 p, Vector3 n) => Fur(Coat.Mix(black, grey, Coat.Step(0.16f, 0.28f, p.Y / high)), p, n, 0.9f);
-        Vector3 Paw(Vector3 p, Vector3 n) => Fur(black, p, n, 0.5f);
+        Vector3 Leg(Vector3 p, Vector3 n) => Fur(Coat.Mix(dwarf ? dark : black, grey, Coat.Step(crab ? 0.36f : 0.16f, crab ? 0.5f : 0.28f, p.Y / high)), p, n, crab ? 0.6f : 0.9f);
+        Vector3 Paw(Vector3 p, Vector3 n) => Fur(dwarf ? Coat.Mix(dark, black, 0.35f) : black, p, n, 0.5f);
         Vector3 Ear(Vector3 p, Vector3 n) => Fur(n.Z < -0.6f && MathF.Abs(p.X) < 0.14f ? dark : light, p, n, 0.5f);
         // Ringe nach der Länge des Schwanzes
         Vector3 Ringed(Vector3 p, Vector3 n)
         {
             float along = p.Z - 0.34f;
             bool ring = ((int)MathF.Floor(along * 11.5f) & 1) == 1;
-            return Fur(along > 0.43f || ring ? black : grey, p, n, 1.3f);
+            var band = breed == 0 ? grey : gold;
+            return Fur(along > 0.43f ? dwarf ? Coat.Mix(gold, black, 0.6f) : black : ring ? dwarf ? Coat.Mix(gold, dark, 0.5f) : black : band, p, n, crab ? 0.9f : 1.3f);
         }
 
-        var s = RaccoonShape;
+        var s = crab ? CrabEaterShape : dwarf ? CozumelShape : RaccoonShape;
+        float tail = crab ? 0.68f : 1;
         var (neck, poll, mouth) = Paws(b, s, new PawCoats(Body, Body, Face, Muzzle, Leg, Paw, Ear, Ringed), high, pup ? 1.18f : male ? 1.04f : 1, pup ? 1 : male ? 1.08f : 1, black,
             at => FigureBuilder.Both(side =>
             {
@@ -257,92 +281,141 @@ public static partial class AnimalFigures
             () =>
             {
                 Vector3 T(float y, float z) => new(0, y * high, z);
-                b.Beam(Joint.Tail, T(0.5f, 0.34f), T(0.42f, 0.56f), 0.135f, 0.065f, 0.065f, Ringed);
-                b.Beam(Joint.TailTip, T(0.43f, 0.53f), T(0.35f, 0.73f), 0.145f, 0.07f, 0.07f, Ringed);
-                b.Beam(Joint.TailTip, T(0.36f, 0.7f), T(0.33f, 0.83f), 0.1f, 0.048f, 0.05f, Ringed);
+                float lift = crab ? 0.08f : 0;
+                b.Beam(Joint.Tail, T(0.5f + lift, 0.34f), T(0.42f + lift, 0.56f), 0.135f * tail, 0.065f * tail, 0.065f * tail, Ringed);
+                b.Beam(Joint.TailTip, T(0.43f + lift, 0.53f), T(0.35f + lift, 0.73f), 0.145f * tail, 0.07f * tail, 0.07f * tail, Ringed);
+                b.Beam(Joint.TailTip, T(0.36f + lift, 0.7f), T(0.33f + lift, 0.83f), 0.1f * tail, 0.048f * tail, 0.05f * tail, Ringed);
             },
-            new Vector2(0.032f, 0.026f), new Vector3(0.126f, s.Skull0.Y - 0.002f, s.Skull1.Z + 0.035f), Coat.Rgb(0x2A201B), 0.1f);
+            new Vector2(0.032f, 0.026f), new Vector3(s.SkullWidth / 2 + 0.001f, s.Skull0.Y - 0.002f, s.Skull1.Z + 0.035f), Coat.Rgb(0x2A201B), 0.1f);
 
         // der Waschbär sucht mit der Nase am Boden
-        const float Bend = 0.7f, Sag = 0.04f;
+        const float Bend = 0.7f;
+        float sag = crab ? 0.1f : 0.04f;
         return b.Build(new Gait(GaitKind.Walker)
         {
-            LegLength = 0.38f * high, Stride = 0.56f * high, RunNeck = -0.15f, TailSwing = 0.12f, TailRun = 0.5f, Droop = pup ? 0.2f : 0.5f, Flex = 0.12f, Strike = StrikeKind.Bite,
-            Graze = (Lowered(neck, poll, mouth, Bend, Sag), Bend), GrazeDrop = Sag,
+            LegLength = (crab ? 0.49f : 0.38f) * high, Stride = (crab ? 0.7f : 0.56f) * high, RunNeck = -0.15f, TailSwing = 0.12f, TailRun = 0.5f, Droop = pup ? 0.2f : 0.5f, Flex = 0.12f, Strike = StrikeKind.Bite,
+            Graze = (Lowered(neck, poll, mouth, Bend, sag), Bend), GrazeDrop = sag,
         },
-            Livestock.Scale(variant) * 0.74f);
+            Livestock.Scale(variant) * 0.74f * (float)Breeds.Of(EntityKind.Raccoon, breed)!.Size);
     }
 
     /// <summary>
     /// Die Hyäne steht vorn höher als hinten, mit dickem Hals, breitem Kopf, dunkler Schnauze, runden Ohren, einer Nackenmähne, Tüpfelfell und kurzem
-    /// Schwanz mit dunkler Quaste. Die Welpen sind braun und noch ungetüpfelt.
+    /// Schwanz mit dunkler Quaste. Die Welpen sind braun und noch ungetüpfelt. Die Streifenhyäne ist leichter und hellgrau mit schwarzen Querstreifen, schwarzer Kehle,
+    /// spitzen Ohren und einer hohen Mähne bis zum Schwanz; die Schabrackenhyäne dunkelbraun und zottig mit hellem Kragen und gestreiften Läufen.
     /// </summary>
-    private static Figure Hyena(byte variant)
+    private static Figure Hyena(byte variant, byte breed)
     {
-        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant);
+        bool male = variant == Livestock.Male, pup = Livestock.IsYoung(variant), striped = breed == Breeds.Striped, brown = breed == Breeds.BrownHyena, pointed = striped || brown;
         var b = new FigureBuilder();
-        var sand = Coat.Rgb(pup ? 0x93785E : male ? 0x97815F : 0xA18A66);
-        var dark = Coat.Rgb(pup ? 0x62503F : 0x4C3C2C);
+        var sand = Coat.Rgb(striped ? pup ? 0xBDB096 : male ? 0xB9AB8E : 0xC2B497 : brown ? pup ? 0x6E5A48 : male ? 0x463427 : 0x4E3A2B : pup ? 0x93785E : male ? 0x97815F : 0xA18A66);
+        var dark = Coat.Rgb(striped ? 0x2A231D : brown ? 0x2A1E17 : pup ? 0x62503F : 0x4C3C2C);
         var spot = Coat.Rgb(0x352820);
-        var light = Coat.Rgb(pup ? 0xB09A80 : 0xC4B293);
+        var light = Coat.Rgb(striped ? 0xD8CDB2 : brown ? pup ? 0x9C8A70 : 0xCDB88E : pup ? 0xB09A80 : 0xC4B293);
+        var shank = Coat.Rgb(striped ? 0xBFB295 : pup ? 0x9A8A75 : 0xA5977F); // helle Läufe mit dunklen Ringen
         var black = Coat.Rgb(0x1D1713);
         Vector3 Fur(Vector3 c, Vector3 p, Vector3 n, float strength = 1) => Coat.Pelt(c, p, n, new Vector3(0, -0.5f, 1), strength);
         float high = pup ? 0.76f : 1;
 
         Vector3 Spotted(Vector3 c, Vector3 p)
         {
-            if (pup) return c;
+            if (striped)
+            {
+                // schwarze Querstreifen, leicht gewellt; am Rücken laufen sie zusammen
+                float wave = p.Z * 10.5f + 0.9f * (Coat.Noise(p, 7, 5) - 0.5f) + MathF.Abs(p.Y / high - 0.66f) * 1.2f, cut = wave - MathF.Floor(wave);
+                return Coat.Mix(c, dark, Coat.Step(0.36f, 0.3f, cut) * (pup ? 0.8f : 0.92f));
+            }
+            if (pup || brown) return c;
             float patch = Coat.Noise(p, 11, 5);
             return Coat.Mix(c, spot, Coat.Step(0.62f, 0.7f, patch) * 0.9f);
         }
         Vector3 Body(Vector3 p, Vector3 n)
         {
             float y = p.Y / high + 0.06f * (Coat.Noise(p, 10) - 0.5f);
-            var c = Coat.Mix(sand, light, Coat.Step(0.53f, 0.43f, y));
+            var c = Coat.Mix(sand, light, Coat.Step(0.53f, 0.43f, y) * (brown ? 0.12f : 1));
             c = Spotted(c, p);
+            if (brown && !pup) return Coat.Strands(Fur(c, p, n, 1.4f), Coat.Rgb(0x8A6D50), p, n, new Vector3(0, -0.8f, 0.6f), 0.2f);
             c = Coat.Mix(c, dark, Coat.Step(0.8f, 0.86f, y) * 0.55f);
             return Fur(c, p, n, 1.2f);
         }
-        Vector3 Neck(Vector3 p, Vector3 n) => Fur(Coat.Mix(Spotted(sand, p), dark, Coat.Step(0.89f, 0.96f, p.Y / high) * 0.8f), p, n, 1.2f);
+        Vector3 Neck(Vector3 p, Vector3 n) => brown ? Fur(Coat.Mix(light, sand, 0.12f + 0.35f * Coat.Step(0.55f, 0.75f, Coat.Noise(p, 12, 2))), p, n, 1.4f) // heller Kragen
+            : striped && n.Y < -0.3f ? Fur(dark, p, n, 0.9f) // schwarze Kehle
+            : Fur(Coat.Mix(Spotted(sand, p), dark, Coat.Step(0.89f, 0.96f, p.Y / high) * 0.8f), p, n, 1.2f);
         Vector3 Face(Vector3 p, Vector3 n)
         {
             var c = Coat.Mix(sand, dark, Coat.Step(-0.66f, -0.74f, p.Z) * 0.35f);
+            if (brown) return Fur(Coat.Mix(c, light, Coat.Step(0.9f, 0.96f, p.Y / high) * 0.35f), p, n, 0.7f);
+            if (striped && n.Y > -0.5f && (MathF.Abs(p.Z + 0.56f) < 0.014f || MathF.Abs(p.Z + 0.615f) < 0.012f) && MathF.Abs(p.X) > 0.03f) c = dark; // zwei Wangenstriche
             return Fur(Coat.Mix(c, light, Coat.Step(0.86f, 0.8f, p.Y / high) * 0.7f), p, n, 0.7f);
         }
         // braun mit hellem Kinn, nur vorn dunkler: ganz schwarz wirkte sie wie ein Klotz vor dem Gesicht
         Vector3 Muzzle(Vector3 p, Vector3 n)
         {
             var c = Coat.Mix(Coat.Mix(sand, dark, 0.55f), dark, Coat.Step(-0.8f, -0.9f, p.Z));
-            return Fur(Coat.Mix(c, light, Coat.Step(0.762f, 0.74f, p.Y / high) * 0.75f), p, n, 0.6f);
+            return Fur(Coat.Mix(c, light, Coat.Step(0.762f, 0.74f, p.Y / high) * (pointed ? 0.2f : 0.75f)), p, n, 0.6f);
         }
         Vector3 Leg(Vector3 p, Vector3 n)
         {
             float y = p.Y / high;
+            if (pointed)
+            {
+                float ring = y * 13 + 0.5f * Coat.Noise(p, 9, 6);
+                var pole = Coat.Mix(shank, dark, Coat.Step(0.4f, 0.33f, ring - MathF.Floor(ring)) * 0.95f);
+                return Fur(Coat.Mix(pole, striped ? Spotted(sand, p) : sand, Coat.Step(0.4f, 0.54f, y)), p, n, 0.9f);
+            }
             var c = Coat.Mix(dark, Spotted(sand, p), Coat.Step(0.14f, 0.38f, y));
             return Fur(c, p, n, 0.9f);
         }
-        Vector3 Paw(Vector3 p, Vector3 n) => Fur(Coat.Mix(dark, black, 0.4f), p, n, 0.6f);
+        Vector3 Paw(Vector3 p, Vector3 n) => Fur(pointed ? Coat.Mix(shank, dark, 0.45f) : Coat.Mix(dark, black, 0.4f), p, n, 0.6f);
         Vector3 Ear(Vector3 p, Vector3 n) => Fur(n.Z < -0.6f ? Coat.Mix(sand, light, 0.3f) : dark, p, n, 0.5f);
-        Vector3 Tuft(Vector3 p, Vector3 n) => Fur(Coat.Mix(sand, black, Coat.Step(0.47f, 0.4f, p.Y / high)), p, n, 1.4f);
+        Vector3 Tuft(Vector3 p, Vector3 n) => Fur(striped ? Coat.Mix(sand, dark, 0.25f + 0.5f * Coat.Step(0.5f, 0.7f, Coat.Noise(p, 14, 4))) : brown ? sand : Coat.Mix(sand, black, Coat.Step(0.47f, 0.4f, p.Y / high)), p, n, 1.4f);
 
-        var s = HyenaShape;
+        var s = striped ? StripedShape : HyenaShape;
+        float bush = pointed ? 1.45f : 1;
         Paws(b, s, new PawCoats(Body, Neck, Face, Muzzle, Leg, Paw, Ear, Tuft), high, pup ? 1.26f : male ? 1.04f : 1.08f, pup ? 1.06f : male ? 1.1f : 1.08f, black,
             at => FigureBuilder.Both(side =>
             {
-                var root = at(new Vector3(side * 0.09f, s.Skull0.Y + 0.07f, s.Skull0.Z - 0.06f));
+                var root = at(new Vector3(side * (striped ? 0.078f : 0.09f), s.Skull0.Y + 0.07f, s.Skull0.Z - 0.06f));
+                if (pointed)
+                {
+                    // hoch und spitz
+                    b.Beam(Of(side, Joint.EarLeft), root, root + new Vector3(side * 0.026f, 0.09f, 0.004f), 0.09f, 0.017f, 0.017f, Ear, side * -0.45f);
+                    b.Beam(Of(side, Joint.EarLeft), root + new Vector3(side * 0.024f, 0.076f, 0.003f), root + new Vector3(side * 0.046f, 0.165f, 0.01f), 0.052f, 0.013f, 0.013f, Ear, side * -0.45f);
+                    return;
+                }
                 b.Beam(Of(side, Joint.EarLeft), root, root + new Vector3(side * 0.028f, 0.075f, 0), 0.105f, 0.018f, 0.018f, Ear, side * -0.55f);
                 b.Beam(Of(side, Joint.EarLeft), root + new Vector3(side * 0.025f, 0.062f, 0), root + new Vector3(side * 0.042f, 0.11f, 0), 0.066f, 0.014f, 0.014f, Ear, side * -0.55f);
             }),
             () =>
             {
                 Vector3 T(float y, float z) => new(0, y * high, z);
-                b.Beam(Joint.Tail, T(0.62f, 0.42f), T(0.48f, 0.53f), 0.075f, 0.036f, 0.04f, Tuft);
-                b.Beam(Joint.TailTip, T(0.5f, 0.52f), T(0.34f, 0.58f), 0.095f, 0.045f, 0.05f, Tuft);
+                b.Beam(Joint.Tail, T(0.62f, 0.42f), T(0.48f, 0.53f), 0.075f * bush, 0.036f * bush, 0.04f * bush, Tuft);
+                b.Beam(Joint.TailTip, T(0.5f, 0.52f), T(pointed ? 0.28f : 0.34f, pointed ? 0.6f : 0.58f), 0.095f * bush, 0.045f * bush, 0.05f * bush, Tuft);
             },
-            new Vector2(0.032f, 0.024f), new Vector3(0.12f, s.Skull0.Y + 0.01f, s.Skull1.Z + 0.015f), Coat.Rgb(0x3A2416), 0.12f);
+            new Vector2(0.032f, 0.024f), new Vector3(s.SkullWidth / 2 + 0.0025f, s.Skull0.Y + 0.01f, s.Skull1.Z + 0.015f), Coat.Rgb(0x3A2416), 0.12f);
 
         // Nackenmähne: eine Fransenreihe vom Hinterkopf bis hinter die Schultern
-        if (!pup)
+        if (pointed)
+        {
+            // hohe Mähne über den ganzen Rücken, zwei Reihen dicht nebeneinander, dazu beim dunklen Tier lange Haare an Hals und Flanken
+            Vector3 M(float x, float y, float z) => new(x, y * high, z);
+            float tall = pup ? 0.45f : 1;
+            Vector3 Crest(Vector3 p, Vector3 n) => Fur(brown ? Coat.Mix(light, sand, Coat.Step(-0.4f, -0.15f, p.Z)) : Coat.Mix(sand, dark, 0.35f + 0.6f * Coat.Step(0.4f, 0.6f, Coat.Noise(p, 20, 7))), p, n, 1.2f);
+            FigureBuilder.Both(side =>
+            {
+                b.Fringe(Joint.Neck, M(side * 0.02f, s.Neck1.Y + 0.09f, s.Neck1.Z + 0.03f), M(side * 0.024f, s.Neck0.Y + 0.09f, s.Neck0.Z + 0.02f), new(side * 0.12f, 1, 0.5f), (striped ? 0.2f : 0.15f) * tall, Crest, 1);
+                b.Fringe(Joint.Body, M(side * 0.024f, s.Chest.Y + 0.1f, s.Chest.Z + 0.08f), M(side * 0.028f, s.Belly.Y + 0.09f, s.Belly.Z), new(side * 0.12f, 1, 0.6f), (striped ? 0.19f : 0.13f) * tall, Crest, 1);
+                b.Fringe(Joint.Body, M(side * 0.026f, s.Belly.Y + 0.09f, s.Belly.Z + 0.01f), M(side * 0.022f, s.Rump.Y + 0.075f, s.Rump.Z - 0.03f), new(side * 0.12f, 1, 0.7f), (striped ? 0.15f : 0.1f) * tall, Crest, 1);
+                if (!brown || pup) return;
+                for (int row = 0; row < 2; row++)
+                {
+                    float x = 0.118f + 0.03f * row, y = -0.03f - 0.075f * row;
+                    b.Fringe(Joint.Neck, M(side * (x + 0.012f), s.Neck1.Y + 0.03f + y, s.Neck1.Z + 0.05f), M(side * (x + 0.012f), s.Neck0.Y + 0.05f + y, s.Neck0.Z + 0.02f), new(side * 0.28f, -1, 0.25f), 0.17f, Neck, 1);
+                    b.Fringe(Joint.Body, M(side * (0.15f + 0.012f * row), s.Belly.Y + 0.06f + y, s.Chest.Z + 0.1f), M(side * (0.125f + 0.012f * row), s.Belly.Y + 0.02f + y, s.Rump.Z - 0.04f), new(side * (0.2f + 0.07f * row), -1, 0.3f), 0.17f, Body, 0.95f);
+                }
+            });
+        }
+        else if (!pup)
         {
             Vector3 M(float y, float z) => new(0, y * high, z);
             b.Fringe(Joint.Neck, M(s.Neck1.Y + 0.11f, s.Neck1.Z + 0.03f), M(s.Neck0.Y + 0.1f, s.Neck0.Z + 0.02f), new(0, 1, 0.45f), 0.1f, Neck, 0.95f);
@@ -350,6 +423,6 @@ public static partial class AnimalFigures
         }
 
         return b.Build(new Gait(GaitKind.Walker) { LegLength = 0.6f * high, Stride = 0.92f * high, RunNeck = -0.2f, TailSwing = 0.14f, TailRun = 0.5f, Droop = pup ? 0.45f : 0.7f, Flex = 0.1f, Strike = StrikeKind.Bite },
-            Livestock.Scale(variant) * 0.95f);
+            Livestock.Scale(variant) * 0.95f * (float)Breeds.Of(EntityKind.Hyena, breed)!.Size);
     }
 }

@@ -251,7 +251,7 @@ public static class MonsterKindsTests
     public static void WhatBelongsToTheNightFadesByDay()
     {
         var fades = Creatures.All.Where(c => c.Fades).Select(c => c.Kind).ToArray();
-        Assert.True(fades.SequenceEqual([EntityKind.Mudwalker, EntityKind.Spitter, EntityKind.Scurrier]), string.Join(", ", fades));
+        Assert.True(fades.SequenceEqual([EntityKind.Mudwalker, EntityKind.Spitter, EntityKind.Scurrier, EntityKind.Bogmaw, EntityKind.Duneplow, EntityKind.Rimestilt, EntityKind.Stumpling]), string.Join(", ", fades));
     }
 
     // ---------------- Klänge ----------------

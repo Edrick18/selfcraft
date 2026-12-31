@@ -24,7 +24,7 @@ public static partial class Models
             var raw = ContentPacks.Owner(itemId)?.ItemForm(itemId) ?? (MoreTiles.IsItem(itemId) ? GlazeForm(itemId) : null) ?? BuildFood(itemId) ?? BuildVessel(itemId) ?? BuildMaterial(itemId) ?? BuildArmor(itemId) ?? BuildPlant(itemId) ?? BuildCoil(itemId) ?? BuildWireDrum(itemId) ?? BuildBoards(itemId) ?? BuildNails(itemId) ?? BuildBits(itemId) ?? BuildCutting(itemId) ?? BuildShroomFarm(itemId);
             // Ausgestopfte Fische sind schon um die Blockmitte entflimmert (TrophyShape); um die Ecke gerechnet rückten ihre fast parallelen
             // Flossenstrahlen wieder zusammen
-            float around = Content.TrophyIds.IsStuffed(itemId) ? -8 : 0;
+            float around = Content.TrophyIds.IsStuffed(itemId) || Content.Herdbook.Trophies.Is(itemId) ? -8 : 0;
             return ItemFormCache[itemId] = raw is { Count: > 0 } ? Separate(raw, 4, around, []) : null;
         }
     }

@@ -12,8 +12,6 @@ Golderz, Nickelerz, Rhodochrositgestein, Diamantgestein, Smaragdgestein, Meteori
 	Gold ore, nickel ore, rhodochrosite rock, diamond rock, emerald rock, meteorite
 Chromerz, Ilmeniterz
 	Chromium ore, ilmenite ore
-Stoff
-	Material
 Sand (Schaufel)
 	Sand (shovel)
 Erde (Schaufel)

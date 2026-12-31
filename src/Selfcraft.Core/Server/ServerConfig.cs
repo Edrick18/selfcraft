@@ -152,6 +152,7 @@ public sealed class ServerConfig
             Problems.Add("„Rules“ muss mit einer geschweiften Klammer anfangen und enden. Es gilt die Vorlage.");
             return;
         }
+        bool monsters = false; // steht die Stärke der Monster eigens in der Datei?
         foreach (var p in rules.EnumerateObject())
         {
             if (WorldRules.Find(p.Name.Trim()) is not { } rule)
@@ -160,6 +161,7 @@ public sealed class ServerConfig
                 Problems.Add($"Die Regel „{Cut(p.Name)}“ gibt es nicht. Vertippt?");
                 continue;
             }
+            monsters |= rule == WorldRules.Find("monsterstaerke");
             string wish = p.Value.ValueKind switch
             {
                 JsonValueKind.String => p.Value.GetString()!.Trim(),
@@ -177,6 +179,9 @@ public sealed class ServerConfig
                 Problems.Add($"„{Cut(wish)}“ geht bei „{rule.Name}“ nicht. Zur Wahl: {string.Join(" · ", rule.Choices.Select(c => c.Text))}");
             }
         }
+        // Früher galt eine Stärke für beide: In einer Datei von damals ist auch die der Monster gemeint
+        var (animals, wild) = (WorldRules.Find("staerke")!, WorldRules.Find("monsterstaerke")!);
+        if (!monsters && Rules.TryGetValue(animals, out var both) && wild.Choices.FirstOrDefault(c => c.Value.Equals(both.Value)) is { } same) Rules[wild] = same;
     }
 
     private void Wrong(string key, string value, string wanted, string now) => Problems.Add($"{key}: „{Cut(value)}“ geht nicht, erwartet ist {wanted}. Es gilt: {now}");

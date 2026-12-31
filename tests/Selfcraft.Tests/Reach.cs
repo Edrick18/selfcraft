@@ -54,6 +54,7 @@ internal sealed class Reach
         || Core.Content.Forage.ForageIds.IsRotten(id) || Core.Content.Forage.ForageIds.IsMound(id) || Core.Content.Forage.ForageIds.IsShoot(id) // Paket Forage
         || id is Core.Content.Modes.ModeBlocks.Sinter or Core.Content.Modes.ModeBlocks.Mat // Paket Modes: am Rand heißer Quellen
         || Core.Content.WildFlowers.Is(id) // Paket Water
+        || SinkPlants.Is(id) // am Grund der Einsturztrichter
         || id == Core.Content.JoineryIds.Cobweb || Core.Content.JoineryIds.IsNewFern(id) // Paket Joinery: Netze in den Höhlen, Farne im Wald
         || Core.Content.FloraIds.Is(id) // Paket Flora: alles wächst, liegt oder steht in der Welt
         || Nature.Is(id) && !Nature.IsCarcass(id) && !Nature.IsHay(id) && id is not (BlockIds.CoralCobble or BlockIds.CoralFence); // Gruppe Natur: außer dem Gebauten und den Funden in Ruinen
@@ -261,6 +262,7 @@ internal sealed class Reach
         new("Hochofen: läuft mit dem Roheisen ab", [ItemIds.Slag], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
         new("abgeworfen am Boden", [.. Core.Content.Animals.AntlerGrowth.Items]),
         new("Kadaver ausnehmen: Hirsch", [ItemIds.Antler, ItemIds.RawSinew], Kind(ToolKind.Knife)),
+        new("Kadaver im Schleichen ausnehmen: Trophäe", [Core.Content.Herdbook.Trophies.Raw], Kind(ToolKind.Knife)),
         new("in Erde graben", [ItemIds.Worm], Kind(ToolKind.Shovel)),
         new("angeln", [.. Fishes.All.Select(f => f.Item)], [ItemIds.StickRod], [ItemIds.Worm]),
         new("Fisch zerlegen", [ItemIds.FishBones], [.. Fishes.All.Select(f => f.Item)], Kind(ToolKind.Knife)),

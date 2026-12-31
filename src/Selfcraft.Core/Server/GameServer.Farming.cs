@@ -130,9 +130,9 @@ public sealed partial class GameServer
         }
         if (def.Kind != EntityKind.Chicken) return;
         // Vintage Story: Hühner fressen nicht aus der Hand, sondern aus dem Futtertrog oder Körner vom Boden.
-        string state = $"{Chickens.Name(b.Variant)}, Generation {b.Generation}, {Remains.NutritionName(e.Nutrition)}";
+        string state = $"{Breeds.Name(e.Kind, e.Breed, b.Variant)}, Generation {b.Generation}, {Remains.NutritionName(e.Nutrition)}";
         if (Chickens.IsAdult(b.Variant) && !Chickens.IsMale(b.Variant))
-            state += Content.Animals.Fodder.LayRest(e.Nutrition) is null ? ", zu schwach zum Legen" : b.Portions >= Chickens.PortionsToLay ? ", satt genug zum Legen" : ", hungrig";
+            state += Content.Animals.Fodder.LayRest(e.Nutrition) is null ? ", zu schwach zum Legen" : TooColdToLay(e) ? ", friert und legt nicht" : b.Portions >= Chickens.PortionsToLay ? ", satt genug zum Legen" : ", hungrig";
         if (WastesAway(e, b)) state += ", magert ab";
         s.Conn.Send(new ChatMsg(ChatKind.Reply, state + "."));
     }
@@ -211,9 +211,11 @@ public sealed partial class GameServer
         if (Creatures.TryGet(e.Species) is not null)
         {
             var drops = Remains.Loot(Breeds.Def(e.Species, e.Breed), e.Variant, e.Nutrition, _rng, e.Eaten, e.Breed, e.Care.Antlers ?? Content.Animals.AntlerGrowth.Full);
+            // im Schleichen ausgenommen: Kopf oder Balg als Trophäe (Content/Herdbook)
+            if (s.Sneaking && Content.Herdbook.Trophies.Taken(drops, e.Species, e.Breed, e.Variant, e.Eaten, e.Care.Antlers ?? Content.Animals.AntlerGrowth.Full) is { } trophy) drops = trophy;
             var knife = ItemRegistry.Tool(s.Inventory.SelectedStack.Id); // Werkzeug-Varianten: das Hackmesser holt mehr heraus
             for (int i = 0; i < drops.Count && i < loot.Slots.Length; i++)
-                loot.Slots[i] = Content.Animals.AntlerGrowth.Is(drops[i].Id) ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
+                loot.Slots[i] = Content.Animals.AntlerGrowth.Is(drops[i].Id) || Content.Herdbook.Trophies.Is(drops[i].Id) ? drops[i] : drops[i].WithCount(ToolForms.ButcherYield(drops[i].Count, knife, _rng));
         }
         e.Loot = loot;
         WearSelected(s);
@@ -284,7 +286,7 @@ public sealed partial class GameServer
         b.Variant = variant;
         b.Generation = generation;
         double now = GameHours;
-        b.GrowHours = Chickens.IsAdult(variant) ? 0 : now + Chickens.GrowHours(variant);
+        b.GrowHours = Chickens.IsAdult(variant) ? 0 : now + HenHabits.Of(e.Breed).GrowHours(variant);
         b.EatAt = now;
         b.LayAt = now + Chickens.LayCooldownMin;
         b.Portions = Chickens.IsAdult(variant) ? 1 : 0;
@@ -293,9 +295,9 @@ public sealed partial class GameServer
     }
 
     /// <summary>Ein Huhn für den Befehl /tier und das Erscheinen in der Wildnis.</summary>
-    private ServerEntity SpawnChicken(Vec3d at, byte variant, int generation, float nutrition)
+    private ServerEntity SpawnChicken(Vec3d at, byte variant, int generation, float nutrition, byte breed = 0)
     {
-        var e = _entities.SpawnCreature(Creatures.Get(EntityKind.Chicken), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition);
+        var e = _entities.SpawnCreature(Creatures.Get(EntityKind.Chicken), at, (float)(_rng.NextDouble() * System.Math.Tau), nutrition, breed);
         InitChicken(e, variant, generation);
         return e;
     }
@@ -320,11 +322,12 @@ public sealed partial class GameServer
         }
         if (Livestock.Of(def.Kind) is { } stock) return TickLivestock(e, stock, b);
         if (def.Kind != EntityKind.Chicken) return null;
+        var habits = HenHabits.Of(e.Breed);
 
         // Wachsen: Küken → Junghenne oder Junghahn → Henne oder Hahn
         if (!Chickens.IsAdult(b.Variant))
         {
-            if (b.GrowHours <= 0) b.GrowHours = now + Chickens.GrowHours(b.Variant);
+            if (b.GrowHours <= 0) b.GrowHours = now + habits.GrowHours(b.Variant);
             if (now >= b.GrowHours)
             {
                 b.Variant = b.Variant switch
@@ -333,7 +336,7 @@ public sealed partial class GameServer
                     Chickens.HenPoult => Chickens.Hen,
                     _ => Chickens.Rooster,
                 };
-                b.GrowHours = Chickens.IsAdult(b.Variant) ? 0 : now + Chickens.GrowHours(b.Variant);
+                b.GrowHours = Chickens.IsAdult(b.Variant) ? 0 : now + habits.GrowHours(b.Variant);
                 ResendEntity(e);
             }
         }
@@ -355,7 +358,7 @@ public sealed partial class GameServer
                 nest.Setting2 = e.Id;
                 if (HorizontalDistance(nestPos.Center, pos) < 1.2)
                 {
-                    Incubate(nest, daysPerTick);
+                    Incubate(nest, daysPerTick * habits.Hatching);
                     EmitRoost(e, b);
                 }
                 return nestPos.Center;
@@ -394,7 +397,8 @@ public sealed partial class GameServer
         if (!hen) return null;
 
         // Legen: mit genug Futter ins Nest (42 Blöcke); findet sie keins, manchmal auf den Boden
-        if (b.Portions >= Chickens.PortionsToLay && now >= b.LayAt && Content.Animals.Fodder.LayRest(e.Nutrition) is { } rest)
+        if (b.Portions >= Chickens.PortionsToLay && now >= b.LayAt && TooColdToLay(e)) b.LayAt = now + 0.5; // später wieder: Im geheizten Stall legt sie
+        if (b.Portions >= Chickens.PortionsToLay && now >= b.LayAt && Content.Animals.Fodder.LayRest(e.Nutrition) * habits.LayRest is { } rest)
         {
             BlockContainer? nest = b.Target is { } t && ContainerAt(t) is { Kind: ContainerKind.Henbox } tn && NestFree(tn) ? tn : null;
             if (nest is null)
@@ -409,7 +413,7 @@ public sealed partial class GameServer
                 b.Target = null;
                 if (_rng.NextDouble() < Chickens.GroundEggChance)
                 {
-                    SpawnDroppedItem(pos + new Vec3d(0, 0.3, 0), new ItemStack(ItemIds.Egg, 1), RandomToss(0.5), 0.5);
+                    SpawnDroppedItem(pos + new Vec3d(0, 0.3, 0), new ItemStack(ItemIds.Egg, 1) { Hue = e.Breed }, RandomToss(0.5), 0.5);
                     PayForEgg(b);
                 }
                 b.LayAt = now + rest * (Chickens.LayCooldownMin + _rng.NextDouble() * (Chickens.LayCooldownMax - Chickens.LayCooldownMin));
@@ -431,7 +435,7 @@ public sealed partial class GameServer
         }
 
         // Brüten anfangen: ein volles Nest mit befruchteten Eiern, auf dem noch keine sitzt
-        if (b.Portions >= 1 && Content.Animals.Fodder.Breeds(e.Nutrition) && b.SitUntil < now - 2 && _tickCount % TicksPerSecond == e.Id % TicksPerSecond
+        if (b.Portions >= 1 && Content.Animals.Fodder.Breeds(e.Nutrition) && habits.WantsToSit(e.Id, (long)(now / 24)) && b.SitUntil < now - 2 && _tickCount % TicksPerSecond == e.Id % TicksPerSecond
             && NearestContainer(ContainerKind.Henbox, pos, Chickens.NestRange,
                 c => NestBroody(c) && (c.Setting2 == 0 || _entities.Get(c.Setting2) is not { Removed: false } sitter || sitter.Brain?.SitUntil < now)) is { } broody)
         {
@@ -454,14 +458,25 @@ public sealed partial class GameServer
     private void PayForEgg(CreatureBrain b) =>
         b.Portions = System.Math.Max(0, b.Portions - (_rng.NextDouble() < Chickens.LayCostHighChance ? 3 : 1));
 
-    /// <summary>Ein Ei ins Nest: befruchtet, wenn ein Hahn in der Nähe ist. Das Nest merkt sich die Generation der Mutter.</summary>
+    /// <summary>Ist es dieser Henne zum Legen zu kalt (<see cref="HenHabits.LaysAbove"/>)?</summary>
+    private bool TooColdToLay(ServerEntity e)
+    {
+        var habits = HenHabits.Of(e.Breed);
+        if (habits.LaysAbove is null) return false;
+        var pos = e.Body.Position.ToBlockPos();
+        return !habits.WarmEnough(StallAir(pos, RoomWith(pos), _calendar.TotalDays, past: false));
+    }
+
+    /// <summary>
+    /// Ein Ei ins Nest: befruchtet, wenn ein Hahn ihrer Rasse in der Nähe ist. Das Nest merkt sich die Generation der Mutter, das Ei die Rasse (<see cref="ItemStack.Hue"/>).
+    /// </summary>
     private void LayEgg(ServerEntity hen, CreatureBrain b, BlockContainer nest)
     {
-        bool fertile = _entities.All.Any(o => !o.Removed && o.Kind == EntityKind.Chicken && o.Brain?.Variant == Chickens.Rooster
+        bool fertile = _entities.All.Any(o => !o.Removed && o.Kind == EntityKind.Chicken && o.Brain?.Variant == Chickens.Rooster && o.Breed == hen.Breed
                                               && (o.Body.Position - hen.Body.Position).Length <= Chickens.RoosterRange);
         int slot = Array.FindIndex(nest.Slots, x => x.IsEmpty);
         if (slot < 0) return;
-        nest.Slots[slot] = new ItemStack(fertile ? ItemIds.FertileEgg : ItemIds.Egg, 1);
+        nest.Slots[slot] = new ItemStack(fertile ? ItemIds.FertileEgg : ItemIds.Egg, 1) { Hue = hen.Breed };
         if (fertile) nest.Setting = System.Math.Max(nest.Setting, b.Generation);
         PayForEgg(b);
         UpdateViewers(nest);
@@ -480,9 +495,10 @@ public sealed partial class GameServer
         for (int i = 0; i < nest.Slots.Length; i++)
         {
             if (nest.Slots[i].Id != ItemIds.FertileEgg) continue;
+            byte breed = Breeds.Known(EntityKind.Chicken, nest.Slots[i].Hue); // jedes Ei hat seine Rasse, gleich wer darauf sitzt
             nest.Slots[i] = ItemStack.Empty;
             var at = nest.Pos.Center + new Vec3d(_rng.NextDouble() - 0.5, 0.2, _rng.NextDouble() - 0.5);
-            SpawnChicken(at, Chickens.Chick, nest.Setting + 1, 0.3f);
+            SpawnChicken(at, Chickens.Chick, nest.Setting + 1, 0.3f, breed);
         }
         nest.Progress = 0;
         nest.Setting = 0;
@@ -556,10 +572,10 @@ public sealed partial class GameServer
     }
 
     /// <summary>Für Tests und den Probelauf: Huhn setzen; ein Tier altern lassen oder sein Futter setzen.</summary>
-    public int SpawnChickenForTest(Vec3d at, byte variant, int generation = 0)
+    public int SpawnChickenForTest(Vec3d at, byte variant, int generation = 0, byte breed = 0)
     {
         int id = -1;
-        RunOnTick(() => id = SpawnChicken(at, variant, generation, 0.6f).Id);
+        RunOnTick(() => id = SpawnChicken(at, variant, generation, 0.6f, breed).Id);
         return id;
     }
 

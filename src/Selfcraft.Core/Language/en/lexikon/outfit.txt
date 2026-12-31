@@ -50,8 +50,6 @@ silbern
 	silver
 blassgelb
 	pale yellow
-goldgelb
-	golden yellow
 rosa
 	pink
 gelbgrün

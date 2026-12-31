@@ -163,8 +163,8 @@ Händler|Kasse
 	Trader|Till
 In alten Truhen und selten beim Waschen mit der Pfanne; Händler zahlen damit, was man ihnen verkauft
 	In old chests and rarely when panning; traders pay with it for what you sell them
-In der Welt stehen Lager von Händlern: im Wald ein Planwagen, im flachen Wasser eine Plattform auf Pfählen, im heißen Land ein Zelt, in der Kälte eine Blockhütte, auf der Ebene ein Marktstand, manchmal mitten in alten Mauern. Zwischen zwei Lagern liegen mindestens 600 Blöcke. Wer in die Nähe kommt, findet das Lager auf der Karte.
-	Traders have camps out in the world: a covered wagon in the forest, a platform on stilts in shallow water, a tent in hot lands, a log cabin in the cold, a market stall on the plains, sometimes among old walls. Camps lie at least 600 blocks apart. Once you come close, the camp appears on your map.
+In der Welt stehen Lager von Händlern: im Wald ein Planwagen, im flachen Wasser eine Plattform auf Pfählen, im heißen Land ein Zelt, in der Kälte eine Blockhütte, auf der Ebene ein Marktstand, manchmal mitten in alten Mauern. In großen Wäldern sitzt mancher Händler in einem Baumhaus; hinauf führt eine Treppe. Zwischen zwei Lagern liegen mindestens 600 Blöcke. Wer in die Nähe kommt, findet das Lager auf der Karte.
+	Traders have camps out in the world: a covered wagon in the forest, a platform on stilts in shallow water, a tent in hot lands, a log cabin in the cold, a market stall on the plains, sometimes among old walls. In large forests some traders live in a tree house; a staircase leads up. Camps lie at least 600 blocks apart. Once you come close, the camp appears on your map.
 Jede Art von Händler führt andere Waren und kauft andere an. Alle sieben Tage kommt neue Ware.
 	Each kind of trader sells and buys different goods. New stock arrives every seven days.
 # {0} v.Money

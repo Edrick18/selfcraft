@@ -46,7 +46,8 @@ public static class FarSeasonTests
                     {
                         int i = FarTile.At(cx, cz);
                         bool water = tile.Water[i] > 0;
-                        if (tile.Crown[i] > 0 && !water) { Assert.Equal(tile.Leaves[i], top[i], $"{text}: Unter der Krone zählt das Laub"); continue; }
+                        // Laub trägt keinen Schnee; ein Felsbogen, eine Brücke oder ein Dach wird mit dem Chunk verglichen wie der Boden
+                        if (tile.Crown[i] > 0 && !water && !FarTile.IsSolid(tile.Leaves[i])) { Assert.Equal(tile.Leaves[i], top[i], $"{text}: Unter der Krone zählt das Laub"); continue; }
                         var mine = (from k in Enumerable.Range(0, key.Cell * key.Cell) select real[(cz * key.Cell + k / key.Cell) * key.Span + cx * key.Cell + k % key.Cell]).Where(r => r.Water == water).ToList();
                         if (mine.Count == 0) continue;
                         cells++;

@@ -32,6 +32,23 @@ public static partial class AnimalFigures
         new(0.99f, 1.02f, 0.95f, 0.94f, 0.98f, new(0, 1.32f, -0.53f), 1, 1.01f, 0.92f, 0.9f, 0.92f, 1.1f),
         new(0.92f, 0.88f, 1.06f, 1.06f, 0.95f, new(0, 1.25f, -0.53f), 0.98f, 1.03f, 1.07f, 1.12f, 1.1f, 1.15f),
         new(0.97f, 1, 0.98f, 0.98f, 0.98f, new(0, 1.3f, -0.53f), 0.98f, 1, 1.0f, 0.95f, 0.95f, 1.05f),
+        // die weiteren Gazellen und Wapitis (Breeds): Dorkas- und Damagazelle, Roosevelt- und Tule-Wapiti
+        new(0.73f, 1.15f, 0.8f, 0.82f, 0.88f, new(0, 1.46f, -0.49f), 0.8f, 0.98f, 0.755f, 0.64f, 0.68f, 1.75f),
+        new(1.13f, 1.22f, 0.84f, 0.8f, 0.94f, new(0, 1.6f, -0.52f), 0.92f, 0.875f, 0.745f, 0.66f, 0.72f, 1.1f),
+        new(1.43f, 1.02f, 1.1f, 1.07f, 1.02f, new(0, 1.3f, -0.57f), 1.16f, 1.05f, 1.25f, 1.24f, 1.1f, 0.95f),
+        new(1.1f, 1.1f, 0.96f, 0.93f, 0.98f, new(0, 1.35f, -0.54f), 1.1f, 1.02f, 0.98f, 0.96f, 1, 1.05f),
+    ];
+
+    /// <summary>Zeile von Dorkasgazelle und Roosevelt-Wapiti in <see cref="DeerShapes"/>; die zweite Rasse steht je dahinter.</summary>
+    private const int MoreGazelles = 15, MoreElks = 17;
+
+    /// <summary>Fellfarben der weiteren Gazellen und Wapitis, in derselben Reihenfolge.</summary>
+    private static readonly DeerCoat[] KinCoats =
+    [
+        new([0xD9BE94, 0xD6B88A, 0xDCC197], [0xB08A5E, 0xA9774A, 0xB4865A], 0xF0E6CF, 0xF7F3E8), // Dorkasgazelle: blasser Sand
+        new([0xD3B493, 0xEDE6D8, 0xF0EADD], [0x9A5230, 0x8E4524, 0x9A4E2B], 0xF3EEE2, 0xFAF7F0), // Damagazelle: weiß mit rostrotem Hals
+        new([0x7A5638, 0x6E4E33, 0x7C5A3C], [0x35241A, 0x1F1611, 0x2A1D15], 0xA98A62, 0xD9C298), // Roosevelt-Wapiti: dunkel
+        new([0xBC9C72, 0xC2A67E, 0xCBB08A], [0x72573E, 0x5E4630, 0x6E543A], 0xDCC8A2, 0xF1E8D0), // Tule-Wapiti: hell wie trockenes Gras
     ];
 
     /// <summary>Fellfarben einer der späteren Rassen: Rücken, dunkle Stellen und helle Stellen, je Kitz, Männchen, Weibchen.</summary>
@@ -59,17 +76,19 @@ public static partial class AnimalFigures
     /// schwarzbraun auf hohen hellen Läufen, mit Buckel, langer überhängender Schnauze, Kinnbart und Schaufeln. Das Rentier trägt den Kopf tief, hat eine helle
     /// Mähne und breite Hufe, und auch die Kuh hat ein Geweih. Kitz und Rotwildkalb sind getupft, die Kälber von Elch und Rentier einfarbig.
     /// </summary>
-    private static Figure Deer(byte variant, byte breed, DeerLook look = DeerLook.Deer, byte antlers = AntlerGrowth.Full, bool only = false, List<(Vector3, Vector3, Vector3, Vector3)>? solids = null)
+    private static Figure Deer(byte variant, byte breed, DeerLook look = DeerLook.Deer, byte antlers = AntlerGrowth.Full, bool only = false, List<(Vector3, Vector3, Vector3, Vector3)>? solids = null, byte kin = 0)
     {
         bool elk = look == DeerLook.Elk, gazelle = look == DeerLook.Gazelle;
         bool stag = variant == Livestock.Male, fawn = Livestock.IsYoung(variant), roe = breed == 0 && !gazelle, red = breed == Breeds.RedDeer, moose = breed == Breeds.Moose, rein = breed == Breeds.Reindeer;
         bool later = look == DeerLook.Deer && breed >= Breeds.Whitetail;
         bool whitetail = later && breed == Breeds.Whitetail, brocket = later && breed == Breeds.Brocket, marsh = later && breed == Breeds.Marsh, water = later && breed == Breeds.WaterDeer;
         bool pudu = later && breed == Breeds.Pudu, taruca = later && breed == Breeds.Taruca, chital = later && breed == Breeds.Chital, guemal = later && breed == Breeds.Guemal, fallow = later && breed == Breeds.Fallow;
+        bool dorcas = gazelle && kin == Breeds.Dorcas, dama = gazelle && kin == Breeds.Dama;
+        int more = kin == 0 ? -1 : (gazelle ? MoreGazelles : MoreElks) + kin - 1; // eigene Form einer weiteren Gazelle oder eines weiteren Wapitis
         bool hunched = roe || brocket || water || pudu; // die kleinen sind hinten überbaut wie das Reh
-        var shape = DeerShapes[elk ? 4 : gazelle ? 5 : later ? 6 + breed - Breeds.Whitetail : breed];
+        var shape = DeerShapes[more >= 0 ? more : elk ? 4 : gazelle ? 5 : later ? 6 + breed - Breeds.Whitetail : breed];
         Vector3 Hue(int young, int bull, int cow) => Coat.Rgb(fawn ? young : stag ? bull : cow);
-        var own = later ? LaterCoats[breed - Breeds.Whitetail] : null;
+        var own = later ? LaterCoats[breed - Breeds.Whitetail] : more >= 0 ? KinCoats[more - MoreGazelles] : null;
         var back = own is not null ? Hue(own.Back[0], own.Back[1], own.Back[2]) : gazelle ? Hue(0xC59E6E, 0xC19560, 0xC9A26C) : elk ? Hue(0xA07A54, 0xA27A52, 0xAC875E)
             : moose ? Hue(0x7C5338, 0x43342A, 0x54402F) : rein ? Hue(0x4A3A2E, 0x6A5A4B, 0x76675A) : red ? Hue(0x8E6243, 0x87593A, 0x8C674A) : Hue(0x87603F, 0x8C5F3E, 0x936848);
         var dark = own is not null ? Hue(own.Dark[0], own.Dark[1], own.Dark[2]) : gazelle ? Hue(0x5E4532, 0x3E2B1E, 0x4A3424) : elk ? Hue(0x503A28, 0x35251A, 0x45321F)
@@ -117,6 +136,8 @@ public static partial class AnimalFigures
             if (roe || later) c = Coat.Mix(c, pale, Coat.Step(0.76f, 0.66f, y) * (marsh || pudu || guemal ? 0.25f : chital || fallow ? 0.9f : 0.6f)); // heller Bauch
             if (whitetail) c = Coat.Mix(c, white, Coat.Step(0.72f, 0.66f, y) * 0.85f); // weiß unter dem Leib
             else if (rein) c = Coat.Mix(Coat.Mix(c, pale, Coat.Step(0.88f, 0.84f, y) * Coat.Step(0.74f, 0.79f, y) * 0.5f), dark, Coat.Step(0.79f, 0.72f, y) * 0.75f); // heller Streif an der Flanke
+            else if (dama) c = Coat.Mix(c, dark, Coat.Step(0.04f, -0.2f, p.Z + 0.1f * (Coat.Noise(p, 9, 1) - 0.5f)) * Coat.Step(0.84f, 0.9f, y) * 0.95f); // rostroter Widerrist, sonst weiß
+            else if (dorcas) c = Coat.Mix(Coat.Mix(c, dark, Coat.Step(0.775f, 0.795f, y) * Coat.Step(0.85f, 0.83f, y) * 0.8f), white, Coat.Step(0.8f, 0.76f, y)); // nur ein schmaler rötlicher Streif
             else if (gazelle) c = Coat.Mix(Coat.Mix(c, dark, Coat.Step(0.775f, 0.8f, y) * Coat.Step(0.875f, 0.85f, y)), white, Coat.Step(0.8f, 0.76f, y)); // dunkler Flankenstreif über weißem Bauch
             else c = Coat.Mix(c, dark, Coat.Step(0.82f, 0.64f, y) * 0.85f);
             if (moose) c = Coat.Mix(c, back * 1.5f, Coat.Step(1.0f, 1.1f, y) * Coat.Noise(p with { Z = p.Z * 0.4f }, 16, 2) * 0.5f); // graue Haarspitzen auf dem Buckel
@@ -129,7 +150,7 @@ public static partial class AnimalFigures
             if (p.Z > 0.3f && !moose)
             {
                 // Spiegel: beim Reh ein großer weißer Fleck, beim Rothirsch gelblich mit dunklem Rand, nach unten schmaler
-                float patch = roe ? 0.08f : elk || taruca ? 0.11f : gazelle || fallow ? 0.085f : brocket || water || pudu || marsh ? -1 : 0.05f;
+                float patch = dama ? -1 : roe ? 0.08f : elk || taruca ? 0.11f : gazelle || fallow ? 0.085f : brocket || water || pudu || marsh ? -1 : 0.05f;
                 float edge = MathF.Abs(p.X) - (patch + 0.5f * MathF.Max(0, p.Y - 0.76f));
                 if (patch > 0 && n.Z > 0.5f && p.Y > 0.72f) c = edge < 0 ? white : edge < 0.032f && (red || gazelle || fallow) ? dark : c;
                 else if (patch > 0 && n.Y > 0.5f && p.Z > (roe ? 0.46f : elk ? 0.36f : 0.4f)) c = Coat.Mix(c, white, 0.7f);
@@ -169,6 +190,7 @@ public static partial class AnimalFigures
                 : rein && !fawn ? Coat.Mix(pale, back, Coat.Step(0.0f, 0.1f, off) * 0.45f)
                 : moose ? Coat.Mix(back, dark, 0.35f)
                 : Coat.Mix(back, pale, Coat.Step(0.2f, -0.8f, n.Y) * 0.5f);
+            if (dama) c = Coat.Mix(Coat.Mix(dark, back, fawn ? 0.55f : 0.06f), white, n.Y < 0.2f && n.Z < -0.2f ? Coat.Step(0.09f, 0.05f, MathF.Abs(along - 0.62f)) : 0); // rostroter Hals mit weißem Kehlfleck
             if (guemal || pudu) c = Coat.Mix(c, dark, 0.2f);
             if (brocket && !fawn) c = Coat.Mix(c, Coat.Rgb(0x6E5C4C), 0.45f); // der Spießhirsch hat einen graubraunen Hals
             // weißer Kehlfleck; Taruka und Südandenhirsch tragen darunter ein zweites helles Band
@@ -211,7 +233,8 @@ public static partial class AnimalFigures
                 var a = At(p);
                 var c = Coat.Mix(back * 0.98f, dark, Coat.Step(0.4f, 0.9f, n.Y) * 0.35f);
                 if (elk) c = Coat.Mix(c, dark, 0.55f);
-                if (gazelle)
+                if (dama) c = Coat.Mix(white, dark, Coat.Step(1.375f, 1.395f, a.Y) * Coat.Step(-0.6f, -0.54f, a.Z) * 0.8f); // weißer Kopf, der Scheitel rostrot
+                else if (gazelle)
                 {
                     float line = 1.335f + (a.Z + 0.62f) * 0.45f; // dunkler Streif vom Auge zur Nase, darüber hell
                     if (MathF.Abs(a.X) > 0.015f && MathF.Abs(a.Y - line) < 0.016f) c = dark;
@@ -301,7 +324,7 @@ public static partial class AnimalFigures
             if (at.Y < 0.056f) return Horn(Coat.Rgb(0x1D1815), at);
             var p = Plan(at);
             float y = p.Y + 0.05f * Coat.Noise(p, 12);
-            Vector3 low = gazelle ? Coat.Mix(back, white, 0.3f) : moose ? pale : roe || whitetail || water ? Coat.Mix(back, dark, 0.15f) : chital || fallow ? Coat.Mix(pale, back, 0.35f) : taruca ? Coat.Mix(back, pale, 0.3f) : dark * 0.92f;
+            Vector3 low = dama ? white : gazelle ? Coat.Mix(back, white, 0.3f) : moose ? pale : roe || whitetail || water ? Coat.Mix(back, dark, 0.15f) : chital || fallow ? Coat.Mix(pale, back, 0.35f) : taruca ? Coat.Mix(back, pale, 0.3f) : dark * 0.92f;
             Vector3 high = moose ? Coat.Mix(back, dark, 0.7f) : roe || gazelle || later && !marsh && !guemal ? back : Coat.Mix(back, dark, 0.35f);
             var c = Coat.Mix(low, high, Coat.Step(0.5f, 0.72f, y));
             if (p.Y > 0.62f) c = Coat.Mix(c, back, Coat.Step(0.66f, 0.82f, p.Y));
@@ -331,7 +354,7 @@ public static partial class AnimalFigures
             Hoof(foot, 0.111f, 0.354f);
         });
 
-        if (gazelle) { if (!fawn) GazelleHorns(b, stag, H, Horn); }
+        if (gazelle) { if (!fawn) GazelleHorns(b, stag, H, Horn, kin); }
         else if (antlers != AntlerGrowth.None && (elk ? stag : stag && !water || rein && !fawn))
         {
             // im Bast ist das Geweih kürzer, rundlicher und dunkel behaart, und die Enden kommen erst nach und nach (Content/Animals)
@@ -340,12 +363,12 @@ public static partial class AnimalFigures
             var velvet = AntlerGrowth.Velvety(antlers);
             Vector3 Bast(Vector3 c, Vector3 p, float strength = 0.12f) => Coat.Grain(Coat.Mix(Coat.Rgb(0x54402F), Coat.Rgb(0x8B7257), Coat.Noise(p * grain, 22, 3)), p * grain, 0.22f);
             Func<Vector3, Vector3, float, Vector3> paint = velvet ? Bast : Horn;
-            if (elk) ElkAntlers(b, antlers, H, paint);
+            if (elk) ElkAntlers(b, antlers, H, paint, kin);
             else Antlers(b, breed, stag, antlers, H, paint);
             b.Solids = null;
         }
 
-        float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : marsh ? 0.17f : 0.1f; // der hochbeinige Sumpfhirsch käme sonst nicht an den Boden
+        float bend = fawn ? 0.75f : moose ? 1.3f : 1.05f, sag = moose ? 0.16f : marsh ? 0.17f : gazelle ? 0.18f : elk ? 0.13f : 0.1f; // der hochbeinige Sumpfhirsch und die Gazellen kämen sonst nicht an den Boden
         return b.Build(new Gait(GaitKind.Walker)
         {
             LegLength = 0.8f * legs, Stride = 1.15f * legs, Graze = (Lowered(neck, poll, Grown(H(nose.X, nose.Y - 0.05f, nose.Z)), bend, sag), bend), GrazeDrop = sag,
@@ -354,31 +377,47 @@ public static partial class AnimalFigures
         }, shape.Size * (fawn ? Livestock.Scale(variant) : stag ? 1 : 0.94f));
     }
 
-    /// <summary>Gazelle: kurze, geringelte Hörner in Leierform; beim Bock lang, bei der Geiß halb so lang.</summary>
-    private static void GazelleHorns(FigureBuilder b, bool male, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => FigureBuilder.Both(s =>
+    /// <summary>
+    /// Gazelle: kurze, geringelte Hörner in Leierform; beim Bock lang, bei der Geiß halb so lang. Die der Dorkasgazelle schwingen weiter nach außen, die der
+    /// Damagazelle liegen kurz und dick nach hinten und haken vorn wieder hoch.
+    /// </summary>
+    private static void GazelleHorns(FigureBuilder b, bool male, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn, byte kin) => FigureBuilder.Both(s =>
     {
         float k = male ? 1 : 0.5f;
         var root = h(s * 0.036f, 1.415f, -0.56f);
         Vector3 R(float x, float y, float z) => root + (h(s * (0.036f + x), 1.415f + y, -0.56f + z) - root) * k;
         Vector3 Ringed(Vector3 p, Vector3 n) => horn(Coat.Rgb(((int)MathF.Floor(p.Y * 46) & 1) == 0 ? 0x34291F : 0x5C4B39), p, 0.2f);
-        b.Chain(Joint.Head, [root, R(0.022f, 0.09f, 0.022f), R(0.052f, 0.18f, 0.065f), R(0.058f, 0.27f, 0.07f), R(0.036f, 0.34f, 0.035f), R(0.03f, 0.385f, 0.0f)],
+        float t = MathF.Sqrt(k);
+        if (kin == Breeds.Dorcas)
+            b.Chain(Joint.Head, [root, R(0.03f, 0.08f, 0.03f), R(0.085f, 0.17f, 0.085f), R(0.115f, 0.26f, 0.1f), R(0.085f, 0.34f, 0.05f), R(0.05f, 0.38f, -0.01f)],
+                [0.036f * t, 0.033f * t, 0.029f * t, 0.024f * t, 0.018f], Ringed);
+        else if (kin == Breeds.Dama)
+            b.Chain(Joint.Head, [root, R(0.014f, 0.06f, 0.05f), R(0.045f, 0.12f, 0.13f), R(0.07f, 0.2f, 0.17f), R(0.075f, 0.29f, 0.12f)], [0.05f * t, 0.045f * t, 0.037f * t, 0.027f * t], Ringed);
+        else b.Chain(Joint.Head, [root, R(0.022f, 0.09f, 0.022f), R(0.052f, 0.18f, 0.065f), R(0.058f, 0.27f, 0.07f), R(0.036f, 0.34f, 0.035f), R(0.03f, 0.385f, 0.0f)],
             [0.034f * MathF.Sqrt(k), 0.031f * MathF.Sqrt(k), 0.027f * MathF.Sqrt(k), 0.022f * MathF.Sqrt(k), 0.016f], Ringed);
     });
 
-    /// <summary>Wapiti: eine lange Stange, die weit nach hinten schwingt, mit Sprossen nach vorn und oben; unten braun, oben hell.</summary>
-    private static void ElkAntlers(FigureBuilder b, byte stage, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn) => Grown(b, stage, h, (s, tines) =>
+    /// <summary>
+    /// Wapiti: eine lange Stange, die weit nach hinten schwingt, mit Sprossen nach vorn und oben; unten braun, oben hell. Das des Roosevelt-Wapitis ist dicker und endet
+    /// in einer Krone, das des Tule-Wapitis steht schmaler und hat eine Sprosse weniger.
+    /// </summary>
+    private static void ElkAntlers(FigureBuilder b, byte stage, Func<float, float, float, Vector3> h, Func<Vector3, Vector3, float, Vector3> horn, byte kin) => Grown(b, stage, h, (s, tines) =>
     {
         float low = h(0, 1.42f, 0).Y;
         Vector3 Paint(Vector3 p, Vector3 n) => horn(Coat.Mix(Coat.Rgb(0x55402A), Coat.Rgb(0xD2BF96), (p.Y - low) / 0.75f), p, 0.2f);
-        Vector3 V(float x, float y, float z) => h(s * x, y, z);
-        void Tine(float thick, params Vector3[] at) { if (tines-- > 0) b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * (1 - 0.22f * i))], Paint); }
+        float stout = kin == Breeds.Roosevelt ? 1.28f : kin == Breeds.Tule ? 0.88f : 1, narrow = kin == Breeds.Tule ? 0.72f : 1, tall = kin == Breeds.Roosevelt ? 0.88f : kin == Breeds.Tule ? 0.92f : 1;
+        Vector3 V(float x, float y, float z) => h(s * (0.045f + (x - 0.045f) * narrow), 1.42f + (y - 1.42f) * tall, z);
+        void Tine(float thick, params Vector3[] at) { if (tines-- > 0) b.Chain(Joint.Head, at, [.. Enumerable.Range(0, at.Length - 1).Select(i => thick * stout * (1 - 0.22f * i))], Paint); }
         b.Chain(Joint.Head, [V(0.045f, 1.42f, -0.575f), V(0.1f, 1.54f, -0.5f), V(0.2f, 1.7f, -0.37f), V(0.29f, 1.87f, -0.22f), V(0.33f, 2.03f, -0.07f), V(0.31f, 2.17f, 0.07f)],
-            [0.056f, 0.049f, 0.043f, 0.037f, 0.028f], Paint);
+            [0.056f * stout, 0.049f * stout, 0.043f * stout, 0.037f * stout, 0.028f * stout], Paint);
         Tine(0.037f, V(0.064f, 1.47f, -0.56f), V(0.092f, 1.5f, -0.7f), V(0.1f, 1.59f, -0.81f));
         Tine(0.034f, V(0.105f, 1.55f, -0.49f), V(0.15f, 1.6f, -0.64f), V(0.165f, 1.71f, -0.72f));
-        Tine(0.033f, V(0.2f, 1.7f, -0.37f), V(0.25f, 1.82f, -0.49f), V(0.255f, 1.94f, -0.53f));
+        if (kin != Breeds.Tule) Tine(0.033f, V(0.2f, 1.7f, -0.37f), V(0.25f, 1.82f, -0.49f), V(0.255f, 1.94f, -0.53f));
         Tine(0.033f, V(0.29f, 1.87f, -0.22f), V(0.34f, 2.05f, -0.29f), V(0.34f, 2.19f, -0.29f)); // die lange vierte Sprosse
         Tine(0.028f, V(0.33f, 2.03f, -0.07f), V(0.4f, 2.14f, -0.08f), V(0.43f, 2.22f, -0.07f));
+        if (kin != Breeds.Roosevelt) return;
+        Tine(0.028f, V(0.325f, 2.09f, -0.01f), V(0.27f, 2.22f, -0.05f), V(0.25f, 2.33f, -0.04f)); // Krone
+        Tine(0.026f, V(0.315f, 2.14f, 0.04f), V(0.4f, 2.22f, 0.1f), V(0.42f, 2.31f, 0.13f));
     });
 
     /// <summary>

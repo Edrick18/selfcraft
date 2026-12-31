@@ -183,7 +183,7 @@ public sealed partial class GameServer
 
     private void SeatRider(PlayerSession s, ServerEntity e)
     {
-        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Kind, e.Brain!.Variant, s.Behind);
+        s.Position = Mounts.RiderFeet(e.Body.Position, e.Yaw, e.Kind, Mounts.Shaped(e.Brain!.Variant, e.Breed), s.Behind);
         s.LastTickPosition = s.Position;
         s.FallStartY = null;
         e.Brain.Beast.FallTop = null; // Stürze mit Reiter rechnet MountMoved

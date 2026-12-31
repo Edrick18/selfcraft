@@ -514,7 +514,7 @@ public sealed class StructureGrid
         heights.Sort();
         if (heights[0] <= WorldConstants.SeaLevel + 1 || heights[^1] - heights[0] > def.MaxSlope) return null;
         if (_gen.RiverAt(x, z).Edge < def.Radius * 3 / 2 + 6 || _gen.IsSwamp(x, z, heights[12])) return null; // kein Bach unter dem geebneten Platz
-        if (_gen.NeedlesAt(x, z) || _gen.MarshAt(x, z) > 0.5) return null; // nicht zwischen Felsnadeln, nicht im großen Sumpf; Überhänge weichen selbst aus
+        if (_gen.NeedlesAt(x, z) || _gen.MarshAt(x, z) > 0.5 || _gen.SinkholeNear(x, z, def.Radius * 3 / 2)) return null; // nicht zwischen Felsnadeln, nicht im großen Sumpf; Überhänge weichen selbst aus
         if (_gen.LakesNear(x, z, def.Radius * 3 / 2).Count > 0) return null; // samt Böschung und bis in die Ecken; teuer, deshalb zuletzt
         return heights[12];
     }

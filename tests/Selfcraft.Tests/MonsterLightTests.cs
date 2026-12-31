@@ -14,6 +14,10 @@ public static class MonsterLightTests
 {
     private static readonly EntityKind[] Monsters = [.. Creatures.All.Where(c => c.Category == CreatureCategory.Monster).Select(c => c.Kind)];
 
+    /// <summary>Wer sein Opfer sucht. Moorschlund und Urnenkriecher warten, bis man nahe kommt, der Blindkiemer hört nur Schritte: Zu jemandem, der stillsteht, kommen sie nicht.
+    /// Ob das Licht auch vor ihnen schützt, prüfen die RegionalMonsterTests.</summary>
+    private static readonly EntityKind[] Hunters = [.. Monsters.Where(k => k is not (EntityKind.Bogmaw or EntityKind.Palegill or EntityKind.Urnback))];
+
     /// <summary>Eine geschlossene dunkle Halle (innen 33 × 33, 5 hoch) um den Spieler in der Mitte, bei Nacht.</summary>
     internal sealed class Hall(GameServer server, GameClient client, BlockPos feet)
     {
@@ -79,6 +83,13 @@ public static class MonsterLightTests
         {
             client.SendMove(At(dx, dz), 0, 0);
             Until(() => server.PositionForTest("Anna") is { } p && (p - At(dx, dz)).Length < 0.01, "der Spieler ist dort");
+        }
+
+        /// <summary>Wartet auf einen Treffer und sieht dabei zu Boden: Der Borkenwicht steht still, solange man ihn ansieht.</summary>
+        public void UntilHurt(string what, int timeoutMs = 15000)
+        {
+            client.SendMove(server.PositionForTest("Anna")!.Value, 0, -1.5f);
+            Until(() => Hurts > 0, what, timeoutMs);
         }
 
         /// <summary>
@@ -159,9 +170,9 @@ public static class MonsterLightTests
     }
 
     /// <summary>Jede Monsterart in ihrer eigenen Halle, alle zugleich: Die Arten warten nicht aufeinander.</summary>
-    private static void Each(Action<Hall, EntityKind, string> body)
+    private static void Each(Action<Hall, EntityKind, string> body, EntityKind[]? kinds = null)
     {
-        var halls = Monsters.Select(kind => Task.Factory.StartNew(() => Run(h => body(h, kind, Creatures.Get(kind).Name)), TaskCreationOptions.LongRunning)).ToArray();
+        var halls = (kinds ?? Monsters).Select(kind => Task.Factory.StartNew(() => Run(h => body(h, kind, Creatures.Get(kind).Name)), TaskCreationOptions.LongRunning)).ToArray();
         try { Task.WaitAll(halls); }
         catch (AggregateException all) { throw new Exception(string.Join(" | ", all.InnerExceptions.Select(e => e.Message)), all.InnerException); }
     }
@@ -207,9 +218,9 @@ public static class MonsterLightTests
 
         // Gegenprobe: ohne Fackel greift dasselbe Monster an und verletzt
         h.Set(1, 0, 0, BlockIds.Air);
-        h.Until(() => h.Hurts > 0, $"{who} greift im Dunkeln an");
+        h.UntilHurt($"{who} greift im Dunkeln an");
         h.Clear();
-    });
+    }, Hunters);
 
     [Test]
     public static void ATorchStopsTheChaseAndTakingItAwayResumesIt() => Each((h, kind, who) =>
@@ -225,9 +236,9 @@ public static class MonsterLightTests
         h.StaysOut(id, 4, who);
         h.Set(-1, 0, 0, BlockIds.Air);
         h.Until(() => h.Monster(id).Target is not null, $"{who} jagt wieder", 5000);
-        h.Until(() => h.Hurts > 0, $"{who} greift wieder an");
+        h.UntilHurt($"{who} greift wieder an");
         h.Clear();
-    });
+    }, Hunters);
 
     [Test]
     public static void ATorchInEitherHandProtects() => Each((h, kind, who) =>
@@ -256,9 +267,9 @@ public static class MonsterLightTests
         h.A.SwapHands();
         h.Until(() => h.A.Inventory[0].Id == BlockIds.Torch && h.A.OffHand.IsEmpty, "wieder in der Haupthand");
         h.A.SelectSlot(1);
-        h.Until(() => h.Hurts > 0, $"{who} greift an, sobald die Fackel weggesteckt ist", 20000);
+        h.UntilHurt($"{who} greift an, sobald die Fackel weggesteckt ist", 20000);
         h.Clear();
-    });
+    }, Hunters);
 
     [Test]
     public static void AHeadlampProtectsLikeATorchUntilItGoesOut() => Each((h, kind, who) =>
@@ -276,9 +287,9 @@ public static class MonsterLightTests
         // der Akku geht zu Ende: ungeschützt
         h.Server.SetHeadlampForTest("Anna", lit with { Data = ElectricItems.FullCharge(ItemIds.Headlamp) - 1 });
         h.Until(() => Outfit.HeadLight(h.A.Armor) == 0, "Akku leer, die Lampe ist aus", 5000);
-        h.Until(() => h.Hurts > 0, $"{who} greift an, sobald sie aus ist", 20000);
+        h.UntilHurt($"{who} greift an, sobald sie aus ist", 20000);
         h.Clear();
-    });
+    }, Hunters);
 
     [Test]
     public static void InTheLightTheyRunIntoTheDarkOrCower() => Each((h, kind, who) =>
@@ -422,7 +433,7 @@ public static class MonsterLightTests
         h.Watch(5, () => far = System.Math.Max(far, h.Distance(id)));
         Assert.True(far > 12, $"{who} zieht ab ({far:0.0})");
         h.Clear();
-    });
+    }, Hunters);
 
     [Test]
     public static void WolvesDoNotCareAboutLight() => Run(h =>

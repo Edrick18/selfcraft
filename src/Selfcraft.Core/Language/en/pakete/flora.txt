@@ -96,6 +96,8 @@ Die Plattform mit Rechtsklick an die Schiene hängen. Umschalt und Rechtsklick m
 	Hang the platform on the rail with right-click. Shift and right-click with an empty hand takes it down again while it stands still.
 Die Stoppeln von abgeschnittenem Papyrus ausgraben; er wächst an warmen Ufern (ab 24 °C)
 	Dig up the stubble of cut papyrus; it grows on warm banks (24 °C and up)
+Die Stufen in der Wand steigen einmal ringsum an: Wer ihnen folgt, kommt ohne Leiter hinunter und wieder hinaus.
+	The ledges in the wall climb once around the hole: follow them and you get down and back out without a ladder.
 Drei nebeneinander geben ein Seil; an Wände hängen
 	Three side by side make a rope; hang it on walls
 Dunkelgrün, Gold
@@ -133,6 +135,8 @@ Eine niedrige violette Krokusblüte, aus der drei lange rote Fäden hängen, zwi
 # {0} PowerNet.HandGearDemand
 Eine Welle an einer seiner vier Seiten ({0} Kraft) hebt den Stößel über eine Kurbelscheibe.
 	A shaft on one of its four sides ({0} shaft power) lifts the plunger by means of a crank disc.
+Einsturztrichter
+	Sinkholes
 Engelwurz
 	Angelica
 Er ist giftig. Ins Essen gerät er nur, wer ihn hineinlegt: Jede Portion kostet dann Leben. Als Zierde schadet er nicht.
@@ -314,6 +318,8 @@ Selten als Fund in der Wüste
 	A rare find in the desert
 selten auf trockenen, sonnigen Wiesen
 	rarely in dry, sunny meadows
+Selten bricht das Land in weiten runden Trichtern ab. An ihrem schattigen Grund wachsen Frauenhaarfarn und Mondviole, in manchen liegt ein See.
+	Now and then the land drops away into a wide round sinkhole. Maidenhair fern and perennial honesty grow on its shady floor, and some hold a lake.
 Selten im dichten Urwald (ab 30 °C im Jahresmittel)
 	Rare in dense jungle (yearly mean 30 °C and up)
 Sie schmücken Haus und Garten, und die Handmühle mahlt jede zu 2 Kalk.
@@ -349,8 +355,6 @@ Tropen
 	Tropics
 Turmschnecke
 	Turritella
-türkis
-	turquoise
 Ufer und Wald
 	Shore and forest
 # {0} HerbBundles.DryHours:0

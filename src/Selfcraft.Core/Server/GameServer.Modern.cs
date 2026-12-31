@@ -136,6 +136,7 @@ public sealed partial class GameServer
         WoolPlaced(pos, id); // Paket Wool
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
+        LootPlaced(pos, id); // Paket Wildlife: Lockurne (GameServer.MonsterLoot.cs)
         SmokePlaced(pos, id);
         DryPlaced(pos, id);
         switch (Modern.Is(id) ? Modern.GroupOf(id) : null)

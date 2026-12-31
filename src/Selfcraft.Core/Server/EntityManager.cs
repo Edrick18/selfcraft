@@ -537,6 +537,9 @@ internal sealed class CreatureBrain
     /// <summary>Zustand der großen Meerestiere und der Vögel am Wasser (GameServer.SeaAnimals.cs, GameServer.ShoreBirds.cs).</summary>
     public SeaMind? Sea { get; set; }
 
+    /// <summary>Zustand der Monster der Gegenden (GameServer.NewMonsters.cs).</summary>
+    public MonsterQuirk? Quirk { get; set; }
+
     /// <summary>Hunger, Wesen, Jagd und Mutter (GameServer.Temper.cs, GameServer.Beasts.cs).</summary>
     public BeastMind Beast { get; } = new();
 }

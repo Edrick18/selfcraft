@@ -10,6 +10,8 @@ Bommelmütze
 	Bobble hat
 Braucht Kraft von einer Welle.
 	Needs power from a shaft.
+braun, gezüchtet weiß
+	brown, white when bred
 # {0} Fleece.GrowDays * Fleece.ShearFrom:0.#, {1} Fleece.GrowDays:0
 Danach ist das Schaf kahl. Nach {0} Tagen kannst du wieder scheren, nach {1} Tagen ist das Vlies voll. Wie weit es ist, siehst du am Tier, genau sagt es ein Rechtsklick.
 	Afterwards the sheep is bare. After {0} days you can shear again, after {1} days the fleece is full. You can see on the animal how far it has grown; a right-click tells you exactly.
@@ -76,6 +78,8 @@ Gewaschene Wolle, mit Handkarden oder an der Kardiermaschine gekämmt. Fertig zu
 	Washed wool, combed with hand cards or on the carding machine. Ready for spinning.
 Gewichtswebstuhl
 	Weighted loom
+goldgelb
+	golden yellow
 Greifer und Trichter legen Material ein und nehmen die fertige Ware heraus.
 	Grabbers and hoppers put material in and take the finished goods out.
 Handkarden
@@ -122,6 +126,8 @@ Mit der Schere von einem Schaf: rechte Taste {0} Sekunden halten. Auch beim Ausn
 	From a sheep with shears: hold the right button for {0} seconds. Also from butchering a sheep. A barrel of water gets it clean.
 Mit leerer Hand nimmst du das fertige Tuch, mit Umschalt das restliche Garn.
 	With an empty hand you take the finished cloth, with Shift the remaining yarn.
+Rasse|Rohwolle|Farbe|Feinheit
+	Breed|Raw wool|Color|Fineness
 Rechte Taste halten.
 	Hold the right button.
 # {0} GameServer.BlanketWarmth:0
@@ -134,12 +140,14 @@ Rohwolle
 # {0} WoolRecipes.WashPerLiter, {1} WoolRecipes.WashHours:0
 Rohwolle in ein Fass mit Wasser legen, {0} Stück je Liter. Nach {1} Stunden ist sie sauber.
 	Put raw wool into a barrel of water, {0} pieces per liter. After {1} hours it is clean.
+Rohwolle je volle Schur bei einem gut genährten Tier der ersten Generation. Feine Wolle gibt an Spinnrad und Spinnmaschine mehr Garn, grobe weniger. Dafür verfilzt grobe in der Walkmühle leichter und braucht ein Stück weniger.
+	Raw wool per full shearing from a well-fed animal of the first generation. Fine wool gives more yarn on the spinning wheel and spinning machine, coarse wool less. In return, coarse wool felts more easily in the fulling mill and takes one piece less.
 Rohwolle, über Nacht im Fass mit Wasser gewaschen. Nimmt Farbe an.
 	Raw wool, washed overnight in a barrel of water. Takes dye.
 Scheren
 	Shearing
-Schwere Tiere und jede Generation in deiner Obhut geben mehr. Gezüchtete Schafe tragen ein dichtes, helles Vlies, wilde Mufflons braunes Haar, Dickhornschafe graues.
-	Heavy animals and every generation in your care give more. Bred sheep carry a dense, pale fleece, wild mouflons brown hair, bighorn sheep gray.
+Schwere Tiere und jede Generation in deiner Obhut geben mehr. Gezüchtete Schafe tragen ein dichtes, helles Vlies, wilde Mufflons braunes Haar, Dickhornschafe graues. Hausschafe tragen von Anfang an Wolle.
+	Heavy animals and every generation in your care give more. Bred sheep carry a dense, pale fleece, wild mouflons brown hair, bighorn sheep gray. Domestic sheep carry wool from the start.
 Spinnmaschine
 	Spinning frame
 Spinnt schneller als die Handspindel und holt mehr Garn heraus. Rechtsklick legt Wolle oder Flachs auf, dann die rechte Taste halten.
@@ -180,8 +188,8 @@ Wolle geht denselben Weg wie Flachs: sauber machen, kämmen, spinnen, weben. Jed
 	Wool takes the same path as flax: clean it, comb it, spin it, weave it. Every step is done by hand at first, later on a device and finally on the shaft.
 Wolle wärmt mehr als Leinen. Wird sie nass, trocknet sie bis zu zweieinhalbmal so langsam.
 	Wool is warmer than linen. When it gets wet, it takes up to two and a half times as long to dry.
-Wolle, Garn, Stoff, Filz und fertige Wollkleider nehmen in jedem Farbbad Farbe an, ohne Beize. Je zwei Liter färben vier Garn oder vier Wolle oder ein Stück Stoff. Braune und graue Wolle hat ihre Farbe schon vom Schaf.
-	Wool, yarn, cloth, felt and finished woolen clothes take color in any dye bath, without mordant. Every two liters dye four yarn or four wool or one piece of cloth. Brown and gray wool has its color from the sheep.
+Wolle, Garn, Stoff, Filz und fertige Wollkleider nehmen in jedem Farbbad Farbe an, ohne Beize. Je zwei Liter färben vier Garn oder vier Wolle oder ein Stück Stoff. Farbige Wolle hat ihre Farbe schon vom Schaf.
+	Wool, yarn, cloth, felt and finished woolen clothes take color in any dye bath, without mordant. Every two liters dye four yarn or four wool or one piece of cloth. Colored wool has its color from the sheep.
 Wollgarn
 	Wool yarn
 Wollsocken
@@ -220,3 +228,6 @@ Zwei Blöcke hoch. Rechtsklick spannt Garn auf, dann die rechte Taste halten: Da
 # {0} kind.Name
 {0}: braucht zwei freie Blöcke Breite und Höhe auf festem Boden.
 	{0}: needs two free blocks of width and height on solid ground.
+# {0} Breeds.Of(EntityKind.Sheep, breed)!.Name, {1} kind.Base:0.#, {2} color
+{0}|{1}|{2}|mittel
+	{0}|{1}|{2}|medium

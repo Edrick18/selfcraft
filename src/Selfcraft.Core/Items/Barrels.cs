@@ -66,6 +66,7 @@ public static partial class Barrels
         .. Content.GrainBrews.BarrelRecipes(), // Paket Handcraft: Maische aus Mehl
         .. Content.EpochPack.BarrelRecipes(), // Paket Epochs: Rohkautschuk
         .. Content.Wool.WoolRecipes.BarrelRecipes(), // Paket Wool: Wolle waschen, Filz walken
+        .. Content.Herdbook.Trophies.BarrelRecipes(), // Paket Herdbook: Trophäen haltbar machen
         .. Content.LateItems.BarrelRecipes(), // Zweite Ausführungen: Titanweiß
     ];
 

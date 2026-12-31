@@ -31,6 +31,12 @@ public static class DamageTypeCombatTests
         (EntityKind.Whale, null), (EntityKind.Gull, null), (EntityKind.Heron, null),
         (EntityKind.Fox, DamageType.Pierce), (EntityKind.Raccoon, DamageType.Pierce), (EntityKind.Hyena, DamageType.Pierce), // Biss
         (EntityKind.Gazelle, null), (EntityKind.Wapiti, DamageType.Pierce), // Geweih
+        (EntityKind.Bogmaw, DamageType.Blunt), // Zunge
+        (EntityKind.Duneplow, DamageType.Blunt), // Schar
+        (EntityKind.Rimestilt, DamageType.Pierce), // Eisbein
+        (EntityKind.Stumpling, DamageType.Blunt), // Äste
+        (EntityKind.Palegill, DamageType.Pierce), // Glaszähne
+        (EntityKind.Urnback, DamageType.Slash), // Scheren
     ];
 
     /// <summary>Was ein Treffer dieser Waffe an diesem Tier übrig lässt (Schadensart nach Bauform und Art der Waffe).</summary>

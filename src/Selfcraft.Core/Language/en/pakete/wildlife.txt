@@ -1,3 +1,5 @@
+Abstände in Blöcken, wenn du gehst. Schleichst du, sind sie halb so groß.
+	Distances in blocks when you walk. If you sneak, they are half as large.
 Acmon-Bläuling
 	Acmon blue
 Admiral
@@ -6,12 +8,18 @@ Afrikanischer Landkärtchenfalter
 	African map butterfly
 Afrikanischer Postillion
 	African clouded yellow
+Alte Glasur
+	Ancient glaze
 Apollofalter
 	Apollo
 Atlasspinner
 	Atlas moth
 Aurorafalter
 	Orange tip
+Bebenkern
+	Quake core
+Bebenstein
+	Quake stone
 Beim Zerlegen eines erlegten Pandabären (mit dem Messer am Kadaver)
 	When butchering a slain panda (with a knife on the carcass)
 Beim Zerlegen eines erlegten Sonnenbären (mit dem Messer am Kadaver)
@@ -26,18 +34,36 @@ C-Falter
 	Comma
 Den Hirsch hörst du weit röhren.
 	You can hear the stag bugle from far away.
+Der Cozumel-Waschbär ist der kleinste, blass mit goldgelbem Schwanz. Er ist neugierig und kommt von selbst heran.
+	The Cozumel raccoon is the smallest, pale with a golden yellow tail. It is curious and comes up to you by itself.
 Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. Wo es im hohen Norden bitterkalt ist und Wald steht, lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs.
 	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day. Where the far north is bitterly cold and forested, the white Arctic fox lives in its place; it behaves like the fox.
+Der Krabbenwaschbär ist hochbeinig, kurzhaarig und dunkel. Er geht aus dem Weg, droht aber dem, der ihm folgt.
+	The crab-eating raccoon is long-legged, short-haired and dark. It gets out of your way but threatens anyone who follows it.
+Der Roosevelt-Wapiti ist der schwerste und dunkelste, mit dickem Geweih. Er flieht spät, und der Hirsch stellt sich oft.
+	The Roosevelt wapiti is the heaviest and darkest, with thick antlers. It flees late, and the stag often stands its ground.
+Der Tule-Wapiti ist klein, hell und schnell. Er zieht in großen Herden und flieht früh und weit.
+	The Tule wapiti is small, pale and fast. It roams in large herds and flees early and far.
+Der Wapiti flieht vor dir. Der Hirsch wehrt sich jedes zweite Mal, wenn du ihn triffst, und hält in der Brunft stand.
+	The wapiti flees from you. The stag fights back every other time you hit it, and stands its ground in the rut.
 Der Wapiti ist der große Hirsch des Nordens und der Hügel und dein Reittier. Er lebt, wo es regnet und kühl ist: in der Heide, der Tundra und im kühlen Wald, im milden Land erst hoch in den Hügeln.
 	The wapiti is the great deer of the north and the hills, and your mount. It lives where it is rainy and cool: on the heath, in the tundra and in cool forest, and in mild country only high in the hills.
-Der Waschbär lebt in feuchtem, mildem Land. Er ist nachts unterwegs.
-	The raccoon lives in damp, mild country. It is out at night.
+Der Waschbär flieht vor dir, wehrt sich aber, wenn du ihn triffst.
+	The raccoon flees from you but fights back when you hit it.
+Die Damagazelle ist die größte, vorn rostrot und hinten weiß. Sie sieht lange her, bevor die Herde flieht, und gibt gut anderthalbmal so viel Fleisch.
+	The dama gazelle is the largest, rust red in front and white behind. It watches you for a long time before the herd flees, and gives a good one and a half times as much meat.
+Die Dorkasgazelle ist klein, blass und die schnellste. Sie flieht als Erste und am weitesten.
+	The dorcas gazelle is small, pale and the fastest. It flees first and farthest.
 Die Kastenfalle fängt ihn auch ausgewachsen, die Welpen gehen in die Korbfalle.
 	The crate trap catches grown ones too; the pups go into the basket trap.
-Er flieht vor dir, wehrt sich aber, wenn du ihn triffst.
-	It flees from you but fights back when you hit it.
-Er flieht vor dir. Der Hirsch wehrt sich jedes zweite Mal, wenn du ihn triffst, und hält in der Brunft stand.
-	It flees from you. The stag fights back every other time you hit it, and stands its ground in the rut.
+Die Schabrackenhyäne trägt einen langen, dunklen Mantel mit hellem Kragen. Sie lebt allein und droht lange, bevor sie zubeißt.
+	The brown hyena wears a long, dark coat with a pale collar. It lives alone and threatens for a long time before it bites.
+Die Streifenhyäne ist klein und scheu, allein oder zu zweit. Sie sträubt die Mähne und rennt fast immer nur zum Schein auf dich zu; auch hungrig greift sie niemanden an.
+	The striped hyena is small and shy, alone or in pairs. It raises its mane, and its charges are almost always a bluff; even hungry it attacks no one.
+Dornenstreu
+	Thorn caltrops
+Dünenharz
+	Dune resin
 Er flieht vor dir. In die Enge getrieben, getroffen oder bei seinen Welpen beißt er zu.
 	It flees from you. Cornered, hit or near its pups, it bites.
 Er gibt Fleisch, Fell und etwas Talg.
@@ -52,6 +78,8 @@ Er vermehrt sich nicht. Seine Jungen gehen in die Korbfalle und wachsen in zwei 
 	It does not breed. Its kits go into the basket trap and grow up in two weeks.
 feuchte, lichte Wälder
 	moist, open woods
+feuchtes, mildes Land
+	damp, mild land
 Fängt Schmetterlinge: mit der linken Maustaste nach einem Falter schlagen
 	Catches butterflies: strike at one with the left mouse button
 Füchse
@@ -60,10 +88,10 @@ Gazelle
 	=
 Gazellen
 	Gazelles
-Gazellen leben in Herden in der trockenen Savanne.
-	Gazelles live in herds on the dry savanna.
 Gazellenbock
 	Gazelle buck
+Gebundener Sand
+	Bound sand
 Gefangene Falter kannst du in eine Vitrine oder ins Regal legen.
 	You can put caught butterflies into a display case or onto a shelf.
 Gefüttert vermehrt er sich: Er braucht zwei Stück Fleisch oder Ei vom Boden, nach fünf Tagen kommen ein bis vier Welpen.
@@ -78,16 +106,24 @@ Großer Schillerfalter
 	Purple emperor
 Grüner Zipfelfalter
 	Green hairstreak
+heiße Savanne
+	hot savanna
+heiße, nasse Küste
+	hot, wet coast
+heiße, trockene Savanne, selten
+	hot, dry savanna, rare
 heißes Trockenland
 	hot drylands
+heißes, nasses Land
+	hot, wet land
 heißes, offenes Land
 	hot, open land
+Huscherohr
+	Skitterer ear
 Hyäne
 	Hyena
 Hyänen
 	Hyenas
-Hyänen leben in kleinen Rudeln in der heißen Savanne.
-	Hyenas live in small packs on the hot savanna.
 Hyänenrüde
 	Male hyena
 kalte Wälder
@@ -98,18 +134,36 @@ Kastanientiger
 	Chestnut tiger
 Kescher
 	Butterfly net
+Kiemenbeutel
+	Gill bag
+Klebzunge
+	Sticky tongue
 Kleiner Feuerfalter
 	Small copper
 Kleiner Fuchs
 	Small tortoiseshell
 Kleines Wiesenvögelchen
 	Small heath
+Klopfklaue
+	Tapping claw
+Kluftkralle
+	Crag claw
 kühle Wälder und Lichtungen
 	cool woods and glades
+kühles Land und Hügel
+	cool land and hills
+Küste und kühleres Hochland
+	coast and cooler highlands
 Landkärtchen
 	Map butterfly
+Lauschtrichter
+	Listening horn
+Leuchtkieme
+	Glowing gill
 Lilagold-Feuerfalter
 	Purple-edged copper
+Lockurne
+	Lure urn
 Madagaskar-Sonnenfalter
 	Madagascan sunset moth
 Milberts Fuchs
@@ -119,22 +173,59 @@ Mit dem Kescher gefangen; fliegt tagsüber um Blumen und hohes Gras: {0}
 	Caught with the butterfly net; flies by day around flowers and tall grass: {0}
 Monarchfalter
 	Monarch
+# {0} LureReach:0, {1} LureBlows
+Monster greifen lieber sie an als einen selbst, bis {0} Blöcke weit. Nach {1} Schlägen ist sie hin.
+	Monsters would rather attack it than you, up to {0} blocks away. After {1} blows it is gone.
 Nachts holt er sich reife Beeren vom Strauch und sammelt Honigwaben, Beeren und Eier vom Boden. Eine Truhe oder ein Zaun hält ihn ab.
 	At night it takes ripe berries from the bushes and collects honeycombs, berries and eggs from the ground. A chest or a fence keeps it out.
+nasser, kühler Wald
+	wet, cool forest
 Nimm den Kescher in die Hand und schlag mit der linken Maustaste nach dem Falter.
 	Hold the net and strike at the butterfly with the left mouse button.
 Polarweißling
 	Arctic white
+# {0} TapDepth
+Rechtsklick auf eine Wand: Man hört, ob dahinter bis {0} Blöcke tief etwas hohl ist.
+	Right-click a wall: you hear whether anything behind it is hollow, up to {0} blocks deep.
+Rechtsklick auf einen Setzling: Er wächst sofort zum Baum.
+	Right-click a sapling: it grows into a tree at once.
+# {0} FreezeSeconds:0
+Rechtsklick auf Wasser: Es gefriert ringsum und trägt etwa {0} Sekunden lang.
+	Right-click water: it freezes all around and holds for about {0} seconds.
+# {0} HookReach:0
+Rechtsklick holt liegende Dinge heran, bis {0} Blöcke weit in Blickrichtung.
+	Right-click pulls in things lying around, up to {0} blocks away where you look.
+# {0} MudSeconds / 60:0
+Rechtsklick reibt einen ein: {0} Minuten lang bemerken einen Monster erst aus der Nähe. Wasser wäscht den Schlick ab.
+	Right-click rubs it on: for {0} minutes monsters notice you only from close by. Water washes the mire off.
+# {0} GillSeconds / 60:0
+Rechtsklick setzt ihn an: {0} Minuten lang geht einem unter Wasser die Luft nicht aus.
+	Right-click puts it on: for {0} minutes you do not run out of air under water.
+Rechtsklick stößt ihn auf den Boden: Monster ringsum fliegen zurück und taumeln.
+	Right-click slams it on the ground: monsters all around are thrown back and stagger.
+# {0} EarReach:0
+Rechtsklick: Man hört, wo im Umkreis von {0} Blöcken das nächste Monster steckt und wie viele es sind.
+	Right-click: you hear where the nearest monster within {0} blocks is and how many there are.
 Regenwald
 	rainforest
+Reifkern
+	Rime core
+Reifstein
+	Rime stone
+Savanne
+	Savanna
 Scharlach-Mormon
 	Scarlet mormon
 Schleiche dich an: Wer aufrecht läuft, scheucht ihn schon von Weitem auf.
 	Sneak up: walking upright scares it off from further away.
+Schlicktarnung
+	Mire paste
 Schmetterlinge und Kescher
 	Butterflies and nets
 Schwalbenschwanz
 	Swallowtail
+Selten bleibt sie von dem erschlagenen Monster zurück. Sie passt an jede Geweihhalterung.
+	Rarely, the slain monster leaves it behind. It fits any antler mount.
 Sie bemerken dich von Weitem, fliehen früh und schlagen dabei Haken. Schleich dich an oder jage sie aus der Deckung mit dem Bogen.
 	They notice you from far off, flee early and zigzag as they go. Sneak up, or hunt them with a bow from cover.
 Sie fressen junge Feldfrüchte.
@@ -143,41 +234,95 @@ Sie geben Fleisch, Fell und Talg.
 	They give meat, hide and tallow.
 Sie geben viel Fleisch, ein Fell und Talg.
 	They give plenty of meat, a hide and tallow.
-Sie jagen Gazellen, Ziegen, Hasen und Jungtiere.
-	They hunt gazelles, goats, hares and young animals.
 Sie vermehren sich nicht. Kitze fängt die Kastenfalle.
 	They do not breed. The crate trap catches fawns.
+Sieht aus wie Sand, rutscht und fällt aber nicht.
+	Looks like sand but does not slide or fall.
 Smaragd-Schwalbenschwanz
 	Emerald swallowtail
+Sticht Monster und Tiere, die hindurchlaufen, und macht sie langsam. Schleichend geht man selbst heil hindurch.
+	Pricks monsters and animals that walk through it and slows them down. Sneaking, you pass through unharmed.
 Tagpfauenauge
 	Peacock butterfly
 Tagsüber flattern Schmetterlinge um Blumen und hohes Gras. Welche es sind, hängt davon ab, wo du bist. Bei Nacht, Regen und Kälte siehst du keine.
 	By day butterflies flutter around flowers and tall grass. Which ones depends on where you are. At night, in rain and in the cold you see none.
 Trauermantel
 	Mourning cloak
+trockene Savanne
+	dry savanna
+trockenes, offenes Land
+	dry, open land
+trockenste Savanne
+	driest savanna
+Trophäe: Blindkiemer
+	Trophy: Blindgill
+Trophäe: Borkenwicht
+	Trophy: Stumpling
+Trophäe: Dornspucker
+	Trophy: Thorn spitter
+Trophäe: Dünenpflug
+	Trophy: Dune plough
+Trophäe: Erzrücken
+	Trophy: Oreback
+Trophäe: Firnstelzer
+	Trophy: Rime stilt
+Trophäe: Huscher
+	Trophy: Skitterer
+Trophäe: Klüftling
+	Trophy: Cragling
+Trophäe: Moorschlund
+	Trophy: Bogmaw
+Trophäe: Schlickgänger
+	Trophy: Mire walker
+Trophäe: Urnenkriecher
+	Trophy: Urnback
 Tundra und Eis
 	tundra and ice
+Tüpfel- und Schabrackenhyäne jagen Gazellen, Ziegen, Hasen und Jungtiere, die Streifenhyäne nur Hasen, Hühner und Jungtiere.
+	Spotted and brown hyenas hunt gazelles, goats, hares and young animals, the striped hyena only hares, chickens and young animals.
+Tüpfelhyänen leben im Rudel. Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.
+	Spotted hyenas live in packs. Anyone who comes closer than ten blocks is threatened and then attacked. Hungry, they attack from 14 blocks.
+Vom Blindkiemer. Sie leuchtet schwach und zieht Luft aus dem Wasser.
+	From the Blindgill. It glows faintly and draws air from the water.
+Vom Borkenwicht. Legt man es hin, treibt es aus.
+	From the Stumpling. Put it down and it sprouts.
+Vom Dünenpflug. Damit verklebt er den Sand hinter sich.
+	From the Dune plough. It glues the sand together behind it.
+Vom Erzrücken. Der Stein in seiner Mitte zittert noch.
+	From the Oreback. The stone in its middle still trembles.
+Vom Firnstelzer. Er bleibt eiskalt, auch in der Sonne.
+	From the Rime stilt. It stays ice cold, even in the sun.
+Vom Huscher. Dünn wie Papier und so groß wie eine Hand.
+	From the Skitterer. Thin as paper and as large as a hand.
+Vom Klüftling. Schlägt man sie an Fels, klingt sie nach dem, was dahinter liegt.
+	From the Cragling. Struck on rock, it rings with what lies behind.
+Vom Moorschlund. Sie klebt an allem, was sie berührt.
+	From the Bogmaw. It sticks to everything it touches.
+Vom Schlickgänger. Er haftet auf der Haut und schluckt den Geruch.
+	From the Mire walker. It clings to the skin and swallows your scent.
+Vom Urnenkriecher. Ihr Schimmer zieht Monster an wie Beute.
+	From the Urnback. Its shimmer draws monsters like prey.
 Wapiti
 	=
-Wapitihirsch
-	Wapiti stag
-Wapitikuh
-	Wapiti cow
 Wapitis
 	Wapiti
 warme Wiesen
 	warm meadows
-Waschbär
-	Raccoon
 Waschbären
 	Raccoons
-Waschbärin
-	Female raccoon
+Waschbären sind nachts unterwegs.
+	Raccoons are out at night.
 Welpen fängst du mit der Korbfalle. Gefüttert werden sie zahm und vermehren sich.
 	You catch pups with the basket trap. Fed, they become tame and breed.
-Wer ihnen näher als zehn Blöcke kommt, wird bedroht und dann angegriffen. Hungrig greifen sie schon ab 14 Blöcken an.
-	Anyone who comes closer than ten blocks is threatened and then attacked. Hungry, they attack from 14 blocks.
 Wiesen und Heiden
 	meadows and heaths
+Wuchssud
+	Growth brew
+Wurzelherz
+	Heartroot
 Zitronenfalter
 	Brimstone
+Zungenhaken
+	Tongue hook
+Zäher Schlick
+	Thick mire

@@ -36,7 +36,14 @@ public partial class Probe : Node
     /// <summary>Nur diese Schritte laufen lassen (<c>--only=FireAnimated,PowerTrain</c>), sonst alle.</summary>
     public string[]? Only { get; init; }
 
-    private bool Want(string step) => Only is null || Only.Contains(step, StringComparer.OrdinalIgnoreCase);
+    /// <summary>Nach diesen Schritten hat der Lauf gefragt; was in <see cref="Only"/> steht und hier fehlt, gibt es nicht.</summary>
+    private readonly HashSet<string> _asked = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool Want(string step)
+    {
+        _asked.Add(step);
+        return Only is null || Only.Contains(step, StringComparer.OrdinalIgnoreCase);
+    }
 
     private async Task Run()
     {
@@ -421,6 +428,10 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(ClutterPlaces))) await ClutterPlaces(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(LandShow))) await Tried(nameof(LandShow), () => LandShow(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(LandPlaces))) await Tried(nameof(LandPlaces), () => LandPlaces(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandFarOpen))) await Tried(nameof(LandFarOpen), () => LandFarOpen(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandHoles))) await Tried(nameof(LandHoles), () => LandHoles(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandRocks))) await Tried(nameof(LandRocks), () => LandRocks(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LandTreehouse))) await Tried(nameof(LandTreehouse), () => LandTreehouse(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallShow))) await Tried(nameof(WallShow), () => WallShow(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallItems))) await Tried(nameof(WallItems), () => WallItems(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WallWork))) await Tried(nameof(WallWork), () => WallWork(s)); // nur auf Wunsch
@@ -474,6 +485,12 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(WoolThings))) await Tried(nameof(WoolThings), () => WoolThings(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WoolWear))) await Tried(nameof(WoolWear), () => WoolWear(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(WoolBook))) await Tried(nameof(WoolBook), () => WoolBook(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdLineup))) await Tried(nameof(HerdLineup), () => HerdLineup(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdRide))) await Tried(nameof(HerdRide), () => HerdRide(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdThings))) await Tried(nameof(HerdThings), () => HerdThings(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdTaken))) await Tried(nameof(HerdTaken), () => HerdTaken(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdVoices))) await Tried(nameof(HerdVoices), () => HerdVoices(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(HerdBook))) await Tried(nameof(HerdBook), () => HerdBook(s)); // nur auf Wunsch
             if (s.Server is not null && Want(nameof(WrecksFirst))) await WrecksFirst(s);
             if (s.Server is not null && Want(nameof(WrecksMachines))) await WrecksMachines(s);
             if (s.Server is not null && Want(nameof(WrecksSmall))) await WrecksSmall(s);
@@ -628,6 +645,8 @@ public partial class Probe : Node
             if (MeasuresTexts) NoteMisfits();
             var lone = LoneNodes(); // Probe.WorldMemory.cs; hier nur zur Kenntnis, in der laufenden Welt kann ein Teil gerade auf seinen Platz warten
             if (lone.Count > 0) Note($"Knoten ohne Eltern am Ende: {CountByType(lone)}");
+            foreach (string step in Only ?? []) // ein vertippter Name liefe sonst als „OK“ durch
+                if (!_asked.Contains(step)) Fail($"Den Schritt {step} hat dieser Lauf nicht ausgeführt");
             Note(_failed ? "ERGEBNIS: FEHLER" : "ERGEBNIS: OK");
             File.WriteAllLines(Path.Combine(_dir, "probe.txt"), _report);
             _main.Session?.Shutdown();

@@ -1,0 +1,67 @@
+Beim Ausnehmen mit dem Messer im Schleichen: von Waschbär, Hyäne, Gazelle, Wapiti, Schaf und Huhn. Kostet ein Fell, beim Huhn die Federn.
+	By butchering with the knife while sneaking: from raccoon, hyena, gazelle, wapiti, sheep and chicken. Costs one hide, or a chicken's feathers.
+Das Araucana hat keinen Schwanz, Federbommeln an den Ohren und legt türkise Eier.
+	The araucana has no tail, feather tufts at its ears, and lays turquoise eggs.
+Das Brahma ist das Fleischhuhn: groß, ruhig und selbst bei starkem Frost munter. Es braucht länger, bis es groß ist.
+	The brahma is the meat chicken: big, calm and lively even in hard frost. It takes longer to grow up.
+Das geht bei erwachsenen Waschbären, Hyänen, Gazellen, Wapitis, Schafen und Hühnern, solange der Kadaver nicht angefressen ist. Ein Wapitihirsch braucht sein fertiges Geweih.
+	This works with adult raccoons, hyenas, gazelles, wapiti, sheep and chickens, as long as the carcass has not been eaten from. A wapiti stag needs its finished antlers.
+Das Leghorn legt am meisten, setzt sich aber nie auf ein Nest. Leg seine Eier einer Henne unter, die brütet.
+	The leghorn lays the most but never sits on a nest. Put its eggs under a hen that broods.
+# {0} HenHabits.Of(Breeds.Silkie).Hatching:0.0
+Das Seidenhuhn ist klein und legt wenig, brütet aber jedes volle Nest aus, und zwar {0}-mal so schnell. Es lässt sich fast aufheben.
+	The silkie is small and lays little, but it hatches every full nest, and {0} times as fast. You can almost pick it up.
+Eier in Prozent des Landhuhns. Unter der Temperatur in der letzten Spalte legt die Rasse nicht.
+	Eggs as a percentage of the farm chicken. Below the temperature in the last column the breed does not lay.
+Ein Ei ist nur befruchtet, wenn ein Hahn derselben Rasse in der Nähe ist. Schlüpfen wird immer die Rasse des Eis, egal wer darauf sitzt.
+	An egg is only fertile if a rooster of the same breed is nearby. What hatches is always the egg's breed, no matter who sits on it.
+# {0} Trophies.Hours:0
+Eine rohe Trophäe, {0} Stunden mit einem Liter Boraxlösung im Fass.
+	A raw trophy, {0} hours in the barrel with one liter of borax solution.
+Fast jede Tierart hat mehrere Rassen. Jede lebt in ihrem Klima, sieht anders aus und benimmt sich anders. Gezüchtet geben Tiere ihre Rasse an die Jungen weiter.
+	Almost every kind of animal has several breeds. Each lives in its own climate, looks different and behaves differently. Animals you breed pass their breed on to their young.
+Felle und Eier
+	Hides and eggs
+Fellen und Eiern siehst du die Rasse an, und der Name nennt sie. Gesalzene, gefettete und gegerbte Felle behalten ihre Zeichnung bis zum Pelz.
+	You can see the breed on hides and eggs, and the name tells it. Salted, oiled and tanned hides keep their pattern all the way to the pelt.
+Für Rezepte ist es gleich, von welcher Rasse Fell und Ei sind.
+	For recipes it does not matter which breed a hide or egg comes from.
+Hügel und Bergland
+	hills and mountains
+Hühner
+	Chickens
+immer
+	always
+kühles Land
+	cool land
+Rassen, Eier und Trophäen
+	Breeds, eggs and trophies
+Rasse|lebt|Eier|Ei|brütet|Fleisch|legt ab
+	Breed|lives in|Eggs|Egg|broods|Meat|lays from
+# {0} Trophies.Hours:0
+Roh verdirbt eine Trophäe wie ein Fell. {0} Stunden mit einem Liter Boraxlösung im Fass machen sie haltbar.
+	Raw, a trophy spoils like a hide. {0} hours in the barrel with one liter of borax solution preserve it.
+Rohe Trophäe
+	Raw trophy
+Schleich und nimm den Kadaver mit dem Messer aus: Dann kommt statt eines Fells der Kopf mit heraus, beim Huhn statt der Federn der ganze Balg. Hörner und Geweih bleiben daran.
+	Sneak and butcher the carcass with the knife: instead of one hide you get the head, or with a chicken the whole skin instead of the feathers. Horns and antlers stay on it.
+Schmuck: an die Geweihhalterung, ins Regal oder auf den Boden.
+	Decoration: on the antler mount, on a shelf or on the ground.
+Sie kommt an die Geweihhalterung, ins Regal oder auf den Boden.
+	It goes on the antler mount, on a shelf or on the ground.
+Trophäe
+	Trophy
+Trophäen
+	Trophies
+warmes, eher trockenes Land
+	warm, fairly dry land
+warmes, feuchtes Land
+	warm, wet land
+# {0} b.Name, {1} homes[b.Id], {2} 100 / h.LayRest:0, {3} h.Egg, {4} sits, {5} meat:0.##
+{0}|{1}|{2} %|{3}|{4}|{5}|immer
+	{0}|{1}|{2}%|{3}|{4}|{5}|always
+# {0} b.Name, {1} homes[b.Id], {2} 100 / h.LayRest:0, {3} h.Egg, {4} sits, {5} meat:0.##, {6} least:0
+{0}|{1}|{2} %|{3}|{4}|{5}|{6} °C
+	{0}|{1}|{2}%|{3}|{4}|{5}|{6} °C
+überall, wo Hühner leben
+	wherever chickens live

@@ -54,8 +54,9 @@ public static partial class Lexicon
                 "Er wohnt tief unten beim Eisen und trägt Erz auf dem Rücken. Klingen und Pfeile richten wenig aus, ein Hammer oder Streitkolben bricht ihn auf. Treffer halten ihn nicht auf.",
                 $"Er richtet sich auf und stampft: Nach {AnimalMotion.QuakeLead:0.0} Sekunden bebt der Boden in {Creatures.Get(EntityKind.Hulk).AttackRange:0.#} Blöcken Umkreis. Spring im rechten Augenblick oder geh vorher weg.",
                 "Er ist langsam und passt in keinen Gang, der nur einen Block breit ist."),
-            P.See("guide:kampf", "guide:licht", "guide:schaden", "guide:ruinen", "guide:jagd", "guide:schlafen"),
+            P.See("guide:gegendmonster", "guide:monsterbeute", "guide:kampf", "guide:licht", "guide:schaden", "guide:ruinen", "guide:jagd", "guide:schlafen"),
         ],
         [ItemIds.Thorn]);
+        foreach (var page in RegionalMonsterPages()) yield return page; // Guides.NewMonsters.cs
     }
 }

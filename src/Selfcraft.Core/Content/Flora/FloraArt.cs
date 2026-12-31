@@ -15,7 +15,8 @@ public static class FloraArt
     public const int ShellFan = 31, ShellOval = 37, ShellStar = 43, ShellSpiral = 49, ShellBand = 55;
     public const int VineLeaves = 61, VineTip = 62, PapyrusStalk = 63, PapyrusUmbel = 64, PapyrusSheath = 65, Glacier = 66, PackedGlacier = 67;
     public const int TallFrondInner = 68;
-    public const int Count = 69;
+    public const int Sink0 = 69; // Pflanzen der Einsturztrichter (SinkArt.cs)
+    public const int Count = Sink0 + SinkArt.Count;
 
     private static readonly (byte, byte, byte, byte) None = default;
 
@@ -58,6 +59,7 @@ public static class FloraArt
         PapyrusSheath => Fibres(x, y, 92, (142, 120, 72), 0.24),
         Glacier => Ice(x, y, false),
         PackedGlacier => Ice(x, y, true),
+        >= Sink0 and < Count => SinkArt.Texel(index - Sink0, x, y),
         _ => None,
     };
 

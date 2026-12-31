@@ -51,6 +51,7 @@ public enum ContentId : byte
     Animals,    // Tiere und Boote (eigene Bereiche: AnimalIds)
     Wool,       // Wolle, Spinnen und Weben (eigene Bereiche: Wool.WoolIds)
     Steel,      // Puddelofen, Konverter, Supraleiterkabel (eigene Bereiche: SteelIds)
+    Herdbook,   // Tierrassen: Trophäen, Felle und Eier (eigene Bereiche: Herdbook.HerdbookPack)
 }
 
 /// <summary>

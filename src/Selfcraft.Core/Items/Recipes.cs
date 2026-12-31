@@ -180,6 +180,7 @@ public static class Recipes
         .. ContentPacks.Recipes(), // Inhaltspakete: 10000–13799, je Paket 200 (docs/BEREICHE.md)
         .. Content.Riding.Curbs.Recipes(), // Kandare: Rezeptnummern 54000–54099
         .. FieldItems.Recipes(), // Feldmaschinen: Rezeptnummern 54300–54399
+        .. MonsterLoot.Recipes(), // Beute der Monster: Rezeptnummern 54500–54599
     ]);
 
     /// <summary>Ein Rohfell ist eine kleine Haut: Fürs Polster braucht es so viel mal so viele wie Leinen.</summary>

@@ -27,7 +27,7 @@ public readonly record struct JointInfo(Joint Joint, Joint? Parent, Vector3 Pivo
 /// Wie sich ein Wesen fortbewegt: Schritt und Galopp auf vier Beinen, Hoppeln, Laufen auf zwei Beinen; Schlurfen des Schlickgängers, Krabbeln
 /// des Klüftlings auf sechs Beinen; am Ende die Wassertiere (<c>AnimalMotion.Water.cs</c>).
 /// </summary>
-public enum GaitKind : byte { Walker, Hopper, Bird, Shambler, Crawler, Spitter, Scurrier, Hulk, Crab, Frog, Duck, Jelly, Fluke, Shark, Ray, Turtle, Octopus, Seal, Gull, Heron }
+public enum GaitKind : byte { Walker, Hopper, Bird, Shambler, Crawler, Spitter, Scurrier, Hulk, Crab, Frog, Duck, Jelly, Fluke, Shark, Ray, Turtle, Octopus, Seal, Gull, Heron, Bogmaw, Duneplow, Rimestilt, Stumpling, Palegill, Urnback }
 
 /// <summary>Bewegungsart einer Figur, Winkel in Rad (<see cref="AnimalMotion"/>).</summary>
 public sealed record Gait(GaitKind Kind)

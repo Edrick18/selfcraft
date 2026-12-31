@@ -22,6 +22,7 @@ public sealed partial class GameServer
         EntityKind.Spitter => HuntWithThorns(e, def, b, target, ref wishX, ref wishZ),
         EntityKind.Scurrier => HuntInThePack(e, def, b, target, ref wishX, ref wishZ),
         EntityKind.Hulk => HuntByStomping(e, def, b, target, ref wishX, ref wishZ),
+        >= EntityKind.Bogmaw and <= EntityKind.Urnback => HuntRegional(e, def, b, target, ref wishX, ref wishZ), // GameServer.NewMonsters.cs
         _ => Chase(e, def, b, target, ref wishX, ref wishZ),
     };
 
@@ -104,7 +105,7 @@ public sealed partial class GameServer
         var v = new Vec3d((x * cos - z * sin) * ThornFlight, way.Y / seconds + ThornFall * seconds / 2, (x * sin + z * cos) * ThornFlight);
         double yaw = System.Math.Atan2(-v.X, -v.Z), pitch = System.Math.Atan2(v.Y, ThornFlight);
         var shot = _entities.SpawnShot(from, (float)yaw, new ItemStack(ItemIds.Thorn, 1), v,
-            new ShotState { Shooter = NoShooter, Foe = true, Furious = e.Brain is { Fury: > 0 } b && b.FuryAt == target.Id, Info = SpatThorn, Damage = def.Damage * _info.Settings.CreatureStrength, Pitch = pitch, Type = def.Attack });
+            new ShotState { Shooter = NoShooter, Foe = true, Furious = e.Brain is { Fury: > 0 } b && b.FuryAt == target.Id, Info = SpatThorn, Damage = def.Damage * MonsterStrength, Pitch = pitch, Type = def.Attack });
         shot.PickupDelay = 0.5;
         EmitSound(Sound.ThornSpit, from);
     }
@@ -242,7 +243,7 @@ public sealed partial class GameServer
         {
             double dx = s.Position.X - pos.X, dz = s.Position.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
             if (s.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || System.Math.Abs(s.Position.Y - pos.Y) > 1.6 || LightGuards(s, e) || Airborne(s)) continue;
-            if (HurtPlayer(s, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level))
+            if (HurtPlayer(s, def.Damage * MonsterStrength, DamageCause.Creature, pos, def.Attack, def.Level))
                 s.Conn.Send(new KnockbackMsg(new Vec3d(dx / dist * 5, 6, dz / dist * 5)));
         }
     }

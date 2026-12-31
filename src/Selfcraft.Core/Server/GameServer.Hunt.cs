@@ -261,7 +261,7 @@ public sealed partial class GameServer
         else if (shooter is not null && target is { Def: { } def, Brain: { } brain })
         {
             if (shot.Info.Sleep > 0 && def.Category != CreatureCategory.Monster) DartCreature(target, def, brain, shooter, shot.Damage, shot.Info.Sleep);
-            else HurtCreature(target, def, brain, shooter, Combat.Through(shot.Damage, shot.Info.Level, def, shot.Type), dir);
+            else HurtCreature(target, def, brain, shooter, Combat.Through(shot.Damage, shot.Info.Level, GuardNow(target, def), shot.Type), dir);
         }
         if (shot.Info.Line > 0) { HookCreature(e, target, shot); return; }
         if (!NoShotBreakForTest && _rng.NextDouble() < shot.Info.BreakOnCreature) return;

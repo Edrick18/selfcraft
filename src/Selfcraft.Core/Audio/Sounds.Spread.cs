@@ -21,7 +21,7 @@ public static partial class Sounds
         // Stimmen und Zufälliges aus der Natur: Tonhöhe und Lautstärke wählt schon, wer sie ruft (CreatureVoices, NatureVoices, GameServer.CreatureNoise), jedes Tier behält seine
         >= Sound.CallChicken and <= Sound.Squeak or Sound.CallCattle or >= Sound.CallSpitter and <= Sound.CallHulk or Sound.CallFrog or Sound.CallDuck
             or >= Sound.CallDolphin and <= Sound.CallWhale or >= Sound.WolfGrowl and <= Sound.MonsterDie or >= Sound.ChickRoost and <= Sound.RoosterCrow
-            or >= Sound.WolfHurt and <= Sound.BearDie or >= Sound.FoxBark and <= Sound.WapitiBugle
+            or >= Sound.WolfHurt and <= Sound.BearDie or >= Sound.BlackBearHuff and <= Sound.SunBearHum or >= Sound.FoxBark and <= Sound.WapitiBugle or >= Sound.CallBogmaw and <= Sound.ClawSnip
             or >= Sound.BirdFinch and <= Sound.Grasshopper or Sound.HouseCreak or Sound.Drip => (0.02f, 0),
         Sound.Breath => (0.01f, 2), // bleibt im Takt des Blasebalgs: eine Datei, einmal auf und einmal zu
         // Maschinen
@@ -37,10 +37,11 @@ public static partial class Sounds
     /// </summary>
     public static bool IsAnimal(Sound s) => s is >= Sound.CallChicken and <= Sound.CallBear or Sound.Squeak or Sound.CallCattle or Sound.CallFrog or Sound.CallDuck or Sound.Hoof
         or >= Sound.CallDolphin and <= Sound.SeaBreath or >= Sound.WolfGrowl and <= Sound.BearSwipe or Sound.PawStep or Sound.HoofStep or >= Sound.ChickRoost and <= Sound.RoosterCrow
-        or >= Sound.WolfHurt and <= Sound.BearDie or >= Sound.FoxBark and <= Sound.WapitiBugle or >= Sound.BirdFinch and <= Sound.Grasshopper or Sound.BeeSting;
+        or >= Sound.WolfHurt and <= Sound.BearDie or >= Sound.BlackBearHuff and <= Sound.SunBearHum or >= Sound.FoxBark and <= Sound.WapitiBugle or >= Sound.BirdFinch and <= Sound.Grasshopper or Sound.BeeSting;
 
     /// <summary>Stimmen und Schläge der erfundenen Monster: Niemand weiß, wie sie klingen müssten.</summary>
-    public static bool IsMonster(Sound s) => s is >= Sound.CallSpitter and <= Sound.CallHulk or Sound.CallMud or Sound.CallCrawler or Sound.MonsterStrike or Sound.MonsterDie or Sound.HeavyStep;
+    public static bool IsMonster(Sound s) => s is >= Sound.CallSpitter and <= Sound.CallHulk or Sound.CallMud or Sound.CallCrawler or Sound.MonsterStrike or Sound.MonsterDie or Sound.HeavyStep
+        or >= Sound.CallBogmaw and <= Sound.ClawSnip;
 
     /// <summary>
     /// Die Tonhöhe, mit der ein Klang wirklich läuft: echte Tiere (<see cref="IsAnimal"/>) zwischen 0,85 und 1,18, Dinge zwischen 0,8 und 1,25, Monster

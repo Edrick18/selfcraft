@@ -8,10 +8,10 @@ namespace Selfcraft.Core.Audio;
 public static class CreatureNoise
 {
     /// <summary>So droht es, wenn es jemanden bemerkt oder gereizt wird.</summary>
-    public static Sound Growl(EntityKind kind) => kind switch
+    public static Sound Growl(EntityKind kind, byte breed = 0) => kind switch
     {
         EntityKind.Wolf or EntityKind.Hyena => Sound.WolfGrowl,
-        EntityKind.Bear => Sound.BearGrowl,
+        EntityKind.Bear => BearVoices.Growl(breed), // jede Bärenart droht anders
         _ => Sound.None,
     };
 
@@ -29,6 +29,12 @@ public static class CreatureNoise
         EntityKind.Mudwalker => (Sound.MonsterStrike, 0.85f),
         EntityKind.Crawler => (Sound.MonsterStrike, 1.05f),
         EntityKind.Scurrier => (Sound.MonsterStrike, 1.35f),
+        EntityKind.Bogmaw => (Sound.TongueLash, 1),
+        EntityKind.Duneplow => (Sound.PlowHeave, 1),
+        EntityKind.Rimestilt => (Sound.LanceStab, 1),
+        EntityKind.Stumpling => (Sound.BranchFlail, 1),
+        EntityKind.Palegill => (Sound.GillGulp, 1),
+        EntityKind.Urnback => (Sound.ClawSnip, 1),
         _ => (Sound.None, 1),
     };
 
@@ -39,15 +45,21 @@ public static class CreatureNoise
         EntityKind.Crawler => 1.15f,
         EntityKind.Mudwalker => 0.92f,
         EntityKind.Hulk => 0.72f,
+        EntityKind.Bogmaw => 0.8f,
+        EntityKind.Duneplow => 0.88f,
+        EntityKind.Rimestilt => 1.3f,
+        EntityKind.Stumpling => 0.76f,
+        EntityKind.Palegill => 1.22f,
+        EntityKind.Urnback => 1.38f,
         _ => 1,
     };
 
     /// <summary>So stirbt es: Wolf, Bär und jedes Monster hörbar, die übrigen Tiere still.</summary>
-    public static (Sound Sound, float Pitch) Dying(EntityKind kind, byte variant) => kind switch
+    public static (Sound Sound, float Pitch) Dying(EntityKind kind, byte variant, byte breed = 0) => kind switch
     {
         EntityKind.Wolf => (Sound.WolfDie, Sounds.CallPitch(kind, variant)),
         EntityKind.Hyena => (Sound.WolfDie, 1.15f),
-        EntityKind.Bear => (Sound.BearDie, 1),
+        EntityKind.Bear => (Sound.BearDie, BearVoices.DyingPitch(breed)),
         _ => Creatures.TryGet(kind)?.Category == CreatureCategory.Monster ? (Sound.MonsterDie, DyingPitch(kind)) : (Sound.None, 1),
     };
 
@@ -70,6 +82,7 @@ public static class CreatureNoise
             EntityKind.Bear => (Sound.HeavyStep, 0.8f, 1f),
             EntityKind.Cattle => young ? (Sound.HoofStep, 0.9f, 0.82f) : (Sound.HeavyStep, 0.6f, 1.1f),
             EntityKind.Hulk => (Sound.HeavyStep, 1.2f, 0.78f),
+            EntityKind.Stumpling => (Sound.HeavyStep, 0.5f, 1.05f),
             _ => (Sound.None, 0f, 1f),
         };
         return young ? (sound, gain * 0.6f, pitch * 1.1f) : (sound, gain, pitch);
@@ -84,13 +97,13 @@ public static class CreatureNoise
     /// Womit es sich gerade meldet: Küken piepsen, der Hahn kräht am Morgen, Wölfe heulen nachts, sonst der Ruf der Art.
     /// <paramref name="chance"/>: Zufall von 0 bis 1.
     /// </summary>
-    public static Sound Voice(EntityKind kind, byte variant, double hour, bool night, double chance) => kind switch
+    public static Sound Voice(EntityKind kind, byte variant, double hour, bool night, double chance, byte breed = 0) => kind switch
     {
         EntityKind.Chicken when variant == Chickens.Chick => Sound.ChickPeep,
         EntityKind.Chicken when variant == Chickens.Rooster && chance < (Morning(hour) ? 0.8 : night ? 0 : 0.04) => Sound.RoosterCrow,
         EntityKind.Wolf when night && chance < 0.5 => Sound.Howl,
         EntityKind.Wapiti when variant == Livestock.Male && chance < 0.5 => Sound.WapitiBugle,
-        _ => Sounds.Call(kind),
+        _ => Sounds.Call(kind, breed),
     };
 
     /// <summary>Alle wie viele Sekunden es sich im Mittel meldet.</summary>
@@ -101,7 +114,7 @@ public static class CreatureNoise
     public static float Pitch(Sound voice, EntityKind kind, byte variant) => voice is Sound.ChickPeep or Sound.RoosterCrow ? 1 : Sounds.CallPitch(kind, variant);
 
     /// <summary>So klagt es, wenn es getroffen wird: mit einem eigenen kurzen Laut, sonst mit seinem Ruf, höher als gewöhnlich.</summary>
-    public static (Sound Sound, float Pitch) Cry(EntityKind kind, byte variant)
+    public static (Sound Sound, float Pitch) Cry(EntityKind kind, byte variant, byte breed = 0)
     {
         var own = kind switch
         {
@@ -112,7 +125,7 @@ public static class CreatureNoise
             _ => Sound.None,
         };
         if (own != Sound.None) return (own, Sounds.CallPitch(kind, variant));
-        if (kind == EntityKind.Bear) return (Sound.BearGrowl, 1.1f);
+        if (kind == EntityKind.Bear) return (BearVoices.Growl(breed), 1.1f);
         if (kind == EntityKind.Fox) return (Sound.FoxBark, 1.15f);
         if (kind == EntityKind.Hare) return (Sound.Squeak, 1);
         var voice = kind == EntityKind.Chicken ? Sound.ChickPeep : Sounds.Call(kind);
@@ -216,7 +229,7 @@ public sealed class CreatureVoices(Random rng)
             }
             if (_now < due) continue;
             _next[e.Id] = _now + every * (0.5 + rng.NextDouble());
-            var voice = CreatureNoise.Voice(e.Kind, variant, hour, night, rng.NextDouble());
+            var voice = CreatureNoise.Voice(e.Kind, variant, hour, night, rng.NextDouble(), e.Breed);
             double range = Sounds.Info(voice).Range;
             if (voice is not (Sound.CallWhale or Sound.CallGull or Sound.RoosterCrow)) range = System.Math.Min(Reach, range);
             if (voice != Sound.Howl && (e.Position - here).Length > range) continue;

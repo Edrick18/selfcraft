@@ -64,7 +64,7 @@ public sealed partial class GameServer
 
         _entities.Remove(e);
         if (shooter is not null && target is { Def: { } def, Brain: { } brain, Removed: false })
-            HurtCreature(target, def, brain, shooter, Combat.Through(shot.Damage, shot.Info.Level, def, DamageType.Blunt), dir);
+            HurtCreature(target, def, brain, shooter, Combat.Through(shot.Damage, shot.Info.Level, GuardNow(target, def), DamageType.Blunt), dir);
         var front = at - dir * 0.4;
         ushort item = e.Item.Id;
         if (item == ThrownItems.Beenade || item == ThrownItems.SnowGrenade)

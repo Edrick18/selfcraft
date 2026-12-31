@@ -98,7 +98,7 @@ public sealed partial class TerrainGenerator
     /// <summary>Wärme des Waldes allein, ohne Klimazone und Boden.</summary>
     private double Wooded(int x, int z, double wood)
     {
-        if (wood <= WoodsFrom) return 0;
+        if (wood <= WoodsFrom) return SinkWoods * SinkShade(x, z); // am Grund der Einsturztrichter stehen auch im offenen Land Bäume
         double light = SmoothStep(0.05, 0.4, Slanted(_forest, x, z, 24, 183.7));
         return (0.08 + 0.92 * SmoothStep(WoodsFrom, WoodsFull, wood)) * (1 - LightSpots * light);
     }

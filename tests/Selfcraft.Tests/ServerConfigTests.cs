@@ -43,6 +43,17 @@ public static class ServerConfigTests
         }
     }
 
+    /// <summary>In Dateien von früher steht nur eine Stärke; sie galt für Tiere und Monster. Steht die der Monster da, auch leer, gilt sie für sich.</summary>
+    [Test]
+    public static void AnOldFileMeansTheMonstersToo()
+    {
+        var monsters = WorldRules.Find("monsterstaerke")!;
+        var old = WithRules("\"staerke\": \"× 2\"");
+        Assert.True(old.Problems.Count == 0 && old.Rules.TryGetValue(monsters, out var both) && Convert.ToDouble(both.Value) == 2, "die Monster schlagen mit doppelter Kraft zu wie bisher");
+        Assert.True(!WithRules("\"staerke\": \"× 2\", \"monsterstaerke\": \"\"").Rules.ContainsKey(monsters), "leer heißt wie in der Vorlage");
+        Assert.Equal(1.0, Convert.ToDouble(monsters.Get(WithRules("\"staerke\": \"× 2\", \"monsterstaerke\": \"× 1\"").NewWorld())), "jede für sich");
+    }
+
     [Test]
     public static void PresetsAndSingleRulesWorkTogether()
     {

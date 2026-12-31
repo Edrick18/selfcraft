@@ -40,11 +40,11 @@ public sealed partial class GameServer
 
         bool harsh = _info.Settings.HarshWinters, kept = b.Tame || b.Beast.Penned == true;
         var room = kept ? RoomWith(pos) : null;
-        double from = System.Math.Max(b.WeighedAt, now - _calendar.DaysPerYear * 24), weight = e.Nutrition;
+        double frost = FrostSense(e), from = System.Math.Max(b.WeighedAt, now - _calendar.DaysPerYear * 24), weight = e.Nutrition;
         while (from < now)
         {
             double to = System.Math.Min(now, from + Fodder.StepHours), middle = (from + to) / 2;
-            double air = StallAir(pos, room, middle / 24, past: now - middle > Fodder.StepHours);
+            double air = StallAir(pos, room, middle / 24, past: now - middle > Fodder.StepHours) + frost;
             if (helpings > 0 && middle - b.LastAte >= Fodder.HungryHours && (air < Fodder.Mild || weight < 1))
             {
                 EatFromTrough(trough!, def.Kind);
@@ -78,6 +78,9 @@ public sealed partial class GameServer
         return KeptClimate(room, outside, past) ?? outside;
     }
 
+    /// <summary>So viel wärmer (oder kälter) kommt diesem Tier die Luft vor: Das Brahma steht dick befiedert im Schnee, das Leghorn friert (<see cref="HenHabits.Frost"/>).</summary>
+    private static double FrostSense(ServerEntity e) => e.Kind == EntityKind.Chicken ? HenHabits.Of(e.Breed).Frost : 0;
+
     /// <summary>Frisst auch ein sattes Tier wieder? Im Frost, oder solange es nicht fett ist, etwa zweimal die Woche.</summary>
     private bool WantsFodder(ServerEntity e, CreatureBrain b)
     {
@@ -91,7 +94,7 @@ public sealed partial class GameServer
     {
         if (e.Nutrition <= 0) return false;
         var pos = e.Body.Position.ToBlockPos();
-        double air = StallAir(pos, RoomWith(pos), _calendar.TotalDays, past: false);
+        double air = StallAir(pos, RoomWith(pos), _calendar.TotalDays, past: false) + FrostSense(e);
         return Fodder.PerHour(air, GameHours - b.LastAte < Fodder.FedHours, b.Tame || b.Beast.Penned == true, _info.Settings.HarshWinters, _calendar.DaysPerMonth) < 0;
     }
 

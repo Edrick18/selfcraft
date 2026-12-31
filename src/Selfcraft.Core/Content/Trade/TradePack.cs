@@ -66,7 +66,7 @@ public sealed class TradePack : ContentPack
     [
         new LexiconPage("haendler", Lexicon.World, "Händler",
             LexiconPart.Text("In der Welt stehen Lager von Händlern: im Wald ein Planwagen, im flachen Wasser eine Plattform auf Pfählen, im heißen Land ein Zelt, "
-                + "in der Kälte eine Blockhütte, auf der Ebene ein Marktstand, manchmal mitten in alten Mauern. Zwischen zwei Lagern liegen mindestens 600 Blöcke. "
+                + "in der Kälte eine Blockhütte, auf der Ebene ein Marktstand, manchmal mitten in alten Mauern. In großen Wäldern sitzt mancher Händler in einem Baumhaus; hinauf führt eine Treppe. Zwischen zwei Lagern liegen mindestens 600 Blöcke. "
                 + "Wer in die Nähe kommt, findet das Lager auf der Karte."),
             LexiconPart.Text("Ein Lager ist geschützt: Man darf hindurchgehen, aber nichts abbauen, setzen oder benutzen. Nur am Tresen oder am Händler selbst wird gehandelt."),
             LexiconPart.Heading("Handel"),

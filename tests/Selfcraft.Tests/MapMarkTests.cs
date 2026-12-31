@@ -115,6 +115,7 @@ public static class MapMarkTests
         ("schwimmt in Teppichen auf Teichen und auf dem Meer", [BlockIds.Duckweed, BlockIds.WaterSoldier, BlockIds.Sargassum]),
         ("Unterholz gibt nichts her oder nur Stöcke und selten eine Beere", [BlockIds.Fern, BlockIds.Shrub, BlockIds.BigLeaf, BlockIds.Vine, BlockIds.DryShrub, BlockIds.DwarfShrub,
             Selfcraft.Core.Content.JoineryIds.CinnamonFern, Selfcraft.Core.Content.JoineryIds.DeerFern, Selfcraft.Core.Content.JoineryIds.HartsTongue]), // die Farne nimmt man nur zur Zierde mit
+        ("Zierpflanzen der Einsturztrichter: gefunden ist der Trichter", [SinkPlants.Maidenhair, SinkPlants.Honesty]),
         ("Kakteen ohne Frucht stehen in der ganzen Wüste", [BlockIds.CactusStem, BlockIds.CactusArms, BlockIds.CactusTop, BlockIds.OrganCactus, BlockIds.BarrelCactus, Selfcraft.Core.Content.FloraIds.SilverTorch]),
         ("Zierpflanzen und Ranken der Tropen stehen in großen Flecken", [Selfcraft.Core.Content.FloraIds.TallFern,
             .. Run(Selfcraft.Core.Content.FloraIds.Croton0, Selfcraft.Core.Content.FloraIds.CrotonColours), .. Run(Selfcraft.Core.Content.FloraIds.WildVine, 4)]),

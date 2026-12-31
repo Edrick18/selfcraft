@@ -184,8 +184,6 @@ Schere in die Hand, auf das Schaf blicken und die rechte Taste {0} Sekunden halt
 # {0} Content.Wool.Fleece.GrowDays:0
 Das Vlies wächst in {0} Tagen nach, nach der Hälfte kannst du wieder scheren. Was aus der Wolle wird, steht unter „Vom Schaf zum Tuch“.
 	The fleece grows back in {0} days; after half of that you can shear again. What becomes of the wool is explained under “From sheep to cloth”.
-Hühner
-	Chickens
 # {0} NameOf(ItemIds.Wheat)
 Hühner fressen {0}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.
 	Chickens eat {0}, linseed, rye, amaranth, sunflower kernels and rice from the trough or from the ground.
@@ -198,8 +196,10 @@ Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im v
 # {0} Chickens.GrowHours(Chickens.Chick):0, {1} Chickens.GrowHours(Chickens.HenPoult):0, {2} Chickens.GrowHours(Chickens.RoosterPoult):0
 Küken werden nach {0} Stunden zu Junghennen oder -hähnen, diese nach {1} bzw. {2} Stunden erwachsen.
 	Chicks become young hens or young roosters after {0} hours; young hens are fully grown after another {1} hours, young roosters after {2}.
-Rechtsklick auf ein Huhn zeigt Art, Generation und ob es satt genug zum Legen ist.
-	Right-click a chicken to see its kind, generation and whether it is fed well enough to lay.
+Rechtsklick auf ein Huhn zeigt Rasse, Generation und ob es satt genug zum Legen ist.
+	Right-click a chicken to see its breed, generation and whether it is fed well enough to lay.
+Es gibt fünf Hühnerrassen: für viele Eier, viel Fleisch oder fleißiges Brüten. Der Hahn muss von derselben Rasse sein. Mehr steht unter „Rassen, Eier und Trophäen“.
+	There are five chicken breeds: for many eggs, plenty of meat or diligent brooding. The rooster must be of the same breed. More under “Breeds, eggs and trophies”.
 Milch, Quark und Käse
 	Milk, curd and cheese
 # {0} Dairy.CurdLiters, {1} Dairy.CurdHours:0, {2} Dairy.QuarkPerBatch, {3} Dairy.CurdLiters
@@ -239,6 +239,8 @@ Wild ist im Herbst fett und im Winter mager. In harten Wintern ist es auch selte
 	Game is fat in autumn and lean in winter. In harsh winters it is also rarer.
 Das Hackmesser bringt im Schnitt die Hälfte mehr.
 	The cleaver brings in half as much again on average.
+Schleichst du beim Ausnehmen, gibt es von manchen Tieren eine Trophäe: siehe „Rassen, Eier und Trophäen“.
+	If you sneak while butchering, some animals give a trophy: see “Breeds, eggs and trophies”.
 # {0} Server.GameServer.SlaughterGeneration
 Zum Schlachten taugt es auch: Zahmes, ausgewachsenes Vieh ab der {0}. Generation stirbt mit einem Hieb, und die Herde bleibt ruhig stehen. Reittiere, angebundene Tiere, Jungtiere und frühere Generationen trifft es nur wie ein schwaches Messer.
 	It is also good for slaughtering: Tame, full-grown livestock from generation {0} on dies with one blow, and the herd stays calm. Mounts, haltered animals, young animals and earlier generations are only hit as if by a weak knife.

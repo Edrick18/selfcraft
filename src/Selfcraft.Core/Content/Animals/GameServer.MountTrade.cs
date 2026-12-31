@@ -50,7 +50,7 @@ public sealed partial class GameServer
             double x = System.Math.Floor(camp.Stand.X + System.Math.Sin(turn) * far) + 0.5, z = System.Math.Floor(camp.Stand.Z + System.Math.Cos(turn) * far) + 0.5;
             for (int step = 0; step <= 12; step++)
             {
-                var spot = new Vec3d(x, System.Math.Floor(camp.Stand.Y + 0.01) + (step % 2 == 0 ? step / 2 : -(step + 1) / 2), z);
+                var spot = new Vec3d(x, camp.GroundY + camp.FloorOnLand + (step % 2 == 0 ? step / 2 : -(step + 1) / 2), z);
                 var at = spot.ToBlockPos();
                 if (BeyondEdge(spot) || !_world.IsLoaded(at.X, at.Y, at.Z) || camp.Contains(at) || MountBody.Collides(_world, spot) || !MountBody.Collides(_world, spot with { Y = spot.Y - 0.1 })
                     || BlockRegistry.IsLiquid(_world.GetBlock(at)) || BlockRegistry.IsLiquid(_world.GetBlock(at.Offset(0, -1, 0)))) continue;

@@ -23,6 +23,7 @@ public static partial class CampBuilds
         Make(CampType.Cold, RoundTent), Make(CampType.Cold, TurfHut),
         Make(CampType.Ruin, TowerStump), Make(CampType.Ruin, ColumnHall),
         Make(CampType.Plains, Pavilion), Make(CampType.Plains, ThatchedHut),
+        MakeTree(MapleHouse), MakeTree(PineHouse),
     ];
 
     /// <summary>Plätze der drei Auslagen: an Land zu beiden Seiten des Wegs, auf dem Wasser am Aufgang.</summary>

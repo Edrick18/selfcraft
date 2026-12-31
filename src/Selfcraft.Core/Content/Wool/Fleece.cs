@@ -5,7 +5,14 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content.Wool;
 
 /// <summary>Das Vlies einer Rasse: Grundmenge und die Farbe der Rohwolle bei wilden und bei gezüchteten Tieren (<see cref="ItemStack.Hue"/>), dazu wie es am Tier aussieht.</summary>
-public sealed record FleeceKind(double Base, byte Wild, byte Bred, int Rgb, int Stubble);
+public sealed record FleeceKind(double Base, byte Wild, byte Bred, int Rgb, int Stubble)
+{
+    /// <summary>Feinheit der Wolle: <see cref="Fleece.Medium"/>, <see cref="Fleece.Fine"/> oder <see cref="Fleece.Coarse"/>.</summary>
+    public byte Grade { get; init; }
+
+    /// <summary>Hausschaf: trägt schon in der ersten Generation Wolle statt Haar.</summary>
+    public bool Domestic { get; init; }
+}
 
 /// <summary>
 /// Das Vlies der Schafe: Es wird mit der Schere genommen, wächst in Wochen nach und ist bei gezüchteten Tieren dicht und hell. Vintage Story kennt keine Wolle vom Schaf;
@@ -35,7 +42,10 @@ public static class Fleece
     public const double PerGeneration = 0.2;
     public const int BestGeneration = 5;
 
-    public const byte White = 0, Brown = 1 + (int)Dye.Brown, Gray = 1 + (int)Dye.Gray;
+    /// <summary>Feinheit, bis zum Spinnen in <see cref="ItemStack.Extra"/>: Feine gibt mehr Garn (<see cref="WoolWorks.Graded"/>), grobe weniger, verfilzt aber leichter.</summary>
+    public const byte Medium = 0, Fine = 1, Coarse = 2;
+
+    public const byte White = 0, Black = 1 + (int)Dye.Black, Orange = 1 + (int)Dye.Orange, Brown = 1 + (int)Dye.Brown, Gray = 1 + (int)Dye.Gray;
 
     private static readonly FleeceKind Usual = new(5, White, White, 0xE4D9C2, 0xD8CAB2);
 
@@ -44,6 +54,10 @@ public static class Fleece
     {
         [Breeds.Mouflon] = new(5, Brown, White, 0xE4D9C2, 0xCDBB9F),
         [Breeds.Bighorn] = new(6.5, Gray, Gray, 0xA5A29B, 0xB9B3A8),
+        [Breeds.Merino] = new(8, White, White, 0xEFE8D8, 0xE8DAC6) { Grade = Fine, Domestic = true },
+        [Breeds.HeathSheep] = new(4, Gray, Gray, 0x8F9195, 0x77787C) { Grade = Coarse, Domestic = true },
+        [Breeds.Karakul] = new(5.5, Black, Black, 0x2E2826, 0x3A322E) { Grade = Coarse, Domestic = true },
+        [Breeds.FoxSheep] = new(6.5, Orange, Orange, 0xC99A62, 0xB98452) { Domestic = true },
     };
 
     public static FleeceKind Of(byte breed) => Kinds.GetValueOrDefault(breed, Usual);
@@ -59,8 +73,11 @@ public static class Fleece
     /// <summary>So viele Tage, bis man es scheren kann; 0: jetzt.</summary>
     public static double DaysLeft(double length) => System.Math.Max(0, ShearFrom - length) * GrowDays;
 
-    /// <summary>Was man dem Tier ansieht: Stufe und, bei gezüchteten, das Zeichen <see cref="Woolly"/>.</summary>
-    public static byte LookOf(double length, int generation) => (byte)(StageOf(length) | (generation >= WoollyGeneration ? Woolly : 0));
+    /// <summary>Was man dem Tier ansieht: Stufe und, bei gezüchteten und bei Hausschafen, das Zeichen <see cref="Woolly"/>.</summary>
+    public static byte LookOf(double length, int generation, byte breed = 0) => (byte)(StageOf(length) | (WearsWool(breed, generation) ? Woolly : 0));
+
+    /// <summary>Trägt es ein dichtes Wollkleid statt Haar? Hausschafe immer, wilde nach zwei Generationen in deiner Obhut.</summary>
+    public static bool WearsWool(byte breed, int generation) => Of(breed).Domestic || generation >= WoollyGeneration;
 
     public static bool IsWoolly(byte look) => (look & Woolly) != 0;
 
@@ -81,7 +98,15 @@ public static class Fleece
     public static byte HueOf(byte breed, bool woolly) => woolly ? Of(breed).Bred : Of(breed).Wild;
 
     /// <summary>Rohwolle dieser Rasse.</summary>
-    public static ItemStack Wool(byte breed, bool woolly, int count) => count <= 0 ? ItemStack.Empty : new ItemStack(WoolIds.RawWool, count) { Hue = HueOf(breed, woolly) };
+    public static ItemStack Wool(byte breed, bool woolly, int count) => count <= 0 ? ItemStack.Empty : new ItemStack(WoolIds.RawWool, count, 0, Of(breed).Grade) { Hue = HueOf(breed, woolly) };
+
+    /// <summary>Trägt dieses Ding die Feinheit seiner Wolle noch? Garn, Tuch und Filz nicht mehr.</summary>
+    public static bool HasGrade(ushort id) => id is WoolIds.RawWool or WoolIds.Washed or WoolIds.Roving;
+
+    public static byte GradeOf(ItemStack s) => HasGrade(s.Id) && s.Extra is Fine or Coarse ? (byte)s.Extra : Medium;
+
+    /// <summary>Feinheit in einem Wort; leer bei mittlerer.</summary>
+    public static string GradeName(byte grade) => grade switch { Fine => "fein", Coarse => "grob", _ => "" };
 
     /// <summary>Stand des Vlieses in Worten, für die Auskunft über das Tier.</summary>
     public static string Describe(double length) => DaysLeft(length) is > 0 and var days

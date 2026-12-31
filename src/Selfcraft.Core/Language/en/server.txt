@@ -531,6 +531,8 @@ Das unterste Magazin bleibt.
 # {0} c.Progress * 100:0
 Das Volk sammelt Honig: der Korb ist zu {0} % voll.
 	The colony is gathering honey: the skep is {0}% full.
+Das Wasser wäscht den Schlick ab.
+	The water washes the mire off.
 Das Wetter folgt wieder dem Klima.
 	The weather follows the climate again.
 Das Wetter ist jetzt klar.
@@ -605,6 +607,8 @@ Den Ordner für die Kopie gibt es schon.
 	The folder for the copy already exists.
 Der Amboss ist leer.
 	The anvil is empty.
+Der Beutel saugt sich fest. Unter Wasser geht dir jetzt eine Weile die Luft nicht aus.
+	The bag latches on. For a while you will not run out of air under water.
 Der Boden ist zu weich.
 	The ground is too soft.
 Der Dampfhammer braucht über dem Amboss zwei freie Blöcke.
@@ -910,6 +914,8 @@ Du frierst und wachst auf.
 # {0} danger
 Du kannst nicht schlafen, {0} ist in der Nähe.
 	You cannot sleep: {0} is nearby.
+Du riechst nach Schlick. Monster bemerken dich erst aus der Nähe.
+	You smell of mire. Monsters notice you only from close by.
 Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feiner und weiter.
 	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
 Dunst
@@ -1008,6 +1014,10 @@ Einstellungen des Servers. Zeilen mit // sind Erklärungen. Nach dem Ändern spe
 	Settings of the server. Lines with // are explanations. Save after changing and restart the server.
 Eis bricht
 	ice breaks
+Eisbär faucht drohend
+	Polar bear hisses a threat
+Eisbär schnaubt
+	Polar bear chuffs
 Elektrowerkzeug
 	power tool
 Ende-Taste
@@ -1142,6 +1152,8 @@ etwas atmet am Wasser
 	something breathes by the water
 etwas beißt zu
 	something bites
+etwas gräbt im Sand
+	something digs in the sand
 etwas quiekt
 	something squeals
 etwas springt aus dem Wasser
@@ -1287,6 +1299,8 @@ Friedlich: Sie greifen nur an, wenn du sie reizt. Keine Monster: Dann gibt es nu
 	Peaceful: they only attack if you provoke them. No monsters: then there are only peaceful animals.
 friert
 	cold
+friert und legt nicht
+	too cold to lay
 Frosch quakt
 	frog croaks
 Frosch springt ins Wasser
@@ -1433,6 +1447,8 @@ Grollen in der Ferne
 	rumbling far away
 groß
 	large
+Größe der Landschaften
+	Landscape size
 Größe der Oberfläche
 	Interface size
 Größe des Fadenkreuzes
@@ -1475,6 +1491,8 @@ heute schon gemolken
 	already milked today
 Hier geht die Schiene nicht weiter: Sie braucht Platz und alle vier Blöcke eine Wand dahinter.
 	The rail cannot go on here: it needs room, and a wall behind it every four blocks.
+Hier hat ein Baum keinen Platz.
+	There is no room for a tree here.
 Hier ist kein Platz mehr.
 	There is no room left here.
 Hier ist kein Platz zum Aufstehen.
@@ -1523,6 +1541,11 @@ Hoch
 	High
 Hochrechnen
 	Upscaling
+# {0} depth
+Hohl, etwa {0} Blöcke tief.
+	Hollow, about {0} blocks deep.
+Hohl, gleich hinter diesem Block.
+	Hollow, right behind this block.
 Holzgetriebe knarrt
 	wooden gears creak
 Holztafel mit Datum, Uhrzeit, Wetter, Raum und Temperaturen. Ist sie aus, erscheint nur noch die Warnung, wenn du auskühlst.
@@ -2271,6 +2294,8 @@ Nichts gefunden.
 	Nothing found.
 nichts geht verloren
 	lose nothing
+Nichts zu hören.
+	Nothing to hear.
 nie
 	never
 Niedrig
@@ -2316,6 +2341,8 @@ nur Inseln
 	islands only
 nur neu
 	new worlds only
+Nur Stein klingt.
+	Only stone rings.
 Nur Weibchen geben Milch.
 	Only females give milk.
 # {0} ItemRegistry.Get((ushort)c.Setting).Name
@@ -2359,6 +2386,10 @@ Ordner der Welt, von diesem Ordner aus.
 # {0} pack.Key, {1} hook, {2} e.Message
 Paket {0}: {1} ist gescheitert: {2}
 	Pack {0}: {1} failed: {2}
+Pandabär bellt drohend
+	Panda barks a threat
+Pandabär blökt
+	Panda bleats
 Password muss in Anführungszeichen stehen.
 	Password must be in quotation marks.
 Passwort fehlt
@@ -2533,6 +2564,10 @@ Schwanken im Rausch
 	Drunken sway
 schwarz-weiß
 	black and white
+Schwarzbär grunzt
+	Black bear grunts
+Schwarzbär klappert mit den Zähnen
+	Black bear clacks its teeth
 Schwein
 	pig
 schwere Schritte
@@ -2565,6 +2600,8 @@ sehr oft
 	very often
 sehr selten
 	very rarely
+sehr viele
+	very many
 sehr weich
 	very soft
 # {0} e.Message
@@ -2664,6 +2701,8 @@ So viele Lampen von Booten und Grubenloks beleuchten zugleich Wasser und Land, d
 	How many lamps on boats and mine locomotives light up water and land at the same time, the nearest first.
 So viele Leben hat jeder. Nach dem letzten stehst du nicht mehr auf.
 	How many lives everyone has. After the last one you do not get up again.
+So viele Monster sind höchstens zugleich um dich herum.
+	At most this many monsters are around you at once.
 So viele Sicherungen der Welt bleiben, und so oft (Minuten) kommt eine dazu. 0 Minuten: nur beim Start des Servers.
 	How many backups of the world are kept, and how often (minutes) a new one is made. 0 minutes: only when the server starts.
 So viele Spieler passen zugleich hinein.
@@ -2682,6 +2721,10 @@ So weit verstreut wachst du auf, solange du kein Bett hast.
 	How far apart you wake up as long as you have no bed.
 Solange du sie hältst, zielt alles auf den Mauszeiger.
 	While you hold it, everything aims at the mouse cursor.
+Sonnenbär brüllt heiser
+	Sun bear roars hoarsely
+Sonnenbär summt
+	Sun bear hums
 Sonnenglanz
 	Sun glitter
 Sonnenstrahlen
@@ -2779,10 +2822,12 @@ Stromschnelle rauscht
 	rapids rush
 Sturm
 	gale
-Stärke der Angriffe
-	Attack strength
 Stärke der Farbhilfe
 	Color assist strength
+Stärke der Monster
+	Monster strength
+Stärke der Tiere
+	Animal strength
 # {0} e.Message
 Suche nach Startstellen abgebrochen: {0}
 	Search for starting places aborted: {0!}
@@ -2850,6 +2895,8 @@ Tiere, Karren und Boote
 	Animals, carts and boats
 Ton wird geformt
 	clay is shaped
+Ton zerspringt
+	clay shatters
 Tonformen von selbst
 	Automatic clay forming
 Topf A
@@ -2959,6 +3006,8 @@ Vibration
 	=
 viel Land
 	much land
+viele
+	many
 Vintage
 	=
 visitor, limited, player, moderator oder admin
@@ -2973,6 +3022,8 @@ Voll: Fertiges und Späne herausnehmen
 	Full: take out finished pieces and shavings
 Vollbild
 	Fullscreen
+Voller Klang: massiver Fels.
+	A full ring: solid rock.
 vom Blitz erschlagen
 	killed by lightning
 vom Hagel erschlagen
@@ -3142,6 +3193,8 @@ Wen?
 	Whom?
 wenig Land
 	little land
+wenige
+	few
 Werkstücke am Boden
 	Workpieces on the ground
 Werkzeugmaschine ist fertig
@@ -3168,8 +3221,10 @@ Wie groß das Fadenkreuz und die Striche beim Zielen sind.
 	How large the crosshair and the aiming lines are.
 Wie groß Länder und Meere ausfallen.
 	How large lands and seas turn out.
-Wie hart Tiere und Monster zuschlagen.
-	How hard animals and monsters hit.
+Wie hart Monster zuschlagen.
+	How hard monsters hit.
+Wie hart Raubtiere und wehrhafte Tiere zuschlagen.
+	How hard predators and animals that fight back hit.
 wie im Spiel
 	as in the game
 wie immer
@@ -3218,6 +3273,8 @@ Wie weit die Farben verschoben werden.
 	How far the colors are shifted.
 Wie weit du nach oben und unten siehst. Ein weites Sichtfeld zeigt mehr und wirkt schneller, am Rand verzerrt es.
 	How far up and down you can see. A wide field of view shows more and feels faster, but distorts at the edges.
+Wie weit sich Tafelberge, Schluchten, Ebenen und Sümpfe erstrecken.
+	How far mesas, canyons, plains and marshes stretch.
 # {0} e.Message
 Wiederherstellen fehlgeschlagen: {0}
 	Restoring failed: {0}
@@ -3261,6 +3318,8 @@ Wölfe heulen
 	wolves howl
 Xbox
 	=
+Zahl der Monster
+	Number of monsters
 Zahnräder laufen
 	gears turn
 Zeiger rastet ein
@@ -3540,6 +3599,15 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)
 {0} mit zwei Jungen.
 	{0} with two cubs.
+# {0} count, {1} blocks, {2} side
+{0} Monster, das nächste {1} Blöcke entfernt, Richtung {2}.
+	{0} monsters, the nearest {1} blocks away, towards {2}.
+# {0} count, {1} blocks
+{0} Monster, das nächste {1} Blöcke entfernt, unter dir.
+	{0} monsters, the nearest {1} blocks away, below you.
+# {0} count, {1} blocks
+{0} Monster, das nächste {1} Blöcke entfernt, über dir.
+	{0} monsters, the nearest {1} blocks away, above you.
 # {0} state, {1} name, {2} seconds / 60, {3} seconds % 60:00, {4} water
 {0} Nächster Liter {1} in {2}:{3} Minuten.{4}
 	{0} Next liter of {1} in {2}:{3} minutes.{4}
@@ -3603,7 +3671,7 @@ Zwischen den Walzen liegt schon etwas.
 # {0} f.Width, {1} f.Rows
 {0} × {1} Felder, dahinter steht etwas im Weg
 	{0} × {1} plots, something is in the way beyond that
-# {0} Chickens.Name(b.Variant), {1} b.Generation, {2} Remains.NutritionName(e.Nutrition)
+# {0} Breeds.Name(e.Kind, e.Breed, b.Variant), {1} b.Generation, {2} Remains.NutritionName(e.Nutrition)
 {0}, Generation {1}, {2}
 	{0}, generation {1}, {2}
 # {0} Steam.PressureText(c.Timer)

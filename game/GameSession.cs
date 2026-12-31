@@ -823,6 +823,7 @@ public partial class GameSession : Node3D
                 if (sound.Sound == Sound.SeaBreath) _particles.OnSeaBreath(sound.Position);
                 if (sound.Sound == Sound.InkPuff) _particles.OnInk(sound.Position);
                 if (sound.Sound == Sound.HulkQuake) _particles.OnQuake(sound.Position);
+                if (sound.Sound is >= Sound.TongueLash and <= Sound.UrnCrack) _particles.OnMonsterSound(sound.Sound, sound.Position); // ParticleRenderer.NewMonsters.cs
                 if (sound.Sound == Sound.ThornSpit) _particles.OnThornHusks(sound.Position, 10);
                 if (sound.Sound == Sound.HissLong) _particles.OnQuenched(sound.Position, sound.Gain); // ParticleRenderer.Quench.cs
                 break;
@@ -1075,6 +1076,7 @@ public partial class GameSession : Node3D
                         _hud.SetLookAt(remains, null, Selfcraft.Core.Items.BlockInfo.ButcherNeed(_client.Inventory.SelectedStack.Id));
                     else _hud.SetLookAt(remains, state: butchered ? "Ausgenommen" : "");
                 }
+                else if (Selfcraft.Core.Entities.NewMonsters.Disguised(e.Kind, e.Mood)) _hud.SetLookAt(null);
                 else
                 {
                     var creature = Selfcraft.Core.Entities.Creatures.Get(e.Kind);

@@ -114,6 +114,12 @@ public sealed class FarTile(FarKey key)
     public readonly byte[] Under = new byte[N];
 
     /// <summary>
+    /// Ist diese Krone aus festem Stoff (<see cref="Leaves"/>): ein Felsbogen, eine Brücke, ein Dach? Dann ist <see cref="Flank"/> der Block an ihren Seiten und von unten, und
+    /// auf ihr liegt Schnee wie auf dem Boden.
+    /// </summary>
+    public static bool IsSolid(ushort leaves) => leaves != 0 && Maps.MapGround.SeenAs(leaves) == Maps.MapGround.Seen.Solid;
+
+    /// <summary>
     /// Stamm einer Zelle bis zur Stufe <see cref="WoodUntil"/>, höchstens einer: sein Block (0 ohne) und seine Säule (<see cref="StemOf"/>). Er steht von
     /// <c>Ground + 1</c> bis <c>Ground + Under</c>.
     /// </summary>
