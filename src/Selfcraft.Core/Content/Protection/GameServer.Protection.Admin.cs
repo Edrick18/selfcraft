@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Server;
 public sealed partial class GameServer
 {
     private const string ProtectionHelp =
-        "Schutz und Mehrspieler: /land, /bre, /gruppe, /g <Text>; ab Moderator: /kick, /ban, /unban, /whitelist; Verwalter: /op, /deop, /spieler <Name> rolle <Rolle>, /pvp an|aus, /name frei <Spieler>";
+        "Schutz und Mehrspieler: /land, /bre, /gruppe, /g <Text>, /pm <Name> <Text>, /r <Text>, /geste <Name>, /marker; ab Moderator: /kick, /ban, /unban, /whitelist; Verwalter: /op, /deop, /spieler <Name> rolle <Rolle>, /pvp an|aus, /name frei <Spieler>";
 
     private static bool IsProtectionCommand(string cmd) => cmd is "land" or "bre" or "gbre" or "gruppe" or "group" or "g" or "gc" or "kick" or "ban" or "unban"
         or "banlist" or "sperrliste" or "whitelist" or "gästeliste" or "gaesteliste" or "op" or "deop" or "spieler" or "player" or "name" or "pvp";
@@ -69,7 +69,7 @@ public sealed partial class GameServer
         _ => null,
     };
 
-    private static string RoleName(PlayerRole role) => role switch
+    public static string RoleName(PlayerRole role) => role switch
     {
         PlayerRole.Visitor => "Besucher",
         PlayerRole.Limited => "eingeschränkter Spieler",

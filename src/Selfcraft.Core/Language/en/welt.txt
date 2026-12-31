@@ -27,6 +27,8 @@ Abdichten
 	Sealing
 Abendherde
 	Evening herd
+Abgebaute Blöcke
+	Blocks broken
 Abgebrannte Fackel
 	Burnt-out torch
 Abgebrochener Ast
@@ -382,6 +384,8 @@ auf die
 # {0} trees
 auf liegenden Stämmen von {0}
 	on fallen logs of {0}
+Auf Schienen
+	By rail
 Aufgerolltes Seil
 	Coil of rope
 Aufgeschichtete Schädel
@@ -1200,6 +1204,8 @@ Elritze
 	Minnow
 Ente
 	Duck
+Epochen
+	Epochs
 Erdbeeren
 	Strawberries
 Erdbeerpflanze
@@ -1229,6 +1235,10 @@ Erhitzen
 	Heat
 Erkaltete Feuerschale
 	Cold brazier
+Erlegte Monster
+	Monsters killed
+Erlegte Tiere
+	Animals killed
 Erloschene Feuerstelle
 	Dead campfire
 Ernte
@@ -1545,16 +1555,24 @@ Gebüsch
 	Shrub
 gedreht oder gepresst
 	turned or pressed
+Geerntete Pflanzen
+	Plants harvested
 Gefahr
 	Danger
+Gefangene Fische
+	Fish caught
 Gefelderter Grüntäubling
 	Green-cracking russula
+Geflogen
+	Flown
 Gefriertruhe
 	Freezer
 Gefriertruhe (kühlt)
 	Freezer (cooling)
 gefräst
 	milled
+Gegangen
+	Walked
 Gegenüber fehlt die zweite Schiene
 	The second rail is missing on the opposite side
 Gehäuse treiben
@@ -1590,14 +1608,20 @@ Gepflanzter Eichensamen
 	Planted acorn
 Geradeaus
 	Straight ahead
+Gerannt
+	Sprinted
 Gerippe auf dem Strohlager
 	Skeleton on a straw bed
 Gerissenes Förderband
 	Torn conveyor belt
+Geritten
+	Ridden
 Geröll aus grünem Marmor
 	Green marble rubble
 Geröll aus rotem Marmor
 	Red marble rubble
+Geschlichen
+	Sneaked
 geschmiedet
 	forged
 Geschnittene Teichbinse
@@ -1608,11 +1632,15 @@ Geschnittenes Gras
 	Cut grass
 Geschriebenes
 	Writing
+Geschwommen
+	Swum
 geschwärzten Brettern
 	blackened plank
 # {0} logName
 Geschälter {0}
 	Stripped {0}
+Gesetzte Blöcke
+	Blocks placed
 Gesprungene Glocke
 	Cracked bell
 Gestampfte Erde
@@ -2012,6 +2040,8 @@ Herd
 	Stove
 Herd mit Bratenwender
 	Spit stove
+Hergestellte Dinge
+	Things crafted
 Hering
 	Herring
 Herrschaftstisch
@@ -2144,6 +2174,8 @@ Igelstachelbart
 # {0} Rotors.StageNames[s.Level], {1} Rotors.StagePlanks[s.Level]
 Im Bau: als Nächstes {0} mit {1} Brettern
 	Under construction: next {0} with {1} planks
+Im Boot
+	By boat
 im Grasboden unter freiem Himmel
 	in grassy soil under the open sky
 # {0} Text(t.Damage, t.Blow.Level, DamageTypes.Of(t))
@@ -2189,10 +2221,14 @@ Isoliertes Kabel
 	Insulated cable
 ist
 	here
+ja
+	Yes
 Januar
 	January
 jemand in der Nähe ist
 	someone is nearby
+Jubeln
+	Cheer
 Juli
 	July
 jung
@@ -2424,6 +2460,8 @@ Klappsonnenuhr
 	Folding sundial
 Klares Glas in Bleiruten mit einem Holzrahmen. Mehrere nebeneinander und übereinander teilen sich den Rahmen. Lässt Tageslicht durch und schließt einen Raum ab
 	Clear glass in lead cames with a wooden frame. Several next to and above each other share the frame. Lets daylight through and closes a room
+Klatschen
+	Clap
 Kleiderstapel
 	Stack of clothes
 Kleiderständer
@@ -2504,6 +2542,8 @@ Konstruktionsblock
 	Construction block
 Kopfschicht
 	Header course
+Kopfschütteln
+	Shake head
 Korallen-Bruchstein
 	Coral cobblestone
 Korallenfels, altrosa
@@ -2619,6 +2659,8 @@ Labyrinth
 	Maze
 Labyrinth, klein
 	Maze, small
+Lachen
+	Laugh
 Lachs
 	Salmon
 Laderaum
@@ -3033,6 +3075,8 @@ Nadel
 	Pin
 Nadelbäumen
 	conifers
+nein
+	No
 Netz
 	Net
 Nicht angeschlossen
@@ -3041,6 +3085,8 @@ nicht angeschlossen
 	not connected
 Nickel
 	=
+Nicken
+	Nod
 Niltilapia
 	Nile tilapia
 noch 1 Tag
@@ -3049,6 +3095,8 @@ noch ein Schub
 	1 more flush
 Noch größer als der Arapaima und selten; eine schwache Schnur hält ihn nicht.
 	Even bigger than the arapaima, and rare; a weak line will not hold it.
+noch nicht
+	not yet
 # {0} info.Left
 noch {0} Schübe
 	{0} more {0?flush|flushes}
@@ -3908,6 +3956,8 @@ Schuhhaufen
 	Pile of shoes
 schulterlang
 	shoulder-length
+Schulterzucken
+	Shrug
 Schuppiger Porling
 	Dryad's saddle
 Schusswaffen
@@ -4123,6 +4173,10 @@ Spiegellampe
 	Mirror lamp
 Spielfeld
 	Game board
+Spieltage
+	Game days
+Spielzeit
+	Time played
 Spießhirschkitz
 	Brocket fawn
 Spießhirschkuh
@@ -4446,6 +4500,8 @@ Tischkoralle
 	Table coral
 Tod
 	Death
+Tode
+	Deaths
 Ton
 	Clay
 Tonpferd
@@ -4617,6 +4673,8 @@ uralten Brettern
 	very aged plank
 Ventil offen
 	valve open
+Verbeugen
+	Bow
 Verbogenes Metallregal
 	Bent metal shelf
 Verdichtete Erde
@@ -4971,6 +5029,8 @@ Winkelgetriebe
 # {0} PowerNet.DirName(a), {1} PowerNet.DirName(b)
 Winkelgetriebe ({0}–{1})
 	Angled gear ({0}–{1})
+Winken
+	Wave
 Winter
 	=
 Winterdorf
@@ -5049,6 +5109,8 @@ zehrt 30 % weniger vom Boden
 	takes 30% less from the soil
 Zeichengerät
 	Drafting tools
+Zeigen
+	Point
 zeigt
 	on the clock
 Zeit der Mechanik
@@ -5191,6 +5253,8 @@ Zuhause
 	Home
 Zunderschwamm
 	Tinder fungus
+Zurückgelegt
+	Distance covered
 Zusammengekauertes Gerippe
 	Curled-up skeleton
 Zuschlag
@@ -5346,6 +5410,9 @@ Zündhütchen setzen
 # {0} n
 {0} Luppen
 	{0} blooms
+# {0} minutes
+{0} Min.
+	{0} min
 # {0} kind.Name
 {0} mit erloschener Fackel
 	{0} with burnt-out torch
@@ -5376,6 +5443,9 @@ Zündhütchen setzen
 # {0} n
 {0} Segelsätzen
 	{0} sail sets
+# {0} minutes / 60:N0, {1} minutes % 60
+{0} Std. {1} Min.
+	{0} h {1} min
 # {0} gaps.Lids
 {0} Steinsargdeckel
 	{0} stone coffin lids
@@ -5421,6 +5491,9 @@ Zündhütchen setzen
 # {0} f.Width, {1} f.Rows
 {0} × {1} Felder
 	{0} × {1} plots
+# {0} day, {1} Duration(mark.Seconds)
+{0}, nach {1}
+	{0}, after {1}
 # {0} Kind(At(ShroomLogs.SpawnSlot))
 {0}, noch nicht versiegelt
 	{0}, not sealed yet
@@ -5433,6 +5506,9 @@ Zündhütchen setzen
 # {0} v.Tenths / 10, {1} v.Tenths % 10
 {0},{1} l im Tank
 	{0}.{1} l in the tank
+# {0} then.DayOfMonth, {1} then.MonthName, {2} then.Year
+{0}. {1}, Jahr {2}
+	{1} {0}, Year {2}
 # {0} k.Name
 {0}: braucht zwei freie Blöcke übereinander auf festem Boden.
 	{0}: needs two free blocks, one above the other, on solid ground.
@@ -5507,6 +5583,8 @@ Zündhütchen setzen
 	Jack-o'-lantern
 Öllampe
 	Oil lamp
+Überblick
+	Overview
 Überlappende Dachziegel als ganzer Block: vier Ziegel derselben Farbe geben zwei. Auch als Treppe und Halbblock
 	Overlapping roof tiles as a full block: four tiles of the same colour give two. Also as stairs and slab
 Überlappende Schindeln aus Kupferblech als ganzer Block: drei Bleche und ein Hammer geben vier. Auch als Treppe und Halbblock

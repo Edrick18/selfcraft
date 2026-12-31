@@ -84,9 +84,11 @@ public partial class MarkWindow : PanelContainer
         _pin.Toggled += on => Set(Draft with { Pinned = on });
         box.AddChild(_pin);
 
+        BuildSharing(box); // MarkWindow.Sharing.cs
+        _pin.Visible = Draft.Id >= 0; // anheften kann man nur eigene
         var last = new HBoxContainer();
         box.AddChild(last);
-        if (!_new) last.AddChild(Act("Löschen", () => Deleted?.Invoke()));
+        if (!_new) last.AddChild(Act(Draft.Id < 0 ? "Für alle löschen" : "Löschen", () => Deleted?.Invoke()));
         last.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         last.AddChild(Act("Abbrechen", () => Dismissed?.Invoke()));
         last.AddChild(Act("Fertig", Finish));

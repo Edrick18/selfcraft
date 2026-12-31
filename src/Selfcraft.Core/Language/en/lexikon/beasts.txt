@@ -83,6 +83,10 @@ Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als
 	The sun bear is the smallest bear. It flees early, and if you stay closer than {0} blocks, it fights back.
 Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe.
 	You sew fur armour from their pelts just as from the other bear pelts. They do not hibernate.
+Offen liegender Honig lockt jeden Bären, auch einen satten: Honigwaben und Eimer mit Honig am Boden. Vom Eimer bleibt nur der leere liegen.
+	Honey lying in the open lures every bear, even a full one: honeycombs and buckets of honey on the ground. Of the bucket, only the empty one is left.
+Räum Honig in eine Truhe oder hinter einen Zaun. Oder wirf eine Wabe weg: Solange der Bär frisst, ist er beschäftigt.
+	Put honey in a chest or behind a fence. Or throw a comb away from you: While the bear eats, it is busy.
 Mütter und Winter
 	Mothers and winter
 # {0} brown.YoungRange:0, {1} polar.YoungRange:0, {2} Temper.YoungClear:0

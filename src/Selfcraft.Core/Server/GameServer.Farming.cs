@@ -132,7 +132,8 @@ public sealed partial class GameServer
         // Vintage Story: Hühner fressen nicht aus der Hand, sondern aus dem Futtertrog oder Körner vom Boden.
         string state = $"{Chickens.Name(b.Variant)}, Generation {b.Generation}, {Remains.NutritionName(e.Nutrition)}";
         if (Chickens.IsAdult(b.Variant) && !Chickens.IsMale(b.Variant))
-            state += b.Portions >= Chickens.PortionsToLay ? ", satt genug zum Legen" : ", hungrig";
+            state += Content.Animals.Fodder.LayRest(e.Nutrition) is null ? ", zu schwach zum Legen" : b.Portions >= Chickens.PortionsToLay ? ", satt genug zum Legen" : ", hungrig";
+        if (WastesAway(e, b)) state += ", magert ab";
         s.Conn.Send(new ChatMsg(ChatKind.Reply, state + "."));
     }
 
@@ -302,11 +303,10 @@ public sealed partial class GameServer
     {
         TickCare(e, def, b); // Wunden, Geweih (Content/Animals)
         double now = GameHours;
-        double daysPerTick = Dt * _calendar.DaysPerSecond * _worked, hoursPerTick = daysPerTick * 24;
+        double daysPerTick = Dt * _calendar.DaysPerSecond * _worked;
 
-        // Gewicht (Vintage Story): langsam von selbst, schnell, wenn es in der letzten Woche gefressen hat
-        double gain = 0.001 + (b.EatAt > 0 && now - b.EatAt < 24 * 7 && b.Tame ? 0.05 : 0);
-        if (e.Nutrition < 1) SetNutrition(e, e.Nutrition + 2 * gain * hoursPerTick);
+        // Gewicht (Vintage Story): langsam von selbst, schnell, wenn es in der letzten Woche gefressen hat; ungefüttert zehrt der Frost (Content/Animals/GameServer.Winter.cs)
+        Weigh(e, def, b);
 
         if (b.Tame && (b.ManureTimer -= Dt) <= 0)
         {
@@ -358,7 +358,7 @@ public sealed partial class GameServer
         }
 
         // Fressen: Körner vom Boden (10 Blöcke), sonst aus dem Trog (48 Blöcke)
-        if (b.Portions < Chickens.MaxPortions && now >= b.EatAt)
+        if (now >= b.EatAt && (b.Portions < Chickens.MaxPortions || WantsFodder(e, b)))
         {
             if (LooseFood(b, pos, id => Farming.IsFeedFor(def.Kind, id), usesTrough: true) is { } grain)
             {
@@ -378,6 +378,7 @@ public sealed partial class GameServer
                 {
                     EatFromTrough(trough, def.Kind);
                     Ate(b, now);
+                    b.LastTrough = trough.Pos;
                     return null;
                 }
                 return trough.Pos.Center;
@@ -388,7 +389,7 @@ public sealed partial class GameServer
         if (!hen) return null;
 
         // Legen: mit genug Futter ins Nest (42 Blöcke); findet sie keins, manchmal auf den Boden
-        if (b.Portions >= Chickens.PortionsToLay && now >= b.LayAt)
+        if (b.Portions >= Chickens.PortionsToLay && now >= b.LayAt && Content.Animals.Fodder.LayRest(e.Nutrition) is { } rest)
         {
             BlockContainer? nest = b.Target is { } t && ContainerAt(t) is { Kind: ContainerKind.Henbox } tn && NestFree(tn) ? tn : null;
             if (nest is null)
@@ -406,7 +407,7 @@ public sealed partial class GameServer
                     SpawnDroppedItem(pos + new Vec3d(0, 0.3, 0), new ItemStack(ItemIds.Egg, 1), RandomToss(0.5), 0.5);
                     PayForEgg(b);
                 }
-                b.LayAt = now + Chickens.LayCooldownMin + _rng.NextDouble() * (Chickens.LayCooldownMax - Chickens.LayCooldownMin);
+                b.LayAt = now + rest * (Chickens.LayCooldownMin + _rng.NextDouble() * (Chickens.LayCooldownMax - Chickens.LayCooldownMin));
                 return null;
             }
             if (HorizontalDistance(nest.Pos.Center, pos) < 1.2)
@@ -418,14 +419,14 @@ public sealed partial class GameServer
                     LayEgg(e, b, nest);
                     b.Target = null;
                     b.SitSeconds = 0;
-                    b.LayAt = now + Chickens.LayCooldownMin + _rng.NextDouble() * (Chickens.LayCooldownMax - Chickens.LayCooldownMin);
+                    b.LayAt = now + rest * (Chickens.LayCooldownMin + _rng.NextDouble() * (Chickens.LayCooldownMax - Chickens.LayCooldownMin));
                 }
             }
             return nest.Pos.Center;
         }
 
         // Brüten anfangen: ein volles Nest mit befruchteten Eiern, auf dem noch keine sitzt
-        if (b.Portions >= 1 && b.SitUntil < now - 2 && _tickCount % TicksPerSecond == e.Id % TicksPerSecond
+        if (b.Portions >= 1 && Content.Animals.Fodder.Breeds(e.Nutrition) && b.SitUntil < now - 2 && _tickCount % TicksPerSecond == e.Id % TicksPerSecond
             && NearestContainer(ContainerKind.Henbox, pos, Chickens.NestRange,
                 c => NestBroody(c) && (c.Setting2 == 0 || _entities.Get(c.Setting2) is not { Removed: false } sitter || sitter.Brain?.SitUntil < now)) is { } broody)
         {
@@ -439,6 +440,7 @@ public sealed partial class GameServer
 
     private void Ate(CreatureBrain b, double now)
     {
+        b.LastAte = now;
         b.Portions = System.Math.Min(Chickens.MaxPortions, b.Portions + 1);
         b.EatAt = now + Chickens.EatCooldownMin + _rng.NextDouble() * (Chickens.EatCooldownMax - Chickens.EatCooldownMin);
         b.Tame = true; // gefütterte Tiere bleiben (verschwinden nicht mehr, vorläufig)
@@ -589,6 +591,7 @@ public sealed partial class GameServer
             HerdId = e.Brain?.HerdId ?? 0, PregnantUntil = e.Brain?.PregnantUntil ?? 0, BreedAt = e.Brain?.BreedAt ?? 0,
             LastBirth = e.Brain is { LastBirth: > -1e8 } lb ? lb.LastBirth : null,
             LastMilked = e.Brain is { LastMilked: > -1e8 } lm ? lm.LastMilked : null,
+            LastAte = e.Brain is { LastAte: > -1e8 } la ? la.LastAte : null, WeighedAt = e.Brain?.WeighedAt, LastTrough = e.Brain?.LastTrough is { } lt ? [lt.X, lt.Y, lt.Z] : null,
             Loot = e.Loot?.Slots.Concat(e.Loot.Spill ?? []).Select(x => new SavedContainer.SavedStack { Id = x.IsEmpty ? (ushort)0 : x.Id, Count = x.Count, Data = x.Data, Extra = x.Extra, Hue = x.Hue }).ToList(),
             Boat = SaveBoat(e),
             Wagon = SaveWagon(e),
@@ -664,6 +667,7 @@ public sealed partial class GameServer
             b.BreedAt = a.BreedAt;
             if (a.LastBirth is { } birth) b.LastBirth = birth;
             if (a.LastMilked is { } milked) b.LastMilked = milked;
+            LoadFodder(b, a);
             if (Livestock.IsYoung(b.Variant) && Livestock.Of(kind) is { } young) e.Health = System.Math.Min(e.Health, young.BabyHealth);
             if (b.HerdId >= _nextHerd) _nextHerd = b.HerdId + 1;
             e.Harnessed = a.Harnessed;

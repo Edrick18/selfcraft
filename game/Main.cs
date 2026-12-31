@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -7,6 +8,7 @@ using Selfcraft.Core.Client;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
+using Selfcraft.Game.Pad;
 using Selfcraft.Game.Ui;
 
 namespace Selfcraft.Game;
@@ -33,6 +35,13 @@ public partial class Main : Node
 
     public static int NetworkPort { get; private set; } = Protocol.DefaultPort;
 
+    /// <summary>Legt einen Ordner in den Papierkorb. Der Probelauf setzt eine Attrappe: Er wirft nichts in den Papierkorb des Nutzers.</summary>
+    public static Func<string, Error> Trash { get; private set; } = path => OS.MoveToTrash(path);
+    /// <summary>Wo eine geöffnete Welt auf Fragen aus dem Heimnetz hört, und wohin die Suche ruft. Der Probelauf ruft nichts ins Heimnetz.</summary>
+    public static int BeaconPort { get; private set; } = LanSearch.Port;
+
+    public static Func<IReadOnlyList<IPEndPoint>> LanTargets { get; set; } = () => LanSearch.Everywhere();
+
     public GameSession? Session => _session;
 
     /// <summary>Das Hauptmenü, solange keine Welt läuft.</summary>
@@ -43,10 +52,14 @@ public partial class Main : Node
         // Im Programm stehen alle Texte deutsch, auch auf einem englischen Rechner; ins Englische bringt sie erst Lang.Say, Zahlen eingeschlossen
         CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         GetWindow().Title = "Selfcraft"; // sonst hängt Godot „(DEBUG)“ an
+        ProcessMode = ProcessModeEnum.Always; // Einstellungen, Vollbild und Bildschirmfoto gehen auch in der Pause
+        GetTree().AutoAcceptQuit = false; // das Fenster schließt erst, wenn die Welt gespeichert ist (_Notification)
         AddChild(new Touch()); // Bedienklänge, vor allen Fenstern: So hört sie jeden Knopf kommen
         _ = UiFont.Prepare(); // dauert etwa 0,1 s und läuft neben dem Start her
         Selfcraft.Core.Client.KeyTexts.Layout = KeyMap.Label; // Tastennamen wie auf der Tastatur des Spielers
         _ = GameSettings.Binds; // und die Belegungen, die auch das Lexikon nennt
+        _ = GameSettings.PadBinds;
+        AddChild(new PadDriver(this)); // Gamepad (game/pad/)
         // Probelauf: Godot ... -- --probe=<Ordner für Fotos und Testwelt> [--join=host:port]
         string? probeDir = null, join = null, only = null;
         foreach (var arg in OS.GetCmdlineUserArgs())
@@ -62,6 +75,8 @@ public partial class Main : Node
             MouseCapture.Virtual = true;
             // und er öffnet nichts nach außen: Router-Attrappe (Probe.Together.cs), nur 127.0.0.1
             (Router, NetworkAddress, NetworkPort) = (() => new Probe.PretendRouter(), IPAddress.Loopback, 0);
+            Trash = Probe.PretendTrash; // Probe.Safety.cs
+            (BeaconPort, LanTargets) = (0, () => []);
             DisplayServer.WindowSetFlag(DisplayServer.WindowFlags.NoFocus, true);
             MoveToSecondScreen();
             _savesOverride = Path.Combine(probeDir, "saves");
@@ -94,10 +109,14 @@ public partial class Main : Node
         GetViewport().SetInputAsHandled();
     }
 
+    private RealDelta _clock;
+
     public override void _Process(double delta)
     {
-        OptionApply.Step(GetWindow(), delta);
-        GameSettings.SaveOptions(delta);
+        double real = _clock.Of(delta);
+        OptionApply.Step(GetWindow(), real);
+        GameSettings.SaveOptions(real);
+        FinishJoin(); // Main.Join.cs
     }
 
     public override void _ExitTree() => GameSettings.SaveOptions(0, now: true);
@@ -148,12 +167,15 @@ public partial class Main : Node
                 Port = 0,
                 BindAddress = IPAddress.Loopback,
                 NetworkAddress = NetworkAddress,
+                BeaconPort = BeaconPort,
                 ViewDistance = ViewRange.Max, // jeder wählt selbst, wie weit er sieht
                 Admins = [playerName],
                 LocalPlayer = playerName, // wer die Welt führt, darf seinen Namen immer neu an sich binden
                 NaturalWeather = !probe,
                 ScatterSpawns = !probe,
                 Settings = settings,
+                Backups = GameSettings.Options.Int(GameOptions.Backups),
+                BackupInterval = TimeSpan.FromMinutes(GameSettings.Options[GameOptions.BackupEvery]),
             });
             server.Start();
             var client = GameClient.Connect("127.0.0.1", server.Port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look,
@@ -167,24 +189,6 @@ public partial class Main : Node
         }
     }
 
-    /// <summary>Tritt der Welt eines anderen bei. Verlangt sie ein Passwort, fragt das Menü danach.</summary>
-    public void Join(string host, int port, string playerName, string? password = null)
-    {
-        try
-        {
-            var client = GameClient.Connect(host, port, playerName, TimeSpan.FromSeconds(10), GameSettings.Look, password, Identity());
-            EnterWorld(client, null);
-        }
-        catch (JoinPasswordException e)
-        {
-            _menu?.ShowPassword(host, port, playerName, e.Missing ? "" : "Beitreten fehlgeschlagen: " + e.Message);
-        }
-        catch (Exception e)
-        {
-            _menu?.ShowMessage("Beitreten fehlgeschlagen: " + e.Message);
-        }
-    }
-
     private void EnterWorld(GameClient client, GameServer? server)
     {
         _menu?.QueueFree();
@@ -195,6 +199,8 @@ public partial class Main : Node
 
     public override void _Notification(int what)
     {
-        if (what == NotificationWMCloseRequest) _session?.Shutdown();
+        if (what != NotificationWMCloseRequest || _session?.MayLeave() == false || _menu?.Working == true) return;
+        _session?.Shutdown();
+        GetTree().Quit();
     }
 }

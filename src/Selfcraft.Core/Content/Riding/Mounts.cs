@@ -23,6 +23,9 @@ public enum Tack : ushort
     Lantern = 256,
 
     Design1 = 512, Design2 = 1024,
+
+    /// <summary>Das Zaumzeug hat eine Kandare (<see cref="Curbs"/>); steht immer zusammen mit <see cref="Bridle"/>.</summary>
+    Curb = 2048,
 }
 
 /// <summary>

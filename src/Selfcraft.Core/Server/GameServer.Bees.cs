@@ -70,8 +70,6 @@ public sealed partial class GameServer
         return $"Leerer Korb: Bienen haben ihn entdeckt ({flowers} Blumen), in etwa {BerryBushes.DaysText(days)} ziehen sie ein.";
     }
 
-    /// <summary>Wer ein Volk ausraubt, wird vielleicht gestochen.</summary>
-    private void DisturbBees(PlayerSession s, BlockPos home) => MaybeSting(s, home, Bees.StingChance);
 
     private void StungBy(PlayerSession s)
     {

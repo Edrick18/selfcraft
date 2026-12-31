@@ -417,7 +417,7 @@ public sealed partial class GameServer
     public int SpawnWildForTest(EntityKind kind, Vec3d at)
     {
         int id = -1;
-        RunOnTick(() => id = _entities.SpawnCreature(Creatures.Get(kind), at, 0, WildNutrition()).Id);
+        RunOnTick(() => id = _entities.SpawnCreature(Creatures.Get(kind), at, 0, WildNutrition(at)).Id);
         return id;
     }
 

@@ -26,6 +26,7 @@ public static partial class AnimalFigures
         Tack.Bags => BagsFigure(k.Kind, k.Variant, sturdy: false),
         Tack.Bags | Tack.SturdyBags => BagsFigure(k.Kind, k.Variant, sturdy: true),
         Tack.Bridle => MakeHalter(k.Kind, k.Variant, k.Kind == EntityKind.Deer ? Breeds.RedDeer : (byte)0, bridle: true)?.Figure,
+        Tack.Bridle | Tack.Curb => MakeHalter(k.Kind, k.Variant, k.Kind == EntityKind.Deer ? Breeds.RedDeer : (byte)0, bridle: true, curb: true)?.Figure,
         Tack.Pillion => PillionFigure(k.Kind, k.Variant, sturdy: false),
         Tack.Pillion | Tack.SturdyPillion => PillionFigure(k.Kind, k.Variant, sturdy: true),
         Tack.Lantern => LanternFor(k.Kind, k.Variant, World.Lamps.ByKey(World.LampKind.Lantern).First),

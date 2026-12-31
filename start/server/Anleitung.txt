@@ -1,0 +1,32 @@
+﻿Selfcraft-Server
+================
+
+Eine Welt, die läuft, ohne dass jemand darin spielt. Wer nur ab und zu mit Freunden spielt, braucht ihn nicht:
+Dafür genügt es, die eigene Welt im Spiel zu öffnen (Esc).
+
+Starten
+  1. "Server starten.cmd" doppelklicken. Beim ersten Mal legt er den Ordner "Daten" mit der Datei "serverconfig.json" an
+     und wartet.
+  2. Die Datei mit einem Texteditor öffnen. Darin stehen Name, Passwort, Spielerzahl und alle Regeln der Welt, jede mit
+     Erklärung. Ändern, speichern, dann im Fenster des Servers die Eingabetaste drücken.
+     Viele Regeln stehen fest, sobald es die Welt gibt; welche, steht dabei.
+  3. Fragt Windows nach der Firewall: Für das eigene Heimnetz reicht "Private Netzwerke".
+
+Beitreten
+  Im Spiel "Mehrspieler". Im Heimnetz steht die Welt dort von selbst in der Liste, sonst die Adresse des Rechners eingeben.
+  Vom selben Rechner aus: 127.0.0.1. Über das Internet ist eine Portweiterleitung (TCP 42424) im Router oder ein VPN nötig;
+  dann bitte ein Passwort setzen. Spiel und Server brauchen dieselbe Fassung.
+
+Bedienen
+  Befehle in das Fenster des Servers tippen: help zeigt alle, stop speichert und beendet.
+  Admin wird, wessen Name in "Admins" steht.
+
+Sichern und umziehen
+  Der Server sichert die Welt von selbst: bei jedem Start und dann alle 30 Minuten. Wie oft und wie viele Sicherungen
+  bleiben, steht in "serverconfig.json" (BackupMinutes, Backups). backup sichert sofort, backups zeigt alle mit ihrer Nummer.
+  Zurück auf einen früheren Stand: den Server mit stop beenden, dann hier in einer Eingabeaufforderung
+      "Server starten.cmd" --wiederherstellen <Nummer>
+  Der Stand von eben wird dabei selbst gesichert.
+  Die Sicherungen liegen auf derselben Platte. Gegen einen Plattenschaden hilft nur eine Kopie auf einer anderen.
+  Alles liegt im Ordner "Daten". Vor dem Kopieren den Server beenden. Für eine neue Fassung den Ordner in deren Ordner
+  "Server" legen.

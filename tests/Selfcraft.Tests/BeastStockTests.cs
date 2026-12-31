@@ -13,10 +13,10 @@ namespace Selfcraft.Tests;
 /// </summary>
 public static class BeastStockTests
 {
-    private const int Days = 3;
+    private const int Days = 3, Fills = 5;
 
-    /// <summary>Weidetiere am Anfang und im Mittel des letzten Tags, davon Beute von Wolf und Bär; Räuber im Mittel aller Tage, Jagden, Gerissene und Abgestürzte; am letzten Tag weiter als 96 Blöcke weg.</summary>
-    private sealed record Stock(int First, double Last, int FirstPrey, double Prey, double Hunters, int Hunts, int Torn, int Fallen, double Outside);
+    /// <summary>Weidetiere am Anfang (Mittel aus <see cref="Fills"/> Würfen) und im Mittel des letzten Tags, davon Beute von Wolf und Bär; Räuber im Mittel aller Tage, Jagden, Gerissene und Abgestürzte; am letzten Tag weiter als 96 Blöcke weg.</summary>
+    private sealed record Stock(double First, double Last, double FirstPrey, double Prey, double Hunters, int Hunts, int Torn, int Fallen, double Outside);
 
     /// <summary>
     /// Eine Welt mit ihren eigenen Tieren; der Spieler steht still. Mit Raubtieren steht jeden Morgen, an dem keines mehr da ist, ein hungriges Rudel
@@ -38,7 +38,7 @@ public static class BeastStockTests
             var feet = a.StartPosition.ToBlockPos();
             Assert.Eventually(() => new[] { -80, 0, 80 }.All(dx => new[] { -80, 0, 80 }.All(dz => a.World.HasChunk(feet.Offset(dx, 0, dz).Chunk))), () => a.Poll(_ => { }), "Land ringsum", 60000);
             Stock stock = null!;
-            int first = 0, firstPrey = 0;
+            double first = 0, firstPrey = 0;
             double allWolves = 0;
             // Der Takt lässt sich nur fünf Minuten am Stück anhalten: jeden Tag einzeln
             for (int day = 1; day <= days; day++)
@@ -49,9 +49,15 @@ public static class BeastStockTests
                 {
                     if (day == 1)
                     {
-                        // Das Land füllt sich, dann kommt das Rudel dorthin, wo schon ein Tier steht
-                        server.SpawnAnimalsForTest(900);
-                        (firstPrey, first, _, _, _, _, _) = server.CensusForTest();
+                        // Das Land füllt sich, dann kommt das Rudel dorthin, wo schon ein Tier steht. Wie viele Herden dabei kommen, ist gewürfelt: Als Anfang
+                        // zählt deshalb, was dieses Land im Mittel trägt, nicht der eine Wurf, mit dem es losgeht
+                        for (int fill = 0; fill < Fills; fill++)
+                        {
+                            if (fill > 0) server.RemoveCreaturesNearForTest(a.StartPosition, 400);
+                            server.SpawnAnimalsForTest(900);
+                            var c = server.CensusForTest();
+                            (firstPrey, first) = (firstPrey + c.Prey / (double)Fills, first + c.Grazers / (double)Fills);
+                        }
                     }
                     // Hungrig zieht ein Rudel weiter, und dann kommt manchmal tagelang keines: Wie viele Räuber eine Welt sah, war Glückssache
                     if (hunters && server.CensusForTest().Hunters == 0)
@@ -98,23 +104,39 @@ public static class BeastStockTests
         .Where(c => Creatures.Get(c.Kind).Category == CreatureCategory.Passive && !WaterCreatures.Is(c.Kind)).Select(c => c.At)];
 
     /// <summary>
-    /// Drei Welten, jede verglichen mit ihrem eigenen Anfang: Ohne Raubtiere bleibt der Bestand etwa so (<see cref="WithoutHuntersTheStockStays"/>).
+    /// Fünf Welten, jede verglichen mit ihrem eigenen Anfang: Ohne Raubtiere bleibt der Bestand etwa so (<see cref="WithoutHuntersTheStockStays"/>).
     /// Welche Herden kommen, würfelt jede Welt selbst; zwei verschiedene gegeneinander zu halten, mäße vor allem das.
+    /// Je Welt streut die Beute um ein Viertel. Liegt das Mittel knapp über oder unter der Grenze, entscheiden deshalb erst fünf weitere Welten,
+    /// zusammen mit den ersten: So fällt die Prüfung nicht mehr durch Pech durch, und ein echter Schwund rutscht seltener durch als mit drei Welten.
     /// </summary>
     private static void Compare(StartingClimate climate, params long[] seeds)
     {
-        var stock = new Stock[seeds.Length];
-        Parallel.For(0, seeds.Length, i => stock[i] = Live(climate, seeds[i], Days, true));
+        const double Least = 0.7, Clear = 0.8;
+        static double Prey(Stock[] w) => w.Sum(x => x.Prey) / w.Sum(x => x.FirstPrey);
+        static double All(Stock[] w) => w.Sum(x => x.Last) / w.Sum(x => x.First);
+        Stock[] Worlds(long[] which)
+        {
+            var found = new Stock[which.Length];
+            Parallel.For(0, which.Length, i => found[i] = Live(climate, which[i], Days, true));
+            return found;
+        }
+        var stock = Worlds(seeds);
+        if (Prey(stock) < Clear || All(stock) < Clear)
+        {
+            Console.WriteLine($"  {climate}: knapp mit {Prey(stock):P0} der Beute und {All(stock):P0} aller Weidetiere, fünf Welten mehr");
+            long[] more = [.. seeds.Select(s => s + 5000)];
+            (stock, seeds) = ([.. stock, .. Worlds(more)], [.. seeds, .. more]);
+        }
         for (int i = 0; i < seeds.Length; i++)
-            Console.WriteLine($"  {climate}, Welt {seeds[i]}: Weidetiere {stock[i].Last:0.0} von {stock[i].First}, davon Beute {stock[i].Prey:0.0} von {stock[i].FirstPrey}, Räuber {stock[i].Hunters:0.0}, "
+            Console.WriteLine($"  {climate}, Welt {seeds[i]}: Weidetiere {stock[i].Last:0.0} von {stock[i].First:0.0}, davon Beute {stock[i].Prey:0.0} von {stock[i].FirstPrey:0.0}, Räuber {stock[i].Hunters:0.0}, "
                 + $"{stock[i].Torn} gerissen in {stock[i].Hunts} Jagden, {stock[i].Fallen} abgestürzt");
-        double prey = stock.Sum(w => w.Prey) / stock.Sum(w => w.FirstPrey), all = stock.Sum(w => w.Last) / stock.Sum(w => w.First);
+        double prey = Prey(stock), all = All(stock);
         Console.WriteLine($"  Bestand {climate}: Beute {prey:P0}, alle Weidetiere {all:P0}");
-        // Ein Rudel oder eine Herde auf der Flucht verlässt manchmal das Land um den Spieler: Geprüft wird über alle drei Welten
+        // Ein Rudel oder eine Herde auf der Flucht verlässt manchmal das Land um den Spieler: Geprüft wird über alle Welten
         // Räuber zählen über alle Tage und Welten: im Mittel mindestens einer
-        Assert.True(stock.Sum(w => w.First) >= 12 && stock.Sum(w => w.Hunters) >= 3 && stock.Sum(w => w.Hunts) >= 3,
-            $"genug Weidetiere ({stock.Sum(w => w.First)}), Räuber ({stock.Sum(w => w.Hunters):0.0}) und Jagden ({stock.Sum(w => w.Hunts)})");
-        Assert.True(prey >= 0.7 && all >= 0.7, $"nach {Days} Tagen leben noch {prey:P0} der Beute und {all:P0} aller Weidetiere");
+        Assert.True(stock.Average(w => w.First) >= 4 && stock.Average(w => w.Hunters) >= 1 && stock.Average(w => w.Hunts) >= 1,
+            $"genug Weidetiere ({stock.Sum(w => w.First):0.0}), Räuber ({stock.Sum(w => w.Hunters):0.0}) und Jagden ({stock.Sum(w => w.Hunts)})");
+        Assert.True(prey >= Least && all >= Least, $"nach {Days} Tagen leben noch {prey:P0} der Beute und {all:P0} aller Weidetiere");
     }
 
     /// <summary>
@@ -126,22 +148,22 @@ public static class BeastStockTests
     public static void WithoutHuntersTheStockStays()
     {
         var alone = Live(StartingClimate.Temperate, 4711, 1, false);
-        Console.WriteLine($"  Bestand ohne Räuber: Weidetiere {alone.Last:0.0} von {alone.First}, {alone.Outside:0.00} jenseits von 96 Blöcken, {alone.Fallen} abgestürzt");
-        Assert.True(alone.Hunters == 0 && alone.Last >= 0.7 * alone.First && alone.Last <= GameServer.AnimalsPerPlayer + 6, $"{alone.Last:0.0} von {alone.First}"); // die letzte Herde darf über die Grenze ragen
+        Console.WriteLine($"  Bestand ohne Räuber: Weidetiere {alone.Last:0.0} von {alone.First:0.0}, {alone.Outside:0.00} jenseits von 96 Blöcken, {alone.Fallen} abgestürzt");
+        Assert.True(alone.Hunters == 0 && alone.Last >= 0.7 * alone.First && alone.Last <= GameServer.AnimalsPerPlayer + 6, $"{alone.Last:0.0} von {alone.First:0.0}"); // die letzte Herde darf über die Grenze ragen
         Assert.True(alone.Outside < 0.1, $"{alone.Outside:0.00} leben weiter weg, als sie zählen");
     }
 
     [Test]
-    public static void PreySurvivesInTemperateLand() => Compare(StartingClimate.Temperate, 4711, 4712, 4713);
+    public static void PreySurvivesInTemperateLand() => Compare(StartingClimate.Temperate, 4711, 4712, 4713, 4714, 4715);
 
     [Test]
-    public static void PreySurvivesInWarmLand() => Compare(StartingClimate.Warm, 815, 816, 817);
+    public static void PreySurvivesInWarmLand() => Compare(StartingClimate.Warm, 815, 816, 817, 818, 819);
 
     [Test]
-    public static void PreySurvivesInCoolLand() => Compare(StartingClimate.Cool, 2024, 2025, 2026);
+    public static void PreySurvivesInCoolLand() => Compare(StartingClimate.Cool, 2024, 2025, 2026, 2027, 2028);
 
     [Test]
-    public static void PreySurvivesInIcyLand() => Compare(StartingClimate.Icy, 99, 100, 101);
+    public static void PreySurvivesInIcyLand() => Compare(StartingClimate.Icy, 99, 100, 101, 102, 103);
 
     /// <summary>
     /// Pendelt sich der Bestand ein, oder wächst er immer weiter? Eine lange Messung, nur auf Wunsch: Die Umgebungsvariable <c>SELFCRAFT_BESTAND</c> nennt

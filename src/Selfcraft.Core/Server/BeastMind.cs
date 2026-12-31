@@ -77,6 +77,11 @@ internal sealed class BeastMind
     public int Food { get; set; } = -1;           // Kadaver oder Stück am Boden
     public double FoodSince { get; set; }
     public double Chewed { get; set; }            // kaut schon so lange am nächsten Stück
+
+    // Honig am Boden (Content/Wildlife/GameServer.SweetTooth.cs)
+    public int Honey { get; set; } = -1;          // zu diesem Stück will der Bär
+    public double HoneySince { get; set; }
+    public double NextHoney { get; set; }         // bis dahin sucht er keinen
     public double NextLook { get; set; }          // sieht sich erst dann wieder nach Fressbarem um
     public double NextSniff { get; set; }         // sucht erst dann wieder nach Kadavern und Fleisch
     public double Portions { get; set; }          // Mahlzeiten, die es als Haltungstier schon hatte (GameServer.Herds.cs)

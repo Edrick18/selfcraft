@@ -363,7 +363,7 @@ public partial class GunWindow : CanvasLayer
 
         public override void _GuiInput(InputEvent e)
         {
-            if (e is not InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left or MouseButton.Right } || !GetGlobalRect().HasPoint(GetGlobalMousePosition())) return;
+            if (e is not InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left or MouseButton.Right } || !new Rect2(Vector2.Zero, Size).HasPoint(Pad.PadDriver.PointerIn(this) ?? GetLocalMousePosition())) return;
             if (Place is { } slot) _window.TakeOff(slot);
             else _window.Fit(_index);
             AcceptEvent();

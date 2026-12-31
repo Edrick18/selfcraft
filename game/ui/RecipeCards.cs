@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Net;
 using Selfcraft.Core.World;
@@ -18,13 +19,16 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
     /// <summary>Wie viele Felder seit dem letzten Zurücksetzen als fehlend (rot) gezeichnet wurden.</summary>
     public int MissingMarks { get; set; }
 
+    /// <summary>Womit man Rezepte an den Rand heftet; null: hier geht es nicht (Lexikon im Hauptmenü).</summary>
+    public RecipePins? Pins { get; set; }
+
     /// <summary>
     /// Ein Rezept fürs Raster: 3×3 Zutaten, Pfeil, Ergebnis. Mit <paramref name="have"/> sind fehlende Zutaten rot; ohne (Lexikon)
     /// ist nichts markiert.
     /// </summary>
     public (PanelContainer Frame, VBoxContainer Box) Crafting(Recipe r, Inventory? have, string title)
     {
-        var (frame, card) = CardBox(title);
+        var (frame, card) = CardBox(title, new RecipePin(r));
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         row.AddThemeConstantOverride("separation", 12);
         card.AddChild(row);
@@ -57,7 +61,7 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
     public Control Process(ProcessRecipe p, Inventory? have)
     {
         bool Lacks(ushort id, int count = 1) => have is not null && have.CountOf(id) < count;
-        var (frame, card) = CardBox($"{p.StationName}: {p.Verb}");
+        var (frame, card) = CardBox($"{p.StationName}: {p.Verb}", new RecipePin(p));
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         row.AddThemeConstantOverride("separation", 12);
         card.AddChild(row);
@@ -140,7 +144,7 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
         return cell;
     }
 
-    private static (PanelContainer Frame, VBoxContainer Box) CardBox(string title)
+    private (PanelContainer Frame, VBoxContainer Box) CardBox(string title, RecipePin pin)
     {
         var frame = new PanelContainer();
         frame.AddThemeStyleboxOverride("panel", UiTheme.Card(12));
@@ -149,7 +153,17 @@ internal sealed class RecipeCards(Action<Control, ushort> shown, Action<ushort, 
         frame.AddChild(box);
         var t = new Label { Text = title };
         t.AddThemeFontOverride("font", UiFont.Heading);
-        box.AddChild(t);
+        if (Pins is null)
+        {
+            box.AddChild(t);
+            return (frame, box);
+        }
+        var head = new HBoxContainer();
+        head.AddThemeConstantOverride("separation", 12);
+        t.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        head.AddChild(t);
+        head.AddChild(new PinButton(Pins, pin));
+        box.AddChild(head);
         return (frame, box);
     }
 

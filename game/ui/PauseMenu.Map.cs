@@ -111,6 +111,7 @@ public partial class PauseMenu
             CloseOpenPage(); // PauseMenu.Open.cs
             return true;
         }
+        if (CloseRecordPage()) return true; // PauseMenu.Record.cs
         if (_worldPage.Visible)
         {
             _worldPage.Visible = false;

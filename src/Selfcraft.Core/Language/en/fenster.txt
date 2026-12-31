@@ -11,6 +11,8 @@
 	1 block
 1 Einstellung geändert.
 	1 setting changed.
+1 Knopf geändert.
+	1 button changed.
 1 Regel geändert.
 	1 rule changed.
 1 Taste geändert.
@@ -19,16 +21,26 @@ abbauen (halten)
 	break (hold)
 Abbrechen
 	Cancel
+Ablehnen
+	Decline
 abschlagen
 	chip off
 abschrecken ab
 	quench from
 abtrocknen
 	dry off
+Adresse
+	Address
 Adresse, z. B. 192.168.1.20
 	Address, e.g. 192.168.1.20
+Aktionen
+	Actions
+Aktualisieren
+	Refresh
 Alle
 	All
+Alle Knöpfe wie vorgegeben.
+	All buttons at their defaults.
 Alle Tasten wie vorgegeben.
 	All keys at default.
 Alles nehmen
@@ -58,6 +70,9 @@ an
 	on
 an, sonst aus
 	on, otherwise off
+# {0} s.Version
+andere ({0})
+	different ({0})
 Andere Rechner in deinem Netz können dann beitreten. Die Adresse dafür steht danach hier im Menü.
 	Other computers on your network can then join. The address for them will appear here in the menu.
 # {0} _others.Count, {1} _entities.Count
@@ -65,8 +80,12 @@ Andere Spieler {0}, Dinge {1}
 	Other players {0}, things {1}
 angreifen
 	attack
+Anheften
+	Pin
 anlassen ab
 	temper from
+antwortet nicht
+	no answer
 anziehen
 	put on
 anzünden
@@ -81,6 +100,8 @@ Aufgebrachte Bienen
 	Angry bees
 aufhängen
 	hang up
+Aufnehmen
+	Take photo
 Auftrag abbrechen
 	Cancel order
 Aufträge
@@ -93,14 +114,22 @@ aus
 	off
 aus und an
 	off and on
+Aus welchem Lautsprecher oder Kopfhörer das Spiel klingt. „Wie Windows“ geht mit, wenn du in Windows ein anderes Gerät wählst.
+	Which speakers or headphones the game plays through. “Same as Windows” follows along when you pick another device in Windows.
 Aus – Brennstoff fehlt
 	Off – no fuel
 aus, sonst an
 	off, otherwise on
 Ausbessern
 	Repair
+Ausblenden
+	Hide
 Ausführen
 	Run
+Ausgabe
+	Output
+Ausgabegerät
+	Output device
 Ausgenommen
 	Butchered
 ausgießen
@@ -125,6 +154,8 @@ Beenden
 	Quit
 Befehle, einer je Zeile
 	Commands, one per line
+Behalten
+	Keep
 Beitreten
 	Join
 # {0} e.Message
@@ -141,16 +172,22 @@ Bereit
 # {0} wish
 Bereit, aber die Welle steht{0}
 	Ready, but the shaft is not turning{0}
+beschädigt
+	damaged
 bestäubt
 	pollinated
 Bild ansehen
 	See the view
+Bildmitte
+	screen center
 Bitte das Passwort eingeben.
 	Please enter the password.
 Bitte eine Adresse eingeben.
 	Please enter an address.
 Blasenstahl ab
 	blister steel from
+Blickwinkel
+	Field of view
 Bock abräumen
 	Clear bench
 Bohrkern
@@ -168,6 +205,8 @@ Brennen
 	Firing
 Bronze
 	=
+Buchstaben
+	Letters
 Charakter
 	Character
 # {0} p.ToBlockPos().Chunk
@@ -192,6 +231,8 @@ Das Fenster ist jetzt {0} × {1} groß.
 	The window is now {0} × {1}.
 Das Feuer brennt
 	The fire is burning
+Das ist keine Adresse. So geht es: 192.168.1.20 oder spiel.example.org:42424
+	That is not an address. Like this: 192.168.1.20 or spiel.example.org:42424
 Das war dein letztes Leben.
 	That was your last life.
 de-DE
@@ -203,23 +244,54 @@ Den eigenen Befehl .{0} gibt es nicht. .hilfe zeigt alle.
 	There is no local command .{0}. .help lists them all.
 Der Dampf wird dafür nicht heiß genug
 	The steam does not get hot enough for this
+Der jetzige Stand wird vorher selbst gesichert.
+	The current state is backed up first.
+Der Ordner lässt sich nicht öffnen.
+	The folder cannot be opened.
 Der Rahmen ist gerade aus.
 	The outline is switched off.
 Die eigene Stelle in die Mitte holen
 	Center the map on yourself
+Die Farbhilfe ist gerade aus.
+	Color assistance is off right now.
 Die Glut hält warm
 	The embers keep it warm
+Die Platte ist voll.
+	The disk is full.
 # {0} other.Name
 Die Taste liegt auch auf dem Makro „{0}“.
 	The key is also on the macro “{0}”.
 # {0} Core.Language.Lang.Say(clash.Name)
 Die Taste liegt auch auf „{0}“; das Makro geht vor.
 	The key is also on “{0}”; the macro takes precedence.
+# {0} SafetyTexts.Time(backup.Time)
+Die Welt auf den Stand vom {0} zurückbringen?
+	Return the world to its state of {0}?
 Die Welt braucht einen Namen.
 	The world needs a name.
+Die Welt ist nicht ganz gespeichert:
+	The world is not fully saved:
+Die Welt kommt in den Papierkorb …
+	Moving the world to the recycle bin …
+Die Welt ließ sich nicht in den Papierkorb legen. Es wurde nichts gelöscht.
+	The world could not be moved to the recycle bin. Nothing was deleted.
+# {0} SafetyTexts.Time(backup.Time)
+Die Welt steht wieder auf dem Stand vom {0}.
+	The world is back to its state of {0}.
+Die Welt wird kopiert …
+	Copying the world …
 # {0} Mathf.RoundToInt(window.X * values.Float(option)), {1} Mathf.RoundToInt(window.Y * values.Float(option))
 Die Welt wird mit {0} × {1} Bildpunkten gezeichnet.
 	The world is drawn at {0} × {1} pixels.
+Die Welt wird umbenannt …
+	Renaming the world …
+Die Welt wird wiederhergestellt …
+	Restoring the world …
+# {0} world.Name
+Die Welt „{0}“ mit allen Sicherungen in den Papierkorb legen?
+	Move the world “{0}” and all its backups to the recycle bin?
+Diese Adresse steht schon in der Liste.
+	This address is already in the list.
 Diese Welt verlangt ein Passwort.
 	This world asks for a password.
 Diese Welt zeigt keine Koordinaten.
@@ -236,6 +308,10 @@ Dieser Server schickt kein Fernland.
 	This server does not send distant land.
 Dieses Feuer wird nicht heiß genug
 	This fire does not get hot enough
+Dieses Gerät ist gerade nicht da. So lange klingt das Spiel dort, wo Windows es vorgibt.
+	This device is not there right now. Until it is back, the game plays wherever Windows says.
+Doppelt so groß
+	Twice the size
 Drehen
 	Turning
 Drehen ▶
@@ -256,6 +332,10 @@ Eigene Regeln
 	Custom rules
 Ein Makro kann kein anderes starten.
 	A macro cannot start another one.
+eine neuere Zeile
+	one newer line
+Einen Moment
+	One moment
 einpflanzen
 	plant
 Einstellungen
@@ -266,6 +346,8 @@ Erst den geöffneten Block schließen
 	Close the open block first
 Erzproben
 	Ore samples
+Es wurde nichts gelöscht.
+	Nothing was deleted.
 # {0} cost, {1} r.CellCount
 etwa {0}, {1} Würfel
 	about {0}, {1} {1?cube|cubes}
@@ -275,6 +357,8 @@ Fahrhebel: vor
 	Throttle: forward
 Fahrhebel: zurück
 	Throttle: reverse
+Farbstimmung
+	Color mood
 Fenster
 	Window
 # {0} rect.Size.X:0, {1} rect.Size.Y:0, {2} view.Size.X:0, {3} view.Size.Y:0
@@ -303,6 +387,10 @@ Flugmodus aus.
 # {0} g.MeltCost
 Form braucht {0}
 	Mold needs {0}
+Fotomodus
+	Photo mode
+fragt …
+	asking …
 Frischen
 	Refining
 frischt ab
@@ -315,10 +403,14 @@ Funkbrett
 	Radio board
 füllen
 	fill
+Für alle löschen
+	Delete for everyone
 Fürs Heimnetz öffnen
 	Open to home network
 Fürs Internet öffnen
 	Open to the internet
+Gamepad
+	=
 Garen
 	Cook
 gart ab
@@ -326,12 +418,31 @@ gart ab
 # {0} Selfcraft.Core.Items.ItemRegistry.Get(memo[0].Id).Name
 Gebrachte Barren werden: {0}
 	Ingots brought here become: {0}
+Gehst du noch einmal hinaus, ist verloren, was seit dem letzten Speichern geschah.
+	If you leave again, everything since the last save is lost.
 Geologenhammer
 	Geologist's hammer
+Gerade ist keine offene Welt zu finden.
+	No open world can be found right now.
 gering
 	low
+# {0} Offer.From
+geschickt von {0}
+	sent by {0!}
+# {0} Offer.From, {1} Offer.Group
+geschickt von {0}, Gruppe {1}
+	sent by {0!}, group {1!}
 Gesicht
 	Face
+Gespeichert
+	Saved
+Gespeichert:
+	Saved:
+Gespielt
+	Played
+# {0} RecordPage.DayText(record.Since, now.Calendar)
+Gezählt wird seit dem {0}.
+	Counting since {0}.
 Gilt im Boot und im Wagen.
 	Applies in a boat and in a wagon.
 Gilt im Boot.
@@ -356,6 +467,19 @@ Große Karte: Fenster
 	Large map: window
 Große Karte: Zoom
 	Large map: zoom
+Großschreibung
+	Capitals
+Gruppe
+	Group
+# {0} group
+Gruppe {0}, auf Dauer
+	Group {0!}, permanently
+# {0} group
+Gruppe {0}, einmal
+	Group {0!}, once
+# {0} g.Group, {1} g.By
+Gruppe {0}, geteilt von {1}
+	Group {0!}, shared by {1!}
 Größe
 	Size
 Größer
@@ -380,6 +504,8 @@ Heizt noch auf
 	Still heating up
 Heiß genug
 	Hot enough
+Helligkeit
+	Brightness
 Herstellbar
 	Craftable
 # {0} state.Most.ToString()
@@ -403,8 +529,14 @@ hinsetzen
 	sit down
 hinsetzen, mit Umschalt spülen
 	sit down, with Shift flush
+hinter dir
+	behind you
+Hinzufügen
+	Add
 hoch
 	high
+Höchstens drei Rezepte: Löse erst eines.
+	Three recipes at most: unpin one first.
 # {0} y
 Höhe {0}
 	Height {0}
@@ -413,11 +545,15 @@ Im Fass: {0} von {1} l {2}.
 	In the barrel: {0} of {1} l of {2}.
 Im Gefäß
 	In the pot
+Im Heimnetz
+	In the home network
 Im Lager suchen …
 	Search storage …
 # {0} ItemRegistry.Get(r.Output.Id).Name
 Im Raster: {0}
 	In the grid: {0}
+In den Papierkorb
+	To recycle bin
 # {0} Math.Floor(OptionApply.UiScale * 100)
 In diesem Fenster gehen höchstens {0} %.
 	This window allows at most {0}%.
@@ -456,8 +592,12 @@ Kein Wasser
 	No water
 keine
 	none
+keine Adresse
+	not an address
 Keine Taste
 	No key
+keins
+	none
 Klang
 	Sound
 Kleidung
@@ -488,12 +628,18 @@ Klick auf die Belegung, dann die neue Taste oder Maustaste drücken; Strg, Umsch
 	Click the binding, then press the new key or mouse button; hold Ctrl, Shift or Alt to include it. Esc cancels.
 Klick oder Taste: zurück
 	Click or press a key: back
+Klick: lösen
+	Click: unpin
+Knopf drücken …
+	Press a button …
 Kochen
 	Cooking
 kocht ab
 	cooks from
 Koks ab
 	coke from
+Kopieren
+	Copy
 Kupfer
 	Copper
 Kupplung
@@ -518,6 +664,10 @@ langsamstes Bild {0} ms
 # {0} s.Health:0.0, {1} s.MaxHealth:0.0
 Leben {0} / {1}
 	Health {0} / {1}
+Leerzeichen
+	Space
+leicht
+	mild
 Leistung
 	Power
 Lexikon
@@ -526,6 +676,8 @@ Läuft mit Dampf aus der Leitung
 	Runs on steam from the pipe
 Löschen
 	Delete
+Lösen
+	Unpin
 Löten
 	Soldering
 Mahlen
@@ -537,6 +689,11 @@ Makros: {0}
 	Macros: {0}
 Marker
 	=
+# {0} waiting.Count
+Marker ({0} neu)
+	Markers ({0} new)
+Mehr
+	More
 Mehrspieler
 	Multiplayer
 meißeln
@@ -569,12 +726,20 @@ Neues Makro
 # {0} ItemRegistry.Get(_client.Inventory[_tried].Id).Name
 Neues Teil: {0}
 	New part: {0}
+nicht erreichbar
+	unreachable
 Nichts abgenutzt
 	Nothing is worn
 Nichts gefunden
 	Nothing found
+Nimmt das Rezept wieder vom Rand des Bildes.
+	Takes the recipe off the edge of the screen again.
 Noch kein Makro.
 	No macro yet.
+Noch kein Server gespeichert.
+	No server saved yet.
+Noch keine Sicherungen. Die erste entsteht, wenn du die Welt das nächste Mal öffnest.
+	No backups yet. The first one is made the next time you open the world.
 Noch keine Welten.
 	No worlds yet.
 Noch nicht betriebsbereit
@@ -609,6 +774,8 @@ Näher heran
 	Zoom in
 Nähzeug fehlt
 	Sewing kit missing
+nötig
+	required
 oder
 	or
 # {0} port
@@ -623,6 +790,8 @@ ohne Namen
 	unnamed
 Ohne Passwort kann jeder beitreten, der die Adresse kennt.
 	Without a password, anyone who knows the address can join.
+Ordner öffnen
+	Open folder
 Osten
 	East
 Passwort
@@ -635,6 +804,8 @@ Pause
 	Paused
 Pflanze herausnehmen
 	Take plant out
+Ping
+	=
 # {0} Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)
 Pinsel {0}
 	Brush {0}
@@ -643,12 +814,20 @@ Position {0}
 	=
 Pressen
 	Pressing
+# {0} name
+Privat an {0}
+	Private to {0!}
+# {0} name
+Privat von {0}
+	Private from {0!}
 Qualitätsstufe
 	Quality level
 Raster größer
 	Larger grid
 Raster kleiner
 	Smaller grid
+Rechte Maustaste halten: umsehen. Mausrad: Blickwinkel.
+	Hold the right mouse button: look around. Mouse wheel: field of view.
 Regel
 	Rule
 Regel:
@@ -657,8 +836,12 @@ Reifen
 	Aging
 Roheisen ab
 	pig iron from
+Rolle
+	Role
 Rüstung
 	Armor
+Scharf bei
+	Sharp at
 # {0} w.CurrentLayer() + 1, {1} w.Layers
 Schicht {0} von {1}
 	Layer {0} of {1}
@@ -708,6 +891,8 @@ Selfcraft
 # {0} _client.WorldName
 Selfcraft – {0}
 	Selfcraft – {0!}
+Senden
+	Send
 # {0} _server.AverageTickMs:0.0
 Server-Takt {0} ms
 	Server tick {0} ms
@@ -715,12 +900,16 @@ setzen
 	place
 sich ansehen
 	look at yourself
+Sicherungen
+	Backups
 Siehe auch
 	See also
 snow
 	=
 So weit reicht schon die Sichtweite.
 	The view distance already reaches this far.
+Sonderzeichen
+	Symbols
 sonst an.
 	otherwise on.
 sonst aus.
@@ -733,13 +922,31 @@ Sortieren
 	Sort
 Sortieren:
 	Sort:
+Speichern
+	Save
 Speichern und zum Hauptmenü
 	Save and exit to main menu
+Speichert das Bild so groß wie das Fenster.
+	Saves the picture at the size of the window.
+Spielen
+	Play
+Spieler
+	player
 # {0} Protocol.DefaultPort
 Spieler von überall können dann beitreten. Dafür richtet das Spiel in deinem Router eine Portfreigabe ein (TCP, Anschluss {0}) und nimmt sie beim Schließen der Welt wieder weg. Gib die Adresse nur Leuten, denen du traust.
 	Players from anywhere can then join. For this the game sets up port forwarding in your router (TCP, port {0}) and removes it again when the world is closed. Only give the address to people you trust.
+# {0} r.Name
+Spieler {0}
+	Player {0!}
+# {0} list.Rows.Length, {1} list.MaxPlayers
+Spieler: {0} von {1}
+	Players: {0} of {1}
+stark
+	strong
 Startzahl
 	Seed
+Statistik
+	Statistics
 Stein nehmen, mit Umschalt alle
 	take stone, with Shift all of them
 Stein setzen
@@ -757,6 +964,8 @@ Suchen
 	Search
 Suchen …
 	Search …
+Sucht …
+	Searching …
 Sägen
 	Sawing
 # {0} s.Satiety:0
@@ -771,28 +980,45 @@ Südwesten
 # {0} _sky.Daylight:0.00, {1} Selfcraft.Core.Time.GameCalendar.SeasonName(_client.Calendar…
 Tageslicht {0}, {1}
 	Daylight {0}, {1}
+Tageszeit im Bild
+	Time of day in the picture
 Taschen
 	Bags
 Taschen\neinlagern
 	Store\nbags
+Tastatur und Maus
+	Keyboard and mouse
 Taste
 	Key
 Taste drücken …
 	Press a key …
 TCP
 	=
+Teilen
+	Share
+Tiefenunschärfe
+	Depth of field
+Tippen
+	Type
 Ton setzen
 	add clay
 Ton wegnehmen
 	remove clay
 Uhrzeit ablesen
 	read the time
+Umbenennen
+	Rename
 Umschalt und Rechtsklick nimmt sie ab
 	Shift and right-click takes it down
 und
 	and
+# {0} waiting.Count - _offersRoom
+und {0} weitere
+	and {0} more
 Unter Dampf
 	Under steam
+unter dir
+	below you
 Verbinde …
 	Connecting …
 # {0} _disconnectReason
@@ -802,14 +1028,20 @@ Verhütten
 	Smelting
 Verkoken
 	Coking
+Version
+	=
 Verwendet für
 	Used for
 voller Block
 	full block
 Vom Amboss nehmen
 	Take off anvil
+vor dir
+	ahead of you
 Vorgabe:
 	Default:
+Vorgabe: wie Windows
+	Default: same as Windows
 # {0} rule.Default.Text
 Vorgabe: {0}
 	Default: {0}
@@ -844,6 +1076,8 @@ Wasser: {0} von {1} Litern
 	Water: {0} of {1} liters
 Wechseln nur an der Waffenbank
 	Can only be swapped at the gunsmith's bench
+Weiter
+	Continue
 Weiter weg
 	Zoom out
 Weiterspielen
@@ -868,12 +1102,22 @@ Wenn
 	If
 Westen
 	West
+wie die Adresse
+	same as the address
+wie jetzt
+	as it is now
+wie Windows
+	same as Windows
 Wiederbeleben
 	Respawn
+Wiederherstellen
+	Restore
 wiederherstellen
 	restore
 Wird bisher für nichts gebraucht.
 	Not used for anything yet.
+Wirklich?
+	Really?
 Wirkt nur bei einer Auflösung unter 100 %.
 	Only works at a resolution below 100%.
 Wirkt nur im Fenster.
@@ -882,6 +1126,8 @@ Wirkt nur mit Fernsicht.
 	Only works with distant view on.
 Wirkt nur mit FSR und einer Auflösung unter 100 %.
 	Only works with FSR and a resolution below 100%.
+Wirkung auf die Bildrate: keine
+	Effect on frame rate: none
 # {0} cost
 Wirkung auf die Bildrate: {0}
 	Effect on frame rate: {0}
@@ -893,6 +1139,16 @@ X {0}   Z {1}
 # {0} at.X, {1} at.Y, {2} at.Z
 X {0}  Y {1}  Z {2}
 	=
+z. B. 192.168.1.20
+	e.g. 192.168.1.20
+Zeichnet die Welt für das Bild noch einmal in doppelter Auflösung.
+	Draws the world once more at double resolution for the picture.
+Zeigt das Rezept am Rand des Bildes, mit den Zutaten, die dir noch fehlen.
+	Shows the recipe at the edge of the screen with the ingredients you still need.
+Zeile wählen, dann den neuen Knopf drücken. Eine oder beide Schultertasten dabei halten belegt sie mit. Der Menüknopf oder Esc bricht ab.
+	Choose a row, then press the new button. Hold one or both bumpers while pressing to include them. The menu button or Esc cancels.
+Zeile wählen, dann den neuen Knopf drücken. Eine Schultertaste dabei halten belegt sie mit. Allein gehen die Schultertasten und der kleine Knopf links der Mitte hier nicht: Sie wirken erst beim Loslassen. Der Menüknopf oder Esc bricht ab.
+	Choose a row, then press the new button. Hold a bumper while pressing to include it. The bumpers and the small button left of the centre do not work here on their own: they only act when released. The menu button or Esc cancels.
 Zementieren
 	Cementing
 Ziehen
@@ -928,6 +1184,8 @@ Zurücksetzen
 # {0} fluxLeft
 Zuschlag reicht noch für {0} Roheisen.
 	Flux left for {0} pig iron.
+Zustand
+	State
 # {0} Forging.WorkWord(metal)
 {0} ab
 	{0} from
@@ -952,6 +1210,9 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} n
 {0} Blöcke, unten ist Grundfels
 	{0} {0?block|blocks}, bedrock below
+# {0} d:0
+{0} Blöcken
+	{0} blocks
 # {0} doubled
 {0} doppelt belegt.
 	{0} assigned twice.
@@ -961,6 +1222,18 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} _fpsValue = fps
 {0} FPS
 	=
+# {0} moved
+{0} Knöpfe geändert.
+	{0} buttons changed.
+# {0} r.Ping
+{0} ms
+	=
+# {0} below
+{0} neuere Zeilen
+	{0} newer lines
+# {0} Keys(GameAction.HideUi), {1} Keys(GameAction.Screenshot)
+{0} nimmt dieses Feld weg, {1} nimmt auf, Esc beendet.
+	{0} hides this panel, {1} takes a photo, Esc ends it.
 # {0} changed
 {0} Regeln geändert.
 	{0} rules changed.
@@ -1027,6 +1300,9 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} SpawnItems.NameOf(kind)
 {0}: Hier lebt schon Pilzgeflecht
 	{0}: mycelium already lives here
+# {0} Keys(GameAction.Forward, GameAction.Left, GameAction.Back, G…, {1} Keys(GameAction.Jump), {2} Keys(GameAction.Sneak)
+{0}: Kamera schieben, {1} hoch, {2} runter.
+	{0}: move the camera, {1} up, {2} down.
 # {0} def.Name
 {0}: Verwendung
 	{0}: uses
@@ -1039,6 +1315,12 @@ Zuschlag reicht noch für {0} Roheisen.
 # {0} n / 1_000_000.0:0.#
 {0}M
 	=
+~padcross~ wählt und verstellt, ~padhideui~ nimmt dieses Feld weg, ~padscreenshot~ nimmt auf, ~padb~ beendet.
+	~padcross~ selects and adjusts, ~padhideui~ hides this panel, ~padscreenshot~ takes a photo, ~padb~ ends it.
+~padleftstick~ schiebt die Kamera, ~padrightstick~ dreht sie, ~padlt~ runter, ~padrt~ hoch.
+	~padleftstick~ moves the camera, ~padrightstick~ turns it, ~padlt~ down, ~padrt~ up.
+Ändern
+	Change
 Öffnen
 	Open
 öffnen
@@ -1048,6 +1330,8 @@ Zuschlag reicht noch für {0} Roheisen.
 	Could not open: {0}
 öffnen, mit Umschalt beschriften
 	open, with Shift write on it
+über dir
+	above you
 … und …
 	… and …
 ◀ Drehen

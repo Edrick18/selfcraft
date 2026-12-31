@@ -35,8 +35,8 @@ Der Knopf dafür steht in seinem Handelsfenster. Das Tier wartet danach ein paar
 Der Schatzsucher gibt sein Tier nur her, wenn du Sattel und Zaumzeug dabeihast.
 	The treasure hunter only parts with his animal if you have a saddle and bridle with you.
 # {0} MountTrade.Price
-Der Schatzsucher verkauft ein zahmes Wapiti für {0} Münzen. Sattel und Zaumzeug musst du dabeihaben, sonst gibt er es nicht her; sie bleiben deine.
-	The treasure hunter sells a tame wapiti for {0} coins. You must have a saddle and bridle with you, or he will not part with it; they remain yours.
+Der Schatzsucher verkauft ein zahmes Wapiti für {0} Münzen. Sattel und Zaumzeug (mit oder ohne Kandare) musst du dabeihaben, sonst gibt er es nicht her; sie bleiben deine.
+	The treasure hunter sells a tame wapiti for {0} coins. You must have a saddle and bridle (with or without a curb bit) with you, or he will not part with it; they remain yours.
 Die Bettrolle hängt am Sattel: Leg zuerst den Sattel auf.
 	The bedroll hangs from the saddle: put the saddle on first.
 Dir fehlen Münzen.

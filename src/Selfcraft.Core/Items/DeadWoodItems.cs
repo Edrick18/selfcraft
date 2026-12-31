@@ -2,10 +2,10 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
 
-/// <summary>Trockenes Feuerholz aus abgestorbenen Bäumen (<see cref="DeadWood"/>). Gegenstände 29600–29699, Rezepte 53600–53699.</summary>
+/// <summary>Trockenes Feuerholz aus abgestorbenen Bäumen (<see cref="DeadWood"/>). Gegenstände 29600–29609, Rezepte 53600–53699.</summary>
 public static class DeadWoodItems
 {
-    public const ushort First = 29600, End = 29700;
+    public const ushort First = 29600, End = 29610;
 
     /// <summary>Vintage Story „agedfirewood“: brennt wie Feuerholz (700 °C, 24 Sekunden) und stapelt wie dieses.</summary>
     public const ushort DryFirewood = First;

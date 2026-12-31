@@ -61,8 +61,11 @@ public partial class Probe : Node
             if (_join is null && Want("UiFont")) await UiFontPages();
             if (_join is null && Want(nameof(Settings))) await SettingsMenu();
             if (_join is null && Want(nameof(KeyBinding))) await KeyBindingMenu();
+            if (_join is null && Only is not null && Want("Pad")) await PadMenu(); // Probe.Pad.cs
             if (_join is null && Want(nameof(WorldMemory))) await WorldMemory();
             if (_join is null && Only is not null && Want(nameof(Together))) await Together(); // Probe.Together.cs
+            if (_join is null && Only is not null && Want("Safety")) await SafetyMenu(); // Probe.Safety.cs
+            if (_join is null && Only is not null && Want(nameof(ServerList))) await ServerList(); // Probe.Company.cs
             if (_join is null && Only is not null && Want(nameof(MusicLook))) await MusicWorlds();
 
             var start = DateTime.UtcNow;
@@ -75,6 +78,7 @@ public partial class Probe : Node
             {
                 var parts = _join.Split(':');
                 _main.Join(parts[0], parts.Length > 1 ? int.Parse(parts[1]) : Protocol.DefaultPort, "Gast");
+                await Until(() => _main.Session is not null, 15, "beigetreten");
             }
             var s = _main.Session ?? throw new Exception("Welt wurde nicht gestartet");
 
@@ -260,6 +264,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(WinterLook))) await WinterLook(s); // Probe.Winter.cs: Kandare, Vieh im Frost, Hackmesser, Bienen
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(FloraLook))) await FloraLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(NatureLook))) await NatureLook(s); // Probe.Nature.cs: Riff, Ufer, Flechten, Funde
@@ -364,6 +369,7 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(TorchHolders))) await TorchHolders(s);
             if (s.Server is not null && Want(nameof(TorchLook))) await TorchLook(s);
             if (s.Server is not null && Want(nameof(CharacterLook))) await CharacterLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(Company))) await Company(s); // Probe.Company.cs
             if (s.Server is not null && Want(nameof(GearLook))) await GearLook(s);
             if (s.Server is not null && Want(nameof(HelmLook))) await HelmLook(s);
             if (s.Server is not null && Want(nameof(ArmorStandLook))) await ArmorStandLook(s);
@@ -578,9 +584,14 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(MushroomsLook))) await MushroomsLook(s);
             if (s.Server is not null && Want(nameof(KeyBinding))) await KeyBinding(s);
             if (s.Server is not null && Only is not null && Want(nameof(NewKeys))) await NewKeys(s); // Probe.NewKeys.cs
+            if (s.Server is not null && Only is not null && Want(nameof(PlayerComfort))) await PlayerComfort(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want("Pad")) await PadPlay(s); // Probe.Pad.cs
+            if (s.Server is not null && Only is not null && Want(nameof(PadWindows))) await PadWindows(s); // Probe.PadWindows.cs
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(FarSight))) s = await FarSight(s); // nur auf Wunsch (Probe.FarSight.cs)
+
+            if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt
 
             foreach (var (step, run) in ContentSteps()) // Inhaltspakete (game/content/)
                 if (s.Server is not null && Want(step)) await run(s);

@@ -87,7 +87,7 @@ public static class ToolForms
         ToolForm.Mattock => "Keilhaue: bricht Gestein und gräbt Erde, Sand und Kies; langsamer als die Spitzhacke, dafür haltbarer",
         ToolForm.BroadShovel => "Breitschaufel: nimmt beim Graben die zwei Blöcke links und rechts mit",
         ToolForm.Karst => "Karst: lockert drei Felder nebeneinander auf einmal",
-        ToolForm.Cleaver => "Hackmesser: beim Ausnehmen kommt im Schnitt die Hälfte mehr heraus; als Waffe schwach",
+        ToolForm.Cleaver => "Hackmesser: beim Ausnehmen kommt im Schnitt die Hälfte mehr heraus, und zahmes Vieh ab der dritten Generation schlachtet es mit einem Hieb; als Waffe schwach",
         ToolForm.Longsword => "Langschwert: reicht weiter und trifft härter, holt aber länger aus; zweihändig, ohne Schild",
         ToolForm.Sledge => "Vorschlaghammer: zerkleinert Klumpen mit einem Schlag und schlägt schwer zu; zweihändig, ohne Schild",
         ToolForm.Mace => "Streitkolben: einhändig, mit Schild; zerdrückt Rüstung",

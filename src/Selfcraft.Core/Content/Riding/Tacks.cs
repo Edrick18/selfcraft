@@ -34,10 +34,10 @@ public static class Tacks
     public static bool IsLantern(ushort id) => Lanterns.Is(id);
 
     /// <summary>Gehört in eines der Geschirr-Felder und wird mit Rechtsklick angelegt.</summary>
-    public static bool Is(ushort id) => id == Saddle || id == Bridle || IsBags(id) || MedalOf(id) >= 0 || IsPillion(id) || IsLantern(id) || Content.DecoBlankets.Is(id);
+    public static bool Is(ushort id) => id == Saddle || Curbs.IsBridle(id) || IsBags(id) || MedalOf(id) >= 0 || IsPillion(id) || IsLantern(id) || Content.DecoBlankets.Is(id);
 
     /// <summary>In welches Feld dieses Geschirr gehört.</summary>
-    public static int SlotFor(ushort id) => id == Saddle ? Mounts.SaddleSlot : id == Bridle ? Mounts.BridleSlot : IsBags(id) ? Mounts.BagsSlot
+    public static int SlotFor(ushort id) => id == Saddle ? Mounts.SaddleSlot : Curbs.IsBridle(id) ? Mounts.BridleSlot : IsBags(id) ? Mounts.BagsSlot
         : Content.DecoBlankets.Is(id) ? Mounts.BlanketSlot : MedalOf(id) >= 0 ? Mounts.MedallionSlot : IsPillion(id) ? Mounts.PillionSlot : Mounts.LanternSlot;
 
     /// <summary>Einfache oder feste Satteltaschen (<c>Content/Chemistry</c>)?</summary>
@@ -49,7 +49,7 @@ public static class Tacks
     /// <summary>Kennung des Fensters mit den drei Plätzen und der Ladung.</summary>
     public const ContainerKind Window = ContainerKind.SaddleBags;
 
-    public static Tack Bit(ushort id) => id == Saddle ? Tack.Saddle : id == Bridle ? Tack.Bridle : id == Saddlebags ? Tack.Bags : id == Content.Chemistry.ChemistryItems.SturdySaddlebags ? Tack.Bags | Tack.SturdyBags
+    public static Tack Bit(ushort id) => id == Saddle ? Tack.Saddle : id == Bridle ? Tack.Bridle : id == Curbs.Bridle ? Tack.Bridle | Tack.Curb : id == Saddlebags ? Tack.Bags : id == Content.Chemistry.ChemistryItems.SturdySaddlebags ? Tack.Bags | Tack.SturdyBags
         : MedalOf(id) is >= 0 and var design ? Tack.Medallion | Mounts.WithDesign(design) : id == Pillion ? Tack.Pillion : id == SturdyPillion ? Tack.Pillion | Tack.SturdyPillion
         : IsLantern(id) ? Tack.Lantern : Tack.None;
 
@@ -60,7 +60,7 @@ public static class Tacks
     public static bool Fits(int slot, ushort id) => slot switch
     {
         Mounts.SaddleSlot => id == Saddle,
-        Mounts.BridleSlot => id == Bridle,
+        Mounts.BridleSlot => Curbs.IsBridle(id),
         Mounts.BagsSlot => IsBags(id),
         Mounts.BlanketSlot => Content.DecoBlankets.Is(id),
         Mounts.MedallionSlot => MedalOf(id) >= 0,
@@ -198,6 +198,7 @@ public static class Tacks
                 B(3, 9.4f, 6.5f, 13, 10.6f, 9.5f, leather),                                            // Steg über den Rücken
                 B(6.8f, 8, 6.5f, 9.2f, 9.4f, 9.5f, blanket),
             ];
+        if (id == Curbs.Bridle) return Curbs.Form(tiles);
         int bronze = tiles + Bronze, bone = tiles + Bone;
         if (MedalOf(id) is >= 0 and var design)
         {

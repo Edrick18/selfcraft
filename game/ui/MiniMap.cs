@@ -143,8 +143,11 @@ public partial class MiniMap : CanvasLayer
         return new MapView(x, z, _scale, _canvas.Size);
     }
 
+    private RealDelta _clock;
+
     public override void _Process(double delta)
     {
+        delta = _clock.Of(delta); // auch in der Pause, neben der Seite „Karte“
         // Auf einem kleinen Spielfenster lässt sie den Platz in der Mitte und unten frei
         var screen = GetViewport().GetVisibleRect().Size;
         float side = MathF.Floor(Math.Min(GameSettings.MiniMapSize, Math.Min(screen.X * 0.30f, screen.Y * 0.55f))) + 2 * Frame;
@@ -173,7 +176,7 @@ public partial class MiniMap : CanvasLayer
         if (hands)
         {
             _buttons.Position = new Vector2(screen.X - Edge - _buttons.Size.X, below + 4);
-            var mouse = _box.GetGlobalMousePosition();
+            var mouse = Pad.PadDriver.PointerOnScreen ?? _box.GetGlobalMousePosition();
             if (!MouseCapture.Virtual && (_box.GetGlobalRect().HasPoint(mouse) || _buttons.GetGlobalRect().HasPoint(mouse))) ComeForward(); // solange die Maus darauf ist
         }
 

@@ -40,7 +40,13 @@ public static partial class Lexicon
                 "Rechts stehen alle Marker, der nächste oben, mit der Entfernung in Blöcken. Tipp etwas ins Suchfeld, um einen zu finden. Ein Klick springt hin, ein Rechtsklick ändert ihn. Der Knopf „Marker“ klappt die Liste zu.",
                 "„Am Rand der kleinen Karte zeigen“ heftet einen Marker an: Liegt er außerhalb der kleinen Karte, zeigt an ihrem Rand ein Pfeil in seine Richtung. Angeheftete erkennst du am goldenen Knopf.",
                 $"Stirbst du, steckt danach dort ein Marker „{MarkRules.DeathName}“, damit du deine Sachen wiederfindest. Nur der letzte bleibt.",
-                $"Deine Marker siehst nur du. Es passen {MapMark.MaxPerPlayer} auf die Karte."),
+                $"Deine Marker siehst nur du, solange du sie nicht teilst. Es passen {MapMark.MaxPerPlayer} auf die Karte."),
+            LexiconPart.Heading("Marker teilen"),
+            LexiconPart.List(
+                "Rechtsklick auf einen eigenen Marker, unten den Empfänger wählen, „Teilen“. Es gehen jeder Spieler, der gerade da ist, und deine Gruppen.",
+                "Einmal geschickt: Der andere findet ihn blass auf seiner Karte und über der Liste, dort behält er ihn oder lehnt ab. Behalten ist er ein eigener Marker, deiner bleibt, wie er ist.",
+                "Auf Dauer mit der Gruppe geteilt: Alle in der Gruppe sehen ihn, auch wer später dazukommt. Ändern und für alle löschen kann ihn, wer ihn geteilt hat, und wer die Gruppe leitet. Die anderen können ihn für sich ausblenden oder als eigenen behalten.",
+                "/marker einblenden <Gruppe> holt ausgeblendete zurück. Wer die Gruppe verlässt, sieht ihre Marker nicht mehr."),
             LexiconPart.Heading("Erzproben"),
             LexiconPart.Text("Jede Erzprobe, die du nimmst, kommt von selbst auf deine Karte, ob mit Waschpfanne, Geologenhammer oder Handbohrer. Du brauchst nichts dafür. Ein leises Kratzen sagt, dass sie eingetragen ist."),
             LexiconPart.List(

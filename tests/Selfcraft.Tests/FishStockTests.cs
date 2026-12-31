@@ -132,8 +132,9 @@ public static class FishStockTests
         }
         void FishOut(double weight)
         {
-            for (int x = -20; x <= 20; x += 8)
-            for (int z = -42; z <= -3; z += 8) g.Server.FishOutForTest(g.On(x, z), weight);
+            // so weit, wie um den Spieler Fische erscheinen: Auch neben dem Teich kann von Natur aus Wasser sein
+            for (int x = -64; x <= 64; x += 16)
+            for (int z = -84; z <= 44; z += 16) g.Server.FishOutForTest(g.On(x, z), weight);
         }
         g.A.SendMove(g.On(0, -20) with { Y = g.Surface - 1 }, 0, 0);
         g.Ticks(4);

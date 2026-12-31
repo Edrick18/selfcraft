@@ -31,6 +31,7 @@ public partial class SoundPlayer
             voice.Stream = clip.Stream;
             voice.TreeExiting += () => _riding.Remove(voice);
             voice.Play((float)(_rng.NextDouble() * clip.Seconds));
+            Heard?.Invoke(sound, at);
         }
         Loud(voice, sound, clip, gain, 0, Hearing is { } ear ? (at - ear.Ear).Length : 0);
     }

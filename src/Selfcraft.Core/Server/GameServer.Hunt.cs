@@ -248,7 +248,7 @@ public sealed partial class GameServer
         if (target.Fish is not null)
         {
             // An der Harpune hängt ein erlegter Fisch und kommt mit ihr zurück
-            var catchOf = HurtFish(target, shooter?.Position ?? target.Body.Position - dir, shot.Damage);
+            var catchOf = CountFish(shooter, HurtFish(target, shooter?.Position ?? target.Body.Position - dir, shot.Damage));
             if (shot.Info.Line > 0)
             {
                 if (!catchOf.IsEmpty && shooter is { Dead: false }) GiveOrDrop(shooter, catchOf, at);

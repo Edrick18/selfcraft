@@ -1,3 +1,5 @@
+"Backups":
+	=
 1 bis 9 und 0
 	1 to 9 and 0
 10 Grad
@@ -98,6 +100,9 @@ Abstand zwischen Hell und Dunkel.
 # {0} value * 100:0
 Acker: {0} % feucht
 	Farmland: {0}% moist
+# {0} group.Name
+Alle Marker der Gruppe {0} sind wieder zu sehen.
+	All markers of the group {0!} are visible again.
 Alle Plätze sind besetzt.
 	All slots are taken.
 Alle Regeln dieser Welt sind gewöhnlich.
@@ -106,6 +111,8 @@ alles fällt
 	drop everything
 Alles geladen
 	Everything charged
+Alles ist wieder gespeichert.
+	Everything is saved again.
 Alt
 	=
 Am Amboss braucht es einen Hammer aus Metall.
@@ -145,6 +152,8 @@ Anmeldung von {0} abgelehnt: {1}
 	Login from {0!} rejected: {1}
 Anmeldung: Daten zu kurz
 	Login: data too short
+Anschluss (TCP) und Adresse, auf der der Server hört: 0.0.0.0 für alle Netze, 127.0.0.1 nur für diesen Rechner.
+	Port (TCP) and address the server listens on: 0.0.0.0 for all networks, 127.0.0.1 only for this computer.
 Ansicht
 	View
 Anzeige
@@ -181,46 +190,69 @@ Auf dem {0} lässt sich {1} nicht schmieden, dafür braucht es {2}.
 	{1} cannot be forged on the {0}. For that you need {2}.
 Auf der Mitte ist kein Platz mehr.
 	There is no room left in the middle.
+Auf der Platte ist zu wenig Platz frei.
+	There is too little free space on the disk.
 Auf der Rolle ist schon anderes Lot.
 	There is already other solder on the roll.
 Auf der Weiche steht ein Zug.
 	A train is standing on the switch.
 Auf welchem Bildschirm das Spiel steht.
 	Which screen the game is shown on.
+auf Wunsch
+	on request
 Auflösung
 	Resolution
+Aufträge im Lager
+	Storage orders
+Aufzug hält
+	elevator stops
 Auktionshaus
 	Auction house
 # {0} Address(outside, Port)
 Aus dem Internet: {0}
 	From the internet: {0!}
+# {0} group.Name
+Aus der Gruppe {0} ist gerade niemand da, der ihn bekommen kann.
+	Nobody from the group {0!} who could receive it is online right now.
 Aus dieser Schüssel wurde schon gegessen.
 	Someone has already eaten from this bowl.
+Auskunft
+	Status request
 Auswahl aufgehoben.
 	Selection cleared.
 # {0} System.Math.Round(st.Outside) + 0.0:0
 Außen {0} °C
 	Outside {0} °C
+Bach rauscht
+	stream murmurs
+backup = Welt jetzt sichern, backups = Sicherungen anzeigen; zurück geht es bei beendetem Server mit --wiederherstellen <Nummer>
+	backup = back up the world now, backups = list backups; to go back, stop the server and start it with --restore <number>
 # {0} pos.X, {1} pos.Y, {2} pos.Z
 Bandrolle bei {0}, {1}, {2} gemerkt.
 	Belt roller at {0}, {1}, {2} marked.
 # {0} text
 Bandverbinder: {0}
 	Belt connector: {0}
+Baum fällt
+	tree falls
+Bauten in der Ferne
+	Distant buildings
 Bedienhinweise
 	Control hints
 Bedienung
 	Interface
 Beendet
 	Ended
+Beerensträucher
+	Berry bushes
 Befehl tippen
 	Type a command
 Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
 Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]
 	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival|spectator [player]
-Befehle: list, save, status, stop, help, außerdem zeit, gib, sag, kick, ban, unban, whitelist
-	Commands: list, save, status, stop, help, plus time, give, say, kick, ban, unban, whitelist
+Befehle: list, save, backup, backups, status, stop, help, außerdem regel, zeit, gib, sag, kick, ban, unban, whitelist
+	Commands: list, save, backup, backups, status, stop, help, also regel, zeit, gib, sag, kick, ban, unban, whitelist
 bei einer Sprengung umgekommen
 	died in a blast
 Beim Benutzen mitgehalten: mehr auf einmal, mit dem Eimer nur ein Liter.
@@ -233,8 +265,12 @@ Beim Klopfen von Stein hältst du nur die Taste, jeder Schlag sitzt. F am Werkst
 	When knapping stone you just hold the button and every blow lands. F at the workpiece switches this too.
 Beim Tod
 	On death
+beim Öffnen der Welt
+	when opening the world
 Benutzen, setzen
 	Use, place
+Beregner sprüht
+	sprinkler sprays
 # {0} power
 Bereit, {0}
 	Ready, {0}
@@ -242,12 +278,18 @@ Bereit: unter jeder Sarghälfte einen Kohlehaufen anzünden.
 	Ready: light a coal pile under each coffin half.
 beschwipst
 	tipsy
+Beschädigte Dateien dieser Welt:
+	Damaged files of this world:
 betrunken
 	drunk
 Bewegung
 	Movement
 Bewölkt
 	Cloudy
+Bienen summen
+	bees hum
+Bienenstich
+	bee sting
 Bild
 	Image
 Bild ab
@@ -263,21 +305,34 @@ Bildschirm {0}
 	Screen {0}
 Bildschirmfoto
 	Screenshot
-# {0} config.BindAddress
-BindAddress „{0}“ ist keine gültige Adresse.
-	BindAddress “{0!}” is not a valid address.
 Blasebalg: doppelt so schnell
 	Bellows: twice as fast
+blass
+	pale
+Blauschwäche
+	blue-weak
+Blick umkehren
+	Invert look
 Blitze zünden
 	Lightning starts fires
 Block holen
 	Pick block
 Blockinfo
 	Block info
+Boden bebt
+	ground shakes
+Bogen wird gespannt
+	bow is drawn
 Boot und Wagen
 	Boat and wagon
 Bootslampe
 	Boat lamp
+Bootsmotor
+	boat engine
+Bootsrumpf knarrt
+	hull creaks
+Brandung
+	surf
 # {0} Watts(g.Want)
 Braucht {0}
 	Needs {0}
@@ -308,6 +363,12 @@ Brenngrube: {0} von {1} Trockengras.
 	Pit kiln: {0} of {1} dry grass.
 Brennstoff fehlt in der Kiste
 	Fuel is missing from the chest
+Bär brummt drohend
+	bear growls a warning
+Bär schlägt zu
+	bear swipes
+Bär stirbt
+	bear dies
 Charakterfenster
 	Character window
 Chat
@@ -321,6 +382,8 @@ Chunk zu groß
 # {0} pos, {1} e.Message
 Chunk {0} konnte nicht geladen werden ({1}), wird neu erzeugt.
 	Chunk {0} could not be loaded ({1!}) and will be generated again.
+Chunk-Daten zu lang
+	Chunk data too long
 Da steht jemand, wo das Tor hinsoll.
 	Someone is standing where the gate would go.
 # {0} value:0, {1} HiveUnitBeside(c.Pos, rule.Item) ?? "Stück"
@@ -360,13 +423,19 @@ Dampf: {0} da, {1} gebraucht
 # {0} n.Supply:0, {1} n.Wanted + n.Loss:0.#, {2} n.Loss:0.#
 Dampf: {0} da, {1} gebraucht (davon {2} Verlust der Leitung)
 	Steam: {0} available, {1} needed ({2} of it lost in the pipes)
+Dampfmaschine stampft
+	steam engine chugs
 # {0} next * Smithing.CokeCoalPerBatch, {1} name
 Danach brennen {0} {1} weiter.
 	After that, another {0} {1} will burn.
 Danach geht er aus.
 	After that it goes out.
+Darf die Serverliste nach Name, Spielerzahl, Version und Passwort (ja oder nein) fragen, bevor jemand beitritt?
+	May the server list ask for name, number of players, version and password (yes or no) before anyone joins?
 Darin ist etwas anderes als Honig.
 	There is something other than honey in it.
+Darin stehen Name, Passwort und alle Regeln der Welt. Viele Regeln stehen fest, sobald es die Welt gibt.
+	It holds the name, password and all rules of the world. Many rules are fixed once the world exists.
 Darunter fehlt: ein Helm.
 	Missing underneath: a helmet.
 # {0} ArmorParts.PartName(part.Spot, form)
@@ -378,6 +447,8 @@ Darunter liegt noch keine Schicht.
 	There is no layer below yet.
 Darüber ist kein Platz.
 	There is no room above.
+Das bist du selbst.
+	That is yourself.
 Das braucht zwei freie Blöcke hintereinander auf festem Grund.
 	This needs two free blocks in a row on solid ground.
 Das Butterfass ist voll.
@@ -391,8 +462,12 @@ Das Feld „Fertig“ ist voll
 	The “Done” slot is full
 Das Feld „Koks“ ist voll.
 	The “Coke” slot is full.
+Das Gamepad rüttelt bei Treffern, Schüssen, Bissen an der Angel und wenn dir etwas weh tut.
+	The gamepad rumbles for hits, shots, bites on the fishing line and whenever something hurts you.
 Das ganze Tor braucht festen Boden darunter.
 	The whole gate needs solid ground below it.
+Das geht hier gerade nicht.
+	That is not possible here right now.
 Das gehört nicht in den Rührkuchen.
 	That does not belong in the cake.
 Das gehört nicht zu diesem Bauplan.
@@ -430,6 +505,8 @@ Das passt nicht an diese Waffe.
 	That does not fit this weapon.
 Das passt nicht aufs Brett.
 	That does not go on the board.
+Das Passwort ist nicht zu lesen. Ohne ein gültiges Passwort startet der Server nicht.
+	The password cannot be read. The server does not start without a valid password.
 # {0} blocked.X, {1} blocked.Y, {2} blocked.Z
 Das Rad braucht 3 × 3 Platz: bei {0} {1} {2} ist etwas im Weg.
 	The wheel needs 3 × 3 of space: something is in the way at {0} {1} {2}.
@@ -456,6 +533,12 @@ Das Wetter folgt wieder dem Klima.
 	The weather follows the climate again.
 Das Wetter ist jetzt klar.
 	The weather is clear now.
+Das Wiederherstellen brach ab und lässt sich nicht fortsetzen.
+	Restoring was interrupted and cannot be continued.
+Das Wiederherstellen brach ab, und die Sicherung dafür ist nicht mehr da.
+	Restoring was interrupted, and its backup no longer exists.
+Das Zeichen in der Mitte des Bildes. Beim Zielen mit Bogen, Armbrust und Speer zeigen weiter vier Striche, wohin der Schuss gehen kann.
+	The mark in the middle of the screen. When you aim with bow, crossbow or spear, four lines still show where the shot can go.
 Das Zündpulver ist nass.
 	The priming powder is wet.
 # {0} Machining.Info(tool).Name
@@ -480,11 +563,16 @@ Das {0} im Tiegel ist erstarrt ({1} °C, flüssig ab {2} °C).
 Das {0} ist noch flüssig ({1} °C, fest unter {2} °C).
 	The {0} is still liquid ({1} °C, solid below {2} °C).
 # {0} name
+Das {0} ist zu abgemagert und gibt keine Milch.
+	The {0} is too starved and gives no milk.
+# {0} name
 Das {0} wehrt sich.
 	The {0} fights back.
 # {0} name
 Das {0} wurde heute schon gemolken.
 	The {0} has already been milked today.
+Datei berichtigen und speichern, dann hier die Eingabetaste drücken.
+	Correct and save the file, then press Enter here.
 Davon hat der Acker schon genug.
 	The farmland already has enough of that.
 Davon hat der Boden schon genug.
@@ -497,6 +585,8 @@ Dazu fehlen {0} {1}.
 # {0} lacks, {1} ItemRegistry.Get(task.Added).Name
 Dazu fehlt {0} {1}.
 	You are missing {0} {1} for that.
+Deckel klappt
+	lid claps
 Dein Bett ist nicht mehr da. Du stehst am Anfang der Welt auf.
 	Your bed is gone. You wake up at the start of the world.
 Dein Bett wurde abgebaut. Nach einem Tod stehst du wieder am Anfang der Welt auf.
@@ -509,6 +599,8 @@ Dem Rennofen fehlt der Kamin.
 	The bloomery is missing its chimney.
 Den Meiler zündet eine Feuerstelle oben auf einem vollen Stapel an.
 	To light the charcoal mound, set a campfire on top of a full stack.
+Den Ordner für die Kopie gibt es schon.
+	The folder for the copy already exists.
 Der Amboss ist leer.
 	The anvil is empty.
 Der Boden ist zu weich.
@@ -563,6 +655,8 @@ Der Meiler glimmt.
 # {0} string.Join(", ", parts)
 Der Ofen ist nicht geschlossen: Es fehlen Feuerziegelmauern ({0}).
 	The furnace is not closed: firebrick walls are missing ({0}).
+Der Papierkorb ist abgeschaltet.
+	The recycle bin is turned off.
 Der Platz ist schon voll.
 	That space is already full.
 Der Presskorb ist voll.
@@ -580,6 +674,8 @@ Der Schacht ist versperrt.
 	The shaft is blocked.
 der Schacht über dem Herd ist nicht frei
 	the shaft above the hearth is not clear
+Der Server antwortet nicht.
+	The server is not responding.
 Der Server hat den Test nicht zu Ende gerechnet.
 	The server did not finish calculating the test.
 Der Server hat nicht rechtzeitig geantwortet.
@@ -588,6 +684,8 @@ Der Server hat zwei Minuten lang keinen Takt gerechnet.
 	The server has not calculated a tick for two minutes.
 Der Server verlangt ein Passwort.
 	The server asks for a password.
+Der Stand von eben ist selbst gesichert.
+	The previous state has been backed up.
 Der Stapel ist voll.
 	The stack is full.
 Der Steckling hat noch keine Wurzeln.
@@ -603,8 +701,8 @@ Der Tank ist voll.
 	The tank is full.
 Der Teig ist fertig.
 	The dough is finished.
-Der Winter ist viel kälter, und Frost mindert die Ernte.
-	Winter is much colder, and frost reduces the harvest.
+Der Winter ist viel kälter, Frost mindert die Ernte, Wild wird selten und mager, und Vieh ohne Futter magert ab.
+	Winter is much colder, frost reduces the harvest, game becomes rare and lean, and livestock without feed loses weight.
 Der Zug hat schon eine Lok.
 	The train already has a locomotive.
 # {0} c.Setting2
@@ -625,9 +723,28 @@ Die Ambossform zerbricht beim Herausnehmen.
 	The anvil mold breaks as you take the piece out.
 Die aufgebrachten Bienen stechen dich.
 	The angry bees sting you.
+# {0} relative, {1} e.Message
+Die beschädigte Datei {0} ließ sich nicht beiseitelegen: {1}
+	The damaged file {0} could not be set aside: {1}
+Die beschädigten Dateien liegen im Ordner der Welt unter „defekt“.
+	The damaged files are in the world's folder under “defekt”.
 # {0} c.Progress * 100:0
 Die Brenngrube brennt: {0} %.
 	The pit kiln is burning: {0}%.
+Die Datei muss mit einer geschweiften Klammer anfangen und enden.
+	The file must begin and end with a curly bracket.
+# {0} relative
+Die Datei {0} ist unlesbar oder fehlt, und es gibt keine Sicherung davon. Es wurde nichts verändert.
+	The file {0} is unreadable or missing, and there is no backup of it. Nothing was changed.
+# {0} relative, {1} WorldFiles.Broken
+Die Datei {0} war beschädigt und in keiner Sicherung lesbar. Sie liegt im Ordner „{1}“.
+	The file {0} was damaged and not readable in any backup. It is in the folder “{1}”.
+# {0} relative, {1} time.ToLocalTime():dd.MM.yyyy HH:mm, {2} WorldFiles.Broken
+Die Datei {0} war beschädigt und kam aus der Sicherung vom {1}. Die beschädigte liegt im Ordner „{2}“.
+	The file {0} was damaged and was taken from the backup of {1}. The damaged one is in the folder “{2}”.
+# {0} file
+Die Datei {0} wird gerade von einem anderen Programm benutzt.
+	The file {0} is being used by another program.
 Die Destille ist leer.
 	The still is empty.
 Die einfache Tür ist aus den Angeln gefallen.
@@ -645,6 +762,12 @@ Die Form ist voll.
 	The mold is full.
 Die Gefriertruhe braucht zwei freie Blöcke nebeneinander.
 	The freezer needs two free blocks side by side.
+# {0} group.Name, {1} SharedMark.MaxPerGroup
+Die Gruppe {0} hat schon {1} Marker.
+	The group {0!} already has {1} markers.
+# {0} group.Name
+Die Gruppe {0} sieht den Marker jetzt auch.
+	The group {0!} now sees the marker too.
 Die Höhe muss zwischen -64 und 512 liegen.
 	The height must be between -64 and 512.
 Die Karte ist an, gezeichnet in den Farben der Welt.
@@ -657,6 +780,8 @@ Die Karte ist aus, gezeichnet wie auf Pergament.
 	The map is off, drawn as if on parchment.
 Die Karte zeigt die Farben der Welt. Ohne: gezeichnet wie auf Pergament.
 	The map shows the colors of the world. Off: drawn as if on parchment.
+Die Kopie ist nicht lesbar.
+	The copy is not readable.
 Die Leiter braucht eine Wand dahinter oder muss unten aufstehen.
 	The ladder needs a wall behind it or must stand on the ground.
 Die Lore ist nicht leer.
@@ -665,6 +790,8 @@ Die Ofentür steht offen, die Hitze zieht hinaus.
 	The furnace door is open, the heat escapes.
 Die Pastete ist voll.
 	The pie is full.
+Die Platte antwortet nicht.
+	The disk is not responding.
 Die Plattform braucht vor und neben der Schiene zwei mal zwei freie Felder, zwei Blöcke hoch.
 	The platform needs two by two free spaces in front of and beside the rail, two blocks high.
 Die Plattform steht schon hier.
@@ -674,14 +801,26 @@ Die Presse ist leer.
 # {0} parts[1], {1} string.Join(", ", WorldRules.All.Select(r => r.Key))
 Die Regel „{0}“ gibt es nicht. Es gibt: {1}
 	There is no rule “{0!}”. The rules are: {1!}
+# {0} Cut(p.Name)
+Die Regel „{0}“ gibt es nicht. Vertippt?
+	There is no rule “{0!}”. A typo?
 Die Reuse gehört ins Wasser.
 	The fish trap belongs in the water.
 Die Seilleiter braucht eine Wand dahinter, eine Decke oder eine Sprosse darüber.
 	The rope ladder needs a wall behind it, a ceiling, or a rung above it.
+Die Sicherung ist nicht entstanden.
+	The backup was not made.
 Die Siedepfanne ist voll.
 	The boiling pan is full.
 Die Sonne glitzert auf Wasser und Glas.
 	The sun glitters on water and glass.
+Die Welt entsteht erst, wenn die Regeln stimmen: Vieles davon lässt sich später nicht mehr ändern.
+	The world is only created once the rules are right: many of them cannot be changed later.
+# {0} why
+Die Welt ist nicht ganz gespeichert: {0}
+	The world is not fully saved: {0}
+Die Welt ist zu groß für den Papierkorb.
+	The world is too big for the recycle bin.
 # {0} Machining.Info(tool).Name
 die {0}
 	the {0}
@@ -701,25 +840,47 @@ Die {0} gehört auf eine Feuerstelle.
 Die {0} gibt keine Milch.
 	The {0} gives no milk.
 # {0} name
+Die {0} ist zu abgemagert und gibt keine Milch.
+	The {0} is too starved and gives no milk.
+# {0} name
 Die {0} wehrt sich.
 	The {0} fights back.
 # {0} name
 Die {0} wurde heute schon gemolken.
 	The {0} has already been milked today.
+Diese Sicherung ist beschädigt: Ihr fehlen die Grunddaten der Welt.
+	This backup is damaged: the world's basic data is missing.
+Diese Sicherung ist nicht mehr vollständig.
+	This backup is no longer complete.
 Diese Wabe ist noch nicht voll.
 	This comb is not full yet.
+Diese Welt ist schon geöffnet, vielleicht in einem zweiten Spiel oder im eigenen Server.
+	This world is already open, perhaps in a second game or in a dedicated server.
+# {0} group.Name
+Diesen Marker hat die Gruppe {0} schon.
+	The group {0!} already has this marker.
+Diesen Spieler gibt es hier gerade nicht.
+	That player is not here right now.
 Dieser Block ist verschlossen.
 	This block is locked.
 Dieser Haufen brennt schon.
 	This pile is already burning.
 Dieses Feuer wird dafür nicht heiß genug
 	This fire does not get hot enough for that
+Dieses Laufwerk hat keinen Papierkorb.
+	This drive has no recycle bin.
+Dir hat noch niemand geschrieben.
+	Nobody has written to you yet.
 Dir ist zu heiß, du wachst auf.
 	You are too hot and wake up.
 Dir ist zu kalt zum Einschlafen.
 	You are too cold to fall asleep.
 display
 	=
+Donner
+	thunder
+Dorn fliegt
+	thorn flies
 Dort liegt schon etwas anderes.
 	There is already something else there.
 # {0} ItemRegistry.Get(At(part.Layer).Id).Name
@@ -727,6 +888,8 @@ Dort steckt schon: {0}.
 	Already in place: {0}.
 Draußen
 	Outdoors
+Du bist nicht in dieser Gruppe.
+	You are not in this group.
 Du bist nicht müde.
 	You are not tired.
 Du frierst und wachst auf.
@@ -757,6 +920,10 @@ Ein Ei reicht.
 	One egg is enough.
 Ein Einschlag kann Holz, Laub und Gras anzünden; der Regen löscht es meist bald.
 	A strike can set wood, leaves and grass alight; the rain usually puts it out soon.
+ein Fisch beißt an
+	a fish bites
+ein Fisch zupft
+	a fish nibbles
 # {0} Gates.MaxWidth, {1} Gates.MaxHeight
 Ein Hubtor wird höchstens {0} Blöcke breit und {1} hoch.
 	A lifting gate can be at most {0} blocks wide and {1} high.
@@ -764,28 +931,50 @@ ein Liter Wasser
 	a liter of water
 ein Messer
 	a knife
+ein Ordner wie worlds/Welt
+	a folder like worlds/Welt
 ein Pilz oder Pilzbrut
 	a mushroom or mushroom spawn
 # {0} Rotors.SailsPerSet
 Ein Segelsatz braucht {0} Segel.
 	A sail set needs {0} sails.
+ein Spieler
+	a player
 Ein Spieler mit diesem Namen ist schon da
 	A player with this name is already here
 Ein Stockbett braucht zwei freie Blöcke hintereinander auf festem Grund, und darüber auch.
 	A bunk bed needs two free blocks in a row on solid ground, and the same above.
+ein Stück Land
+	a piece of land
+# {0} most
+ein Text mit 1 bis {0} Zeichen
+	a text of 1 to {0} characters
 Ein wilder Strauch lebt nicht vom Dünger, nur ein gepflanzter.
 	A wild bush does not live on fertilizer, only a planted one does.
+eine Adresse wie 0.0.0.0 (alle Netze) oder 127.0.0.1 (nur dieser Rechner)
+	an address like 0.0.0.0 (all networks) or 127.0.0.1 (only this computer)
 eine Feile
 	a file
+Eine freie Kamera um dich herum; Esc beendet ihn.
+	A free camera around you; Esc ends it.
+eine ganze Zahl oder null für eine zufällige Welt
+	a whole number, or null for a random world
+# {0} least, {1} most
+eine ganze Zahl von {0} bis {1}
+	a whole number from {0} to {1}
 Eine Gussform braucht festen, ebenen Boden mit Platz darüber.
 	A mold needs solid, level ground with room above it.
 Eine Hängematte braucht zwei freie Blöcke zwischen zwei festen Wänden, höchstens drei Blöcke über Boden oder Wasser.
 	A hammock needs two free blocks between two solid walls, at most three blocks above ground or water.
+eine Liste wie ["Anna", "Bernd"]
+	a list like ["Anna", "Bernd"]
 # {0} Pies.PerLayer
 Eine Schicht braucht {0} Stück.
 	One layer needs {0} pieces.
 Eine Wachsplatte passt nur in ein leeres Rähmchen.
 	A wax sheet only fits in an empty frame.
+eine Waffe klickt
+	a gun clicks
 einem Tier oder Monster erlegen
 	was killed by an animal or monster
 einen Hammer
@@ -794,8 +983,20 @@ einen Löffelbohrer
 	a spoon auger
 Einfg
 	Insert
+Eingabe schließt das Fenster.
+	Press Enter to close the window.
 Einmal antippen und du rennst, bis du stehen bleibst oder noch einmal tippst. Aus: du rennst nur, solange du die Taste hältst.
 	Tap once and you run until you stop or tap again. Off: you only run while you hold the key.
+Einmal antippen und du schleichst, bis du noch einmal tippst oder rennst. Im Sitzen, im Wasser, beim Fliegen und in Fahrzeugen gilt weiter das Halten. Aus: du schleichst nur, solange du die Taste hältst.
+	One tap and you sneak until you tap again or sprint. While sitting, in water, flying and in vehicles, holding still applies. Off: you sneak only while you hold the key.
+Einstellungen der Lager
+	Storage settings
+Einstellungen des Servers. Zeilen mit // sind Erklärungen. Nach dem Ändern speichern und den Server neu starten.
+	Settings of the server. Lines with // are explanations. Save after changing and restart the server.
+Eis bricht
+	ice breaks
+Elektrowerkzeug
+	power tool
 Ende-Taste
 	End key
 English
@@ -890,6 +1091,8 @@ Es fehlt: {0}.
 	Missing: {0}.
 Es gewittert jetzt.
 	There is a thunderstorm now.
+Es gibt noch keine Sicherungen.
+	There are no backups yet.
 Es hagelt jetzt (bei Frost schneit es).
 	It is hailing now (in frost it snows).
 Es hat nur geraucht.
@@ -902,20 +1105,56 @@ Es ist jetzt der {0}. {1}.
 # {0} _calendar.ClockText
 Es ist jetzt {0} Uhr.
 	It is now {0}.
+es kracht
+	a crash
+es köchelt
+	simmering
 Es liegt kein Brennstoff darin.
 	There is no fuel in it.
+es platscht
+	a splash
 Es regnet jetzt (bei Frost schneit es).
 	It is raining now (in frost it snows).
+es schwelt
+	smoldering
+Es wartet kein Marker auf eine Antwort.
+	No marker is waiting for an answer.
+es zischt
+	a hiss
 Essen verdirbt
 	Food spoils
+etwas atmet am Wasser
+	something breathes by the water
+etwas beißt zu
+	something bites
+etwas quiekt
+	something squeals
+etwas springt aus dem Wasser
+	something leaps out of the water
+etwas verbrennt
+	something burns up
+etwas wird gegossen
+	something is poured
+Eule ruft
+	owl calls
+Fackeln und Feuer
+	Torches and fires
+Fadenkreuz
+	Crosshair
+Falle schnappt zu
+	trap snaps shut
 Falsches Passwort
 	Wrong password
+Farbe des Fadenkreuzes
+	Crosshair color
 Farbe des Rahmens
 	Outline color
 Farbe dieser Linien.
 	Color of these lines.
 Farben der Welt
 	World colors
+Farbhilfe
+	Color assistance
 Farbkraft
 	Saturation
 Fass: leer.
@@ -952,6 +1191,8 @@ Felder unter der Erde
 	Underground farming
 Feldfrüchte wachsen auch ohne Himmel über sich.
 	Crops grow even without the sky above them.
+Fenster „Aktionen“
+	“Actions” window
 Fenster, Knöpfe und Gegenstände im Inventar.
 	Windows, buttons and items in the inventory.
 Fenstergröße
@@ -960,6 +1201,8 @@ Fenstermodus
 	Window mode
 Ferne Tiere
 	Distant animals
+ferner Donner
+	distant thunder
 # {0} work.Key, {1} e.Message
 Fernland {0} konnte nicht erzeugt werden: {1}
 	Distant land {0} could not be generated: {1!}
@@ -985,6 +1228,10 @@ Feuer greift nicht über.
 	Fire does not spread.
 Feuer greift über
 	Fire spreads
+Feuer prasselt
+	fire crackles
+Feuer wird entzündet
+	a fire is lit
 Feuer, Glut und glühendes Metall strahlen über ihren Rand hinaus.
 	Fire, embers and glowing metal shine beyond their edges.
 Feuerart wechseln
@@ -995,10 +1242,19 @@ Feuerholzstapel: {0} von {1}.
 # {0} c.Slots[1].Count, {1} FireRules.FirepitWood
 Feuerstelle im Bau: {0} von {1} Feuerholz.
 	Unfinished campfire: {0} of {1} firewood.
+# {0} LanSearch.Port
+Finden Spiele im selben Heimnetz den Server von selbst (UDP {0})?
+	Do games in the same home network find the server by themselves (UDP {0})?
+Fisch plätschert
+	fish splashes
+Fischbestand
+	Fish stocks
 Flickenteppich
 	patchwork
 Flugart wechseln
 	Change flight mode
+Form des Fadenkreuzes
+	Crosshair shape
 # {0} n
 Form mit {0} Bytes
 	Shape with {0} bytes
@@ -1014,10 +1270,16 @@ Friedlich: Sie greifen nur an, wenn du sie reizt. Keine Monster: Dann gibt es nu
 	Peaceful: they only attack if you provoke them. No monsters: then there are only peaceful animals.
 friert
 	cold
+Frosch quakt
+	frog croaks
+Frosch springt ins Wasser
+	frog jumps into the water
 FSR 1
 	=
 FSR 2
 	=
+Fuchs bellt
+	fox barks
 FXAA
 	=
 Führ ein Tier im Halfter an den Göpel, dann spannst du es hier an.
@@ -1074,11 +1336,15 @@ Gebläse: {0}
 	Blower: {0}
 gebremst
 	braked
+Gebälk knarrt
+	timbers creak
 Gefahren
 	Dangers
 # {0} felt
 Gefühlt {0} °C
 	Feels like {0} °C
+Gehen, Abbauen, Setzen, Handwerk, Türen, Essen, Angeln und alles, was sonst von Hand geschieht.
+	Walking, breaking, placing, crafting, doors, eating, fishing and everything else done by hand.
 Geht in der Hand etwas aus oder zerbricht das Werkzeug, rückt Ersatz aus den Taschen nach.
 	When what you hold runs out or your tool breaks, a replacement moves up from your bags.
 gelegentlich
@@ -1089,9 +1355,17 @@ gemäßigt
 	temperate
 Gemütlich
 	Cozy
+gerade
+	linear
+Gerade: Der Blick folgt dem Stick eins zu eins. Weich: Kleine Bewegungen werden feiner, das hilft beim Zielen.
+	Linear: the view follows the stick one to one. Soft: small movements become finer, which helps with aiming.
+Geräusche als Text
+	Sounds as text
 # {0} c.MeltProgress * 100:0
 geschmolzen {0} %
 	{0}% melted
+Geschoss schlägt ein
+	projectile hits
 # {0} n
 Gespeichert ({0} Chunks).
 	Saved ({0} chunks).
@@ -1099,6 +1373,11 @@ Gespeichert.
 	Saved.
 gesperrt
 	blocked
+Gesten
+	Gestures
+# {0} string.Join(", ", Gestures.All.Select(g => g.Name))
+Gesten: {0}
+	Gestures: {0}
 gestorben
 	died
 Gewitter
@@ -1121,18 +1400,38 @@ Gibt {0} Kraft.
 # {0} Watts(-flow), {1} Span(charge / -flow)
 gibt {0}, reicht noch {1}
 	gives {0}, lasts {1} more
+Glut knistert
+	embers crackle
+Glöckchen an der Rute
+	bell on the rod
 Grafik
 	Graphics
 graphics
 	=
 Gras, Blumen und Laub bewegen sich im Wind.
 	Grass, flowers and leaves move in the wind.
+Grillen zirpen
+	crickets chirp
+Grollen in der Ferne
+	rumbling far away
+groß
+	large
 Größe der Oberfläche
 	Interface size
+Größe des Fadenkreuzes
+	Crosshair size
+Grünschwäche
+	green-weak
 Hagel
 	Hail
+Hahn kräht
+	rooster crows
 Haltbarkeit
 	Durability
+Halten, mit der Maus auf eine Geste zeigen und loslassen.
+	Hold, point at a gesture with the mouse and let go.
+Hammerschlag
+	hammer blow
 Handeln
 	Actions
 Handterminal: kein Funkbrett in Reichweite.
@@ -1145,14 +1444,16 @@ Hebt oder senkt vor allem die dunklen Stellen; Weiß bleibt Weiß.
 	Raises or lowers mainly the dark areas; white stays white.
 Heilung
 	Healing
+Heizkörper gluckert
+	radiator gurgles
 Heizkörper: braucht eine feste Wand oder festen Boden.
 	Radiator: needs a solid wall or solid ground.
 heiß
 	hot
 Heiß! Du brauchst eine Zange.
 	Hot! You need tongs.
-Helligkeit
-	Brightness
+Hellblau
+	Light blue
 heute schon gemolken
 	already milked today
 Hier geht die Schiene nicht weiter: Sie braucht Platz und alle vier Blöcke eine Wand dahinter.
@@ -1189,6 +1490,10 @@ Hier wohnt schon ein Volk.
 # {0} value:0.0
 Hier: {0} °C
 	Here: {0} °C
+Hilfe beim Hören
+	Help with hearing
+Hilfe beim Sehen
+	Help with seeing
 Hinsetzen, aufstehen
 	Sit down, get up
 Hinter der Koksofentür ist kein hohler Raum.
@@ -1201,14 +1506,22 @@ Hoch
 	High
 Hochrechnen
 	Upscaling
+Holzgetriebe knarrt
+	wooden gears creak
 Holztafel mit Datum, Uhrzeit, Wetter, Raum und Temperaturen. Ist sie aus, erscheint nur noch die Warnung, wenn du auskühlst.
 	Wooden board with date, time, weather, room and temperatures. When off, only the warning that you are getting cold still appears.
+Honigschleuder läuft
+	honey extractor runs
+Hufe
+	hooves
 Hunger
 	=
 Hungerrate
 	Hunger rate
 hungrig
 	hungry
+Hyäne lacht
+	hyena laughs
 # {0} c.Setting2, {1} ItemRegistry.Get((ushort)c.Setting).Name
 Hält in Behältern daneben {0} × {1} vorrätig
 	Keeps {0} × {1} in stock in the containers next to it
@@ -1256,6 +1569,9 @@ Im Frischherd liegt kein Brennstoff.
 	There is no fuel in the finery hearth.
 Im Handbohrer steckt kein Bohrkopf.
 	There is no drill head in the hand drill.
+# {0} e.Message
+Im Heimnetz nicht zu finden, beitreten geht trotzdem: {0}
+	Cannot be found in the home network, joining still works: {0}
 Im Herd liegt kein Brennstoff.
 	There is no fuel in the stove.
 Im Hochofen-Herd liegt weder Koks noch Anthrazit.
@@ -1351,12 +1667,16 @@ in einer heißen Quelle verbrüht
 	scalded in a hot spring
 In Fahrt lässt sich die Plattform nicht abnehmen.
 	The platform cannot be taken down while it is moving.
+in keiner Sicherung lesbar
+	not readable in any backup
 In Ruhe bauen: Niemand greift an, und beim Tod geht nichts verloren.
 	Build in peace: nobody attacks, and nothing is lost on death.
 In welcher Gegend der Welt du aufwachst.
 	In which region of the world you wake up.
 Info-Tafel
 	Info board
+Inhalt von Kisten und Öfen
+	Contents of chests and furnaces
 # {0} Whole(st.Inside)
 Innen {0} °C
 	Inside {0} °C
@@ -1391,10 +1711,28 @@ Je näher, desto schneller wird es nach Norden und Süden anders.
 # {0} Casting.PyritePerSulfur
 Je Schwefel braucht es {0} Pyritbrocken
 	Each sulfur takes {0} pyrite chunks
+jemand arbeitet
+	someone is working
+jemand baut
+	someone is building
+jemand gräbt
+	someone is digging
+jemand hustet
+	someone coughs
+jemand isst
+	someone is eating
 Jemand ist da
 	Someone is there
+jemand schläft
+	someone is sleeping
+jemand stirbt
+	someone dies
+jemand verbindet Wunden
+	someone dresses wounds
 Jetzt liegt überall Nebel.
 	There is fog everywhere now.
+Jetzt mit einem Editor ändern und speichern, dann hier die Eingabetaste drücken. Ohne Änderung gelten die Vorgaben.
+	Change it in an editor now and save it, then press Enter here. Without changes the defaults apply.
 Jetzt noch den Haufen unter der anderen Sarghälfte anzünden.
 	Now light the pile under the other coffin half as well.
 Kamera näher
@@ -1403,6 +1741,8 @@ Kamera wechseln
 	Change camera
 Kamera weiter weg
 	Camera farther away
+Kampf
+	fighting
 Kantenglättung
 	Anti-aliasing
 Karren abgespannt.
@@ -1465,6 +1805,8 @@ keine Kiste daneben
 	no chest next to it
 keine Monster
 	no monsters
+Keine Sicherung, solange sich der Stand nicht ganz speichern lässt.
+	No backup while the world cannot be fully saved.
 Keine Sorte gewählt
 	No item type selected
 Keine Truhe und kein Lager daneben
@@ -1481,6 +1823,12 @@ Keller, {0}: Essen verdirbt mit {1} %
 # {0} Degrees(t)
 Keller, {0}: gefroren
 	Cellar, {0}: frozen
+Kennlinie
+	Response curve
+Kernbohrer
+	Core drills
+Kessel kocht
+	boiler boils
 Kessel leer
 	Kettle empty
 # {0} kettle.Count, {1} Barrels.LiquidName(kettle.Id)
@@ -1503,6 +1851,10 @@ Klimakarte um {0} {1} ging nicht: {2}
 	Climate map around {0} {1} failed: {2!}
 Klopfen von selbst
 	Automatic knapping
+Knochenflöte
+	Bone flute
+Knopfbilder
+	Button icons
 Kohle oder Holzkohle fehlt in der Kiste
 	Coal or charcoal is missing from the chest
 Kohle, Holzkohle oder Torf fehlt in der Kiste
@@ -1523,6 +1875,8 @@ Korb mit Volk
 # {0} v.Supply, {1} v.Demand:0.##
 Kraft: {0} erzeugt, {1} gebraucht
 	Shaft power: {0} produced, {1} needed
+Krake stößt Tinte aus
+	octopus squirts ink
 Kreativ
 	Creative
 Kreativ: etwas langsamer
@@ -1533,12 +1887,20 @@ Kreativ: langsamer
 	Creative: slower
 Kreativ: schneller
 	Creative: faster
+Kreuz mit Lücke
+	cross with gap
+Krähe
+	crow
 Kupfer an der Oberfläche
 	Copper on the surface
+Kurz angetippt bleibt das Schleichen an, bis du noch einmal tippst; so ist der rechte Daumen frei zum Umsehen. Gehalten gilt es immer nur, solange du hältst.
+	A short tap keeps you sneaking until you tap again, leaving your right thumb free to look around. Holding the button always lasts only as long as you hold it.
 Kurze Monate bringen den Winter früher.
 	Short months bring winter sooner.
 Kälte ertragen
 	Cold resistance
+Können Spieler einander verletzen?
+	Can players hurt each other?
 # {0} st.BodyTemperature:0.0, {1} body
 Körper {0} °C ({1})
 	Body {0} °C ({1})
@@ -1567,6 +1929,10 @@ Kühlt nicht: {0}
 # {0} Watts(g.Want)
 Kühlt, braucht {0}
 	Cooling, needs {0}
+Küken piept
+	chick peeps
+Kürbisse
+	Pumpkins
 Laderaum, Feuerung
 	Cargo hold, firebox
 # {0} share * 100:0
@@ -1581,6 +1947,8 @@ Lagerhaus: {0} Truhen und {1} Speicherzellen im Lager
 # {0} have, {1} ItemRegistry.Get((ushort)c.Setting).Name, {2} c.Setting2
 Lagermelder: nur noch {0} × {1} im Lager (Grenze {2}).
 	Storage sensor: only {0} × {1} left in storage (limit {2}).
+Land beanspruchen
+	Claiming land
 Land und Bodenschätze
 	Land and resources
 Land und Meer
@@ -1603,6 +1971,8 @@ lebensgefährlich unterkühlt
 	life-threatening hypothermia
 Lebenspunkte
 	Health points
+Leer ("") heißt: wie in der Vorlage. Gibt es die Welt schon, bleibt es, wie es in ihr steht.
+	Empty ("") means: as in the preset. If the world already exists, it stays the way it is there.
 # {0} power
 Leer, {0}
 	Empty, {0}
@@ -1640,12 +2010,18 @@ Licht im Dunst
 	Light in the haze
 Licht und Schatten
 	Light and shadow
+liegende Gegenstände
+	Items on the ground
 Liegengelassenes bleibt
 	Dropped items stay
 Linke Maustaste
 	Left mouse button
 list = Spieler anzeigen, save = speichern, status = Auslastung, stop = speichern und beenden
 	list = show players, save = save, status = server load, stop = save and quit
+Lok fährt
+	locomotive runs
+Lok pfeift
+	locomotive whistles
 Lädt ab
 	Unloading
 # {0} Watts(flow), {1} Span((Electrics.BatteryCapacity - charge) / flow)
@@ -1661,6 +2037,8 @@ Länge der Welt
 	World length
 Länge eines Tages
 	Length of a day
+Lässt du den Stick los, springt der Zeiger auf das nächste Feld oder den nächsten Knopf.
+	When you let go of the stick, the pointer jumps to the nearest slot or button.
 Läuft leer
 	Running idle
 # {0} v.Ratio * 100:0
@@ -1682,8 +2060,24 @@ Macht {0}
 # {0} Watts(GeneratorWatts(p, id)), {1} f:0.#
 Macht {0} aus {1} Kraft
 	Makes {0} from {1} shaft power
+magert ab
+	losing weight
+# {0} group.Name, {1} sent
+Marker an die Gruppe {0} geschickt, Empfänger: {1}.
+	Marker sent to the group {0!}, recipients: {1}.
+# {0} other.Name
+Marker an {0} geschickt.
+	Marker sent to {0!}.
 Marker setzen
 	Place marker
+# {0} offer.From
+Marker von {0} abgelehnt.
+	Marker from {0!} declined.
+# {0} offer.From
+Marker von {0} behalten.
+	Marker from {0!} kept.
+Maschinen
+	Machines
 Maus
 	Mouse
 Mausrad
@@ -1710,6 +2104,9 @@ mehr
 	more
 Mehr als drei Beläge passen nicht drauf.
 	It cannot hold more than three toppings.
+# {0} MapMark.MaxPerPlayer
+Mehr als {0} eigene Marker gehen nicht.
+	You cannot have more than {0} markers of your own.
 # {0} Wagons.MaxCarts
 Mehr als {0} Loren hängen nicht aneinander.
 	No more than {0} mine carts can be coupled together.
@@ -1736,6 +2133,11 @@ Messing reißt unter dem Hammer, es gehört ins Walzwerk.
 	Brass cracks under the hammer. It belongs in the rolling mill.
 Minimum
 	=
+Mit /land sichert sich jeder ein Stück der Welt, auf dem nur er bauen darf.
+	With /land everyone can claim a piece of the world where only they may build.
+# {0} dataDir, {1} e.Message
+Mit dem Ordner {0} geht es nicht: {1}
+	The folder {0!} does not work: {1}
 Mit diesem Schmiedestück lässt sich nichts mehr anfangen.
 	Nothing more can be made from this workpiece.
 Mit leerem Magen kommst du nicht zur Ruhe.
@@ -1752,6 +2154,12 @@ Mittel
 	Medium
 Mittlere Maustaste
 	Middle mouse button
+Monster
+	Monsters
+Monster schlägt zu
+	monster strikes
+Monster stirbt
+	monster dies
 MSAA 2×
 	=
 MSAA 4×
@@ -1760,10 +2168,22 @@ Musik
 	Music
 mäßiger Wind
 	moderate wind
+Mühlen, Dampf, Strom, Bahn, Motorboote, Werkzeugmaschinen, Hausgeräte, Feuer und Glut.
+	Mills, steam, electricity, railway, motorboats, machine tools, household appliances, fire and embers.
+Nach --wiederherstellen kommt die Nummer einer Sicherung.
+	--restore needs the number of a backup.
 nach Breitengrad
 	by latitude
 Nach Breitengrad: Im Süden heiß, im Norden kalt. Flickenteppich: in Flecken.
 	By latitude: hot in the south, cold in the north. Patchwork: in patches.
+nach hinten
+	back
+nach links
+	left
+nach rechts
+	right
+nach vorn
+	forward
 Nachricht vor der Antwort des Servers
 	Message before the server’s answer
 # {0} type
@@ -1777,6 +2197,8 @@ Nahsuche nach Erz
 	Ore node search
 Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -
 	Invalid name: 1 to 16 characters, only letters, digits, _ and -
+Name, Startzahl und Regeln der Welt
+	The world's name, seed and rules
 Natur
 	Nature
 Nebel
@@ -1789,6 +2211,8 @@ Nebenhand tauschen
 	Swap off hand
 Netz auswerfen
 	Cast net
+Netz wird eingeholt
+	net is hauled in
 # {0} Watts(n.Made), {1} Watts(n.Used)
 Netz: {0} erzeugt, {1} verbraucht
 	Grid: {0} produced, {1} used
@@ -1807,12 +2231,14 @@ Netz: {0} erzeugt, {1} verbraucht, {2} in Akkus, {3} verloren
 # {0} Watts(n.Made), {1} Watts(n.Used), {2} Watts(n.Lost)
 Netz: {0} erzeugt, {1} verbraucht, {2} verloren
 	Grid: {0} produced, {1} used, {2} lost
-# {0} configPath
+# {0} path
 Neue Einstellungsdatei angelegt: {0}
 	New settings file created: {0!}
 # {0} info.Name, {1} seed
 Neue Welt „{0}“ erstellt (Startzahl {1}).
 	New world “{0!}” created (seed {1!}).
+Nicht so schnell.
+	Not so fast.
 Nichts gefunden.
 	Nothing found.
 nichts geht verloren
@@ -1823,6 +2249,8 @@ Niedrig
 	Low
 niedrig
 	low
+niemand
+	nobody
 Niemand da
 	Nobody there
 Niemand ist da.
@@ -1833,6 +2261,8 @@ Nimmt alles
 	Takes everything
 Nimmt schrägen Kanten die Treppen. FXAA kostet fast nichts und macht das Bild etwas weich, SMAA bleibt schärfer. MSAA glättet nur Kanten von Blöcken, nicht die Lücken im Laub. TAA beruhigt auch flirrendes Laub, dafür kann Bewegtes nachziehen.
 	Takes the steps out of slanted edges. FXAA costs almost nothing and makes the picture a little soft, SMAA stays sharper. MSAA only smooths the edges of blocks, not the gaps in leaves. TAA also calms shimmering leaves, but moving things can leave trails.
+Noch einmal stop beendet den Server trotzdem.
+	Another stop shuts the server down anyway.
 Noch keine Vorlage gewählt.
 	No pattern selected yet.
 Noch mehr Anmeldungen abgelehnt; in dieser Minute steht keine weitere hier.
@@ -1845,6 +2275,8 @@ noch {0} Spielstunden Glut
 # {0} string.Join(", ", _players.Values.Select(p => $"{p.Name} {Li…
 Noch übrige Leben: {0}
 	Lives left: {0!}
+nur beim Öffnen
+	only when opening
 # {0} ItemRegistry.Get(fuel.Id).Name
 Nur eine Sorte Brennstoff: hier liegt schon {0}.
 	Only one type of fuel: there is already {0} here.
@@ -1854,6 +2286,8 @@ Nur im Spiel.
 	Only in the game.
 nur Inseln
 	islands only
+nur neu
+	new worlds only
 Nur Weibchen geben Milch.
 	Only females give milk.
 # {0} ItemRegistry.Get((ushort)c.Setting).Name
@@ -1871,6 +2305,8 @@ oben links
 	top left
 oben rechts
 	top right
+Oben und unten tauschen
+	Swap up and down
 Oberfläche ausblenden
 	Hide interface
 Offen: Man kann über den Rand ins Leere fallen. Gesperrt: Niemand kommt hinüber.
@@ -1890,11 +2326,17 @@ Ohne {0} geht es nicht.
 	It does not work without the {0@Waffe}.
 Ohne: Es bleibt das ganze Jahr bei einer Jahreszeit.
 	Off: one season lasts the whole year.
+Ordner der Welt, von diesem Ordner aus.
+	Folder of the world, starting from this folder.
 # {0} pack.Key, {1} hook, {2} e.Message
 Paket {0}: {1} ist gescheitert: {2}
 	Pack {0}: {1} failed: {2}
+Password muss in Anführungszeichen stehen.
+	Password must be in quotation marks.
 Passwort fehlt
 	Password missing
+Passwort zum Beitreten, leer für keins. Es steht nur hier im Klartext, über das Netz geht es nie.
+	Password for joining, empty for none. Only here is it in plain text; it never goes over the network.
 # {0} For(b.BreedAt - now)
 Pause noch {0}
 	still resting for {0}
@@ -1902,8 +2344,16 @@ Pfeil hoch
 	Up arrow
 Pfeil runter
 	Down arrow
+Pfoten
+	paws
+Pilze
+	Mushrooms
 Platz wechseln
 	Change seat
+Pochwerk stampft
+	stamp mill pounds
+Portalkräne
+	Gantry cranes
 Portfreigabe entfernt.
 	Port forwarding removed.
 # {0} why
@@ -1916,12 +2366,20 @@ Pos1
 # {0} basket, {1} below
 Presse: {0}, {1}.
 	Press: {0}, {1}.
+Pumpe läuft
+	pump runs
 pumpt nicht
 	not pumping
+Punkt
+	dot
 Quark wartet: Platz im Ergebnisfeld nötig.
 	Curd is waiting: the output slot needs room.
 Rahmen am Block
 	Block outline
+Raubtier knurrt
+	predator growls
+Raubtier stirbt
+	predator dies
 Rauch! Du wachst hustend auf.
 	Smoke! You wake up coughing.
 Raum
@@ -1935,12 +2393,18 @@ Rechenlast
 	Processing load
 Rechte Maustaste
 	Right mouse button
+Rechtsklick
+	Right-click
 # {0} ItemRegistry.Get((ushort)c.Setting2).Name
 Regel: nur {0}
 	Rule: only {0}
 # {0} ItemCategories.Name((ItemCategory)c.Setting)
 Regel: {0}
 	Rule: {0}
+Regeln der Welt
+	World rules
+Regen, Hagel, Wind, Donner und was das Haus im Sturm von sich gibt.
+	Rain, hail, wind, thunder and the noises the house makes in a storm.
 # {0} RainWord(rain)
 Regen: {0}
 	Rain: {0}
@@ -1948,34 +2412,64 @@ Rennen
 	Sprint
 Rennen per Antippen
 	Tap to sprint
+Reuse knarrt
+	fish trap creaks
 Rezept wiederholen
 	Repeat recipe
 # {0} string.Join("; ", Recipes.All.Select(r => $"{(r.Output.Count…
 Rezepte: {0}
 	Recipes: {0}
+Rind
+	cattle
+Ring
+	ring
+Rolle neuer Spieler: visitor (nur ansehen), limited (nichts bauen), player, moderator oder admin.
+	Role of new players: visitor (only look), limited (no building), player, moderator or admin.
+Rotschwäche
+	red-weak
+Ruderschlag
+	oar stroke
 Ruhige Stücke, die ab und zu erklingen, passend zu Tageszeit und Wetter. Ganz links ist sie aus.
 	Calm pieces that play now and then to suit the time of day and the weather. Far left turns it off.
 Rücktaste
 	Backspace
 Rückwärts
 	Back
+Rüstungen
+	Armor
 Sand und Kies fallen
 	Sand and gravel fall
+Sand und Kies kommen auf
+	sand and gravel land
+Sand und Kies rutschen
+	sand and gravel slide
 satt genug zum Legen
 	full enough to lay
+Schaf blökt
+	sheep bleats
 # {0} Degrees(reach)
 Schafft hier höchstens {0}
 	Can reach at most {0} here
+Schalter klickt
+	switch clicks
 Schatten
 	Shadows
 Schatten der Sonne: wie weit sie reichen, wie scharf und wie weich sie sind. Für die Schatten wird die Welt aus Sicht der Sonne noch einmal gezeichnet.
 	Shadows cast by the sun: how far they reach, how sharp and how soft they are. For the shadows, the world is drawn once more from the sun's point of view.
 Scheinwerfer
 	Headlights
+Schiebst du die Maus von dir weg, schaust du nach unten, ziehst du sie heran, nach oben.
+	Push the mouse away from you and you look down, pull it toward you and you look up.
+Schleichen antippen
+	Tap to sneak
+Schleichen per Antippen
+	Tap to sneak
 Schleichen, aussteigen
 	Sneak, leave
 Schmieden von selbst
 	Automatic smithing
+Schmiedestücke
+	Smithing pieces
 # {0} power
 Schmilzt langsam: {0}
 	Melting slowly: {0}
@@ -1991,18 +2485,42 @@ Schneefall
 	Snowfall
 Schnellleiste bleibt
 	keep hotbar
+Schnur reißt
+	line snaps
 Schonfrist
 	Grace period
+Schreibt unten rechts, was ringsum zu hören ist: Tiere, Monster, Türen, Maschinen, Donner. Ein Pfeil zeigt, von welcher Seite es kommt, Gefahr steht in Rot. Was du selbst tust, steht nicht da.
+	Writes at the bottom right what can be heard around you: animals, monsters, doors, machines, thunder. An arrow shows which side it comes from, danger is in red. What you do yourself is not shown.
 Schrift, Fenster und Schnellleiste. Größer als das Bild werden sie nie: In einem kleinen Fenster gilt, was gerade noch passt.
 	Text, windows and hotbar. They never get larger than the picture: in a small window, the largest size that still fits is used.
+Schritte
+	Steps
+Schritte und Handgriffe
+	Steps and handiwork
+Schuss
+	Shots
+Schuss mit Bogen oder Speer
+	bow shot or spear throw
 Schwanken im Rausch
 	Drunken sway
+schwarz-weiß
+	black and white
+Schwein
+	pig
+schwere Schritte
+	heavy steps
 schwitzt
 	sweating
+Schüsse, Treffer, Schilde, Laden und Sprengungen.
+	Shots, hits, shields, reloading and blasts.
+Segel schlägt
+	sail flaps
 sehr fein
 	very fine
 sehr flink
 	very fast
+sehr groß
+	very large
 Sehr hoch
 	Very high
 sehr hoch
@@ -2019,6 +2537,8 @@ sehr oft
 	very often
 sehr selten
 	very rarely
+sehr weich
+	very soft
 # {0} e.Message
 Senden fehlgeschlagen: {0}
 	Sending failed: {0!}
@@ -2026,6 +2546,9 @@ Sepia
 	=
 Server beendet
 	Server stopped
+# {0} SaveTrouble
+Server beendet, aber nicht alles ist gespeichert: {0}
+	Server stopped, but not everything is saved: {0}
 Server beendet, Welt gespeichert.
 	Server stopped, world saved.
 Server ist voll
@@ -2035,8 +2558,23 @@ Server konnte nicht starten: {0}
 	Server could not start: {0!}
 Server läuft nicht.
 	Server is not running.
+# {0} old
+serverconfig.json kennt jetzt auch die Regeln der Welt. Die alte Fassung liegt daneben: {0}
+	serverconfig.json now includes the rules of the world. The old version is next to it: {0!}
 Setzlinge wachsen
 	Saplings grow
+Sicherheitsventil bläst ab
+	safety valve blows off
+Sichern alle
+	Back up every
+Sicherung fehlgeschlagen: Die Platte ist voll.
+	Backup failed: The disk is full.
+# {0} e.Message
+Sicherung fehlgeschlagen: {0}
+	Backup failed: {0}
+# {0} made.Name, {1} made.Files, {2} watch.Elapsed.TotalSeconds:0.0
+Sicherung „{0}“ angelegt ({1} Dateien, {2} s).
+	Backup “{0}” made ({1} files, {2} s).
 Sichtfeld
 	Field of view
 Sichtweite
@@ -2064,14 +2602,20 @@ So geht es: /karte an|aus oder /karte farbig|pergament
 	Usage: /map on|off or /map color|parchment
 So geht es: /leben <Zahl> [Spieler]
 	Usage: /lives <number> [player]
+So geht es: /marker behalten, /marker ablehnen, /marker einblenden <Gruppe>. Verschicken geht auf der Karte, im Fenster des Markers.
+	Like this: /marker keep, /marker decline, /marker show <group>. Send markers on the map, in the marker's window.
 So geht es: /monat 1 bis 12
 	Usage: /month 1 to 12
+So geht es: /pm <Name> <Text>, antworten mit /r <Text>
+	Like this: /pm <name> <text>, reply with /r <text>
 So geht es: /schaden <Menge> [Spieler]
 	Usage: /damage <amount> [player]
 So geht es: /tp <x> <y> <z> [Spieler]
 	Usage: /tp <x> <y> <z> [player]
 So geht es: /wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)
 	Usage: /weather clear, rain, storm, hail, fog, aurora or auto (below 1 °C the rain falls as snow)
+So heißt die Welt, auch in der Serverliste.
+	The name of the world, also in the server list.
 So ist das Spiel gedacht: Hunger, harte Winter und wilde Tiere.
 	The game as intended: hunger, harsh winters and wild animals.
 So lange gibt das Spiel in jedem Bild neues Land an die Grafikkarte. Kurz: ruhigeres Bild beim Laufen, das Land erscheint aber später.
@@ -2082,12 +2626,26 @@ So lange liegen Dinge am Boden, bevor sie verschwinden.
 	How long things lie on the ground before they disappear.
 So lässt sich das Tor nicht setzen.
 	The gate cannot be placed like this.
+So oft kommt in einer langen Sitzung eine Sicherung dazu. Die Pause zählt nicht mit.
+	How often a backup is added during a long session. Paused time does not count.
+So viele Blöcke Land darf jeder für sich beanspruchen, und in so vielen Gebieten.
+	This many blocks of land each player may claim, and in this many areas.
+So viele frühere Stände behält das Spiel je Welt. Sie entstehen beim Öffnen der Welt und während du spielst; zurück geht es im Hauptmenü bei der Welt. Unverändertes Land brauchen sie nur einmal.
+	How many earlier states the game keeps for each world. They are made when you open the world and while you play; go back to one from the world's page in the main menu. Unchanged land is stored only once.
 So viele Lampen von Booten und Grubenloks beleuchten zugleich Wasser und Land, die nächsten zuerst.
 	How many lamps on boats and mine locomotives light up water and land at the same time, the nearest first.
 So viele Leben hat jeder. Nach dem letzten stehst du nicht mehr auf.
 	How many lives everyone has. After the last one you do not get up again.
+So viele Sicherungen der Welt bleiben, und so oft (Minuten) kommt eine dazu. 0 Minuten: nur beim Start des Servers.
+	How many backups of the world are kept, and how often (minutes) a new one is made. 0 minutes: only when the server starts.
+So viele Spieler passen zugleich hinein.
+	This many players fit in at once.
 So viele Tage kommen am Anfang keine Monster.
 	For this many days at the start, no monsters come.
+So weit darf ein losgelassener Stick danebenstehen, ohne dass etwas geschieht. Größer, wenn der Blick von allein wandert.
+	How far off centre a released stick may rest without anything happening. Raise it if the view drifts on its own.
+So weit darf ein Spieler höchstens sehen (Chunks zu 32 Blöcken), und so oft wird gespeichert (Sekunden).
+	The farthest a player may see (chunks of 32 blocks), and how often the world is saved (seconds).
 So weit siehst du das Land, dahinter verschwindet es im Dunst. Mehr Sicht heißt viel mehr zu zeichnen und mehr zu laden. Auf einem fremden Server gilt höchstens, was er erlaubt.
 	This is how far you see the land; beyond that it disappears in haze. A longer view means much more to draw and more to load. On someone else's server, you get at most what it allows.
 So weit um die Stelle findet die Erzsuche jedes Erz genau.
@@ -2103,6 +2661,9 @@ Sonnenstrahlen
 # {0} e.Message
 Speichern fehlgeschlagen: {0}
 	Saving failed: {0!}
+# {0} now
+Speichern geht gerade nicht: {0} Der Stand bleibt im Speicher, gleich noch ein Versuch.
+	Saving is not possible right now: {0} The state stays in memory; trying again shortly.
 Spiel beendet
 	Game closed
 # {0} ticks
@@ -2111,12 +2672,22 @@ Spieler unbekannt, {0}
 # {0} s.Name, {1} e.Message
 Spieler {0} konnte nicht gespeichert werden: {1}
 	Player {0!} could not be saved: {1!}
+Spieler, die alles dürfen, etwa ["Anna", "Bernd"].
+	Players who may do everything, such as ["Anna", "Bernd"].
+Spielerliste
+	Player list
 Spielmodus
 	Game mode
+Spielstände
+	Saves
 Sprache / Language
 	=
+Sprengung
+	blast
 Springen, Segel
 	Jump, sail
+Spülung rauscht
+	toilet flushes
 Stapel wegwerfen
 	Throw away stack
 stark unterkühlt
@@ -2127,6 +2698,11 @@ starker Wind
 	strong wind
 Startkreis
 	Starting area
+Startzahl einer neuen Welt, null für eine zufällige.
+	Seed of a new world, null for a random one.
+# {0} count
+Statistik mit {0} Arten
+	Statistics with {0} kinds
 Stehendes Wasser lässt sich schöpfen und woanders als neue Quelle ausgießen.
 	Still water can be scooped up and poured out elsewhere as a new source.
 Steht am Wasser
@@ -2153,21 +2729,37 @@ Steht: kein Strom
 # {0} ItemRegistry.Get(job.Recipe.Output).Name, {1} power
 Steht: {0}, {1}
 	Stopped: {0}, {1}
+Stein wird geschlagen
+	stone is knapped
 Stellung des Ernte-Portals
 	Position of the harvest gantry
+Stick nach vorn schaut nach unten, wie in einem Flugzeug.
+	Pushing the stick forward looks down, as in an aeroplane.
+Stimmen, Schritte und Angriffe von Tieren und Monstern. Vögel gehören zur Natur.
+	Voices, steps and attacks of animals and monsters. Birds belong to nature.
 Strahlen, die um die Sonne aus Wolken, Laub und Bergen brechen, vor allem morgens und abends.
 	Rays that break out from behind clouds, leaves and mountains around the sun, mostly in the morning and evening.
 Strg
 	Ctrl
 Strg+1 bis 4
 	Ctrl+1 to 4
+Stromgerät summt
+	electric device hums
+Stromleitungen
+	Power lines
+Stromschnelle rauscht
+	rapids rush
 Sturm
 	gale
 Stärke der Angriffe
 	Attack strength
+Stärke der Farbhilfe
+	Color assist strength
 # {0} e.Message
 Suche nach Startstellen abgebrochen: {0}
 	Search for starting places aborted: {0!}
+Säge läuft
+	saw runs
 Sättigung
 	Satiety
 # {0} target.Name, {1} value:0
@@ -2203,6 +2795,10 @@ Teilchen
 	Particles
 Tempo der Maus
 	Mouse speed
+Tempo des Blicks
+	Look speed
+Tempo des Zeigers
+	Pointer speed
 # {0} Prospecting.MaxDrillReach
 Tiefer als {0} Blöcke kommt kein Handbohrer.
 	No hand drill goes deeper than {0} blocks.
@@ -2220,19 +2816,37 @@ Tiere schwimmen
 	Animal swimming
 Tiere und Monster
 	Animals and monsters
+Tiere, Karren und Boote
+	Animals, carts and boats
+Ton wird geformt
+	clay is shaped
 Tonformen von selbst
 	Automatic clay forming
 Topf A
 	Pot A
 Topf B
 	Pot B
+Tor rasselt
+	gate rattles
+Tote Zone
+	Dead zone
 Treffsicherheit
 	Accuracy
+true oder false
+	true or false
 # {0} In(b.PregnantUntil - now)
 trächtig (wirft in {0})
 	pregnant (gives birth in {0})
 Tönt die Welt braun wie ein altes Foto.
 	Tints the world brown like an old photo.
+Tür geht auf
+	door opens
+Tür geht zu
+	door closes
+Uhr schlägt
+	clock strikes
+Uhr tickt
+	clock ticks
 # {0} _calendar.ClockText
 Uhr: {0}
 	Clock: {0}
@@ -2250,6 +2864,8 @@ Unbekannte Nachricht {0}
 # {0} cmd
 Unbekannter Befehl /{0}. /hilfe zeigt alle.
 	Unknown command /{0!}. /help shows all of them.
+Und weitere.
+	And more.
 Unerwartete Antwort
 	Unexpected answer
 # {0} msg.Type
@@ -2290,6 +2906,8 @@ unterkühlt
 # {0} Protocol.Version, {1} hello.ProtocolVersion
 Unterschiedliche Spielversion (Server {0}, Spiel {1})
 	Different game versions (server {0}, game {1})
+Ventilator läuft
+	fan runs
 Verbandsdauer
 	Bandaging time
 Verbindung beendet
@@ -2301,14 +2919,22 @@ Verbindung zu {0}:{1} fehlgeschlagen: {2}
 	Connection to {0!}:{1!} failed: {2!}
 verhungert
 	starved to death
+Verschiebt Farben, die du schlecht unterscheidest, in solche, die du siehst. Wer Rot und Grün verwechselt, hat meist eine Grünschwäche, seltener eine Rotschwäche.
+	Shifts colors you find hard to tell apart into ones you can see. If you mix up red and green, you are usually green-weak, less often red-weak.
 Verstärkte Blöcke lassen sich nicht meißeln.
 	Reinforced blocks cannot be chiseled.
 Verteilung des Klimas
 	Climate distribution
+Vibration
+	=
 viel Land
 	much land
 Vintage
 	=
+visitor, limited, player, moderator oder admin
+	visitor, limited, player, moderator or admin
+Vogel singt
+	bird sings
 Voll Wasser, erst leeren.
 	Full of water, empty it first.
 Voll.
@@ -2336,16 +2962,24 @@ von Kakteen zerstochen
 	was pricked to death by cacti
 Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
 	From north to south. The world lies around its centre; beyond it there is nothing.
+von selbst
+	automatic
 Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
 	From west to east. The world lies around its centre; beyond it there is nothing.
+vor dem Wiederherstellen
+	before restoring
 Vor der Düse steht kein Ofen.
 	There is no furnace in front of the nozzle.
 Vor der Wand ist kein Boden.
 	There is no ground in front of the wall.
 Vor der Wand ist kein Platz.
 	There is no room in front of the wall.
+Vorgabe
+	Default
 Voriger Platz
 	Previous slot
+Vorlage einer neuen Welt. Sie gilt für alles, was unten leer bleibt.
+	Preset of a new world. It applies to everything left empty below.
 Vorlage leer
 	Receiver empty
 # {0} spirit.Count, {1} Barrels.LiquidName(spirit.Id)
@@ -2359,16 +2993,24 @@ Vorsicht, Funken: Zu nah an der Grube steht {0}.
 	Careful, sparks: too close to the pit: {0}.
 Vorwärts
 	Forward
-Vögel, Wind, Regen und Wasser.
-	Birds, wind, rain and water.
+Vögel, Grillen, Bäche und Brandung.
+	Birds, crickets, streams and surf.
 Waffe entladen
 	Unload weapon
 Waffe laden
 	Load weapon
 Waffen
 	Weapons
+Wagen rollt
+	wagon rolls
+Wal bläst
+	whale blows
+Wal singt
+	whale sings
 Wald
 	Forest
+Wapiti röhrt
+	wapiti bugles
 Wartet auf den Bildschirm, damit das Bild nicht reißt; die Bildrate steigt dann nicht über seine. Anpassend: wartet nur, solange das Spiel mitkommt.
 	Waits for the screen so that the picture does not tear; the frame rate then never goes above the screen's. Adaptive: waits only as long as the game keeps up.
 Wartet: kein Eisen eingelegt.
@@ -2403,6 +3045,10 @@ Was liegen bleibt, wenn du stirbst.
 	What stays behind when you die.
 Was lose ist, rutscht nach, wenn du darunter gräbst.
 	Loose ground slides down when you dig beneath it.
+Was mit „nur neu“ beginnt, steht fest, sobald es die Welt gibt. Alles andere gilt ab dem nächsten Start und geht auch im Spiel mit /regel.
+	Whatever begins with “new worlds only” is fixed once the world exists. Everything else applies from the next start and can also be changed in the game with /rule.
+Waschmaschine läuft
+	washing machine runs
 Wasser auf flüssigem Metall: Die Gussform ist zersprungen.
 	Water on liquid metal: the mold has shattered.
 Wasser fehlt
@@ -2410,8 +3056,14 @@ Wasser fehlt
 # {0} Litres(w.Supply), {1} Litres(w.Demand)
 Wasser fehlt: das Netz gibt {0}, alle bräuchten {1}
 	Not enough water: the network gives {0}, {1} is needed in all
+Wasser läuft
+	water runs
 Wasser mitnehmen
 	Carrying water
+Wasser plätschert
+	water splashes
+Wasser tropft
+	water drips
 Wasser, Himmel und Natur
 	Water, sky and nature
 Wasser: daneben
@@ -2421,19 +3073,29 @@ Wasser: {0} über Rohre
 	Water: {0} through pipes
 Wasser: über Rohre bereit
 	Water: ready through pipes
+Wasserfall
+	waterfall
+Wasserrad dreht sich
+	water wheel turns
 Wasserspiegelung
 	Water reflections
 # {0} water
 Wasserstufe {0}
 	Water level {0}
+Wecker klingelt
+	alarm clock rings
 Wegwerfen
 	Throw away
 Wehendes Laub
 	Swaying leaves
+Weiche schaltet
+	switch is thrown
 weit
 	wide
 Weite der Kontinente
 	Continent scale
+Welche Zeichen in Hinweisen stehen, solange du mit dem Gamepad spielst. Von selbst: Das Spiel erkennt am Namen des Geräts, was darauf steht.
+	Which icons hints show while you play with the gamepad. Automatic: the game tells from the device name what is printed on it.
 # {0} NetworkPort
 Welt für andere geöffnet auf Anschluss {0}.
 	World opened to others on port {0}.
@@ -2450,8 +3112,16 @@ Wen?
 	Whom?
 wenig Land
 	little land
+Werkstücke am Boden
+	Workpieces on the ground
+Werkzeugmaschine ist fertig
+	machine tool is done
+Werkzeugmaschine läuft
+	machine tool runs
 Werkzeugmodus, Umbau
 	Tool mode, refit
+Wetter
+	Weather
 wie der Wind
 	like the wind
 Wie dicht die Welt bewaldet ist.
@@ -2464,10 +3134,14 @@ Wie fein das Land hinter der Sichtweite gezeichnet wird. Fein zeigt Bäume, Stuf
 	How finely the land beyond the view distance is drawn. Fine shows single trees, steps and buildings even far out. Costs frame rate and a lot of graphics memory, and the distance fills in more slowly.
 Wie flüssig Tiere in der Ferne laufen. Nahe Tiere laufen immer flüssig.
 	How smoothly animals move in the distance. Nearby animals always move smoothly.
+Wie groß das Fadenkreuz und die Striche beim Zielen sind.
+	How large the crosshair and the aiming lines are.
 Wie groß Länder und Meere ausfallen.
 	How large lands and seas turn out.
 Wie hart Tiere und Monster zuschlagen.
 	How hard animals and monsters hit.
+wie im Spiel
+	as in the game
 wie immer
 	as usual
 Wie kräftig die Farben sind. 0 % ist schwarz-weiß.
@@ -2482,12 +3156,16 @@ Wie oft Zinnstücke offen herumliegen.
 	How often pieces of tin lie out in the open.
 Wie schnell aus Setzlingen Bäume werden.
 	How fast saplings grow into trees.
+Wie schnell der linke Stick den Zeiger durch Fenster und Menüs führt.
+	How fast the left stick moves the pointer through windows and menus.
 Wie schnell du gräbst, hackst und schürfst.
 	How fast you dig, chop and mine.
 Wie schnell du hungrig wirst.
 	How fast you get hungry.
 Wie schnell du zu Fuß bist.
 	How fast you are on foot.
+Wie schnell sich der Blick mit dem rechten Stick dreht.
+	How fast the right stick turns the view.
 Wie schnell sich der Blick mit der Maus dreht.
 	How fast the view turns with the mouse.
 Wie schnell Tiere im Wasser vorankommen.
@@ -2506,16 +3184,23 @@ Wie viele Lagerstätten im Boden stecken.
 	How many deposits there are in the ground.
 Wie viele Regentropfen, Flocken, Splitter, Funken, Blätter und Rauchwolken zu sehen sind.
 	How many raindrops, snowflakes, splinters, sparks, leaves and puffs of smoke you see.
+Wie weit die Farben verschoben werden.
+	How far the colors are shifted.
 Wie weit du nach oben und unten siehst. Ein weites Sichtfeld zeigt mehr und wirkt schneller, am Rand verzerrt es.
 	How far up and down you can see. A wide field of view shows more and feels faster, but distorts at the edges.
-wie Windows
-	same as Windows
+# {0} e.Message
+Wiederherstellen fehlgeschlagen: {0}
+	Restoring failed: {0}
 Wildnis
 	Wilderness
+Wind
+	wind
 Windows-Taste
 	Windows key
 windstill
 	no wind
+Winkel
+	corners
 wird heiß
 	getting hot
 Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.
@@ -2528,14 +3213,28 @@ Wolken
 	Clouds
 Wolken am Himmel. Einfach: ohne feine Ränder. Wetter und Licht bleiben gleich.
 	Clouds in the sky. Simple: without fine edges. Weather and light stay the same.
+Womit das Fadenkreuz und die Striche beim Zielen gezogen sind. Der dunkle Saum bleibt.
+	The color of the crosshair and the aiming lines. The dark edge stays.
 Womit du startest. Gute Ernährung gibt mehr dazu.
 	What you start with. Good nutrition adds more.
 Wundheilung
 	Wound healing
+während des Spiels
+	while playing
+Wärme der Räume
+	Warmth of rooms
 Wärme der Welt
 	World temperature
 wärmt sich
 	warming up
+Wölfe heulen
+	wolves howl
+Xbox
+	=
+Zahnräder laufen
+	gears turn
+Zeiger rastet ein
+	Pointer snaps
 Zeigt auf Wunsch, wo du stehst.
 	Shows your position if you want.
 Zeigt oben in der Mitte, was du anschaust und womit man es abbaut.
@@ -2546,6 +3245,9 @@ Zeigt oben rechts, wo du stehst und in welche Himmelsrichtung du schaust, wenn d
 	Shows at the top right where you stand and which direction you face, if the world allows it.
 Zeigt unter dem Fadenkreuz, was die Tasten an dieser Stelle tun.
 	Shows below the crosshair what the keys do at this spot.
+# {0} (e.LineNumber ?? 0) + 1
+Zeile {0} ist nicht zu lesen. Meist fehlt dort oder in der Zeile davor ein Komma oder ein Anführungszeichen.
+	Line {0} cannot be read. Usually a comma or a quotation mark is missing there or in the line before.
 # {0} _calendar.ClockText
 Zeit auf {0} Uhr gestellt.
 	Time set to {0}.
@@ -2553,10 +3255,12 @@ Zeit für neues Land
 	Time for new land
 Zeit und Jahreszeiten
 	Time and seasons
-zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle
-	time [hour|day|night] = show or set the time, give <item> <amount> <player>, say <text> = to everyone
+zeit [Stunde|tag|nacht] = Uhrzeit zeigen oder stellen, gib <Ding> <Anzahl> <Spieler>, sag <Text> = an alle, regel [Name] [Stufe] = Regeln der Welt
+	time [hour|day|night] = show or set the time, give <item> <amount> <player>, say <text> = to everyone, rule [name] [level] = rules of the world
 Zeitüberschreitung
 	Timed out
+Ziege oder Gazelle
+	goat or gazelle
 # {0} Mechanics.FineryIronSeconds:0
 Ziel Schmiedeeisen: je Roheisen {0} s bei voller Kraft.
 	Target wrought iron: {0} s per pig iron at full shaft power.
@@ -2594,6 +3298,12 @@ Zu kalt zum Walzen: {0} braucht {1} °C.
 	Too cold for rolling: {0} needs {1} °C.
 Zu Luppe und Blasenstahl passt kein Barren.
 	No ingot can be added to a bloom or to blister steel.
+zu schwach für Milch
+	too weak to give milk
+zu schwach zum Legen
+	too weak to lay
+Zu sehen, solange du sie hältst.
+	Shown for as long as you hold it.
 zu tief gefallen
 	fell too far
 Zu viele Aufträge
@@ -2654,6 +3364,8 @@ Zum Treten braucht man die leere Hand.
 	You need an empty hand to work the bellows.
 Zum Verbinden brauchst du Nähzeug.
 	You need a sewing kit to join them.
+Zustand der Welt
+	State of the world
 Zwei Portionen Obst reichen.
 	Two portions of fruit are enough.
 Zweimal Springen schaltet das Fliegen ebenfalls an und aus.
@@ -2699,6 +3411,12 @@ Zwischen den Walzen liegt schon etwas.
 # {0} state, {1} name, {2} need - kettle.Count, {3} Barrels.LiquidName(kettle.Id), {4} water
 {0} Für den nächsten Liter {1} fehlen {2} l {3}.{4}
 	{0} The next liter of {1} needs {2} l more {3}.{4}
+# {0} bytes / 1073741824.0:0.0
+{0} GB
+	=
+# {0} ServerConfig.FileName, {1} broken
+{0} geht so nicht: {1}
+	{0!} does not work like this: {1}
 # {0} Rolling.Name(program), {1} Metals.Name(Metals.IngotMetal(held.Id)!.Value)
 {0} gibt es nicht aus {1}.
 	{0} is not available in {1}.
@@ -2711,6 +3429,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} name, {1} lives
 {0} hat jetzt {1} Leben.
 	{0!} now has {1} {1?life|lives}.
+# {0} other.Name
+{0} hat noch zu viele Marker offen.
+	{0!} still has too many markers waiting.
 # {0} fruit.Count
 {0} Honigwaben
 	{0} {0?honeycomb|honeycombs}
@@ -2747,6 +3468,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} s.Name, {1} Vitals.CauseText(cause)
 {0} ist {1}.
 	{0!} {1}.
+# {0} System.Math.Max(1, bytes >> 10)
+{0} KB
+	=
 # {0} BlockRegistry.Get(stack.Id).Name
 {0} kommt an die Seite einer Lagerleitung.
 	{0} goes on the side of a storage line.
@@ -2768,9 +3492,15 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Metals.Name(m)
 {0} lässt sich so nicht gießen.
 	{0} cannot be cast like this.
+# {0} bytes / 1048576.0:0.0
+{0} MB
+	=
 # {0} seconds / 60:0
 {0} min
 	=
+# {0} n
+{0} Minuten
+	{0} {0?minute|minutes}
 # {0} Breeds.Name(EntityKind.Bear, breed, Livestock.Female)
 {0} mit zwei Jungen.
 	{0} with two cubs.
@@ -2783,6 +3513,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} Rotors.FlowingPaddles(_world, p, st), {1} own
 {0} Schaufelfelder in fließendem Wasser: gibt {1} Kraft.
 	{0} paddle {0?block|blocks} in flowing water: gives {1} shaft power.
+# {0} from.Name
+{0} schickt dir einen Marker. Auf der Karte in der Liste oder mit /marker behalten, /marker ablehnen.
+	{0!} is sending you a marker. In the list on the map, or with /marker keep, /marker decline.
 # {0} _players.Count, {1} string.Join(", ", _players.Values.Select(p => p.Name))
 {0} Spieler: {1}
 	{0} {0?player|players}: {1!}
@@ -2846,9 +3579,6 @@ Zwischen den Walzen liegt schon etwas.
 # {0} text, {1} pieces
 {0}. Der Brennstoff reicht noch für {1}
 	{0}. There is enough fuel for {1} more
-# {0} cal.DayOfMonth, {1} cal.MonthName, {2} cal.Year
-{0}. {1}, Jahr {2}
-	{1} {0}, Year {2}
 # {0} _calendar.DayOfMonth, {1} _calendar.MonthName, {2} _calendar.Year, {3} _calendar.ClockText, {4} GameCalendar.SeasonName(_calendar.Season)
 {0}. {1}, Jahr {2}, {3} Uhr ({4})
 	{1} {0}, year {2}, {3} ({4})
@@ -2858,6 +3588,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} ItemRegistry.Get(held.Id).Name
 {0}: Akku leer.
 	{0}: battery empty.
+# {0} what, {1} time
+{0}: aus der Sicherung vom {1} geholt.
+	{0}: taken from the backup of {1}.
 # {0} BlockRegistry.Get(item).Name
 {0}: braucht eine feste Wand dahinter.
 	{0}: needs a solid wall behind it.
@@ -2912,6 +3645,9 @@ Zwischen den Walzen liegt schon etwas.
 # {0} name
 {0}: hängt nur unter Laub, Holz oder einer festen Decke.
 	{0}: hangs only under leaves, wood or a solid ceiling.
+# {0} what
+{0}: in keiner Sicherung mehr lesbar.
+	{0}: not readable in any backup.
 # {0} ContainerRules.Title(c.Kind)
 {0}: kein Brennstoff.
 	{0}: no fuel.
@@ -2966,6 +3702,11 @@ Zwischen den Walzen liegt schon etwas.
 # {0} rule.Name, {1} rule.Chosen(settings).Text, {2} choices
 {0}: {1}. Zur Wahl: {2}
 	{0}: {1}. Options: {2}
+# {0} key, {1} Cut(value), {2} wanted, {3} now
+{0}: „{1}“ geht nicht, erwartet ist {2}. Es gilt: {3}
+	{0!}: “{1!}” does not work, expected is {2}. Used instead: {3}
+Äcker
+	Fields
 # {0} owner.X, {1} owner.Y, {2} owner.Z, {3} rows
 Über dem Förderband bei {0}, {1}, {2} müssen {3} Blöcke frei bleiben.
 	{3} blocks above the conveyor belt at {0}, {1}, {2} must stay clear.
@@ -2981,12 +3722,20 @@ Zwischen den Walzen liegt schon etwas.
 	Survival
 Überleben und Werkzeug
 	Survival and tools
+„Rules“ muss mit einer geschweiften Klammer anfangen und enden. Es gilt die Vorlage.
+	“Rules” must begin and end with a curly bracket. The preset applies.
 # {0} wish, {1} rule.Name, {2} choices
 „{0}“ geht bei „{1}“ nicht. Zur Wahl: {2}
 	“{0!}” does not work for “{1}”. Options: {2}
 # {0} parts[1]
 „{0}“ kenne ich nicht.
 	I do not know “{0!}”.
+# {0} Cut(p.Name)
+„{0}“ kennt der Server nicht. Vertippt?
+	The server does not know “{0!}”. A typo?
 # {0} rule.Name
 „{0}“ steht fest, seit es die Welt gibt.
 	“{0}” has been fixed since the world was made.
+# {0} rule.Name, {1} now.Text
+„{0}“ steht fest, seit es die Welt gibt. Es bleibt bei: {1}
+	“{0}” has been fixed since the world was created. It stays at: {1}

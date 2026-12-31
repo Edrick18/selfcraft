@@ -56,7 +56,7 @@ public partial class LexiconList : Control
         scroll.Resized += QueueRedraw;
         scroll.GetVScrollBar().ValueChanged += _ =>
         {
-            if (_under >= 0) Under((int)(GetLocalMousePosition().Y / RowHeight)); // unter der Maus liegt jetzt eine andere Zeile
+            if (_under >= 0) Under((int)((Pad.PadDriver.PointerIn(this) ?? GetLocalMousePosition()).Y / RowHeight)); // unter der Maus liegt jetzt eine andere Zeile
             QueueRedraw();
         };
     }

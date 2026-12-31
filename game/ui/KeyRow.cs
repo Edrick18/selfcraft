@@ -8,7 +8,7 @@ namespace Selfcraft.Game.Ui;
 
 /// <summary>
 /// Eine Aktion im Reiter „Tasten“: links der Name, rechts die Belegung als Knopf. Sie sieht aus wie eine <see cref="SettingRow"/>: roter Strich und Pfeil zurück,
-/// wenn sie geändert ist; liegt die Taste doppelt, steht sie rot da. Ein Klick auf die Zeile oder den Knopf, dann nimmt das Fenster die nächste Taste.
+/// wenn sie geändert ist; liegt die Taste doppelt, steht sie rot da. Mit <c>pad</c> ist es der Knopf am Gamepad. Ein Klick auf die Zeile oder den Knopf, dann nimmt das Fenster die nächste Taste.
 /// </summary>
 public partial class KeyRow : PanelContainer
 {
@@ -21,9 +21,10 @@ public partial class KeyRow : PanelContainer
     private readonly Button _bind;
     private bool _hovered;
 
-    public KeyRow(GameAction action)
+    public KeyRow(GameAction action, bool pad = false)
     {
         Action = action;
+        Pad = pad;
         CustomMinimumSize = new Vector2(0, 38);
         FocusMode = FocusModeEnum.All;
 
@@ -34,13 +35,18 @@ public partial class KeyRow : PanelContainer
         row.AddChild(_mark);
         _name.Text = KeyActions.Of(action).Name;
         row.AddChild(_name);
-        _reset.Pressed += () => GameSettings.ResetBinding(Action);
+        _reset.Pressed += () =>
+        {
+            if (Pad) GameSettings.ResetPadBinding(Action);
+            else GameSettings.ResetBinding(Action);
+        };
         row.AddChild(_reset);
 
         var side = new HBoxContainer { CustomMinimumSize = new Vector2(ControlWidth, 0), Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         row.AddChild(side);
         // Pass: Auch über dem Knopf bleibt die Zeile die überfahrene. Der Text ist schon übersetzt (KeyTexts)
         _bind = Speech.Own(new Button { FocusMode = FocusModeEnum.None, MouseFilter = MouseFilterEnum.Pass, CustomMinimumSize = new Vector2(ButtonWidth, 30), SizeFlagsVertical = SizeFlags.ShrinkCenter, ClipText = true });
+        if (pad) _bind.AddThemeFontSizeOverride("font_size", 20); // Knopfzeichen brauchen mehr Platz als Buchstaben
         _bind.Pressed += () => Picked?.Invoke(this);
         side.AddChild(_bind);
 
@@ -52,6 +58,9 @@ public partial class KeyRow : PanelContainer
     }
 
     public GameAction Action { get; }
+
+    /// <summary>Zeigt die Zeile den Knopf am Gamepad statt der Taste?</summary>
+    public bool Pad { get; }
 
     /// <summary>Angeklickt: Die nächste Taste oder Maustaste soll diese Aktion bekommen.</summary>
     public event Action<KeyRow>? Picked;
@@ -68,13 +77,12 @@ public partial class KeyRow : PanelContainer
     /// <param name="waiting">Das Fenster wartet auf die neue Taste dieser Zeile.</param>
     public void Show(bool waiting)
     {
-        var binds = GameSettings.Binds;
-        bool changed = !binds.IsDefault(Action);
-        Doubled = binds.Clashes(Action).Any();
+        bool changed = !(Pad ? GameSettings.PadBinds.IsDefault(Action) : GameSettings.Binds.IsDefault(Action));
+        Doubled = (Pad ? GameSettings.PadBinds.Clashes(Action) : GameSettings.Binds.Clashes(Action)).Any();
         _mark.SelfModulate = changed ? Colors.White : Colors.Transparent;
         _name.AddThemeFontOverride("font", changed ? UiFont.Heading : UiFont.Text);
         _reset.Offered = changed;
-        _bind.Text = waiting ? Lang.Say("Taste drücken …") : KeyTexts.Of(Action);
+        _bind.Text = waiting ? Lang.Say(Pad ? "Knopf drücken …" : "Taste drücken …") : Pad ? KeyTexts.Of(GameSettings.PadBinds[Action]) : KeyTexts.Of(GameSettings.Binds[Action]);
         foreach (string color in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" })
             if (Doubled && !waiting) _bind.AddThemeColorOverride(color, OnWood);
             else _bind.RemoveThemeColorOverride(color);

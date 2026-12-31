@@ -68,7 +68,7 @@ public static class MapMarkPainter
     }
 
     /// <summary>Der Marker an dieser Stelle des Kartenfelds; liegen mehrere übereinander, der, dessen Mitte am nächsten ist.</summary>
-    public static MapMark? MarkAt(Vector2 at, MapView view, GameClient client) => client.Marks
+    public static MapMark? MarkAt(Vector2 at, MapView view, GameClient client) => SharedMarks.All(client)
         .Select(m => (Mark: m, Rect: RectOf(m, view, BigSize)))
         .Where(x => x.Rect.Grow(1).HasPoint(at))
         .OrderBy(x => x.Rect.GetCenter().DistanceSquaredTo(at))
@@ -102,13 +102,15 @@ public static class MapMarkPainter
     {
         var field = new Rect2(Vector2.Zero, view.Size).Grow(mini ? -4 : 20);
         MapMark? hover = null;
-        foreach (var m in client.Marks.OrderBy(m => m.Z)) // was weiter südlich liegt, verdeckt das Nördliche
+        foreach (var m in SharedMarks.All(client).OrderBy(m => m.Z)) // was weiter südlich liegt, verdeckt das Nördliche
         {
             if (!mini && Big.Draft is { } d && d.Id == m.Id) continue;
             if (!mini && m.Id == Big.Hover) { hover = m; continue; }
+            bool offered = m.Id < 0 && SharedMarks.Find(client, m.Id)?.Offer is not null;
+            if (mini && offered) continue; // erst behalten
             int size = mini ? MiniSize : BigSize;
             var rect = RectOf(m, view, size);
-            if (field.HasPoint(rect.GetCenter())) canvas.DrawTexture(Icon(m.Icon, m.Rgb, size, m.Pinned && !mini), rect.Position);
+            if (field.HasPoint(rect.GetCenter())) canvas.DrawTexture(Icon(m.Icon, m.Rgb, size, m.Pinned && !mini), rect.Position, new Color(1, 1, 1, offered ? 0.55f : 1));
             else if (mini && m.Pinned) DrawAtEdge(canvas, view, m);
         }
         if (mini) return;
@@ -116,7 +118,7 @@ public static class MapMarkPainter
         if (hover is null) return;
         var big = RectOf(hover, view, HoverSize);
         canvas.DrawTexture(Icon(hover.Icon, hover.Rgb, HoverSize, hover.Pinned), big.Position);
-        DrawLabel(canvas, view, big, [hover.Shown]);
+        DrawLabel(canvas, view, big, SharedMarks.Find(client, hover.Id) is { } source ? [hover.Shown, Lang.Say(source.From)] : [hover.Shown]);
     }
 
     /// <summary>Das eigene Reittier (Content/Riding); außerhalb der kleinen Karte steht es am Rand in seiner Richtung.</summary>

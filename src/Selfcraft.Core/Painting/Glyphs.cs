@@ -4,7 +4,7 @@ namespace Selfcraft.Core.Painting;
 /// Kleine Zeichen der Anzeige und der Regelliste, mit Kreide, Kohle und Rötel gezogen: Fadenkreuz, Punkte, Siegel, Striche unter einer Zeile. Dazu der Rahmen
 /// der kleinen Karte und die Bretterwand hinter dem Laden.
 /// </summary>
-public static class Glyphs
+public static partial class Glyphs
 {
     // ---------------- Punkt für Punkt gesetzt ----------------
 

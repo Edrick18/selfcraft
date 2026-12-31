@@ -81,4 +81,7 @@ public static class ThrownKinds
     /// <summary>So lange (Sekunden) schwirrt das Volk, so weit sucht es, so schnell fliegt es (Blöcke je Sekunde), so oft und wie sehr sticht es.</summary>
     public const double BeeSeconds = 120, BeeSeeks = 15, BeeSpeed = 2.4, BeeStingEvery = 1.5;
     public const float BeeSting = 0.25f;
+
+    /// <summary>So viele Sekunden sucht ein ausgeraubtes Volk den Dieb noch, wenn es ihn aus den Augen verloren hat (gesetzt).</summary>
+    public const double BeesForget = 8;
 }

@@ -17,7 +17,7 @@ public static class MountTrade
     /// <summary>Verkauft dieser Händler Reittiere?</summary>
     public static bool Sells(TraderKind kind) => kind == TraderKind.TreasureHunter;
 
-    public static bool HasTack(Inventory inv) => Has(inv, Tacks.Saddle) && Has(inv, Tacks.Bridle);
+    public static bool HasTack(Inventory inv) => Has(inv, Tacks.Saddle) && (Has(inv, Tacks.Bridle) || Has(inv, Curbs.Bridle));
 
     private static bool Has(Inventory inv, ushort id) => Enumerable.Range(0, inv.Size).Any(i => !inv.IsBagSlot(i) && inv[i].Id == id);
 }

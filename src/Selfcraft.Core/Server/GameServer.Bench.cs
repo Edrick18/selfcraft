@@ -184,6 +184,7 @@ public sealed partial class GameServer
             made = fitted;
         }
         EmptyBench(c);
+        CountMade(s, made); // GameServer.Record.cs
         GiveOrDrop(s, made, AboveBench(c));
         if (Bowyer.IsStrung(plan.Output)) EmitSound(Sound.Stringing, AboveBench(c));
         else EmitSound(Sound.CrossbowLoaded, AboveBench(c), 0.9f, 0.9f);

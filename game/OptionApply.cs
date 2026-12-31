@@ -38,8 +38,10 @@ public static class OptionApply
             if (Changed(GameOptions.RenderScale, GameOptions.Upscaler, GameOptions.Sharpness, GameOptions.Antialiasing)) Picture(window, now);
             if (Changed(GameOptions.FogLight)) FogCells(now.Int(GameOptions.FogLight));
             if (Changed(GameOptions.Particles)) Puffs.Thin(window.GetTree(), now.Float(GameOptions.Particles));
-            if (Changed(GameOptions.MasterVolume, GameOptions.NatureVolume, GameOptions.HandlingVolume, GameOptions.MusicVolume)) AudioBuses.Apply();
+            if (Changed([.. GameOptions.All.Where(o => o.Section == "audio")])) AudioBuses.Apply();
+            if (Changed(ComfortOptions.ColorAid, ComfortOptions.ColorAidStrength)) ColorAid.Apply(window, now); // ui/ColorAid.cs
         }
+        AudioOutput.Step(delta); // audio/AudioOutput.cs
         _resting += delta;
         if (_resting >= Settling && _placed != _done)
         {

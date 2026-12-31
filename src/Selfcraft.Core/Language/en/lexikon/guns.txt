@@ -18,8 +18,6 @@ Pumpgriff
 	Pump action
 Kammerhebel
 	Bolt action
-Maschinen
-	Machines
 # {0} string.Join(", ", tools.Select(t => Machining.Info(t).Name)), {1} GunWord(BlockIds.WeaponBench)
 {0}, zusammengesetzt an der {1}
 	{0}, assembled at the {1}
@@ -29,8 +27,6 @@ Fasst
 	Holds
 Bauplan
 	Plan
-Schritte
-	Steps
 Arbeit
 	Work
 Auf der Waffenbank entstehen Schusswaffen und ihre Teile Schritt für Schritt. Was darauf liegt, siehst du auf der Platte, und auch andere können daran weiterarbeiten.

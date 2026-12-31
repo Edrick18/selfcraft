@@ -257,7 +257,7 @@ public sealed partial class GameServer
         l.From = fish.Body.Position;
         l.Float.Catch = f.Def.Kind;
         l.Float.CatchSize = f.Size;
-        l.Catch = CatchFish(fish);
+        l.Catch = CountFish(l.Owner, CatchFish(fish));
         l.Fish = null;
         l.Fight = null;
         l.Tension = (float)System.Math.Clamp(0.2 + f.Def.Length * f.Size * 0.5, 0.25, 0.8);

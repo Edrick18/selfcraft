@@ -301,6 +301,8 @@ public partial class RemotePlayers : Node3D
                 if (SwingOf?.Invoke(id) is > 0 and var swing) f.Main.Shoulder.Rotation += new Vector3(swing * 1.1f, 0, 0);
             }
 
+            PlayGesture(f, delta); // RemotePlayers.Gestures.cs
+
             // Licht an der Brust, nicht jedes Bild
             f.LightTimer -= delta;
             if (f.LightTimer <= 0)
@@ -375,7 +377,7 @@ public partial class RemotePlayers : Node3D
             set
             {
                 _rest = value;
-                Item.Visible = Shown != 0 && !_rest;
+                Item.Visible = Shown != 0 && !Away;
                 ShowRod();
             }
         }
@@ -395,7 +397,7 @@ public partial class RemotePlayers : Node3D
         {
             Shown = !s.IsEmpty && ItemRegistry.Exists(s.Id) ? s.Id : (ushort)0;
             Look = Hardening.Look(s);
-            Item.Visible = Shown != 0 && !_rest;
+            Item.Visible = Shown != 0 && !Away;
             ShowRod(); // RemotePlayers.Angling.cs
             ShowGun(s, guns); // RemotePlayers.Guns.cs
             if (Shown == 0 || Gun is not null) return;

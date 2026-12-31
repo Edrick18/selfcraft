@@ -90,6 +90,18 @@ public partial class SettingRow : PanelContainer
         Paint();
     }
 
+    /// <summary>Die Stufen sind keine Texte des Spiels, sondern Namen (Geräte) oder schon übersetzt.</summary>
+    public bool OwnValues
+    {
+        init
+        {
+            _own = value;
+            if (value && _value is not null) Speech.Own(_value);
+        }
+    }
+
+    private readonly bool _own;
+
     /// <summary>Die gezeigte Stufe; −1, wenn keine passt.</summary>
     public int At { get; private set; }
 
@@ -120,7 +132,7 @@ public partial class SettingRow : PanelContainer
         _reset.Offered = changed;
         if (_value is not null)
         {
-            _value.Text = at < 0 ? other : _steps[at];
+            _value.Text = at < 0 ? other : _own ? Selfcraft.Core.Language.Lang.Say(_steps[at]) : _steps[at];
             _value.AddThemeColorOverride("font_color", changed ? UiTheme.Warn : UiTheme.Ink);
         }
         _pips?.Show(at);

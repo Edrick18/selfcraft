@@ -14,6 +14,7 @@ namespace Selfcraft.Core.Server;
 internal sealed class ServerWorld : ChunkMap
 {
     private readonly ConcurrentQueue<Chunk> _ready = new();
+    private readonly ConcurrentQueue<ChunkPos> _busy = new(); // die Datei hielt ein anderes Programm fest
     private readonly HashSet<ChunkPos> _pending = new();
     private readonly Dictionary<ChunkPos, byte[]> _packed = new();
     private readonly Action<string> _log;
@@ -58,6 +59,11 @@ internal sealed class ServerWorld : ChunkMap
             {
                 stored = Storage.LoadChunk(pos);
             }
+            catch (WorldFileBusyException)
+            {
+                _busy.Enqueue(pos); // neu erzeugt überschriebe es, was dort steht: später noch einmal
+                return;
+            }
             catch (Exception e)
             {
                 _log($"Chunk {pos} konnte nicht geladen werden ({e.Message}), wird neu erzeugt.");
@@ -71,6 +77,7 @@ internal sealed class ServerWorld : ChunkMap
     public int Integrate()
     {
         int n = 0;
+        while (_busy.TryDequeue(out var later)) _pending.Remove(later);
         while (_ready.TryDequeue(out var chunk))
         {
             _pending.Remove(chunk.Pos);

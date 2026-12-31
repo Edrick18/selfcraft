@@ -119,8 +119,8 @@ Mit dem Kescher gefangen; fliegt tagsüber um Blumen und hohes Gras: {0}
 	Caught with the butterfly net; flies by day around flowers and tall grass: {0}
 Monarchfalter
 	Monarch
-Nachts holt er sich reife Beeren vom Strauch.
-	At night it takes ripe berries from the bushes.
+Nachts holt er sich reife Beeren vom Strauch und sammelt Honigwaben, Beeren und Eier vom Boden. Eine Truhe oder ein Zaun hält ihn ab.
+	At night it takes ripe berries from the bushes and collects honeycombs, berries and eggs from the ground. A chest or a fence keeps it out.
 Nimm den Kescher in die Hand und schlag mit der linken Maustaste nach dem Falter.
 	Hold the net and strike at the butterfly with the left mouse button.
 Polarweißling

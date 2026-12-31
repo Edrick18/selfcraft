@@ -27,7 +27,7 @@ public static partial class KeyTexts
     /// <summary>An <see cref="Bindings"/> wurde etwas umgelegt.</summary>
     public static void Changed() => Version++;
 
-    public static string Of(GameAction action) => Of(Bindings[action]);
+    public static string Of(GameAction action) => Pad != PadStyle.None ? OnPad(action) : Of(Bindings[action]);
 
     public static string Of(KeyBind bind)
     {
@@ -42,6 +42,7 @@ public static partial class KeyTexts
     /// <summary>So kurz, dass es in die Ecke eines Felds passt.</summary>
     public static string Short(GameAction action)
     {
+        if (Pad != PadStyle.None) return ShortOnPad(action); // KeyTexts.Pad.cs
         var bind = Bindings[action];
         var text = new System.Text.StringBuilder(); // Zeichen statt Wörter: Das ist kein Text zum Übersetzen
         if (bind.Mods.HasFlag(BindMods.Ctrl)) text.Append('C');
@@ -115,14 +116,17 @@ public static partial class KeyTexts
     };
 
     /// <summary>Ersetzt die Namen zwischen Tilden durch das, was gerade darauf liegt. Unbekannte bleiben stehen.</summary>
-    public static string Fill(string text) => text.Contains('~') ? Tokens().Replace(text, m => Token(m.Groups[1].Value) ?? m.Value) : text;
+    public static string Fill(string text) => text.Contains('~') ? Tokens().Replace(Together(text), m => Token(m.Groups[1].Value) ?? m.Value) : text;
 
     private static string? Token(string name) => name switch
     {
+        "slots" when Pad != PadStyle.None => $"{Of(PadButton.LB)}+{Of(PadButton.RB)}+{Of(PadButton.Cross)}",
+        "bags" when Pad != PadStyle.None => OnPad(GameAction.Bag1),
+        "wheel" when Pad != PadStyle.None => $"{OnPad(GameAction.PrevSlot)} {OnPad(GameAction.NextSlot)}",
         "slots" => Together(GameAction.Slot1, 10) ?? Lang.Say("1 bis 9 und 0"),
         "bags" => Together(GameAction.Bag1, 4) ?? Lang.Say("Strg+1 bis 4"),
         "wheel" => Together(GameAction.NextSlot, 2) ?? Lang.Say("Mausrad"),
-        _ => KeyActions.All.FirstOrDefault(a => a.Id == name) is { } action ? Of(action.Action) : null,
+        _ => KeyActions.All.FirstOrDefault(a => a.Id == name) is { } action ? Of(action.Action) : PadToken(name),
     };
 
     /// <summary>Die Belegungen mehrerer Aktionen hintereinander; null, wenn alle noch die Vorgabe sind (dafür gibt es einen kürzeren Text).</summary>

@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Thrown;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.World;
 
@@ -22,6 +23,13 @@ public static partial class Lexicon
             LexiconPart.Recipes(suit),
             LexiconPart.Table(["Imkerkleidung|hält Stiche ab|Wärme", .. suit.Select(i => $"{N(i)}|{Apiary.Guard(i) * 100:0} %|{ItemRegistry.Armor(i)!.Warmth:0.#} °C")]),
             LexiconPart.Text("Die Handschuhe gehören zur Jacke. Alle drei Teile zusammen halten jeden Stich ab. Jeder abgehaltene Stich nutzt sie ein wenig ab."),
+            LexiconPart.Heading("Aufgebrachte Bienen"),
+            LexiconPart.List(
+                "Baust du einen vollen Korb, einen Stock mit Volk oder einen wilden Stock ab, ohne das Volk vorher mit Rauch zu beruhigen, jagt dich ein Schwarm.",
+                $"Er sticht alle {ThrownKinds.BeeStingEvery:0.#} Sekunden ein wenig ({ThrownKinds.BeeSting:0.##} Schaden) und gibt nach {ThrownKinds.BeeSeconds / 60:0} Minuten auf.",
+                $"Weglaufen hilft: Er fliegt langsamer, als du gehst. Findet er dich {ThrownKinds.BeesForget:0} Sekunden lang nicht, zerstreut er sich.",
+                "Steht dir Wasser bis zur Hüfte, findet er dich nicht.",
+                "Eine Strohpuppe in der Nähe lenkt ihn ab. Ein Schlag vertreibt ihn."),
             LexiconPart.Heading("Schwärme"),
             LexiconPart.List(
                 $"Sind im Stock alle Plätze besetzt und voll, ist das Volk fast so groß, wie es hineinpasst, und ist es {Swarms.WarmTemperature:0} °C oder wärmer, will es schwärmen. "

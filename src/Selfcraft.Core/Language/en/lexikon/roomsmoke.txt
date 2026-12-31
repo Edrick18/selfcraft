@@ -1,6 +1,3 @@
-# {0} seconds / 60:0.#
-{0} Minuten
-	{0} {0?minute|minutes}
 Rauch im Raum
 	Smoke indoors
 Jedes Feuer raucht. Im Freien und bei offener Tür zieht der Rauch ab. In einem geschlossenen Raum sammelt er sich unter der Decke und sinkt immer tiefer.

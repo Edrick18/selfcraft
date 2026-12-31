@@ -74,8 +74,18 @@ Rechts stehen alle Marker, der nächste oben, mit der Entfernung in Blöcken. Ti
 Stirbst du, steckt danach dort ein Marker „{0}“, damit du deine Sachen wiederfindest. Nur der letzte bleibt.
 	If you die, a marker “{0}” is placed there so that you can find your things again. Only the latest one stays.
 # {0} MapMark.MaxPerPlayer
-Deine Marker siehst nur du. Es passen {0} auf die Karte.
-	Only you can see your markers. The map has room for {0}.
+Deine Marker siehst nur du, solange du sie nicht teilst. Es passen {0} auf die Karte.
+	Only you can see your markers as long as you do not share them. The map has room for {0}.
+Marker teilen
+	Sharing markers
+Rechtsklick auf einen eigenen Marker, unten den Empfänger wählen, „Teilen“. Es gehen jeder Spieler, der gerade da ist, und deine Gruppen.
+	Right-click one of your markers, choose who gets it at the bottom, “Share”. You can choose any player who is online and your groups.
+Einmal geschickt: Der andere findet ihn blass auf seiner Karte und über der Liste, dort behält er ihn oder lehnt ab. Behalten ist er ein eigener Marker, deiner bleibt, wie er ist.
+	Sent once: the other player finds it pale on their map and above the list, where they keep or decline it. Once kept it is a marker of their own; yours stays as it is.
+Auf Dauer mit der Gruppe geteilt: Alle in der Gruppe sehen ihn, auch wer später dazukommt. Ändern und für alle löschen kann ihn, wer ihn geteilt hat, und wer die Gruppe leitet. Die anderen können ihn für sich ausblenden oder als eigenen behalten.
+	Shared permanently with the group: everyone in the group sees it, even those who join later. Whoever shared it and whoever leads the group can change it and delete it for everyone. The others can hide it for themselves or keep it as their own.
+/marker einblenden <Gruppe> holt ausgeblendete zurück. Wer die Gruppe verlässt, sieht ihre Marker nicht mehr.
+	/marker show <group> brings hidden ones back. Whoever leaves the group no longer sees its markers.
 Jede Erzprobe, die du nimmst, kommt von selbst auf deine Karte, ob mit Waschpfanne, Geologenhammer oder Handbohrer. Du brauchst nichts dafür. Ein leises Kratzen sagt, dass sie eingetragen ist.
 	Every ore sample you take goes onto your map by itself, whether you use the panning dish, the geologist's hammer or the hand drill. You need nothing extra for this. A soft scratching tells you that it has been recorded.
 Jede Probe ist ein Punkt in der Farbe des Erzes, das dort am stärksten ist. Je größer der Punkt, desto mehr ist da. Sind mehrere gleich stark, teilen sie sich ihn. Ein kleiner, leerer Ring heißt: Hier war nichts.

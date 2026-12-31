@@ -71,6 +71,7 @@ public sealed partial class GameServer
         if (password is not null) SetPassword(password); // vor dem Zugang: sonst käme kurz jeder herein
         if (NetworkPort != 0) return NetworkPort;
         NetworkPort = AddListener(_options.NetworkAddress, port);
+        LightBeacon(_options.NetworkAddress, NetworkPort); // ab jetzt im Heimnetz zu finden (GameServer.Status.cs)
         Write($"Welt für andere geöffnet auf Anschluss {NetworkPort}.");
         return NetworkPort;
     }
@@ -155,6 +156,7 @@ public sealed partial class GameServer
 
     private bool Greet(Arrival a, IMessage msg, DateTime now)
     {
+        if (msg is StatusAskMsg) return AnswerStatus(a, now); // GameServer.Status.cs
         if (msg is not HelloMsg hello)
         {
             a.Conn.Drop("Erwartet Anmeldung");

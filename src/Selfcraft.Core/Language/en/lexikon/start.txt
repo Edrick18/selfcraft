@@ -40,14 +40,12 @@ Alle Tasten auf einen Blick. Was ein Klick tut, hängt davon ab, was du in der H
 	All keys at a glance. What a click does depends on what you are holding and what you are looking at.
 In den Einstellungen unter „Tasten“ legst du sie um. Hier steht, was gerade gilt.
 	You can change them in the settings under “Keys”. This page shows what applies right now.
+Mit einem Gamepad stehen hier seine Knöpfe; was sie in Fenstern tun, sagt die Seite „Gamepad“.
+	With a gamepad its buttons are shown here; the “Gamepad” page explains what they do in windows.
 Laufen
 	Moving
-~forward~ ~left~ ~back~ ~right~
-	=
 laufen
 	walk
-umschauen
-	look around
 ~jump~
 	=
 springen; im Wasser aufsteigen
@@ -76,8 +74,8 @@ Ein Sturz tiefer als {0} Blöcke tut weh: Jeder Block darüber kostet {1} Leben,
 	Falling farther than {0} blocks hurts: every block beyond that costs {1} health, and armor does not help. Water and ladders break your fall.
 Leitern: dagegenlaufen oder ~jump~ zum Klettern, ~sneak~ zum Hinabsteigen.
 	Ladders: walk into them or press ~jump~ to climb, ~sneak~ to go down.
-Mit „Rennen per Antippen“ (Einstellungen, „Steuerung“) reicht ein Tipp auf ~sprint~: Du rennst, bis du stehen bleibst oder noch einmal tippst.
-	With “Tap to sprint” (settings, “Controls”) one tap on ~sprint~ is enough: you keep running until you stop or tap again.
+Mit „Rennen per Antippen“ (Einstellungen, „Steuerung“) reicht ein Tipp auf ~sprint~: Du rennst, bis du stehen bleibst oder noch einmal tippst. „Schleichen per Antippen“ macht dasselbe mit ~sneak~.
+	With “Tap to sprint” (settings, “Controls”) one tap on ~sprint~ is enough: you keep running until you stop or tap again. “Tap to sneak” does the same with ~sneak~.
 ~attack~ halten
 	~attack~ (hold)
 Block abbauen; was herausfällt, sammelst du beim Darüberlaufen ein
@@ -238,8 +236,6 @@ Kamera durchschalten: aus den Augen, von außen, von oben
 	=
 in der Außenansicht näher heran und weiter weg
 	move closer or farther away in the outside view
-~hideui~
-	=
 Oberfläche aus- und einblenden
 	hide and show the interface
 ~coordinates~
@@ -262,14 +258,16 @@ Anzeigedaten wie Bildrate und Position
 	=
 Vollbild oder Fenster
 	full screen or window
-~screenshot~
-	=
 Bildschirmfoto in deinen Bilderordner unter „Selfcraft“
 	screenshot into your pictures folder under “Selfcraft”
 ~bigscreenshot~
 	=
 Foto in doppelter Auflösung, ohne die Oberfläche
 	picture at twice the resolution, without the interface
+~photomode~
+	=
+Fotomodus, siehe dort
+	photo mode, see that page
 Außen steht die Kamera nie in einem Block: Ist hinter dir eine Wand, rückt sie heran. Gezielt wird weiter auf das, was das Fadenkreuz zeigt; was die Figur nicht sieht oder nicht erreicht, bleibt außen vor. Von oben hebst und senkst du mit der Maus nur, wohin du zielst.
 	Outside, the camera never sits inside a block: if there is a wall behind you, it moves closer. You still aim at what the crosshair shows; what your character cannot see or reach stays out of bounds. From above, the mouse only raises and lowers where you aim.
 Freier Mauszeiger
@@ -310,8 +308,6 @@ Linksklick
 	Left-click
 Stapel nehmen oder ablegen
 	pick up or put down a stack
-Rechtsklick
-	Right-click
 halben Stapel nehmen; einzeln ablegen
 	pick up half a stack; put down one at a time
 Umschalt + Linksklick
@@ -344,8 +340,6 @@ aus den Taschen hineinlegen, wovon schon etwas darin liegt
 	put in from your bags what is already in there
 ~swaphands~ über einem Feld
 	~swaphands~ over a slot
-mit der Nebenhand tauschen
-	swap with the off hand
 ~repeatrecipe~
 	=
 das zuletzt benutzte Rezept wieder ins Raster legen; mit Umschalt so viele Portionen wie möglich
@@ -545,8 +539,8 @@ Die eigene Welt öffnen
 	Opening your own world
 Welt starten, Esc drücken und „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“ wählen. Das Spiel fragt nach und bietet an, ein Passwort zu setzen.
 	Start the world, press Esc and choose “Open to home network” or “Open to the internet”. The game asks you to confirm and offers to set a password.
-Heimnetz: Wer im selben Netz ist, gibt die angezeigte Adresse ein.
-	Home network: anyone on the same network enters the address shown.
+Heimnetz: Bei allen im selben Netz steht die Welt unter „Mehrspieler“ von selbst in der Liste. Sonst hilft die angezeigte Adresse.
+	Home network: for everyone on the same network the world appears in the list under “Multiplayer” by itself. Otherwise use the address shown.
 Internet: Das Spiel richtet im Router selbst eine Portfreigabe ein (UPnP, TCP, Anschluss 42424) und zeigt die Adresse, die du weitergibst. Beim Schließen der Welt und beim Beenden nimmt es die Freigabe wieder weg.
 	Internet: the game sets up port forwarding in the router itself (UPnP, TCP, port 42424) and shows the address for you to pass on. When the world is closed or you quit, it removes the forwarding again.
 Fragt Windows, ob das Spiel ins Netz darf, erlaube es.
@@ -567,24 +561,52 @@ Nach fünf falschen Versuchen muss eine Adresse warten, mit jedem weiteren läng
 	After five wrong attempts an address has to wait, longer with every further one.
 Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“. Verlangt die Welt ein Passwort, fragt das Spiel danach.
 	Choose “Multiplayer” in the main menu, enter the address (such as 192.168.1.20 or 192.168.1.20:42424) and press “Join”. If the world asks for a password, the game asks you for it.
+„Hinzufügen“ merkt sich einen Server mit Namen und Adresse. Die Liste zeigt, ob er erreichbar ist, wie viele gerade spielen, ob er ein Passwort verlangt, seine Version und wie lange eine Antwort braucht. Doppelklick tritt bei.
+	“Add” remembers a server with its name and address. The list shows whether it can be reached, how many are playing, whether it asks for a password, its version and how long an answer takes. Double-click joins.
+Wer die Liste ansieht, erfährt von einer Welt nur diese Angaben, nie die Namen der Spieler. Eine Welt, die nicht geöffnet ist, antwortet gar nicht.
+	Whoever looks at the list learns only these details about a world, never the names of the players. A world that is not open does not answer at all.
 Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.
 	Your name has 1 to 16 characters: letters without accents, digits, _ and -.
 Bis zu 16 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version.
 	Up to 16 players in one world. The game and the server need the same version.
 Eigener Server
 	Your own server
-Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins, Rolle neuer Spieler, Grenzen für Land, PvP). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, kick, ban, unban und whitelist.
-	The server program runs without a game window. The first time you start it, it creates server-data\serverconfig.json (world name, seed, port, number of players, largest view distance, save interval, admins, role of new players, limits for land, PvP). “Password” sets a password for joining (empty: none); it is stored in the file in plain text. Its console takes list, save, status, stop, help as well as time, give, say, kick, ban, unban and whitelist.
+Das Serverprogramm läuft ohne Spielfenster. Es liegt dem Spiel bei: Im Ordner „Server“ startet es ein Doppelklick auf „Server starten“, daneben liegt eine Anleitung. Beim ersten Start legt es serverconfig.json an und wartet, bis du sie angesehen hast. Darin stehen Weltname, Startzahl, Anschluss, Spielerzahl, Admins und alle Regeln der Welt mit Erklärung, dazu eine Vorlage wie beim Erstellen einer Welt. Was sich im Spiel ändern lässt, gilt auch später bei jedem Start so, wie es in der Datei steht; alles andere steht mit der Welt fest.
+	The server program runs without a game window. It comes with the game: in the folder “Server” a double-click on “Server starten” starts it, with a guide next to it. The first time you start it, it creates serverconfig.json and waits until you have looked at it. The file holds the world name, seed, port, number of players, admins and all rules of the world with an explanation, plus a preset like when creating a world. Whatever can be changed in the game also applies later, at every start, the way the file says; everything else is fixed once the world exists.
+„Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, regel, kick, ban, unban und whitelist.
+	“Password” sets a password for joining (empty: none); it is stored in the file in plain text. Its console takes list, save, status, stop, help as well as time, give, say, rule, kick, ban, unban and whitelist.
 Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an.
 	For players from the internet it needs port forwarding in the router as well. It does not set that up itself.
-T oder Enter öffnet den Chat, „/“ gleich für einen Befehl.
-	T or Enter opens the chat, “/” opens it ready for a command.
+T oder Enter öffnet den Chat, „/“ gleich für einen Befehl. Eine Nachricht mit /pm sieht nur der andere; sie steht bei euch beiden in eigener Farbe.
+	T or Enter opens the chat, “/” opens it ready for a command. Only the other player sees a message sent with /pm; it has its own color for both of you.
+Bei offenem Chat blättern Mausrad, Bild auf und Bild ab durch das, was früher geschrieben wurde.
+	While the chat is open, the mouse wheel, Page Up and Page Down scroll through what was written earlier.
+Pfeil hoch holt deine letzten Eingaben zurück ins Feld, Pfeil runter geht wieder nach vorn.
+	Up arrow brings your last entries back into the field, down arrow goes forward again.
+Wer da ist, und was man sich zeigt
+	Who is here, and showing things to each other
+P halten zeigt alle Spieler mit Rolle, Ping und den Gruppen, in denen ihr beide seid.
+	Holding P shows all players with their role, ping and the groups you are both in.
+J halten öffnet das Rad der Gesten: in eine Richtung zeigen und loslassen. Kurz angetippt bleibt es offen, dann gehen auch Klick und Zifferntasten. Wer dich sieht, sieht auch die Geste. Laufen, Schlagen und Benutzen beenden sie.
+	Holding J opens the gesture wheel: point in a direction and let go. After a short tap it stays open, then clicking and the number keys work too. Whoever sees you also sees the gesture. Walking, hitting and using end it.
+Marker lassen sich verschicken und mit einer Gruppe teilen: siehe Seite „Marker und Erzproben“.
+	Markers can be sent and shared with a group: see the page “Markers and ore samples”.
 Befehle für alle
 	Commands for everyone
 zeigt die Befehle
 	shows the commands
 wer gerade spielt
 	who is playing right now
+/pm <Spieler> <Text>
+	/pm <player> <text>
+schreibt nur ihm
+	writes only to them
+/r <Text>
+	/r <text>
+antwortet dem, mit dem du zuletzt privat geschrieben hast
+	replies to the player you last wrote with in private
+/geste <Name>
+	/emote <name>
 Datum, Uhrzeit und Jahreszeit
 	date, time and season
 Temperatur, wo du stehst

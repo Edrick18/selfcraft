@@ -145,7 +145,7 @@ public static class WorldRules
         new("festzeit", RuleGroup.Time, "Jahreszeit ohne Wechsel", "Ohne Jahreszeiten bleibt es das ganze Jahr bei dieser.",
             [new("Frühling", GameCalendar.StartMonth), new("Sommer", 6), new("Herbst", 9), new("Winter", 0)],
             w => w.HeldMonth, (w, v) => w.HeldMonth = (int)v) { Live = false, Applies = w => !w.Seasons },
-        Switch("winter", RuleGroup.Time, "Harte Winter", "Der Winter ist viel kälter, und Frost mindert die Ernte.",
+        Switch("winter", RuleGroup.Time, "Harte Winter", "Der Winter ist viel kälter, Frost mindert die Ernte, Wild wird selten und mager, und Vieh ohne Futter magert ab.",
             w => w.HarshWinters, (w, on) => w.HarshWinters = on) with { Applies = w => w.Seasons || w.HeldMonth == 0 },
         Switch("schnee", RuleGroup.Time, "Schnee bleibt liegen", "Wo es schneit, bleibt eine Decke liegen, bis sie taut.",
             w => w.SnowAccumulation, (w, on) => w.SnowAccumulation = on),
@@ -246,6 +246,8 @@ public static class WorldRules
         new("gebirge", RuleGroup.Land, "Gebirge", "Wie oft sich Berge auftürmen.",
             [new("keine", -1), new("selten", -0.15), new("gewöhnlich", 0), new("häufig", 0.15)],
             w => w.MountainShare, (w, v) => w.MountainShare = (float)v) { Live = false },
+        Switch("landrecht", RuleGroup.Land, "Land beanspruchen", "Mit /land sichert sich jeder ein Stück der Welt, auf dem nur er bauen darf.",
+            w => w.AllowLandClaiming, (w, on) => w.AllowLandClaiming = on),
 
         // Karte
         Switch("karte", RuleGroup.Map, "Karte erlaubt", "Mit M geht die Karte auf, mit F6 die kleine am Bildschirmrand. Ohne: Zurechtfinden nur mit den Augen.",

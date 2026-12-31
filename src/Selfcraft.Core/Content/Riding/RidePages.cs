@@ -22,6 +22,12 @@ public static class RidePages
                 "Mit ~forward~ trabt es, mit ~sprint~ dazu galoppiert es, mit ~back~ geht es zurück. ~left~ und ~right~ lenken.",
                 "~jump~ setzt über einen Block, Stufen von einem Block nimmt es im Gang, durchs Wasser schwimmt es.",
                 "~sneak~ steigt ab. Ein gesatteltes Tier bleibt stehen, wo du es lässt."),
+            LexiconPart.Heading("Kandare für lange Ritte"),
+            LexiconPart.List(
+                "Das Zaumzeug mit Kandare kommt an dieselbe Stelle wie das einfache.",
+                "Einmal ~forward~ genügt: Das Tier trabt weiter, auch wenn du die Taste loslässt. Ein Druck auf ~sprint~ lässt es galoppieren, der nächste wieder traben.",
+                "~back~ bremst es bis zum Stand. Zurück geht es erst, wenn du die Taste danach noch einmal drückst."),
+            LexiconPart.Recipes(Curbs.Bridle),
             LexiconPart.Heading("Sattelzeug"),
             LexiconPart.List(
                 "Mit Sattel, Zaumzeug, Satteltaschen und den anderen Stücken in der Hand legst du sie mit Rechtsklick an. Satteltaschen und Sozius-Sitz brauchen den Sattel.",
@@ -42,6 +48,6 @@ public static class RidePages
             LexiconPart.Recipes(Tacks.Pillion, Tacks.SturdyPillion),
             LexiconPart.See("guide:wapitis", "guide:fallen", "guide:herden"),
         ],
-        [Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags, Tacks.Medal(0), Tacks.Medal(1), Tacks.Medal(2), Tacks.Medal(3), Tacks.Flute, Tacks.Pillion, Tacks.SturdyPillion]);
+        [Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags, Tacks.Medal(0), Tacks.Medal(1), Tacks.Medal(2), Tacks.Medal(3), Tacks.Flute, Tacks.Pillion, Tacks.SturdyPillion, Curbs.Bridle]);
     }
 }

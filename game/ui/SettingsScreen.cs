@@ -5,6 +5,7 @@ using Godot;
 using Selfcraft.Core.Audio;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Language;
+using Selfcraft.Game.Pad;
 
 namespace Selfcraft.Game.Ui;
 
@@ -37,6 +38,7 @@ public partial class SettingsScreen : Control
     private ScrollContainer _scroll = null!;
     private SettingRow _quality = null!;
     private Control _qualityBox = null!;
+    private VBoxContainer _noteColumn = null!;
     private Label _title = null!, _hint = null!, _cost = null!, _normal = null!, _note = null!, _count = null!;
     private Button _reset = null!;
     private GameOption? _looked; // null: die Qualitätsstufe
@@ -101,6 +103,8 @@ public partial class SettingsScreen : Control
     {
         EndWaiting();
         Tab = tab;
+        _onOutput = false;
+        _clash.AddThemeColorOverride("font_color", UiTheme.Warn);
         foreach (var (key, (button, page)) in _tabs)
         {
             button.SetPressedNoSignal(key == tab);
@@ -108,7 +112,7 @@ public partial class SettingsScreen : Control
         }
         _qualityBox.Visible = tab == OptionTab.Graphics;
         _scroll.ScrollVertical = 0;
-        if (tab == OptionTab.Keys) _lookedKey = KeyActions.All[0].Action;
+        if (tab == OptionTab.Keys) _lookedKey = (PadShown ? _padRows : _keys).Keys.First();
         else _looked = tab == OptionTab.Graphics ? null : _rows.Keys.First(o => o.Tab == tab && o != GameOptions.Language);
         Refresh();
     }
@@ -153,6 +157,7 @@ public partial class SettingsScreen : Control
         EndWaiting();
         _waiting = row;
         _lookedKey = row.Action;
+        CatchPad(); // SettingsScreen.Pad.cs
         Refresh();
     }
 
@@ -161,12 +166,18 @@ public partial class SettingsScreen : Control
         _modifier = 0;
         if (_waiting is null) return;
         _waiting = null;
+        PadDriver.Catch = null;
         Refresh();
     }
 
     /// <summary>Die nächste Taste oder Maustaste für die wartende Zeile; Esc bricht ab. Alles Gedrückte gehört solange dem Umlegen.</summary>
     private void Take(InputEvent e)
     {
+        if (_waiting!.Pad)
+        {
+            TakeForPad(e); // SettingsScreen.Pad.cs
+            return;
+        }
         bool held = KeyActions.Of(_waiting!.Action).Held; // was man hält, liegt auf einer Taste allein
         if (e is InputEventMouseButton mouse)
         {
@@ -199,6 +210,7 @@ public partial class SettingsScreen : Control
 
     public override void _Process(double delta)
     {
+        LookAfterOutput(delta);
         // auch F am Werkstück oder ein gezogenes Fenster ändert, was hier steht
         if (_version == GameSettings.Version && _window == GetWindow().Size) return;
         Refresh();
@@ -248,7 +260,14 @@ public partial class SettingsScreen : Control
         _tabs[OptionTab.Graphics].Button.GrabFocus(true);
     }
 
-    private void Fit() => _frame.CustomMinimumSize = new Vector2(Mathf.Min(Width, Size.X - 2 * EdgeX), Mathf.Min(Height, Size.Y - 2 * EdgeY));
+    private void Fit()
+    {
+        _frame.CustomMinimumSize = new Vector2(Mathf.Min(Width, Size.X - 2 * EdgeX), Mathf.Min(Height, Size.Y - 2 * EdgeY));
+        // In einem niedrigen Fenster schreibt der Zettel kleiner: Sonst schöbe eine lange Erklärung das ganze Fenster auf
+        bool low = Size.Y < 640;
+        _noteColumn.AddThemeConstantOverride("separation", low ? 6 : 10);
+        foreach (var label in _noteColumn.GetChildren().OfType<Label>().Where(l => l != _title)) label.AddThemeFontSizeOverride("font_size", low ? 13 : 15);
+    }
 
     private void BuildList(Control top, Control body)
     {
@@ -283,9 +302,11 @@ public partial class SettingsScreen : Control
                 page.AddChild(Heading(part.Key, first: page.GetChildCount() == 0));
                 foreach (var option in part) page.AddChild(MakeRow(option));
             }
+            if (options.Key == OptionTab.Sound) AddOutput(page); // SettingsScreen.Sound.cs
         }
 
         var keys = AddTab(OptionTab.Keys);
+        keys = SplitKeys(keys); // SettingsScreen.Pad.cs: die Tasten und darunter, ausgeblendet, die Knöpfe des Gamepads
         foreach (var group in KeyActions.All.GroupBy(a => a.Group))
         {
             keys.AddChild(Heading(group.Key, first: keys.GetChildCount() == 0));
@@ -344,7 +365,7 @@ public partial class SettingsScreen : Control
         body.AddChild(sheet);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", 10);
-        sheet.AddChild(column);
+        sheet.AddChild(_noteColumn = column);
         column.AddChild(_title = Words(UiTheme.Ink));
         _title.AddThemeFontOverride("font", UiFont.Heading);
         _title.AddThemeFontSizeOverride("font_size", 19);
@@ -372,7 +393,7 @@ public partial class SettingsScreen : Control
         bottom.AddChild(MakeButton("Zurück", Close, 130));
         bottom.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         bottom.AddChild(_count = Speech.Own(new Label { VerticalAlignment = VerticalAlignment.Center }));
-        bottom.AddChild(_reset = MakeButton("Zurücksetzen", () => GameSettings.Reset(Tab), 190));
+        bottom.AddChild(_reset = MakeButton("Zurücksetzen", () => Restore(), 190));
         bottom.AddChild(PeekButton = MakeButton("Bild ansehen", () => Peek(true), 170));
 
         static Button MakeButton(string text, Action onPressed, int width)
@@ -405,8 +426,15 @@ public partial class SettingsScreen : Control
         var values = GameSettings.Options;
         foreach (var (option, row) in _rows)
             row.Show(option.Nearest(values[option]), option.Applies(values), option == GameOptions.Screen ? Math.Min(DisplayServer.GetScreenCount(), GameOptions.Screens) : null);
+        ShowOutput();
         _quality.Show(QualityPresets.Match(values) ?? -1, other: QualityPresets.Own);
         foreach (var row in _keys.Values) row.Show(row == _waiting);
+        ShowPadRows();
+        if (Tab == OptionTab.Keys && PadShown)
+        {
+            CountPad();
+            return;
+        }
         if (Tab == OptionTab.Keys)
         {
             int moved = GameSettings.Binds.Changed, doubled = _keys.Values.Count(r => r.Doubled);
@@ -417,11 +445,12 @@ public partial class SettingsScreen : Control
             ExplainKey();
             return;
         }
-        int changed = _rows.Keys.Count(o => o.Tab == Tab && o != GameOptions.Language && !values.IsDefault(o));
+        int changed = _rows.Keys.Count(o => o.Tab == Tab && o != GameOptions.Language && !values.IsDefault(o)) + (Tab == OptionTab.Sound && GameSettings.OutputDevice.Length > 0 ? 1 : 0);
         _count.Text = Lang.Say(changed switch { 0 => "Alles wie vorgegeben.", 1 => "1 Einstellung geändert.", _ => $"{changed} Einstellungen geändert." });
         _reset.Text = "Zurücksetzen";
         _reset.Disabled = changed == 0;
-        Explain(_looked);
+        if (_onOutput && Tab == OptionTab.Sound) ExplainOutput();
+        else Explain(_looked);
     }
 
     /// <summary>Rechts: was die überfahrene Taste tut, wo sie gilt, ihre Vorgabe und wer sie noch hat.</summary>
@@ -429,7 +458,8 @@ public partial class SettingsScreen : Control
     {
         var info = KeyActions.Of(_lookedKey);
         _title.Text = info.Name;
-        _hint.Text = info.Held
+        if (PadShown) _hint.Text = PadHint(info);
+        else _hint.Text = info.Held
             ? "Klick auf die Belegung, dann die neue Taste oder Maustaste drücken. Esc bricht ab."
             : "Klick auf die Belegung, dann die neue Taste oder Maustaste drücken; Strg, Umschalt oder Alt dabei halten, um sie mitzubelegen. Esc bricht ab.";
         _cost.Text = info.Where switch
@@ -444,14 +474,15 @@ public partial class SettingsScreen : Control
         _cost.AddThemeColorOverride("font_color", UiTheme.Ink);
         _note.Text = info.Note ?? "";
         (_normal.Visible, _note.Visible, _keyDefault.Visible, _clash.Visible) = (false, info.Note is not null, true, true);
-        _keyDefault.Text = Lang.Say("Vorgabe:") + " " + KeyTexts.Of(info.Default);
-        string[] others = [.. GameSettings.Binds.Clashes(_lookedKey).Select(a => Lang.Say(KeyActions.Of(a).Name))];
+        _keyDefault.Text = Lang.Say("Vorgabe:") + " " + (PadShown ? KeyTexts.Of(PadTable.Default(_lookedKey)) : KeyTexts.Of(info.Default));
+        string[] others = [.. (PadShown ? GameSettings.PadBinds.Clashes(_lookedKey) : GameSettings.Binds.Clashes(_lookedKey)).Select(a => Lang.Say(KeyActions.Of(a).Name))];
         _clash.Text = others.Length == 0 ? "" : Lang.Say("Auch belegt von:") + " " + string.Join(", ", others);
     }
 
     private void Explain(GameOption? option)
     {
-        _looked = option;
+        (_looked, _onOutput) = (option, false);
+        _clash.AddThemeColorOverride("font_color", UiTheme.Warn);
         (_normal.Visible, _note.Visible, _keyDefault.Visible, _clash.Visible) = (true, true, false, false);
         _title.Text = option?.Name ?? "Qualitätsstufe";
         _hint.Text = option?.Hint ?? "Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.";
@@ -491,6 +522,7 @@ public partial class SettingsScreen : Control
         if (option == GameOptions.VSync && refresh > 0) return $"Dieser Bildschirm zeigt {refresh} Bilder je Sekunde.";
         if (option == GameOptions.MaxFps && waits && refresh > 0) return $"VSync hält das Spiel schon bei {refresh} Bildern je Sekunde.";
         if (option == GameOptions.UiScale && OptionApply.UiScale < values[option]) return $"In diesem Fenster gehen höchstens {Math.Floor(OptionApply.UiScale * 100)} %.";
+        if (option == Core.Client.ComfortOptions.ColorAidStrength && !option.Applies(values)) return "Die Farbhilfe ist gerade aus.";
         if (option == GameOptions.OutlineColor && !option.Applies(values)) return "Der Rahmen ist gerade aus.";
         return "";
     }

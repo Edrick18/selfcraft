@@ -97,7 +97,7 @@ public partial class InventoryScreen
             _shiftDrag = false;
             return;
         }
-        var global = ProbeMouse ?? _root.GetGlobalMousePosition();
+        var global = ProbeMouse ?? Pad.PadDriver.PointerIn(_root) ?? _root.GetGlobalMousePosition();
         foreach (var v in AllSlots())
         {
             if (v.Area == SlotArea.Output || _shiftSeen.Contains(v) || !v.Panel.IsVisibleInTree() || !v.Panel.GetGlobalRect().HasPoint(global) || !OnTop(v, global)) continue;

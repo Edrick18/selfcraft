@@ -228,6 +228,7 @@ public sealed partial class GameServer
         {
             int count = BlockDrops.Amount(_rng, BerryBushes.Harvest(bush.Kind, bush.State.Health, bush.State.Traits) * PollinatedYield(pos));
             EmptyBush(pos, bush);
+            s.Record.Harvested++;
             EmitSound(Sound.Pluck, pos.Center);
             if (count > 0) GiveOrDrop(s, BerryItems.BerryOf(bush.Kind), count, pos.Center);
             else Reply(s, "An dem Strauch hing nichts Brauchbares.");

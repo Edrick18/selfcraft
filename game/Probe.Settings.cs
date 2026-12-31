@@ -297,7 +297,8 @@ public partial class Probe
                 late.QueueFree();
                 return right;
             },
-            [GameOptions.Clouds] = v => Now(sky.GetShaderParameter("cloud_cover").AsSingle() > 0 == v > 0 && sky.GetShaderParameter("cloud_layers").AsInt32() == (v == 1 ? 3 : 5)),
+            [GameOptions.Clouds] = v => Now(Math.Max(sky.GetShaderParameter("cloud_cover_here").AsSingle(), sky.GetShaderParameter("cirrus_cover").AsSingle()) > 0 == v > 0 && // an manchem Tag ziehen nur Schleierwolken
+                 sky.GetShaderParameter("cloud_layers").AsInt32() == (v == 1 ? 3 : 5)),
             [GameOptions.Uploads] = v => Now(RenderTuning.UploadTime == v),
             [GameOptions.FarAnimals] = v => Now(RenderTuning.AnimalPause.Far == new[] { 0.2, 0.08, 0.02 }[(int)v]),
             [GameOptions.WindowMode] = async v =>
@@ -371,17 +372,55 @@ public partial class Probe
             [GameOptions.NatureVolume] = v => Now(Loud("Natur", v)),
             [GameOptions.HandlingVolume] = v => Now(Loud("Bedienung", v)),
             [GameOptions.MusicVolume] = v => Now(Loud("Musik", v)),
+            [ComfortOptions.WeatherVolume] = v => Now(Loud("Wetter", v) && Loud("Draußen", v)),
+            [ComfortOptions.BeastVolume] = v => Now(Loud("Tiere", v)),
+            [ComfortOptions.MachineVolume] = v => Now(Loud("Maschinen", v)),
+            [ComfortOptions.WeaponVolume] = v => Now(Loud("Waffen", v)),
+            [ComfortOptions.StepVolume] = v => Now(Loud("Schritte", v)),
+            [ComfortOptions.SoundTexts] = async v =>
+            {
+                s.Hud.Hear(Core.Audio.Sound.CallBear, s.Player.Body.Eye + new Vec3d(5, 0, 0));
+                await Frame();
+                return s.Hud.Cues.Count > 0 == v > 0;
+            },
+            [ComfortOptions.CrossShape] = v => Now(s.Hud.CrossForTest.Size == default == (v == ComfortOptions.CrossNone)),
+            [ComfortOptions.CrossSize] = v => Now(Near(s.Hud.CrossForTest.Size.X, Ui.PaintedBox.Texture(Core.Painting.Glyphs.Cross(ComfortOptions.CrossPlus)!).GetWidth() * v)),
+            [ComfortOptions.CrossColor] = v => Now(s.Hud.CrossForTest.Tint is var c && ComfortOptions.CrossColors[(int)v] is var (r, g, b) && Near(c.R, r) && Near(c.G, g) && Near(c.B, b)),
+            [ComfortOptions.ColorAid] = v => Now(Ui.ColorAid.IsOn == v > 0),
+            [ComfortOptions.ColorAidStrength] = async v =>
+            {
+                GameSettings.Set(ComfortOptions.ColorAid, ComfortOptions.GreenWeak);
+                await Frame();
+                return Near(Ui.ColorAid.Green.X, ColorAidMath.Matrix(ComfortOptions.GreenWeak, (float)v)[3]);
+            },
+            [ComfortOptions.InvertMouse] = async v =>
+            {
+                double pitch = s.Player.Body.Pitch;
+                Input.ParseInputEvent(new InputEventMouseMotion { Device = MouseCapture.ProbeDevice, Relative = new Vector2(0, 40) });
+                await Seconds(0.1);
+                double by = s.Player.Body.Pitch - pitch;
+                s.Player.Body.Pitch = pitch;
+                return by > 0 == v > 0 && by != 0;
+            },
+            [ComfortOptions.SneakToggle] = async v =>
+            {
+                await Seconds(0.1);
+                return s.Player.SneakOn is not null == v > 0;
+            },
             [GameOptions.MouseSpeed] = async v =>
             {
                 double yaw = s.Player.Body.Yaw;
                 Input.ParseInputEvent(new InputEventMouseMotion { Device = MouseCapture.ProbeDevice, Relative = new Vector2(100, 0) });
                 await Seconds(0.1);
+                Note($"  Tempo der Maus {v}: gedreht {yaw - s.Player.Body.Yaw:0.0000}, erwartet {100 * v:0.0000}, von {yaw:0.0000}");
                 return Near(yaw - s.Player.Body.Yaw, 100 * v);
             },
             [GameOptions.AutoKnap] = v => Now(s.Player.KnapAuto == v > 0),
             [GameOptions.AutoClay] = v => Now(s.Player.ClayMode == WorkMode.ClayAuto == v > 0),
             [GameOptions.AutoSmith] = v => Now(s.Player.SmithMode == SmithMode.Auto == v > 0),
         };
+        AddShownChecks(checks, s);
+        AddPadChecks(checks, s); // Probe.PadOptions.cs
 
         foreach (var option in GameOptions.All)
         {
@@ -419,6 +458,62 @@ public partial class Probe
             Note("  übersprungen, " + why);
             return true;
         }
+    }
+
+    /// <summary>Was die Anzeige zeigt, und was man per Antippen tut.</summary>
+    private void AddShownChecks(Dictionary<GameOption, Func<double, Task<bool>>> checks, GameSession s)
+    {
+        // Etwas im Blick haben, ohne Fenster davor
+        async Task Look()
+        {
+            s.Player.Body.Pitch = -0.9;
+            await Seconds(0.3);
+        }
+        checks[GameOptions.FpsShown] = v => Task.FromResult(s.Hud.FpsSeen == v > 0);
+        // Die Tafel richtet sich zweimal je Sekunde nach den Einstellungen
+        async Task<bool> Soon(Func<bool> right)
+        {
+            for (int i = 0; i < 20 && !right(); i++) await Seconds(0.1);
+            return right();
+        }
+        checks[GameOptions.Backups] = v => Task.FromResult(s.Server!.BackupPlan.Count == (int)v);
+        checks[GameOptions.BackupEvery] = v => Task.FromResult(s.Server!.BackupPlan.Interval == TimeSpan.FromMinutes(v));
+        checks[GameOptions.InfoBoard] = v => Soon(() => s.Hud.BoardText.Length > 0 == v > 0);
+        checks[GameOptions.InfoCorner] = v => Soon(() =>
+        {
+            var middle = s.Hud.PlacesForTest().Board.GetCenter();
+            var screen = GetViewport().GetVisibleRect().Size;
+            bool right = v is GameOptions.TopRight or GameOptions.BottomRight, bottom = v is GameOptions.BottomRight or GameOptions.BottomLeft;
+            return middle != default && middle.X > screen.X / 2 == right && middle.Y > screen.Y / 2 == bottom;
+        });
+        checks[GameOptions.LookInfo] = async v =>
+        {
+            await Look();
+            return s.Hud.PlacesForTest().LookAt.HasArea() == v > 0;
+        };
+        checks[GameOptions.Coordinates] = async v =>
+        {
+            await Seconds(0.1);
+            return s.Hud.PlaceText.Length > 0 == v > 0;
+        };
+        checks[GameOptions.Hints] = async v =>
+        {
+            await Look();
+            return s.Hud.HintText.Length > 0 == v > 0;
+        };
+        checks[GameOptions.SprintToggle] = async v =>
+        {
+            await KeyHit(Key.Ctrl);
+            await Seconds(0.1);
+            bool on = s.Player.SprintOn;
+            if (on) await KeyHit(Key.Ctrl); // wieder aus
+            return on == v > 0;
+        };
+        checks[GameOptions.AutoRefill] = async v =>
+        {
+            await Seconds(0.3); // die Nachricht geht erst zum Server
+            return s.Server!.RefillForTest("Probe") == v > 0;
+        };
     }
 
     // ---------------- Bilder ----------------

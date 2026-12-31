@@ -8,11 +8,7 @@ public sealed partial class GameServer
     /// <summary>
     /// Kennung der Welt für die Karte auf dem Rechner des Spielers: aus Startzahl und Zeitpunkt der Erschaffung, ohne die Startzahl zu verraten.
     /// </summary>
-    private string MapKey()
-    {
-        long made = _info.Created.ToUniversalTime().Ticks;
-        return Hashing.Hash(_info.Seed ^ made, (int)(made >> 32), 4177, (int)made).ToString("x16");
-    }
+    private string MapKey() => _info.MapKey();
 
     /// <summary>
     /// /karte zeigt, was gilt; Admins stellen mit an, aus, farbig oder pergament um. Das gilt sofort für alle und steht im Spielstand. Das

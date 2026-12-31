@@ -9,11 +9,11 @@ namespace Selfcraft.Core.Client;
 /// </summary>
 public static class GameOptions
 {
-    public static readonly OptionStep[] OnOff = [new("aus", 0), new("an", 1)];
+    public static readonly OptionStep[] OnOff = ComfortOptions.Switch;
 
     private const string View = "Bild", Light = "Licht und Schatten", Nature = "Wasser, Himmel und Natur", Load = "Rechenlast",
         Window = "Fenster", Eye = "Ansicht", Board = "Info-Tafel", Overlay = "Anzeigen im Spiel", Colors = "Farben der Welt", Volume = "Lautstärke", Mouse = "Maus",
-        Walking = "Bewegung", Work = "Von selbst";
+        Walking = "Bewegung", Work = "Von selbst", Saves = "Spielstände";
 
     private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
 
@@ -224,7 +224,7 @@ public static class GameOptions
         new("audio", key, OptionTab.Sound, Volume, name, hint, Range(0, 1, 0.05, Percent), normal, FrameCost.None);
 
     public static readonly GameOption MasterVolume = Loudness("volume", "Alles", "Lautstärke aller Klänge. Ganz links ist es still.", 0.8);
-    public static readonly GameOption NatureVolume = Loudness("nature", "Natur", "Vögel, Wind, Regen und Wasser.", 1);
+    public static readonly GameOption NatureVolume = Loudness("landscape", "Natur", "Vögel, Grillen, Bäche und Brandung.", 1).Formerly("nature", v => v); // stand früher mit dem Wetter zusammen
     public static readonly GameOption HandlingVolume = Loudness("handling", "Bedienung", "Fenster, Knöpfe und Gegenstände im Inventar.", 1);
     public static readonly GameOption MusicVolume = Loudness("music", "Musik", "Ruhige Stücke, die ab und zu erklingen, passend zu Tageszeit und Wetter. Ganz links ist sie aus.", 1);
 
@@ -248,6 +248,17 @@ public static class GameOptions
     public static readonly GameOption AutoRefill = new("controls", "auto_refill", OptionTab.Controls, Work, "Nachrücken",
         "Geht in der Hand etwas aus oder zerbricht das Werkzeug, rückt Ersatz aus den Taschen nach.", OnOff, 1, FrameCost.None);
 
+    public static readonly GameOption Backups = new("saves", "backups", OptionTab.Controls, Saves, "Sicherungen",
+        "So viele frühere Stände behält das Spiel je Welt. Sie entstehen beim Öffnen der Welt und während du spielst; zurück geht es im Hauptmenü bei der Welt. Unverändertes Land brauchen sie nur einmal.",
+        [.. new[] { 3, 5, 10, 15, 20, 30, 50 }.Select(n => new OptionStep(n.ToString(), n))], Server.WorldBackups.DefaultCount, FrameCost.None);
+
+    public static readonly GameOption BackupEvery = new("saves", "backup_minutes", OptionTab.Controls, Saves, "Sichern alle",
+        "So oft kommt in einer langen Sitzung eine Sicherung dazu. Die Pause zählt nicht mit.",
+        [.. new[] { 10, 20, 30, 45, 60, 120 }.Select(n => new OptionStep($"{n} Minuten", n)), new("nur beim Öffnen", 100000)], Server.WorldBackups.DefaultInterval.TotalMinutes, FrameCost.None);
+    // Gamepad: die Texte stehen in PadOptions.cs
+    public static readonly GameOption PadLook = PadOptions.Look(), PadCurve = PadOptions.Curve(), PadDead = PadOptions.Dead(), PadInvert = PadOptions.Invert(),
+        PadSneakTap = PadOptions.SneakTap(), PadPointer = PadOptions.Pointer(), PadSnap = PadOptions.Snap(), PadRumble = PadOptions.Rumble(), PadGlyphs = PadOptions.Glyphs();
+
     /// <summary>Alle, in der Reihenfolge des Fensters.</summary>
     public static readonly GameOption[] All =
     [
@@ -259,9 +270,15 @@ public static class GameOptions
         WindowMode, WindowSize, Screen, VSync, MaxFps, FpsShown,
         Fov, UiScale, OutlineWidth, OutlineColor, Dizziness,
         InfoBoard, InfoCorner, LookInfo, Coordinates, Hints,
+        ComfortOptions.CrossShape, ComfortOptions.CrossSize, ComfortOptions.CrossColor,
         Brightness, Gamma, Contrast, Saturation, Sepia,
+        ComfortOptions.ColorAid, ComfortOptions.ColorAidStrength,
         MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
-        MouseSpeed, SprintToggle, AutoKnap, AutoClay, AutoSmith, AutoRefill,
+        ComfortOptions.WeatherVolume, ComfortOptions.BeastVolume, ComfortOptions.MachineVolume, ComfortOptions.WeaponVolume, ComfortOptions.StepVolume,
+        ComfortOptions.SoundTexts,
+        MouseSpeed, ComfortOptions.InvertMouse, SprintToggle, ComfortOptions.SneakToggle, AutoKnap, AutoClay, AutoSmith, AutoRefill,
+        PadLook, PadCurve, PadDead, PadInvert, PadSneakTap, PadPointer, PadSnap, PadRumble, PadGlyphs,
+        Backups, BackupEvery,
     ];
 
     /// <summary>Höchstens so groß wird die Oberfläche in einem Fenster dieser Größe, damit jedes Fenster des Spiels noch hineinpasst (sie sind für 1280 × 720 gebaut).</summary>

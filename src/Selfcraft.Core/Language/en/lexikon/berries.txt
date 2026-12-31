@@ -13,14 +13,10 @@ Strauch
 	Bush
 je Ernte
 	per harvest
-groß
-	large
 Eigenschaft
 	Property
 Wirkung
 	Effect
-Beerensträucher
-	Berry bushes
 # {0} kinds.Length
 {0} Arten wachsen wild, jede in ihrem Klima. Sie blühen, tragen und ruhen im Lauf des Jahres, und du kannst sie im eigenen Garten ziehen.
 	{0} kinds grow wild, each in its own climate. They bloom, bear fruit and rest over the course of the year, and you can grow them in your own garden.

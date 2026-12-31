@@ -399,6 +399,8 @@ Anzünden: Feuerbohrer oder brennende Fackel in die Hand und die rechte Maustast
 	To light it, take a fire drill or a burning torch in hand and hold the right mouse button on the forge.
 Der Feuerbohrer zündet nur in einem von vier Versuchen und nutzt sich dabei ab. Die Fackel klappt immer.
 	The fire drill only catches in one out of four tries and wears out in the process. The torch always works.
+Regen löscht die Esse unter freiem Himmel. Stell sie unter ein Dach.
+	Rain puts out the forge under the open sky. Put it under a roof.
 Barren, Luppen und angefangene Stücke ins Feld „Erhitzen“ legen.
 	Put ingots, blooms and unfinished pieces in the “Heat” slot.
 # {0} Forging.GlowedThroughWithin:0

@@ -59,6 +59,7 @@ public sealed partial class GameClient
                 PillionId = m.Behind ? m.Entity : 0;
                 MountId = m.Behind ? 0 : m.Entity;
                 MountWild = m.Wild;
+                Curb.Drop();
                 if (m.Entity == 0 || m.Behind) break;
                 (MountBody.Position, MountBody.Yaw, MountBody.Speed) = (m.Position, m.Yaw, 0);
                 _mountSent = null;
@@ -82,6 +83,7 @@ public sealed partial class GameClient
             }
             input = new MountInput(1, _mountTurn, _mountFast, _mountRng.NextDouble() < 0.03);
         }
+        else input = Reined(input); // GameClient.Curb.cs
         int steps = System.Math.Max(1, (int)System.Math.Ceiling(dt * 60 - 1e-6));
         for (int i = 0; i < steps; i++)
         {

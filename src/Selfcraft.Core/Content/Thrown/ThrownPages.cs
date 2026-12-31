@@ -26,6 +26,7 @@ public static class ThrownPages
             LexiconPart.Heading("Strohpuppe"),
             LexiconPart.List(
                 "Zum Üben: mit Rechtsklick auf den Boden stellen.",
+                "Steht sie näher als du, stechen Bienen sie statt dich.",
                 $"Sie hält {ThrownKinds.DummyHealth:0} Schaden aus und fällt dann zurück zu einem Gegenstand. ~sneak~ + Rechtsklick nimmt sie mit."),
             LexiconPart.Recipes(ThrownItems.Sling, ThrownItems.Snowball, ThrownItems.StoneSnowball, ThrownItems.BeenadeOpen, ThrownItems.SnowGrenade, ThrownItems.StrawDummy),
         ],

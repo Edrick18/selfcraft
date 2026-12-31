@@ -14,10 +14,10 @@ public static partial class Lexicon
             P.Text("Im Hauptmenü und im Pausenmenü (Esc) gibt es den Knopf „Einstellungen“. Alles gilt sofort und bleibt für alle deine Welten gespeichert."),
             P.List(
                 "Grafik: wie weit und wie fein das Spiel zeichnet.",
-                "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche, die Info-Tafel, Blockinfo, Koordinaten, Bedienhinweise und Farben.",
-                "Ton: vier Lautstärken.",
-                "Steuerung: Tempo der Maus, Rennen per Antippen, Klopfen, Tonformen und Schmieden von selbst, Nachrücken.",
-                "Tasten: welche Taste oder Maustaste was tut; Zeile anklicken, dann die neue drücken."),
+                "Anzeige: Fenster, Bildrate, Sichtfeld, Größe der Oberfläche, die Info-Tafel, Blockinfo, Koordinaten, Bedienhinweise, Fadenkreuz, Farben und die Farbhilfe.",
+                "Ton: Lautstärke im Ganzen und je Art von Klang, das Ausgabegerät und Geräusche als Text.",
+                "Steuerung: Tempo der Maus, oben und unten tauschen, Rennen und Schleichen per Antippen, Klopfen, Tonformen und Schmieden von selbst, Nachrücken, Gamepad, Zahl der Sicherungen.",
+                "Tasten: welche Taste, Maustaste oder welcher Knopf am Gamepad was tut; Zeile anklicken, dann die neue drücken."),
             P.Text("Fährst du über eine Zeile, steht rechts, was sie bewirkt und wie viel Bildrate sie kostet. Oben rechts läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Ein roter Strich vor der Zeile heißt: nicht wie vorgegeben. Der runde Pfeil daneben stellt sie zurück."),
             P.Heading("Wenn es ruckelt"),
             P.List(
@@ -34,7 +34,12 @@ public static partial class Lexicon
                 $"„{GameOptions.FarDetail.Name}“ bestimmt, wie weit draußen du noch einzelne Bäume und Stufen erkennst, von „{GameOptions.FarDetail.Steps[0].Text}“ bis „{GameOptions.FarDetail.Steps[^1].Text}“.",
                 "Regen und Schneetreiben ziehen die Sicht zu, bei klarem Wetter reicht sie am weitesten.",
                 "Auf „aus“ endet die Welt an der Sichtweite im Dunst."),
-            P.See("guide:steuerung", "guide:klaenge", "guide:mehrspieler"),
+            P.Heading("Besser sehen und hören"),
+            P.List(
+                "Farbhilfe: Wer Rot und Grün oder Blau und Gelb schlecht unterscheidet, wählt hier seine Schwäche. Farben, die sonst gleich aussähen, rücken auseinander, in der Welt wie in den Fenstern. Auch auf Fotos ist sie zu sehen.",
+                "Geräusche als Text: Unten rechts steht, was ringsum klingt, mit einem Pfeil zur Seite, von der es kommt. Gefahr steht in Rot. Was du selbst tust, steht nicht da.",
+                "Fadenkreuz: Form, Größe und Farbe stehen unter „Anzeige“."),
+            P.See("guide:steuerung", "guide:gamepad", "guide:klaenge", "guide:fotomodus", "guide:spielstaende", "guide:mehrspieler"),
         ], []);
     }
 }

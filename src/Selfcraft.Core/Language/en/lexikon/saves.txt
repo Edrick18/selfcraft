@@ -1,0 +1,25 @@
+Pause und Spielstände
+	Pause and saves
+Bist du allein in deiner eigenen Welt, hält Esc sie an: Tageszeit, Wetter, Tiere, Öfen und dein Hunger stehen, bis du weiterspielst. Inventar, Karte und Lexikon halten nichts an. Ist die Welt für andere geöffnet, läuft sie auch hinter dem Pausenmenü weiter.
+	If you are alone in your own world, Esc pauses it: time of day, weather, animals, furnaces and your hunger stand still until you continue. The inventory, map and lexicon pause nothing. If the world is open to others, it keeps running behind the pause menu.
+# {0} GameOptions.Backups.Default:0, {1} OptionTabs.NameOf(GameOptions.Backups.Tab)
+Das Spiel speichert von selbst. Zusätzlich hebt es frühere Stände jeder Welt auf: einen beim Öffnen und in langen Sitzungen immer wieder einen. Vorgegeben sind {0} Stände; Zahl und Abstand stellst du in den Einstellungen unter „{1}“ ein. Wird es mehr, gehen zuerst Stände, die dicht beieinander liegen.
+	The game saves by itself. It also keeps earlier states of every world: one when you open it, and more now and then during long sessions. The default is {0} states; set the number and interval in the settings under “{1}”. When there are too many, states that are close together go first.
+Ist eine Datei der Welt beschädigt, etwa nach einem Stromausfall, holt das Spiel sie aus der jüngsten Sicherung und legt die beschädigte in den Ordner „defekt“. Was geschehen ist, steht im Pausenmenü und auf der Seite der Welt.
+	If a file of the world is damaged, for example after a power cut, the game takes it from the latest backup and puts the damaged one in the folder “defekt”. What happened is shown in the pause menu and on the world's page.
+Welten verwalten
+	Managing worlds
+Im Hauptmenü unter „Welt laden“ öffnet „Mehr“ die Seite einer Welt mit Größe und Startzahl.
+	In the main menu under “Load world”, “More” opens a world's page with its size and seed.
+Umbenennen ändert nur den Namen, der Ordner heißt weiter wie bisher.
+	Rename changes only the name; the folder keeps its old one.
+Kopieren legt eine zweite Welt mit demselben Stand an, ohne die Sicherungen.
+	Copy creates a second world in the same state, without the backups.
+Wiederherstellen zeigt die früheren Stände. Gehst du auf einen zurück, wird der jetzige vorher selbst gesichert.
+	Restore shows the earlier states. If you go back to one, the current state is backed up first.
+Löschen legt die Welt mit allen Sicherungen in den Papierkorb von Windows. Geht das nicht, bleibt sie, wo sie ist.
+	Delete moves the world and all its backups to the Windows recycle bin. If that is not possible, it stays where it is.
+Am eigenen Server
+	On a dedicated server
+Auch das Serverprogramm sichert seine Welt; „Backups“ und „BackupMinutes“ in serverconfig.json stellen Zahl und Abstand ein. In seiner Konsole legt backup sofort eine Sicherung an, und backups zeigt alle. Zurück geht es bei beendetem Server: Starte ihn mit --wiederherstellen und der Nummer aus der Liste.
+	The server program backs up its world too; “Backups” and “BackupMinutes” in serverconfig.json set the number and interval. In its console, backup makes a backup at once and backups lists them all. To go back, stop the server and start it with --restore and the number from the list.

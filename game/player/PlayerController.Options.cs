@@ -45,6 +45,13 @@ public partial class PlayerController
         _selection.Mesh = width == 0 ? null : TargetFrame.Build(FrameColor(GameSettings.Options.Int(GameOptions.OutlineColor)), width);
     }
 
+    /// <summary>In der Pause steht die Figur; Sichtfeld und Rahmen am Block zeigt sie trotzdem gleich.</summary>
+    public void ShowOptions()
+    {
+        FollowOptions();
+        _camera.Fov = BaseFov - (float)_zoom;
+    }
+
     private static Color FrameColor(int choice) => choice switch
     {
         1 => new Color(1, 1, 1, 0.8f),

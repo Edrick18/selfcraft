@@ -363,6 +363,12 @@ public sealed partial class GameServer
         if (weapon is not null) WearSelected(s);
         // Die Schadensart richtet sich nach der Waffe in der Hand (Schwert und Axt hauen, Speer und Spitzhacke stechen, Hammer, Keule und Faust schlagen)
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), center);
+        if (Slaughters(weapon, e, b)) // Hackmesser (Content/Animals)
+        {
+            Slaughter(e, def);
+            s.Vitals.Exert(Vitals.AttackSatiety);
+            return;
+        }
         double damage = strike.Damage;
         if (Afloat(s, out bool grounded)) damage *= Combat.Afloat(strike.Type, grounded);
         HurtCreature(e, def, b, s, Combat.Through(damage, strike.Blow.Level, def, strike.Type), e.Body.Position - s.Position);
@@ -431,6 +437,7 @@ public sealed partial class GameServer
         AlarmHerd(e, s);
 
         if (e.Health > 0) return;
+        s.Record.Killed(e.Kind);
         CreatureDies(e, def);
         if (e.Kind == EntityKind.Scurrier) FrightenPack(e, s); // GameServer.Monsters.cs
     }
@@ -544,7 +551,8 @@ public sealed partial class GameServer
                 }
             }
             if (InstinctsForTest && !KeepPredatorsAwayForTest && PackComes(s, hunters)) TrySpawnAnimals(s, wild, hunters, onlyHunters: true); // GameServer.Packs.cs
-            if (animals < AnimalsPerPlayer + Hunger.MorePrey(hunters, AnimalsPerPlayer)) TrySpawnAnimals(s, wild, hunters);
+            int places = Content.Animals.WildWinter.Places(AnimalsPerPlayer, WildShare(s.Position.X, s.Position.Z));
+            if (animals < places + Hunger.MorePrey(hunters, places)) TrySpawnAnimals(s, wild, hunters);
             if (monstersAllowed && monsters < MonstersPerPlayer)
             {
                 for (int i = 0; i < 3; i++) TrySpawnMonster(s, daylight);
@@ -570,7 +578,8 @@ public sealed partial class GameServer
         if (_players.Values.Any(p => HorizontalDistance(p.Position, new Vec3d(x, y, z)) < 20)) return;
 
         var fauna = Wildlife.Of(zone, Wildlife.IsOasis(_world.Generator, x, z));
-        if (!onlyHunters && wild >= fauna.Cap + Hunger.MorePrey(hunters, fauna.Cap) || fauna.Chance < 1 && _rng.NextDouble() >= fauna.Chance) return;
+        int cap = Content.Animals.WildWinter.Places(fauna.Cap, WildShare(x, z)); // im harten Winter weniger Wild (Content/Animals)
+        if (!onlyHunters && wild >= cap + Hunger.MorePrey(hunters, cap) || fauna.Chance < 1 && _rng.NextDouble() >= fauna.Chance) return;
         var weights = Wildlife.Weights(fauna, _climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y);
         if (onlyHunters) weights.RemoveAll(w => !BigHunter(w.Kind));
         else if (!HuntersFill(s)) weights.RemoveAll(w => BigHunter(w.Kind));
@@ -588,6 +597,7 @@ public sealed partial class GameServer
                 members.RemoveRange(room, members.Count - room); // ein großes Rudel kommt ohne die letzten Welpen
             }
         }
+        else if (cap < fauna.Cap && cap + Hunger.MorePrey(hunters, cap) - wild is var left && members.Count > left) members.RemoveRange(left, members.Count - left); // auch die Herden sind kleiner
         else if (wild >= fauna.Cap && fauna.Cap + Hunger.MorePrey(hunters, fauna.Cap) - wild is var few && members.Count > few) members.RemoveRange(few, members.Count - few);
         // Vintage-Treue 7, Teil 3: als Herde mit gemeinsamer Kennung
         var at = new Vec3d(x + 0.5, y + 0.05, z + 0.5);
@@ -682,14 +692,6 @@ public sealed partial class GameServer
         return found;
     }
 
-    /// <summary>
-    /// Ernährungszustand wilder Tiere nach der Jahreszeit: im Winter eher abgemagert, im Herbst angefressen und fett.
-    /// </summary>
-    private float WildNutrition()
-    {
-        // Vintage Story: neue Tiere wiegen 0,66 bis 0,86 (Gewicht = 0,5 + 0,5 × Ernährungszustand)
-        return (float)Remains.NutritionForWeight(Remains.SpawnWeightMin + _rng.NextDouble() * (Remains.SpawnWeightMax - Remains.SpawnWeightMin));
-    }
 
     private void TrySpawnMonster(PlayerSession s, double daylight)
     {

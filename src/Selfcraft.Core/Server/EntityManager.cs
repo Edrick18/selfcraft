@@ -478,6 +478,11 @@ internal sealed class CreatureBrain
     public double LastBirth { get; set; } = -1e9;
     public double LastMilked { get; set; } = -1e9;
 
+    // Winter: zuletzt gefressen, zuletzt gewogen (Spielstunden seit Weltbeginn) und der Trog, an dem es zuletzt stand (Content/Animals/Fodder)
+    public double LastAte { get; set; } = -1e9;
+    public double WeighedAt { get; set; }
+    public Selfcraft.Core.Math.BlockPos? LastTrough { get; set; }
+
     // Loses Futter, zu dem das Tier gerade will (Sekunden seit Serverstart): kommt es nicht näher, gibt es auf (GameServer.LooseFood)
     public int FoodId { get; set; } = -1;
     public double FoodNear { get; set; }

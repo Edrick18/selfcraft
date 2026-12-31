@@ -24,7 +24,8 @@ public static partial class Lexicon
         P.Heading("Musik"),
         P.Text("Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. In Höhlen und alten Anlagen unter der Erde hat sie eigene, dunklere Stücke. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie."),
         P.Heading("Lautstärke"),
-        P.Text("Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur, Bedienung und Musik haben eigene Regler; ganz nach links ist still."),
+        P.Text("Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Jeder Klang gehört zu genau einem Regler: Natur, Wetter, Tiere und Monster, Maschinen, Waffen, Schritte und Handgriffe, Bedienung oder Musik. Ganz nach links ist still."),
+        P.Text("Dort wählst du auch, aus welchem Gerät das Spiel klingt, und ob Geräusche als Text dastehen."),
         P.See("guide:einstellungen", "guide:regeln", "guide:wasserwelt"),
     ], []);
 }

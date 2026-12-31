@@ -231,6 +231,11 @@ public partial class Hud : CanvasLayer
         _keysShown = (KeyTexts.Version, Lang.Version);
         _keys[OffHandIndex].Text = KeyTexts.Short(GameAction.SwapHands);
         for (int i = 0; i < Inventory.HotbarSize; i++) _keys[i].Text = KeyTexts.Short(GameAction.Slot1 + i);
+        foreach (var key in _keys) key.AddThemeFontSizeOverride("font_size", KeyTexts.Pad == PadStyle.None ? 11 : 15);
+        if (KeyTexts.Pad == PadStyle.None) return;
+        // Am Gamepad braucht ein Platz zwei Schultertasten; an den Enden steht, womit man die Leiste durchgeht
+        if (_keys[0].Text.Length == 0) _keys[0].Text = KeyTexts.Short(GameAction.PrevSlot);
+        if (_keys[Inventory.HotbarSize - 1].Text.Length == 0) _keys[Inventory.HotbarSize - 1].Text = KeyTexts.Short(GameAction.NextSlot);
     }
 
     /// <summary>Brett mit einer Reihe Felder darauf.</summary>
@@ -429,10 +434,12 @@ public partial class Hud : CanvasLayer
         _chatInput.GrowVertical = Control.GrowDirection.Begin;
         _chatInput.TextSubmitted += text =>
         {
+            _typed.Add(text);
             CloseChat();
             if (text.Trim().Length > 0) ChatSubmitted?.Invoke(text);
         };
         root.AddChild(_chatInput);
+        BuildChatReading(root); // Hud.Chat.cs
         root.Resized += PlaceChat;
         _air.VisibilityChanged += PlaceChat;
         _deathScreen.VisibilityChanged += PlaceChat;
@@ -453,6 +460,7 @@ public partial class Hud : CanvasLayer
         if (_deathScreen.Visible) _chatWide = Math.Clamp((_root.Size.X - DeathWidth) / 2 - DeathEdge - 20 - 12 - ChatLeft, 200, ChatWidth);
         foreach (var (line, _) in _chatLines) line.CustomMinimumSize = new Vector2(_chatWide, 0);
         (_chatLog.OffsetLeft, _chatLog.OffsetRight, _chatLog.OffsetTop, _chatLog.OffsetBottom) = (ChatLeft, ChatLeft + _chatWide, under - 38, under - 38);
+        (_newer.Position, _newer.Size) = (new Vector2(ChatLeft + ChatWidth - 212, _root.Size.Y + under - 28), new Vector2(200, 22)); // rechts im Eingabefeld
     }
 
     /// <summary>Etwas, das zur Anzeige gehört, aber selbst entscheidet, wann es da ist (Erznotiz): hinter alle Schleier.</summary>
@@ -702,17 +710,26 @@ public partial class Hud : CanvasLayer
         else if (kind == ChatKind.Reply) line.AddThemeColorOverride("font_color", new Color("b9d6dc"));
         _chatLog.AddChild(line);
         _chatLines.Add((line, _clock));
-        while (_chatLines.Count > MaxChatLines)
+        if (_scrollback.Add())
         {
             _chatLines[0].Line.QueueFree();
             _chatLines.RemoveAt(0);
         }
+        ShowChatWindow(); // Hud.Chat.cs
+    }
+
+    /// <summary>Eine Privatnachricht: in eigener Farbe, davor steht, von wem oder an wen sie ist.</summary>
+    public void AddPrivate(string name, bool mine, string text)
+    {
+        AddChat(ChatKind.Player, $"{Lang.Say(mine ? $"Privat an {name}" : $"Privat von {name}")}: {text}");
+        _chatLines[^1].Line.AddThemeColorOverride("font_color", new Color("dcb9e6"));
     }
 
     public void OpenChat(string prefill)
     {
         _chatInput.Text = prefill;
         _chatInput.Visible = true;
+        EndChatReading(); // Hud.Chat.cs
         _chatInput.GrabFocus();
         _chatInput.CaretColumn = prefill.Length;
     }
@@ -721,6 +738,7 @@ public partial class Hud : CanvasLayer
     {
         _chatInput.ReleaseFocus();
         _chatInput.Visible = false;
+        EndChatReading(); // Hud.Chat.cs
     }
 
     public void SetBreakProgress(double progress)
@@ -733,6 +751,9 @@ public partial class Hud : CanvasLayer
     {
         if (_debug.Visible) _debug.Text = text;
     }
+
+    /// <summary>Steht die Bildrate da (für den Probelauf)?</summary>
+    public bool FpsSeen => _fps.Visible;
 
     /// <summary>Die Bildrate oben links, wenn sie in den Einstellungen an ist; mit den Anzeigedaten (Strg+F3) steht sie ohnehin im Text.</summary>
     private void ShowFps()
@@ -749,6 +770,7 @@ public partial class Hud : CanvasLayer
         _clock += delta;
         PlaceBoard(); // Fenstergröße, Anzeigedaten und die Leisten unten ändern sich jederzeit
         ShowFps();
+        StepComfort(delta); // Hud.Comfort.cs
         if (_keysShown != (KeyTexts.Version, Lang.Version)) ShowKeys();
         // Ein langer Verlauf reicht im kleinen Fenster bis an den Zettel zum Geologenhammer: Zeilen, die auf ihm lägen, bleiben so lange weg
         float free = _note is { Visible: true } ? _note.Position.Y + _note.Size.Y : 0;

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 using Godot;
 using Selfcraft.Core.Client;
@@ -89,6 +88,7 @@ public partial class MainMenu : Control
     {
         if (!_built && UiFont.Prepare().IsCompleted) Build();
         if (_built && _tongue != Lang.Version) ShowTongue();
+        FollowWork(); // MainMenu.Worlds.cs
     }
 
     /// <summary>Die Bretter aufhängen, sobald die Schrift gezeichnet ist; vorher steht nur der Abend da. Wer schon eher eine Seite aufruft, wartet auf die Schrift.</summary>
@@ -177,9 +177,15 @@ public partial class MainMenu : Control
             _pendingMessage = text;
             return;
         }
+        if (text.Length > 0 && _tellApart is { } next) // MainMenu.Worlds.cs
+        {
+            Tell(text, next);
+            return;
+        }
         _message.Text = text;
         _slip.Visible = text.Length > 0;
         _newWorld?.ShowMessage(text);
+        _servers?.ShowMessage(text);
     }
 
     private string? _pendingMessage;
@@ -312,6 +318,7 @@ public partial class MainMenu : Control
     {
         _back = back;
         _list = null;
+        _tellApart = null;
         foreach (var c in _page.GetChildren())
         {
             _page.RemoveChild(c);
@@ -339,7 +346,7 @@ public partial class MainMenu : Control
     }
 
     /// <summary>Tafel mit Überschrift für die Unterseiten.</summary>
-    private VBoxContainer AddPanel(string title)
+    private VBoxContainer AddPanel(string title, bool own = false)
     {
         var frame = new PanelContainer();
         frame.AddThemeStyleboxOverride("panel", UiTheme.Frame(12));
@@ -349,6 +356,12 @@ public partial class MainMenu : Control
         frame.AddChild(column);
         var plate = UiTheme.TitlePlate(title);
         Written(plate.GetChild<Label>(0), 23, 23);
+        if (own) // der Name einer Welt: nicht übersetzen, und ein langer sprengt die Tafel nicht
+        {
+            var name = Speech.Own(plate.GetChild<Label>(0));
+            (name.ClipText, name.TextOverrunBehavior, plate.TooltipText) = (true, TextServer.OverrunBehavior.TrimEllipsis, title);
+            name.AddThemeStyleboxOverride("normal", new StyleBoxEmpty { ContentMarginLeft = 26, ContentMarginRight = 26 }); // neben den Beschlägen
+        }
         column.AddChild(plate);
         return column;
     }
@@ -404,79 +417,47 @@ public partial class MainMenu : Control
         return _newWorld = screen;
     }
 
-    /// <summary>Alle Welten, die zuletzt gespielte oben. Auch für den Probelauf.</summary>
-    public void ShowLoadWorld()
-    {
-        Turn(ShowStart);
-        var column = AddPanel("Welt laden");
-        var worlds = Directory.GetDirectories(Main.SavesDirectory)
-            .Where(WorldStorage.Exists)
-            .Select(d => (Dir: d, Info: new WorldStorage(d).LoadInfo()))
-            .Where(w => w.Info is not null)
-            .OrderByDescending(w => w.Info!.LastPlayed)
-            .ToList();
-        Button? first = null;
-        if (worlds.Count == 0) column.AddChild(Written(new Label { Text = "Noch keine Welten.", HorizontalAlignment = HorizontalAlignment.Center }, 17));
-        else
-        {
-            var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
-            var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            list.AddThemeConstantOverride("separation", 6);
-            scroll.AddChild(list);
-            column.AddChild(scroll);
-            foreach (var (dir, info) in worlds)
-            {
-                string folder = Path.GetFileName(dir);
-                var row = WorldRow(info!.Name, info.LastPlayed.ToLocalTime().ToString(Lang.Current == GameLanguage.English ? "yyyy-MM-dd HH:mm" : "dd.MM.yyyy HH:mm"));
-                row.Pressed += () =>
-                {
-                    if (TakeName(out var player)) _main.StartLocal(folder, info.Name, null, player);
-                };
-                list.AddChild(row);
-                first ??= row;
-            }
-            _list = (scroll, list);
-        }
-        var back = AddButton("Zurück", ShowStart);
-        Hang(first ?? back);
-    }
+    private (ScrollContainer Scroll, VBoxContainer Rows)? _list; // Welten und Sicherungen: MainMenu.Worlds.cs
 
-    private (ScrollContainer Scroll, VBoxContainer Rows)? _list;
+    private ServerListScreen? _servers;
 
-    /// <summary>Ein Brett der Liste: links der Name der Welt, rechts, wann sie zuletzt gespielt wurde.</summary>
-    private static Button WorldRow(string name, string when)
-    {
-        var row = Speech.Own(new Button { TooltipText = name });
-        var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        lines.AddThemeConstantOverride("separation", -4);
-        lines.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 0);
-        (lines.OffsetLeft, lines.OffsetRight) = (12, -12);
-        var title = Speech.Own(new Label { Text = name, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis });
-        var date = Speech.Own(new Label { Text = when });
-        date.AddThemeColorOverride("font_color", UiTheme.LightSoft);
-        lines.AddChild(Written(title, 18));
-        lines.AddChild(Written(date, 16));
-        row.AddChild(lines);
-        return row;
-    }
-
-    /// <summary>Beitreten über die Adresse. Auch für den Probelauf.</summary>
+    /// <summary>Die Serverliste über das Menü legen; ist sie schon offen, bleibt sie. Auch für den Probelauf.</summary>
     public void ShowJoin()
     {
-        Turn(ShowStart);
-        var column = AddPanel("Mehrspieler");
-        var address = new LineEdit { PlaceholderText = "Adresse, z. B. 192.168.1.20", Text = GameSettings.LastServer, CustomMinimumSize = new Vector2(0, 40) };
-        address.TextSubmitted += _ => Join(address.Text.Trim());
-        column.AddChild(Written(address, 17));
-        AddButton("Beitreten", () => Join(address.Text.Trim()));
-        AddButton("Zurück", ShowStart);
-        Hang(address);
+        Build();
+        if (_servers is not null) return;
+        ShowStart(); // dahin führt „Zurück“, auch von der Passwortfrage aus
+        var screen = new ServerListScreen();
+        screen.Closed += () =>
+        {
+            _main.CancelJoin();
+            _servers = null;
+            Cover(false);
+        };
+        screen.Join += Join;
+        Cover(true);
+        AddChild(_servers = screen);
+    }
+
+    /// <summary>Die Serverliste, solange sie offen ist (für den Probelauf).</summary>
+    public ServerListScreen? Servers => _servers;
+
+    /// <summary>Der Beitritt hat begonnen oder ist vorbei.</summary>
+    public void ShowJoining(bool on)
+    {
+        if (_servers is not null) _servers.Joining = on;
     }
 
     /// <summary>Die Welt verlangt ein Passwort. Gespeichert wird es nirgends.</summary>
     public void ShowPassword(string host, int port, string player, string message)
     {
-        Turn(ShowJoin);
+        _servers?.Close();
+        void Back()
+        {
+            _main.CancelJoin();
+            ShowJoin();
+        }
+        Turn(Back);
         var column = AddPanel("Passwort");
         column.AddChild(Written(new Label { Text = "Diese Welt verlangt ein Passwort.", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart }, 17));
         var field = new LineEdit { PlaceholderText = "Passwort", Secret = true, MaxLength = JoinPassword.MaxLength, CustomMinimumSize = new Vector2(0, 40) };
@@ -489,26 +470,23 @@ public partial class MainMenu : Control
         field.TextSubmitted += _ => Send();
         column.AddChild(Written(field, 17));
         AddButton("Beitreten", Send);
-        AddButton("Zurück", ShowJoin);
+        AddButton("Zurück", Back);
         Hang(field);
         ShowMessage(message);
     }
 
-    private void Join(string text)
+    private void Join(ServerAddress to)
     {
-        if (!TakeName(out var player)) return;
-        string host = text;
-        int port = Protocol.DefaultPort;
-        int colon = text.LastIndexOf(':');
-        if (colon > 0 && int.TryParse(text[(colon + 1)..], out int p))
+        if (!TakeName(out var player))
         {
-            host = text[..colon];
-            port = p;
+            _servers?.Close(); // das Namensfeld steht im Menü
+            ShowMessage(NameRule);
+            _name.GrabFocus();
+            return;
         }
-        if (host.Length == 0) { ShowMessage("Bitte eine Adresse eingeben."); return; }
-        GameSettings.LastServer = text;
+        GameSettings.LastServer = to.ToString();
         ShowMessage("Verbinde …");
-        _main.Join(host, port, player);
+        _main.Join(to.Host, to.Port, player);
     }
 
     /// <summary>Ordnername aus dem Weltnamen, ohne Sonderzeichen und ohne Doppelte.</summary>

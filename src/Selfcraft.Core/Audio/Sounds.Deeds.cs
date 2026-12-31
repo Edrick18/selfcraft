@@ -18,8 +18,8 @@ public static partial class Sounds
         ContainerKind.Fridge => (Sound.Lid, Sound.LidClose, 0.6f, 1.2f),
         ContainerKind.IceCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.6f, 1.05f),
         ContainerKind.HouseCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.5f, 1.35f), // Paket House
-        ContainerKind.HouseSmallCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.4f, 1.55f),
-        ContainerKind.WashingMachine => (Sound.OvenDoor, Sound.OvenDoor, 0.5f, 1.4f),
+        ContainerKind.HouseSmallCabinet => (Sound.DoorOpen, Sound.DoorClose, 0.4f, 1.35f),
+        ContainerKind.WashingMachine => (Sound.OvenDoor, Sound.OvenDoor, 0.5f, 1.35f),
         ContainerKind.Vessel => (Sound.PotLid, Sound.PotLid, 1, 1),
         ContainerKind.ReedBasket => (Sound.BagOpen, Sound.BagClose, 1, 0.85f), // Geflecht knistert
         ContainerKind.Barrel => (Sound.Lid, Sound.LidClose, 0.7f, 0.8f),

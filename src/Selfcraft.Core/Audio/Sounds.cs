@@ -119,9 +119,6 @@ public enum Sound : ushort
 /// <summary>Woraus ein Block klingt.</summary>
 public enum SoundGround : byte { None, Stone, Dirt, Grass, Gravel, Sand, Wood, Leaves, Snow, Metal, Water, Cloth, Glass, Ice }
 
-/// <summary>Womit man einen Klang lauter und leiser stellt: Handwerk und Gefahr, die Landschaft ringsum, die Bedienung.</summary>
-public enum SoundGroup : byte { World, Nature, Handling }
-
 /// <summary>
 /// Wie ein Klang abgespielt wird: berechnete Spielarten (von Dateien gibt es so viele, wie da sind), Hörweite in Blöcken, Dauerklang oder einmal.
 /// Wie laut, sagt <see cref="Sounds.Level"/>.
@@ -305,15 +302,6 @@ public static partial class Sounds
         Sound.LoopHail => new(1, 16, true),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
-    };
-
-    /// <summary>Zu welchem Regler im Pausenmenü der Klang gehört.</summary>
-    public static SoundGroup GroupOf(Sound s) => s switch
-    {
-        Sound.LoopStream or Sound.LoopRain or Sound.LoopWind or Sound.Thunder or Sound.ThunderFar or Sound.Drip or Sound.FishJump or Sound.FishRing or Sound.BigSplash
-            or >= Sound.BirdFinch and <= Sound.LoopCanopy or >= Sound.LoopPane and <= Sound.HouseCreak or Sound.LoopHail => SoundGroup.Nature,
-        >= Sound.WoodTap and <= Sound.ItemClay => SoundGroup.Handling,
-        _ => SoundGroup.World,
     };
 
     /// <summary>Was von überall draußen herkommt, ohne Ort: Im Haus hört man es nur durch Wände, Tür und Fenster.</summary>

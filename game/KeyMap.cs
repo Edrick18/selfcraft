@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using Selfcraft.Core.Client;
+using Selfcraft.Game.Pad;
 
 namespace Selfcraft.Game;
 
@@ -32,6 +33,7 @@ public static class KeyMap
     private static bool Matches(GameAction action, InputEventKey key, BindWhere? at)
     {
         int code = (int)key.PhysicalKeycode;
+        if (PadCodes.Is(code)) return PadCodes.Matches(code, action, GameSettings.PadBinds); // ein Knopf des Gamepads (game/pad/)
         var where = at ?? KeyActions.Of(action).Where;
         if (Sign(key) is { } sign && Taken(sign, where) && !OwnKey(code, where)) code = sign;
         return GameSettings.Binds.Matches(action, false, code, Down(key), at);
@@ -72,7 +74,7 @@ public static class KeyMap
         if (e is InputEventMouseButton button) return KeyBind.Button((int)button.ButtonIndex, Down(button));
         if (e is not InputEventKey key) return null;
         int code = KeyCodes.Normal((int)key.PhysicalKeycode);
-        return KeyCodes.ModOf(code) != BindMods.None || code == KeyCodes.Meta ? null : KeyBind.Key(code, Down(key));
+        return KeyCodes.ModOf(code) != BindMods.None || code == KeyCodes.Meta || PadCodes.Is(code) ? null : KeyBind.Key(code, Down(key));
     }
 
     /// <summary>Das Makro, das auf diesem Druck liegt, sonst null.</summary>
@@ -84,15 +86,21 @@ public static class KeyMap
     };
 
     /// <summary>Umschalt gehört fest zu den Gesten der Maus in den Fenstern (ziehen, Rezept mit vielen Portionen).</summary>
-    public static bool ShiftDown => Input.IsKeyPressed(Key.Shift);
+    public static bool ShiftDown => Input.IsKeyPressed(Key.Shift) || PadDriver.Shift;
 
     /// <summary>Schließt dieser Druck ein Fenster? Esc oder die Taste des Inventars, bei <paramref name="tool"/> auch die für Werkzeugmodus und Umbau.</summary>
     public static bool Closes(InputEvent e, bool tool = false) =>
         e is InputEventKey { Pressed: true, Echo: false, PhysicalKeycode: Key.Escape } || Pressed(GameAction.Inventory, e) || tool && Pressed(GameAction.ToolMode, e);
 
+    /// <summary>„Schleichen per Antippen“: Solange es gilt, zählt diese Stellung statt der gehaltenen Taste (<see cref="Player.PlayerController.SneakOn"/>).</summary>
+    public static bool? SneakLatch { get; set; }
+
     /// <summary>Ist die Aktion gerade gehalten?</summary>
-    public static bool Held(GameAction action)
+    public static bool Held(GameAction action) => PadDriver.Holds(action) || KeyHeld(action);
+
+    private static bool KeyHeld(GameAction action)
     {
+        if (action == GameAction.Sneak && SneakLatch is { } sneaks) return sneaks;
         var bind = GameSettings.Binds[action];
         if (!bind.Mouse && KeyCodes.IsChar(bind.Code)) return false; // ein Zeichen lässt sich nicht gedrückt halten
         if (bind.Mouse ? !Input.IsMouseButtonPressed((MouseButton)bind.Code) : !Input.IsPhysicalKeyPressed((Key)bind.Code)) return false;
@@ -101,8 +109,8 @@ public static class KeyMap
             && (!bind.Mods.HasFlag(BindMods.Alt) || Input.IsPhysicalKeyPressed(Key.Alt));
     }
 
-    /// <summary>+1, −1 oder 0, je nachdem, welche der beiden gehalten ist.</summary>
-    public static double Axis(GameAction plus, GameAction minus) => (Held(plus) ? 1 : 0) - (Held(minus) ? 1 : 0);
+    /// <summary>+1, −1 oder 0, je nachdem, welche der beiden gehalten ist; am Gamepad auch alles dazwischen.</summary>
+    public static double Axis(GameAction plus, GameAction minus) => System.Math.Clamp((KeyHeld(plus) ? 1 : 0) - (KeyHeld(minus) ? 1 : 0) + PadDriver.Axis(plus), -1, 1);
 
     /// <summary>Der Platz der Schnellleiste (0 bis 9), den dieser Druck meint; sonst −1.</summary>
     public static int Slot(InputEvent e, BindWhere? at = null)
@@ -114,7 +122,7 @@ public static class KeyMap
 
     /// <summary>Die Zusatztasten, die bei diesem Druck unten sind.</summary>
     public static BindMods Down(InputEventWithModifiers e) =>
-        (e.ShiftPressed || Input.IsPhysicalKeyPressed(Key.Shift) ? BindMods.Shift : BindMods.None)
+        (e.ShiftPressed || PadDriver.Shift || Input.IsPhysicalKeyPressed(Key.Shift) ? BindMods.Shift : BindMods.None)
         | (e.CtrlPressed || Input.IsPhysicalKeyPressed(Key.Ctrl) ? BindMods.Ctrl : BindMods.None)
         | (e.AltPressed || Input.IsPhysicalKeyPressed(Key.Alt) ? BindMods.Alt : BindMods.None);
 

@@ -484,13 +484,13 @@ public static partial class Lexicon
             P.Heading("Ernten"),
             P.List(
                 $"Vollen Korb abbauen: {Bees.CombsPerSkep} Waben und {Bees.ReedBackMin} bis {Bees.ReedBackMax} Schilfhalme. Der Korb ist danach weg.",
-                $"Mit {Bees.StingChance * 100:0} % stechen die Bienen ({Bees.StingDamage:0} Schaden).",
+                $"Ohne Rauch jagt dich danach das ganze Volk, bis zu {Content.Thrown.ThrownKinds.BeeSeconds / 60:0} Minuten lang. Das gilt auch für wilde Stöcke; wie du es loswirst, steht auf der Seite „Imkern“.",
                 "Aus Klotzbeute und Magazinbeute erntest du, ohne den Stock zu zerstören."),
             P.Heading("Honig und Wachs"),
             P.List(
                 $"{Drinks.CombsPerLiter} Waben geben 1 Liter Honig und je Wabe 1 Bienenwachs: mit der Hand über einem Eimer am Boden ausgepresst ({CombPress.Seconds:0} Sekunden halten) oder in der Obstpresse.",
                 "Honig gärt im Fass zu Met. Wachs füllt die Öllampe, wird im Kochtopf zu Kerzen und im Raster zu Wachsplatten für die Rähmchen."),
-            P.See("guide:beuten", "guide:getraenke", "guide:licht", "guide:ackerbau"),
+            P.See("guide:beuten", "guide:imkern", "guide:getraenke", "guide:licht", "guide:ackerbau"),
         ],
         [
             .. Variants(BlockIds.WildHive, 4), .. Variants(BlockIds.Skep, 12), ItemIds.Honeycomb, ItemIds.Beeswax, ItemIds.BucketHoney,

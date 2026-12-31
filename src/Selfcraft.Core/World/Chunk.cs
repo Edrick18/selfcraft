@@ -402,6 +402,9 @@ public sealed class Chunk
                     if (data[0] is FormatDeflateAll or FormatDeflateOverlays) c._inlays = ReadBytes(r, (index, inlay) => Constructs.IsInlay(inlay) && Constructs.Keeps(blocks[index]));
                     if (data[0] == FormatDeflateOverlays) c._overlays = ReadOverlays(r, blocks);
                 }
+                // bis zum Ende: Erst dort vergleicht der Entpacker die Prüfsumme und bemerkt gekippte Bits
+                Span<byte> rest = stackalloc byte[64];
+                while (z.Read(rest) > 0) { }
                 return c;
             }
 

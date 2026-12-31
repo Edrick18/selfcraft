@@ -26,5 +26,7 @@ Der Magen knurrt, wenn du fast nichts mehr gegessen hast.
 	Your stomach growls when you have had almost nothing to eat.
 Ab und zu erklingt leise Musik, passend zu Tageszeit, Wetter und Ort. In Höhlen und alten Anlagen unter der Erde hat sie eigene, dunklere Stücke. Dazwischen bleibt es lange still. Greift dich etwas an, tauchst du oder zieht ein Gewitter über dich, verklingt sie.
 	Now and then soft music plays, to suit the time of day, the weather and the place. In caves and old sites underground it has darker pieces of its own. In between it stays quiet for a long time. If something attacks you, if you dive or if a thunderstorm moves over you, the music fades away.
-Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Natur, Bedienung und Musik haben eigene Regler; ganz nach links ist still.
-	You set the volume under “Settings” in the pause menu (Esc). Nature, interface and music have their own sliders. All the way to the left is silent.
+Unter „Einstellungen“ im Pausenmenü (Esc) stellst du die Lautstärke ein. Jeder Klang gehört zu genau einem Regler: Natur, Wetter, Tiere und Monster, Maschinen, Waffen, Schritte und Handgriffe, Bedienung oder Musik. Ganz nach links ist still.
+	You set the volume under “Settings” in the pause menu (Esc). Every sound belongs to exactly one slider: nature, weather, animals and monsters, machines, weapons, steps and handiwork, interface or music. All the way to the left is silent.
+Dort wählst du auch, aus welchem Gerät das Spiel klingt, und ob Geräusche als Text dastehen.
+	There you also choose which device the game plays through and whether sounds are shown as text.

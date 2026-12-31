@@ -96,11 +96,22 @@ public sealed class ServerOptions
     /// </summary>
     public bool NaturalWeather { get; init; }
 
+    /// <summary>Darf ein Unbekannter nach Name, Spielerzahl, Version und Passwort fragen (Serverliste)?</summary>
+    public bool AnswersQueries { get; init; } = true;
+
+    /// <summary>Auf diesem Anschluss (UDP) antwortet eine offene Welt, wenn jemand im Heimnetz sucht; null: gar nicht, 0: ein freier.</summary>
+    public int? BeaconPort { get; init; }
+
     /// <summary>
     /// Regel „Startkreis“ (<see cref="WorldSettings.SpawnRadius"/>): Spiel und eigenständiger Server schalten sie ein; in Tests und im Probelauf
     /// wacht jeder am Startpunkt auf, damit sie gleich ablaufen.
     /// </summary>
     public bool ScatterSpawns { get; init; }
+
+    /// <summary>So viele Sicherungen bleiben je Welt (<see cref="WorldBackups"/>), und so oft kommt in einer langen Sitzung eine dazu.</summary>
+    public int Backups { get; init; } = WorldBackups.DefaultCount;
+
+    public TimeSpan BackupInterval { get; init; } = WorldBackups.DefaultInterval;
 }
 
 /// <summary>
@@ -164,11 +175,17 @@ public sealed partial class GameServer : IDisposable
     public void Start()
     {
         if (_running) throw new InvalidOperationException("Server läuft bereits");
-        LoadOrCreateWorld();
+        HoldWorld(LoadOrCreateWorld); // GameServer.Safety.cs
         MixShrooms(); // GameServer.ShroomLore.cs
 
         SetPassword(_options.Password);
-        Port = AddListener(_options.BindAddress, _options.Port);
+        try { Port = AddListener(_options.BindAddress, _options.Port); }
+        catch
+        {
+            ReleaseWorld(); // der Anschluss ist belegt
+            throw;
+        }
+        if (_options.LocalPlayer is null) LightBeacon(_options.BindAddress, Port); // eigener Server: von Anfang an offen (GameServer.Status.cs)
         _running = true;
         _lastAutosave = _lastUnload = _lastTimeSync = DateTime.UtcNow;
         _tickThread = new Thread(TickLoop) { IsBackground = true, Name = "Selfcraft Server" };
@@ -183,12 +200,14 @@ public sealed partial class GameServer : IDisposable
         using var done = new ManualResetEventSlim();
         _commands.Enqueue((SaveNow, done));
         done.Wait(TimeSpan.FromSeconds(30));
+        _world.Storage.Drain(TimeSpan.FromSeconds(30));
     }
 
     public void Stop()
     {
         if (!_running) return;
         _running = false;
+        _beacon?.Dispose();
         using var names = ShroomLore.Enter(_shrooms.Blind); // was unten noch zurückgelegt wird, meldet dieser Faden und nicht der Takt
         foreach (var l in _listeners)
         {
@@ -220,7 +239,7 @@ public sealed partial class GameServer : IDisposable
         FinishFarBuilt();
         LookIntoAllPens(); // GameServer.Pens.cs
         SaveNow();
-        Write("Server beendet, Welt gespeichert.");
+        Write(ReleaseWorld() ? "Server beendet, Welt gespeichert." : $"Server beendet, aber nicht alles ist gespeichert: {SaveTrouble}");
     }
 
     public void Dispose() => Stop();
@@ -229,7 +248,7 @@ public sealed partial class GameServer : IDisposable
 
     private void LoadOrCreateWorld()
     {
-        var storage = new WorldStorage(_options.WorldDirectory);
+        var storage = new WorldStorage(_options.WorldDirectory) { Log = Write };
         var info = storage.LoadInfo();
         if (info is null)
         {
@@ -340,30 +359,17 @@ public sealed partial class GameServer : IDisposable
             finally { cmd.Done?.Set(); }
         }
 
+        if (HoldsStill()) // Pause (GameServer.Safety.cs)
+        {
+            TickPaused();
+            return;
+        }
         AdvanceCalendar();
         TotalDays = _calendar.TotalDays;
 
         _world.Integrate();
         TickSeasons();
-        AcceptNewConnections();
-        HandleHandshakes();
-
-        foreach (var s in _players.Values.ToList())
-        {
-            if (!_players.ContainsKey(s.Id)) continue; // eben von einem anderen hinausgeworfen (/kick)
-            if (s.Conn.IsClosed)
-            {
-                RemovePlayer(s, s.Conn.CloseReason ?? "Verbindung getrennt");
-                continue;
-            }
-            int handled = 0;
-            while (handled++ < 200 && s.Conn.TryReceive(out var msg))
-            {
-                HandleWithRefill(s, msg); // GameServer.Comfort.cs
-                if (msg is not MoveMsg) Scorch(s); // was er dabei Heißes genommen hat (GameServer.Tongs.cs)
-            }
-            StreamChunks(s);
-        }
+        HearPlayers();
         TickFarLand();
         TickFarBuilt();
         TickHeld();
@@ -386,6 +392,7 @@ public sealed partial class GameServer : IDisposable
         TickDisplays();
         if (_tickCount % 40 == 0) TickSpoilage();
         TickMarks();
+        TickTogether(); // Ping, Gesten, Marker der Gruppen (GameServer.Together.cs)
         if (_workTick % TicksPerSecond == 0) { TickHeat(); DouseFires(); TickBlazes(); BurnWhoStandsInFire(); }
         TickScorch(); // Heißes ohne Zange (GameServer.Tongs.cs)
         foreach (var s in _players.Values) RefillBroken(s); // im Takt zerbrochenes Werkzeug (GameServer.Comfort.cs)
@@ -413,8 +420,32 @@ public sealed partial class GameServer : IDisposable
         {
             _lastAutosave = now;
             SaveNow();
+            BackupIfDue(); // GameServer.Safety.cs
         }
         OnlinePlayers = _players.Values.Select(p => p.Name).ToArray();
+    }
+
+    /// <summary>Wer anklopft und was die Spieler geschickt haben; auch in der Pause.</summary>
+    private void HearPlayers()
+    {
+        AcceptNewConnections();
+        HandleHandshakes();
+        foreach (var s in _players.Values.ToList())
+        {
+            if (!_players.ContainsKey(s.Id)) continue; // eben von einem anderen hinausgeworfen (/kick)
+            if (s.Conn.IsClosed)
+            {
+                RemovePlayer(s, s.Conn.CloseReason ?? "Verbindung getrennt");
+                continue;
+            }
+            int handled = 0;
+            while (handled++ < 200 && s.Conn.TryReceive(out var msg))
+            {
+                HandleWithRefill(s, msg); // GameServer.Comfort.cs
+                if (msg is not MoveMsg) Scorch(s); // was er dabei Heißes genommen hat (GameServer.Tongs.cs)
+            }
+            StreamChunks(s);
+        }
     }
 
     /// <summary>Version, Name und Passwort sind geprüft (GameServer.Access.cs).</summary>
@@ -438,7 +469,13 @@ public sealed partial class GameServer : IDisposable
         var s = new PlayerSession(_nextPlayerId++, hello.PlayerName, conn, _info.Settings) { IsAdmin = admin, Look = hello.Look, JoinedAt = _tickCount, View = ViewRange.Grant(ViewRange.Start, _options.ViewDistance) };
         List<ItemStack> homeless = []; // was im gespeicherten Stand keinen Platz mehr findet
         AttachBags(s); // GameServer.Bags.cs
-        var saved = _world.Storage.LoadPlayer(s.Name);
+        PlayerData? saved;
+        try { saved = _world.Storage.LoadPlayer(s.Name); }
+        catch (WorldFileBusyException e) // als Neuer beitreten hieße, den alten Stand zu überschreiben
+        {
+            Refuse(conn, e.Message);
+            return;
+        }
         if (saved is not null)
         {
             s.Position = new Vec3d(saved.X, saved.Y, saved.Z);
@@ -500,6 +537,7 @@ public sealed partial class GameServer : IDisposable
         }
         _players.Add(s.Id, s);
         if (key is not null) BindIdentity(s, key); // beim Anmelden schon ausgewiesen (Content/Protection)
+        BeginRecord(s, saved?.Record); // GameServer.Record.cs
         JoinContent(s, saved?.Content); // erst jetzt findet ein Paket den Spieler
         FillStarts(); // für den nächsten, der neu dazukommt oder ohne Bett stirbt (GameServer.StartPlaces.cs)
         if (saved?.Aboard == true) ReturnAboard(s);
@@ -565,17 +603,18 @@ public sealed partial class GameServer : IDisposable
     private void Handle(PlayerSession s, IMessage msg)
     {
         if (VisitorKeptFrom(s, msg)) return; // Content/Protection
+        EndGestureFor(s, msg); // wer zuschlägt oder arbeitet, winkt nicht weiter (GameServer.Gestures.cs)
         switch (msg)
         {
             case MoveMsg m:
                 HandleMove(s, m);
                 break;
             case BreakBlockMsg b:
-                HandleBreak(s, b.Pos);
+                BreakAndCount(s, b.Pos); // GameServer.Record.cs
                 break;
             case PlaceBlockMsg p:
                 _builder = s;
-                HandlePlace(s, p.Pos, p.Slot, p.Face, p.Spot);
+                PlaceAndCount(s, p); // GameServer.Record.cs
                 _builder = null;
                 break;
             case SwapHandsMsg:
@@ -673,6 +712,9 @@ public sealed partial class GameServer : IDisposable
             case InspectSoilMsg inspect:
                 HandleInspectSoil(s, inspect.Pos);
                 break;
+            case AskRecordMsg:
+                SendRecord(s); // GameServer.Record.cs
+                break;
             case InspectShroomsMsg inspect:
                 HandleInspectShrooms(s, inspect.Pos); // GameServer.ShroomFarm.Growth.cs
                 break;
@@ -713,6 +755,9 @@ public sealed partial class GameServer : IDisposable
                 break;
             case EditMarkMsg edit:
                 HandleEditMark(s, edit);
+                break;
+            case PongMsg or PlayerListAskMsg or GestureMsg or ShareMarkMsg or AnswerMarkMsg or EditGroupMarkMsg:
+                HandleTogether(s, msg); // GameServer.Together.cs
                 break;
             case HeadlampMsg:
                 ToggleHeadlamp(s);
@@ -1415,6 +1460,7 @@ public sealed partial class GameServer : IDisposable
         if (parts.Length == 0) return "";
         string cmd = parts[0].ToLowerInvariant();
         if (IsProtectionCommand(cmd)) return ProtectionCommand(sender, parts, line);
+        if (IsTogetherCommand(cmd)) return TogetherCommand(sender, cmd, line); // GameServer.Together.cs
         switch (cmd)
         {
             case "hilfe":
@@ -1644,8 +1690,8 @@ public sealed partial class GameServer : IDisposable
                     // nicht in einer Stufe oder Wand erscheinen: bis zu zwei Blöcke höher eine freie Stelle suchen
                     var box = new EntityBody(kind.HalfWidth, kind.Height);
                     for (int up = 0; up < 8 && box.Collides(_world, spot); up++) spot += new Vec3d(0, 0.25, 0);
-                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(), 0, breed).Brain!.Beast.Fed = Hunger.Gathers(v.Kind, breed) ? 1 : WildHunger();
-                    else _entities.SpawnCreature(kind, spot, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition());
+                    if (named is { } v) SpawnAnimal(v.Kind, v.Variant, 0, spot, WildNutrition(spot), 0, breed).Brain!.Beast.Fed = Hunger.Gathers(v.Kind, breed) ? 1 : WildHunger();
+                    else _entities.SpawnCreature(kind, spot, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition(spot));
                 }
                 return $"{count} × {(named is { } vv ? Breeds.Name(vv.Kind, breed, vv.Variant) : kind.Name)}.";
             }
@@ -1822,10 +1868,12 @@ public sealed partial class GameServer : IDisposable
             SaveFarBuilt();
             foreach (var s in _players.Values) SavePlayer(s);
             _bags.Changed = false;
+            _saveError = null;
             if (n > 0) Write($"Gespeichert ({n} Chunks).");
         }
         catch (Exception e)
         {
+            _saveError = e.Message;
             Write("Speichern fehlgeschlagen: " + e.Message);
         }
     }
@@ -1858,6 +1906,7 @@ public sealed partial class GameServer : IDisposable
             data.Content = SaveContentPlayer(s);
             data.Aboard = s.Boat is not null || s.Aboard ? true : null;
             KeepSurvival(s, data);
+            data.Record = s.Record;
             _world.Storage.SavePlayer(s.Name, data);
         }
         catch (Exception e)
@@ -2100,6 +2149,7 @@ public sealed partial class GameServer : IDisposable
         public (BlockPos At, int Facing)? Chair { get; set; }
         public Vec3d SatFrom { get; set; }
         public MarkBook Marks { get; } = new(); // Marker und Erzproben (GameServer.Marks.cs)
+        public TogetherState Together { get; } = new(); // Ping, Geste, Privatnachrichten, angebotene Marker (GameServer.Together.cs)
         public bool IsAdmin { get; set; } // eine Rolle kann sich im Spiel ändern
         public HashSet<ChunkPos> Sent { get; } = new();
         public List<ChunkPos> Wanted { get; } = new();
@@ -2110,5 +2160,6 @@ public sealed partial class GameServer : IDisposable
         public int MostStreamed { get; set; } // die meisten Chunks in einem Takt, zum Prüfen
         public int ChunkX { get; set; }
         public int ChunkZ { get; set; }
+        public Players.PlayerRecord Record { get; set; } = new(); // Statistik (GameServer.Record.cs)
     }
 }

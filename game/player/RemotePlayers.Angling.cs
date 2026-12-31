@@ -71,7 +71,7 @@ public partial class RemotePlayers
                 Rod?.QueueFree();
                 Shoulder.AddChild(Rod = new RodRig(def));
             }
-            if (Rod is not null) Rod.Visible = holds && !_rest;
+            if (Rod is not null) Rod.Visible = holds && !Away;
             if (holds) Item.Visible = false;
         }
 

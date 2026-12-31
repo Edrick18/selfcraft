@@ -79,12 +79,12 @@ public sealed partial class GameServer
         }
     }
 
-    /// <summary>Einmal je Sekunde Arbeitszeit: Feuerstellen, offene Herde und Fackeln (auch im Halter) unter freiem Himmel gehen im Regen nach und nach aus.</summary>
+    /// <summary>Einmal je Sekunde Arbeitszeit: Feuerstellen, offene Herde, Essen und Fackeln (auch im Halter) unter freiem Himmel gehen im Regen nach und nach aus.</summary>
     private void DouseFires()
     {
         foreach (var c in _containers.Values.ToList())
         {
-            if (c.Kind is not (ContainerKind.Campfire or ContainerKind.Stove or ContainerKind.SmokePan) || !c.Lit || !_world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) continue;
+            if (c.Kind is not (ContainerKind.Campfire or ContainerKind.Stove or ContainerKind.SmokePan or ContainerKind.Forge) || !c.Lit || !_world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) continue;
             // Geschlossene Herde löscht der Regen nicht
             var stove = c.Kind == ContainerKind.Stove ? Stoves.Of(_world.GetBlock(c.Pos)) : null;
             if (c.Kind == ContainerKind.Stove && stove is not { Closed: false }) continue;
@@ -105,7 +105,7 @@ public sealed partial class GameServer
             c.BurnTotal = 0;
             c.Timer = 0;
             EmitSound(Sound.Quench, c.Pos.Center);
-            SetContainerBlock(c, stove is null ? BlockIds.Campfire : Stoves.Cold(_world.GetBlock(c.Pos))); // die Richtung bleibt
+            SetContainerBlock(c, c.Kind == ContainerKind.Forge ? BlockIds.Forge : stove is null ? BlockIds.Campfire : Stoves.Cold(_world.GetBlock(c.Pos))); // die Richtung bleibt
             UpdateViewers(c);
         }
         List<BlockPos>? torches = null;

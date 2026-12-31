@@ -19,6 +19,18 @@ Wärme
 	Warmth
 Die Handschuhe gehören zur Jacke. Alle drei Teile zusammen halten jeden Stich ab. Jeder abgehaltene Stich nutzt sie ein wenig ab.
 	The gloves belong to the jacket. All three pieces together stop every sting. Each sting they stop wears them down a little.
+Baust du einen vollen Korb, einen Stock mit Volk oder einen wilden Stock ab, ohne das Volk vorher mit Rauch zu beruhigen, jagt dich ein Schwarm.
+	If you break a full skep, a hive with a colony or a wild hive without calming the bees with smoke first, a swarm chases you.
+# {0} ThrownKinds.BeeStingEvery:0.#, {1} ThrownKinds.BeeSting:0.##, {2} ThrownKinds.BeeSeconds / 60:0
+Er sticht alle {0} Sekunden ein wenig ({1} Schaden) und gibt nach {2} Minuten auf.
+	It stings a little every {0} seconds ({1} damage) and gives up after {2} minutes.
+# {0} ThrownKinds.BeesForget:0
+Weglaufen hilft: Er fliegt langsamer, als du gehst. Findet er dich {0} Sekunden lang nicht, zerstreut er sich.
+	Running away helps: It flies more slowly than you walk. If it cannot find you for {0} seconds, it disperses.
+Steht dir Wasser bis zur Hüfte, findet er dich nicht.
+	If you stand waist-deep in water, it cannot find you.
+Eine Strohpuppe in der Nähe lenkt ihn ab. Ein Schlag vertreibt ihn.
+	A straw dummy nearby draws it off. One blow drives it away.
 Schwärme
 	Swarms
 # {0} Swarms.WarmTemperature:0, {1} Swarms.UrgeDays:0

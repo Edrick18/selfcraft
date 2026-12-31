@@ -10,6 +10,7 @@
 #                          Derselbe Ordner als echtes Godot-Release (export_presets.cfg): Selfcraft.exe ist die Export-Vorlage statt des
 #                          Editors. Die Vorlage windows_release_x86_64.exe (4.7.stable.mono) gehört nach build\vorlagen\, oder
 #                          SELFCRAFT_VORLAGE nennt ihren Ort.
+#                          In beiden Fassungen liegt im Ordner Server der eigene Server zum Doppelklicken (start\server).
 #   .\start.ps1 -Probe     Probelauf mit Fenster (Fotos und Ergebnis in _shots\probe-<Zeit> oder -ProbeDir)
 #                          -Only Schritt1,Schritt2 lässt nur diese Schritte laufen.
 #                          Das Fenster öffnet sich auf dem zweiten Bildschirm, ohne Fokus, ohne Ton und ohne die Maus einzufangen.
@@ -59,9 +60,30 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 function Write-Zip([string]$folder) {
     $file = Join-Path (Split-Path $folder) 'Selfcraft-Windows.zip'
     if (Test-Path $file) { Remove-Item $file }
-    & "$env:WINDIR\System32\tar.exe" -a -c -f $file -C (Split-Path $folder) (Split-Path $folder -Leaf)
+    # Wer den Server aus diesem Ordner startet, hat dort seine Welt und sein Passwort: nie mit weitergeben
+    & "$env:WINDIR\System32\tar.exe" -a -c -f $file --exclude "$(Split-Path $folder -Leaf)/Server/Daten" -C (Split-Path $folder) (Split-Path $folder -Leaf)
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host "Fertig: $file"
+}
+
+# Der eigene Server (src\Selfcraft.Server) kommt ins Paket, ohne .NET doppelt mitzuliefern: in der Release-Fassung liegt er neben dem .NET
+# des Spiels, sonst nimmt er das aus laufzeit\dotnet. Startdatei und Anleitung stehen im Ordner Server; Server\Daten bleibt unberuehrt.
+function Add-Server([string]$out, [string]$place, [switch]$WithRuntime) {
+    $made = Join-Path $root 'src\Selfcraft.Server\bin\paket'
+    if (Test-Path $made) { Remove-Item $made -Recurse -Force }
+    # Die Schalter wie beim Export von Godot (ohne Debug-Symbole), damit Selfcraft.Core.dll dieselbe ist
+    dotnet publish "$root\src\Selfcraft.Server\Selfcraft.Server.csproj" -c ExportRelease -r win-x64 --self-contained $(if ($WithRuntime) { 'true' } else { 'false' }) `
+        -p:DebugType=None -p:DebugSymbols=false -p:NuGetAudit=false -o $made -nologo -v q | Out-Host
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    New-Item -ItemType Directory -Force $place, "$out\Server" | Out-Null
+    foreach ($file in 'SelfcraftServer.exe', 'SelfcraftServer.dll', 'SelfcraftServer.deps.json', 'SelfcraftServer.runtimeconfig.json') { Copy-Item "$made\$file" "$place\$file" -Force }
+    $core = Join-Path $place 'Selfcraft.Core.dll'
+    if (-not $WithRuntime) { Copy-Item "$made\Selfcraft.Core.dll" $core -Force }
+    elseif ((Get-FileHash $core).Hash -ne (Get-FileHash "$made\Selfcraft.Core.dll").Hash) {
+        Write-Host 'Selfcraft.Core.dll von Spiel und Server ist verschieden.' -ForegroundColor Red
+        exit 1
+    }
+    Copy-Item "$root\start\server\*" "$out\Server" -Force
 }
 
 if ($Exe) {
@@ -70,6 +92,10 @@ if ($Exe) {
     $engine = Join-Path $out 'laufzeit\Selfcraft-Spiel.exe'
     if (Get-Process 'Selfcraft-Spiel', 'Selfcraft' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $engine -or $_.Path -eq "$out\Selfcraft.exe" }) {
         Write-Host 'Das Spiel aus diesem Ordner ist noch offen. Bitte erst beenden, dann noch einmal.' -ForegroundColor Red
+        exit 1
+    }
+    if (Get-Process 'SelfcraftServer' -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$out\", 'OrdinalIgnoreCase') }) {
+        Write-Host 'Der Server aus diesem Ordner laeuft noch. Bitte erst beenden (stop), dann noch einmal.' -ForegroundColor Red
         exit 1
     }
 }
@@ -113,6 +139,7 @@ if ($Exe -and $Release) {
         exit 1
     }
     foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Item "$net\$file" "$data\$file" -Force }
+    Add-Server $out $data -WithRuntime
     # Die Texte fuer Spieler nennen die Ordner der Fassung mit Editor
     foreach ($text in @(
             @('Lies mich.txt', 'die Ordner "laufzeit" und "spiel"', 'die Datei "Selfcraft.pck" und den Ordner "data_Selfcraft_windows_x86_64"'),
@@ -159,6 +186,7 @@ if ($Exe) {
     }
     foreach ($file in 'project.godot', 'icon.png', 'icon.ico', 'game\Main.tscn') { Copy-Item "$root\$file" "$out\spiel\$file" -Force }
     foreach ($file in 'LICENSE.txt', 'ThirdPartyNotices.txt') { Copy-Item "$net\$file" "$out\laufzeit\dotnet\$file" -Force }
+    Add-Server $out "$out\laufzeit\server"
     Copy-Item "$root\start\Lies mich.txt", "$root\start\Read me.txt", "$root\start\Lizenzen.txt" $out -Force
     if (-not (Test-Path $engine) -or (Get-Item $engine).Length -ne (Get-Item $godot).Length) { Copy-Item $godot $engine -Force }
     # Der Editor von Godot soll die Kopie im Projektordner nicht mit einlesen

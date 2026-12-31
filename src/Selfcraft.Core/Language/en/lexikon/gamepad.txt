@@ -1,0 +1,222 @@
+Einstecken und losspielen: Sobald du einen Knopf drückst, stehen in allen Hinweisen die Knöpfe des Gamepads. Berührst du Maus oder Tastatur, gelten wieder die Tasten. Es geht mit Gamepads von Xbox, von PlayStation und allen, die sich wie eines davon melden.
+	Plug it in and play: as soon as you press a button, all hints show the gamepad’s buttons. Touch the mouse or keyboard and the keys apply again. It works with gamepads from Xbox, from PlayStation and any that identify themselves as one of these.
+In den Einstellungen unter „Tasten“ legst du die Knöpfe um, unter „Steuerung“ stehen Tempo, Kennlinie, tote Zone und Vibration.
+	You can change the buttons in the settings under “Keys”; look speed, response curve, dead zone and vibration are under “Controls”.
+In der Welt
+	In the world
+Knopf
+	Button
+~padleftstick~
+	=
+laufen; je weiter ausgelenkt, desto schneller
+	walk; the further you push, the faster you go
+~padrightstick~
+	=
+umschauen
+	look around
+~padjump~
+	=
+springen; im Kreativmodus zweimal kurz: fliegen
+	jump; twice quickly in creative mode: fly
+~padsprint~
+	=
+rennen, bis du stehen bleibst; im Stehen gehalten ist es „Strg“: mehr auf einmal
+	sprint until you stop; held while standing it is “Ctrl”: more at once
+~padsneak~
+	=
+schleichen: kurz angetippt bis zum nächsten Tippen, gehalten nur so lange; im Boot, im Wagen und im Sattel aussteigen
+	sneak: a short tap lasts until the next tap, holding only while held; gets you out of a boat, wagon or saddle
+~padattack~
+	=
+abbauen, schlagen, schießen (steht im Lexikon „Linksklick“, ist dieser Knopf gemeint)
+	mine, hit, shoot (where the lexicon says “left-click”, it means this button)
+~paduse~
+	=
+benutzen, setzen, öffnen; mit einer Schusswaffe zielen (das ist der „Rechtsklick“)
+	use, place, open; aim with a gun (this is the “right-click”)
+~padreload~
+	=
+Schusswaffe laden; im Boot, im Wagen und im Sattel: Laderaum und Taschen
+	reload a gun; in a boat, wagon or saddle: cargo and bags
+~padinventory~
+	=
+Inventar und Herstellen
+	inventory and crafting
+~padprevslot~ ~padnextslot~
+	=
+Schnellleiste, kurz angetippt
+	hotbar, with a short tap
+~padtoolmode~
+	=
+Arbeitsart am Werkstück, am Amboss und mit dem Meißel, Schusswaffe umbauen, Stirnlampe; im Boot das Netz
+	work mode on a workpiece, at the anvil and with the chisel, modify a gun, headlamp; in a boat the net
+~padcharacter~
+	=
+Charakterfenster; im Boot den Platz wechseln
+	character window; change seats in a boat
+~paddrop~
+	=
+einen Gegenstand wegwerfen; ~paddropstack~ den ganzen Stapel
+	drop one item; ~paddropstack~ the whole stack
+~padswaphands~
+	=
+mit der Nebenhand tauschen
+	swap with the off hand
+~padpickblock~
+	=
+den angeschauten Block in die Hand nehmen
+	take the block you are looking at into your hand
+~padmap~
+	=
+~padmenu~
+	=
+Pause; in Fenstern zurück
+	pause; in windows go back
+Schultertasten halten
+	Holding the bumpers
+Hältst du ~padlb~, ~padrb~ oder beide, haben alle anderen Knöpfe eine zweite, dritte und vierte Bedeutung:
+	While you hold ~padlb~, ~padrb~ or both, all other buttons have a second, third and fourth meaning:
+~padsit~
+	=
+hinsetzen; im Boot die Laterne
+	sit down; in a boat the lantern
+~padunload~, ~padfiremode~, ~padgunlamp~
+	=
+Schusswaffe: entladen, Feuerart, Lampe
+	gun: unload, fire mode, light
+~padlexicon~
+	=
+dieses Lexikon, gleich mit der Seite zu dem, was du anschaust
+	this lexicon, opened at the page for what you are looking at
+~padcamera~, ~padzoomin~, ~padzoomout~
+	=
+Kamera wechseln, näher heran, weiter weg
+	switch camera, move closer, move away
+~padmark~, ~padminimap~, ~padinfoboard~
+	=
+Marker setzen, kleine Karte, Info-Tafel
+	set a marker, minimap, info board
+~padmousefree~
+	=
+freier Zeiger an und aus: ~padrightstick~ führt ihn, laufen geht weiter
+	free pointer on and off: ~padrightstick~ moves it, and you can keep walking
+~padchat~, ~padcommand~, ~padmacros~
+	=
+Chat, Befehl, Makros
+	chat, command, macros
+~padflymode~, ~padflyslower~, ~padflyfaster~
+	=
+im Kreativmodus: Flugart, langsamer, schneller
+	in creative mode: flight mode, slower, faster
+~padhideui~, ~padhints~, ~padblockinfo~
+	=
+Oberfläche, Bedienhinweise und Blockinfo ein und aus
+	interface, control hints and block info on and off
+~padscreenshot~
+	=
+~padplayerlist~
+	=
+Spielerliste, solange du hältst
+	player list while you hold it
+~padgestures~
+	=
+das Rad der Gesten: mit ~padleftstick~ hinzeigen, ~pada~ wählt
+	the gesture wheel: point with ~padleftstick~, ~pada~ selects
+~padslot1~ ~padslot2~ ~padslot3~ ~padslot4~
+	=
+die ersten vier Plätze der Schnellleiste
+	the first four hotbar slots
+~padslot5~ ~padslot6~ ~padslot7~ ~padslot8~ ~padslot9~ ~padslot10~
+	=
+die übrigen sechs
+	the other six
+~padview~ lange halten öffnet das Fenster „Aktionen“: Dort steht alles, was man auslösen kann, auch was keinen Knopf hat, und deine Makros.
+	Holding ~padview~ opens the “Actions” window: it lists everything you can trigger, including what has no button, and your macros.
+In Fenstern und Menüs
+	In windows and menus
+den Zeiger führen; losgelassen rastet er auf dem nächsten Feld ein
+	move the pointer; when released it snaps to the nearest slot
+~padcross~
+	=
+von Feld zu Feld springen; links und rechts verstellt eine Einstellung
+	jump from slot to slot; left and right change a setting
+~pada~
+	=
+klicken; halten und den Stick bewegen zieht: einen Stapel auf mehrere Felder verteilen, ein Fenster verschieben
+	click; hold it and move the stick to drag: spread a stack over several slots, move a window
+~pada~ zweimal kurz
+	~pada~ twice quickly
+alles von dieser Sorte einsammeln
+	collect everything of this kind
+~padx~
+	=
+Rechtsklick: halben Stapel nehmen, ein Stück ablegen
+	right-click: take half a stack, put down one item
+~pady~
+	=
+schnell verschieben (Umschalt und Klick); gehalten über mehrere Felder ziehen
+	move quickly (shift-click); hold it to sweep over several slots
+~padb~
+	=
+zurück oder schließen
+	back or close
+das Mausrad: rollen; über einem Feld einzelne Stücke hinüberschieben; die Karte bewegen
+	the mouse wheel: scroll; over a slot, move single items across; move the map
+~padlb~ ~padrb~
+	=
+blättern: Reiter, Gegenstandsliste, Buchseiten; auf der Karte der Zoom
+	page through tabs, the item list and book pages; zoom on the map
+~padl3~
+	=
+letztes Rezept noch einmal
+	last recipe once more
+~padr3~
+	=
+Fach oder Taschen aufräumen
+	sort the container or bags
+~padlt~ halten
+	~padlt~ (hold)
+Umschalt für alles, was mit Umschalt mehr auf einmal tut
+	Shift for everything that does more at once with Shift
+~padrt~ halten
+	~padrt~ (hold)
+die Knöpfe tun, was sie in der Welt tun: ~paddrop~ wirft weg, was unter dem Zeiger liegt; ~pada~ heftet im Lagerterminal an (Strg und Klick)
+	the buttons do what they do in the world: ~paddrop~ drops whatever is under the pointer; ~pada~ pins in the storage terminal (Ctrl-click)
+Im Fotomodus
+	In photo mode
+Er steht im Pausenmenü und unter „Aktionen“.
+	You find it in the pause menu and under “Actions”.
+~padlt~ ~padrt~ halten
+	hold ~padlt~ ~padrt~
+Kamera runter und hoch
+	camera down and up
+die Regler im Feld: hoch und runter wählt, links und rechts verstellt
+	the settings in the panel: up and down selects, left and right adjusts
+~padhideui~
+	=
+das Feld weg und wieder her
+	hide and show the panel
+aufnehmen
+	take a photo
+Klickst du ein Textfeld an, erscheint eine Tastatur. Eine richtige geht jederzeit auch.
+	Click a text field and a keyboard appears. A real one works at any time too.
+~padcross~ oder ~padleftstick~
+	~padcross~ or ~padleftstick~
+Taste wählen
+	choose a key
+schreiben
+	type
+ein Zeichen löschen
+	delete a character
+Großbuchstaben
+	capital letters
+~padlt~
+	=
+Zeichen und Zahlen wechseln
+	switch between letters and symbols
+Schreibmarke nach links und rechts
+	move the cursor left and right
+fertig; im Chat senden
+	done; send in chat
+Tastatur schließen
+	close the keyboard

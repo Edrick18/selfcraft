@@ -11,8 +11,6 @@ nachts draußen, zu dritt, frühestens am {0}. Tag
 # {0} Ground - MonsterNights.HulkDepth
 in tiefen Höhlen, ab {0} Blöcken unter dem Meeresspiegel, bei Tag und Nacht
 	In deep caves, from {0} blocks below sea level, by day and night
-Monster
-	Monsters
 Wo und wann
 	Where and when
 Hilft am besten

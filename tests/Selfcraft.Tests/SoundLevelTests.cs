@@ -127,7 +127,7 @@ public static class SoundLevelTests
         foreach (var s in new[] { Sound.CallChicken, Sound.CallPig, Sound.CallSheep, Sound.CallCattle, Sound.CallDeer })
             Assert.True(Sounds.Level(s) > step && Sounds.Level(s) < Sounds.Level(Sound.CallBear), $"{s}: ein Tier");
         // Landschaft im Dauerlauf: selbst bei voller Stärke höchstens so laut wie ein Schritt auf Metall
-        foreach (var s in All.Where(s => Sounds.Info(s).Loop && Sounds.GroupOf(s) == SoundGroup.Nature))
+        foreach (var s in All.Where(s => Sounds.Info(s).Loop && Sounds.GroupOf(s) is SoundGroup.Nature or SoundGroup.Weather))
             Assert.True(Sounds.Level(s) <= Sounds.Level(Sound.StepMetal), $"{s}: {Sounds.Level(s)} LUFS im Dauerlauf");
         foreach (var s in All.Where(s => Sounds.Info(s).Loop && s != Sound.LoopValve)) Assert.True(Sounds.Level(s) <= -28, $"{s}: {Sounds.Level(s)} LUFS im Dauerlauf");
         Assert.True(Sounds.Level(Sound.Thunder) > Sounds.Level(Sound.LoopRain) + 12, "der Donner steht weit über dem Regen");

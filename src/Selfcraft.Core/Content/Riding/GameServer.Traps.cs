@@ -242,6 +242,7 @@ public sealed partial class GameServer
         LayAt = e.Brain.LayAt, HerdId = e.Brain.HerdId, PregnantUntil = e.Brain.PregnantUntil, BreedAt = e.Brain.BreedAt,
         LastBirth = e.Brain.LastBirth > -1e8 ? e.Brain.LastBirth : null, LastMilked = e.Brain.LastMilked > -1e8 ? e.Brain.LastMilked : null,
         ManureTimer = e.Brain.ManureTimer, Wild = !e.Brain.Tame, Fed = Hunger.Hunts(e.Kind, e.Brain.Variant, e.Breed) ? e.Brain.Beast.Fed : null,
+        LastAte = e.Brain.LastAte > -1e8 ? e.Brain.LastAte : null, WeighedAt = e.Brain.WeighedAt,
     };
 
     private ServerEntity Restore(SavedAnimal a, Vec3d at)
@@ -264,6 +265,7 @@ public sealed partial class GameServer
         b.BreedAt = a.BreedAt;
         if (a.LastBirth is { } birth) b.LastBirth = birth;
         if (a.LastMilked is { } milked) b.LastMilked = milked;
+        LoadFodder(b, a);
         if (b.HerdId >= _nextHerd) _nextHerd = b.HerdId + 1;
         return e;
     }

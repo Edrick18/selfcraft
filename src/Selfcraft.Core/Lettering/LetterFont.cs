@@ -22,19 +22,25 @@ public sealed class LetterFont
         var chars = LetterShapes.Chars.ToArray();
         // Erst jedes Zeichen einmal, dann die zweiten Formen
         var twice = cut.Twice ? chars.Where(c => char.IsLetter(c) || char.IsAsciiDigit(c)).ToArray() : [];
-        var glyphs = new FontGlyph[1 + chars.Length + twice.Length];
+        var pads = PadGlyphs.All; // Knöpfe des Gamepads: fertig gezeichnet, zwischen den Zeichen und den zweiten Formen
+        var glyphs = new FontGlyph[1 + chars.Length + pads.Count + twice.Length];
         var sides = new Sides?[glyphs.Length];
         // Nummer 0 ist das Zeichen für „gibt es nicht“; zu sehen ist es nie, dafür springt die eingebaute Schrift ein
         glyphs[0] = new FontGlyph('\0', [], Blank);
         Parallel.For(1, glyphs.Length, () => new StrokeField(), (i, _, field) =>
         {
-            bool again = i > chars.Length;
-            var shape = LetterShapes.Find(again ? twice[i - 1 - chars.Length] : chars[i - 1])!;
+            bool again = i > chars.Length + pads.Count;
+            if (!again && i > chars.Length)
+            {
+                glyphs[i] = pads[i - 1 - chars.Length];
+                return field;
+            }
+            var shape = LetterShapes.Find(again ? twice[i - 1 - chars.Length - pads.Count] : chars[i - 1])!;
             glyphs[i] = SetApart(shape, LetterDrawing.Draw(shape, cut, field, again), out sides[i]) with { Again = again };
             return field;
         }, _ => { });
         Glyphs = glyphs;
-        for (int i = 1; i <= chars.Length; i++) _index[chars[i - 1]] = i;
+        for (int i = 1; i <= chars.Length + pads.Count; i++) _index[glyphs[i].Char] = i;
         Kern(sides);
     }
 

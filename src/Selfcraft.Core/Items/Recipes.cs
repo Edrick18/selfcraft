@@ -177,6 +177,7 @@ public static class Recipes
         .. SpawnItems.Recipes(), // Pilzzucht: Rezeptnummern 3900–3929
         .. Healing.Recipes(), // Heilmittel: Rezeptnummern 1100–1199 (Kräuter 1100–1119, Verbände 1120–1149, Tinkturen 1150–1169)
         .. ContentPacks.Recipes(), // Inhaltspakete: 10000–13799, je Paket 200 (docs/BEREICHE.md)
+        .. Content.Riding.Curbs.Recipes(), // Kandare: Rezeptnummern 54000–54099
     ]);
 
     /// <summary>Ein Rohfell ist eine kleine Haut: Fürs Polster braucht es so viel mal so viele wie Leinen.</summary>

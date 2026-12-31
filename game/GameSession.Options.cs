@@ -15,6 +15,7 @@ public partial class GameSession
             _optionsSeen = GameSettings.Version;
             _client.WishViewDistance(GameSettings.ViewDistance);
             _client.WishRefill(GameSettings.AutoRefill);
+            _server?.KeepBackups(GameSettings.Options.Int(Selfcraft.Core.Client.GameOptions.Backups), System.TimeSpan.FromMinutes(GameSettings.Options[Selfcraft.Core.Client.GameOptions.BackupEvery]));
             if (_smithsAlone != GameSettings.AutoSmith)
             {
                 _smithsAlone = GameSettings.AutoSmith;

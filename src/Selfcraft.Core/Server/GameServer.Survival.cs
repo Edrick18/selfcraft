@@ -51,6 +51,7 @@ public sealed partial class GameServer
         _tickCount++;
         _workTick++;
         var damage = new List<(float Amount, DamageCause Cause)>();
+        TickRecords(); // GameServer.Record.cs
         foreach (var s in _players.Values)
         {
             if (s.Dead) continue;
@@ -222,6 +223,7 @@ public sealed partial class GameServer
     {
         if (s.Dead || Untouchable(s)) return;
         s.Dead = true;
+        s.Record.Died(cause);
         s.FallStartY = null;
         EmitSound(Sound.PlayerDeath, s.Position + new Vec3d(0, 1, 0));
         QuitSeat(s);
@@ -444,6 +446,7 @@ public sealed partial class GameServer
             _world.SetByPlayer(pos, BlockIds.BerryBush);
             BroadcastBlock(pos, BlockIds.BerryBush);
             EmitSound(Sound.Pluck, pos.Center);
+            s.Record.Harvested++;
             GiveOrDrop(s, ItemIds.Berries, Picked(pos, _rng.Next(2, 5)), pos.Center);
         }
         else if (id == BlockIds.GrapeVineRipe)
@@ -451,6 +454,7 @@ public sealed partial class GameServer
             _world.SetByPlayer(pos, BlockIds.GrapeVine);
             BroadcastBlock(pos, BlockIds.GrapeVine);
             EmitSound(Sound.Pluck, pos.Center, 1, 0.92f);
+            s.Record.Harvested++;
             GiveOrDrop(s, ItemIds.Grapes, Picked(pos, _rng.Next(3, 7)), pos.Center);
         }
         else if (UseWildStuff(s, pos, id)) { } // Harz absammeln (GameServer.Stuffs.cs)

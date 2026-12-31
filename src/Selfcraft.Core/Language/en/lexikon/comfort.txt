@@ -1,0 +1,49 @@
+~photomode~ oder der Knopf im Pausenmenü löst die Kamera von dir. Die Welt läuft weiter. Wirst du verletzt, bist du sofort wieder bei dir.
+	~photomode~ or the button in the pause menu detaches the camera from you. The world keeps running. If you get hurt, you are back with yourself at once.
+~forward~ ~left~ ~back~ ~right~
+	=
+Kamera schieben
+	move the camera
+~jump~, ~sneak~
+	=
+Kamera hoch und runter
+	camera up and down
+Rechte Maustaste halten
+	Hold the right mouse button
+umsehen
+	look around
+~hideui~
+	=
+das Feld weg und wieder her; auf dem Foto ist es nie
+	hide and show the panel; it is never in the photo
+~screenshot~
+	=
+aufnehmen; ~bigscreenshot~ in doppelter Auflösung
+	take a photo; ~bigscreenshot~ at double resolution
+~photomode~ oder Esc
+	~photomode~ or Esc
+beenden
+	end it
+Im Feld stellst du Blickwinkel, Tiefenunschärfe, Helligkeit und Farbstimmung ein. Es gilt nur für das Bild.
+	In the panel you set field of view, depth of field, brightness and color mood. It only affects the picture.
+# {0} PhotoCamera.FarAlone:0
+Allein in deiner Welt geht die Kamera bis {0} Blöcke weit weg, und du wählst die Tageszeit im Bild. Die Zeit der Welt bleibt, wie sie ist.
+	Alone in your world, the camera goes up to {0} blocks away and you choose the time of day in the picture. The time of the world stays as it is.
+# {0} PhotoCamera.FarTogether:0
+Sind andere da, bleibt die Kamera höchstens {0} Blöcke entfernt und nur dort, wohin du von dir aus freie Sicht hast.
+	With others around, the camera stays within {0} blocks and only where you have a clear view from where you stand.
+Durch Wände geht sie nie. Die Bilder liegen in deinem Bilderordner unter „Selfcraft“.
+	It never goes through walls. The pictures are in your pictures folder under “Selfcraft”.
+Im Pausenmenü (Esc) zeigt „Statistik“, was du in dieser Welt getan hast: Spielzeit, Wege, Blöcke, Handwerk, Ernte, Fische, erlegte Tiere und Monster und woran du gestorben bist. Jeder sieht nur die eigene.
+	In the pause menu (Esc), “Statistics” shows what you have done in this world: time played, distances, blocks, crafting, harvest, fish, animals and monsters killed, and what you died of. Everyone sees only their own.
+Dabei steht, wann du welche Epoche erreicht hast. Das zählt, sobald du zum ersten Mal etwas aus dieser Zeit selbst herstellst oder aufstellst. Ein Fund allein zählt nicht.
+	It also says when you reached which epoch. That counts as soon as you craft or set up something from that time yourself for the first time. A find alone does not count.
+Beim Abbauen zählt der Block, den du selbst triffst. Eine reife Pflanze gilt als geerntet.
+	When you break blocks, the one you hit yourself counts. A ripe plant counts as harvested.
+In einer Welt von früher wird erst gezählt, seit es die Statistik gibt.
+	In an older world, counting only starts from when statistics were added.
+Rezepte anheften
+	Pinning recipes
+# {0} RecipePins.Most
+„Anheften“ auf einer Rezeptkarte, im Lexikon wie beim Handwerk, stellt das Rezept klein an den rechten Rand: mit seinen Zutaten und wie viele du davon bei dir hast. Höchstens {0} auf einmal. Ein Klick auf die Karte löst sie wieder, sobald der Mauszeiger frei ist, oder du drückst „Lösen“.
+	“Pin” on a recipe card, in the lexicon or while crafting, puts the recipe small at the right edge: with its ingredients and how many of them you carry. {0} at most at a time. A click on the card unpins it once the mouse pointer is free, or you press “Unpin”.

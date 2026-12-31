@@ -519,8 +519,6 @@ Alkohol
 # {0} d.FruitCount, {1} NameOf(d.Fruit)
 {0} × {1} in der Obstpresse je Liter
 	{0} × {1} in the fruit press per liter
-leicht
-	mild
 Getränke
 	Drinks
 # {0} Drinks.PressFruit
@@ -624,9 +622,9 @@ Ernten
 # {0} Bees.CombsPerSkep, {1} Bees.ReedBackMin, {2} Bees.ReedBackMax
 Vollen Korb abbauen: {0} Waben und {1} bis {2} Schilfhalme. Der Korb ist danach weg.
 	Break a full skep: {0} combs and {1} to {2} reed stalks. The skep is gone afterward.
-# {0} Bees.StingChance * 100:0, {1} Bees.StingDamage:0
-Mit {0} % stechen die Bienen ({1} Schaden).
-	There is a chance of {0}% that the bees sting ({1} damage).
+# {0} Content.Thrown.ThrownKinds.BeeSeconds / 60:0
+Ohne Rauch jagt dich danach das ganze Volk, bis zu {0} Minuten lang. Das gilt auch für wilde Stöcke; wie du es loswirst, steht auf der Seite „Imkern“.
+	Without smoke, the whole colony then chases you for up to {0} minutes. This also applies to wild hives; the page “Beekeeping” says how to shake it off.
 Aus Klotzbeute und Magazinbeute erntest du, ohne den Stock zu zerstören.
 	Log hives and box hives can be harvested without destroying the hive.
 Honig und Wachs

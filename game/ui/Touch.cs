@@ -21,6 +21,7 @@ public partial class Touch : Node
     private readonly Dictionary<Sound, int> _played = new();
     private readonly Random _rng = new();
     private Callable _tapped;
+    private RealDelta _clock;
     private int _next;
 
     /// <summary>Etwas in der Bedienung soll klingen; geht vor dem Klopfen des Knopfs, der es ausgelöst hat.</summary>
@@ -62,7 +63,7 @@ public partial class Touch : Node
 
     public override void _Process(double delta)
     {
-        if (_noise.Step(delta) is not { } next) return;
+        if (_noise.Step(_clock.Of(delta)) is not { } next) return;
         _played[next.Sound] = PlayedCount(next.Sound) + 1;
         if (SoundBank.Take(next.Sound) is not { } clip) return;
         var voice = _voices[_next];

@@ -110,7 +110,8 @@ public sealed class MarkBook
 
     private static bool InWorld(int x, int z) => x >= 0 && z >= 0 && x < WorldConstants.DefaultWorldSize && z < WorldConstants.DefaultWorldSize;
 
-    private static MapMark Valid(MapMark m, bool death)
+    /// <summary>Der Marker, wie er gespeichert werden darf; auch die Marker der Gruppen gehen hier durch.</summary>
+    internal static MapMark Valid(MapMark m, bool death)
     {
         var icon = !Enum.IsDefined(m.Icon) || m.Icon == MarkIcon.Death && !death ? MarkIcon.Pin : m.Icon;
         string name = MarkRules.CleanName(m.Name);

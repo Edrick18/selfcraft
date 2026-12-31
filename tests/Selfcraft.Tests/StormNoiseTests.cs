@@ -81,7 +81,7 @@ public static class StormNoiseTests
             Assert.True(c <= a, $"der Knall wird mit der Entfernung leiser ({d})");
             Assert.True(a + b > 0.6 && c + e > 0.6, $"dazwischen kein Loch ({d})");
         }
-        Assert.True(Sounds.Level(Sound.ThunderFar) < Sounds.Level(Sound.Thunder) && Sounds.GroupOf(Sound.ThunderFar) == SoundGroup.Nature, "leiser als der nahe, am Regler Natur");
+        Assert.True(Sounds.Level(Sound.ThunderFar) < Sounds.Level(Sound.Thunder) && Sounds.GroupOf(Sound.ThunderFar) == SoundGroup.Weather, "leiser als der nahe, am Regler Wetter");
     }
 
     /// <summary>

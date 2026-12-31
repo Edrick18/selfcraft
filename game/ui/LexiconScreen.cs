@@ -53,6 +53,9 @@ public partial class LexiconScreen : CanvasLayer
         _cards = new RecipeCards((cell, id) => cell.TooltipText = ItemRegistry.Exists(id) ? ItemRegistry.Get(id).Name : "", (id, _) => GoToItem(id));
     }
 
+    /// <summary>Angeheftete Rezepte (<see cref="Hud.Pins"/>).</summary>
+    public Core.Client.RecipePins? Pins { set => _cards.Pins = value; }
+
     /// <summary>Esc oder „Schließen“: die Spielsitzung schließt und fängt die Maus wieder ein.</summary>
     public event Action? CloseRequested;
 

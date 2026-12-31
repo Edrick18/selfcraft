@@ -17,9 +17,11 @@ Language
   Main menu, top right: "Sprache / Language". It is also at the top of the settings.
 
 Playing together
-  One player starts their world, presses Esc and chooses "Open to others". The others go to "Multiplayer" and enter
-  the address shown there. Everyone needs the same version of the game. Over the internet you need
-  port forwarding (TCP 42424) in the router or a VPN.
+  One player starts their world, presses Esc and opens it to the home network or the internet. The others go to
+  "Multiplayer": in the home network the world is in the list there, otherwise they enter the address shown. Everyone
+  needs the same version of the game. Over the internet you need port forwarding (TCP 42424) in the router or a VPN;
+  the game sets up many routers for this by itself.
+  For a world that runs without anyone playing in it, the folder "Server" holds the server with a guide.
 
 In the game
   H opens the Lexicon, everything is explained there.

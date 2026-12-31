@@ -126,6 +126,9 @@ public sealed class PlayerGroup
     public HashSet<string> Members { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> Invited { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>Kartenmarker, die alle in der Gruppe sehen (GameServer.MarkShare.cs); in älteren Spielständen fehlen sie.</summary>
+    public List<SharedMark> Marks { get; set; } = [];
+
     public bool Has(string name) => name == Owner || Members.Contains(name);
     public bool Leads(string name) => name == Owner || Ops.Contains(name);
 }
@@ -189,6 +192,7 @@ public sealed class ProtectionData
         d.Roles = new(d.Roles, StringComparer.Ordinal);
         d.Whitelist = new(d.Whitelist, StringComparer.Ordinal);
         foreach (var g in d.Grants.Values) g.Groups = new(g.Groups, StringComparer.OrdinalIgnoreCase);
+        foreach (var g in d.Groups) SharedMark.Tidy(g);
         foreach (var c in d.Claims) c.Groups = new(c.Groups, StringComparer.OrdinalIgnoreCase);
         return d;
     }

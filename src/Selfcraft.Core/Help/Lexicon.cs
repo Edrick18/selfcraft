@@ -108,7 +108,7 @@ public static partial class Lexicon
 
     private static IReadOnlyList<LexiconPage> WriteGuides() =>
     [
-        .. StartPages(), RulePage(), SettingsPage(), SoundPage(), .. WorldPages(), .. MapPages(), .. MarkPages(), .. CraftPages(), .. BowyerPages(), .. DecorPages(), .. FirePages(), .. FarmPages(), .. DraftPages(), .. MetalPages(), .. PowerPages(), .. ElectricPages(), .. ModernPages(), .. StoragePages(), .. LifePages(), .. HealPages(),
+        .. StartPages(), RulePage(), SettingsPage(), GamepadPage(), SavesPage(), SoundPage(), PhotoPage(), RecordGuide(), .. WorldPages(), .. MapPages(), .. MarkPages(), .. CraftPages(), .. BowyerPages(), .. DecorPages(), .. FirePages(), .. FarmPages(), .. DraftPages(), .. MetalPages(), .. PowerPages(), .. ElectricPages(), .. ModernPages(), .. StoragePages(), .. LifePages(), .. HealPages(),
         .. ContentPacks.All.SelectMany(p => p.Pages()), // Inhaltspakete
     ];
 

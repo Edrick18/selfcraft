@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Selfcraft.Core.Gen;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
@@ -21,6 +22,13 @@ public sealed class WorldInfo
     public double TotalDays { get; set; }
 
     public WorldSettings Settings { get; set; } = new();
+
+    /// <summary>Kennung der Welt für die Karte auf dem Rechner des Spielers (GameServer.Map.cs).</summary>
+    public string MapKey()
+    {
+        long made = Created.ToUniversalTime().Ticks;
+        return Hashing.Hash(Seed ^ made, (int)(made >> 32), 4177, (int)made).ToString("x16");
+    }
 }
 
 /// <summary>Ein zusammengebautes Rüstungsstück: seine Nummer und die Teile mit ihrer Abnutzung.</summary>
@@ -82,6 +90,9 @@ public sealed class PlayerData
 
     /// <summary>Tode, die nach der Regel „Leben“ zählen (fehlen in Spielständen davor: keine).</summary>
     public int Deaths { get; set; }
+
+    /// <summary>Statistik (fehlt in Spielständen davor: Dann wird ab jetzt gezählt).</summary>
+    public Players.PlayerRecord? Record { get; set; }
 
     /// <summary>Saß beim Abmelden in einem Boot (fehlt in Spielständen vor den Booten): Er sitzt danach wieder darin, wenn es noch da ist.</summary>
     public bool? Aboard { get; set; }
@@ -233,6 +244,11 @@ public sealed class SavedAnimal
     // Vintage-Treue 8, Teil 2: letzter Wurf und letztes Melken (Spielstunden)
     public double? LastBirth { get; set; }
     public double? LastMilked { get; set; }
+
+    /// <summary>Winter: zuletzt gefressen und gewogen (Spielstunden) und sein Trog; fehlen in älteren Spielständen.</summary>
+    public double? LastAte { get; set; }
+    public double? WeighedAt { get; set; }
+    public int[]? LastTrough { get; set; }
 
     /// <summary>Ein wildes Tier, das hinter einem Zaun steht. Ältere Spielstände haben nur zahme.</summary>
     public bool Wild { get; set; }
@@ -596,10 +612,9 @@ public sealed class SavedBlockTimers
     }
 }
 
-public sealed class WorldStorage
+public sealed partial class WorldStorage
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
-    private readonly object _lock = new();
 
     public WorldStorage(string directory)
     {
@@ -626,12 +641,11 @@ public sealed class WorldStorage
 
     public WorldInfo? LoadInfo()
     {
-        if (!File.Exists(InfoPath)) return null;
-        string text = File.ReadAllText(InfoPath);
-        var info = JsonSerializer.Deserialize<WorldInfo>(text);
+        var info = LoadInfoText(out string text); // Saves/WorldStorage.Safe.cs
+        if (info is null) return null;
         // Welten von vor der Erdwärme bekommen keine: Unveränderte Chunks entstehen neu, und die sollen bleiben, wie sie waren
         using var doc = JsonDocument.Parse(text);
-        if (info is not null && !(doc.RootElement.TryGetProperty(nameof(WorldInfo.Settings), out var settings) && settings.TryGetProperty(nameof(WorldSettings.GeologicActivity), out _)))
+        if (!(doc.RootElement.TryGetProperty(nameof(WorldInfo.Settings), out var settings) && settings.TryGetProperty(nameof(WorldSettings.GeologicActivity), out _)))
             info.Settings.GeologicActivity = 0;
         return info;
     }
@@ -640,30 +654,19 @@ public sealed class WorldStorage
 
     public Chunk? LoadChunk(ChunkPos pos)
     {
-        string path = ChunkPath(pos);
-        byte[] data;
-        lock (_lock)
-        {
-            if (!File.Exists(path)) return null;
-            data = File.ReadAllBytes(path);
-        }
-        var c = Chunk.Deserialize(pos, data);
+        if (LoadFile(ChunkPath(pos), data => WorldFiles.ReadChunk(pos, data)) is not { } c) return null;
         c.Modified = true;
         return c;
     }
 
     public void SaveChunk(Chunk chunk)
     {
-        var data = chunk.Serialize();
-        lock (_lock) WriteAtomic(ChunkPath(chunk.Pos), data);
+        WriteAtomic(ChunkPath(chunk.Pos), chunk.Serialize());
     }
 
     public PlayerData? LoadPlayer(string name)
     {
-        string path = PlayerPath(name);
-        if (!File.Exists(path)) return null;
-        try { return JsonSerializer.Deserialize<PlayerData>(File.ReadAllText(path)); }
-        catch (JsonException) { return null; }
+        return Load<PlayerData>(PlayerPath(name));
     }
 
     public void SavePlayer(string name, PlayerData data) =>
@@ -672,9 +675,7 @@ public sealed class WorldStorage
     /// <summary>Liegende Gegenstände (Tiere und Monster werden nicht gespeichert, sie erscheinen neu).</summary>
     public List<SavedItem> LoadItems()
     {
-        if (!File.Exists(ItemsPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedItem>>(File.ReadAllText(ItemsPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedItem>>(ItemsPath) ?? new();
     }
 
     public void SaveItems(List<SavedItem> items) => WriteAtomic(ItemsPath, JsonSerializer.SerializeToUtf8Bytes(items));
@@ -682,9 +683,7 @@ public sealed class WorldStorage
     /// <summary>Inhalt von Feuerstellen, Brenngruben und Gefäßen.</summary>
     public List<SavedContainer> LoadContainers()
     {
-        if (!File.Exists(ContainersPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedContainer>>(File.ReadAllText(ContainersPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedContainer>>(ContainersPath) ?? new();
     }
 
     public void SaveContainers(List<SavedContainer> list) => WriteAtomic(ContainersPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -694,9 +693,7 @@ public sealed class WorldStorage
     /// <summary>Rüstungs-Baukasten: die zusammengebauten Stücke.</summary>
     public List<SavedBuild> LoadArmorBook()
     {
-        if (!File.Exists(ArmorPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedBuild>>(File.ReadAllText(ArmorPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedBuild>>(ArmorPath) ?? new();
     }
 
     public void SaveArmorBook(List<SavedBuild> list) => WriteAtomic(ArmorPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -706,9 +703,7 @@ public sealed class WorldStorage
     /// <summary>Umbausystem: die Bauarten der Schusswaffen.</summary>
     public List<SavedGunBuild> LoadGuns()
     {
-        if (!File.Exists(GunsPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedGunBuild>>(File.ReadAllText(GunsPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedGunBuild>>(GunsPath) ?? new();
     }
 
     public void SaveGuns(List<SavedGunBuild> list) => WriteAtomic(GunsPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -716,9 +711,7 @@ public sealed class WorldStorage
     /// <summary>Angefangene Schmiedestücke.</summary>
     public SavedSmithing LoadSmithing()
     {
-        if (!File.Exists(SmithingPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedSmithing>(File.ReadAllText(SmithingPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedSmithing>(SmithingPath) ?? new();
     }
 
     public void SaveSmithing(SavedSmithing data) => WriteAtomic(SmithingPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -726,18 +719,14 @@ public sealed class WorldStorage
     /// <summary>Werkstücke am Boden.</summary>
     public SavedWorkpieces LoadWorkpieces()
     {
-        if (!File.Exists(WorkpiecesPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedWorkpieces>(File.ReadAllText(WorkpiecesPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedWorkpieces>(WorkpiecesPath) ?? new();
     }
 
     public void SaveWorkpieces(SavedWorkpieces data) => WriteAtomic(WorkpiecesPath, JsonSerializer.SerializeToUtf8Bytes(data));
 
     public SavedBlockTimers LoadBlockTimers()
     {
-        if (!File.Exists(BlockTimersPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedBlockTimers>(File.ReadAllText(BlockTimersPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedBlockTimers>(BlockTimersPath) ?? new();
     }
 
     public void SaveBlockTimers(SavedBlockTimers data) => WriteAtomic(BlockTimersPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -746,9 +735,7 @@ public sealed class WorldStorage
 
     public SavedWires LoadWires()
     {
-        if (!File.Exists(WiresPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedWires>(File.ReadAllText(WiresPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedWires>(WiresPath) ?? new();
     }
 
     public void SaveWires(SavedWires data) => WriteAtomic(WiresPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -758,15 +745,13 @@ public sealed class WorldStorage
     /// <summary>Zustand der Inhaltspakete in der Welt, je Paket unter seinem Kurznamen (ContentPack.SaveWorld).</summary>
     public Dictionary<string, JsonElement> LoadContent()
     {
-        if (!File.Exists(ContentPath)) return new();
-        try { return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(File.ReadAllText(ContentPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<Dictionary<string, JsonElement>>(ContentPath) ?? new();
     }
 
     /// <summary>Ohne Inhalt und ohne alte Datei schreibt es nichts.</summary>
     public void SaveContent(Dictionary<string, JsonElement> data)
     {
-        if (data.Count > 0 || File.Exists(ContentPath)) WriteAtomic(ContentPath, JsonSerializer.SerializeToUtf8Bytes(data));
+        if (data.Count > 0 || Has(ContentPath)) WriteAtomic(ContentPath, JsonSerializer.SerializeToUtf8Bytes(data));
     }
 
     private string OrdersPath => Path.Combine(Directory, "orders.json");
@@ -774,9 +759,7 @@ public sealed class WorldStorage
     /// <summary>Denkendes Lager: Aufträge und Vorräte der Fertiger.</summary>
     public List<SavedOrder> LoadOrders()
     {
-        if (!File.Exists(OrdersPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedOrder>>(File.ReadAllText(OrdersPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedOrder>>(OrdersPath) ?? new();
     }
 
     public void SaveOrders(List<SavedOrder> data) => WriteAtomic(OrdersPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -785,9 +768,7 @@ public sealed class WorldStorage
 
     public SavedPumpkins LoadPumpkins()
     {
-        if (!File.Exists(PumpkinsPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedPumpkins>(File.ReadAllText(PumpkinsPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedPumpkins>(PumpkinsPath) ?? new();
     }
 
     public void SavePumpkins(SavedPumpkins data) => WriteAtomic(PumpkinsPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -797,9 +778,7 @@ public sealed class WorldStorage
     /// <summary>Temperaturen der Räume: je Raum x, y, z, Grad und Spieltag.</summary>
     public List<double[]> LoadRooms()
     {
-        if (!File.Exists(RoomsPath)) return [];
-        try { return JsonSerializer.Deserialize<List<double[]>>(File.ReadAllText(RoomsPath)) ?? []; }
-        catch (JsonException) { return []; }
+        return Load<List<double[]>>(RoomsPath) ?? [];
     }
 
     public void SaveRooms(List<double[]> data) => WriteAtomic(RoomsPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -808,9 +787,7 @@ public sealed class WorldStorage
 
     public SavedGantries LoadGantries()
     {
-        if (!File.Exists(GantriesPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedGantries>(File.ReadAllText(GantriesPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedGantries>(GantriesPath) ?? new();
     }
 
     public void SaveGantries(SavedGantries data) => WriteAtomic(GantriesPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -820,9 +797,7 @@ public sealed class WorldStorage
     /// <summary>Handbohrer und mitgenommene Bohrkerne.</summary>
     public SavedDrills LoadDrills()
     {
-        if (!File.Exists(DrillsPath)) return new();
-        try { return JsonSerializer.Deserialize<SavedDrills>(File.ReadAllText(DrillsPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedDrills>(DrillsPath) ?? new();
     }
 
     public void SaveDrills(SavedDrills data) => WriteAtomic(DrillsPath, JsonSerializer.SerializeToUtf8Bytes(data));
@@ -832,9 +807,7 @@ public sealed class WorldStorage
     /// <summary>Fischbestand der Gegenden, in denen gefischt wurde.</summary>
     public List<SavedFishStock> LoadFishStock()
     {
-        if (!File.Exists(FishStockPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedFishStock>>(File.ReadAllText(FishStockPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedFishStock>>(FishStockPath) ?? new();
     }
 
     public void SaveFishStock(List<SavedFishStock> list) => WriteAtomic(FishStockPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -844,9 +817,7 @@ public sealed class WorldStorage
     /// <summary>Stellen mit Myzel, die nicht mehr sind wie zu Beginn der Welt (<c>GameServer.Mushrooms.cs</c>).</summary>
     public List<SavedMycelium> LoadMycelia()
     {
-        if (!File.Exists(MyceliaPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedMycelium>>(File.ReadAllText(MyceliaPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedMycelium>>(MyceliaPath) ?? new();
     }
 
     public void SaveMycelia(List<SavedMycelium> list) => WriteAtomic(MyceliaPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -866,7 +837,11 @@ public sealed class WorldStorage
         return found;
     }
 
-    public byte[] LoadFar(int x, int z) => File.ReadAllBytes(FarPath(x, z));
+    public byte[] LoadFar(int x, int z) => LoadFile(FarPath(x, z), data =>
+    {
+        new FarBuilt().Load(x, z, data); // nur geprüft
+        return data;
+    }) ?? throw new InvalidDataException("in keiner Sicherung lesbar");
 
     public void SaveFar(int x, int z, byte[] data)
     {
@@ -879,9 +854,7 @@ public sealed class WorldStorage
     /// <summary>Zahme Tiere (wilde erscheinen immer neu).</summary>
     public List<SavedAnimal> LoadAnimals()
     {
-        if (!File.Exists(AnimalsPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedAnimal>>(File.ReadAllText(AnimalsPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedAnimal>>(AnimalsPath) ?? new();
     }
 
     public void SaveAnimals(List<SavedAnimal> list) => WriteAtomic(AnimalsPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -889,9 +862,7 @@ public sealed class WorldStorage
     /// <summary>Nährstoffe der Äcker.</summary>
     public List<SavedSoil> LoadSoil()
     {
-        if (!File.Exists(SoilPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedSoil>>(File.ReadAllText(SoilPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedSoil>>(SoilPath) ?? new();
     }
 
     public void SaveSoil(List<SavedSoil> list) => WriteAtomic(SoilPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -899,9 +870,7 @@ public sealed class WorldStorage
     /// <summary>Beerensträucher, an denen jemand etwas getan hat.</summary>
     public List<SavedBush> LoadBushes()
     {
-        if (!File.Exists(BushPath)) return new();
-        try { return JsonSerializer.Deserialize<List<SavedBush>>(File.ReadAllText(BushPath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<List<SavedBush>>(BushPath) ?? new();
     }
 
     public void SaveBushes(List<SavedBush> list) => WriteAtomic(BushPath, JsonSerializer.SerializeToUtf8Bytes(list));
@@ -909,9 +878,7 @@ public sealed class WorldStorage
     /// <summary>Lager: angeheftete Sorten je Lagerbrett und wann jede Sorte zuletzt eingelagert wurde.</summary>
     public SavedStorage LoadStorage()
     {
-        if (!File.Exists(StoragePath)) return new();
-        try { return JsonSerializer.Deserialize<SavedStorage>(File.ReadAllText(StoragePath)) ?? new(); }
-        catch (JsonException) { return new(); }
+        return Load<SavedStorage>(StoragePath) ?? new();
     }
 
     public void SaveStorage(SavedStorage s) => WriteAtomic(StoragePath, JsonSerializer.SerializeToUtf8Bytes(s));
@@ -921,12 +888,4 @@ public sealed class WorldStorage
     private string ChunkPath(ChunkPos p) => Path.Combine(ChunkDir, $"{p.X}.{p.Y}.{p.Z}.chunk");
 
     private string PlayerPath(string name) => Path.Combine(PlayerDir, name.ToLowerInvariant() + ".json");
-
-    /// <summary>Erst in eine Hilfsdatei schreiben, dann umbenennen: Ein Absturz hinterlässt nie eine halbe Datei.</summary>
-    private static void WriteAtomic(string path, byte[] data)
-    {
-        string tmp = path + ".tmp";
-        File.WriteAllBytes(tmp, data);
-        File.Move(tmp, path, overwrite: true);
-    }
 }

@@ -53,6 +53,7 @@ public partial class SkyController
         float sepia = o.Float(GameOptions.Sepia);
         _color = o.Float(GameOptions.Saturation) * (1 - sepia);
         _env.AdjustmentColorCorrection = Tone(o.Float(GameOptions.Gamma), sepia);
+        DressPhoto(o); // SkyController.Photo.cs
     }
 
     /// <summary>Tonkurve je Farbe: Gamma hebt die Mitten, Sepia macht helle Stellen gelblich und dunkle braun (die Farben selbst nimmt die Sättigung heraus).</summary>

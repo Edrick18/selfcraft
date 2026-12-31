@@ -249,6 +249,7 @@ public sealed partial class GameServer
         if (!piece.Matches()) return;
         _smithPieces.Remove(Forging.PieceId(item));
         c.Slots[ContainerRules.AnvilInputSlot] = Forging.Finished(piece.Template!, Heat.Of(item));
+        CountMade(s, c.Slots[ContainerRules.AnvilInputSlot]); // GameServer.Record.cs
         if (HasTongs(s) || !Items.Tongs.Burns(c.Slots[ContainerRules.AnvilInputSlot])) TakeOff(s, c); // sonst bleibt es liegen: Niemand hat danach gegriffen
         CloseSmithAt(c.Pos);
     }

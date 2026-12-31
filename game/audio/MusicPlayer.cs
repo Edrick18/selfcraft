@@ -87,8 +87,11 @@ public partial class MusicPlayer : Node
 
     private bool Near(Vec3d at) => (at - Listener()).Length < Music.ThreatReach;
 
+    private RealDelta _clock;
+
     public override void _Process(double delta)
     {
+        delta = _clock.Of(delta); // Musik läuft in der Pause weiter
         if (!Arrived()) return;
         _under = Underwater() ? _under + delta : 0;
         if ((_look -= delta) <= 0)

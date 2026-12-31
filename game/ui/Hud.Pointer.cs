@@ -37,6 +37,7 @@ public partial class Hud
         if (!Visible) return false;
         foreach (var slot in _slots)
             if (slot.GetGlobalRect().HasPoint(at)) return true;
+        if (OnPins(at)) return true; // Hud.Comfort.cs
         return _bagBar.RectForProbe.HasPoint(at);
     }
 
@@ -151,6 +152,8 @@ public partial class Hud
     {
         foreach (var (line, _) in _chatLines) line.QueueFree();
         _chatLines.Clear();
+        _scrollback.Clear(); // Hud.Chat.cs
+        ShowChatWindow();
     }
 
     /// <summary>Für den Probelauf: so viele Zeilen stehen im Verlauf.</summary>

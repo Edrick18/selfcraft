@@ -96,6 +96,7 @@ public sealed partial class GameServer
             {
                 EatFromTrough(trough.Trough, kind);
                 CalfAte(e, b);
+                b.LastTrough = trough.Trough.Pos;
                 return true;
             }
             goal = trough.At;
@@ -124,6 +125,7 @@ public sealed partial class GameServer
 
     private void CalfAte(ServerEntity e, CreatureBrain b)
     {
+        b.LastAte = GameHours;
         b.Portions += 1;
         b.EatAt = GameHours + Chickens.EatCooldownMin + _rng.NextDouble() * (Chickens.EatCooldownMax - Chickens.EatCooldownMin);
         b.Tame = true; // wer gefüttert wird, bleibt
@@ -459,7 +461,7 @@ public sealed partial class GameServer
         var m = MountOf(e) ?? MakeMount(e);
         e.Brain.Tame = true;
         m.Slots[Mounts.SaddleSlot] = (tack & Tack.Saddle) != 0 ? new ItemStack(Tacks.Saddle, 1) : ItemStack.Empty;
-        m.Slots[Mounts.BridleSlot] = (tack & Tack.Bridle) != 0 ? new ItemStack(Tacks.Bridle, 1) : ItemStack.Empty;
+        m.Slots[Mounts.BridleSlot] = (tack & Tack.Bridle) != 0 ? new ItemStack((tack & Tack.Curb) != 0 ? Curbs.Bridle : Tacks.Bridle, 1) : ItemStack.Empty;
         m.Slots[Mounts.BagsSlot] = (tack & Tack.Bags) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyBags) != 0 ? Content.Chemistry.ChemistryItems.SturdySaddlebags : Tacks.Saddlebags, 1);
         m.Slots[Mounts.MedallionSlot] = (tack & Tack.Medallion) == 0 ? ItemStack.Empty : new ItemStack(Tacks.Medal(Mounts.DesignOf(tack)), 1);
         m.Slots[Mounts.PillionSlot] = (tack & Tack.Pillion) == 0 ? ItemStack.Empty : new ItemStack((tack & Tack.SturdyPillion) != 0 ? Tacks.SturdyPillion : Tacks.Pillion, 1);

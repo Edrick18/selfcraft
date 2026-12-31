@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.Entities;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Server;
@@ -118,15 +119,24 @@ public static partial class Lexicon
                 "Rechtsklick auf ein Tier zeigt Art, Generation, Zustand und ob es trächtig ist. Rehe vermehren sich nicht in Gefangenschaft."),
             P.Table([.. stockRows]),
             P.Recipes(BlockIds.Trough, BlockIds.Henbox),
+            P.Heading("Vieh im Winter"),
+            P.List(
+                $"In harten Wintern zehrt die Kälte an zahmen und eingesperrten Tieren, sobald es unter {Fodder.Cold:0} °C hat. Ohne Futter wird aus einem fetten Tier in etwa drei Monaten ein mageres. Verhungern kann keines.",
+                $"Eine Portion hält {Fodder.FedHours / 24:0} Tage vor. So lange behält ein Tier auch bei Frost sein Gewicht, in der Wärme nimmt es rasch zu. Im Winter fressen deshalb auch satte Tiere, etwa zweimal die Woche.",
+                "Ein voller Trog reicht auch für die Zeit, in der du fort bist: Die Tiere in seiner Nähe fressen daraus weiter.",
+                "In einem geheizten Stall friert kein Tier und nimmt auch ohne Futter nicht ab.",
+                "Mager heißt: weniger Fleisch, halb so viel Milch, selten ein Ei und kein Nachwuchs. Abgemagert gibt es weder Milch noch Eier. Junge bekommen und brüten nur gut genährte Tiere.",
+                "Schau ein Tier an: Dort steht sein Zustand, und ob es gerade abmagert."),
             P.Heading("Melken (Ziegen, Schafe und Kühe)"),
             P.List(
                 $"Leeren Holzeimer in die Hand, auf das Weibchen blicken und die rechte Taste {Livestock.MilkSeconds:0} Sekunden halten: {Livestock.MilkLiters:0} Liter.",
+                $"Ein mageres Tier gibt nur {Fodder.MilkLiters(0.4):0} Liter, ein abgemagertes nichts.",
                 $"Nur Weibchen, die in den letzten {Livestock.LactatingDays:0} Tagen geworfen haben, und nur einmal am Tag.",
                 "Wilde Tiere werden unruhig und wehren sich; ab der dritten Generation halten sie still."),
             P.Heading("Hühner"),
             P.List(
                 $"Hühner fressen {NameOf(ItemIds.Wheat)}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.",
-                "Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden.",
+                "Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden. Magere legen viel seltener, abgemagerte gar nicht.",
                 "Rechtsklick auf das Nest nimmt alle Eier heraus. Mit einem Ei in der Hand legst du es hinein, etwa ein befruchtetes zum Brüten.",
                 "Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im vollen Nest, brütet die Henne einige Tage, dann schlüpfen Küken.",
                 $"Küken werden nach {Chickens.GrowHours(Chickens.Chick):0} Stunden zu Junghennen oder -hähnen, diese nach {Chickens.GrowHours(Chickens.HenPoult):0} bzw. {Chickens.GrowHours(Chickens.RoosterPoult):0} Stunden erwachsen.",
@@ -166,7 +176,9 @@ public static partial class Lexicon
             P.List(
                 "Fleisch und Fett gibt es mehr, je besser das Tier genährt war (abgemagert, mager, gut genährt, fett). Fell und Federn bleiben gleich.",
                 "Ein Rohfell ist eine kleine Haut. Je größer das Tier, desto mehr Stücke gibt es.",
+                "Wild ist im Herbst fett und im Winter mager. In harten Wintern ist es auch seltener.",
                 "Das Hackmesser bringt im Schnitt die Hälfte mehr.",
+                $"Zum Schlachten taugt es auch: Zahmes, ausgewachsenes Vieh ab der {Server.GameServer.SlaughterGeneration}. Generation stirbt mit einem Hieb, und die Herde bleibt ruhig stehen. Reittiere, angebundene Tiere, Jungtiere und frühere Generationen trifft es nur wie ein schwaches Messer.",
                 "Große Tiere geben auch Sehnen, Auerochse, Ziegenbock und Widder dazu Horn. Beides braucht man zum Bogenbau.",
                 "Jungtiere geben eine kleine Ausbeute gleich am Boden, Küken nichts."),
             P.Table([.. yieldRows]),
@@ -182,6 +194,10 @@ public static partial class Lexicon
 
         yield return new LexiconPage("guide:jagd", Farm, "Jagd",
         [
+            P.Heading("Wann sich die Jagd lohnt"),
+            P.List(
+                "Von September bis November hat das Wild sich fett gefressen: Dann gibt es das meiste Fleisch.",
+                "In harten Wintern ist, wo es kalt wird, von Dezember bis Februar nur halb so viel Wild unterwegs, im November und März etwas weniger. Es ist mager und gibt wenig Fleisch. Leg vorher einen Vorrat an."),
             P.Heading("Bogen"),
             P.List(
                 "Bogen in die Hand, Pfeile ins Gepäck. Rechte Taste halten zum Spannen, loslassen zum Schießen.",

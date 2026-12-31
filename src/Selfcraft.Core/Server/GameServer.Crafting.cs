@@ -198,6 +198,7 @@ public sealed partial class GameServer
             s.Cursor = s.Cursor.WithCount(s.Cursor.Count + output.Count) with { Data = output.Data == 0 ? s.Cursor.Data : Farming.MergedData(s.Cursor, output) };
         else return false;
         if (Recipes.Get((ushort)recipe.Id) is not null) s.LastRecipe = (ushort)recipe.Id; // für die Taste R
+        CountMade(s, output); // GameServer.Record.cs
 
         var before = s.Grid.Select(g => g.Id).ToArray();
         for (int i = 0; i < s.Grid.Length; i++)

@@ -35,7 +35,7 @@ public static partial class AnimalFigures
         _ => new(new(-2.6f, -0.5f), new(-1.85f, -1.63f), 0.56f, new(0.08f, 1.35f), new(0.18f, -1.5f), 0f), // Schwein
     };
 
-    private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed, bool bridle = false)
+    private static HalterFit? MakeHalter(EntityKind kind, byte variant, byte breed, bool bridle = false, bool curb = false)
     {
         if (!bridle && Draft.Strength(kind, variant) <= 0 || Of(kind, variant, breed) is not { } animal) return null;
         // Am Kopf nach dem gewöhnlichen Schwein gemessen: Der alte Keiler hat denselben Schädel, seine Hauer hielten die Riemen sonst vom Fell ab
@@ -50,7 +50,7 @@ public static partial class AnimalFigures
         int straps = 0;
 
         // helles Leder mit dunklen Kanten: Auf rotbraunem wie auf schwarzem Fell muss man es sehen
-        var (hide, edge) = (Coat.Rgb(0xB98A54), Coat.Rgb(0x6E4A2A));
+        var (hide, edge) = curb ? (Coat.Rgb(0xA2683A), Coat.Rgb(0x4E3018)) : (Coat.Rgb(0xB98A54), Coat.Rgb(0x6E4A2A));
         Paint Leather(Vector3 on, Vector3 across) => (p, _) =>
             Coat.Grain(Coat.Mix(hide, edge, MathF.Abs(Vector3.Dot(p - on, across)) > strap * 0.28f ? 0.75f : 0), p, 0.16f);
         Vector3 Bronze(Vector3 p, Vector3 n) => Coat.Grain(Coat.Mix(Coat.Rgb(0xA06E2E), Coat.Rgb(0xE2B25E), Coat.Step(-0.4f, 0.9f, n.Y)), p, 0.1f);
@@ -130,6 +130,20 @@ public static partial class AnimalFigures
         }
 
         FigureBuilder.Both(s => Ring(nose with { X = s * (nose.X + thick * 0.8f) }, 0.24f * e, 0.085f * e)); // wo die Riemen zusammenlaufen
+        // Kandare (Content/Riding/Curb.cs): die langen Anzüge hängen beiderseits vom Maul herab, darunter läuft die Kinnkette
+        if (curb)
+        {
+            float side1 = nose.X + thick * 0.9f, wire = 0.11f * e;
+            var top = nose with { X = 0, Y = nose.Y + 0.1f * e };
+            var foot = top + new Vector3(0, -1.25f * e, 0.28f * e);
+            FigureBuilder.Both(s =>
+            {
+                b.Chain(Joint.Head, [top with { X = s * side1 }, Vector3.Lerp(top, foot, 0.5f) with { X = s * (side1 + 0.05f * e) }, foot with { X = s * side1 }], [wire, wire], Bronze);
+                Ring(foot with { X = s * side1 }, 0.16f * e, 0.07f * e);
+            });
+            var chain = Vector3.Lerp(top, foot, 0.62f);
+            b.Chain(Joint.Head, [chain with { X = -side1 }, chain with { X = side1 }], [0.07f * e], Bronze);
+        }
         // Ring unter dem Kinn, quer hängend: daran geht das Seil
         var ring = chin - Vector3.UnitY * 0.2f * e;
         Ring(ring, 0.25f * e, 0.085f * e);

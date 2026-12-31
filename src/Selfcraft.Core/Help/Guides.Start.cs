@@ -1,6 +1,7 @@
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Physics;
+using Selfcraft.Core.Players;
 using Selfcraft.Core.Server;
 using Selfcraft.Core.World;
 using P = Selfcraft.Core.Help.LexiconPart;
@@ -61,6 +62,7 @@ public static partial class Lexicon
         [
             P.Text("Alle Tasten auf einen Blick. Was ein Klick tut, hängt davon ab, was du in der Hand hast und worauf du blickst."),
             P.Text("In den Einstellungen unter „Tasten“ legst du sie um. Hier steht, was gerade gilt."),
+            P.Text("Mit einem Gamepad stehen hier seine Knöpfe; was sie in Fenstern tun, sagt die Seite „Gamepad“."),
             P.Heading("Laufen"),
             P.Table(
                 "Taste|Wirkung",
@@ -76,7 +78,7 @@ public static partial class Lexicon
                 "Aus dem Wasser ans Ufer: ~jump~ halten und gegen die Kante laufen.",
                 $"Ein Sturz tiefer als {Vitals.SafeFallDistance:0.#} Blöcke tut weh: Jeder Block darüber kostet {Vitals.FallDamagePerBlock:0.#} Leben, und Rüstung hilft nicht. Wasser und Leitern fangen dich ab.",
                 "Leitern: dagegenlaufen oder ~jump~ zum Klettern, ~sneak~ zum Hinabsteigen.",
-                "Mit „Rennen per Antippen“ (Einstellungen, „Steuerung“) reicht ein Tipp auf ~sprint~: Du rennst, bis du stehen bleibst oder noch einmal tippst."),
+                "Mit „Rennen per Antippen“ (Einstellungen, „Steuerung“) reicht ein Tipp auf ~sprint~: Du rennst, bis du stehen bleibst oder noch einmal tippst. „Schleichen per Antippen“ macht dasselbe mit ~sneak~."),
             P.Heading("Maus"),
             P.Table(
                 "Taste|Wirkung",
@@ -142,7 +144,8 @@ public static partial class Lexicon
                 "~debug~|Anzeigedaten wie Bildrate und Position",
                 "~fullscreen~|Vollbild oder Fenster",
                 "~screenshot~|Bildschirmfoto in deinen Bilderordner unter „Selfcraft“",
-                "~bigscreenshot~|Foto in doppelter Auflösung, ohne die Oberfläche"),
+                "~bigscreenshot~|Foto in doppelter Auflösung, ohne die Oberfläche",
+                "~photomode~|Fotomodus, siehe dort"),
             P.Text("Außen steht die Kamera nie in einem Block: Ist hinter dir eine Wand, rückt sie heran. Gezielt wird weiter auf das, was das Fadenkreuz zeigt; was die Figur nicht sieht oder nicht erreicht, bleibt außen vor. Von oben hebst und senkst du mit der Maus nur, wohin du zielst."),
             P.Heading("Freier Mauszeiger"),
             P.Text("Solange du ~mousefree~ hältst, ist der Mauszeiger frei und die Kamera steht still. Alles zielt dann auf den Zeiger statt auf die Bildmitte; die Reichweite bleibt gleich. Laufen kannst du weiter."),
@@ -195,7 +198,7 @@ public static partial class Lexicon
             P.Text("Bei offenem Inventar kannst du weitergehen. Behälter, von denen du dich entfernst, schließen sich. Solange Behälter daneben offen sind, macht ihnen die Gegenstandsliste Platz."),
             P.Heading("Im Schlaf"),
             P.Text("Jede Bewegungstaste und jeder Mausklick weckt dich."),
-            P.See("guide:erste-tage", "guide:charakter", "guide:einstellungen", "guide:taschen", "guide:karte", "guide:herstellen", "guide:schlafen", "guide:leitern"),
+            P.See("guide:erste-tage", "guide:gamepad", "guide:charakter", "guide:einstellungen", "guide:taschen", "guide:karte", "guide:herstellen", "guide:schlafen", "guide:leitern"),
         ], []);
 
         yield return new LexiconPage("guide:charakter", Start, "Charakter",
@@ -292,7 +295,7 @@ public static partial class Lexicon
             P.Heading("Die eigene Welt öffnen"),
             P.List(
                 "Welt starten, Esc drücken und „Fürs Heimnetz öffnen“ oder „Fürs Internet öffnen“ wählen. Das Spiel fragt nach und bietet an, ein Passwort zu setzen.",
-                "Heimnetz: Wer im selben Netz ist, gibt die angezeigte Adresse ein.",
+                "Heimnetz: Bei allen im selben Netz steht die Welt unter „Mehrspieler“ von selbst in der Liste. Sonst hilft die angezeigte Adresse.",
                 "Internet: Das Spiel richtet im Router selbst eine Portfreigabe ein (UPnP, TCP, Anschluss 42424) und zeigt die Adresse, die du weitergibst. Beim Schließen der Welt und beim Beenden nimmt es die Freigabe wieder weg.",
                 "Fragt Windows, ob das Spiel ins Netz darf, erlaube es."),
             P.Heading("Wenn aus dem Internet niemand hereinkommt"),
@@ -308,18 +311,32 @@ public static partial class Lexicon
             P.Heading("Beitreten"),
             P.List(
                 "Im Hauptmenü „Mehrspieler“ wählen, die Adresse eingeben (etwa 192.168.1.20 oder 192.168.1.20:42424) und „Beitreten“. Verlangt die Welt ein Passwort, fragt das Spiel danach.",
+                "„Hinzufügen“ merkt sich einen Server mit Namen und Adresse. Die Liste zeigt, ob er erreichbar ist, wie viele gerade spielen, ob er ein Passwort verlangt, seine Version und wie lange eine Antwort braucht. Doppelklick tritt bei.",
+                "Wer die Liste ansieht, erfährt von einer Welt nur diese Angaben, nie die Namen der Spieler. Eine Welt, die nicht geöffnet ist, antwortet gar nicht.",
                 "Der Name hat 1 bis 16 Zeichen: Buchstaben ohne Umlaute, Ziffern, _ und -.",
                 "Bis zu 16 Spieler in einer Welt. Spiel und Server brauchen dieselbe Version."),
             P.Heading("Eigener Server"),
-            P.Text("Das Serverprogramm läuft ohne Spielfenster. Beim ersten Start legt es server-data\\serverconfig.json an (Weltname, Startzahl, Anschluss, Spielerzahl, größte Sichtweite, Speicherabstand, Admins, Rolle neuer Spieler, Grenzen für Land, PvP). „Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, kick, ban, unban und whitelist."),
+            P.Text("Das Serverprogramm läuft ohne Spielfenster. Es liegt dem Spiel bei: Im Ordner „Server“ startet es ein Doppelklick auf „Server starten“, daneben liegt eine Anleitung. Beim ersten Start legt es serverconfig.json an und wartet, bis du sie angesehen hast. Darin stehen Weltname, Startzahl, Anschluss, Spielerzahl, Admins und alle Regeln der Welt mit Erklärung, dazu eine Vorlage wie beim Erstellen einer Welt. Was sich im Spiel ändern lässt, gilt auch später bei jedem Start so, wie es in der Datei steht; alles andere steht mit der Welt fest."),
+            P.Text("„Password“ setzt ein Passwort zum Beitreten (leer: keins); in der Datei steht es im Klartext. In seiner Konsole gehen list, save, status, stop, help sowie zeit, gib, sag, regel, kick, ban, unban und whitelist."),
             P.Text("Für Spieler aus dem Internet braucht auch er eine Portfreigabe im Router. Die legt er nicht selbst an."),
             P.Heading("Chat"),
-            P.Text("T oder Enter öffnet den Chat, „/“ gleich für einen Befehl."),
+            P.Text("T oder Enter öffnet den Chat, „/“ gleich für einen Befehl. Eine Nachricht mit /pm sieht nur der andere; sie steht bei euch beiden in eigener Farbe."),
+            P.List(
+                "Bei offenem Chat blättern Mausrad, Bild auf und Bild ab durch das, was früher geschrieben wurde.",
+                "Pfeil hoch holt deine letzten Eingaben zurück ins Feld, Pfeil runter geht wieder nach vorn."),
+            P.Heading("Wer da ist, und was man sich zeigt"),
+            P.List(
+                "P halten zeigt alle Spieler mit Rolle, Ping und den Gruppen, in denen ihr beide seid.",
+                "J halten öffnet das Rad der Gesten: in eine Richtung zeigen und loslassen. Kurz angetippt bleibt es offen, dann gehen auch Klick und Zifferntasten. Wer dich sieht, sieht auch die Geste. Laufen, Schlagen und Benutzen beenden sie.",
+                "Marker lassen sich verschicken und mit einer Gruppe teilen: siehe Seite „Marker und Erzproben“."),
             P.Heading("Befehle für alle"),
             P.Table(
                 "Befehl|Wirkung",
                 "/hilfe|zeigt die Befehle",
                 "/wer|wer gerade spielt",
+                "/pm <Spieler> <Text>|schreibt nur ihm",
+                "/r <Text>|antwortet dem, mit dem du zuletzt privat geschrieben hast",
+                $"/geste <Name>|{string.Join(", ", Gestures.All.Select(g => g.Name))}",
                 "/zeit|Datum, Uhrzeit und Jahreszeit",
                 "/temperatur|Temperatur, wo du stehst",
                 "/regel|welche Regeln dieser Welt anders sind als gewöhnlich",
@@ -348,7 +365,7 @@ public static partial class Lexicon
                 "/feuer an oder aus|Feuer greift auf Brennbares über oder nicht; aus löscht auch, was gerade brennt",
                 "/sag <Text>|Durchsage an alle",
                 "/gamemode kreativ oder überleben [Spieler]|Spielmodus wechseln (Seite „Kreativmodus“)"),
-            P.See("guide:verwaltung", "guide:schutz", "guide:regeln", "guide:steuerung", "guide:kreativ"),
+            P.See("guide:verwaltung", "guide:schutz", "guide:marker", "guide:regeln", "guide:steuerung", "guide:kreativ"),
         ], []);
     }
 }

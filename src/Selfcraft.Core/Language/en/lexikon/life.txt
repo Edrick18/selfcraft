@@ -1,12 +1,8 @@
 # {0} Sleeping.MostTired * s.Efficiency:0.0
 {0} h
 	=
-ja
-	Yes
 ja, hält nur eine Nacht
 	Yes, lasts only one night
-nein
-	No
 nein, hält nur eine Nacht
 	No, lasts only one night
 Schlafplatz
@@ -202,8 +198,8 @@ Das Wetter zieht mit dem Wind über das Land: Hier regnet es, zwei Kilometer wei
 	The weather travels across the land with the wind: it rains here while the sun shines two kilometres away. It rains more often in humid regions.
 Eine Front kündigt sich an: erst steht eine dunkle Wolkenwand am Horizont, dann frischt der Wind auf, dann fällt der Regen. Nachts verrät sie sich durch Wetterleuchten.
 	A front announces itself: first a dark wall of clouds rises on the horizon, then the wind picks up, then the rain falls. At night distant lightning gives it away.
-Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.
-	Under the open sky, rain gradually puts out campfires, open stoves and torches (in heavy rain after about a minute). The fuel remains; closed stoves stay lit.
+Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde, Essen und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.
+	Under the open sky, rain gradually puts out campfires, open stoves, forges and torches (in heavy rain after about a minute). The fuel remains; closed stoves stay lit.
 Regen gießt Äcker unter freiem Himmel.
 	Rain waters fields under the open sky.
 # {0} Weather.SnowBelow:0, {1} Weather.MeltAbove:0

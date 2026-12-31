@@ -104,8 +104,6 @@ Bei {0} °C und darunter bleibt er aus, dann liegt Reif auf ihm.
 # {0} Controls.KeptDays:0
 Warst du weit weg, gilt ein Feld als gegossen, wenn der Beregner dort in den letzten {0} Tagen lief.
 	If you were far away, a field counts as watered if the sprinkler there ran within the last {0} days.
-Pilze
-	Mushrooms
 Er gießt auch Strohbeete, Pilzkästen und Stämme mit Kerben, dazu Zuchtsäcke im Regal. Dort läuft das Wasser durch alle Bretter nach unten.
 	It also waters straw beds, mushroom boxes and notched logs, and grow bags on the shelf. There the water runs down through all the boards.
 Unter einem Dach geht das auch, nur direkt über seinem Kopf muss ein Block frei bleiben.

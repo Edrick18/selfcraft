@@ -52,6 +52,10 @@ public abstract record ClientEvent
     /// <summary>In ein Boot gestiegen, den Platz gewechselt oder ausgestiegen (<see cref="GameClient.Aboard"/>).</summary>
     public sealed record SeatChanged : ClientEvent;
     public sealed record Chat(ChatKind Kind, string Text) : ClientEvent;
+    /// <summary>Eine Privatnachricht von <paramref name="Name"/>, oder die eigene (<paramref name="Mine"/>) an ihn.</summary>
+    public sealed record PrivateChat(string Name, bool Mine, string Text) : ClientEvent;
+    /// <summary>Ein Spieler (auch man selbst) macht jetzt diese Geste oder keine mehr; <paramref name="Aim"/>: wie hoch er zeigt.</summary>
+    public sealed record PlayerGesture(int PlayerId, Players.Gesture Gesture, float Aim) : ClientEvent;
     public sealed record Disconnected(string Reason) : ClientEvent;
     public sealed record StatsChanged : ClientEvent;
     public sealed record Hurt(float Amount, byte Cause) : ClientEvent;
@@ -719,11 +723,17 @@ public sealed partial class GameClient : IDisposable
                 case BushInfoMsg bush:
                     Bush = bush;
                     break;
+                case RecordMsg record:
+                    (Record, RecordVersion) = (record.Record, RecordVersion + 1); // GameClient.Record.cs
+                    break;
                 case ShroomInfoMsg shrooms:
                     WatchedShrooms = shrooms;
                     break;
                 case MarksMsg or MarkChangedMsg or SamplesMsg: // GameClient.Marks.cs
                     HandleMarks(msg);
+                    break;
+                case PingMsg or PlayerListMsg or PrivateChatMsg or PlayerGestureMsg or MarkOffersMsg or GroupMarksMsg:
+                    HandleTogether(msg, onEvent); // GameClient.Together.cs
                     break;
                 case SitMsg sit:
                     Handle(sit); // GameClient.Furniture.cs

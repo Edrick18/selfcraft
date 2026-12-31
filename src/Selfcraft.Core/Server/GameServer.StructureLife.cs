@@ -111,7 +111,7 @@ public sealed partial class GameServer
 
         // ein einzelner Wolf, keine Herde: die Obergrenze an der Markierung gilt auch für ihn
         return kind == EntityKind.Wolf
-            ? SpawnAnimal(kind, Livestock.Male, 0, at, WildNutrition(), 0)
+            ? SpawnAnimal(kind, Livestock.Male, 0, at, WildNutrition(at), 0)
             : _entities.SpawnCreature(creature, at, (float)(_rng.NextDouble() * System.Math.Tau));
     }
 

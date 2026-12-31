@@ -182,8 +182,6 @@ Du bist in keiner Gruppe.
 # {0} string.Join(", ", invited)
 Du bist in keiner Gruppe. Eingeladen in: {0}
 	You are not in any group. Invited to: {0}
-Du bist nicht in dieser Gruppe.
-	You are not in this group.
 # {0} ban.Reason
 Du bist von diesem Server gesperrt. {0}
 	You are banned from this server. {0}
@@ -281,8 +279,6 @@ Konsole
 	console
 Kupfer|150
 	Copper|150
-Land beanspruchen
-	Claiming land
 Land beanspruchen ist in dieser Welt abgeschaltet.
 	Claiming land is turned off in this world.
 Land beanspruchen: /land claim new, start, end, grow <Richtung> [Blöcke], shrink, add, save [Name], load <Nr>, cancel; /land claim grant <Spieler> traverse|use|all, revoke <Spieler>, grantgroup <Gruppe> <Recht>, allowuseeveryone true|false; /land list, /land info, /land free <Nr> confirm
@@ -332,8 +328,8 @@ Rolle|Darf
 	Role|May
 Schon verschlossen oder von jemand anderem verstärkt.
 	Already locked, or reinforced by someone else.
-Schutz und Mehrspieler: /land, /bre, /gruppe, /g <Text>; ab Moderator: /kick, /ban, /unban, /whitelist; Verwalter: /op, /deop, /spieler <Name> rolle <Rolle>, /pvp an|aus, /name frei <Spieler>
-	Protection and multiplayer: /land, /bre, /group, /g <text>; from moderator: /kick, /ban, /unban, /whitelist; admins: /op, /deop, /player <name> role <role>, /pvp on|off, /name release <player>
+Schutz und Mehrspieler: /land, /bre, /gruppe, /g <Text>, /pm <Name> <Text>, /r <Text>, /geste <Name>, /marker; ab Moderator: /kick, /ban, /unban, /whitelist; Verwalter: /op, /deop, /spieler <Name> rolle <Rolle>, /pvp an|aus, /name frei <Spieler>
+	Protection and multiplayer: /land, /bre, /group, /g <text>, /pm <name> <text>, /r <text>, /emote <name>, /marker; from moderator: /kick, /ban, /unban, /whitelist; admins: /op, /deop, /player <name> role <role>, /pvp on|off, /name release <player>
 Schwarzbronze|400
 	Black bronze|400
 Silber (Nägel und Bänder)|100
@@ -376,8 +372,6 @@ So geht es: /{0} <Spieler>
 	Usage: /{0} <player>
 So klein geht es nicht.
 	It cannot get that small.
-Spieler
-	player
 Spieler können einander jetzt nicht mehr verletzen.
 	Players can no longer hurt each other.
 Spieler können einander jetzt verletzen.

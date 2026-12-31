@@ -19,7 +19,7 @@ public sealed class Connection : IDisposable
 
     // Was der Empfang annimmt. Nur der Server engt es ein (Expect, Trust); er steht vielleicht im Internet.
     private const int Anything = -1, Nothing = -2;
-    private volatile int _expected = Anything, _maxFrame = Protocol.MaxFrameSize, _maxQueued = int.MaxValue;
+    private volatile int _expected = Anything, _alsoExpected = Nothing, _maxFrame = Protocol.MaxFrameSize, _maxQueued = int.MaxValue;
     private readonly bool _serverSide;
 
     /// <param name="stranger">Vom Server angenommen, noch nicht angemeldet: Er nimmt nur die eine Anmeldung an, und die klein.</param>
@@ -33,7 +33,7 @@ public sealed class Connection : IDisposable
         {
             _serverSide = true;
             _client.SendTimeout = 60_000; // wer so lange nichts abnimmt, ist weg; sonst wüchse die Warteschlange ohne Ende
-            Expect(MessageType.Hello);
+            Expect(MessageType.Hello, MessageType.StatusAsk); // anmelden oder nur nach der Auskunft fragen
         }
         _sendThread = new Thread(SendLoop) { IsBackground = true, Name = "Selfcraft Senden" };
         _receiveThread = new Thread(ReceiveLoop) { IsBackground = true, Name = "Selfcraft Empfangen" };
@@ -64,10 +64,11 @@ public sealed class Connection : IDisposable
 
     public string RemoteAddress { get; }
 
-    /// <summary>Als Nächstes kommt genau eine Nachricht dieser Art, höchstens <see cref="Protocol.MaxHandshakeFrame"/> groß; alles andere beendet die Verbindung.</summary>
-    public void Expect(MessageType type)
+    /// <summary>Als Nächstes kommt genau eine Nachricht dieser Art (oder der anderen, wenn eine genannt ist), höchstens <see cref="Protocol.MaxHandshakeFrame"/> groß; alles andere beendet die Verbindung.</summary>
+    public void Expect(MessageType type, MessageType? orElse = null)
     {
         _maxFrame = Protocol.MaxHandshakeFrame;
+        _alsoExpected = orElse is { } other ? (int)other : Nothing;
         _expected = (int)type;
     }
 
@@ -171,7 +172,7 @@ public sealed class Connection : IDisposable
                 if (expected != Anything)
                 {
                     // vor dem Entschlüsseln: Ein Unbekannter darf nichts anderes auspacken lassen
-                    if (frame[0] != expected) throw new InvalidDataException("Unerwartete Nachricht vor der Anmeldung");
+                    if (frame[0] != expected && frame[0] != _alsoExpected) throw new InvalidDataException("Unerwartete Nachricht vor der Anmeldung");
                     Interlocked.CompareExchange(ref _expected, Nothing, expected);
                 }
                 // Chunks schickt nur der Server, und sie werden beim Lesen ausgepackt: Von einem Spiel nimmt er keine an

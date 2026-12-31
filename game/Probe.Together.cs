@@ -201,7 +201,8 @@ public partial class Probe
         await Seconds(0.3);
         Visible<LineEdit>(menu, e => !e.Secret && e.PlaceholderText.StartsWith("Adresse", StringComparison.Ordinal), "Adressfeld").Text = $"127.0.0.1:{other.Port}";
         await PressButton(menu, "Beitreten");
-        await Seconds(0.5);
+        await Until(() => Below<LineEdit>(menu).Any(e => e.Secret && e.IsVisibleInTree()), 10, "Passwortfrage");
+        await Seconds(0.3);
         var field = Visible<LineEdit>(menu, e => e.Secret, "Passwortfeld");
         TogetherShot(10, "passwort_fragen");
         await PressButton(menu, "Beitreten");
@@ -210,12 +211,14 @@ public partial class Probe
         Expect(Below<Label>(menu).Any(l => l.IsVisibleInTree() && l.Text == "Bitte das Passwort eingeben."), "leeres Feld wird angesprochen");
         field.Text = "falsch";
         await PressButton(menu, "Beitreten");
-        await Seconds(0.5);
+        await Until(() => Below<Label>(menu).Any(l => l.IsVisibleInTree() && l.Text.Contains("Falsches Passwort")), 10, "falsches Passwort wird gesagt");
+        await Seconds(0.3);
         TogetherShot(12, "passwort_falsch");
         Expect(_main.Session is null && Below<Label>(menu).Any(l => l.IsVisibleInTree() && l.Text.Contains("Falsches Passwort")), "falsches Passwort wird abgelehnt und gesagt");
         Visible<LineEdit>(menu, e => e.Secret, "Passwortfeld").Text = TogetherWord;
         await PressButton(menu, "Beitreten");
-        var s = _main.Session ?? throw new Exception("Beitritt mit dem richtigen Passwort ging nicht");
+        await Until(() => _main.Session is not null, 10, "Beitritt mit dem richtigen Passwort");
+        var s = _main.Session!;
         await Until(() => s.Loaded, 60, "fremde Welt geladen");
         await Seconds(1.5);
         TogetherShot(13, "beigetreten");

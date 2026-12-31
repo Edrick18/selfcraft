@@ -293,7 +293,7 @@ public partial class GameSession : Node3D
         _hud.UpdateHotbar(_client.Inventory, _client.OffHand);
         _hud.ChatSubmitted += SubmitChat; // GameSession.Extras.cs
         _hud.RespawnPressed += _client.Respawn;
-        _hud.LeavePressed += () => LeaveWorld(null);
+        _hud.LeavePressed += TryLeave; // GameSession.Pause.cs
 
         _inventory = new InventoryScreen(_client);
         AddChild(_inventory);
@@ -316,7 +316,8 @@ public partial class GameSession : Node3D
             Visible = false, WorldName = _client.WorldName, CanChangeRules = _client.IsAdmin, Rules = () => _client.Rules, ViewLimit = _client.ViewLimit, FarLimit = _client.FarLimit,
         };
         _pause.Resume += () => SetPaused(false);
-        _pause.Quit += () => LeaveWorld(null);
+        _pause.Quit += TryLeave;
+        _pause.Warning = SafetyWarning;
         ConnectOpening(); // GameSession.Open.cs
         _pause.Command += _client.SendChat;
         _pause.MapAllowed = () => _client.MapAllowed;
@@ -333,6 +334,10 @@ public partial class GameSession : Node3D
         _inventory.Dismissed = RecaptureAfterWindows;
         _pause.LexiconRequested += () => OpenLexicon(null);
         ConnectExtras(); // GameSession.Extras.cs
+        ConnectComfort(); // GameSession.Comfort.cs
+        ConnectPhoto(); // GameSession.Photo.cs
+        ConnectTogether(); // GameSession.Together.cs
+        ConnectPad(); // GameSession.Pad.cs
 
         MouseCapture.Capture();
         DisplayServer.WindowSetTitle($"Selfcraft – {_client.WorldName}");
@@ -341,7 +346,8 @@ public partial class GameSession : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!MouseCapture.Accepts(e)) return;
-        if (KeyMap.IsPress(e)) Press(e);
+        if (PhotoMouse(e)) GetViewport().SetInputAsHandled(); // GameSession.Photo.cs
+        else if (KeyMap.IsPress(e)) Press(e);
         else if (KeyMap.Repeated(GameAction.Drop, e) && _inventory.IsOpen && !_lexicon.IsOpen && !_hud.ChatOpen) _inventory.PressKey(e); // gehalten: weiter wegwerfen
     }
 
@@ -364,6 +370,11 @@ public partial class GameSession : Node3D
     {
         var key = e as InputEventKey;
         var code = key?.PhysicalKeycode ?? Key.None;
+        if (PhotoKey(e)) // GameSession.Photo.cs
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_hud.ChatOpen)
         {
             if (key is null) return;
@@ -454,6 +465,7 @@ public partial class GameSession : Node3D
     public override void _Process(double delta)
     {
         while (_serverLog.TryDequeue(out var line)) GD.Print("[Server] " + line);
+        if (StandsStill(delta)) return; // GameSession.Pause.cs
 
         _client.AdvanceTime(delta);
         _cry = 0;
@@ -505,7 +517,8 @@ public partial class GameSession : Node3D
         (_smallLife.Underwater, _smallLife.Daylight, _smallLife.Rain) = (_sky.Underwater, _sky.Daylight, _weather.Precipitation);
         _sky.Flash = _weather.Flash;
         _sky.Wind = _client.Wind;
-        _sky.UpdateSky(_client.Calendar);
+        StepPhoto(delta); // GameSession.Photo.cs
+        _sky.UpdateSky(ShownCalendar);
         if (GetViewport().GetCamera3D() is { } rainCam)
             _farRain.Step(delta, rainCam.GlobalPosition, _sky, _far.Visible ? _far.Distance : 0, _sky.Underwater, GameSettings.Options.On(GameOptions.Clouds),
                 !_sky.Underwater && (_openAir > 0.02f || ViewEye.Y > WorldConstants.SeaLevel - 16));
@@ -541,6 +554,7 @@ public partial class GameSession : Node3D
 
         UpdateLookAt();
         StepExtras(); // GameSession.Extras.cs
+        StepTogether(delta); // GameSession.Together.cs
         StepTouch(delta); // GameSession.Touch.cs
 
         // Auswahl in der Schnellleiste (Mausrad, 1–9) sofort zeigen; das ändert das Inventar nicht und kommt nicht vom Server.
@@ -578,6 +592,7 @@ public partial class GameSession : Node3D
         }
         MapEvent(e); // GameSession.Map.cs
         GunEvent(e); // GameSession.Guns.cs
+        ShakePad(e); // GameSession.Pad.cs
         _tunes.Hear(e);
         switch (e)
         {
@@ -703,8 +718,10 @@ public partial class GameSession : Node3D
                 CloseWriting();
                 _smith.Close();
                 if (_workModes.IsOpen) _workModes.Close();
+                _gestures.Close();
                 _map.Close();
                 _macros.Close();
+                _padActions.Close();
                 _hud.ShowDeath(d.Text, d.Lives, _client.Rules.DeathPenalty);
                 MouseCapture.Release();
                 break;
@@ -810,6 +827,9 @@ public partial class GameSession : Node3D
             case ClientEvent.Chat c:
                 _hud.AddChat(c.Kind, c.Text);
                 break;
+            case ClientEvent.PrivateChat or ClientEvent.PlayerGesture:
+                TogetherEvent(e); // GameSession.Together.cs
+                break;
             case ClientEvent.Disconnected d:
                 _disconnectReason = d.Reason;
                 break;
@@ -903,6 +923,7 @@ public partial class GameSession : Node3D
     public void SetPaused(bool paused)
     {
         _pause.Visible = paused;
+        if (!paused) _leaveAnyway = false; // GameSession.Pause.cs
         _hud.DeathTextShown = !paused;
         if (paused || _hud.DeathVisible) MouseCapture.Release();
         else MouseCapture.Capture();
@@ -1017,7 +1038,7 @@ public partial class GameSession : Node3D
             }
             if (_player.AimedElevator is { } lift)
             {
-                _hud.SetLookAt("Aufzugsplattform", BlockMaterials.Icon(Selfcraft.Core.Items.MeadowItems.ElevatorPlatform), state: _player.ElevatorState(lift)); // PlayerController.Elevator.cs
+                _hud.SetLookAt("Aufzugsplattform", BlockMaterials.Icon(Selfcraft.Core.Items.MeadowItems.ElevatorPlatform), state: KeyTexts.OnPad(Core.Language.Lang.Say(_player.ElevatorState(lift)))); // PlayerController.Elevator.cs
                 return;
             }
             if (_player.AimedFitting() is var (fitting, fitState))
@@ -1225,7 +1246,7 @@ public partial class GameSession : Node3D
     private void LeaveWorld(string? message)
     {
         Shutdown();
-        _main.ShowMenu(message);
+        _main.ShowMenu(message ?? NotesAfter());
     }
 
     /// <summary>Verbindung schließen und den eigenen Server speichern und beenden.</summary>
@@ -1233,6 +1254,7 @@ public partial class GameSession : Node3D
     {
         if (_shutDown) return;
         _shutDown = true;
+        Freeze(false);
         CloseMapStore();
         Lexicon.Rules = new WorldSettings();
         ShroomLore.Shown = ShroomLore.None;

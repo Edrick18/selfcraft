@@ -58,7 +58,7 @@ public sealed partial class GameServer
         {
             var spot = new Vec3d(at.X + (_rng.NextDouble() - 0.5) * 4, at.Y, at.Z + (_rng.NextDouble() - 0.5) * 4);
             if (new EntityBody(def.HalfWidth, def.Height).Collides(_world, spot) || fits?.Invoke(spot) == false) spot = at;
-            list.Add(SpawnAnimal(kind, v, 0, spot, WildNutrition(), herd, breed));
+            list.Add(SpawnAnimal(kind, v, 0, spot, WildNutrition(spot), herd, breed));
         }
         return list;
     }
@@ -151,8 +151,7 @@ public sealed partial class GameServer
 
         // Trächtig werden: genug gefressen, Pause vorbei, ein erwachsenes Männchen derselben Rasse in der Nähe (so verlangt es auch Vintage Story)
         if (def.Kind == EntityKind.Raccoon) return RaidBushes(e, b); // Content/Wildlife
-        if (!def.Breeds) return null; // Rehe vermehren sich nicht (Vintage Story)
-        if (Livestock.Sex(b.Variant) == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply
+        if (def.Breeds && Livestock.Sex(b.Variant) == Livestock.Female && b.PregnantUntil <= 0 && now >= b.BreedAt && b.Portions >= def.PortionsToMultiply && Content.Animals.Fodder.Breeds(e.Nutrition) // Rehe vermehren sich nicht (Vintage Story)
             && _entities.All.Any(o => !o.Removed && o.Kind == def.Kind && Breeds.Offspring(o.Kind, o.Breed) == Breeds.Offspring(def.Kind, e.Breed) && o.Brain is { } mate && Livestock.Sex(mate.Variant) == Livestock.Male
                                       && (o.Body.Position - pos).Length <= Livestock.MaleRange))
         {
@@ -161,15 +160,16 @@ public sealed partial class GameServer
         }
 
         // Fressen: Futter vom Boden (10 Blöcke), sonst aus dem Trog (48 Blöcke)
-        if (b.Portions < def.PortionsToMultiply && now >= b.EatAt)
+        // Rehe und Reittiere, die einer hält, gehen nur im Frost oder mager daran; auch wer satt ist, frisst dann nach
+        if (now >= b.EatAt && (def.Breeds && b.Portions < def.PortionsToMultiply || WantsFodder(e, b)))
         {
             if (LooseFood(b, pos, id => Livestock.Eats(def.Kind, id), def.UsesTrough, Livestock.ReachesLargeTrough(def.Kind)) is { } food)
             {
-                if (HorizontalDistance(food.Body.Position, pos) < 1.1)
+                if (HorizontalDistance(food.Body.Position, pos) < FodderReach(e, 1.1))
                 {
                     if (food.Item.Count <= 1) _entities.Remove(food);
                     else food.Item = food.Item with { Count = food.Item.Count - 1 };
-                    AteLivestock(b, def, now);
+                    AteLivestock(b, def, now, fed: def.Breeds);
                     return null;
                 }
                 return food.Body.Position;
@@ -177,10 +177,11 @@ public sealed partial class GameServer
             if (def.UsesTrough && NearestTrough(def.Kind, pos, Chickens.TroughRange,
                     c => TroughFeeds(c, def.Kind, id => Livestock.EatsFromTrough(def.Kind, id))) is { } trough)
             {
-                if (HorizontalDistance(trough.At, pos) < 1.5)
+                if (HorizontalDistance(trough.At, pos) < FodderReach(e, 1.5))
                 {
                     EatFromTrough(trough.Trough, def.Kind);
-                    AteLivestock(b, def, now);
+                    AteLivestock(b, def, now, fed: def.Breeds);
+                    b.LastTrough = trough.Trough.Pos;
                     return null;
                 }
                 return trough.At;
@@ -212,7 +213,8 @@ public sealed partial class GameServer
 
     private void AteLivestock(CreatureBrain b, LivestockDef def, double now, double portion = 1, bool fed = true)
     {
-        b.Portions = System.Math.Min(def.PortionsToMultiply, b.Portions + portion);
+        b.LastAte = now;
+        b.Portions = System.Math.Min(System.Math.Max(b.Portions, def.PortionsToMultiply), b.Portions + portion);
         b.EatAt = now + Chickens.EatCooldownMin + _rng.NextDouble() * (Chickens.EatCooldownMax - Chickens.EatCooldownMin);
         b.Tame |= fed; // gefütterte Tiere bleiben (verschwinden nicht mehr, vorläufig wie bei Hühnern)
     }
@@ -235,7 +237,8 @@ public sealed partial class GameServer
             }
         }
         if (def.Milkable && b.Variant == Livestock.Female && Livestock.Lactating(now - b.LastBirth))
-            state += now - b.LastMilked < Livestock.MilkEveryHours ? ", heute schon gemolken" : ", gibt Milch";
+            state += Content.Animals.Fodder.MilkLiters(e.Nutrition) <= 0 ? ", zu schwach für Milch" : now - b.LastMilked < Livestock.MilkEveryHours ? ", heute schon gemolken" : ", gibt Milch";
+        if (WastesAway(e, b)) state += ", magert ab";
         s.Conn.Send(new ChatMsg(ChatKind.Reply, state + "."));
     }
 
@@ -243,7 +246,7 @@ public sealed partial class GameServer
     /// Vintage-Treue 8, Teil 2: Melken wie in Vintage Story (EntityBehaviorMilkable): ein leerer Eimer in der Hand, rechte Maustaste
     /// 3 Sekunden auf einem Weibchen halten, das in den letzten 21 Tagen geworfen hat und heute noch nicht gemolken wurde. Am
     /// Anfang wird es je nach Generation unruhig (95 %, 66 %, 33 %, ab Generation 3 nie) und wehrt sich dann statt Milch zu geben.
-    /// Gibt 10 Liter in den Eimer.
+    /// Gibt 10 Liter in den Eimer, ein mageres Tier die Hälfte, ein abgemagertes nichts.
     /// </summary>
     private void HandleMilk(PlayerSession s, ServerEntity e, LivestockDef def, CreatureBrain b, bool finish)
     {
@@ -258,6 +261,7 @@ public sealed partial class GameServer
             if (!finish) Say(b.Variant != Livestock.Female ? "Nur Weibchen geben Milch." : sheep ? $"Das {name} gibt keine Milch." : $"Die {name} gibt keine Milch.");
             return;
         }
+        if (Content.Animals.Fodder.MilkLiters(e.Nutrition) <= 0) { if (!finish) Say(sheep ? $"Das {name} ist zu abgemagert und gibt keine Milch." : $"Die {name} ist zu abgemagert und gibt keine Milch."); return; }
         if (now - b.LastMilked < Livestock.MilkEveryHours) { if (!finish) Say(sheep ? $"Das {name} wurde heute schon gemolken." : $"Die {name} wurde heute schon gemolken."); return; }
         double clock = (double)_tickCount / TicksPerSecond;
         if (!finish)
@@ -279,7 +283,7 @@ public sealed partial class GameServer
         if (s.ButcherTarget != e.Id || clock - s.ButcherStart < Livestock.MilkSeconds - 0.5) return; // Spielraum für Bildrate und Laufzeit
         s.ButcherTarget = -1;
         b.LastMilked = now;
-        SwapOneHeld(s, Barrels.Bucket(ItemIds.MilkLiquid, (int)Livestock.MilkLiters));
+        SwapOneHeld(s, Barrels.Bucket(ItemIds.MilkLiquid, (int)Content.Animals.Fodder.MilkLiters(e.Nutrition)));
         SendInventory(s);
     }
 

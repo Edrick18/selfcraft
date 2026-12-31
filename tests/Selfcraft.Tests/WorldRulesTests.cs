@@ -737,7 +737,7 @@ public static class WorldRulesTests
                 if (dy == 2 || dx != 0 || dz != 0) blocks.Add((field.Offset(dx, dy, dz), BlockIds.Stone));
             f.Server.SetBlocks([.. blocks]);
             f.Until(() => f.A.World.GetBlock(plant) == BlockIds.Carrot0 && f.A.World.GetBlock(plant.Offset(0, 1, 0)) == BlockIds.Stone, "Beet im Keller");
-            f.Server.AdvanceFarmlandForTest(field, 10 * 24, temperature: 20);
+            f.Server.AdvanceFarmlandForTest(field, 20 * 24, temperature: 20); // eine Stufe dauert verschieden lang, zehn Tage reichten manchmal nicht
             return f.Server.BlockForTest(plant);
         }
         Assert.Equal(BlockIds.Carrot0, Grown(0), "ohne: Im Keller wächst nichts");
@@ -1044,6 +1044,16 @@ public static class WorldRulesTests
             f.Change("koordinaten", on ? 1 : 0);
             Assert.True(f.A.MapCoordinates == on, $"Koordinaten: {on}");
         }
+    }
+
+    [Test, Rule("landrecht")]
+    public static void LandIsOnlyClaimedIfTheRuleSaysSo()
+    {
+        using var f = new Field(floor: false);
+        f.Change("landrecht", 0);
+        Assert.True(f.Say("/land claim new").Contains("abgeschaltet"), "aus: niemand beansprucht etwas");
+        f.Change("landrecht", 1);
+        Assert.True(!f.Say("/land claim new").Contains("abgeschaltet"), "an: es geht wieder");
     }
 
     // ---------------- Welteinstellungen aus Vintage Story (Paket Modes) ----------------

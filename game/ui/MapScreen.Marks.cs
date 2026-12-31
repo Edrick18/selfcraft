@@ -85,6 +85,7 @@ public partial class MapScreen
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(250, 0), SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", 6);
         _side.AddChild(_listBox = box);
+        BuildSharing(box); // MapScreen.Sharing.cs
         _search = new LineEdit { PlaceholderText = "Suchen", ClearButtonEnabled = true, MaxLength = MapMark.MaxName };
         _search.TextChanged += _ => FillList();
         box.AddChild(_search);
@@ -103,7 +104,7 @@ public partial class MapScreen
         _list.EditRequested += m =>
         {
             GoTo(m.X + 0.5, m.Z + 0.5);
-            OpenMarkWindow(m);
+            if (!OpenCard(m)) OpenMarkWindow(m);
         };
         scroll.AddChild(_list);
         scroll.GetVScrollBar().ValueChanged += _ => _list.QueueRedraw();
@@ -118,12 +119,14 @@ public partial class MapScreen
     partial void CloseMarks()
     {
         CloseMarkWindow();
+        CloseCard();
         (_big.Hover, _big.HoverSample, _flash) = (0, null, 0);
     }
 
     partial void StepMarks(double delta)
     {
         FoldForWidth();
+        StepSharing();
         _listAge += delta;
         if (_marksVersion != _client.MarksVersion || _listAge > 0.5) FillList(); // auch wer läuft, sieht die Entfernungen
         if (_flash > 0 && (_flash -= delta) <= 0) _big.Hover = 0;
@@ -135,7 +138,7 @@ public partial class MapScreen
         if (_markWindow is { } w)
         {
             // der Server kann den Marker inzwischen weggenommen haben (Karte verboten, neuer Todesort)
-            if (!_client.MapAllowed || w.Draft.Id != 0 && _client.Marks.All(m => m.Id != w.Draft.Id)) CloseMarkWindow();
+            if (!_client.MapAllowed || w.Draft.Id != 0 && _client.Marks.Concat(SharedMarks.Of(_client).Select(s => s.Mark)).All(m => m.Id != w.Draft.Id)) CloseMarkWindow();
             else _big.Draft = w.Draft;
         }
     }
@@ -194,28 +197,25 @@ public partial class MapScreen
     private void OpenMarkWindow(MapMark mark)
     {
         CloseMarkWindow();
+        CloseCard();
         var w = _markWindow = new MarkWindow(mark, MarkRules.Plain(_client.Marks).Name);
         w.Saved += m =>
         {
-            if (m.Id == 0) _client.AddMark(m.X, m.Y, m.Z, m.Name, m.Rgb, m.Icon, m.Pinned);
+            if (SaveShared(m)) { }
+            else if (m.Id == 0) _client.AddMark(m.X, m.Y, m.Z, m.Name, m.Rgb, m.Icon, m.Pinned);
             else _client.ChangeMark(m);
             CloseMarkWindow();
         };
         w.Deleted += () =>
         {
-            _client.RemoveMark(w.Draft);
+            if (!RemoveShared(w.Draft)) _client.RemoveMark(w.Draft);
             CloseMarkWindow();
         };
         w.Dismissed += CloseMarkWindow;
         _big.Draft = mark;
         _root.AddChild(w);
-        // neben den Marker, ganz auf den Bildschirm
-        w.ResetSize();
-        var size = w.GetCombinedMinimumSize();
-        var at = _canvas.GlobalPosition + View.ToScreen(mark.X + 0.5, mark.Z + 0.5);
-        var screen = _root.Size;
-        float left = at.X + 28 + size.X <= screen.X - 8 ? at.X + 28 : at.X - 28 - size.X;
-        w.GlobalPosition = new Vector2(Math.Clamp(left, 8, Math.Max(8, screen.X - size.X - 8)), Math.Clamp(at.Y - size.Y / 2, 8, Math.Max(8, screen.Y - size.Y - 8))).Round();
+        ShareFrom(w);
+        PlaceBeside(w, mark);
     }
 
     private void CloseMarkWindow()
@@ -247,6 +247,7 @@ public partial class MapScreen
         {
             case InputEventKey: // Esc: erst das Fenster, dann das Suchfeld, dann die Karte
                 if (_markWindow is not null) CloseMarkWindow();
+                else if (_card is not null) CloseCard();
                 else if (_search.HasFocus())
                 {
                     _search.Text = "";
@@ -262,13 +263,14 @@ public partial class MapScreen
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }:
                 _search.ReleaseFocus();
                 _flash = 0;
-                if (_markWindow is null) return false;
+                if (_markWindow is null && _card is null) return false;
                 CloseMarkWindow();
+                CloseCard();
                 return true;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } b:
                 if (!_client.MapAllowed) return true;
                 _search.ReleaseFocus();
-                if (MapMarkPainter.MarkAt(b.Position, view, _client) is { } there) OpenMarkWindow(there);
+                if (MapMarkPainter.MarkAt(b.Position, view, _client) is { } there) { if (!OpenCard(there)) OpenMarkWindow(there); }
                 else
                 {
                     var (x, z) = view.ToWorld(b.Position);

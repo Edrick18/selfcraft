@@ -515,6 +515,7 @@ public sealed partial class GameServer
         }
         int count = RipeCount(limb.Kind, pos);
         limb.Picked.Add(spot);
+        s.Record.Harvested++;
         tree.Touched = true;
         PlaceFruit(pos, FruitTrees.Block(limb.Kind, FruitForm.Leaves), wood: false);
         EmitSound(Sound.Pluck, pos.Center);

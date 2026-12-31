@@ -134,12 +134,12 @@ public sealed partial class GameServer
         return Melee.Gap(s.Position, s.Position.Y + PlayerBody.EyeHeight, e.Body.Position, half, height) <= ReachDistance;
     }
 
-    private void HurtDummy(ServerEntity e, float damage)
+    private void HurtDummy(ServerEntity e, float damage, bool byBees = false)
     {
         if (e.Removed) return;
         e.Health -= damage;
         TellHurt(e);
-        EmitSound(Sound.HitBlunt, e.Body.Position + new Vec3d(0, 1.2, 0), 0.7f, 1.2f);
+        if (!byBees) EmitSound(Sound.HitBlunt, e.Body.Position + new Vec3d(0, 1.2, 0), 0.7f, 1.2f);
         if (e.Health > 0) return;
         _entities.Remove(e);
         SpawnDroppedItem(e.Body.Position + new Vec3d(0, 1, 0), new ItemStack(ThrownItems.StrawDummy, 1), RandomToss(1.5), 0.3);
@@ -175,12 +175,13 @@ public sealed partial class GameServer
 
     // ---------------- Bienen ----------------
 
-    private void SpawnBeeMob(Vec3d at)
+    private ServerEntity SpawnBeeMob(Vec3d at)
     {
         var (half, height) = ThrownKinds.Size(ThrownKinds.BeeMob)!.Value;
         var e = _entities.SpawnOther(ThrownKinds.BeeMob, at, 0, half, height, 1);
         _beeCool[e.Id] = 0.3;
         EmitSound(Sound.BeeSting, at, 1, 0.7f);
+        return e;
     }
 
     private void HurtBees(ServerEntity e)
@@ -188,6 +189,7 @@ public sealed partial class GameServer
         if (e.Removed) return;
         _entities.Remove(e);
         _beeCool.Remove(e.Id);
+        _beeGrudges.Remove(e.Id);
     }
 
     public void TickThrown()
@@ -212,14 +214,14 @@ public sealed partial class GameServer
         if (b.Position.Y < -10) _entities.Remove(e);
     }
 
-    /// <summary>Das Volk fliegt dem Nächsten nach und sticht; im Wasser oder nach zwei Minuten ist Schluss.</summary>
+    /// <summary>Das Volk fliegt dem Nächsten nach und sticht, ein ausgeraubtes nur dem Dieb (GameServer.AngryBees.cs); im Wasser oder nach zwei Minuten ist Schluss.</summary>
     private void TickBeeMob(ServerEntity e)
     {
         e.Age += Dt;
         var pos = e.Body.Position;
         var cell = pos.ToBlockPos();
         bool loaded = _world.IsLoaded(cell.X, cell.Y, cell.Z);
-        if (e.Age > ThrownKinds.BeeSeconds || loaded && BlockRegistry.IsLiquid(_world.GetBlock(cell))) { HurtBees(e); return; }
+        if (e.Age > ThrownKinds.BeeSeconds || loaded && Waters.Contains(_world, pos)) { HurtBees(e); return; }
         if (!loaded) return;
         _beeCool[e.Id] = _beeCool.GetValueOrDefault(e.Id) - Dt;
 
@@ -229,16 +231,17 @@ public sealed partial class GameServer
         double nearest = ThrownKinds.BeeSeeks;
         foreach (var s in _players.Values)
         {
-            if (Unseen(s)) continue; // Tote und wer im Kreativmodus ist (Content/Modes)
+            if (!BeesSeek(e, s)) continue; // Tote, wer im Kreativmodus ist (Content/Modes), wer untertaucht
             var mid = s.Position + new Vec3d(0, 1.2, 0);
             if ((mid - pos).Length < nearest) (nearest, player, goal) = ((mid - pos).Length, s, mid);
         }
         foreach (var c in _entities.All)
         {
-            if (c.Removed || c.Def is not { } def) continue;
-            var mid = c.Body.Position + new Vec3d(0, def.Height * 0.7, 0);
+            if (c.Removed || c.Kind != ThrownKinds.Dummy && (c.Def is null || _beeGrudges.ContainsKey(e.Id))) continue; // die Strohpuppe lenkt jeden Schwarm ab
+            var mid = c.Body.Position + new Vec3d(0, (c.Def?.Height ?? 1.9) * 0.7, 0);
             if ((mid - pos).Length < nearest) (nearest, player, animal, goal) = ((mid - pos).Length, null, c, mid);
         }
+        if (BeesGiveUp(e, player is not null || animal is not null)) return;
         // ohne Ziel schwirrt es auf der Stelle
         var way = player is null && animal is null
             ? new Vec3d(System.Math.Sin(e.Age * 2.1 + e.Id), System.Math.Sin(e.Age * 3.3), System.Math.Cos(e.Age * 1.7 + e.Id)) * 0.3
@@ -253,7 +256,8 @@ public sealed partial class GameServer
 
         if (nearest > 0.9 || _beeCool[e.Id] > 0) return;
         _beeCool[e.Id] = ThrownKinds.BeeStingEvery;
-        if (animal is not null) BruiseCreature(animal, ThrownKinds.BeeSting, pos);
+        if (animal is { Kind: ThrownKinds.Dummy }) HurtDummy(animal, ThrownKinds.BeeSting, byBees: true);
+        else if (animal is not null) BruiseCreature(animal, ThrownKinds.BeeSting, pos);
         else if (player is not null)
         {
             if (_rng.NextDouble() >= Apiary.Guard(player.Armor))
@@ -261,6 +265,7 @@ public sealed partial class GameServer
                 EmitSound(Sound.BeeSting, player.Position + new Vec3d(0, 1.3, 0));
                 HurtPlayer(player, ThrownKinds.BeeSting, DamageCause.Sting);
             }
+            else SuitTakesSting(e, player);
         }
     }
 
@@ -278,7 +283,7 @@ public sealed partial class GameServer
         s.Inventory.Take(s.Inventory.Selected, 1);
         GiveOrDrop(s, new ItemStack(ThrownItems.Beenade, 1), pos.Center);
         EmitSound(Sound.LoopBees, pos.Center);
-        DisturbBees(s, pos);
+        MaybeSting(s, pos, Bees.StingChance); // das Volk steckt im Topf: nur ein paar bleiben zurück
         return true;
     }
 

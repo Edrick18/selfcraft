@@ -75,6 +75,8 @@ Sie macht {0} Schaden und hält {1} Würfe. Jeder zweite Stein bleibt heil liege
 	It deals {0} damage and lasts for {1} throws. Every other stone stays in one piece.
 Sitzt niemand am Ruder, liegt das Boot fest: Weder Schwung noch Strömung tragen es fort.
 	With nobody at the helm the boat stays put: neither momentum nor current carries it off.
+Steht sie näher als du, stechen Bienen sie statt dich.
+	If it stands closer than you, bees sting it instead of you.
 Steinanker
 	Stone anchor
 Steinanker und Webleinen

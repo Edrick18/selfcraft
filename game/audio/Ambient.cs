@@ -43,7 +43,7 @@ public partial class Ambient : Node
             .Where(s => s.Distance <= Sounds.Info(s.Sound).Range)
             .GroupBy(s => s.Sound)
             .SelectMany(g => g.OrderBy(s => s.Distance).Take(PerSound))
-            .GroupBy(s => Sounds.GroupOf(s.Sound) == SoundGroup.Nature)
+            .GroupBy(s => Sounds.GroupOf(s.Sound) is SoundGroup.Nature or SoundGroup.Weather)
             .SelectMany(g => g.OrderBy(s => s.Distance).Take(g.Key ? Nature : Total))
             .Select(s => (s.Sound, s.At, s.Gain, Sounds.TurnsAt(s.Sound) > 0 && Turning(s.At.ToBlockPos()) is { } speed ? Sounds.TurnPitch(s.Sound, speed) : 1))
             .ToList();

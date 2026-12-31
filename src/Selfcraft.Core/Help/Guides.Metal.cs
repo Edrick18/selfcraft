@@ -251,6 +251,7 @@ public static partial class Lexicon
                     $"Ohne Fenster geht es mit Umschalt und Rechtsklick: Brennstoff nachlegen (mit Strg {HandFed.Many}), einen Barren, eine Luppe oder ein Werkstück in die Glut legen, mit leerer Hand das Stück herausnehmen.",
                     "Anzünden: Feuerbohrer oder brennende Fackel in die Hand und die rechte Maustaste auf der Esse gedrückt halten.",
                     "Der Feuerbohrer zündet nur in einem von vier Versuchen und nutzt sich dabei ab. Die Fackel klappt immer.",
+                    "Regen löscht die Esse unter freiem Himmel. Stell sie unter ein Dach.",
                     "Barren, Luppen und angefangene Stücke ins Feld „Erhitzen“ legen.",
                     $"Greifer und Trichter holen das Stück wieder heraus, sobald es durchgeglüht ist (höchstens {Forging.GlowedThroughWithin:0} °C unter der Glut).",
                     "Ein Blasebalg an einer Seite der Esse macht sie heißer und bringt sie doppelt so schnell auf Hitze. Beim Setzen dreht er die Düse selbst zum Feuer.",

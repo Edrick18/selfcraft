@@ -5,13 +5,15 @@ using Selfcraft.Core.Audio;
 namespace Selfcraft.Game.Audio;
 
 /// <summary>
-/// Vier Regler im Pausenmenü: alles, die Landschaft ringsum, die Bedienung und die Musik. Die Wege: Was an einem Ort klingt, läuft über „Raum“ und bekommt dort
-/// den Nachhall; die Landschaft hat davor ihren eigenen Bus. Regen, Wind und Donner kommen über „Draußen“ (<see cref="Hearing"/> macht sie im Haus
-/// dumpf), Bedienung und Musik gehen geradewegs hinaus. Am Ende liegen das Dumpfe unter Wasser und der Begrenzer.
+/// Ein Regler für alles, einer für die Musik und einer je <see cref="SoundGroup"/>. Die Wege: Was an einem Ort klingt, läuft über „Raum“ und bekommt dort den
+/// Nachhall; jede Gruppe hat davor ihren eigenen Bus. Regen, Wind und Donner kommen über „Draußen“ (<see cref="Hearing"/> macht sie im Haus dumpf) und hängen
+/// mit dem, was das Haus im Wetter von sich gibt („Wetter“), an einem Regler. Bedienung und Musik gehen geradewegs hinaus. Am Ende liegen das Dumpfe unter
+/// Wasser und der Begrenzer.
 /// </summary>
 public static class AudioBuses
 {
-    private static readonly StringName Master = "Master", Room = "Raum", Nature = "Natur", Outdoors = "Draußen", Handling = "Bedienung";
+    private static readonly StringName Master = "Master", Room = "Raum", Nature = "Natur", Outdoors = "Draußen", Handling = "Bedienung",
+        Weather = "Wetter", Beasts = "Tiere", Machines = "Maschinen", Weapons = "Waffen", Steps = "Schritte";
 
     /// <summary>Der Weg der Musik (<see cref="MusicPlayer"/>): ohne Raum und ohne Wände.</summary>
     public static readonly StringName Music = "Musik";
@@ -19,11 +21,20 @@ public static class AudioBuses
     /// <summary>Höher schlägt nichts aus: Darüber gäbe der Ausgang nur Kratzen.</summary>
     private const float Ceiling = -1;
 
-    public static StringName Of(Sound sound) => Sounds.GroupOf(sound) switch
+    /// <param name="placed">Er hat einen Ort in der Welt.</param>
+    /// <param name="outdoors">Er kommt von draußen, im Haus also gedämpft.</param>
+    public static StringName Of(Sound sound, bool placed = false, bool outdoors = false) =>
+        outdoors || !placed && Sounds.FromOutdoors(sound) ? Outdoors : OfGroup(Sounds.GroupOf(sound, placed));
+
+    private static StringName OfGroup(SoundGroup group) => group switch
     {
-        SoundGroup.Nature => Sounds.FromOutdoors(sound) ? Outdoors : Nature,
+        SoundGroup.Nature => Nature,
         SoundGroup.Handling => Handling,
-        _ => Room,
+        SoundGroup.Weather => Weather,
+        SoundGroup.Beasts => Beasts,
+        SoundGroup.Machines => Machines,
+        SoundGroup.Weapons => Weapons,
+        _ => Steps,
     };
 
     /// <summary>Legt die Busse an, falls sie noch fehlen, und stellt alle Lautstärken nach <see cref="GameSettings"/>.</summary>
@@ -31,9 +42,8 @@ public static class AudioBuses
     {
         Build();
         Set(0, GameSettings.Volume);
-        Set(AudioServer.GetBusIndex(Nature), GameSettings.NatureVolume);
-        Set(AudioServer.GetBusIndex(Outdoors), GameSettings.NatureVolume);
-        Set(AudioServer.GetBusIndex(Handling), GameSettings.HandlingVolume);
+        foreach (var group in Enum.GetValues<SoundGroup>()) Set(AudioServer.GetBusIndex(OfGroup(group)), GameSettings.Options.Float(Sounds.SliderOf(group)));
+        Set(AudioServer.GetBusIndex(Outdoors), GameSettings.Options.Float(Sounds.SliderOf(SoundGroup.Weather)));
         Set(AudioServer.GetBusIndex(Music), GameSettings.MusicVolume);
     }
 
@@ -76,7 +86,7 @@ public static class AudioBuses
         AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = Ceiling });
         // ein Bus darf nur in einen gehen, der vor ihm steht
         Effect(Add(Room, Master), new AudioEffectReverb { Dry = 1, Wet = 0, Spread = 1, Hipass = 0.05f, PredelayMsec = 20, PredelayFeedback = 0 });
-        Add(Nature, Room);
+        foreach (var group in new[] { Nature, Weather, Beasts, Machines, Weapons, Steps }) Add(group, Room);
         Effect(Add(Outdoors, Master), new AudioEffectLowPassFilter { CutoffHz = 16000, Resonance = 0.5f });
         Add(Music, Master);
         Add(Handling, Master);

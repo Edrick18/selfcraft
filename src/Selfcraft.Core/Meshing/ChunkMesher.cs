@@ -45,6 +45,13 @@ public sealed class MeshData
         Indices.Clear();
         Spare.Add(this);
     }
+    /// <summary>Gibt den Platz frei, den die Listen auf Vorrat haben: für Netze, die für immer bleiben.</summary>
+    internal void Trim()
+    {
+        foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Wind, Covers]) list.TrimExcess();
+        Indices.TrimExcess();
+    }
+
     public bool IsEmpty => Indices.Count == 0;
 
     /// <summary>

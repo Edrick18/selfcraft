@@ -1,4 +1,5 @@
 using Godot;
+using Selfcraft.Game.Pad;
 
 namespace Selfcraft.Game;
 
@@ -22,15 +23,30 @@ public static class MouseCapture
     public static void Capture()
     {
         if (Virtual) _captured = true;
-        else Input.MouseMode = Input.MouseModeEnum.Captured;
+        else Switch(Input.MouseModeEnum.Captured);
     }
 
     public static void Release()
     {
         if (Virtual) _captured = false;
-        else Input.MouseMode = Input.MouseModeEnum.Visible;
+        else Switch(PadDriver.Active ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible); // am Gamepad gibt es einen eigenen Zeiger
+    }
+
+    /// <summary>Wann der Mauszeiger zuletzt eingefangen oder freigegeben wurde (Ticks in ms): Dabei versetzt ihn das Betriebssystem, das ist keine Bewegung des Spielers.</summary>
+    public static ulong SwitchedAt { get; private set; }
+
+    private static void Switch(Input.MouseModeEnum mode)
+    {
+        if (Input.MouseMode != mode) SwitchedAt = Time.GetTicksMsec();
+        Input.MouseMode = mode;
+    }
+
+    /// <summary>Zwischen Maus und Gamepad gewechselt: Der Mauszeiger verschwindet oder kommt wieder, außer er ist ohnehin eingefangen.</summary>
+    public static void Refresh()
+    {
+        if (!Captured) Release();
     }
 
     /// <summary>Kommt die Eingabe von dem, der das Spiel gerade steuert? Im Probelauf nur die eigenen Eingaben des Probelaufs.</summary>
-    public static bool Accepts(InputEvent e) => !Virtual || e.Device == ProbeDevice;
+    public static bool Accepts(InputEvent e) => !Virtual || e.Device == ProbeDevice || PadDriver.Sent(e);
 }

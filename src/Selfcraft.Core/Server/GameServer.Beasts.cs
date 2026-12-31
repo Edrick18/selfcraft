@@ -184,6 +184,7 @@ public sealed partial class GameServer
             SetMood(e, m, Mood.Calm);
             return Wander(e, def, b, ref wishX, ref wishZ);
         }
+        if (m.Prey < 0 && Clock >= m.RestUntil && SeekHoney(e, def, b, ref wishX, ref wishZ) is { } toHoney) return toHoney; // Content/Wildlife
         if (!Hunger.Hunts(e.Kind, b.Variant, e.Breed))
         {
             if (Naps(e, b)) { SetMood(e, m, Mood.Rest); b.WanderTarget = null; return 0; }
@@ -272,6 +273,7 @@ public sealed partial class GameServer
         void Swallow()
         {
             m.Fed = System.Math.Min(1, m.Fed + Hunger.Meal(e.Kind, 1));
+            e.Brain!.LastAte = GameHours;
             if (m.Fed >= Hunger.Sated || food.Removed && m.Fed >= Hunger.Hungry * 2) (m.Food, m.RestUntil) = (-1, Clock + Hunger.RestSeconds); // legt sich hin
         }
     }

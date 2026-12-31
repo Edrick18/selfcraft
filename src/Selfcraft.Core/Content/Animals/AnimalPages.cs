@@ -58,7 +58,7 @@ public static class AnimalPages
         [
             P.Heading("Beim Schatzsucher"),
             P.List(
-                $"Der Schatzsucher verkauft ein zahmes Wapiti für {MountTrade.Price} Münzen. Sattel und Zaumzeug musst du dabeihaben, sonst gibt er es nicht her; sie bleiben deine.",
+                $"Der Schatzsucher verkauft ein zahmes Wapiti für {MountTrade.Price} Münzen. Sattel und Zaumzeug (mit oder ohne Kandare) musst du dabeihaben, sonst gibt er es nicht her; sie bleiben deine.",
                 "Der Knopf dafür steht in seinem Handelsfenster. Das Tier wartet danach ein paar Schritte vor seinem Lager."),
             P.Heading("Halter vorn"),
             P.List(

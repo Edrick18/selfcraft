@@ -247,7 +247,11 @@ public partial class PlayerController : Node3D
         UpdateNodes();
     }
 
-    public override void _ExitTree() => _renderer.OriginShifted -= UpdateNodes;
+    public override void _ExitTree()
+    {
+        _renderer.OriginShifted -= UpdateNodes;
+        KeyMap.SneakLatch = null; // gilt nur in der Welt (PlayerController.Comfort.cs)
+    }
 
     public void Teleport(Vec3d pos)
     {
@@ -302,7 +306,7 @@ public partial class PlayerController : Node3D
         {
             float s = GameSettings.MouseSensitivity * (HoldsGun ? 1 - (float)_zoom / BaseFov : 1); // im Anschlag feiner
             _body.Yaw -= motion.Relative.X * s;
-            _body.Pitch = Math.Clamp(_body.Pitch - motion.Relative.Y * s, -Math.PI / 2 * 0.99, Math.PI / 2 * 0.99);
+            _body.Pitch = Math.Clamp(_body.Pitch - motion.Relative.Y * (GameSettings.Options.On(ComfortOptions.InvertMouse) ? -s : s), -Math.PI / 2 * 0.99, Math.PI / 2 * 0.99);
         }
         else if (KeyMap.IsPress(e))
         {
@@ -422,9 +426,11 @@ public partial class PlayerController : Node3D
     {
         double dt = Math.Min(delta, 0.1);
         UpdatePointer(); // PlayerController.View.cs
+        PadLook(delta); // PlayerController.Pad.cs
         SleepControl(delta);
         bool active = ControlsActive && MouseSteers && _client.Sleeping is null;
 
+        StepSneak(active); // PlayerController.Comfort.cs
         var input = ReadKeys(active); // PlayerController.Boat.cs
         input = input with { Sprint = Sprinting(input) };
         var cramped = Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature); // Unterkühlung und Hitzschlag machen langsam

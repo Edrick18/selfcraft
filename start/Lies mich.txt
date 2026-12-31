@@ -14,9 +14,11 @@ Was du brauchst
   Läuft es zu langsam: Einstellungen, Grafik, eine niedrigere Stufe wählen und "Fernsicht" kleiner stellen.
 
 Zusammen spielen
-  Einer startet seine Welt, drückt Esc und wählt "Für andere öffnen". Die anderen gehen auf "Mehrspieler" und geben
-  die angezeigte Adresse ein. Alle brauchen dieselbe Fassung des Spiels. Über das Internet ist eine
-  Portweiterleitung (TCP 42424) im Router oder ein VPN nötig.
+  Einer startet seine Welt, drückt Esc und öffnet sie fürs Heimnetz oder fürs Internet. Die anderen gehen auf
+  "Mehrspieler": Im Heimnetz steht die Welt dort in der Liste, sonst geben sie die angezeigte Adresse ein. Alle brauchen
+  dieselbe Fassung des Spiels. Über das Internet ist eine Portweiterleitung (TCP 42424) im Router oder ein VPN nötig;
+  viele Router richtet das Spiel dafür selbst ein.
+  Soll eine Welt laufen, ohne dass jemand darin spielt: Im Ordner "Server" liegt der eigene Server mit Anleitung.
 
 Im Spiel
   H öffnet das Lexikon, dort ist alles erklärt.

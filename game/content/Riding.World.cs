@@ -84,6 +84,7 @@ internal sealed partial class AnimalRig
     [
         Tack.Saddle, Tack.Bridle, Tack.Bags, Tack.Bags | Tack.SturdyBags, Tack.Pillion, Tack.Pillion | Tack.SturdyPillion,
         .. Enumerable.Range(0, Selfcraft.Core.Content.Riding.Tacks.Medals.Length).Select(d => Tack.Medallion | Mounts.WithDesign(d)),
+        Tack.Bridle | Tack.Curb,
     ];
 
     private readonly Dictionary<Tack, MeshInstance3D> _tack = new();
@@ -124,7 +125,7 @@ internal sealed partial class AnimalRig
         foreach (var part in Parts)
         {
             // von den Taschen, Sitzen und Medaillons zeigt sich genau das, was dran hängt
-            var kind = (part & Tack.Bags) != 0 ? Tack.Bags | Tack.SturdyBags : (part & Tack.Pillion) != 0 ? Tack.Pillion | Tack.SturdyPillion
+            var kind = (part & Tack.Bridle) != 0 ? Tack.Bridle | Tack.Curb : (part & Tack.Bags) != 0 ? Tack.Bags | Tack.SturdyBags : (part & Tack.Pillion) != 0 ? Tack.Pillion | Tack.SturdyPillion
                 : (part & Tack.Medallion) != 0 ? Tack.Medallion | Tack.Design1 | Tack.Design2 : part;
             bool on = (tack & kind) == part;
             if (_tack.TryGetValue(part, out var node)) node.Visible = on;

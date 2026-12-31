@@ -451,7 +451,7 @@ public sealed partial class GameServer
                 double spread = i == 0 && k == 0 ? 0 : kind switch { EntityKind.Jellyfish or EntityKind.Gull => 5, EntityKind.Dolphin or EntityKind.ReefShark => 3.5, _ => 2.2 };
                 double x = at.X + (_rng.NextDouble() - 0.5) * 2 * spread, z = at.Z + (_rng.NextDouble() - 0.5) * 2 * spread;
                 if (WaterPlaceFor(kind, x, at.Y, z, depth) is not { } place) continue;
-                var e = _entities.SpawnCreature(def, place, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition());
+                var e = _entities.SpawnCreature(def, place, (float)(_rng.NextDouble() * System.Math.Tau), WildNutrition(place));
                 e.Brain!.HerdId = herd;
                 e.Brain.Variant = (byte)(WaterCreatures.Variants(kind) > 1 && (i & 1) == 1 ? WaterCreatures.Drake : WaterCreatures.Hen);
                 e.Brain.Timer = _rng.NextDouble() * 3;

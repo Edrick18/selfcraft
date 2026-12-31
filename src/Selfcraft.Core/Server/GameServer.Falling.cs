@@ -329,5 +329,9 @@ public sealed partial class GameServer
     }
 
     /// <summary>Für Tests: speichern wie beim automatischen Sichern.</summary>
-    public void SaveForTest() => RunOnTick(SaveNow);
+    public void SaveForTest() => RunOnTick(() =>
+    {
+        SaveNow();
+        _world.Storage.Drain(TimeSpan.FromSeconds(30));
+    });
 }

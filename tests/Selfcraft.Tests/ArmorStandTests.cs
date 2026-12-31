@@ -466,6 +466,12 @@ public static class ArmorStandTests
             using var server = new GameServer(Options(dir));
             server.Start();
             using var a = new Player(server, "Anna");
+            // ebener Boden: Am Hang verdeckt ein Nachbar den Block unter dem Ständer, und verdeckte Blöcke baut niemand ab
+            var feet = a.Client.StartPosition.ToBlockPos();
+            for (int dx = -4; dx <= 4; dx++)
+            for (int dz = -4; dz <= 4; dz++)
+            for (int dy = -1; dy <= 3; dy++) server.SetBlockForTest(feet.Offset(dx, dy, dz), dy < 0 ? BlockIds.Dirt : BlockIds.Air);
+            a.Until(() => a.Client.World.GetBlock(feet.Offset(4, 3, 4)) == BlockIds.Air && a.Client.World.GetBlock(feet.Offset(4, -1, 4)) == BlockIds.Dirt, "ebener Boden");
             var spot = a.FreeSpot();
             var top = spot.Offset(0, 1, 0);
 
@@ -876,7 +882,7 @@ public static class ArmorStandTests
         {
             Client.SendMove(Client.StartPosition, yaw, 0);
             Client.RequestPlace(at);
-            Until(() => ArmorStands.Is(Client.World.GetBlock(at)) && ArmorStands.IsUpper(Client.World.GetBlock(at.Offset(0, 1, 0))), "Ständer steht");
+            Until(() => Client.World.GetBlock(at.Offset(0, 1, 0)) is var top && ArmorStands.Is(Client.World.GetBlock(at)) && ArmorStands.Is(top) && ArmorStands.IsUpper(top), "Ständer steht");
         }
 
         /// <summary>Mit leerer Hand öffnen (dafür bleibt das letzte Feld der Schnellleiste frei).</summary>

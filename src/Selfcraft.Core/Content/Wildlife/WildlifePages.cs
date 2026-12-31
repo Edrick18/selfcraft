@@ -52,7 +52,7 @@ public static class WildlifePages
             P.Text("Der Waschbär lebt in feuchtem, mildem Land. Er ist nachts unterwegs."),
             P.List(
                 "Er flieht vor dir, wehrt sich aber, wenn du ihn triffst.",
-                "Nachts holt er sich reife Beeren vom Strauch.",
+                "Nachts holt er sich reife Beeren vom Strauch und sammelt Honigwaben, Beeren und Eier vom Boden. Eine Truhe oder ein Zaun hält ihn ab.",
                 "Er gibt Fleisch, Fell und etwas Talg.",
                 "Er vermehrt sich nicht. Seine Jungen gehen in die Korbfalle und wachsen in zwei Wochen heran."),
             P.See("guide:tiere", "guide:fallen", "guide:beeren"),

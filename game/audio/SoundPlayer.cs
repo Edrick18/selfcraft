@@ -86,6 +86,9 @@ public partial class SoundPlayer : Node3D
     /// <summary>Für den Probelauf: wie oft jeder Klang abgespielt wurde.</summary>
     public Dictionary<Sound, int> Played { get; } = new();
 
+    /// <summary>Ein Klang aus der Welt kommt gerade an, und woher (null: von überall); nicht, was man selbst tut (<see cref="Core.Client.SoundCaptions"/>).</summary>
+    public event Action<Sound, Vec3d?>? Heard;
+
     /// <summary>Für den Probelauf: was zuletzt einmal abgespielt wurde.</summary>
     public Clip? Latest { get; private set; }
 
@@ -114,7 +117,7 @@ public partial class SoundPlayer : Node3D
 
     private static void Tune(AudioStreamPlayer3D voice, Sound sound)
     {
-        voice.Bus = AudioBuses.Of(sound);
+        voice.Bus = AudioBuses.Of(sound, placed: true);
         voice.UnitSize = Sounds.Near(sound);
         voice.MaxDistance = Sounds.Info(sound).Range;
     }
@@ -165,6 +168,7 @@ public partial class SoundPlayer : Node3D
     {
         var (walls, blocks) = Way(at);
         if (!Sounds.Reaches(sound, gain, walls, blocks)) return;
+        Heard?.Invoke(sound, at);
         Begin(sound, at, gain, pitch, walls, blocks, 0);
         PlayedAt[sound] = at;
     }
@@ -202,8 +206,9 @@ public partial class SoundPlayer : Node3D
         _ownFade[slot] = default;
         voice.Stream = clip.Stream;
         var vary = Vary(sound);
+        if (Sounds.FromOutdoors(sound)) Heard?.Invoke(sound, null);
         outdoors |= Sounds.FromOutdoors(sound);
-        voice.Bus = outdoors ? AudioBuses.Of(Sound.Thunder) : AudioBuses.Of(sound);
+        voice.Bus = AudioBuses.Of(sound, outdoors: outdoors);
         voice.VolumeDb = SoundBank.Db(sound, clip, gain * vary.Gain * (outdoors ? Outside : 1), false);
         voice.PitchScale = Sounds.Natural(sound, pitch * vary.Pitch);
         voice.Play();
@@ -263,6 +268,7 @@ public partial class SoundPlayer : Node3D
                 Tune(voice, sound);
                 AddChild(voice);
                 _loops[(sound, at)] = loop;
+                Heard?.Invoke(sound, at);
                 Played[sound] = PlayedCount(sound) + 1;
                 // an beliebiger Stelle anfangen, damit gleiche Maschinen nebeneinander nicht im Gleichtakt klingen
                 voice.Position = _renderer.ToLocal(at);
@@ -323,6 +329,7 @@ public partial class SoundPlayer : Node3D
             if (gain <= 0.001f || Layers(sound) is not { } layers) return;
             _beds[sound] = bed = new Bed { Layers = layers, Strength = strength };
             Played[sound] = PlayedCount(sound) + 1;
+            if (gain > 0.1f) Heard?.Invoke(sound, null);
         }
         bed.Target = Math.Clamp(gain, 0, 1);
         bed.StrengthTarget = strength;

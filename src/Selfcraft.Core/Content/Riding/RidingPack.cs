@@ -62,7 +62,7 @@ public sealed class RidingPack : ContentPack
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
     [
         (1, [.. Traps.All.Where(t => t.State != Traps.Empty).Select(t => Traps.Block(t.Trap, t.State)), Tacks.Saddle, Tacks.Bridle, Tacks.Saddlebags,
-            .. Enumerable.Range(0, Tacks.Medals.Length).Select(Tacks.Medal), Tacks.Pillion, Tacks.SturdyPillion]),
+            .. Enumerable.Range(0, Tacks.Medals.Length).Select(Tacks.Medal), Tacks.Pillion, Tacks.SturdyPillion, Curbs.Bridle]),
         (16, [Tacks.Flute]), // wie im Vorbild
     ];
 
@@ -70,6 +70,7 @@ public sealed class RidingPack : ContentPack
 
     public override string? Source(ushort id) => id == Tacks.Saddle ? "Legt man mit Rechtsklick auf einen halb zahmen oder zahmen Wapiti; ohne Sattel kein Reiten"
         : id == Tacks.Bridle ? "Legt man mit Rechtsklick auf ein Reittier; ohne Zaumzeug kein Reiten"
+        : id == Curbs.Bridle ? "Zaumzeug für lange Ritte: einmal vorwärts, und das Tier läuft weiter, bis du bremst. Legt man mit Rechtsklick auf ein Reittier"
         : id == Tacks.Saddlebags ? "Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit"
         : Tacks.MedalOf(id) >= 0 ? "Legt man mit Rechtsklick an die Stirn eines zahmen Reittiers: Es gehört dann dir und erscheint auf der Karte"
         : id == Tacks.Flute ? "Mit Rechtsklick geblasen ruft sie dein Reittier heran"

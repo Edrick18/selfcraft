@@ -20,6 +20,7 @@ public partial class PauseMenu : CanvasLayer
     public event Action? Resume;
     public event Action? Quit;
     public event Action? LexiconRequested;
+    public event Action? PhotoRequested;
 
     public override void _Ready()
     {
@@ -33,17 +34,20 @@ public partial class PauseMenu : CanvasLayer
         BuildMapPage(center, page); // PauseMenu.Map.cs
         BuildWorldPage(center); // PauseMenu.World.cs
         BuildOpenPage(center); // PauseMenu.Open.cs
+        BuildRecordPage(center); // PauseMenu.Record.cs
 
         col.AddChild(MakeButton("Weiterspielen", () => Resume?.Invoke()));
         col.AddChild(MakeButton("Lexikon", () => LexiconRequested?.Invoke()));
         col.AddChild(MakeButton("Karte", ShowMapPage));
         col.AddChild(MakeButton("Welt", ShowWorldPage));
+        AddRecordButtons(col); // PauseMenu.Record.cs
         if (_canOpen) AddOpenButtons(col); // PauseMenu.Open.cs
         col.AddChild(MakeButton("Einstellungen", () => OpenSettings()));
         col.AddChild(MakeButton("Speichern und zum Hauptmenü", () => Quit?.Invoke()));
 
         _info = new Label { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(PageWidth, 0), Visible = false };
         col.AddChild(_info);
+        BuildWarning(); // PauseMenu.Safety.cs
     }
 
     private void ShowInfo(string text)
@@ -61,7 +65,7 @@ public partial class PauseMenu : CanvasLayer
         page.AddThemeStyleboxOverride("panel", UiTheme.Frame(22));
         parent.AddChild(page);
         var column = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
-        column.AddThemeConstantOverride("separation", 10);
+        column.AddThemeConstantOverride("separation", 8);
         page.AddChild(column);
         column.AddChild(UiTheme.TitlePlate(title, 36));
         return (page, column);

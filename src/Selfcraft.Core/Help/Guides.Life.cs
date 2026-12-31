@@ -167,7 +167,7 @@ public static partial class Lexicon
                 LexiconPart.List(
                     "Das Wetter zieht mit dem Wind über das Land: Hier regnet es, zwei Kilometer weiter scheint die Sonne. In feuchten Gegenden regnet es öfter.",
                     "Eine Front kündigt sich an: erst steht eine dunkle Wolkenwand am Horizont, dann frischt der Wind auf, dann fällt der Regen. Nachts verrät sie sich durch Wetterleuchten.",
-                    "Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.",
+                    "Regen löscht unter freiem Himmel nach und nach Feuerstellen, offene Herde, Essen und Fackeln (bei starkem Regen etwa nach einer Minute). Der Brennstoff bleibt; geschlossene Herde bleiben an.",
                     "Regen gießt Äcker unter freiem Himmel.",
                     $"Unter {Weather.SnowBelow:0} °C fällt Schnee. Er bleibt auf festen Blöcken und Laub liegen, deckt Gras und Blumen zu und taut über {Weather.MeltAbove:0} °C wieder.",
                     $"Bei starkem Regen über {Weather.ThunderAbove:0} °C gewittert es.",

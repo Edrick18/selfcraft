@@ -67,8 +67,6 @@ Signieren
 	Sign
 Signieren macht es fest: Danach ändert niemand mehr ein Wort, und das Stück nennt seinen Verfasser.
 	Signing makes it final: nobody changes a word afterwards, and the piece names its author.
-Speichern
-	Save
 Speichern behält alles, man kann später weiterschreiben.
 	Saving keeps everything; you can write on later.
 Tinte und Feder

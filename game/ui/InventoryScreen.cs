@@ -94,6 +94,9 @@ public partial class InventoryScreen : CanvasLayer
 
     private readonly RecipeCards _cards; // Rezeptkarten, auch im Lexikon
 
+    /// <summary>Angeheftete Rezepte (<see cref="Hud.Pins"/>).</summary>
+    public RecipePins? Pins { set => _cards.Pins = value; }
+
     public bool IsOpen => _root.Visible && !_warming;
 
     private sealed class SlotView
@@ -570,7 +573,7 @@ public partial class InventoryScreen : CanvasLayer
         if (_characterOpen && (_sheetWait -= delta) <= 0) RefreshSheet(); // InventoryScreen.Character.cs
         TrackDrag();
         TrackShiftDrag(); // InventoryScreen.Mouse.cs
-        var mouse = ProbeMouse ?? _root.GetLocalMousePosition();
+        var mouse = ProbeMouse ?? Pad.PadDriver.PointerIn(_root) ?? _root.GetLocalMousePosition();
         _cursorIcon.Position = mouse - new Vector2(18, 18);
 
         // Name des Gegenstands unter der Maus
@@ -647,7 +650,7 @@ public partial class InventoryScreen : CanvasLayer
         var mouseButton = _dragButton == 1 ? MouseButton.Right : MouseButton.Left;
         if (Input.IsMouseButtonPressed(mouseButton))
         {
-            var global = ProbeMouse ?? _root.GetGlobalMousePosition();
+            var global = ProbeMouse ?? Pad.PadDriver.PointerIn(_root) ?? _root.GetGlobalMousePosition();
             foreach (var v in AllSlots())
             {
                 if (v.Area == SlotArea.Output || _drag.Contains(v) || !v.Panel.IsVisibleInTree()) continue;

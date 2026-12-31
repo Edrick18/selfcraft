@@ -69,6 +69,8 @@ public partial class PauseMenu
     {
         if (Visible && _worldPage.Visible) RefreshRules();
         if (Visible) RefreshOpen(); // PauseMenu.Open.cs
+        if (Visible) RefreshWarning(); // PauseMenu.Safety.cs
+        if (Visible) RefreshRecord(delta); // PauseMenu.Record.cs
     }
 
     private void RefreshRules()

@@ -74,6 +74,10 @@ public static partial class Lexicon
                 $"Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {panda.Near:0} Blöcke, richtet er sich auf und brummt.",
                 $"Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {sunBear.Near:0} Blöcke, wehrt er sich.",
                 "Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe."),
+            P.Heading("Honig"),
+            P.List(
+                "Offen liegender Honig lockt jeden Bären, auch einen satten: Honigwaben und Eimer mit Honig am Boden. Vom Eimer bleibt nur der leere liegen.",
+                "Räum Honig in eine Truhe oder hinter einen Zaun. Oder wirf eine Wabe weg: Solange der Bär frisst, ist er beschäftigt."),
             P.Heading("Mütter und Winter"),
             P.List(
                 $"Oft hat eine Braun-, Schwarz- oder Eisbärin ein oder zwei Junge dabei. Braunbärin und Eisbärin greifen fast sofort an, wer ihnen näher als {brown.YoungRange:0} oder {polar.YoungRange:0} Blöcke kommt, und lassen erst ab, wenn du {Temper.YoungClear:0} Blöcke weg bist. Die Schwarzbärin droht viel und greift selten an.",

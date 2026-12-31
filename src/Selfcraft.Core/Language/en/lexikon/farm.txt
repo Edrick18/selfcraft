@@ -144,11 +144,30 @@ Ein Weibchen braucht genug Futter und ein erwachsenes Männchen in der Nähe (10
 	A female needs enough feed and a grown male nearby (10 blocks). Then she becomes pregnant; the young arrive after the gestation period.
 Rechtsklick auf ein Tier zeigt Art, Generation, Zustand und ob es trächtig ist. Rehe vermehren sich nicht in Gefangenschaft.
 	Right-click an animal to see its kind, generation, condition and whether it is pregnant. Roe deer do not breed in captivity.
+Vieh im Winter
+	Livestock in winter
+# {0} Fodder.Cold:0
+In harten Wintern zehrt die Kälte an zahmen und eingesperrten Tieren, sobald es unter {0} °C hat. Ohne Futter wird aus einem fetten Tier in etwa drei Monaten ein mageres. Verhungern kann keines.
+	In harsh winters, the cold wears down tame and penned animals once it drops below {0} °C. Without feed, a fat animal becomes a lean one in about three months. None can starve to death.
+# {0} Fodder.FedHours / 24:0
+Eine Portion hält {0} Tage vor. So lange behält ein Tier auch bei Frost sein Gewicht, in der Wärme nimmt es rasch zu. Im Winter fressen deshalb auch satte Tiere, etwa zweimal die Woche.
+	One portion lasts {0} days. For that long an animal keeps its weight even in frost, and in warm weather it gains quickly. In winter, even well-fed animals therefore eat about twice a week.
+Ein voller Trog reicht auch für die Zeit, in der du fort bist: Die Tiere in seiner Nähe fressen daraus weiter.
+	A full trough also covers the time you are away: The animals near it keep eating from it.
+In einem geheizten Stall friert kein Tier und nimmt auch ohne Futter nicht ab.
+	In a heated barn no animal freezes, and none loses weight even without feed.
+Mager heißt: weniger Fleisch, halb so viel Milch, selten ein Ei und kein Nachwuchs. Abgemagert gibt es weder Milch noch Eier. Junge bekommen und brüten nur gut genährte Tiere.
+	Lean means less meat, half as much milk, rarely an egg and no young. Starved animals give neither milk nor eggs. Only well-fed animals breed and brood.
+Schau ein Tier an: Dort steht sein Zustand, und ob es gerade abmagert.
+	Look at an animal: Its condition is shown there, and whether it is losing weight.
 Melken (Ziegen, Schafe und Kühe)
 	Milking (goats, sheep and cows)
 # {0} Livestock.MilkSeconds:0, {1} Livestock.MilkLiters:0
 Leeren Holzeimer in die Hand, auf das Weibchen blicken und die rechte Taste {0} Sekunden halten: {1} Liter.
 	Take an empty wooden bucket in hand, look at the female and hold the right mouse button for {0} seconds: {1} {1?liter|liters}.
+# {0} Fodder.MilkLiters(0.4):0
+Ein mageres Tier gibt nur {0} Liter, ein abgemagertes nichts.
+	A lean animal gives only {0} liters, a starved one nothing.
 # {0} Livestock.LactatingDays:0
 Nur Weibchen, die in den letzten {0} Tagen geworfen haben, und nur einmal am Tag.
 	Only females that have given birth in the last {0} days, and only once a day.
@@ -159,8 +178,8 @@ Hühner
 # {0} NameOf(ItemIds.Wheat)
 Hühner fressen {0}, Leinsamen, Roggen, Amaranth, Sonnenblumenkerne und Reis aus dem Trog oder vom Boden.
 	Chickens eat {0}, linseed, rye, amaranth, sunflower kernels and rice from the trough or from the ground.
-Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden.
-	Well-fed hens lay in a nest box nearby (it holds 3 eggs), otherwise sometimes on the ground.
+Satte Hennen legen ins Legenest in der Nähe (es fasst 3 Eier), sonst manchmal auf den Boden. Magere legen viel seltener, abgemagerte gar nicht.
+	Well-fed hens lay in a nest box nearby (it holds 3 eggs), otherwise sometimes on the ground. Lean ones lay far less often, starved ones not at all.
 Rechtsklick auf das Nest nimmt alle Eier heraus. Mit einem Ei in der Hand legst du es hinein, etwa ein befruchtetes zum Brüten.
 	Right-click the nest to take out all the eggs. With an egg in your hand you put it in, for example a fertilized one for hatching.
 Ist ein Hahn in der Nähe, ist das Ei befruchtet. Liegt ein befruchtetes Ei im vollen Nest, brütet die Henne einige Tage, dann schlüpfen Küken.
@@ -205,8 +224,13 @@ Fleisch und Fett gibt es mehr, je besser das Tier genährt war (abgemagert, mage
 	The better fed the animal was (starved, lean, well fed, fat), the more meat and fat you get. Hide and feathers stay the same.
 Ein Rohfell ist eine kleine Haut. Je größer das Tier, desto mehr Stücke gibt es.
 	One raw hide is a small skin. The bigger the animal, the more pieces you get.
+Wild ist im Herbst fett und im Winter mager. In harten Wintern ist es auch seltener.
+	Game is fat in autumn and lean in winter. In harsh winters it is also rarer.
 Das Hackmesser bringt im Schnitt die Hälfte mehr.
 	The cleaver brings in half as much again on average.
+# {0} Server.GameServer.SlaughterGeneration
+Zum Schlachten taugt es auch: Zahmes, ausgewachsenes Vieh ab der {0}. Generation stirbt mit einem Hieb, und die Herde bleibt ruhig stehen. Reittiere, angebundene Tiere, Jungtiere und frühere Generationen trifft es nur wie ein schwaches Messer.
+	It is also good for slaughtering: Tame, full-grown livestock from generation {0} on dies with one blow, and the herd stays calm. Mounts, haltered animals, young animals and earlier generations are only hit as if by a weak knife.
 Große Tiere geben auch Sehnen, Auerochse, Ziegenbock und Widder dazu Horn. Beides braucht man zum Bogenbau.
 	Large animals also give sinew, and aurochs, billy goats and rams give horn as well. You need both for bow making.
 Jungtiere geben eine kleine Ausbeute gleich am Boden, Küken nichts.
@@ -215,12 +239,16 @@ Epoche
 	Age
 spannt / lädt (s)
 	draw / load time (s)
-Schuss
-	Shots
 zerbricht nicht
 	does not break
 Jagd
 	Hunting
+Wann sich die Jagd lohnt
+	When hunting pays off
+Von September bis November hat das Wild sich fett gefressen: Dann gibt es das meiste Fleisch.
+	From September to November, game has fattened up: That is when you get the most meat.
+In harten Wintern ist, wo es kalt wird, von Dezember bis Februar nur halb so viel Wild unterwegs, im November und März etwas weniger. Es ist mager und gibt wenig Fleisch. Leg vorher einen Vorrat an.
+	In harsh winters, where it gets cold, only half as much game is about from December to February, and somewhat less in November and March. It is lean and gives little meat. Lay in a store beforehand.
 Bogen in die Hand, Pfeile ins Gepäck. Rechte Taste halten zum Spannen, loslassen zum Schießen.
 	Bow in hand, arrows in your inventory. Hold the right mouse button to draw, release it to shoot.
 # {0} Hunting.BowMinShare * 100:0

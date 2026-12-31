@@ -12,7 +12,7 @@ public static class GameOptionsTests
         var all = GameOptions.All;
         Assert.Equal(all.Length, all.Select(o => o.ToString()).Distinct().Count(), "Schlüssel einmalig");
         Assert.Equal(all.Length, all.Select(o => (o.Tab, o.Name)).Distinct().Count(), "Namen je Reiter einmalig");
-        var declared = typeof(GameOptions).GetFields().Where(f => f.FieldType == typeof(GameOption)).Select(f => (GameOption)f.GetValue(null)!).ToList();
+        var declared = typeof(GameOptions).GetFields().Concat(typeof(ComfortOptions).GetFields()).Where(f => f.FieldType == typeof(GameOption)).Select(f => (GameOption)f.GetValue(null)!).ToList();
         Assert.True(declared.All(all.Contains) && declared.Count == all.Length, "Jede Einstellung steht in der Liste");
         foreach (var o in all)
         {

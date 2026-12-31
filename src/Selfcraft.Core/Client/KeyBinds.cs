@@ -11,6 +11,8 @@ public enum GameAction
     Hold, Seat, Net, BoatLamp,
     Map, Minimap, InfoBoard, Lexicon, Chat, ChatAlt, Debug,
     ChatWindow, Command, ClientCommand, Macros, Camera, ZoomIn, ZoomOut, HideUi, Coordinates, BlockInfo, Hints, Fullscreen, Screenshot, BigScreenshot,
+    PhotoMode,
+    PlayerList, Gestures, // zusammen spielen
 }
 
 /// <summary>Mit welchen Zusatztasten eine Belegung gedrückt wird.</summary>
@@ -27,7 +29,7 @@ public static class KeyCodes
     public const int Space = 32, Escape = 4194305, Tab = 4194306, Backspace = 4194308, Enter = 4194309, KpEnter = 4194310, Insert = 4194311, Delete = 4194312,
         Home = 4194317, End = 4194318, Left = 4194319, Up = 4194320, Right = 4194321, Down = 4194322, PageUp = 4194323, PageDown = 4194324,
         Shift = 4194325, Ctrl = 4194326, Meta = 4194327, Alt = 4194328, CapsLock = 4194329, F1 = 4194332, F2 = 4194333, F3 = 4194334, F4 = 4194335, F5 = 4194336,
-        F6 = 4194337, F11 = 4194342, F12 = 4194343, F35 = 4194366,
+        F6 = 4194337, F7 = 4194338, F11 = 4194342, F12 = 4194343, F35 = 4194366,
         Menu = 4194370, KpMultiply = 4194433, KpDivide = 4194434, KpSubtract = 4194435, KpPeriod = 4194436, KpAdd = 4194437, Kp0 = 4194438, Kp9 = 4194447;
 
     public const int MouseLeft = 1, MouseRight = 2, MouseMiddle = 3, WheelUp = 4, WheelDown = 5, WheelLeft = 6, WheelRight = 7, MouseBack = 8, MouseForward = 9;
@@ -179,6 +181,9 @@ public static class KeyActions
         Add(GameAction.Fullscreen, Views, "Vollbild", KeyBind.Key(KeyCodes.F11), BindWhere.Everywhere);
         Add(GameAction.Screenshot, Views, "Bildschirmfoto", KeyBind.Key(KeyCodes.F12), BindWhere.Everywhere);
         Add(GameAction.BigScreenshot, Views, "Foto doppelt so groß", KeyBind.Key(KeyCodes.F12, BindMods.Ctrl), BindWhere.Everywhere);
+        Add(GameAction.PhotoMode, Views, "Fotomodus", KeyBind.Key(KeyCodes.F7), BindWhere.Moving, note: "Eine freie Kamera um dich herum; Esc beendet ihn.");
+        Add(GameAction.PlayerList, Views, "Spielerliste", KeyBind.Key('P'), BindWhere.Moving, held: true, note: "Zu sehen, solange du sie hältst.");
+        Add(GameAction.Gestures, Views, "Gesten", KeyBind.Key('J'), BindWhere.Moving, held: true, note: "Halten, mit der Maus auf eine Geste zeigen und loslassen.");
         return [.. list];
     }
 }

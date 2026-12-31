@@ -21,6 +21,9 @@ public static class Screenshots
 
     private static bool _busy;
 
+    /// <summary>Wird gerade ein Bild gemacht?</summary>
+    public static bool Busy => _busy;
+
     public static async void Take(Node from, bool doubled)
     {
         if (_busy) return;

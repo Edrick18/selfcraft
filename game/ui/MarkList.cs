@@ -14,6 +14,7 @@ public partial class MarkList : Control
 
     private List<(MapMark Mark, double Distance)> _rows = [];
     private int _under = -1;
+    private Dictionary<int, string> _groups = new(); // Marker einer Gruppe: wie sie heißt
 
     /// <summary>Links- und Rechtsklick auf eine Zeile.</summary>
     public event Action<MapMark>? Chosen, EditRequested;
@@ -27,8 +28,9 @@ public partial class MarkList : Control
     public void Fill(GameClient client, double x, double z, string search)
     {
         string wanted = search.Trim();
-        _rows = [.. client.Marks.Where(m => wanted.Length == 0 || m.Shown.Contains(wanted, StringComparison.CurrentCultureIgnoreCase))
+        _rows = [.. SharedMarks.All(client).Where(m => SharedMarks.Find(client, m.Id)?.Offer is null).Where(m => wanted.Length == 0 || m.Shown.Contains(wanted, StringComparison.CurrentCultureIgnoreCase))
             .Select(m => (m, Math.Sqrt((m.X + 0.5 - x) * (m.X + 0.5 - x) + (m.Z + 0.5 - z) * (m.Z + 0.5 - z)))).OrderBy(r => r.Item2)];
+        _groups = SharedMarks.Of(client).Where(s => s.Group is not null).ToDictionary(s => s.Mark.Id, s => s.Group!.Group);
         CustomMinimumSize = new Vector2(0, _rows.Count * RowHeight);
         QueueRedraw();
     }
@@ -65,7 +67,11 @@ public partial class MarkList : Control
             string far = $"{distance:0}";
             float width = font.GetStringSize(far, HorizontalAlignment.Left, -1, TextPx).X;
             DrawString(font, new Vector2(Size.X - width - 6, y + 20), far, HorizontalAlignment.Left, -1, TextPx, UiTheme.InkSoft);
-            DrawString(font, new Vector2(34, y + 20), Fit(font, m.Shown, Size.X - width - 50, TextPx), HorizontalAlignment.Left, -1, TextPx, UiTheme.Ink);
+            string name = Fit(font, m.Shown, Size.X - width - 50, TextPx);
+            DrawString(font, new Vector2(34, y + 20), name, HorizontalAlignment.Left, -1, TextPx, UiTheme.Ink);
+            if (m.Id >= 0 || !_groups.TryGetValue(m.Id, out string? group)) continue;
+            float after = 34 + font.GetStringSize(name, HorizontalAlignment.Left, -1, TextPx).X + 7; // die Gruppe, wenn dafür Platz ist
+            if (Size.X - width - 14 - after > 24) DrawString(font, new Vector2(after, y + 20), Fit(font, group, Size.X - width - 14 - after, TextPx - 2), HorizontalAlignment.Left, -1, TextPx - 2, UiTheme.InkSoft);
         }
     }
 

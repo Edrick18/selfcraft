@@ -144,12 +144,12 @@ public static class SurvivalTests
                 a.Respawn();
                 Assert.Eventually(() => !a.IsDead, Pump, "wiederbelebt");
                 Assert.Eventually(() => a.Inventory.Snapshot().Any(s => s.Id == BlockIds.Torch && s.Count == 7), Pump, "Fackeln wieder aufgesammelt");
-                Assert.Eventually(() => a.Entities.Count == 0, Pump, "nichts liegt mehr herum");
+                Assert.Eventually(() => a.Entities.Values.All(e => e.Kind != EntityKind.Item), Pump, "nichts liegt mehr herum"); // Schmetterlinge zählen nicht
 
                 // Wegwerfen und beim Neustart behalten.
                 a.SelectSlot(Array.FindIndex(a.Inventory.Snapshot(), s => s.Id == BlockIds.Torch));
                 a.Drop(wholeStack: true);
-                Assert.Eventually(() => server.EntityCount == 1, Pump, "Fackeln geworfen");
+                Assert.Eventually(() => a.Entities.Values.Any(e => e.Kind == EntityKind.Item), Pump, "Fackeln geworfen");
                 a.SendChat("/satt 321");
                 Assert.Eventually(() => a.Stats!.Satiety < 322, Pump, "Sättigung gesetzt");
             }
@@ -159,7 +159,7 @@ public static class SurvivalTests
             {
                 void Pump() => a.Poll(_ => { });
                 // Sie liegen noch da oder sind gleich wieder aufgesammelt (Anna steht daneben).
-                Assert.Eventually(() => server.EntityCount == 1 || a.Inventory.Snapshot().Any(s => s.Id == BlockIds.Torch && s.Count == 7), Pump,
+                Assert.Eventually(() => a.Entities.Values.Any(e => e.Kind == EntityKind.Item) || a.Inventory.Snapshot().Any(s => s.Id == BlockIds.Torch && s.Count == 7), Pump,
                     "geworfene Fackeln sind nach dem Neustart noch da");
                 Assert.Eventually(() => a.Stats is not null, Pump, "Lebenswerte nach Neustart");
                 Assert.True(a.Stats!.Satiety is > 300 and < 322, $"Sättigung gespeichert ({a.Stats.Satiety:0})");

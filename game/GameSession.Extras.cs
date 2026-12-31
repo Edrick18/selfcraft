@@ -30,7 +30,7 @@ public partial class GameSession
 
     /// <summary>Braucht gerade ein Fenster die Maus?</summary>
     private bool WindowOpen => _pause.Visible || _hud.DeathVisible || _inventory.IsOpen || _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _lexicon.IsOpen
-        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || WritingOpen || GunWindowsOpen || _macros.IsOpen;
+        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || WritingOpen || GunWindowsOpen || _macros.IsOpen || _photo.IsOpen || _gestures.IsOpen || _padActions.IsOpen;
 
     private void ConnectExtras()
     {
@@ -177,6 +177,8 @@ public partial class GameSession
         else if (KeyMap.Pressed(GameAction.BlockInfo, e)) GameSettings.LookInfoShown = !GameSettings.LookInfoShown;
         else if (KeyMap.Pressed(GameAction.Hints, e)) GameSettings.HintsShown = !GameSettings.HintsShown;
         else if (KeyMap.Pressed(GameAction.Macros, e)) OpenMacros();
+        else if (KeyMap.Pressed(GameAction.PhotoMode, e)) StartPhoto(); // GameSession.Photo.cs
+        else if (KeyMap.Pressed(GameAction.Gestures, e) && !_client.Spectator && _client.Sleeping is null) OpenGestures(); // GameSession.Together.cs
         else return false;
         return true;
     }
@@ -189,7 +191,7 @@ public partial class GameSession
         _hud.ShowTaken(pointing ? _client.Cursor : ItemStack.Empty, _player.Pointer);
         _hud.PlaceCross(_player.CrossAt);
 
-        bool bare = _bare && _loaded && !_hud.ChatOpen && !_hud.DeathVisible; // Chat und Tod sieht man auch dann
+        bool bare = (_bare || _photo.IsOpen) && _loaded && !_hud.ChatOpen && !_hud.DeathVisible; // Chat und Tod sieht man auch dann
         if (bare != _wasBare) _hud.Visible = !bare; // nur beim Wechsel: Der Probelauf blendet die Anzeige auch selbst aus
         _wasBare = bare;
         _mini.Away = _player.Bare = bare;
@@ -216,7 +218,7 @@ public partial class GameSession
     {
         if (!_loaded || !_player.ControlsActive || _client.Sleeping is not null) return "";
         var lines = new List<string>(3);
-        void Say(GameAction action, string what) => lines.Add($"{KeyTexts.Of(action)}: {Lang.Say(what)}");
+        void Say(GameAction action, string what) => lines.Add($"{KeyTexts.Of(action)}: {KeyTexts.OnPad(Lang.Say(what))}");
         ushort held = _client.Inventory.SelectedStack.Id;
         if (_player.TargetCreature is { } id && _client.Entities.TryGetValue(id, out var creature))
         {

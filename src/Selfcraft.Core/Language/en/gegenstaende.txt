@@ -2131,8 +2131,8 @@ Hackenblatt aus {0}
 	{0} hoe blade
 hackmesser
 	cleaver
-Hackmesser: beim Ausnehmen kommt im Schnitt die Hälfte mehr heraus; als Waffe schwach
-	Cleaver: butchering gives half as much again on average; weak as a weapon
+Hackmesser: beim Ausnehmen kommt im Schnitt die Hälfte mehr heraus, und zahmes Vieh ab der dritten Generation schlachtet es mit einem Hieb; als Waffe schwach
+	Cleaver: butchering gives half as much again on average, and it slaughters tame livestock from the third generation on with one blow; weak as a weapon
 Hakenpflug
 	Scratch plow
 # {0} material
@@ -2626,8 +2626,6 @@ Keine Vorlage gewählt
 	No pattern chosen
 keines gebraucht
 	none used
-keins
-	none
 Keramik
 	Ceramic
 Kerben schneiden
@@ -4584,8 +4582,6 @@ Stangen und Verschluss, die der Vorderschaft bewegt. Von der Fräsmaschine
 	Rods and bolt, moved by the forend. Made on the milling machine
 Stangenschaft
 	Pole stock
-stark
-	strong
 Stark, aber ungenau, und das Laden dauert. Auf der Waffenbank gebaut
 	Powerful but inaccurate, and it takes a while to load. Built at the gunsmith's bench
 starke Gerbbrühe

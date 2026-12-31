@@ -13,6 +13,14 @@ public sealed partial class GameServer
 {
     // ---------------- Nachrücken ----------------
 
+    /// <summary>Für den Probelauf: Rückt bei diesem Spieler etwas nach?</summary>
+    public bool RefillForTest(string name)
+    {
+        bool on = false;
+        RunOnTick(() => on = FindPlayer(name)?.Refill == true);
+        return on;
+    }
+
     /// <summary>
     /// Eine Nachricht behandeln. Geht dabei durch Benutzen der Stapel in der Hand aus (gebaut, gegessen, gesät, verschossen) oder zerbricht das Werkzeug
     /// darin, rückt aus den Taschen Ersatz nach. Nicht, wenn er das Ding nur woanders hingetan hat: angezogen, eingesteckt oder in die andere Hand genommen

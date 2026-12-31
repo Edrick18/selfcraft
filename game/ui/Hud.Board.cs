@@ -36,7 +36,7 @@ public partial class Hud
         yield return (nameof(_barColumn), _barColumn.GetGlobalRect());
         if (_chatInput.Visible) yield return (nameof(_chatInput), _chatInput.GetGlobalRect());
         foreach (var (line, _) in _chatLines)
-            if (line.Modulate.A > 0) yield return (line.Text, line.GetGlobalRect());
+            if (line.Visible && line.Modulate.A > 0) yield return (line.Text, line.GetGlobalRect());
         if (_lookAt.Visible) yield return (nameof(_lookAt), _lookAt.GetGlobalRect());
         if (_note is { Visible: true }) yield return (nameof(_note), _note.GetGlobalRect());
     }

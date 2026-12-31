@@ -97,6 +97,7 @@ public static class ContentPacks
         : MetalItems.Is(id) || Metalwork.Is(id) ? Of(ContentId.Ores)
         : Animals.AnimalIds.IsItem(id) || Animals.AnimalIds.IsBlock(id) ? Of(ContentId.Animals)
         : Graves.Is(id) ? Of(ContentId.Masonry)
+        : Riding.Curbs.IsItem(id) ? Of(ContentId.Riding)
         : null;
 
     // ---------------- Sammeln ----------------

@@ -134,6 +134,7 @@ public sealed partial class PlayerModel
         var z = -front;
         shoulder.Basis = new Basis(y.Cross(z), y, z);
         _elbows[elbow].Rotation = new Vector3(MathF.Acos(Math.Clamp(upper.Dot(fore), -1, 1)), 0, 0);
+        _gripped[elbow] = true;
     }
 
     /// <summary>Hängt an dieser Schulter außer dem Arm etwas Sichtbares?</summary>
@@ -150,11 +151,14 @@ public sealed partial class PlayerModel
         ShoulderRight.AddChild(_elbows[0]);
         ShoulderLeft.AddChild(_elbows[1]);
         foreach (var e in _elbows) e.Position = new Vector3(0, -UpperArm, 0);
+        _trunk.AddChild(_neck); // PlayerModel.Gestures.cs
+        _neck.Position = new Vector3(0, NeckAt, 0);
     }
 
     /// <summary>Die Arme mit oder ohne Ellbogen bauen.</summary>
     private void BendArms(bool bent)
     {
+        bent |= _waves; // PlayerModel.Gestures.cs
         if (_bent == bent) return;
         _bent = bent;
         Apply(Look);
@@ -167,6 +171,7 @@ public sealed partial class PlayerModel
     private void Place(Cuboid part)
     {
         if (_headless && part.Bone == Bone.Body && (part.Min.Y + part.Max.Y) / 2 > ChestFrom) return;
+        if (OnHead(part)) { Piece(part with { Min = part.Min - _neck.Position, Max = part.Max - _neck.Position }, _neck); return; } // PlayerModel.Gestures.cs
         if (!_bent || part.Bone is not (Bone.ShoulderRight or Bone.ShoulderLeft)) { Piece(part, _bones[(int)part.Bone]); return; }
         var elbow = _elbows[part.Bone == Bone.ShoulderRight ? 0 : 1];
         const float overlap = 0.045f;

@@ -17,7 +17,7 @@ namespace Selfcraft.Game;
 /// </summary>
 public partial class Probe
 {
-    private const int WorldVisits = 6, Settled = 2;
+    private const int WorldVisits = 6, Settled = 3;
 
     private sealed record WorldHold(double Private, double Working, double Heap, double Committed, double Engine, double Video, double Objects, double Resources, int Threads, int Handles);
 
@@ -72,6 +72,8 @@ public partial class Probe
     {
         string folder = Path.Combine(Main.SavesDirectory, "speicher");
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        // Modelle und Bilder aller Gegenstände entstehen im Hintergrund und bleiben; ohne sie sähe das Füllen über mehrere Besuche wie ein Leck aus
+        await Task.Run(Selfcraft.Core.Meshing.BodyIcons.Prepare);
         var held = new List<WorldHold> { HoldNow() };
         Tell(0, held[0]);
         for (int round = 1; round <= WorldVisits; round++)
@@ -86,6 +88,7 @@ public partial class Probe
             await Seconds(1.5);
             var now = HoldNow();
             held.Add(now);
+            if (round == Settled) _staticSizes = StaticSizes();
             Tell(round, now);
             var alive = refs.Where(r => r.Ref.IsAlive).Select(r => r.Name).ToArray();
             var lone = LoneNodes();
@@ -95,6 +98,7 @@ public partial class Probe
             ShowHolders([.. refs.Select(r => r.Ref.Target)]);
             break;
         }
+        TellGrowth();
         // die ersten Besuche füllen Zwischenspeicher, die bleiben sollen; danach darf nichts mehr dazukommen
         if (held.Count == WorldVisits + 1)
         {
@@ -133,6 +137,81 @@ public partial class Probe
         return list;
     }
 
+    private Dictionary<string, long>? _staticSizes;
+
+    /// <summary>Welche statischen Felder seit dem Einschwingen gewachsen sind: Bei einem Wachstum ohne verlorene Sitzung liegt es in einem Zwischenspeicher.</summary>
+    private void TellGrowth()
+    {
+        if (_staticSizes is not { } before) return;
+        var now = StaticSizes();
+        const double mega = 1048576;
+        Note($"In statischen Feldern: {before.Values.Sum() / mega:0} MB nach Besuch {Settled}, {now.Values.Sum() / mega:0} MB jetzt");
+        foreach (var (name, size) in now.OrderByDescending(e => e.Value - before.GetValueOrDefault(e.Key)).Take(12))
+            Note($"  {name}: {before.GetValueOrDefault(name) / mega:0.0} → {size / mega:0.0} MB");
+    }
+
+    /// <summary>Ungefähre Größe dessen, was jedes statische Feld hält; was zwei erreichen, zählt beim ersten.</summary>
+    private static Dictionary<string, long> StaticSizes()
+    {
+        var sizes = new Dictionary<string, long>();
+        var fields = new Dictionary<Type, (FieldInfo[] Refs, int Bytes)>();
+        var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        var queue = new Queue<object>();
+        void Look(object? o)
+        {
+            if (o is null or MemberInfo or Assembly or Module or WeakReference or System.Threading.Thread || o is not ValueType && !seen.Add(o)) return;
+            queue.Enqueue(o);
+        }
+        foreach (var type in typeof(Main).Assembly.GetTypes().Concat(typeof(Selfcraft.Core.World.ChunkMap).Assembly.GetTypes()))
+            if (!type.ContainsGenericParameters && !type.FullName!.Contains(nameof(Probe)))
+                foreach (var f in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    if (f.IsLiteral || f.FieldType.IsPrimitive || f.FieldType.IsEnum || f.FieldType.IsPointer) continue;
+                    Look(f.GetValue(null));
+                    long size = 0;
+                    while (queue.Count > 0)
+                    {
+                        var o = queue.Dequeue();
+                        if (o is string text) size += 22 + text.Length * 2;
+                        else if (o is Array array)
+                        {
+                            var e = o.GetType().GetElementType()!;
+                            bool plain = Flat(e);
+                            size += 24 + array.LongLength * (e.IsValueType ? SizeOf(e) : 8);
+                            if (!plain) foreach (var one in array) Look(one);
+                        }
+                        else
+                        {
+                            var (refs, bytes) = Of(o.GetType());
+                            if (o is not ValueType) size += 16 + bytes;
+                            foreach (var r in refs) Look(r.GetValue(o));
+                        }
+                    }
+                    if (size > 0) sizes[$"{type.Name}.{f.Name}"] = sizes.GetValueOrDefault($"{type.Name}.{f.Name}") + size;
+                }
+        return sizes;
+
+        (FieldInfo[] Refs, int Bytes) Of(Type type)
+        {
+            if (fields.TryGetValue(type, out var known)) return known;
+            var list = new List<FieldInfo>();
+            int bytes = 0;
+            for (var t = type; t is not null && t != typeof(object); t = t.BaseType)
+                foreach (var f in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    bytes += f.FieldType.IsValueType ? SizeOf(f.FieldType) : 8;
+                    if (!Flat(f.FieldType)) list.Add(f);
+                }
+            return fields[type] = ([.. list], bytes);
+        }
+
+        bool Flat(Type t) => t.IsPrimitive || t.IsEnum || t.IsPointer || t.IsByRefLike || t.IsValueType && Of(t).Refs.Length == 0;
+
+        int SizeOf(Type t) => t.IsEnum ? SizeOf(Enum.GetUnderlyingType(t)) : !t.IsPrimitive ? t.IsPointer || t.IsByRefLike ? 8 : Of(t).Bytes
+            : t == typeof(byte) || t == typeof(sbyte) || t == typeof(bool) ? 1 : t == typeof(short) || t == typeof(ushort) || t == typeof(char) ? 2
+            : t == typeof(int) || t == typeof(uint) || t == typeof(float) ? 4 : 8;
+    }
+
     private static string CountByType(IEnumerable<Node> nodes) =>
         string.Join(", ", nodes.GroupBy(n => n.GetType().Name).OrderByDescending(g => g.Count()).Select(g => $"{g.Count()} {g.Key}"));
 
@@ -155,6 +234,8 @@ public partial class Probe
             Look(o, steps.Count - 1, "");
         }
         foreach (var node in LoneNodes()) Begin(node, "loser Knoten");
+        foreach (var node in GetTree().Root.FindChildren("*", "", true, false))
+            if (node is not Probe) Begin(node, $"Knoten {node.GetPath()}");
         foreach (var type in typeof(Main).Assembly.GetTypes().Concat(typeof(Selfcraft.Core.World.ChunkMap).Assembly.GetTypes()))
             if (!type.ContainsGenericParameters && !type.FullName!.Contains(nameof(Probe)))
                 foreach (var f in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -162,7 +243,7 @@ public partial class Probe
 
         var watch = Stopwatch.StartNew();
         int found = 0;
-        while (found < 4 && queue.Count > 0 && watch.Elapsed.TotalSeconds < 30)
+        while (found < 4 && queue.Count > 0 && watch.Elapsed.TotalSeconds < 60)
         {
             var (o, from, via) = queue.Dequeue();
             var type = o.GetType();
@@ -184,7 +265,7 @@ public partial class Probe
             else
                 foreach (var f in FieldsOf(type)) Look(f.GetValue(o), here, f.Name);
         }
-        if (found == 0) Note("  gehalten von: kein Weg gefunden (vielleicht eine laufende Aufgabe oder ein Signal)");
+        if (found == 0) Note($"  gehalten von: kein Weg gefunden (vielleicht eine laufende Aufgabe oder ein Signal), {seen.Count} Gegenstände in {watch.Elapsed.TotalSeconds:0.0} s{(queue.Count > 0 ? ", nicht alle" : "")}");
 
         FieldInfo[] FieldsOf(Type type)
         {

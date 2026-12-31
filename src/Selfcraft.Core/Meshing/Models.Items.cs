@@ -60,18 +60,21 @@ public static partial class Models
         if (WoodVariants.Of(itemId) is var wood and > 0) // dieselbe Form wie in Eiche, mit den Kacheln des Holzes
         {
             m = Relayered(Item(WoodVariants.Oak(itemId)), l => WoodVariants.Tile(l, wood));
+            m.Trim();
             lock (Lock) ItemCache[itemId] = m;
             return m;
         }
         if (Clays.Of(itemId) is var style and > 0) // farbige Keramik ebenso
         {
             m = Relayered(Item(Clays.Base(itemId)), l => WareTiles.Clay(l, style));
+            m.Trim();
             lock (Lock) ItemCache[itemId] = m;
             return m;
         }
         if (HiveLooks.Form(itemId) is { } hive) // Rähmchen und Beuten nach ihrem Zustand
         {
             Emit(m, Separate(hive), -0.5f, -0.5f, -0.5f, 1, 0);
+            m.Trim();
             lock (Lock) ItemCache[itemId] = m;
             return m;
         }
@@ -158,6 +161,7 @@ public static partial class Models
                 else Extrude(m, ItemRegistry.Exists(itemId) ? ItemRegistry.Get(itemId).Tile : 0);
                 break;
         }
+        m.Trim();
         lock (Lock) ItemCache[itemId] = m;
         return m;
     }

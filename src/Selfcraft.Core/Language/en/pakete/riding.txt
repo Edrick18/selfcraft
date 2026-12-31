@@ -38,6 +38,8 @@ Das Tier ist in der Falle verendet.
 	The animal has died in the trap.
 Das trägt es schon.
 	It is already wearing that.
+Das Zaumzeug mit Kandare kommt an dieselbe Stelle wie das einfache.
+	The curb bridle goes in the same place as the plain one.
 Dein Reittier findet keinen Platz bei dir.
 	Your mount finds no room next to you.
 Dein Reittier ist zu weit weg und hört dich nicht.
@@ -68,6 +70,8 @@ Eine Eisenlaterne in der Hand hängst du mit Rechtsklick an den Hals des Tiers: 
 	With an iron lantern in your hand, right-click to hang it around the animal's neck: it lights your way, and monsters shy from it.
 Eine zerbrochene Korbfalle gibt beim Abbauen noch ein paar Schilfhalme.
 	Breaking down a wrecked basket trap still yields a few reed stalks.
+Einmal ~forward~ genügt: Das Tier trabt weiter, auch wenn du die Taste loslässt. Ein Druck auf ~sprint~ lässt es galoppieren, der nächste wieder traben.
+	Pressing ~forward~ once is enough: The animal keeps trotting even when you release the key. Pressing ~sprint~ makes it gallop, pressing it again makes it trot.
 Es hat sich an dich gewöhnt: Jetzt ist es zahm.
 	It has grown used to you: now it is tame.
 Es liegt verletzt am Boden. Erst verbinden, dann reiten.
@@ -97,6 +101,8 @@ Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit
 # {0} Mounts.BreaksAverage
 Jeder Tag zählt nur einmal. Nach etwa {0} Tagen ist es zahm und gehorcht dir.
 	Each day counts only once. After about {0} days it is tame and obeys you.
+Kandare für lange Ritte
+	Curb bit for long rides
 Kastenfalle
 	Crate trap
 # {0} Prey[state - FullFrom].Name
@@ -104,8 +110,6 @@ Kastenfalle ({0})
 	Crate trap ({0})
 Kein Tier hört darauf: Dafür braucht dein Reittier dein Medaillon.
 	No animal answers: for that your mount needs to wear your medallion.
-Knochenflöte
-	Bone flute
 Korbfalle
 	Basket trap
 # {0} Prey[state - FullFrom].Name
@@ -175,6 +179,10 @@ Waschbärjunges
 	Raccoon kit
 Wasserreh
 	Water deer
+Zaumzeug für lange Ritte: einmal vorwärts, und das Tier läuft weiter, bis du bremst. Legt man mit Rechtsklick auf ein Reittier
+	Bridle for long rides: forward once, and the animal keeps going until you rein it in. Put on a mount with a right-click
+Zaumzeug mit Kandare
+	Curb bridle
 Zerbrochene Kastenfalle
 	Wrecked crate trap
 Zerbrochene Korbfalle
@@ -185,6 +193,8 @@ Zum Reiten braucht es Sattel und Zaumzeug.
 	Riding takes a saddle and a bridle.
 Zähmen
 	Taming
+~back~ bremst es bis zum Stand. Zurück geht es erst, wenn du die Taste danach noch einmal drückst.
+	~back~ slows it to a halt. It only goes backward when you press the key again afterward.
 ~jump~ setzt über einen Block, Stufen von einem Block nimmt es im Gang, durchs Wasser schwimmt es.
 	~jump~ clears a block, it takes one-block steps at a walk and swims through water.
 # {0} Mounts.Load

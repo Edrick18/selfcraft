@@ -50,6 +50,7 @@ public static partial class GameSettings
         foreach (var option in GameOptions.All)
             if (option.Tab == tab && option != GameOptions.Language) Set(option, option.Default);
         if (tab == OptionTab.Keys) ResetBindings();
+        if (tab == OptionTab.Sound) OutputDevice = ""; // GameSettings.Comfort.cs
     }
 
     /// <summary>Eine Qualitätsstufe auf einmal einstellen.</summary>
@@ -65,6 +66,7 @@ public static partial class GameSettings
         _binds = new KeyBindings();
         _macros = [];
         KeyTexts.Use(_binds);
+        KeyTexts.Use(_padBinds = new PadBindings());
         Version++;
     }
 

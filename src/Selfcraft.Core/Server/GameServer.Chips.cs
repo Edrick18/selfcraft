@@ -177,6 +177,7 @@ public sealed partial class GameServer
             c.Slots[Soldering.BoardSlot] = new ItemStack(ItemIds.ControlBoard, 1);
             c.Slots[Soldering.ChipSlot] = ItemStack.Empty;
             c.Solder = null;
+            CountMade(s, c.Slots[Soldering.BoardSlot]); // GameServer.Record.cs
             _pressing.Remove(s.Id);
             EmitSound(Sound.SwitchClick, m.Pos.Center, 1, 1.2f);
         }

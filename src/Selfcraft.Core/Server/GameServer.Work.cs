@@ -222,6 +222,7 @@ public sealed partial class GameServer
                 // Ton, der schon aus der Hand war und übrig ist (etwa weggenommene Würfel), kommt in ganzen Klumpen zurück
                 int spare = Workpieces.IsClay(w.Kind) ? w.ClayVoxels / Workpieces.VoxelsPerClay : 0;
                 RemoveWork(at);
+                CountMade(s, output); // GameServer.Record.cs
                 GiveOrDrop(s, output, at.Center, send: false);
                 if (spare > 0) GiveOrDrop(s, new ItemStack(Workpieces.Material(w.Kind), spare), at.Center, send: false);
                 SendInventory(s);
