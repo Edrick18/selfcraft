@@ -38,15 +38,15 @@ public static partial class Lexicon
                 LexiconPart.Heading("Die Ruten"),
                 LexiconPart.Table([
                     "Rute|Schnur|hält|holt ein|besonders",
-                    .. Angling.Rods.Select(r => $"{r.Name}|{r.Line:0} Blöcke|{RodHolds(r)}|{RodReels(r)}|{RodSpecial(r)}")]),
+                    .. Angling.AllRods.Select(r => $"{r.Name}|{r.Line:0} Blöcke|{RodHolds(r)}|{RodReels(r)}|{RodSpecial(r)}")]),
                 LexiconPart.List(
-                    $"Mit Bremse ({braked.Name}, {ledger.Name}) läuft die Schnur von selbst ab, wenn der Fisch zu stark zieht. Die Rolle surrt, die Spule dreht rückwärts, und er gewinnt Strecke.",
+                    $"Mit Bremse ({string.Join(", ", Angling.AllRods.Where(r => r.Brake > 0).Select(r => r.Name))}) läuft die Schnur von selbst ab, wenn der Fisch zu stark zieht. Die Rolle surrt, die Spule dreht rückwärts, und er gewinnt Strecke.",
                     "Lass die Rolle dann laufen und hol erst ein, wenn sie still ist. Kurbelst du gegen einen viel zu starken Fisch weiter, scheuert die Schnur durch.",
                     "Ist alle Schnur draußen, hilft auch die Bremse nicht mehr."),
                 LexiconPart.Heading("Mit dem Blinker"),
                 LexiconPart.List(
                     "Ein Blinker ist ein Kunstköder aus blankem Metall. Er liegt wie ein Köder in der Nebenhand, wird aber nicht gefressen und kommt beim Einholen zurück.",
-                    $"Er braucht eine Rute mit Ringen: {string.Join(" oder ", Angling.Rods.Where(r => r.Spins).Select(r => r.Name))}. Am {first.Name} sitzt die Schnur fest an der Spitze, dort geht er nicht.",
+                    $"Er braucht eine Rute mit Ringen: {string.Join(" oder ", Angling.AllRods.Where(r => r.Spins).Select(r => r.Name))}. Am {first.Name} sitzt die Schnur fest an der Spitze, dort geht er nicht.",
                     "Er lockt nur, solange er sich bewegt. Hol ihn in Zügen ein: kurz halten, kurz loslassen. Im Wasser siehst du ihn blitzen und den Fisch dahinter.",
                     "Kurbelst du ohne Pause, holt der Fisch ihn nicht ein. Lässt du ihn liegen, verliert der Fisch das Interesse.",
                     "Der Biss kommt hart und ohne Zupfen, meist wenn du innehältst. Klick dann sofort rechts.",
@@ -77,10 +77,10 @@ public static partial class Lexicon
                     "Wo Krebse leben, sitzt manchmal einer darin, mit Fleisch als Köder öfter.",
                     "Große Fische passen nicht durch die Öffnung. In Pfützen bleibt sie leer.",
                     "Ob etwas darin ist, siehst du durch die Ruten. Rechtsklick holt den Fang heraus, danach mit leerer Hand den Köder."),
-                LexiconPart.Recipes([.. Angling.Rods.Select(r => r.Item), ItemIds.CopperSpinner, ItemIds.BronzeSpinner, BlockIds.FishTrap]),
+                LexiconPart.Recipes([.. Angling.AllRods.Select(r => r.Item), ItemIds.CopperSpinner, ItemIds.BronzeSpinner, BlockIds.FishTrap]),
                 LexiconPart.See("guide:fische", "guide:wasserwelt", "guide:boote", "guide:jagd", "guide:vorraete"),
             ],
-            [.. Angling.Rods.Select(r => r.Item), ItemIds.Worm, ItemIds.CopperSpinner, ItemIds.BronzeSpinner, BlockIds.FishTrap]);
+            [.. Angling.AllRods.Select(r => r.Item), ItemIds.Worm, ItemIds.CopperSpinner, ItemIds.BronzeSpinner, BlockIds.FishTrap]);
     }
 
     private static string BaitName(BaitKind kind) => kind switch
@@ -91,11 +91,13 @@ public static partial class Lexicon
 
     private static string RodHolds(RodDef r) => r.Strength switch { < 2.5 => "wenig", < 3.5 => "mehr", < 5 => "viel", _ => "sehr viel" };
 
-    private static string RodReels(RodDef r) => r.Reel switch { < 1.8 => "langsam", < 2.2 => "zügig", _ => "schnell" };
+    private static string RodReels(RodDef r) => r.Reel switch { < 1.8 => "langsam", < 2.3 => "zügig", < 4 => "schnell", _ => "sehr schnell" };
 
     private static string RodSpecial(RodDef r) => r switch
     {
         { Ground: true } => "Bremse, Senkblei, Glöckchen",
+        { Look: RodLook.Pole } => "steif, hebt schnell, kein Blinker",
+        { Look: RodLook.Power } => "Bremse, Blinker, Motor an der Rolle",
         { Brake: > 0 } => "Bremse, Blinker",
         { Rings: true } => "Blinker",
         _ => "schnell gebaut",

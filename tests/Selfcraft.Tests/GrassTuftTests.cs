@@ -72,7 +72,7 @@ public static class GrassTuftTests
             Assert.True(upright.SetEquals(away[place].Select(v => Face(far, v))), $"dieselben Flächen bei {place}");
         }
 
-        static bool Upright(MeshData m, int v) => m.Positions[v * 3 + 4] - m.Positions[v * 3 + 1] > 0.05f;
+        static bool Upright(MeshData m, int v) => m.Positions[v * 3 + 4] - m.Positions[v * 3 + 1] > 0.02f; // der oberste Streifen ist bei manchen nur zwei Bildpunkte hoch und dazu geneigt
     }
 
     /// <summary>

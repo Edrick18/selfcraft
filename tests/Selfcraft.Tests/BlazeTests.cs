@@ -77,6 +77,8 @@ public static class BlazeTests
             "Regentonne", // voll Wasser
             "Walkmühle", // wie die übrigen Maschinen an der Welle
             "Massagebett", "Luftmatratze", "Biwakzelt", "Leuchtfarbe", // wie die übrigen Betten ab Strom; die Farbe fällt mit ihrer Wand
+            "Beschlagene Truhe", "Thermometer", // Eisen ringsum; eine Handbreit Holz an der Wand
+            "Tragekiepe", "Botentasche", "Reisetasche", "Werkzeugtasche", // wie die übrigen Taschen: Was darin liegt, geht nicht verloren
             // Freizeit: Feuerwerk geht an der Lunte los, nicht im Grasbrand; das Windspiel hängt frei unter seiner Decke
             "Kugelrakete,", "Ringrakete,", "Palmenrakete,", "Trauerweide,", "Doppelkugel,", "Knisterrakete,", "Feuerfontäne,", "Römisches Licht,", "Feuerrad", "Böller", "Feuerwerksbatterie", "Zündschnur", "Windspiel",
         ];

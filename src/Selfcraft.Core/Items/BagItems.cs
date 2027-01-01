@@ -4,7 +4,7 @@ namespace Selfcraft.Core.Items;
 
 public static partial class ItemIds
 {
-    /// <summary>Taschen und Rucksäcke in der Reihenfolge von <see cref="Bags.All"/>.</summary>
+    /// <summary>Taschen und Rucksäcke in der Reihenfolge von <see cref="Bags.Old"/>.</summary>
     public const ushort Basket = BagItemsFrom, HidePouch = BagItemsFrom + 1, LinenBag = BagItemsFrom + 2, Backpack = BagItemsFrom + 3, SturdyBackpack = BagItemsFrom + 4,
         OreBag = BagItemsFrom + 5, Quiver = BagItemsFrom + 6, ToolBelt = BagItemsFrom + 7, HerbBag = BagItemsFrom + 8, PackFrame = BagItemsFrom + 9, SyntheticPack = BagItemsFrom + 10,
         SturdyOreBag = BagItemsFrom + 11;
@@ -19,11 +19,11 @@ public static partial class ItemIds
 public static class BagItems
 {
     /// <summary>Alle Gegenstände der Gruppe. Neues nur hinten anfügen.</summary>
-    public static readonly ushort[] Ids = [.. Bags.All.Select(b => b.Id), ItemIds.ReedStalk, ItemIds.SyntheticFiber];
+    public static readonly ushort[] Ids = [.. Bags.Old.Select(b => b.Id), ItemIds.ReedStalk, ItemIds.SyntheticFiber];
 
     public static IEnumerable<ItemDef> Defs() =>
     [
-        .. Bags.All.Select(b => new ItemDef(b.Id, b.Key, b.Name, Modern.IconTile(b.Id))),
+        .. Bags.Old.Select(b => new ItemDef(b.Id, b.Key, b.Name, Modern.IconTile(b.Id))),
         new(ItemIds.ReedStalk, "reed_stalk", "Schilfhalm", Modern.IconTile(ItemIds.ReedStalk)),
         new(ItemIds.SyntheticFiber, "synthetic_fiber", "Kunstfaser", Modern.IconTile(ItemIds.SyntheticFiber)),
     ];

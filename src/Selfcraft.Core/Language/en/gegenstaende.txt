@@ -668,6 +668,8 @@ Bolzenrinne ziehen
 	Carve the bolt groove
 bone
 	=
+Botentasche
+	Courier bag
 Branntkalk
 	Quicklime
 Branntkalk und Sand, oder Mörtel und Sand: heller, matter Putz. Mit Farbe in der Hand streicht ein Rechtsklick ihn um. Lässt sich meißeln
@@ -2787,12 +2789,6 @@ Kochtopf mit Heilkräutertee
 # {0} MealNames[i]
 Kochtopf mit {0}
 	Cooking pot with {0}
-# {0} MeadowItems.TeaName(TeaIn(meal)), {1} Servings(meal), {2} fresh
-Kochtopf mit {0} ({1} Portionen, {2}; mit dem leeren Tonbecher schöpfen)
-	Cooking pot with {0} ({1} {1?serving|servings}, {2}; ladle out with the empty clay cup)
-# {0} MeadowItems.TeaName(TeaIn(meal)), {1} Servings(meal)
-Kochtopf mit {0} ({1} Portionen; mit dem leeren Tonbecher schöpfen)
-	Cooking pot with {0} ({1} {1?serving|servings}; ladle out with the empty clay cup)
 Kohl abbauen (wild oder vom Acker); auf dem Acker säen, reif nach etwa 14 Tagen
 	Harvest cabbage (wild or from the field); sow on farmland, ripe after about 14 days
 Kohl in Lake vergoren. Hält ein halbes Jahr und bringt Gemüse durch den Winter
@@ -3961,6 +3957,8 @@ Reifes Süßholz ernten (9 bis 13), kurz vor reif 2 bis 4; warm (18 bis 36 °C),
 	Harvest ripe licorice (9 to 13), 2 to 4 shortly before it is ripe; warm (18 to 36 °C), rather dry; not edible, but a healing herb for tea
 Reisbrot
 	Rice bread
+Reisetasche
+	Travel bag
 Reisgarbe
 	Rice sheaf
 Reismehl
@@ -4902,6 +4900,8 @@ Totes Korallenstück
 	Dead coral piece
 Tragegestell
 	Pack frame
+Tragekiepe
+	Pack basket
 Trauben
 	Grapes
 Traubeneis
@@ -5255,6 +5255,8 @@ werden daraus {0} {1}
 	makes {0} {1}
 Werkzeug und Rüstung
 	Tools and armor
+Werkzeugtasche
+	Tool bag
 Wie Brot in der Nachhitze backen; danach aufs Brotbrett legen und mit dem Messer in vier Stücke schneiden.
 	Bake like bread in the remaining heat; then lay it on the breadboard and cut it into four pieces with the knife.
 # {0} Baking.FilletsPerSpot
@@ -5891,6 +5893,12 @@ Zündhütchen
 # {0} vessel, {1} DishName(meal), {2} left, {3} n.Satiety:0, {4} parts + tail
 {0} mit {1} ({2} Portionen, je +{3} Sättigung: {4})
 	{0} with {1} ({2} servings, +{3} satiety each: {4})
+# {0} Content.Cookware.Of(meal)?.Name ?? "Kochtopf", {1} MeadowItems.TeaName(TeaIn(meal)), {2} Servings(meal), {3} fresh
+{0} mit {1} ({2} Portionen, {3}; mit dem leeren Tonbecher schöpfen)
+	{0} with {1} ({2} {2?serving|servings}, {3}; ladle out with the empty clay cup)
+# {0} Content.Cookware.Of(meal)?.Name ?? "Kochtopf", {1} MeadowItems.TeaName(TeaIn(meal)), {2} Servings(meal)
+{0} mit {1} ({2} Portionen; mit dem leeren Tonbecher schöpfen)
+	{0} with {1} ({2} {2?serving|servings}; ladle out with the empty clay cup)
 # {0} head, {1} string.Join(", ", names.Take(names.Count - 1)), {2} names[^1]
 {0} mit {1} und {2}
 	{0} with {1} and {2}

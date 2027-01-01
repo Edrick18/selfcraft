@@ -69,14 +69,14 @@ public sealed class MeshData
     public bool IsEmpty => Indices.Count == 0;
 
     /// <summary>
-    /// Trennt das Glas (<see cref="Glazing.IsGlassTile"/>) vom Rest: Es wird durchsichtig gezeichnet, nach allem anderen und mit eigenem
+    /// Trennt Glas und Kristall (<see cref="Glazing.IsClearTile"/>) vom Rest: Es wird durchsichtig gezeichnet, nach allem anderen und mit eigenem
     /// Material. Ohne Glas kommt dasselbe Netz zurück. Jede Fläche hat ihre eigenen Ecken, darum entscheidet die erste Ecke des Dreiecks.
     /// </summary>
     public (MeshData Solid, MeshData Glass) SplitGlass()
     {
         bool any = false;
         foreach (float layer in Layers)
-            if (Glazing.IsGlassTile((int)layer)) { any = true; break; }
+            if (Glazing.IsClearTile((int)layer)) { any = true; break; }
         return any ? (Part(glass: false), Part(glass: true)) : (this, new MeshData());
     }
 
@@ -86,7 +86,7 @@ public sealed class MeshData
         var at = new int[VertexCount];
         for (int i = 0; i < at.Length; i++)
         {
-            if (Glazing.IsGlassTile((int)Layers[i]) != glass) { at[i] = -1; continue; }
+            if (Glazing.IsClearTile((int)Layers[i]) != glass) { at[i] = -1; continue; }
             int n = at[i] = part.VertexCount;
             for (int k = 0; k < 3; k++) { part.Positions.Add(Positions[i * 3 + k]); part.Normals.Add(Normals[i * 3 + k]); }
             part.Uvs.Add(Uvs[i * 2]);
@@ -251,7 +251,7 @@ public static partial class ChunkMesher
                             continue;
                         }
                         if (far && def.Material == BlockMaterial.Leaves && BlockRegistry.Get(blocks[next]).Material == BlockMaterial.Leaves) continue;
-                        AddFace(opaque, region, x, y, z, f, def, liquidTop: false, pos: pos, climate: climate);
+                        AddFace(opaque, region, x, y, z, f, def, liquidTop: false, pos: pos, climate: climate, far: far);
                     }
                     if (sides is null && def.Material == BlockMaterial.Leaves) AddLeafTufts(opaque, region, x, y, z, def, pos, far);
                     if (sides is null && !far && Content.TrophyIds.IsHay(def.Id)) AddHayDressing(opaque, region, x, y, z, def.Id, pos); // Paket Deko
@@ -271,8 +271,12 @@ public static partial class ChunkMesher
                     float flow = FlowCode(blocks, x, y, z, id, covered);
                     bool river = !covered && RiverCorners(blocks, x, y, z, id, stream);
                     if (!far && BlockIds.RiverWater <= id && id < BlockIds.RiverWaterEnd) AddRiverEdge(opaque, region, x, y, z, id, pos); // Wurzeln am Ufer
-                    bool falling = covered || BlockRegistry.IsFlowingWater(id);
+                    bool falling = covered || BlockRegistry.IsFlowingWater(id) || Streams.Is(id);
+                    // Der Fuß eines Falls schäumt: unten an seinen Seiten, wo kein fallendes Wasser mehr folgt, und auf der Fläche, in die er stürzt
+                    ushort under = blocks[I(x, y - 1, z)];
+                    bool foot = covered && !(BlockRegistry.IsLiquid(under) && !BlockRegistry.IsStillWater(under) && !Streams.Is(under));
                     bool tidal = !tides.Still && !river && IsTidal(blocks, x, y, z, id, pos.Y * S + y);
+                    bool splash = !covered && !river && !tidal && (tops.Item1 >= 1 || tops.Item2 >= 1 || tops.Item3 >= 1 || tops.Item4 >= 1);
                     for (int f = 0; f < 6; f++)
                     {
                         var face = Faces[f];
@@ -288,6 +292,15 @@ public static partial class ChunkMesher
                         // Grafik-Plan, Teil 3: Strömung statt Jahreszeit-Färbung (Wasser färbt sich nicht)
                         float code = face.Ny > 0 ? flow : face.Ny == 0 && falling ? FlowFalling : 0;
                         for (int i = first; i < liquid.VertexCount; i++) liquid.Tints[i] = code;
+                        if (foot && face.Ny == 0 && falling)
+                            for (int c = 0; c < 4; c++)
+                                if (face.Corners[c * 3 + 1] == 0) liquid.Tints[first + c] = FlowFalling + 1;
+                        if (splash && face.Ny > 0)
+                            for (int c = 0; c < 4; c++)
+                                (liquid.Tints[first + c], liquid.Shades[first + c]) = (SplashCode + code, (face.Corners[c * 3], face.Corners[c * 3 + 2]) switch
+                                {
+                                    (0, 0) => tops.Item1, (0, _) => tops.Item2, (_, 0) => tops.Item3, _ => tops.Item4,
+                                } >= 1 ? 1 : 0);
                         if (river && face.Ny > 0)
                             for (int c = 0; c < 4; c++)
                                 (liquid.Tints[first + c], liquid.Shades[first + c]) = stream[face.Corners[c * 3] * 2 + face.Corners[c * 3 + 2]];
@@ -445,7 +458,7 @@ public static partial class ChunkMesher
     public const float FernMinHeight = 0.75f, FernMaxHeight = 1.15f, FernReach = 0.7f;
 
     /// <summary>Teil 15: Halme über der Kante eines Grasblocks: wie weit sie herabhängen und hinausragen (Anteil eines Blocks), Wind am freien Rand.</summary>
-    public const float FringeMinLength = 0.2f, FringeMaxLength = 0.34f, FringeOut = 0.1f, FringeWind = 0.3f;
+    public const float FringeMinLength = 0.24f, FringeMaxLength = 0.44f, FringeOut = 0.11f, FringeWind = 0.3f;
 
     /// <summary>
     /// Grafik-Plan, Teil 15: An jeder offenen Seite eines Grasblocks, dessen Oberseite frei liegt, hängt ein schmaler Streifen Halme
@@ -480,8 +493,8 @@ public static partial class ChunkMesher
                         cx - tx + nx * outward, botY, cz - tz + nz * outward,
                         cx + tx + nx * outward, botY, cz + tz + nz * outward,
                         cx + tx + nx * inset, topY, cz + tz + nz * inset], uv,
-                // Teil 37: Licht wie die Seite darunter (vorher schräg nach oben, 0,5 | 0,87, so leuchteten die Büschel hell wie Stempel)
-                nx * 0.9f, 0.44f, nz * 0.9f, BlockRegistry.TileGrassFringe, true, 0.8f, s, b, twoSided: true);
+                // zwischen Oberseite und Stufenseite beleuchtet: Die Halme führen vom einen zum anderen
+                nx * 0.7f, 0.71f, nz * 0.7f, BlockRegistry.TileGrassFringe, true, 0.95f, s, b, twoSided: true);
         }
     }
 
@@ -734,8 +747,11 @@ public static partial class ChunkMesher
         return true;
     }
 
-    /// <summary>Strömung an fallenden Seiten (der Shader zieht die Kachel nach unten).</summary>
+    /// <summary>Strömung an fallenden Seiten (der Shader zieht die Kachel nach unten); am Fuß des Falls 1 mehr, dort schäumt es.</summary>
     public const float FlowFalling = 4;
+
+    /// <summary>Kommt zur Strömung der Oberfläche dazu, wo ein Fall daneben hineinstürzt; im Fach „Schattierung“ steht dann der Schaum je Ecke (0 oder 1).</summary>
+    public const float SplashCode = 20;
 
     /// <summary>
     /// Grafik-Plan, Teil 3: Richtung, in die die Oberfläche fließt, im Fach „Färbung“ der Ecken: 0 steht, sonst 2,5 + Winkel / 2π
@@ -763,7 +779,7 @@ public static partial class ChunkMesher
 
     /// <param name="sides">Dorthin statt ins Netz, damit gleiche Seiten zusammenkommen (<see cref="StageHorizon"/>).</param>
     private static void AddFace(MeshData m, LightRegion region, int x, int y, int z, int f, BlockDef def, bool liquidTop,
-        ChunkPos pos = default, (float X0Z0, float X0Z1, float X1Z0, float X1Z1)? tops = null, byte[]? climate = null, Sides? sides = null)
+        ChunkPos pos = default, (float X0Z0, float X0Z1, float X1Z0, float X1Z1)? tops = null, byte[]? climate = null, Sides? sides = null, bool far = false)
     {
         var face = Faces[f];
         ushort ore = def.Id;
@@ -833,11 +849,13 @@ public static partial class ChunkMesher
         }
 
         // Grafik-Plan, Teil 5: Abwandlung, Drehung und Spiegelung je Block nach der Stelle in der Welt, gegen Kachelmuster
-        (tile, int turn, bool mirror) = Varied(tile, f, pos, x, y, z);
+        (tile, int turn, bool mirror) = Varied(tile, f, pos, x, y, z, laid);
         turn += laid;
         if (Minerals.IsLayered(ore)) (cover, turn, mirror) = (SeamCover(ore, f, pos, x, y, z), 0, false); // Lagen liegen und laufen von Block zu Block durch
         if (BlockIds.IsErratic(def.Id) && face.Ny == 0) turn &= 2; // Schichten im Findling liegen waagerecht, sonst sähe Sandstein aus wie Bretter
         bool useAo = def.Render == RenderKind.Opaque;
+        int edge = 0;
+        if (f == 0 && !far && useAo && cover == 0 && TurfEdgeAt(region.Blocks, x, y, z, ore) is { Cover: > 0 } hem) (edge, turn, mirror) = (hem.Cover, hem.Turn, false); // Saum der Wiese (ChunkMesher.Turf.cs), weiter weg schmaler als ein Bildpunkt
 
         int baseIndex = m.VertexCount;
         Span<int> ao = stackalloc int[4];
@@ -853,11 +871,12 @@ public static partial class ChunkMesher
             (ao[c], float sky, float blk) = CornerLight(region, x, y, z, f, cx, cy, cz);
             if (!useAo) ao[c] = 3;
 
-            AddVertex(m, px, py, pz, nx, ny, nz, su, sv, tile, def.SeasonTinted || moss || bank && !sward, // Teil 42: auch die Erde unter einer Grasstufe
+            AddVertex(m, px, py, pz, nx, ny, nz, su, sv, tile, def.SeasonTinted || moss || bank && !sward || edge > 0, // Teil 42: auch die Erde unter einer Grasstufe
                 side * AoLevels[ao[c]], sky, blk);
         }
         if (Meadow.IsFloor(ore)) cover = Meadow.FloorCover(ore, f, bank); // Laub und Nadeln über dem Gras; am Horizont malt allein der Shader die Streu
         if (cover == 0 && f == 0 && useAo) cover = DriftAt(region.Blocks, x, y, z, ore); // Seegrund: Sand und Kies laufen ineinander
+        if (cover == 0) cover = edge;
         if (cover > 0) AddCover(m, baseIndex, cover);
 
         // Godot zeichnet Dreiecke im Uhrzeigersinn als Vorderseite.
@@ -873,9 +892,18 @@ public static partial class ChunkMesher
         }
     }
 
-    /// <summary>Grafik-Plan, Teil 5: Abwandlung, Drehung (Vierteldrehungen) und Spiegelung der Kachel einer Blockseite nach der Stelle in der Welt.</summary>
-    internal static (int Tile, int Turn, bool Mirror) Varied(int tile, int f, ChunkPos pos, int x, int y, int z)
+    /// <summary>Grafik-Plan, Teil 5: Abwandlung, Drehung (Vierteldrehungen) und Spiegelung der Kachel einer Blockseite nach der Stelle in der Welt. Hat die Kachel ein großes Bild (<see cref="WallPanels"/>), die
+    /// passende daraus. <paramref name="laid"/>: um so viele Viertel dreht der Aufrufer die Kachel noch, weil der Block liegt.</summary>
+    public static (int Tile, int Turn, bool Mirror) Varied(int tile, int f, ChunkPos pos, int x, int y, int z, int laid = 0)
     {
+        if (WallPanels.Of(tile) is { } panel)
+        {
+            // die Richtungen der Kachel auf dieser Seite (FaceUv); liegt der Block, sind sie mitgedreht
+            int wx = pos.X * S + x, wy = pos.Y * S + y, wz = pos.Z * S + z;
+            int across = f is 2 or 3 ? wz : wx, down = f < 2 ? wz : -1 - wy, plane = (f < 2 ? wy : f < 4 ? wx : wz) * 3 + f / 2;
+            for (int r = 0; r < laid; r++) (across, down) = (down, -1 - across);
+            return (panel.TileAt(across, down, plane), 0, false);
+        }
         int orient = TextureAtlas.Orientation(tile);
         if (orient == 0) return (tile, 0, false);
         ulong h = Gen.Hashing.Hash(0x7e47, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);

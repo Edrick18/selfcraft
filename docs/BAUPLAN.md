@@ -141,6 +141,15 @@ Hinter den geladenen Chunks steht das Land weiter bis zum Horizont, nur als Ober
 - **Bekannte Grenzen:** Höhleneingänge kennt das Fernland erst nach dem ersten Besuch, bis dahin steht dort Boden mit Bäumen. Von zwei Kronen übereinander zählt nur die obere, wenn viel Luft dazwischen ist, von mehreren Stämmen einer Zelle nur der höchste. Von oben zeigt sich auf dem Meer am Rand der geladenen Chunks eine schwache Linie (etwa 5 von 255), vermutlich endet dort das durchsichtige nahe Wasser. Nach dem Ausschalten im Spiel ist der Grafikspeicher wieder frei (1140 statt vorher 1143 MB), der Arbeitsspeicher lag in der Probe noch 141 MB höher; er wächst von Flug zu Flug kaum weiter (14 MB), die Ursache ist offen.
 - **Prüfen (Daten):** `FarTruthTests`, `FarBuiltTests`, `FarSeasonTests`, `FarWishTests`, `FarLandTests`.
 
+### Farbe und Luft (0.44)
+
+- **Grundton:** Grün und Laub bekommen ihre Farbe aus `climate_color` (gelbgrün, kaum Blau), dieselben Werte stehen in `MapPalette.Tint` für die Karte. Himmel, Horizont, Dunst und Schattenfarbe stehen oben in `SkyController`; nahe Blöcke und Fernland teilen Farbe und Dunst, deshalb nur dort ändern.
+- **Feuerlicht:** `flame_tone` im Shader geht von Gelborange an der Flamme zu Orange am Rand des Lichtkreises; ohne Feuer gilt ein matter Grundton. `LightOnPaper` rechnet dasselbe für Bilder.
+- **Schweres Wetter:** Regen und Schnee setzen über `BlockMaterials.SetAir` Stärke, Reichweite und Höhe des Dunsts und machen den Himmel einheitlich grau. Der Dunst ist etwas dunkler als der Himmel, so bleiben Bäume und Türme als Umrisse stehen. Nasser Boden spiegelt flach gesehen den Himmel (`wet_sheen`).
+- **Wasserfall:** Färbung 4 heißt fallende Seite, 5 deren Fuß; 20 dazu heißt, hier stürzt ein Fall herein, dann steht im Fach „Schattierung“ der Schaum je Ecke (`ChunkMesher.SplashCode`).
+- **Dunkle Bildecken** (`Vignette`): Einstellung mit vier Stufen, nachts und unter Dächern schwächer.
+- **Prüfen:** Proben `DayLook`, `FireLook`, `RainLook`, `WaterLook` (gleiche Stellen in jedem Lauf, zum Vergleichen zweier Stände) und `LookCost` (Zeit je Bild dort).
+
 ## 8. Überleben (Meilenstein 2)
 
 - **Licht:** Himmelslicht und Blocklicht 0–15 je Zelle (`Core/World/Lighting.cs`), wie Minecraft: Himmelslicht fällt ungeschwächt senkrecht nach unten, sonst verliert es je Schritt 1 (Laub und Wasser mehr). Berechnet beim Flächenbau für den Chunk ±16 Blöcke, also ohne gespeicherte Lichtwerte. Weiches Licht je Ecke. Tag und Nacht ändern nur eine Shader-Größe (`daylight`), kein Neubau.

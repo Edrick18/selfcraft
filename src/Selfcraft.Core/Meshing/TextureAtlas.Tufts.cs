@@ -6,8 +6,8 @@ namespace Selfcraft.Core.Meshing;
 
 /// <summary>
 /// Büschel hohen Grases (<see cref="GrassTufts"/>), Halm für Halm gezeichnet: einen Bildpunkt breit, unten hier und da zwei, leicht gebogen und verschieden lang, dazwischen
-/// Lücken. Gefüllt sind am Fuß rund 60 von 100 Bildpunkten, auf halber Höhe ein gutes Drittel, oben ein Zehntel. Der Ton ist der des Grasbodens
-/// (<see cref="BlockRegistry.TileGrassTop"/>): am Fuß eine Spur dunkler, zur Spitze heller, sonst ist jeder Halm einfarbig. So wächst das Büschel aus der Wiese.
+/// Lücken. Gefüllt sind am Fuß rund 60 von 100 Bildpunkten, auf halber Höhe ein gutes Drittel, oben ein Zehntel. Der Ton ist im Mittel der des Grasbodens
+/// (<see cref="BlockRegistry.TileGrassTop"/>), am Fuß dunkel, wo sich die Halme gegenseitig Licht nehmen, zur Spitze hell. Die zweite Zeichnung trägt Rispen und Ähren.
 /// </summary>
 public static partial class TextureAtlas
 {
@@ -66,7 +66,10 @@ public static partial class TextureAtlas
     /// <summary>Ein Blatt, eine Kachel breit und <paramref name="tiles"/> hoch; Zeile 0 ist der Boden.</summary>
     private sealed class TuftSheet(int seed, int height, int tiles)
     {
-        private static readonly (double R, double G, double B) Green = (76, 131, 47), Straw = (114, 114, 88);
+        private static readonly (double R, double G, double B) Green = (76, 131, 47), Straw = (114, 114, 88), Ear = (124, 126, 82);
+
+        /// <summary>Die zweite Zeichnung jeder Höhe: Jeder fünfte lange Halm trägt eine Rispe.</summary>
+        private readonly bool _eared = seed is >= 24000 + 8 * 8 and < 24400;
 
         public readonly Texel[] Px = new Texel[TileSize * tiles * TileSize];
 
@@ -90,7 +93,7 @@ public static partial class TextureAtlas
                 double foot = 2.5 + 27 * (place + Roll()) / tall, length = height * (0.42 + 0.58 * Roll()) * (1 - 0.25 * System.Math.Abs(foot - 16) / 14);
                 double start = System.Math.Pow(Roll(), 1.5) * 4, droop = Roll() < 0.12 ? 1.9 : 1, wide = Roll() < 0.3 ? 0.4 : 0;
                 int straw = Roll() < 0.1 ? 1 + (int)(Roll() * 3) : 0;
-                Blade(longest ? 16 + (foot - 16) * 0.6 : foot, start, longest ? height * 1.03 : length, k / (tall - 1.0), (longest ? 0.4 : 1) * droop, wide, straw, Hashing.Unit(seed, k, 2, 0));
+                Blade(longest ? 16 + (foot - 16) * 0.6 : foot, start, longest ? height * 1.03 : length, k / (tall - 1.0), (longest ? 0.4 : 1) * droop, wide, straw, Hashing.Unit(seed, k, 2, 0), ear: _eared && (longest || k % 5 == 1 && length > height * 0.6) ? 3 + height / 9 : 0);
             }
             for (int i = low / 2; i < low; i++) Blade(2 + 28 * Roll(), Roll() * 2, 3 + Roll() * height * 0.22, 0.9, bend: 0.5);
             return Fill();
@@ -172,7 +175,7 @@ public static partial class TextureAtlas
         /// <param name="wide">Bis zu diesem Anteil der Länge ist der Halm zwei Bildpunkte breit.</param>
         /// <param name="straw">So viele Bildpunkte der Spitze sind das ganze Jahr reif.</param>
         /// <param name="early">Wie früh der Halm im Herbst reif wird, 0–1; er wird es von der Spitze her.</param>
-        private void Blade(double foot, double start, double length, double depth, double bend, double wide = 0, int straw = 0, double early = 0)
+        private void Blade(double foot, double start, double length, double depth, double bend, double wide = 0, int straw = 0, double early = 0, int ear = 0)
         {
             double outward = (foot - 16) / 13, lean = outward * 0.1 + (Roll() - 0.5) * 0.16, curve = (outward * 0.45 + (Roll() - 0.5) * 0.55) * bend;
             double tone = 0.86 + (Roll() - 0.5) * 0.16 - (1 - depth) * 0.05;
@@ -196,10 +199,16 @@ public static partial class TextureAtlas
             for (int i = 0; i < path.Count; i++)
             {
                 var (px, py, t) = path[i];
-                double light = tone + 0.12 * t + 0.18 * System.Math.Min(1, py / (height * 0.9));
+                double up = System.Math.Min(1, py / (height * 0.9));
+                double light = tone - 0.2 * (1 - up) * (1 - up) + 0.14 * t + 0.24 * up;
                 float ripe = (float)System.Math.Min(early, 0.35 + 0.65 * t);
                 Dot(px, py, light, i >= path.Count - straw ? Straw : Green, ripe);
                 if (t < wide) Dot(px + 1, py, light - 0.05, Green, ripe);
+                // Rispe: kurze Ährchen wechseln links und rechts am Halm ab, zur Spitze schmaler
+                int left = path.Count - 1 - i;
+                if (left >= ear || t < 0.5) continue;
+                Dot(px, py, light * (left % 2 == 0 ? 0.96 : 0.84), Ear, 0.98f);
+                if (left > 0 && left < ear - 1 && left % 2 == 1) Dot(px + (left / 2 % 2 == 0 ? 1 : -1), py, light * 0.9, Ear, 0.98f);
             }
         }
 

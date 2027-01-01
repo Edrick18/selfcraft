@@ -587,6 +587,7 @@ public sealed partial class TerrainGenerator
         double wide = System.Math.Min(RiverReachMost - flat, slope);
         if (river.Edge >= flat + wide) return false;
         double t = System.Math.Max(0, river.Edge - flat) / wide;
+        t = System.Math.Clamp(t + Loose(x, z) / wide * 4 * t * (1 - t), 0, 1); // der Hang liegt uneben, am Ufer und oben schließt er glatt an
         low = floor + t * t * (3 - 2 * t) * cut;
         return true;
     }

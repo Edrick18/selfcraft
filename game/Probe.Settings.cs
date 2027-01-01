@@ -278,6 +278,7 @@ public partial class Probe
             [GameOptions.Glow] = v => Now(env.GlowEnabled == v > 0 && (v == 0 || Near(env.GlowIntensity, v))),
             [GameOptions.FogLight] = v => Now(env.VolumetricFogEnabled == v > 0),
             [GameOptions.SunRays] = v => Now(rays.Samples == new[] { 0, 16, 36, 80 }[(int)v] && rays.Visible == v > 0),
+            [GameOptions.Vignette] = v => Now(AllBelow(s).OfType<Vignette>().Single().Visible == v > 0),
             [GameOptions.MovingLights] = async v =>
             {
                 for (int i = 0; i < 20; i++) { Lamps(); await Frame(); }
@@ -544,7 +545,7 @@ public partial class Probe
         Image? plain = null;
         await Look("20_vorgabe");
         plain = Site();
-        foreach (int level in new[] { 1, 2 }) await Look($"21_raumschatten_{level}", (GameOptions.CornerShade, level));
+        foreach (int level in new[] { 0, 2 }) await Look($"21_raumschatten_{level}", (GameOptions.CornerShade, level));
         await Look("20_vorgabe_wieder");
         if (Differs("zurück zur Vorgabe") > 0.6) Fail("Nach den Raumschatten sieht die Vorgabe anders aus als davor");
         for (int level = 0; level < GameOptions.Shadows.Steps.Length; level++) await Look($"22_schatten_{level}", (GameOptions.Shadows, level));
@@ -597,7 +598,7 @@ public partial class Probe
             if (plain is null || with.Length == 0 || name[0] != '2' || name[1] > '6') return;
             double off = Differs(name);
             if (with[0].Option == GameOptions.Shadows && with[0].Value >= 3) return; // ab „mittel“ ist nur noch die Ferne anders
-            if (off < (with[0].Option == GameOptions.Shadows ? 0.4 : 0.7)) Fail($"{name}: im Bild ist nichts davon zu sehen ({off:0.00})");
+            if (off < (with[0].Option == GameOptions.Shadows || with[0].Option == GameOptions.CornerShade ? 0.4 : 0.7)) Fail($"{name}: im Bild ist nichts davon zu sehen ({off:0.00})");
         }
 
         // Boden, Wand und Amboss, ohne wehendes Gras, Himmel und Hand

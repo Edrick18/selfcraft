@@ -352,7 +352,7 @@ public static class Metals
         if (m == Metal.CastIron)
             return s switch
             {
-                MoldShape.Ingot => ItemIds.PigIron, MoldShape.Pot => ItemIds.CookingPot, MoldShape.Gear => ItemIds.CastIronGear,
+                MoldShape.Ingot => ItemIds.PigIron, MoldShape.Pot => Content.VariantIds.IronPot, MoldShape.Gear => ItemIds.CastIronGear,
                 MoldShape.Pipe => ItemIds.CastIronPipe, _ => 0,
             };
         if (CastIronShapes.Contains(s)) return 0;

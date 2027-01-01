@@ -54,6 +54,10 @@ public enum RodLook : byte
     Ringed, // Ringrute
     Geared, // Rollenrute
     Ledger, // Grundrute
+    Pole,   // Stipprute
+    Winch,  // Haspelrute
+    Power,  // Elektrorute
+    Carbon, // Karbonrute
 }
 
 /// <summary>
@@ -82,7 +86,19 @@ public static class Angling
         new(ItemIds.LedgerRod, "Grundrute", Epoch.Industry, 28, 6, 1.7, 2000) { Look = RodLook.Ledger, Rings = true, Brake = 0.6, Ground = true, Stray = 0.09 },
     ];
 
-    public static RodDef? RodOf(ushort item) => Rods.FirstOrDefault(r => r.Item == item);
+    /// <summary>Weitere Ausführungen neben der Leiter oben (Content/Variants): jede kann etwas besser als die Rute ihrer Zeit und etwas schlechter.</summary>
+    public static readonly RodDef[] More =
+    [
+        new(Content.VariantIds.PoleRod, "Stipprute", Epoch.Bronze, 12, 3.6, 3, 800) { Look = RodLook.Pole },
+        new(Content.VariantIds.WinchRod, "Haspelrute", Epoch.Iron, 18, 3.7, 2.2, 850) { Look = RodLook.Winch, Rings = true },
+        new(Content.VariantIds.PowerRod, "Elektrorute", Epoch.Electric, 30, 5, 4.5, 1700) { Look = RodLook.Power, Rings = true, Brake = 0.6 },
+        new(Content.VariantIds.CarbonRod, "Karbonrute", Epoch.Modern, 34, 5.1, 3.1, 1400) { Look = RodLook.Carbon, Rings = true, Brake = 0.7 },
+    ];
+
+    /// <summary>Alle Ruten, die ältesten zuerst.</summary>
+    public static readonly RodDef[] AllRods = [.. Rods.Concat(More).OrderBy(r => r.Epoch)];
+
+    public static RodDef? RodOf(ushort item) => AllRods.FirstOrDefault(r => r.Item == item);
 
     // ---------------- Kacheln (ab der ersten der Gruppe) ----------------
 

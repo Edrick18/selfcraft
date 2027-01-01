@@ -37,13 +37,13 @@ public static partial class TextureAtlas
         new((152, 143, 106), (112, 100, 66), 0.6, Rings: 5, Ring: 0.55, Wave: 3.2, Knots: 0.2),                             // Sumpfzypresse: oliv, bogige Fladern
         new((126, 66, 52), (86, 38, 34), 0.55, Rings: 12, Ring: 0.45, Wave: 0.4, Knots: 0),                                 // Mammutbaum: tiefrot, schnurgerade
         new((212, 206, 186), (170, 164, 146), 0.7, Streaks: 0.3, Pores: 0.09, Knots: 0.1),                                  // Kapok: fast weiß, grobe Poren
-        new((55, 48, 46), (146, 108, 74), 0.7, Rings: 3, Ring: 0.3, Wave: 1.8, Streaks: 0.7, Knots: 0),                     // Ebenholz: schwarzbraun, hellere Streifen
+        new((56, 49, 46), (140, 104, 72), 0.7, Rings: 3, Ring: 0.3, Wave: 1.8, Streaks: 0.7, Knots: 0),                     // Ebenholz: schwarzbraun, hellere Streifen
         new((118, 90, 106), (82, 56, 76), 0.55, Rings: 6, Ring: 0.35, Wave: 0.8, Streaks: 0.35, Knots: 0.1),                // Purpurherz: violett, gerade
     ];
 
     /// <summary>
     /// Die Zeichnung an einer Stelle: <paramref name="Light"/> hellt auf und dunkelt ab, <paramref name="Vein"/> (0–1) mischt die Farbe der Zeichnung bei.
-    /// <paramref name="along"/> läuft mit der Faser, <paramref name="bend"/> biegt sie um einen Ast. Wiederholt sich alle 32 Bildpunkte.
+    /// <paramref name="along"/> läuft mit der Faser, <paramref name="bend"/> biegt sie um einen Ast. Wiederholt sich erst am Rand der Fläche.
     /// </summary>
     private static (double Light, double Vein) FigureAt(WoodFigure f, int seed, int along, int across, double bend = 0)
     {
@@ -52,7 +52,7 @@ public static partial class TextureAtlas
         {
             double at = (y + bend * 1.6 + Value(seed + 40, x, y, 16) * f.Wave + Streak(seed + 41, x, y, 8, 8) * f.Wave * 0.35) * f.Rings / TileSize;
             int ring = (int)System.Math.Floor(at);
-            double t = at - ring, own = 0.45 + 0.75 * Hashing.Unit(seed, Wrap(ring, (int)f.Rings), 0, 42); // zum Spätholz hin dunkler, dann harte Kante
+            double t = at - ring, own = 0.45 + 0.75 * Hashing.Unit(seed, Wrap(ring, (int)f.Rings * (1 + _moreY)), 0, 42); // zum Spätholz hin dunkler, dann harte Kante
             vein += t * t * t * own * f.Ring * 1.25;
         }
         if (f.Streaks > 0)
@@ -67,41 +67,56 @@ public static partial class TextureAtlas
             double phase = (x + Value(seed + 46, x, y, 8) * 2.6 + Value(seed + 47, x, y, 16) * 4) * System.Math.PI * 2 * 4 / TileSize;
             light += System.Math.Sin(phase) * f.Curl * (0.45 + 0.55 * Value(seed + 48, x, y, 8));
         }
-        int shift = (int)(Hashing.Unit(seed, across, 0, 49) * TileSize);
-        if (f.Pores > 0 && Hashing.Unit(seed, Wrap(along + shift, TileSize) / 4, across, 50) < f.Pores * 1.6) light -= 19;
-        if (f.Rays > 0 && Hashing.Unit(seed, Wrap(along + shift, TileSize) / 5, across, 51) < f.Rays * 1.6) light += 21;
+        int shift = (int)(Hashing.Unit(seed, across, 0, 49) * SpanX);
+        if (f.Pores > 0 && Hashing.Unit(seed, Wrap(along + shift, SpanX) / 4, across, 50) < f.Pores * 1.6) light -= 19;
+        if (f.Rays > 0 && Hashing.Unit(seed, Wrap(along + shift, SpanX) / 5, across, 51) < f.Rays * 1.6) light += 21;
         return (light, System.Math.Min(vein, 1));
     }
 
     private static (int R, int G, int B) Veined((int R, int G, int B) tone, (int R, int G, int B) vein, double k) =>
         ((int)(tone.R + (vein.R - tone.R) * k), (int)(tone.G + (vein.G - tone.G) * k), (int)(tone.B + (vein.B - tone.B) * k));
 
-    /// <summary>Vier Bretter im Ton und mit der Zeichnung ihres Holzes; Fugen, Stöße und Nägel wie bei <see cref="Board"/>.</summary>
+    /// <summary>
+    /// Bretter im Ton und mit der Zeichnung ihres Holzes, jedes <c>8</c> Bildpunkte breit und aus einem anderen Stamm: lange Fasern, die Kanten gerundet und hier und da
+    /// ausgebrochen, dazwischen tiefe Fugen, an den Stößen Nägel und manchmal ein Riss, der ins Brett läuft.
+    /// </summary>
     private static Texel WoodBoard(int seed, int along, int across, WoodFigure f, (int R, int G, int B) tone)
     {
         const int board = 8;
         int plank = across / board, iy = across % board;
+        var (at, length, piece) = Butts(seed, plank, Hashing.Unit(seed, plank, 0, 8), along);
+        int own = seed + plank * 101 + piece * 1511;
         double x = along + 0.5, y = across + 0.5;
-        double kx = Hashing.Unit(seed, plank, 7, 1) * 32, ky = plank * board + board * (0.35 + 0.3 * Hashing.Unit(seed, plank, 7, 2)), dx = x - kx, dy = y - ky;
-        dx -= 32 * System.Math.Round(dx / 32);
-        bool knotty = Hashing.Unit(seed, plank, 7, 3) < f.Knots;
+        bool knotty = Hashing.Unit(own, 7, 0, 3) < f.Knots;
+        double dx = at + 0.5 - (4 + Hashing.Unit(own, 7, 0, 1) * (length - 8)), dy = iy + 0.5 - board * (0.35 + 0.25 * Hashing.Unit(own, 7, 0, 2));
         double knot = knotty ? System.Math.Sqrt(dx * dx * 0.5 + dy * dy * 1.8) : 99, bend = knotty ? dy / (1 + knot * knot * 0.35) * 1.3 : 0;
-        int fibre = Wrap((int)System.Math.Floor((y + Value(seed + 1, x, y, 16) * 0.9 + bend) * 1.6), 52);
-        double run = Hashing.Unit(seed, Wrap(along + (int)(Hashing.Unit(seed, fibre, plank, 8) * 32), 32) / 11, fibre + plank * 60, 9) - 0.5;
-        double light = (Hashing.Unit(seed, plank, 0, 3) - 0.5) * 26
-            + ((Hashing.Unit(seed, fibre, plank, 4) - 0.5) * 36 + run * 34 + Value(seed + 2, x, y, 8) * 8 + (Hashing.Unit(seed, along / 2, across, 5) - 0.5) * 16) * f.Fibre;
-        if (Hashing.Unit(seed, along / 6, fibre + plank * 60, 6) < 0.025 * f.Fibre) light -= 20; // Riss
-        var (own, vein) = FigureAt(f, seed + plank * 101, along, across, bend); // jedes Brett aus einem anderen Stamm
-        light += own;
-        if (knot < 1.4) (light, vein) = (light - 26, 1); else if (knot < 2.3) (light, vein) = (light - 8, System.Math.Max(vein, 0.6));
-        if (iy == board - 1) light -= 46 + (Hashing.Unit(seed, along, plank, 10) - 0.5) * 16; // Fuge
-        else if (iy == board - 2) light -= 9;
-        else if (iy == 0) light += 11;
-        int joint = Wrap(along - (int)(Hashing.Unit(seed, plank, 0, 8) * 32), 32);
-        if (joint == 0 && iy < board - 1) light -= 38;
-        else if (joint == 1) light += 6;
-        if (joint is 2 or 30 && iy is 1 or board - 3) light -= 24; // Nägel
-        return Lit(Veined(tone, f.Vein, vein), light);
+
+        var (light, vein) = FigureAt(f, own, along, across, bend);
+        // Fasern: lange, feine Striche, dazu kurze; kaum Korn, sonst sieht Holz aus wie Stein
+        light += (Streak(own + 2, x, y + bend, 16, 1) * 12 + Streak(own + 3, x, y + bend, 4, 1) * 8 + (Hashing.Unit(own, along / 2, across, 5) - 0.5) * 10) * (0.45 + f.Fibre * 0.65);
+        if (Hashing.Unit(own, along / 7, across, 6) < 0.035 * f.Fibre) light -= 22; // ausgerissene Faser
+        light += BoardTone(seed, plank, piece) * 17 + Streak(own + 4, x, y, 16, 8) * 7;
+        if (knot < 1.4) (light, vein) = (light - 30, 1); else if (knot < 2.3) (light, vein) = (light - 10, System.Math.Max(vein, 0.6));
+
+        // Riss vom Ende her längs der Faser, darunter eine helle Kante
+        int end = at * 2 < length ? 0 : 1, from = end == 0 ? at : length - 1 - at;
+        int split = 2 + (int)(Hashing.Unit(own, end, 1, 9) * 3), run = Hashing.Unit(own, end, 0, 9) < 0.4 ? 4 + (int)(Hashing.Unit(own, end, 2, 9) * 9) : 0;
+        if (from > 0 && from < run && iy == split) light -= 40;
+        else if (from > 0 && from < run && iy == split + 1) light += 8;
+
+        double worn = Value(own + 9, x, 0.5, 4), dust = (Hashing.Unit(seed, along, across, 10) - 0.5) * 14;
+        bool open = iy == board - 1 || iy == board - 2 && worn > 0.52;
+        if (open) light = (iy == board - 1 ? -76 : -50) + dust; // Fuge, an ausgebrochenen Kanten breiter
+        else if (at == 0) light = -62 + dust; // Stoß
+        else
+        {
+            light += iy switch { 0 => worn < -0.5 ? -8 : 13, 1 => 5, board - 3 => -4, board - 2 => -15, _ => 0 };
+            if (at == 1) light += 7; else if (at == length - 1) light -= 14;
+            if (from == (end == 0 ? 3 : 2) && iy is 1 or board - 3 && from is 2 or 3) return Lit((74, 64, 56), dust); // Nagelköpfe
+        }
+        double warm = (Hashing.Unit(own, 8, 0, 3) - 0.5) * 0.045; // ein Brett rötlicher, eins grauer
+        var c = Veined(tone, f.Vein, open ? vein * 0.5 : vein);
+        return Lit(((int)(c.R * (1 + warm)), c.G, (int)(c.B * (1 - warm))), light + 5);
     }
 
     // ---------------- umgefärbte Möbel ----------------

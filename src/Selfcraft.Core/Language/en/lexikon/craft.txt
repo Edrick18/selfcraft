@@ -388,9 +388,6 @@ Einweichen (Fass)
 	Soaking (barrel)
 Schaben (Boden)
 	Scraping (ground)
-# {0} Tanning.ScrapeSeconds:0
-{0} Sekunden
-	{0} {0?second|seconds}
 Angerben (Fass)
 	First tanning (barrel)
 Ausgerben (Fass)

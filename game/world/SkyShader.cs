@@ -147,7 +147,8 @@ public static partial class SkyShader
             // Hof um die Sonne am Tag; bei tiefer Sonne in der Farbe des Glühens statt weiß (Teil 35)
             float sun_up = smoothstep(-0.05, 0.02, sun_dir.y);
             vec3 halo = mix(sun_color, vec3(1.0, 0.66, 0.3), glow * 0.75); // Teil 38: oranger (vorher 1 | 0,78 | 0,42 zu 70 %)
-            col += halo * (pow(max(sd, 0.0), 300.0) * 0.8 + pow(max(sd, 0.0), 20.0) * 0.12 * (1.0 - 0.4 * glow)) * (1.0 - night) * sun_up;
+            // 0.44: weiter warmer Schein um die Sonne (vorher nur 300 und 20 mit 0,12), wie Licht in dunstiger Luft
+            col += halo * (pow(max(sd, 0.0), 300.0) * 0.8 + vec3(1.0, 0.84, 0.52) * (pow(max(sd, 0.0), 20.0) * 0.2 + pow(max(sd, 0.0), 5.0) * 0.13) * (1.0 - 0.4 * glow)) * (1.0 - night) * sun_up;
 
             if (!AT_CUBEMAP_PASS) {
                 float above = smoothstep(-0.01, 0.06, h);

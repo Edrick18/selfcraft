@@ -118,7 +118,7 @@ public sealed partial class TerrainGenerator
         double hills = isle.Rise * dome * (0.8 + 0.5 * _form.At(x, z, 40, 123) + 0.16 * _form.At(x, z, 13, 124));
         double soft = s < beach ? 0.1 + 0.1 * s : 0.7 + System.Math.Max(0, hills);
         if (wall <= 0) return soft;
-        double cliff = (isle.Rise * 0.62 + 3) * Cliff(s + _form.At(x, z, 8, 125) * 0.9, 1, 0.1, 0.66, 1.5);
+        double cliff = (isle.Rise * 0.62 + 3) * Cliff(s + _form.At(x, z, 15, 125) * 0.5, Crag(x, z, 125) * 1.2, 1, 0.1, 0.66, 1.5, Block(x, z, 5, 126));
         return Mix(soft, System.Math.Max(soft, cliff), wall);
     }
 

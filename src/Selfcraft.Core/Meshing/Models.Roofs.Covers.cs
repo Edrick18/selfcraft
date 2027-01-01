@@ -70,7 +70,7 @@ public static partial class Models
         /// <summary>Zwei dicke Lagen Stroh je Block mit Fransen, unter dem Rand hängen Halme; auf First und Grat ein dicker Wulst.</summary>
         private void ThatchCover(RoofPlane p)
         {
-            const float eave = 4.4f, over = 2.2f, course = 8, lip = 2.9f, tail = 1.7f;
+            const float eave = 4.4f, over = 2.2f, course = 8, lip = 2.7f, tail = 2f;
             var (from, to) = Span(p, eave);
             var cuts = Cuts(p, over, 1.5f);
             Underside(p, cuts, from, to, StrawTile(StrawUnder), Tile(Pole), Tile(RafterEnd), Tile(Pole));

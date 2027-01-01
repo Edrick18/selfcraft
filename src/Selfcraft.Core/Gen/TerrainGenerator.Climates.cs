@@ -269,7 +269,7 @@ public sealed partial class TerrainGenerator
         if (MeanTemperature is null) return;
         var (mean, dry) = Zone(x, z);
         if (GlacierGround(x, z, h, drop, mean, bare, ref top, ref under, ref deep)) return; // Paket Flora: auch im Sommer
-        if (firn && h >= Sea && h > Sea + SnowLine(mean) - SnowFray && drop < BareDrop && IsFirn(h, mean, Fray(x, z)))
+        if (firn && h >= Sea && h > Sea + SnowLine(mean) - SnowFray && (drop < BareDrop || !bare) && IsFirn(h, mean, Fray(x, z))) // an der Felskante nur, wo sich auch Erde hält (GrassyRim)
         {
             (top, under, deep) = (BlockIds.Firn, BlockIds.Firn, bare ? 1 : 2);
             return;
@@ -367,7 +367,8 @@ public sealed partial class TerrainGenerator
     {
         double cold = SmoothStep(TundraFrom, TundraFull, mean + Fray(x, z) * TemperatureFray);
         if (cold <= 0 || Patch(x, z, 145.6) >= cold) return;
-        double rocky = Slanted(_hills, x, z, 52, 156.3) * 0.75 + Slanted(_hills, x, z, 11, 157.5) * 0.35;
+        double patch = Growth(x, z); // kleine Flecken: Kies, Moos, Flechte und Gras liegen durcheinander, nicht in großen Flächen
+        double rocky = Slanted(_hills, x, z, 52, 156.3) * 0.75 + Slanted(_hills, x, z, 11, 157.5) * 0.35 - patch * TundraMosaic * 0.5;
         if (rocky > 0.3)
         {
             top = Hashing.Unit(Seed, x, 158, z) < 0.16 ? BlockIds.Stone : BlockIds.Gravel;
@@ -377,10 +378,13 @@ public sealed partial class TerrainGenerator
         if (rocky < -0.16 && drop == 0 && StoneRing(x, z)) { top = BlockIds.Gravel; return; }
         // in manchen Gegenden herrscht Moos, in anderen Flechte; auf den Kuppen ist es trockener
         double region = Slanted(_hills, x, z, 130, 158.6) * 1.1 + System.Math.Clamp((h - Sea - 12) / 60.0, -0.12, 0.25);
-        double cover = Patch(x, z, 159.7) + region;
+        double cover = Patch(x, z, 159.7) + region - patch * TundraMosaic;
         if (cover > 0.66) top = BlockIds.LichenGround;
         else if (cover < 0.42) top = BlockIds.MossGround;
     }
+
+    /// <summary>Wie stark die Flecken des Bewuchses (<see cref="Growth"/>) den Boden der Tundra mischen.</summary>
+    private const double TundraMosaic = 0.3;
 
     /// <summary>Liegt hier der Rand eines Frostpolygons? Zellen um verschobene Punkte, der Rand ist etwa einen Block breit.</summary>
     private bool StoneRing(int x, int z)
@@ -586,20 +590,24 @@ public sealed partial class TerrainGenerator
         return r < 0.2 * near ? BlockIds.SilverGrass : null;
     }
 
+    /// <summary>Zwergsträucher und dürre Büschel der Tundra in ihren Beständen, am Hang dichter: Auf gleich tiefen Stufen verteilt sähe jede aus wie die nächste.</summary>
+    private const double TundraShrubs = 0.3, TundraTufts = 0.22;
+
     private ushort? TundraPlant(int x, int z, int h, ushort top, double mean, double r)
     {
-        double clump = _detail.Noise(x / 16.0, 177.9, z / 16.0);
+        double clump = _detail.Noise(x / 16.0, 177.9, z / 16.0), growth = Growth(x, z), steep = Steepness(x, z);
+        double shrubs = TundraShrubs * SmoothStep(0.08, 0.45, growth) * (0.5 + 0.5 * steep), tufts = TundraTufts * SmoothStep(-0.05, -0.4, growth) * (0.5 + 0.5 * steep);
         if (top == BlockIds.MossGround)
         {
             // Wollgras steht nass: unten im Land, in Beständen
             double cotton = 0.35 * SmoothStep(0.05, 0.4, clump) * (1 - SmoothStep(Sea + 6, Sea + 20, h));
-            return r < cotton ? BlockIds.CottonGrass : r < cotton + 0.09 ? BlockIds.DwarfShrub : r > 0.985 ? BlockIds.Lichen : BlockIds.Air;
+            return r < cotton ? BlockIds.CottonGrass : r < cotton + 0.06 + shrubs ? BlockIds.DwarfShrub : r > 0.985 ? BlockIds.Lichen : BlockIds.Air;
         }
-        if (top == BlockIds.LichenGround) return r < 0.2 ? BlockIds.Lichen : r < 0.25 ? BlockIds.DwarfShrub : BlockIds.Air;
+        if (top == BlockIds.LichenGround) return r < 0.16 ? BlockIds.Lichen : r < 0.18 + shrubs ? BlockIds.DwarfShrub : r > 1 - tufts ? BlockIds.DryGrassTuft : r > 0.985 - 0.02 * steep - tufts ? BlockIds.LooseStones : BlockIds.Air;
         if (top is BlockIds.Gravel or BlockIds.Stone) return r < 0.05 ? BlockIds.LooseStones : r < 0.08 ? BlockIds.Lichen : BlockIds.Air;
         if (!Soil.IsGrass(top)) return null;
         double cold = SmoothStep(TundraFrom, TundraFull, mean);
-        if (r < 0.07 * cold) return BlockIds.DwarfShrub;
+        if (r < (0.04 + shrubs) * cold) return BlockIds.DwarfShrub;
         return r < 0.6 * cold ? BlockIds.Air : null; // das Gras der Tundra ist kurz
     }
 }

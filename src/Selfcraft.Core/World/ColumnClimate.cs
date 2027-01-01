@@ -59,7 +59,7 @@ public static class ColumnClimate
         int litter = leaves || data.Length < Size ? 0 : data[2 * WorldConstants.ChunkSize * WorldConstants.ChunkSize + z * WorldConstants.ChunkSize + x];
         // Teil 30: Laub trägt statt der Wiesenfläche den Ton seines Baums (gleiche Stufen 1 bis 31), wo einer bekannt ist
         int tone = leaves && data.Length >= Size ? data[3 * WorldConstants.ChunkSize * WorldConstants.ChunkSize + z * WorldConstants.ChunkSize + x] : 0;
-        int level = litter >= LitterMin ? LitterLevel + (int)System.Math.Round(litter / 255.0 * 31) : tone > 0 ? tone : Patch(wx, wz);
+        int level = litter >= LitterMin ? LitterLevel + (int)System.Math.Round(litter / 255.0 * 31) : tone > 0 ? tone : litter > 0 ? 16 + (int)System.Math.Round((Patch(wx, wz) - 16) * (1 - litter / (double)LitterMin)) : Patch(wx, wz);
         return Code(data, x, z, leaves) + PatchFactor * level;
     }
 
@@ -70,7 +70,7 @@ public static class ColumnClimate
     /// <summary>Teil 29: erste Stufe der Laubstreu in der Kennung (32 = keine, 63 = volle Streu); darunter die Wiesenfläche.</summary>
     public const int LitterLevel = 32;
 
-    /// <summary>Teil 29: weniger Streu als das (von 255) zählt nicht, dort bleibt die Wiesenfläche.</summary>
+    /// <summary>Teil 29: weniger Streu als das (von 255) zählt nicht, dort bleibt die Wiesenfläche; je näher daran, desto mehr verliert sie ihren Ton, denn die Streu hat keinen.</summary>
     public const int LitterMin = 8;
 
     /// <summary>Teil 19: Stelle der Wiesenfläche in der Kennung; 0 heißt „keine Angabe“.</summary>

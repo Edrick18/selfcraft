@@ -21,7 +21,7 @@ public static class Fireworks
         ("orange", "Orange", "orange", ItemIds.Lime, "Kalk: Kalzium brennt orange"),
         ("yellow", "Gelb", "gelbe", ItemIds.Salt, "Salz: Natrium brennt gelb"),
         ("green", "Grün", "grüne", OreItems("borax_powder"), "Boraxpulver: Bor brennt grün"),
-        ("teal", "Blaugrün", "blaugrüne", ItemIds.MalachiteChunk, "Malachit: Kupfer brennt blaugrün"),
+        ("teal", "Blaugrün", "blaugrüne", ItemIds.CopperNugget, "Kupfererz, auch Malachit: Kupfer brennt blaugrün"),
         ("violet", "Violett", "violette", OreItems("sylvite"), "Sylvin: Kalium brennt violett"),
         ("silver", "Silber", "silberne", OreItems("zinc_bits"), "Zinkbruch: brennt grell weiß"),
         ("gold", "Gold", "goldene", OreItems("iron_swarf"), "Eisenspäne: sprühen goldene Funken"),

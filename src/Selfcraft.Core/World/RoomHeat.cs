@@ -27,7 +27,7 @@ public static class RoomHeat
     public const double EmberShare = 0.4;
 
     /// <summary>Kann dieser Block überhaupt je einen Raum wärmen (Herde auch kalt: ihrer Glut sieht man nichts an)?</summary>
-    public static bool IsHeater(ushort id) => Watts(id) > 0 || Stoves.Is(id);
+    public static bool IsHeater(ushort id) => Watts(id) > 0 || Stoves.Is(id) || Content.VariantIds.IsFanHeater(id); // der Heizlüfter auch im Ruhen, er schaltet sich selbst
 
     /// <summary>Was der Block gerade abgibt, ohne die Glut in Herden. Fackeln, Kerzen und Lampen wärmen keinen Raum.</summary>
     public static double Watts(ushort id)
@@ -35,6 +35,7 @@ public static class RoomHeat
         if (Stoves.Is(id)) return Stoves.IsLit(id) ? StoveWatts(Stoves.Of(id)!) : 0;
         if (Content.Modes.ModeBlocks.IsLava(id)) return LavaWatts;
         if (Content.Modes.ModeBlocks.IsHotWater(id)) return HotSpringWatts;
+        if (Content.VariantIds.IsFanHeater(id)) return Modern.IsOn(id) ? Content.VariantBlocks.HeaterHeat : 0;
         if (Steam.IsBoiler(id)) return Steam.IsBoilerFront(id) && Modern.IsOn(id) ? BoilerWatts : 0;
         return Facings.Base(id) switch
         {

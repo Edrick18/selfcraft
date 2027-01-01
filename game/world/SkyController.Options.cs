@@ -8,6 +8,7 @@ namespace Selfcraft.Game.World;
 public partial class SkyController
 {
     private CornerShade _corners = null!;
+    private Vignette _vignette = null!;
     private int _optionsSeen;
     private float _optionsSight;
 
@@ -38,6 +39,7 @@ public partial class SkyController
         var o = GameSettings.Options;
         SetShadows(o.Int(GameOptions.Shadows));
         _corners.Set(o.Int(GameOptions.CornerShade), ViewDistance * Core.World.WorldConstants.ChunkSize);
+        _vignette.Set(o.Int(GameOptions.Vignette));
         _env.GlowEnabled = o.On(GameOptions.Glow);
         if (_env.GlowEnabled) _env.GlowIntensity = o.Float(GameOptions.Glow);
         _fogLight = o.On(GameOptions.FogLight);

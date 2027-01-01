@@ -225,7 +225,7 @@ public sealed partial class GameServer
         double speed, int servings)
     {
         var input = c.Slots[inputSlot];
-        if (input.Id == ItemIds.CookingPot) return TickPot(c, dt, t, inputSlot, outputSlot, contentFirst, ref progress, speed, servings);
+        if (Content.Cookware.IsPot(input.Id)) return TickPot(c, dt, t, inputSlot, outputSlot, contentFirst, ref progress, speed, servings);
         if (Cooking.Single(input) is not { Output: not 0 } single)
         {
             if (input.Id is not (ItemIds.Crucible or ItemIds.CrucibleMolten)) progress = 0;
@@ -256,7 +256,7 @@ public sealed partial class GameServer
     private static ItemStack OnTheFire(BlockContainer c, int inputSlot, int outputSlot, int contentFirst, int servings)
     {
         var pot = c.Slots[inputSlot].WithCount(1);
-        return pot.Id == ItemIds.CookingPot && Boils(Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings), c.Slots[outputSlot], c.Temperature)
+        return Content.Cookware.IsPot(pot.Id) && Boils(Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings), c.Slots[outputSlot], c.Temperature)
             ? pot with { Extra = 1 } : pot;
     }
 
@@ -271,7 +271,7 @@ public sealed partial class GameServer
             if (!r.Cooks) progress = 0;
             return false;
         }
-        progress += dt * speed / r.Seconds;
+        progress += dt * speed * Content.Cookware.Speed(c.Slots[inputSlot]) / r.Seconds; // Kupfer und Druck garen schneller
         if (progress < 1) return false;
         progress = 0;
         if (r.Chemistry != 0) Content.Chemistry.ChemistryPot.Consume(c.Slots, contentFirst, Casting.ContentSlots, r); // Paket Chemistry
@@ -291,7 +291,7 @@ public sealed partial class GameServer
         var pots = c.Slots[inputSlot];
         c.Slots[inputSlot] = pots.Count > 1 ? pots.WithCount(pots.Count - 1) : ItemStack.Empty;
         double spoilSpeed = _info.Settings.FoodSpoilSpeed > 0 ? _info.Settings.FoodSpoilSpeed : 1;
-        double spoil = _calendar.TotalDays * Farming.MinutesPerDay + Cooking.ShelfLifeDays(meal) * Farming.MinutesPerDay / spoilSpeed;
+        double spoil = _calendar.TotalDays * Farming.MinutesPerDay + Cooking.ShelfLifeDays(meal) * Content.Cookware.Keeps(pots) * Farming.MinutesPerDay / spoilSpeed;
         c.Slots[outputSlot] = Clays.Like(pots, Cooking.PackPot(meal, r.Servings, spoil, r.Mix));
         return true;
     }
@@ -304,7 +304,7 @@ public sealed partial class GameServer
         int servings, string potName, double speed, double fuelLasts)
     {
         var input = c.Slots[inputSlot];
-        if (input.Id == ItemIds.CookingPot)
+        if (Content.Cookware.IsPot(input.Id))
         {
             var r = Cooking.Evaluate(c.Slots.AsSpan(contentFirst, Casting.ContentSlots), servings);
             // Steht die fertige Mahlzeit daneben (weitere Töpfe im Feld), sind die leeren Töpfe keine Meldung wert
@@ -337,7 +337,7 @@ public sealed partial class GameServer
         var input = c.Slots[ContainerRules.InputSlot];
         if (input.Id is ItemIds.Crucible or ItemIds.CrucibleMolten) return FireInfo(c);
         string spot = CookSpotInfo(c, t, ContainerRules.InputSlot, ContainerRules.OutputSlot, Casting.ContentFirst, c.Progress,
-            Cooking.MaxServings, "Kochtopf", 1, 1);
+            Cooking.MaxServings, Content.Cookware.Of(input)?.Name ?? "Kochtopf", 1, 1);
         return JoinInfo(FireStateText(c), spot);
     }
 

@@ -72,6 +72,8 @@ Die Glut ist bereit.
 	The embers are ready.
 Die Pflanze braucht unter dem Gitter oder Pfosten Erde zum Wurzeln.
 	The plant needs soil to root in below the trellis or post.
+Die Pumpe zieht Luft, das Grundwasser läuft nach.
+	The pump is drawing air; groundwater is seeping back in.
 Die Regentonne ist leer.
 	The rain barrel is empty.
 Die Regentonne ist voll.
@@ -216,6 +218,9 @@ Im Kessel liegt schon anderer Brennstoff.
 	There is already other fuel in the bowl.
 Im Regen geht er nicht an. Ein offener Sonnenschirm hält ihn trocken.
 	It won't light in the rain. An open parasol keeps it dry.
+# {0} now
+Im Rohr der Pumpe stehen {0} l Wasser.
+	There are {0} l of water in the pump's pipe.
 # {0} now, {1} GardenRules.BarrelLiters
 In der Regentonne sind {0} von {1} l Wasser.
 	The rain barrel holds {0} of {1} l of water.

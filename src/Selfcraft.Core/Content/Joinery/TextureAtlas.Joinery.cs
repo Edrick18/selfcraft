@@ -291,16 +291,15 @@ public static partial class TextureAtlas
     private static Texel OldPlank(int seed, int x, int y, (int R, int G, int B) c, double age)
     {
         int board = y / 8, row = y % 8;
-        int joint = (int)(Hashing.Unit(seed, board, 0, 1) * 32);
-        int along = Wrap(x - joint, 32);
+        var (along, length, piece) = Butts(seed, board, Hashing.Unit(seed, board, 0, 1), x);
         // ausgebrochene Unterkante: an ein paar Stellen klafft die Fuge weiter
         int gap = Hashing.Unit(seed, x / 3, board, 2) < 0.1 + age * 0.16 ? 2 : 1;
         if (row >= 8 - gap) return Lit((52, 42, 34), (Hashing.Unit(seed, x, y, 3) - 0.5) * 24);
         if (along == 0) return Lit((58, 47, 38), (Hashing.Unit(seed, x, y, 4) - 0.5) * 20);
-        if (along is 2 or 29 && row == 3) return Lit((96, 66, 48), (Hashing.Unit(seed, board, along, 5) - 0.5) * 30); // rostiger Nagel
-        if (along is 2 or 29 && row == 4) return Lit((58, 40, 30), 0);
-        var t = Beam(seed + board * 7, x, y + board * 3, c, 1.2, age < 0.5);
-        double light = (row == 0 ? 14 : row == 7 - gap ? -16 : 0) + (Hashing.Unit(seed, board, 0, 6) - 0.5) * 26;
+        if ((along == 2 || along == length - 3) && row == 3) return Lit((96, 66, 48), (Hashing.Unit(seed, board * 2 + piece, along, 5) - 0.5) * 30); // rostiger Nagel
+        if ((along == 2 || along == length - 3) && row == 4) return Lit((58, 40, 30), 0);
+        var t = Beam(seed + board * 7 + piece * 311, x, y + board * 3, c, 1.2, age < 0.5);
+        double light = (row == 0 ? 14 : row == 7 - gap ? -16 : 0) + BoardTone(seed, board, piece) * 15;
         // ausgebleichte Stellen
         light += System.Math.Max(0, Fbm(seed + 8, x, y, 16)) * 26;
         // Risse längs der Faser
@@ -318,11 +317,11 @@ public static partial class TextureAtlas
     private static Texel BurntPlank(int seed, int x, int y, int height, (int R, int G, int B) c, double scorch, bool cracked)
     {
         int board = y / height, row = y % height;
-        int joint = (int)(Hashing.Unit(seed, board, 0, 1) * 32);
+        var (along, _, piece) = Butts(seed, board, Hashing.Unit(seed, board, 0, 1), x);
         if (row == height - 1) return Lit((22, 18, 16), (Hashing.Unit(seed, x, y, 3) - 0.5) * 16);
-        if (Wrap(x - joint, 32) == 0 && (height > 4 || board % 2 == 0)) return Lit((26, 21, 18), 0);
-        var t = Beam(seed + board * 7, x, y + board * 3, c, cracked ? 0.6 : 1.1, false);
-        double light = (row == 0 ? 12 : row == height - 2 ? -12 : 0) + (Hashing.Unit(seed, board, 0, 6) - 0.5) * 20;
+        if (along == 0 && (height > 4 || board % 2 == 0)) return Lit((26, 21, 18), 0);
+        var t = Beam(seed + board * 7 + piece * 311, x, y + board * 3, c, cracked ? 0.6 : 1.1, false);
+        double light = (row == 0 ? 12 : row == height - 2 ? -12 : 0) + BoardTone(seed, board, piece) * 12;
         double r = t.R, g = t.G, b = t.B;
         if (scorch > 0 && Fbm(seed + 11, x * 0.8, y, 8) + (row is 0 ? 0.12 : 0) > 0.5 - scorch) (r, g, b) = (r * 0.45 + 10, g * 0.42 + 8, b * 0.42 + 8);
         if (cracked)
@@ -331,7 +330,7 @@ public static partial class TextureAtlas
             bool Crack(int at)
             {
                 // drei oder vier Risse je Brett, nie dicht beieinander; auf schmalen Brettern nur zwei, sonst sähe es nach Ziegeln aus
-                int v = Wrap(at, 32), c = (int)(Hashing.Unit(seed, board, 0, 13) * (height > 4 ? 6 : 14)), apart = height > 4 ? 7 : 14;
+                int v = Wrap(at, TileSize), c = (int)(Hashing.Unit(seed, board, 0, 13) * (height > 4 ? 6 : 14)), apart = height > 4 ? 7 : 14;
                 for (int i = 1; c < v; i++) c += apart + (int)(Hashing.Unit(seed, board, i, 13) * 6);
                 return c == v;
             }

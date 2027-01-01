@@ -35,7 +35,10 @@ public static partial class BlockMaterials
     public static PaperLight LightOnPaper(int sky, int block, Vector3 at, Vector3 normal)
     {
         static T Now<T>(string name, T otherwise) where T : struct, IEquatable<T> => Last<T>.Values.TryGetValue(name, out var v) ? v : otherwise;
-        static float Torch(float b) => 0.975f * MathF.Pow(Math.Clamp(b, 0, 1), 2.8f);
+        static float Torch(float b) => 0.975f * MathF.Pow(Math.Clamp(b, 0, 1), 2.5f); // torch_falloff
+        // flame_tone im Shader: am Rand des Lichtkreises rötlicher, ohne Feuer fast farblos
+        static Vector3 Flame(float l) => new Vector3(0.95f, 0.76f, 0.56f).Lerp(new Vector3(1.12f, 0.63f, 0.31f), Mathf.SmoothStep(0.026f, 0.09f, l))
+            .Lerp(Now("torch_color", new Vector3(1.22f, 0.79f, 0.4f)), Mathf.SmoothStep(0.08f, 0.6f, l));
         float side = normal.Y > 0.5f ? 1 : normal.Y < -0.5f ? 0.55f : Mathf.Abs(normal.X) > Mathf.Abs(normal.Z) ? 0.8f : 0.7f; // face_shade
         float c = sky / 15f, falloff = Mathf.Lerp(2.6f, 0.3f, Mathf.SmoothStep(0.62f, 0.92f, c)); // sky_light
         float open = MathF.Max(Curve(c * Daylight) * MathF.Pow(c, falloff), 0.015f);
@@ -55,7 +58,7 @@ public static partial class BlockMaterials
             float beam = Mathf.SmoothStep(0.85f, 0.975f, d.Normalized().Dot(new Vector3(head.X, head.Y, head.Z))) * MathF.Pow(Math.Clamp(1 - d.Length() / Now("beam_range", 26f), 0, 1), 1.4f);
             white = MathF.Max(0.975f * beam * (0.55f + 0.45f * Math.Clamp(-normal.Dot(d.Normalized()), 0, 1)), Carried(new Vector4(eye.X, eye.Y, eye.Z, head.W)));
         }
-        shade = shade.Max(Now("torch_color", new Vector3(1, 0.8f, 0.56f)) * lamp).Max(new Vector3(0.96f, 0.98f, 1) * white);
+        shade = shade.Max(Flame(lamp) * lamp).Max(new Vector3(0.96f, 0.98f, 1) * white);
         if (Now("red_lamp", Vector4.Zero) is { W: > 0 } red)
         {
             var d = new Vector3(red.X, red.Y, red.Z) - at;

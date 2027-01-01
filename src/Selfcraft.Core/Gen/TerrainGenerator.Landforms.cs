@@ -158,26 +158,32 @@ public sealed partial class TerrainGenerator
     /// <summary>
     /// Querschnitt einer Felswand, 0 (Fuß) bis 1 (Oberkante), nach dem Abstand <paramref name="s"/> von der Wand in Blöcken (außen
     /// negativ): Schuttfuß, untere Wand, Absatz, obere Wand, abgerundete Kante. Höhe und Breite des Absatzes gibt der Aufrufer vor; sie
-    /// wandern an der Wand entlang, damit keine gleichmäßigen Stufenringe entstehen.
+    /// wandern an der Wand entlang, damit keine gleichmäßigen Stufenringe entstehen. <paramref name="block"/> (−1 bis 1) gilt für einen ganzen Quader und sagt, wo
+    /// dessen Absätze in der Wand liegen (<see cref="Broken"/>); <paramref name="shift"/> verschiebt den Abstand in der Wand, nicht im Schutt davor und auf der Kante (<see cref="Chunky"/>), <paramref name="loose"/> nur im Schutt.
     /// </summary>
-    private static double Cliff(double s, double foot, double footShare, double ledge, double ledgeWidth)
+    private static double Cliff(double s, double shift, double foot, double footShare, double ledge, double ledgeWidth, double block, double loose = 0)
     {
-        const double face = 1.5, brow = 7;
+        const double face = 3.4, brow = 7;
+        double wall = s + shift, end = face * 2 + ledgeWidth;
+        s = wall < 0 ? System.Math.Min(s + loose, -0.001) : wall < end ? wall : System.Math.Max(s, end);
         if (s <= -foot) return 0;
         if (s < 0)
         {
             double t = 1 + s / foot;
             return footShare * t * (0.4 + 0.6 * t);
         }
-        if (s < face) return Mix(footShare, ledge, s / face);
+        if (s < face) return Mix(footShare, ledge, Broken(s / face, 3, block));
         s -= face;
         if (s < ledgeWidth) return ledge + 0.04 * s / ledgeWidth;
         s -= ledgeWidth;
         double from = ledge + (ledgeWidth > 0 ? 0.04 : 0);
-        if (s < face) return Mix(from, 0.93, s / face);
+        if (s < face) return Mix(from, 0.93, Broken(s / face, 3, -block));
         s -= face;
         return s < brow ? 0.93 + 0.07 * (1 - (1 - s / brow) * (1 - s / brow)) : 1;
     }
+
+    /// <summary>Um so viele Blöcke rutscht der Schutt vor einer Wand vor oder zurück, damit er keine gleichmäßigen Stufen bildet.</summary>
+    private double Loose(int x, int z) => _form.At(x, z, 8, 108) * 6.5 + _form.At(x, z, 23, 109) * 5 + Block(x, z, 4, 110) * 0.8;
 
     /// <summary>Wie <see cref="Cliff"/>, aber als Hang, den man ohne Klettern hinaufgeht (Steigung 0,7 bei <paramref name="rise"/> Blöcken Höhe).</summary>
     private static double Slope(double s, double rise) => SmoothClamp(0.5 + s * 0.7 / rise);
@@ -203,6 +209,37 @@ public sealed partial class TerrainGenerator
         double rise = (MesaRise + _form.At(x, z, 700, 5) * MesaSpread + _form.At(x, z, 170, 12) * 3) * SmoothStep(0, 0.4, w);
 
         // Umriss der Hochfläche: eine Höhenlinie aus drei Lagen Rauschen, mit der Steigung in Blöcke umgerechnet
+        var (s, per, coarse, steep) = MesaEdge(x, z, w);
+        double shift = 0, block = 0, s2 = s - 0.42 * per, shift2 = 0; // zweite, kleinere Tafel auf großen Hochflächen
+        int ex = x, ez = z;
+        if (s is > CragFront and < CragBack || s2 is > CragFront and < CragBack)
+        {
+            (ex, ez, double beyond, block) = Chunky(x, z, 18);
+            var (sm, perm, _, _) = MesaEdge(ex, ez, WeightAt(ex, ez, w));
+            shift = sm + beyond - s;
+            shift2 = sm - 0.42 * perm + beyond - s2;
+        }
+        double ledge = 0.6 + _form.At(ex, ez, 85, 18) * 0.16, width = System.Math.Max(0, 2.5 + _form.At(ex, ez, 60, 19) * 6);
+        double table = s <= -40 ? 0 : Cliff(s, shift, 26, 0.3, ledge, width, block, Loose(x, z));
+        // Aufstiege: hier ist die Wand zu einem Hang abgetragen, den man hinaufgehen kann
+        double ramp = SmoothStep(0.24, 0.5, _form.At(x, z, 165, 20));
+        if (ramp > 0) table = Mix(table, Slope(steep + Loose(x, z), rise), ramp);
+        double height = table * rise;
+        if (shift != 0 && s + shift is > 0 and < 14 && Block(x, z, 2, 112) > 0.3) height--; // abgeplatzte Ecken: einen Block tief, da kommt man noch heraus
+        if (s2 > -14) height += Cliff(s2, shift2, 12, 0.35, 0.93, 0, block) * rise * 0.32;
+
+        if (s + shift < 6) height = System.Math.Max(height, Buttes(x, z, rise, w, s));
+        return foot + height;
+    }
+
+    /// <summary>Gewicht der Landform in der Mitte eines Quaders; mitten in der Gegend (<paramref name="w"/> = 1) ist es überall 1.</summary>
+    private double WeightAt(int x, int z, double w) => w >= 1 ? 1 : LandformAt(x, z).Weight;
+
+    /// <summary>
+    /// Abstand zum Rand der Hochfläche in Blöcken (innen positiv) und Blöcke je Einheit des Rauschens, dazu die grobe Lage allein und der Abstand nach ihr (für die Aufstiege).
+    /// </summary>
+    private (double S, double Per, double Coarse, double Steep) MesaEdge(int x, int z, double w)
+    {
         double level = 0.06 + (1 - w) * 0.8; // zum Rand der Gegend hin schrumpfen die Tafeln
         double coarse = _form.At(x, z, 270, 13, out double ax, out double az);
         // die feinen Lagen buchten nur den Rand aus: mitten in einer Hochfläche stanzten sie Kessel ohne Ausweg
@@ -210,21 +247,8 @@ public sealed partial class TerrainGenerator
         double m = coarse + f1 * _form.At(x, z, 104, 14, out double bx, out double bz) + f2 * _form.At(x, z, 41, 15, out double cx, out double cz);
         double gx = ax + f1 * bx + f2 * cx, gz = az + f1 * bz + f2 * cz;
         double per = 1 / System.Math.Max(System.Math.Sqrt(gx * gx + gz * gz), 0.0045);
-        double rough = _form.At(x, z, 19, 16) * 2.6 + _form.At(x, z, 8, 17) * 1.1;
-        double s = (m - level) * per + rough;
-
-        double ledge = 0.6 + _form.At(x, z, 85, 18) * 0.16, width = System.Math.Max(0, 2.5 + _form.At(x, z, 60, 19) * 6);
-        double table = s <= -40 ? 0 : Cliff(s, 26, 0.3, ledge, width);
-        // Aufstiege: hier ist die Wand zu einem Hang abgetragen, den man hinaufgehen kann
-        double ramp = SmoothStep(0.24, 0.5, _form.At(x, z, 165, 20));
-        if (ramp > 0) table = Mix(table, Slope((coarse - level) / System.Math.Max(System.Math.Sqrt(ax * ax + az * az), 0.0035) + rough, rise), ramp);
-        double height = table * rise;
-        // zweite, kleinere Tafel auf großen Hochflächen
-        double s2 = (m - level - 0.42) * per + rough;
-        if (s2 > -14) height += Cliff(s2, 12, 0.35, 0.93, 0) * rise * 0.32;
-
-        if (s < 6) height = System.Math.Max(height, Buttes(x, z, rise, w, s));
-        return foot + height;
+        double rough = _form.At(x, z, 19, 16) * 1.8;
+        return ((m - level) * per + rough, per, coarse, (coarse - level) / System.Math.Max(System.Math.Sqrt(ax * ax + az * az), 0.0035) + rough);
     }
 
     /// <summary>Restberge und Felsnadeln vor den Hochflächen: Kantenlänge ihres Rasters und Anteil der Felder mit einem.</summary>
@@ -233,7 +257,9 @@ public sealed partial class TerrainGenerator
 
     private double Buttes(int x, int z, double rise, double w, double mesa)
     {
-        double best = 0, wobble = _form.At(x, z, 17, 21) * 2.2 + _form.At(x, z, 7, 22) * 0.8;
+        double best = 0, wobble = _form.At(x, z, 17, 21) * 1.6, there = -1;
+        var (qx, qz, beyond, block) = Chunky(x, z, 18); // dieselben Quader wie in der Wand dahinter: zwei versetzte Raster ergäben Kessel
+        double wobbleThere = _form.At(qx, qz, 17, 21) * 1.6;
         int cx = FloorDiv(x - ButteCell / 2, ButteCell), cz = FloorDiv(z - ButteCell / 2, ButteCell);
         for (int i = 0; i < 4; i++)
         {
@@ -241,20 +267,27 @@ public sealed partial class TerrainGenerator
             ulong h = Hashing.Hash(Seed + 2002, ix, 0, iz);
             if ((h & 0xFFF) / 4096.0 >= ButteShare) continue;
             double R(int shift) => ((h >> shift) & 0xFFF) / 4096.0;
-            double dx = x - (ix + 0.27 + R(12) * 0.46) * ButteCell, dz = z - (iz + 0.27 + R(24) * 0.46) * ButteCell;
+            double bx = (ix + 0.27 + R(12) * 0.46) * ButteCell, bz = (iz + 0.27 + R(24) * 0.46) * ButteCell;
             double size = R(36);
             bool needle = size < 0.45;
             double radius = needle ? 2.2 + size * 5 : 5 + (size - 0.45) * 17;
             // gestreckt in eine Richtung, wie Reste eines schmalen Rückens
             double turn = R(48) * System.Math.PI, co = System.Math.Cos(turn), si = System.Math.Sin(turn);
-            double u = dx * co + dz * si, v = (dz * co - dx * si) * (needle ? 1.15 : 1.6);
-            double s = radius - (1 - w) * (radius + 15) - System.Math.Sqrt(u * u + v * v); // am Rand der Gegend schrumpfen sie bis auf nichts
+            double Inside(double px, double pz, double weight)
+            {
+                double dx = px - bx, dz = pz - bz, u = dx * co + dz * si, v = (dz * co - dx * si) * (needle ? 1.15 : 1.6);
+                return radius - (1 - weight) * (radius + 15) - System.Math.Sqrt(u * u + v * v); // am Rand der Gegend schrumpfen sie bis auf nichts
+            }
+            double s = Inside(x, z, w);
             if (s < -14) continue;
             s += wobble * (needle ? 0.5 : 1);
+            if (there < 0) there = WeightAt(qx, qz, w);
+            double shift = Inside(qx, qz, there) + wobbleThere * (needle ? 0.5 : 1) + beyond - s;
+            if (needle && s > 0) s = System.Math.Max(0.01, s + shift * 0.5);
             double top = rise * (needle ? 0.45 + R(48) * 0.35 : 0.62 + R(48) * 0.36);
             double part = needle
                 ? s <= -8 ? 0 : s < 0 ? 0.16 * (1 + s / 8) * (1 + s / 8) : 0.16 + 0.84 * System.Math.Min(1, System.Math.Pow(s / (radius * 0.75), 0.7))
-                : Cliff(s, 13, 0.27, 0.66, radius > 8 ? 1.6 : 0);
+                : Cliff(s, shift, 13, 0.27, 0.66, radius > 8 ? 1.6 : 0, block);
             best = System.Math.Max(best, part * top);
         }
         return best;
@@ -271,7 +304,7 @@ public sealed partial class TerrainGenerator
         double floor = Sea + CanyonFloor + _form.At(x, z, 130, 32) * 2.2 + 1.5;
         if (rim <= floor) return rim;
 
-        double rough = _form.At(x, z, 21, 33) * 2.4 + _form.At(x, z, 8, 34) * 0.9;
+        double rough = _form.At(x, z, 21, 33) * 1.7;
         double depth = Gorge(x, z, 370, 35, 7 + _form.At(x, z, 120, 37) * 5, rough, rim - floor);
         // Seitenschluchten: schmaler, laufen in ihrer Länge zur Hochebene hin aus, dort steigt man hinab
         double side = SmoothStep(-0.05, 0.42, _form.At(x, z, 210, 38));
@@ -285,20 +318,33 @@ public sealed partial class TerrainGenerator
     /// </summary>
     private double Gorge(int x, int z, double size, int salt, double half, double rough, double deep)
     {
-        double coarse = _form.At(x, z, size, salt, out double ax, out double az), n = coarse;
-        n += 0.24 * _form.At(x, z, size * 0.31, salt + 1, out double bx, out double bz);
-        double gx = ax + 0.24 * bx, gz = az + 0.24 * bz;
-        double d = System.Math.Abs(n) / System.Math.Max(System.Math.Sqrt(gx * gx + gz * gz), 0.9 / size) - half;
+        const double foot = 12;
+        var (d, coarse, slow) = GorgeEdge(x, z, size, salt);
+        d -= half;
         if (d > deep * 2.5) return 0;
         d += rough;
-        double ledge = 0.58 + _form.At(x, z, 80, 42) * 0.18, width = System.Math.Max(0, 3 + _form.At(x, z, 55, 43) * 6);
-        const double foot = 12;
-        double wall = Cliff(d - foot, foot, 0.24, ledge, width);
+        double shift = 0, block = 0;
+        int ex = x, ez = z;
+        if (d - foot is > CragFront and < CragBack)
+        {
+            (ex, ez, double beyond, block) = Chunky(x, z, 36);
+            shift = GorgeEdge(ex, ez, size, salt).Away - half + _form.At(ex, ez, 21, 33) * 1.7 + beyond - d;
+        }
+        double ledge = 0.58 + _form.At(ex, ez, 80, 42) * 0.18, width = System.Math.Max(0, 3 + _form.At(ex, ez, 55, 43) * 6);
+        double wall = Cliff(d - foot, shift, foot, 0.24, ledge, width, block, Loose(x, z));
         // Abstiege: stellenweise ist eine Wand zum Hang geworden
         double ramp = SmoothStep(0.3, 0.52, _form.At(x, z, 150, 44));
-        if (ramp > 0) wall = Mix(wall, Slope(System.Math.Abs(coarse) / System.Math.Max(System.Math.Sqrt(ax * ax + az * az), 0.6 / size) - half + rough - deep * 0.72, deep), ramp);
+        if (ramp > 0) wall = Mix(wall, Slope(slow - half + rough + Loose(x, z) - deep * 0.72, deep), ramp);
         // kleine Schlingen der feinen Lage abseits des Hauptlaufs bleiben flach, sonst wären es Kessel ohne Ausweg
         return (1 - wall) * (1 - SmoothStep(0.1, 0.21, System.Math.Abs(coarse)));
+    }
+
+    /// <summary>Abstand zur Mitte der Schlucht in Blöcken, das grobe Rauschen allein und der Abstand nach ihm.</summary>
+    private (double Away, double Coarse, double Slow) GorgeEdge(int x, int z, double size, int salt)
+    {
+        double coarse = _form.At(x, z, size, salt, out double ax, out double az), n = coarse + 0.24 * _form.At(x, z, size * 0.31, salt + 1, out double bx, out double bz);
+        double gx = ax + 0.24 * bx, gz = az + 0.24 * bz;
+        return (System.Math.Abs(n) / System.Math.Max(System.Math.Sqrt(gx * gx + gz * gz), 0.9 / size), coarse, System.Math.Abs(coarse) / System.Math.Max(System.Math.Sqrt(ax * ax + az * az), 0.6 / size));
     }
 
     // ---------------- Ebene, Rundhügel ----------------
@@ -329,7 +375,8 @@ public sealed partial class TerrainGenerator
 
     private double KarstHeight(int x, int z, double common, double w)
     {
-        double floor = Mix(common, Sea + KarstFloor + _form.At(x, z, 180, 60) * 3 + _form.At(x, z, 45, 61) * 0.8, w);
+        var (fx, fz) = Tousled(x, z);
+        double floor = Mix(common, Sea + KarstFloor + _form.At(fx, fz, 180, 60) * 3 + _form.At(fx, fz, 45, 61) * 0.8, w);
         // die Türme stehen in Gruppen, dazwischen offene Täler
         double group = SmoothStep(-0.35, 0.25, _form.At(x, z, 210, 62)) * w;
         if (group <= 0) return floor;

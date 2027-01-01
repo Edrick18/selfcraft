@@ -67,7 +67,8 @@ public static partial class Models
                 case ItemIds.ToolBelt: BeltShape(l); break;
                 case ItemIds.HerbBag: HerbBagShape(l, worn); break;
                 case ItemIds.PackFrame: FrameShape(l); break;
-                default: SyntheticShape(l); break;
+                case ItemIds.SyntheticPack: SyntheticShape(l); break;
+                default: VariantBag(l, id, worn); break; // Content/Variants
             }
             return BagCache[(id, worn)] = Separate(l);
         }

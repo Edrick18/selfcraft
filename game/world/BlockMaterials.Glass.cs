@@ -12,13 +12,21 @@ namespace Selfcraft.Game.World;
 /// </summary>
 public static partial class BlockMaterials
 {
-    private static readonly string GlassShader = "shader_type spatial;\nrender_mode unshaded, cull_back, blend_mix, depth_draw_never;\n" + Common + """
+    private static readonly string GlassShader = "shader_type spatial;\nrender_mode unshaded, cull_back, blend_mix, depth_draw_never;\n" + Common
+        + $"const int CRYSTALS[] = {{ {string.Join(", ", Selfcraft.Core.World.MoreCrystals.AllTiles)} }};\n" + """
+        bool is_crystal(float tile) {
+            int t = int(tile + 0.5);
+            for (int i = 0; i < CRYSTALS.length(); i++) if (CRYSTALS[i] == t) return true;
+            return false;
+        }
+
+
         // Himmel für die Spiegelung, wie beim Wasser
         uniform vec3 zenith_color = vec3(0.32, 0.55, 0.86);
         uniform vec3 horizon_color = vec3(0.68, 0.8, 0.93);
         uniform float sun_glint = 1.0;
-        instance uniform vec2 item_light = vec2(-1.0); // wie bei den Blöcken, in derselben Reihenfolge
-        instance uniform float item_full = -1.0;
+        instance uniform vec2 item_light : instance_index(0) = vec2(-1.0); // dieselben Nummern wie bei den Blöcken
+        instance uniform float item_full : instance_index(4) = -1.0;
         const float STREAK = 0.17;  // Deckkraft der Glanzstreifen
         const float BAND = 2.6;     // Abstand der Streifen in Blöcken
         const float MIRROR = 0.85;  // Anteil der Spiegelung bei ganz flachem Blick
@@ -78,6 +86,23 @@ public static partial class BlockMaterials
             float glint = (pow(sd, 700.0) * 6.0 + pow(sd, 60.0) * 0.18) * sun_glint * open_sky * pane;
             result += sun_color * glint;
             alpha = max(alpha, min(glint, 1.0));
+
+            // Kristall: trüb durchscheinend. Man sieht ein Stück hinein (dieselbe Zeichnung, mit dem Blick verschoben), die Kanten leuchten hell, und
+            // gegen die Sonne oder eine Fackel gesehen glimmt er auf
+            if (is_crystal(UV2.x)) {
+                vec2 inward = vec2(dot(v, across), v.y);
+                vec3 inner = tile_color(UV * 0.8 + inward * 0.4, UV2.x).rgb;
+                float edge = smoothstep(0.5, 0.95, dot(c.rgb, vec3(0.3, 0.59, 0.11)) / max(dot(inner, vec3(0.3, 0.59, 0.11)), 0.02) - 0.35);
+                float rim = pow(1.0 - facing, 2.0);
+                vec3 glow_in = light * mix(0.95, 1.25, rim) + vec3(0.035);
+                vec3 body = c.rgb * 0.5 + inner * 0.42;
+                body = max(mix(vec3(dot(body, vec3(0.3, 0.59, 0.11))), body, 1.35), vec3(0.0)); // im Inneren sammelt sich die Farbe
+                result = body * glow_in * mix(1.0, col.r, 0.6);
+                result = mix(result, seen, mirror * 0.45) + c.rgb * sun_color * pow(max(dot(-v, sun_dir), 0.0), 4.0) * 0.5 * open_sky;
+                result += (mix(c.rgb, vec3(1.0), 0.35) * light * 0.28) * max(edge, rim * 0.6) + sun_color * (pow(sd, 90.0) * 0.8) * sun_glint * open_sky;
+                alpha = mix(0.76, 0.95, max(edge * 0.8, rim));
+                result *= alpha;
+            }
 
             vec4 fog = fog_at(VERTEX, CAMERA_POSITION_WORLD, col.g);
             ALBEDO = mix(result / max(alpha, 0.001), fog.rgb, fog.a);

@@ -93,6 +93,10 @@ public partial class InventoryScreen
         ContainerKind.LargeChest => Stowage.LargeChest, // Paket Chests
         ContainerKind.TreasureChest => Core.Content.FurnishIds.Treasure, // Paket Furnish
         ContainerKind.Crate => Stowage.Crate,
+        ContainerKind.Amphora => Core.Content.VariantIds.Amphora, // Content/Variants
+        ContainerKind.BoundChest => Core.Content.VariantIds.BoundChest,
+        ContainerKind.DrawerCabinet => Core.Content.VariantIds.DrawerCabinet,
+        ContainerKind.Locker => Core.Content.VariantIds.Locker,
         Core.Content.GardenIds.MailboxKind => Core.Content.GardenIds.Mailbox, // Paket Garden
         ContainerKind.Cupboard => Shelves.Cupboard,
         ContainerKind.BedChest => Sleeping.ByKey("chest_bed").First,

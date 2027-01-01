@@ -124,9 +124,10 @@ public static class Stoves
     /// Vorläufig von Claude: hält den Brennstoff wie die offene Feuerstelle, der gemauerte Rücken glimmt fünf Stunden nach.
     /// </summary>
     public static readonly StoveKind[] Hearths = [.. Content.HouseIds.Hearths.Select((h, i) =>
-        new StoveKind(h.Key, h.Name, 3, true, 1, 1, 1, 6, 5, 150, false) { First = Content.HouseIds.Make(Content.HousePart.Fireplace, i), Index = Kinds.Length })];
+        new StoveKind(h.Key, h.Name, 3, true, 1, 1, 1, 6, 5, 150, false) { First = Content.HouseIds.Make(Content.HousePart.Fireplace, i), Index = Kinds.Length }),
+        new StoveKind("brazier", "Kohlebecken", 2, true, 1, 1.5, 1, 6, 4, 60, false) { First = Content.VariantIds.Brazier, Index = Kinds.Length + 1 }]; // trägt man dahin, wo es kalt ist (Content/Variants)
 
-    public static bool Is(ushort id) => id >= BlockIds.StoveFrom && id < BlockIds.StoveEnd || Content.HouseIds.IsFireplace(id) || Electrics.PartOf(id) == ElectricPart.Stove;
+    public static bool Is(ushort id) => id >= BlockIds.StoveFrom && id < BlockIds.StoveEnd || Content.HouseIds.IsFireplace(id) || Content.VariantIds.IsBrazier(id) || Electrics.PartOf(id) == ElectricPart.Stove;
 
     public static StoveKind? Of(ushort id)
     {

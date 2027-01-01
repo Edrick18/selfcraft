@@ -53,18 +53,18 @@ public static partial class TextureAtlas
         double x = px + 0.5, y = py + 0.5;
         // Bahnen des Messers: je fünf bis sieben Bildpunkte breit, zu einer Kante hin dunkler, unterschiedlich lang gezogen
         double lane = (x + Value(seed, x, y, 16) * 1.2) / 6.4;
-        int strip = Wrap((int)System.Math.Floor(lane), 5);
+        int strip = Wrap((int)System.Math.Floor(lane), 5 * (1 + _moreX));
         double within = lane - System.Math.Floor(lane);
-        int cut = (py + (int)(Hashing.Unit(seed, strip, 0, 1) * 32)) % 32 / 16;
-        double tone = (Hashing.Unit(seed, strip, cut, 2) - 0.5) * 16 - within * 11 + Fbm(seed + 5, x * 2, y * 0.5, 16) * 9 + (Hashing.Unit(seed, px, py / 3, 3) - 0.5) * 9;
+        int cut = (py + (int)(Hashing.Unit(seed, strip, 0, 1) * 32)) % SpanY / 16;
+        double tone = (Hashing.Unit(seed, strip, cut, 2) - 0.5) * 16 - within * 11 + Streak(seed + 5, x, y, 4, 16) * 8 + Streak(seed + 6, x, y, 1, 16) * 7 + (Hashing.Unit(seed, px, py / 3, 3) - 0.5) * 9;
         // zwei kleine Astansätze
-        for (int k = 0; k < 2; k++)
+        for (int k = 0; k < 2 * (1 + _moreY); k++)
         {
-            double dx = x - (5 + Hashing.Unit(seed, k, 1, 4) * 22), dy = y - (6 + k * 14 + Hashing.Unit(seed, k, 2, 4) * 6), far = System.Math.Sqrt(dx * dx * 1.6 + dy * dy * 0.8);
+            double dx = x - (px / TileSize * TileSize + 5 + Hashing.Unit(seed, k, 1 + px / TileSize * 3, 4) * 22), dy = y - (6 + k * 16 - (k & 1) * 2 + Hashing.Unit(seed, k, 2, 4) * 6), far = System.Math.Sqrt(dx * dx * 1.6 + dy * dy * 0.8);
             if (far < 1.5) tone -= 34; else if (far < 2.6) tone -= 13;
         }
         // stehen gebliebene Fasern der inneren Rinde
-        bool bast = within > 0.82 && Hashing.Unit(seed, strip, (py + strip * 11) % 32 / 5, 6) < 0.34;
+        bool bast = within > 0.82 && Hashing.Unit(seed, strip, (py + strip * 11) % SpanY / 5, 6) < 0.34;
         double light = System.Math.Max(0.3, 1.2 + tone / 140);
         return bast ? Rgb(c.R * 0.86 + 6, c.G * 0.7, c.B * 0.56) : Rgb(c.R * light + 14, c.G * light + 12, c.B * light + 8);
     }

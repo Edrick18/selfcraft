@@ -568,7 +568,7 @@ public partial class PlayerController : Node3D
                 var mat = FigureMaterial.Create(ring.Color, size, ring.Grain, ring.Pattern);
                 // Plättchen und Niete liegen neben der Armachse (X nach außen, bei der linken Hand gespiegelt)
                 var at = new Vector3(ring.X * arm.Thick * arm.Side, ring.Y * arm.Thick, -(start + ring.End) / 2);
-                ArmPart(arm.Sleeve, size, at, mat);
+                ArmPart(arm.Sleeve, size, at, mat, ring.Height > 0 ? 0 : 0.009f, ring.Taper);
             }
             BuildFist(arm.Fist, arm.Side, dress);
         }
@@ -576,35 +576,17 @@ public partial class PlayerController : Node3D
         DressOwn();
     }
 
-    private void ArmPart(Node3D parent, Vector3 size, Vector3 at, ShaderMaterial mat)
+    private void ArmPart(Node3D parent, Vector3 size, Vector3 at, ShaderMaterial mat, float cut = 0, float taper = 1)
     {
         _armMats.Add(mat);
+        mat.SetShaderParameter("detail", ArmDetail);
         parent.AddChild(new MeshInstance3D
         {
-            Mesh = new BoxMesh { Size = size, Material = mat },
+            Mesh = cut > 0 ? Worn(size, cut, taper) : new BoxMesh { Size = size },
+            MaterialOverride = mat,
             Position = at,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
-    }
-
-    /// <summary>
-    /// Faust mit vier Fingern auf der Innenseite und dem Daumen oben, damit sie den Stiel sichtbar umfasst.
-    /// <paramref name="side"/> −1 spiegelt für die linke Hand. Ein Panzerhandschuh ist rundum etwas dicker.
-    /// </summary>
-    private void BuildFist(Node3D wrist, float side, ArmDress dress)
-    {
-        void Part(Vector3 size, Vector3 at)
-        {
-            size += Vector3.One * dress.HandGrow;
-            var mat = FigureMaterial.Create(dress.Hand, size, dress.HandGrain);
-            ArmPart(wrist, size, new Vector3(at.X * side, at.Y, at.Z), mat);
-        }
-        Part(new Vector3(0.078f, 0.108f, 0.125f), new Vector3(0.011f, -0.006f, -0.036f));
-        for (int i = 0; i < 4; i++)
-            Part(new Vector3(0.034f, 0.025f, i == 3 ? 0.092f : 0.11f), new Vector3(-0.043f, 0.036f - i * 0.028f, -0.046f));
-        // Daumen quer über die Faust, hinter dem Stiel; die Kuppe des Zeigefingers davor
-        Part(new Vector3(0.07f, 0.026f, 0.03f), new Vector3(-0.024f, 0.054f, -0.028f));
-        Part(new Vector3(0.042f, 0.024f, 0.028f), new Vector3(-0.022f, 0.052f, -0.09f));
     }
 
     private Node3D _offShoulder = null!;
@@ -722,7 +704,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Selfcraft.Core.Content.VariantIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();

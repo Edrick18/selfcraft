@@ -426,7 +426,7 @@ public partial class InventoryScreen : CanvasLayer
         if (kind == ContainerKind.Campfire)
         {
             var vessel = c.Slots[ContainerRules.InputSlot];
-            bool inside = vessel.Id is ItemIds.Crucible or ItemIds.CrucibleMolten or ItemIds.CookingPot;
+            bool inside = vessel.Id is ItemIds.Crucible or ItemIds.CrucibleMolten || Core.Content.Cookware.IsPot(vessel.Id);
             for (int i = Casting.ContentFirst; i < Casting.ContentFirst + Casting.ContentSlots && i < _containerCells.Count; i++)
                 // ein Milcheimer mit Rest bleibt sichtbar, wenn der Topf schon fertig ist
                 _containerCells[i].Visible = inside || i < c.Slots.Length && !c.Slots[i].IsEmpty;

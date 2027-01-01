@@ -179,7 +179,7 @@ public sealed partial class TerrainGenerator
     /// entscheidet <paramref name="roll"/>. Eine Krone reicht so weit hinauf und hinunter, wie mindestens ein Drittel ihrer Säulen Laub trägt: So kommt die
     /// Zelle den wirklichen Bäumen am nächsten, von der Seite gesehen und im Raum (gegen Mittel, höchsten und tiefsten Block verglichen). Hängen Kronen weit
     /// übereinander (ein Baum oben auf der Felskante, einer unten), zählt die mit den meisten Säulen. Von mehreren Stämmen zählt der höchste. An Mauern und
-    /// Felskanten gibt es das Mittel nirgends: Dort steht der Boden so hoch wie in der mittleren Säule, sonst bekäme jeder Turm eine halbhohe Stufe. Gibt die
+    /// Felskanten gibt es das Mittel nirgends: Dort steht der Boden so hoch wie in der Säule, die ihm am nächsten kommt, sonst bekäme jeder Turm eine halbhohe Stufe. Gibt die
     /// Säule zurück, deren Boden für die Zelle steht.
     /// </summary>
     private static Gathered FarCell(in FarGrid grid, int at, int cell, double roll)
@@ -214,7 +214,7 @@ public sealed partial class TerrainGenerator
             (top[leafy], low[leafy++]) = (crowns[k], grid.Low[k]);
         }
         int dry = water ? wet : n - wet, height = (ground * 2 + dry) / (dry * 2);
-        if (highest - lowest > FarStep * cell) (height, spot) = Middle(grid, at, cell, water, dry);
+        if (highest - lowest > FarStep * cell) (height, spot) = Nearest(grid, at, cell, water, ground / (double)dry, height);
         int tall = 0, under = 0;
         ushort leaves = 0;
         if (crown)
@@ -243,21 +243,26 @@ public sealed partial class TerrainGenerator
     /// <summary>So viel Luft muss mindestens zwischen zwei Kronen sein, damit sie nicht als eine gelten.</summary>
     private const int FarApart = 3;
 
-    /// <summary>Höhe der mittleren Säule einer Zelle (von zweien die höhere) und die Säule selbst.</summary>
-    private static (int Height, int Spot) Middle(in FarGrid grid, int at, int cell, bool water, int counted)
+    /// <summary>
+    /// Höhe der Säule einer Zelle, die dem Mittel (<paramref name="mean"/>) am nächsten kommt, und die erste Säule dieser Höhe; von zwei gleich nahen die höhere. Die mittlere der
+    /// Reihe nach läge an Wänden aus Quadern öfter daneben: Dort stehen in einer Zelle drei, vier Höhen nebeneinander. Liegen sie um das Mittel dicht genug beieinander, ist es
+    /// eine Treppe wie am Hang, und es bleibt beim Mittel (<paramref name="rounded"/>).
+    /// </summary>
+    private static (int Height, int Spot) Nearest(in FarGrid grid, int at, int cell, bool water, double mean, int rounded)
     {
-        Span<int> all = stackalloc int[counted];
-        int n = 0;
+        int height = 0, spot = at, below = int.MinValue, above = int.MaxValue;
+        double best = double.MaxValue;
         for (int dz = 0; dz < cell; dz++)
         for (int dx = 0; dx < cell; dx++)
         {
-            int k = at + dz * grid.Side + dx;
-            if (grid.Ground[k].Flooded == water) all[n++] = grid.Ground[k].Height << 16 | 0xFFFF - k + at; // bei gleicher Höhe zählt die erste Säule
+            int k = at + dz * grid.Side + dx, h = grid.Ground[k].Height;
+            if (grid.Ground[k].Flooded != water) continue;
+            if (h <= mean) below = System.Math.Max(below, h);
+            if (h >= mean) above = System.Math.Min(above, h);
+            double off = System.Math.Abs(h - mean);
+            if (off < best || off == best && h > height) (best, height, spot) = (off, h, k);
         }
-        all.Sort();
-        int height = all[counted / 2] >> 16;
-        while (n > 1 && all[n - 1] >> 16 != height) n--;
-        return (height, 0xFFFF - (all[n - 1] & 0xFFFF) + at);
+        return (above - below <= FarStep * cell ? rounded : height, spot);
     }
 
     /// <summary>
@@ -451,12 +456,21 @@ public sealed partial class TerrainGenerator
         Expose(spot.EdgeX, spot.EdgeZ, GroundAt(spot.EdgeX, spot.EdgeZ), lowest, top, wall, rocksAt); // gilt, wo der Schnitt keine Stufe hat
         int x = dx == 0 ? spot.EdgeX : tile.Key.MinX + (i % FarLand.Side - 1) * cell + (dx > 0 ? 0 : cell - 1);
         int z = dz == 0 ? spot.EdgeZ : tile.Key.MinZ + (i / FarLand.Side - 1) * cell + (dz > 0 ? 0 : cell - 1);
+        Span<bool> own = stackalloc bool[WorldConstants.WorldHeight]; // Höhen, die in der Zelle selbst frei stehen
         var g = GroundAt(x, z);
         for (int k = 0; k < cell + cell / 2; k++, x += dx, z += dz) // bis zur Mitte der Nachbarin
         {
             var next = GroundAt(x + dx, z + dz);
-            if (next.Height < g.Height) Expose(x, z, g, System.Math.Max(next.Height, lowest), System.Math.Min((int)g.Height, top), wall, rocksAt);
+            if (next.Height < g.Height) Show(x, z, g, next.Height, k < cell, wall, own);
             g = next;
+        }
+        // Eine Wand aus Quadern steht in jeder Reihe anders: Welche Höhen der Schnitt nur nebenan oder gar nicht traf, zeigen die übrigen Säulen der Zelle
+        int minX = tile.Key.MinX + (i % FarLand.Side - 1) * cell, minZ = tile.Key.MinZ + (i / FarLand.Side - 1) * cell;
+        for (int c = 0; c < cell * cell && own[(lowest + 1)..(top + 1)].Contains(false); c++)
+        {
+            (x, z) = (minX + c % cell, minZ + c / cell);
+            g = GroundAt(x, z);
+            if (g.Height > lowest) Show(x, z, g, g.Height - DropAt(x, z, g.Height), true, wall, own);
         }
 
         Span<FarLayer> up = stackalloc FarLayer[top - lowest]; // von unten nach oben
@@ -477,6 +491,17 @@ public sealed partial class TerrainGenerator
             else if (!thin || k == 0) down[m++] = layer; // eine dünne ganz oben geht in der nächsten auf
         }
         tile.SetLayers(i, down[..m]);
+
+        void Show(int x, int z, in Ground g, int beside, bool mine, Span<ushort> wall, Span<bool> own)
+        {
+            int from = System.Math.Max(beside, lowest), to = System.Math.Min((int)g.Height, top);
+            // was eine Säule der Zelle schon zeigt, bleibt
+            while (from < to && own[from + 1]) from++;
+            while (from < to && own[to]) to--;
+            if (from >= to) return;
+            Expose(x, z, g, from, to, wall, rocksAt);
+            if (mine) own[(from + 1)..(to + 1)].Fill(true);
+        }
     }
 
     /// <summary>Trägt ein, was an dieser Säule von über <paramref name="from"/> bis <paramref name="to"/> frei steht, im Sommer und ohne Bewuchs.</summary>

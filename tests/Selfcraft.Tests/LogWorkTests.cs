@@ -451,7 +451,7 @@ public static class LogWorkTests
         Assert.True(Tiles(up, LaidLogs.Rest(LaidLogs.Upright, 6, false, 0), 0, -1).Contains(def.TileSide), "außen bleibt Rinde");
     }
 
-    private static int TileOf(MeshData mesh, int v) => (int)mesh.Layers[v];
+    private static int TileOf(MeshData mesh, int v) => WallPanels.Plain((int)mesh.Layers[v]);
 
     /// <summary>Hinlegen und hacken im Spiel: ein Hieb je Scheit, eine Abnutzung je Stamm, der Rest bleibt liegen und geht beim Abbauen nicht verloren.</summary>
     [Test]

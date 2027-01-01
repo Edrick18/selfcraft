@@ -575,6 +575,8 @@ Bernstein
 	Amber
 bernstein
 	amber
+Beschlagene Truhe
+	Bound chest
 Beschläge
 	Fittings
 Beschläge anbringen
@@ -1305,6 +1307,8 @@ Elektromotor
 	Electric motor
 Elektroofen
 	Electric furnace
+Elektrorute
+	Electric rod
 Elektrumfutter
 	electrum lining
 Elektrumlaterne
@@ -2111,6 +2115,8 @@ Handmühle
 	Hand mill
 Hase
 	Hare
+Haspelrute
+	Winch rod
 Haufen
 	Pile
 Haufen aus taubem Gestein
@@ -2492,6 +2498,8 @@ Karakulschaf
 	Karakul sheep
 Karakulwidder
 	Karakul ram
+Karbonrute
+	Carbon rod
 karg
 	barren
 Karpfen
@@ -2688,6 +2696,8 @@ Kohl
 	Cabbage
 Kohle
 	Coal
+Kohlebecken
+	Brazier
 Kokille
 	Ingot Mold
 Koks
@@ -4186,6 +4196,8 @@ Schritt {0} von {1}: {2} ({3})
 	Step {0} of {1}: {2} ({3})
 Schränkchen
 	Small cabinet
+Schubladenschrank
+	Drawer cabinet
 Schuhe
 	Shoes
 Schuhhaufen
@@ -4459,6 +4471,8 @@ Stahlrohrbett
 	Tubular steel bed
 Stahlrohrstuhl
 	Tubular steel chair
+Stahlschrank
+	Steel locker
 Stahltisch
 	Steel table
 Stamm mit Kerben
@@ -4584,6 +4598,8 @@ Stich {0} von {1}
 	Pass {0} of {1}
 Stier
 	Bull
+Stipprute
+	Pole rod
 Stockbett
 	Wooden bunk bed
 Stockleiter

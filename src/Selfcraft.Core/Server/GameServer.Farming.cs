@@ -888,7 +888,7 @@ public sealed partial class GameServer
                 if (s.IsEmpty || !liquid && !Farming.IsPerishable(s.Id)) continue;
                 // Was im Fass gärt, verdirbt nicht dabei (Vintage Story: im versiegelten Fass)
                 bool ferments = c.Kind == ContainerKind.Barrel && i == Barrels.LiquidSlot && Drinks.ByLiquid(s.Id) is { Ferments: not 0 } juice && s.Count >= juice.Per;
-                double factor = ferments || IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : 1);
+                double factor = ferments || IsCuring(c, i) ? 0 : rate * (c.Kind == ContainerKind.Vessel ? Farming.VesselFactor(s.Id) : c.Kind == ContainerKind.Amphora ? Content.VariantBlocks.AmphoraKeeps : 1);
                 int key = (int)System.Math.Round(factor * 1000);
                 if (!shifts.TryGetValue(key, out int shift))
                 {

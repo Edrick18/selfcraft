@@ -462,7 +462,7 @@ public static class FarMesher
         // flachen Hang selten, in großen Zellen, die Stufen verbergen, öfter. Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
         if (s.Block[i] == BlockIds.Firn && !SnowyWall(tile, s, i, n, cell))
         {
-            double steep = drop / (double)cell, bare = 0.055 * tile.Key.Level - 0.02 + 0.16 * steep + 0.5 * System.Math.Max(0, steep - 1.25);
+            double steep = drop / (double)cell, bare = tile.Key.Level * (0.055 + 0.03 * System.Math.Max(0, 1 - steep / 2)) - 0.02 + 0.16 * steep + 0.5 * System.Math.Max(0, steep - 1.25);
             return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < System.Math.Min(System.Math.Max(0.82, 0.2 * steep), bare) ? SideKind.Rock : SideKind.Firn;
         }
         return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (BlockIds.IsSward(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;

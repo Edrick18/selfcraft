@@ -162,6 +162,10 @@ public enum ContainerKind : byte
 
     LargeTrough = 78,   // Paket Furnish (78–85): großer Futtertrog; das Futter liegt in der linken Hälfte; ohne Fenster
     TreasureChest = 79, // Gold- und Eulentruhe: vier Felder
+    Amphora = 211,      // Content/Variants (211–214): Amphore, beschlagene Truhe, Schubladenschrank, Stahlschrank
+    BoundChest = 212,
+    DrawerCabinet = 213,
+    Locker = 214,
     Dummy = 80,         // Schneiderpuppe: ein Feld je Rüstungsplatz, ohne Fenster
     Gomoku = 81,        // Spielbrett: je Kreuzung ein Stein, ohne Fenster
 
@@ -332,6 +336,10 @@ public static class ContainerRules
         ContainerKind.Henbox => Entities.Chickens.HenboxSlots,
         ContainerKind.Trough or ContainerKind.LargeTrough => 1,
         ContainerKind.TreasureChest => 4,
+        ContainerKind.Amphora => Content.VariantBlocks.AmphoraSlots,
+        ContainerKind.BoundChest => Content.VariantBlocks.BoundSlots,
+        ContainerKind.DrawerCabinet => Content.VariantBlocks.DrawerSlots,
+        ContainerKind.Locker => Content.VariantBlocks.LockerSlots,
         ContainerKind.Dummy => ArmorRules.Slots,
         ContainerKind.Gomoku => Content.Gomoku.Points,
         ContainerKind.Carcass => Entities.Remains.LootSlots,
@@ -440,6 +448,10 @@ public static class ContainerRules
         ContainerKind.Trough => "Futtertrog",
         ContainerKind.LargeTrough => "Großer Futtertrog",
         ContainerKind.TreasureChest => "Schatztruhe",
+        ContainerKind.Amphora => "Amphore",
+        ContainerKind.BoundChest => "Beschlagene Truhe",
+        ContainerKind.DrawerCabinet => "Schubladenschrank",
+        ContainerKind.Locker => "Stahlschrank",
         ContainerKind.Dummy => "Schneiderpuppe",
         ContainerKind.Gomoku => "Gomoku-Brett",
         ContainerKind.Carcass => "Ausbeute",
@@ -573,18 +585,21 @@ public static class ContainerRules
         _ => "",
     };
 
+    /// <summary>Die vier einfachen Lager aus Content/Variants.</summary>
+    public static bool IsVariant(ContainerKind kind) => kind is ContainerKind.Amphora or ContainerKind.BoundChest or ContainerKind.DrawerCabinet or ContainerKind.Locker;
+
     /// <summary>
     /// Lagert die Art Dinge, die das Lager (Lagerbrett) einsehen kann? Kühlschrank, Gefriertruhe und die Möbel mit Eisfach auch, eingelagert wird dort aber
     /// nur, was verdirbt (sonst füllte das Lager sie mit Steinen).
     /// </summary>
-    public static bool IsStorage(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
+    public static bool IsStorage(ContainerKind kind) => IsVariant(kind) || kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
         or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet;
 
     /// <summary>
     /// Aus welchen Lagerbehältern ein Herd mit Automatik von daneben nimmt und wohin er legt: die, aus denen ein Greifer alles
     /// nehmen darf (<see cref="OutputSlots"/>).
     /// </summary>
-    public static bool IsPantry(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest
+    public static bool IsPantry(ContainerKind kind) => IsVariant(kind) || kind is ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest
         or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Freezer
         or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet;
 
@@ -592,7 +607,7 @@ public static class ContainerRules
     /// Ein einfacher Behälter: nichts als gleiche Felder, ohne Feuer, Fortschritt und Einstellung, die man zum Umräumen braucht. Nur solche stehen in einem
     /// Nebenfenster (GameServer.Windows.cs).
     /// </summary>
-    public static bool IsPlain(ContainerKind kind) => kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
+    public static bool IsPlain(ContainerKind kind) => IsVariant(kind) || kind is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Cupboard or ContainerKind.BedChest or ContainerKind.Desk
         or ContainerKind.Fridge or ContainerKind.Freezer or ContainerKind.Cart or ContainerKind.BoatHold or ContainerKind.MineCart
         or ContainerKind.Carcass or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet or Content.GardenIds.MailboxKind || Items.Bags.Is(kind);
 
@@ -717,7 +732,8 @@ public static class ContainerRules
         ContainerKind.WashingMachine => Content.Laundry.Washable(itemId),
         ContainerKind.Oven => slot == Baking.FuelSlot ? DeadWoodItems.IsFirewood(itemId) : Baking.Fits(itemId),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart or ContainerKind.BedChest or ContainerKind.Desk
-            or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest => true,
+            or ContainerKind.Fridge or ContainerKind.BoatHold or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest
+            or ContainerKind.Amphora or ContainerKind.BoundChest or ContainerKind.DrawerCabinet or ContainerKind.Locker => true,
         ContainerKind.Charger => ElectricItems.IsPowered(itemId),
         ContainerKind.CellDrive => itemId == ItemIds.StorageCell,
         ContainerKind.CellStore => itemId != ItemIds.StorageCell,
@@ -781,7 +797,7 @@ public static class ContainerRules
         // Herd: keine Tiegel; was der einzelne Herd nicht hat, weist BlockContainer.AcceptsHere ab
         // Teig, rohe Pastete, roher Kuchen und Keimkorn gehören in den Lehmbackofen, nicht auf den Herd
         ContainerKind.Stove => slot == Stoves.FuelSlot ? FireRules.FuelSeconds(itemId) > 0
-            : Stoves.IsPotInput(slot) ? FireRules.Cooked(itemId) != 0 && !Baking.NotForStoves(itemId) || itemId == ItemIds.CookingPot || Cooking.IsPotMeal(itemId)
+            : Stoves.IsPotInput(slot) ? FireRules.Cooked(itemId) != 0 && !Baking.NotForStoves(itemId) || Content.Cookware.IsPot(itemId) || Cooking.IsPotMeal(itemId)
             : Stoves.IsContent(slot) && Cooking.IsIngredient(itemId),
         _ when MachineTools.ToolOf(kind) is { } tool => MachineTools.FitsAny(tool, slot, itemId), // beim gewählten Programm entscheidet BlockContainer.AcceptsHere
         ContainerKind.Bag => true,
@@ -828,6 +844,7 @@ public static class ContainerRules
         ContainerKind.FieldWinch => Enumerable.Range(FieldMachines.FirstSheaf, FieldMachines.WinchSlots - FieldMachines.FirstSheaf),
         ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Cart
             or ContainerKind.Hopper or ContainerKind.Henbox or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.MineCart or ContainerKind.Freezer or ContainerKind.LargeChest or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.ScrewLift => Enumerable.Range(0, SlotCount(kind)),
+        _ when IsVariant(kind) => Enumerable.Range(0, SlotCount(kind)),
         ContainerKind.IceChest or ContainerKind.IceCabinet => Enumerable.Range(0, Icebox.IceSlot(kind)), // das Eis bleibt darin
         _ => [], // auch die Ladestation: ein Greifer nähme das Werkzeug halb geladen wieder heraus
     };
@@ -848,7 +865,7 @@ public static class ContainerRules
         : kind == ContainerKind.Henbox ? 1
         : kind == ContainerKind.Oven ? (slot == Baking.FuelSlot ? Baking.MaxWood : Baking.PerSpot(itemId))
         : kind == ContainerKind.Barrel && slot == Barrels.InputSlot ? Larder.CureOf(itemId) is { } cure ? Larder.CureLimit(cure) : Barrels.InputRoom(itemId)
-        : itemId == ItemIds.CookingPot && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
+        : Content.Cookware.IsPot(itemId) && (kind == ContainerKind.Campfire && slot == InputSlot || kind == ContainerKind.Stove && Stoves.IsPotInput(slot)) ? 1
         : itemId == ItemIds.Crucible && Casting.HasCrucible(kind) && slot == VesselSlot(kind) ? 1 // im Feuer steht immer nur ein Tiegel
         : IsCrucibleContent(kind, slot) && Casting.CanMelt(itemId) ? Casting.SlotRoom(itemId)
         : (kind == ContainerKind.Campfire && slot >= Casting.ContentFirst || kind == ContainerKind.Stove && Stoves.IsContent(slot)) && Cooking.IsIngredient(itemId)
@@ -1027,11 +1044,11 @@ public sealed class BlockContainer
         {
             if (Station is not null && !Stoves.UsesSlot(Station, slot)) return false;
             if (GrowBags.IsRaw(itemId)) return GrowBags.Steams(Station); // Zuchtsäcke brauchen Dampf
-            return !Stoves.IsContent(slot) || Slots[Stoves.PotInput(Stoves.PotOf(slot))].Id == ItemIds.CookingPot;
+            return !Stoves.IsContent(slot) || Content.Cookware.IsPot(Slots[Stoves.PotInput(Stoves.PotOf(slot))].Id);
         }
         if (!Casting.HasCrucible(Kind) || slot < Casting.ContentFirst || slot >= Casting.ContentFirst + Casting.ContentSlots) return true;
         ushort vessel = Slots[ContainerRules.VesselSlot(Kind)].Id;
-        return vessel == ItemIds.Crucible && Casting.FitsCrucible(itemId) || vessel == ItemIds.CookingPot && Cooking.IsIngredient(itemId);
+        return vessel == ItemIds.Crucible && Casting.FitsCrucible(itemId) || Content.Cookware.IsPot(vessel) && Cooking.IsIngredient(itemId);
     }
 
     /// <summary>
@@ -1091,7 +1108,7 @@ public sealed class BlockContainer
     /// auf dem ein Spieler das Gefäß nehmen könnte, am Herd für beide Töpfe.
     /// </summary>
     public bool VesselLocked(int slot) => Kind == ContainerKind.SaddleBags ? Content.Riding.Tacks.Locked(this, slot)
-        : VesselHasContent(slot) && Slots[slot].Id is ItemIds.Crucible or ItemIds.CookingPot;
+        : VesselHasContent(slot) && (Slots[slot].Id == ItemIds.Crucible || Content.Cookware.IsPot(Slots[slot].Id));
 
     /// <summary>
     /// Einstellung: am Amboss das gewählte Schmiedestück, an Truhen die Einlager-Regel (<see cref="ItemCategory"/>),

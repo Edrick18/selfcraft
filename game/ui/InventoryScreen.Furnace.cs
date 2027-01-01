@@ -215,7 +215,7 @@ public partial class InventoryScreen
     {
         ContainerKind.Campfire => c.Slots[ContainerRules.InputSlot].Id switch
         {
-            ItemIds.CookingPot => "Kochen",
+            var pot when Core.Content.Cookware.IsPot(pot) => "Kochen",
             ItemIds.Crucible or ItemIds.CrucibleMolten => "Schmelzen",
             _ => "Garen",
         },
@@ -257,7 +257,7 @@ public partial class InventoryScreen
             case ContainerKind.Campfire:
                 var input = Slot(ContainerRules.InputSlot);
                 if (input.Id == ItemIds.Crucible) Crucible();
-                else if (input.Id == ItemIds.CookingPot) Need(Cooking.PotMinTemperature, "kocht ab");
+                else if (Core.Content.Cookware.IsPot(input.Id)) Need(Cooking.PotMinTemperature, "kocht ab");
                 else if (Cooking.Single(input.Id) is { Output: not 0 } single) Need(single.MeltPoint, "gart ab");
                 break;
             case ContainerKind.Forge:

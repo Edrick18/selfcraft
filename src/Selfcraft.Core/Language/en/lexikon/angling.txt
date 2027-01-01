@@ -52,9 +52,9 @@ holt ein
 	Reels in
 besonders
 	Special
-# {0} braked.Name, {1} ledger.Name
-Mit Bremse ({0}, {1}) läuft die Schnur von selbst ab, wenn der Fisch zu stark zieht. Die Rolle surrt, die Spule dreht rückwärts, und er gewinnt Strecke.
-	With a brake ({0}, {1}), the line runs out by itself when the fish pulls too hard. The reel whirs, the spool turns backward, and the fish gains distance.
+# {0} string.Join(", ", Angling.AllRods.Where(r => r.Brake > 0).Se…
+Mit Bremse ({0}) läuft die Schnur von selbst ab, wenn der Fisch zu stark zieht. Die Rolle surrt, die Spule dreht rückwärts, und er gewinnt Strecke.
+	With a brake ({0}), the line runs out by itself when the fish pulls too hard. The reel whirs, the spool turns backward, and the fish gains distance.
 Lass die Rolle dann laufen und hol erst ein, wenn sie still ist. Kurbelst du gegen einen viel zu starken Fisch weiter, scheuert die Schnur durch.
 	Let the reel run then, and do not reel in until it is quiet. If you keep cranking against a fish that is far too strong, the line wears through.
 Ist alle Schnur draußen, hilft auch die Bremse nicht mehr.
@@ -63,7 +63,7 @@ Mit dem Blinker
 	Using a lure
 Ein Blinker ist ein Kunstköder aus blankem Metall. Er liegt wie ein Köder in der Nebenhand, wird aber nicht gefressen und kommt beim Einholen zurück.
 	A lure is artificial bait made of shiny metal. Like bait, it goes in your off hand, but it is not eaten and comes back when you reel in.
-# {0} string.Join(" oder ", Angling.Rods.Where(r => r.Spins).Selec…, {1} first.Name
+# {0} string.Join(" oder ", Angling.AllRods.Where(r => r.Spins).Se…, {1} first.Name
 Er braucht eine Rute mit Ringen: {0}. Am {1} sitzt die Schnur fest an der Spitze, dort geht er nicht.
 	It needs a rod with rings: {0}. On the {1} the line is fixed to the tip, so a lure does not work there.
 Er lockt nur, solange er sich bewegt. Hol ihn in Zügen ein: kurz halten, kurz loslassen. Im Wasser siehst du ihn blitzen und den Fisch dahinter.
@@ -130,8 +130,14 @@ zügig
 	brisk
 schnell
 	fast
+sehr schnell
+	very fast
 Bremse, Senkblei, Glöckchen
 	brake, sinker, bell
+steif, hebt schnell, kein Blinker
+	stiff, lifts quickly, no spinners
+Bremse, Blinker, Motor an der Rolle
+	brake, spinners, motor on the reel
 Bremse, Blinker
 	brake, lure
 Blinker

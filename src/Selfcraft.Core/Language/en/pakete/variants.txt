@@ -1,0 +1,192 @@
+Alle stehen auf einem Block und verbinden sich mit Lagerleitungen. Beschlagene Truhe, Schubladenschrank und Stahlschrank haben eine Regel wie die Truhe.
+	All of them take up one block and connect to storage pipes. The bound chest, drawer cabinet and steel locker have a rule like the chest.
+# {0} (1 - VariantBlocks.AmphoraKeeps) * 100:0
+alles Essen verdirbt um {0} % langsamer
+	all food spoils {0}% slower
+# {0} WaterCans.Capacity(id) / 10
+Am Wasser, am Brunnen oder am Hahn mit Rechtsklick füllen. Eine Füllung reicht {0} Sekunden
+	Fill it at water, a well or a tap with a right click. One filling lasts {0} seconds
+aus Schilf, brennt
+	made of reeds, burns
+Barhocker
+	Bar stool
+Becken voller Glut auf drei Füßen: heizt ein Zimmer und trägt einen Topf. Es ist leicht, du stellst es dorthin, wo es kalt ist. Der Rauch muss hinaus können.
+	A pan full of embers on three feet: heats one room and holds one pot. It is light, so you put it wherever it is cold. The smoke needs a way out.
+Behälter|Zeit|Fächer|besonders
+	Container|Epoch|Slots|Special
+Blechkanne
+	Tin watering can
+bleiben trocken
+	stay dry
+brennt
+	burns
+brennt nicht
+	does not burn
+Der Hahn dreht sich in den Wind. Das Kreuz darunter zeigt die Himmelsrichtungen.
+	The rooster turns into the wind. The cross below shows the compass directions.
+Die Haspel aus Eisen fasst mehr Schnur, und sie hält mehr aus. Ohne Bremse: Zieht der Fisch zu stark, lass los
+	The iron winch holds more line and takes more strain. No brake: if the fish pulls too hard, let go
+Die rote Säule zeigt die Luft, in der es hängt. Rechtsklick liest die Grade ab.
+	The red column shows the air around it. Right click reads the degrees.
+# {0} Name(VariantIds.HandPump)
+Die {0} (Industrie) steht auf demselben Boden wie ein Brunnen, braucht aber nur einen Block Platz.
+	The {0} (Industry) stands on the same kind of ground as a well but needs only one block of space.
+Dreifußtisch
+	Tripod table
+Drucksprüher
+	Pressure sprayer
+du drehst dich frei
+	you turn freely
+du sitzt hoch und drehst dich frei
+	you sit high and turn freely
+ein Drittel so schnell
+	a third as fast
+Ein Motor an der Rolle holt die Schnur schneller ein als jede Hand. Mit Bremse
+	A motor on the reel brings in the line faster than any hand. With a brake
+Ein Sack voller weicher Flocken. Auf keinem anderen Möbel dieser Art erholst du dich so schnell.
+	A bag full of soft flakes. No other seat of this kind lets you recover as quickly.
+Eine Pumpe braucht gewachsenen Boden, drei Blöcke tief.
+	A pump needs natural ground, three blocks deep.
+er wippt
+	it rocks
+Er wippt, solange du darin sitzt, und schwingt nach, wenn du aufstehst.
+	It rocks while you sit in it and keeps swinging after you get up.
+Gefüllte Blechkanne
+	Filled tin watering can
+Gefüllte Kupferkanne
+	Filled copper watering can
+Gefüllter Drucksprüher
+	Filled pressure sprayer
+Glasplatte auf einem Gestell aus Edelstahl. Er lässt das Licht durch und brennt nicht.
+	A glass top on a stainless steel frame. It lets light through and does not burn.
+Glastisch
+	Glass table
+Gusseisen in die Topfform gießen
+	Cast pig iron in the pot mold
+Gusseisentopf
+	Cast iron pot
+halb so schnell
+	half as fast
+Heizlüfter
+	Fan heater
+Heizlüfter (läuft)
+	Fan heater (running)
+# {0} VariantBlocks.HeaterWatts:0
+Heizt ein Zimmer ohne Rauch und ohne Brennstoff. Er zieht {0} W und schaltet sich ab, sobald es warm genug ist.
+	Heats one room without smoke or fuel. It draws {0} W and switches off once it is warm enough.
+# {0} StoreClimate(p).Temperature:0
+heizt, {0} °C
+	heating, {0} °C
+Hoher Hocker mit Fußring. Du sitzt so hoch, dass du über die Theke siehst.
+	A tall stool with a foot ring. You sit high enough to see over the counter.
+# {0} VariantBlocks.PumpHolds:0, {1} VariantBlocks.PumpRefill:0
+Holt Wasser aus dem Boden wie ein Brunnen, hat aber {0} l im Rohr, und je Stunde laufen {1} l nach. Rechtsklick mit Eimer oder Gießkanne bewegt den Schwengel. Sie braucht gewachsenen Boden, drei Blöcke tief.
+	Draws water from the ground like a well but holds {0} l in its pipe, and {1} l flow back in per hour. Right click with a bucket or watering can works the handle. It needs natural ground, three blocks deep.
+# {0} VariantBlocks.PumpHolds:0, {1} VariantBlocks.PumpRefill:0
+Im Rohr stehen {0} l, je Stunde laufen {1} l nach. Rechtsklick mit Eimer oder Gießkanne bewegt den Schwengel.
+	The pipe holds {0} l, and {1} l flow back in per hour. Right click with a bucket or watering can works the handle.
+Industrie
+	Industry
+Kanne|Zeit|eine Füllung reicht|die vier Felder daneben|die vier Ecken
+	Can|Epoch|One filling lasts|The four fields beside|The four corners
+# {0} Percent(Cookware.All[0].Speed)
+Kocht {0} schneller als der Topf aus Ton
+	Cooks {0} faster than the clay pot
+# {0} Percent(Cookware.All[1].Speed), {1} Percent(Cookware.All[1].Keeps)
+Kocht {0} schneller als der Topf aus Ton. Unter dem schweren Deckel hält sich das Essen {1} länger
+	Cooks {0} faster than the clay pot. Under the heavy lid, food keeps {1} longer
+Kohlebecken (brennt)
+	Brazier (burning)
+Korn hält länger
+	grain keeps longer
+Kupferkanne
+	Copper watering can
+Kupfertopf
+	Copper pot
+Lang und steif: Sie hebt kleine Fische schnell heraus, wirft aber nicht weit. Für Blinker hat sie keine Ringe
+	Long and stiff: it lifts small fish out quickly but does not cast far. It has no rings for spinners
+Leicht und zäh: Sie wirft am weitesten und holt schneller ein als die Rollenrute. Mit Bremse
+	Light and tough: it casts farthest and reels in faster than the reel rod. With a brake
+Mechanik
+	Machines
+# {0} (1 - VariantBlocks.AmphoraKeeps) * 100:0, {1} VariantBlocks.AmphoraSlots
+Mit Pech gedichtet und mit Bronzedeckel verschlossen: Darin verdirbt alles um {0} % langsamer, nicht nur Korn. {1} Fächer.
+	Sealed with pitch and closed with a bronze lid: everything inside spoils {0}% slower, not just grain. {1} slots.
+Möbel|Zeit|du erholst dich|besonders
+	Furniture|Epoch|You recover|Special
+Rechte Taste halten gießt das Feld unter dem Blick und die Felder daneben. Löscht auch Feuer.
+	Hold the right button to water the field in view and the fields beside it. Also puts out fire.
+Rechte Taste halten gießt. Die breite Brause macht auch die vier Ecken ringsum nass
+	Hold the right button to water. The wide rose also wets the four corners around
+Rechte Taste halten gießt. Die vier Felder daneben werden schneller nass als mit der Kanne aus Ton
+	Hold the right button to water. The four fields beside get wet faster than with the clay can
+Rechte Taste halten sprüht: Drei mal drei Felder werden zugleich ganz nass
+	Hold the right button to spray: three by three fields are soaked at once
+Runde Platte aus Bronze auf drei geschwungenen Beinen. Er brennt nicht.
+	A round bronze top on three curved legs. It does not burn.
+Schaukelstuhl
+	Rocking chair
+Scherenstuhl
+	Folding stool
+Schnellkochtopf
+	Pressure cooker
+Schwengelpumpe
+	Hand pump
+Sie passen überall hin, wo ein Kochtopf hinpasst. Die fertige Mahlzeit steht weiter in ihrem Topf, und ist er leer, bekommst du ihn zurück. Den Gusseisentopf gießt du in der Topfform.
+	They fit wherever a cooking pot fits. The finished meal stays in its pot, and once it is empty you get the pot back. The cast iron pot is cast in the pot mold.
+Sitzsack
+	Bean bag
+sofort mit
+	at the same time
+# {0} VariantBlocks.LockerSlots
+Spind aus Stahlblech mit {0} Fächern, so viel wie eine große Truhe auf einem Block. Er brennt nicht.
+	A sheet steel locker with {0} slots, as much as a large chest on a single block. It does not burn.
+Topf|Zeit|kocht|das Essen hält
+	Pot|Epoch|Cooks|Food keeps
+# {0} VariantBlocks.BoundSlots
+Truhe mit Eisenbändern und {0} Fächern. Sie brennt nicht.
+	A chest with iron bands and {0} slots. It does not burn.
+Töpfe aus Metall
+	Metal pots
+# {0} Percent(Cookware.All[2].Keeps)
+Unter Druck gart alles in der halben Zeit, und es hält sich {0} länger
+	Under pressure everything cooks in half the time, and it keeps {0} longer
+# {0} VariantBlocks.DrawerSlots
+Viele flache Schubladen mit zusammen {0} Fächern auf einem Block. Aus Holz, er brennt.
+	Many shallow drawers with {0} slots in total on one block. Made of wood, so it burns.
+# {0} StoreClimate(p).Temperature:0
+warm genug, {0} °C
+	warm enough, {0} °C
+Weitere Sitzmöbel
+	More seats
+Welcher Behälter wofür
+	Which container for what
+Wetterfahne
+	Weather vane
+wie üblich
+	as usual
+Wärme für ein einzelnes Zimmer
+	Warmth for a single room
+Zwei gekreuzte Rahmen und ein Sitz aus Leder.
+	Two crossed frames and a leather seat.
+# {0} (keeps - 1) * 100:0
+{0} % länger
+	{0}% longer
+# {0} (speed - 1) * 100:0
+{0} % schneller
+	{0}% faster
+# {0} Name(VariantIds.Brazier)
+{0} (Bronze): ein Becken voller Glut, das du dorthin stellst, wo es kalt ist. Es trägt auch einen Topf. Der Rauch muss hinaus können.
+	{0} (Bronze): a pan full of embers that you put wherever it is cold. It also holds a pot. The smoke needs a way out.
+# {0} Name(VariantIds.FanHeater), {1} VariantBlocks.HeaterWatts:0, {2} VariantBlocks.HeaterCold:0, {3} VariantBlocks.HeaterWarm:0.#
+{0} (Strom): heizt ohne Rauch und zieht {1} W. Unter {2} °C springt er an, ab {3} °C ruht er.
+	{0} (Electricity): heats without smoke and draws {1} W. Below {2} °C it starts, from {3} °C it rests.
+# {0} WaterCans.Capacity(id) / 10
+{0} Sekunden
+	{0} {0?second|seconds}
+# {0} how, {1} rod.Line:0
+{0}. {1} Blöcke Schnur
+	{0}. {1} blocks of line
+# {0} Name(VariantIds.Thermometer)
+{0}: hängt an der Wand und zeigt die Luft im Raum. Rechtsklick liest die Grade ab.
+	{0}: hangs on the wall and shows the air in the room. Right click reads the degrees.

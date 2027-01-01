@@ -43,6 +43,7 @@ public static partial class Lexicon
                     "Rechtsklick auf eine Truhe öffnet sie. Umschalt+Klick legt Dinge schnell hinein oder heraus.",
                     "Jede Truhe hat eine Regel: Alles, Rohstoffe, Essen, Bauen, Werkzeug, Acker oder „Nur Sorte am Mauszeiger“ (dafür den Gegenstand zuerst aufnehmen, dann den Knopf drücken).",
                     "Beim Einlagern bekommen zuerst die Truhen mit passender Regel die Dinge, dann eine „Alles“-Truhe, die die Sorte schon enthält, dann irgendeine „Alles“-Truhe. Truhen mit unpassender Regel bekommen nichts."),
+                .. Content.VariantPages.Stores(),
                 LexiconPart.Heading("Annahme- und Ausgabetruhe (ab Lagerkontor)"),
                 LexiconPart.List(
                     "Annahmetruhe: Was hineinkommt und zu ihrer Regel passt, wandert jede Sekunde ins Lager.",
@@ -58,7 +59,7 @@ public static partial class Lexicon
             ],
             [
                 BlockIds.Chest, BlockIds.StoragePipe, BlockIds.Terminal1, BlockIds.Terminal2, BlockIds.Terminal3, BlockIds.Terminal4,
-                BlockIds.InputChest, BlockIds.OutputChest, BlockIds.StoragePort, BlockIds.StorageAlarm,
+                BlockIds.InputChest, BlockIds.OutputChest, BlockIds.StoragePort, BlockIds.StorageAlarm, .. Content.VariantPages.StoreIds,
             ]);
 
         // ---------------- Förderband, Rutschen und Greifer ----------------

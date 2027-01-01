@@ -38,7 +38,11 @@ public static partial class BlockMaterials
     private static readonly string Common = TileStacks.ShaderCode(BlockRegistry.TileCount) + """
         uniform float daylight = 1.0;
         uniform vec3 sky_color = vec3(1.0);
-        uniform vec3 torch_color = vec3(1.0, 0.8, 0.56); // Teil 14: wärmer (vorher 1 | 0,86 | 0,66)
+        // Feuerlicht (0.44): nahe der Flamme hell und gelborange, zum Rand des Lichtkreises hin tief orange, im Dunkeln der matte Grundton von früher
+        // (Teil 14: überall 1 | 0,8 | 0,56, das sah an der Wand nach Braun aus)
+        uniform vec3 torch_color = vec3(1.22, 0.79, 0.4);
+        const vec3 TORCH_RIM = vec3(1.12, 0.63, 0.31), TORCH_DARK = vec3(0.95, 0.76, 0.56);
+        vec3 flame_tone(float l) { return mix(mix(TORCH_DARK, TORCH_RIM, smoothstep(0.026, 0.09, l)), torch_color, smoothstep(0.08, 0.6, l)); }
         uniform vec3 cool_color = vec3(0.32, 0.95, 0.85); // Leuchtpilze und Glühwürmchen: blaugrün, so hell wie die Fackelfarbe
         uniform vec3 season_color = vec3(0.36, 0.6, 0.22);
         uniform float season_strength = 0.0;
@@ -85,10 +89,10 @@ public static partial class BlockMaterials
         uniform float wind_strength = 0.06;
         uniform vec2 wind_dir = vec2(0.8, 0.6);
         uniform float autumn = 0.0;
-        uniform float climate_strength = 0.7;
+        uniform float climate_strength = 0.85;
         // Vintage-Ton: so viel Farbkraft behalten die kahle Rasenfläche (x), Halme und Kräuter (y) und Laub (z). Der Rasen liegt voll in der Sonne, zwischen
         // Halmen ist Schatten; darum war er viel greller als die Wiese daneben. turf_dim macht ihn dazu eine Spur dunkler
-        uniform vec3 green_keep = vec3(0.53, 0.8, 0.88);
+        uniform vec3 green_keep = vec3(0.86, 1.0, 1.06); // 0.44: vorher 0,53 | 0,8 | 0,88
         uniform float turf_dim = 0.9;
         // Teil 3: Kopf unter Wasser
         uniform float underwater = 0.0;
@@ -208,10 +212,10 @@ public static partial class BlockMaterials
 
         // Gras und Laub nach Klima: Steppe gelblich, Regenwald satt, Tundra graugrün, dazwischen gemäßigt
         vec3 climate_color(float temp, float rain) {
-            vec3 c = vec3(0.36, 0.53, 0.22); // gemäßigt: etwas gedämpfter als das Gras der Kachel
-            c = mix(c, vec3(0.64, 0.58, 0.30), smoothstep(0.42, 0.16, rain) * smoothstep(2.0, 14.0, temp));
-            c = mix(c, vec3(0.16, 0.50, 0.15), smoothstep(0.6, 0.85, rain) * smoothstep(16.0, 24.0, temp));
-            c = mix(c, vec3(0.47, 0.50, 0.37), smoothstep(4.0, -8.0, temp));
+            vec3 c = vec3(0.43, 0.5, 0.1); // gemäßigt: gelbgrün (0.44; vorher 0,36 | 0,53 | 0,22, das Blau darin machte jede Wiese graugrün)
+            c = mix(c, vec3(0.66, 0.55, 0.19), smoothstep(0.42, 0.16, rain) * smoothstep(2.0, 14.0, temp));
+            c = mix(c, vec3(0.24, 0.5, 0.07), smoothstep(0.6, 0.85, rain) * smoothstep(16.0, 24.0, temp));
+            c = mix(c, vec3(0.5, 0.49, 0.24), smoothstep(4.0, -8.0, temp));
             return c;
         }
 
@@ -235,7 +239,7 @@ public static partial class BlockMaterials
         // Teil 14: Höhlen und Innenräume dunkler. Das Himmelslicht nimmt je Block nur um 1 von 15 ab; dieser Faktor macht
         // es abseits vom offenen Himmel steiler dunkel. Unter freiem Himmel (15) ist er 1, die Nacht draußen bleibt gleich.
         uniform float cave_falloff = 2.6;
-        uniform float torch_falloff = 2.8; // Teil 14: Fackellicht fällt schneller ab (vorher 1,35 wie das Himmelslicht), ein Lichtkreis statt gleichmäßiger Helle
+        uniform float torch_falloff = 2.5; // 0.44: weicher (vorher 2,8). Teil 14: Fackellicht fällt schneller ab (davor 1,35 wie das Himmelslicht), ein Lichtkreis statt gleichmäßiger Helle
         // Teil 17: im Halbschatten (Licht über 0,62, etwa unter Laub) wird der Abfall flacher, damit der Wald nicht wie eine Höhle
         // wirkt; darunter bleibt er wie in Teil 14
         uniform float shade_falloff = 0.3;
@@ -301,10 +305,10 @@ public static partial class BlockMaterials
         // Blocklicht der Stelle (b aus dem Netz oder vom Gegenstand) und Licht aus der Hand: Feuer warm und flackernd, Leuchtpilze und
         // Glühwürmchen kühl und ruhig. Zum Dunklen hin läuft das Kühle in den warmen Grundton der Finsternis aus, sonst sähe man seinen Rand.
         vec3 block_light(float b) {
-            vec3 warm = torch_color * block_tone.x;
-            vec3 tone = mix(warm, cool_color, block_tone.y * smoothstep(0.0, 0.3, b));
-            vec3 carried = max(max(warm * max(hand_glow(world_pos, world_normal), mount_glow(world_pos, world_normal)), lamp_white * head_glow(world_pos, world_normal)), boat_white * boat_glow(world_pos, world_normal));
-            return max(max(tone * torch_light(b), carried) + fire_glow(world_pos, world_normal), red_glow(world_pos, world_normal));
+            float lit = torch_light(b), held = max(hand_glow(world_pos, world_normal), mount_glow(world_pos, world_normal));
+            vec3 tone = mix(flame_tone(lit) * block_tone.x, cool_color, block_tone.y * smoothstep(0.0, 0.3, b));
+            vec3 carried = max(max(flame_tone(held) * block_tone.x * held, lamp_white * head_glow(world_pos, world_normal)), boat_white * boat_glow(world_pos, world_normal));
+            return max(max(tone * lit, carried) + fire_glow(world_pos, world_normal), red_glow(world_pos, world_normal));
         }
 
         // cam: Kameraposition in der Welt; shade: Himmelslicht der Stelle (1 offen, unter 0,5 Höhle oder Raum). Teil 18: Den Dunst am
@@ -345,7 +349,7 @@ public static partial class BlockMaterials
             float toward = max(dot(normalize(dir.xz + 1e-5), normalize(sun_dir.xz + 1e-5)), 0.0);
             float sun_up = smoothstep(-0.05, 0.02, sun_dir.y) * daylight;
             // das Rot nur, solange die Sonne kaum unter dem Horizont steht (zur blauen Stunde färbte es Land und Meer schmutzig braun)
-            vec3 warm = glow_color * glow * (0.06 + pow(toward, 3.0)) * smoothstep(-0.1, 0.02, sun_dir.y) + sun_color * (pow(sd, 8.0) * 0.6 + pow(sd, 2.0) * 0.12) * sun_up;
+            vec3 warm = glow_color * glow * (0.06 + pow(toward, 3.0)) * smoothstep(-0.1, 0.02, sun_dir.y) + sun_color * (pow(sd, 8.0) * 0.6 + pow(sd, 2.0) * 0.2) * sun_up; // 0.44: Gegenlicht weiter und wärmer (vorher 0,12)
             float amount = 1.0 - (1.0 - haze) * (1.0 - mist) * (1.0 - aerial);
             float sum = max(haze + mist + aerial, 1e-4);
             vec3 color = (fog_color * haze + (misty + warm) * mist + (aerial_color + warm * 0.8) * aerial) / sum;
@@ -375,13 +379,13 @@ public static partial class BlockMaterials
                 // Teil 19: große Flächen etwas trockener und heller oder satter und dunkler; Laub nur halb so stark
                 // Teil 20: Laub frischer und heller, gelbgrün statt dunkel oliv (wie im Vergleich mit Vintage Story)
                 if (leaf) {
-                    cc = mix(cc, vec3(0.54, 0.68, 0.18), 0.45) * 1.75;
+                    cc = mix(cc, vec3(0.55, 0.66, 0.05), 0.5) * 1.75;
                     // Teil 30: Laub trägt in dieser Stufe den Ton seines Baums (ColumnClimate): heller und gelbgrüner oder dunkler und blaugrüner
                     // (zu den Enden gespreizt, damit Nachbarkronen sich deutlich abheben)
                     float t = sign(meadow) * sqrt(abs(meadow));
-                    cc = t > 0.0 ? mix(cc, vec3(1.08, 1.06, 0.38), t * 0.5) * (1.0 + 0.08 * t) : mix(cc, vec3(0.26, 0.5, 0.3), -t * 0.6);
+                    cc = t > 0.0 ? mix(cc, vec3(1.12, 1.05, 0.14), t * 0.5) * (1.0 + 0.08 * t) : mix(cc, vec3(0.3, 0.5, 0.1), -t * 0.6);
                 } else {
-                    cc = meadow > 0.0 ? mix(cc, vec3(0.64, 0.6, 0.28), meadow * 0.85) : mix(cc, vec3(0.17, 0.41, 0.13), -meadow * 0.8);
+                    cc = meadow > 0.0 ? mix(cc, vec3(0.56, 0.56, 0.13), meadow * 0.8) : mix(cc, vec3(0.24, 0.42, 0.06), -meadow * 0.8);
                 }
                 albedo = mix(albedo, lum * cc * 2.2, green * climate_strength);
             }
@@ -493,6 +497,23 @@ public static partial class BlockMaterials
             return vec4(over.rgb * OVERLAY_HUES[hue], over.a);
         }
 
+        uniform vec2 grain_origin = vec2(0.0); // Ursprung der Zeichnung in der Welt (FarOrigin): Muster, die an der Stelle hängen, springen beim Nachrücken nicht
+        float soft_noise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(block_hash(vec3(i, 9.0)), block_hash(vec3(i + vec2(1.0, 0.0), 9.0)), f.x),
+                       mix(block_hash(vec3(i + vec2(0.0, 1.0), 9.0)), block_hash(vec3(i + vec2(1.0, 1.0), 9.0)), f.x), f.y);
+        }
+        // Nasser Boden glänzt: Flach gesehen spiegelt er den Himmel, in Mulden steht das Wasser. Ergebnis: Licht dazu (rgb) und wie viel Farbe des Bodens bleibt (a)
+        vec4 wet_sheen(float sky, vec3 look, float blocks) {
+            float wet = wetness * smoothstep(0.85, 1.0, sky);
+            if (wet <= 0.01 || world_normal.y < 0.9) return vec4(0.0, 0.0, 0.0, 1.0);
+            vec2 at = floor((world_pos.xz + grain_origin) * 32.0 + 0.01) / 32.0;
+            float pool = mix(smoothstep(0.6, 0.67, soft_noise(at * 0.37) * 0.7 + soft_noise(at * 1.3) * 0.3), 0.18, smoothstep(0.5, 2.0, blocks));
+            float flat_view = pow(1.0 - clamp(-look.y, 0.0, 1.0), 3.0);
+            return vec4(fog_color * daylight * wet * (flat_view * mix(0.1, 0.4, pool) + 0.02 * pool), 1.0 - wet * pool * mix(0.42, 0.7, flat_view));
+        }
+
         // Teil 9: nass unter freiem Himmel: dunkler und satter, Oberseiten stärker
         vec3 wet_on(vec3 albedo, float sky) {
             float wet = wetness * smoothstep(0.85, 1.0, sky) * (world_normal.y > 0.5 ? 1.0 : 0.55);
@@ -522,14 +543,16 @@ public static partial class BlockMaterials
 
     private static readonly string OpaqueShader = "shader_type spatial;\nrender_mode cull_back, diffuse_lambert, specular_disabled, ambient_light_disabled;\n" + Common + HullCut + CartCut
         + $"\nconst float GLOW_TILE = {Models.GlowTile(1)}.0; // glühendes Metall: fünf Kacheln von Dunkelrot bis Weißgelb\n"
+        + $"const float TURF_FROM = {BlockRegistry.TileTurf0}.0;\nconst float TURF_END = {BlockRegistry.TileTurf0 + TurfEdges.TileCount}.0;\n"
         + $"const float TUFT_FROM = {BlockRegistry.TileTuft0}.0, TUFT_END = {BlockRegistry.TileTuft0 + GrassTufts.TileCount}.0;\n" + Ground + """
         // Teil 7: Gegenstände (am Boden, in der Hand) tragen ihr Licht nicht im Netz, sondern je Stück in item_light (Himmel, Fackel)
-        instance uniform vec2 item_light = vec2(-1.0);
+        // Die Nummern stehen fest: Glas, Boot und Angel zeichnen dasselbe Stück mit und müssen dieselben Werte an derselben Stelle finden
+        instance uniform vec2 item_light : instance_index(0) = vec2(-1.0);
         // Fallender Sand und Kies: Licht (Himmel, Fackel) je Seite wie beim liegenden Block; xy und zw: +X und −X, +Z und −Z, oben und unten
-        instance uniform vec4 side_light_x = vec4(-1.0);
-        instance uniform vec4 side_light_z = vec4(-1.0);
-        instance uniform vec4 side_light_y = vec4(-1.0);
-        instance uniform float item_full = -1.0; // in einer Hand: Helligkeit wie Arm und Figur (FigureMaterial), -1 = wie die Welt
+        instance uniform vec4 side_light_x : instance_index(1) = vec4(-1.0);
+        instance uniform vec4 side_light_z : instance_index(2) = vec4(-1.0);
+        instance uniform vec4 side_light_y : instance_index(3) = vec4(-1.0);
+        instance uniform float item_full : instance_index(4) = -1.0; // in einer Hand: Helligkeit wie Arm und Figur (FigureMaterial), -1 = wie die Welt
         float ripple_noise(vec2 p) {
             vec2 i = floor(p), f = fract(p);
             f = f * f * (3.0 - 2.0 * f);
@@ -570,6 +593,7 @@ public static partial class BlockMaterials
             float laid = 0.0;
             if (block_tone.z > 0.5 && block_tone.z < OVERLAY_FROM - 0.5) {
                 vec4 ore = tile_color(UV, block_tone.z);
+                if (block_tone.z > TURF_FROM - 0.5 && block_tone.z < TURF_END - 0.5) ore.rgb = tinted_as(ore.rgb, UV2.y, 0.0, coarse); // Saum der Wiese (TurfEdges): Farbe des Rasens daneben
                 albedo = mix(albedo, ore.rgb, ore.a);
                 laid = ore.a;
             }
@@ -603,6 +627,11 @@ public static partial class BlockMaterials
                 float net = caustics(world_pos.xz + world_pos.y * vec2(0.35, 0.2)) * exp((world_pos.y - water_top) / 7.0);
                 EMISSION += albedo * sun_color * net * sun_share * 2.2 * smoothstep(0.35, 0.8, water_sky(col.g)) * world_normal.y;
             }
+            if (wetness > 0.0 && plant_v < 0.001 && leaf_v < 0.5 && item_light.x < 0.0) {
+                vec4 wet = wet_sheen(col.g, normalize(world_pos - CAMERA_POSITION_WORLD), blocks);
+                EMISSION = EMISSION * wet.a + wet.rgb * col.r;
+                ALBEDO *= wet.a;
+            }
             leaf_l = leaf_v;
             plant_l = max(plant_v, grown * 0.5);
             bounce_l = item_light.x >= 0.0 ? max(-world_normal.y, 0.0) : 0.0;
@@ -631,8 +660,8 @@ public static partial class BlockMaterials
         uniform vec3 horizon_color = vec3(0.68, 0.8, 0.93);
         uniform float sun_glint = 1.0;
         // Teil 12: grün bis petrol statt hellblau, nach dem Vergleich mit Vintage Story (vorher 0,08 | 0,34 | 0,44 und 0,02 | 0,09 | 0,18)
-        uniform vec3 water_shallow = vec3(0.07, 0.29, 0.29);
-        uniform vec3 water_deep = vec3(0.012, 0.072, 0.066); // Teil 41: etwas grüner (vorher 0,012 | 0,065 | 0,075)
+        uniform vec3 water_shallow = vec3(0.048, 0.145, 0.105); // 0.44: dunkel blaugrün statt türkis (vorher 0,07 | 0,29 | 0,29)
+        uniform vec3 water_deep = vec3(0.012, 0.047, 0.036); // 0.44: dunkler (vorher 0,012 | 0,072 | 0,066). Teil 41: etwas grüner (vorher 0,012 | 0,065 | 0,075)
         uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
         uniform float reflect_steps = 16.0; // Teil 12: Schritte der Spiegelung aus dem Bild (0 = nur Himmel)
         // Teil 39: fließendes Wasser: Wellenstärke (vorher 0,5), Farbe des flachen Wassers, Anteil der Spiegelung (sonst 0,75), Blasen
@@ -728,7 +757,8 @@ public static partial class BlockMaterials
                 ALBEDO = mix(film.rgb, dim.rgb, dim.a);
                 ALPHA = film.a;
             } else {
-            float code = UV2.y;
+            float code = UV2.y, splash = 0.0;
+            if (code > 19.0) { code -= 20.0; splash = COLOR.r; } // hier stürzt ein Fall herein (ChunkMesher.SplashCode)
             vec2 flow = vec2(0.0);
             if (code > 1.5 && code < 3.5) { float a = (code - 2.5) * 6.2831853; flow = vec2(cos(a), sin(a)); }
             bool falling = code > 3.5 && code < 9.0;
@@ -779,7 +809,19 @@ public static partial class BlockMaterials
             if (!FRONT_FACING) n = -n;
 
             vec4 col = COLOR;
-            if (code > 9.0) col.r = 1.0; // hier steht das Tempo
+            if (code > 9.0 || UV2.y > 19.0) col.r = 1.0; // hier steht das Tempo oder der Schaum
+            // Fallendes Wasser: schmale Fäden, die verschieden schnell stürzen, im Raster der Kacheln; dazwischen ist der Schleier dünn
+            float sheet = 0.5, gap = 0.5;
+            if (falling && !top) {
+                bool along_z = abs(world_normal.x) > abs(world_normal.z);
+                vec2 q = floor(vec2(along_z ? world_pos.z : world_pos.x, world_pos.y + TIME * 2.2) * 32.0) / 32.0;
+                float calm = 1.0 - smoothstep(24.0, 70.0, length(VERTEX)); // weit weg wären die Fäden kleiner als ein Bildpunkt
+                float wide = wnoise(vec2(q.x * 3.7, q.y * 0.5)), slim = wnoise(vec2(q.x * 11.0 + 7.0, q.y * 0.9 + TIME * 1.3)), fine = wnoise(vec2(q.x * 27.0 + 3.0, q.y * 1.9 + TIME * 2.4));
+                sheet = mix(0.5, wide * 0.4 + slim * 0.37 + fine * 0.23, calm);
+                gap = mix(0.5, wide * 0.55 + slim * 0.45, calm);
+                float lean = (slim - 0.5) * 1.1 * calm;
+                n = normalize(n + (along_z ? vec3(0.0, (fine - 0.5) * 0.5, lean) : vec3(lean, (fine - 0.5) * 0.5, 0.0)));
+            }
             vec3 light = col.r * max(sky_color * sky_light(col.g), block_light(col.b));
             float open_sky = smoothstep(0.35, 0.9, col.g);
 
@@ -804,7 +846,7 @@ public static partial class BlockMaterials
             // Teil 12: schneller dunkel und undurchsichtig, die Kachel nur noch leise
             float deep = 1.0 - exp(-bed / 2.8);
             vec3 body = mix(water_shallow * mix(1.0, FLOW_BODY, running), water_deep, deep) * light * mix(0.93, 1.07, tex);
-            float alpha = mix(0.34, 0.97, 1.0 - exp(-thick / 2.3)); // Wasserwelt: Pflanzen im Flachen scheinen durch (vorher 0,42 und 1,2)
+            float alpha = mix(0.1, 0.97, 1.0 - exp(-thick / 2.3)); // 0.44: am Ufer klar, man sieht den Grund (vorher 0,34). Wasserwelt: Pflanzen im Flachen scheinen durch (vorher 0,42 und 1,2)
 
             float facing = max(dot(n, v), 0.0);
             float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
@@ -845,7 +887,7 @@ public static partial class BlockMaterials
 
             // Schaum, wo das Wasser flach auf Land trifft
             if (top && FRONT_FACING) {
-                float edge = 1.0 - smoothstep(0.0, 0.32, bed);
+                float edge = (1.0 - smoothstep(0.0, 0.2, bed)) * 0.7; // 0.44: schmaler und leiser (vorher 0,32 breit und voll)
                 float bubbles = smoothstep(0.42, 0.68, wnoise(world_pos.xz * 5.0 + TIME * vec2(0.4, -0.3)) * 0.6 + wnoise(world_pos.xz * 11.0 - TIME * 0.5) * 0.4);
                 // Teil 39: auf fließendem Wasser kein Uferschaum (dort ist es überall dünn, die Flecken wirkten wie Schnee),
                 // nur leise, feine Blasen in der Strömung
@@ -853,6 +895,20 @@ public static partial class BlockMaterials
                 float foam = mix(edge * (0.35 + 0.65 * bubbles), specks * FLOW_FOAM, running);
                 result = mix(result, mix(vec3(0.92, 0.95, 0.96), vec3(0.72, 0.84, 0.84), running) * light, foam * 0.85);
                 alpha = max(alpha, foam * 0.9);
+                // Unter einem Fall brodelt es: dichte Blasen, die nach außen dünner werden
+                if (splash > 0.01) {
+                    vec2 q = floor(world_pos.xz * 32.0) / 32.0;
+                    float boil = wnoise(q * 6.0 + TIME * vec2(1.1, -0.9)) * 0.5 + wnoise(q * 13.0 - TIME * vec2(1.3, 1.7)) * 0.5;
+                    float froth = smoothstep(0.75 - splash * 0.6, 1.0 - splash * 0.45, boil + splash * 0.25);
+                    result = mix(result, vec3(0.8, 0.88, 0.88) * light, froth * 0.85);
+                    alpha = max(alpha, froth * 0.9);
+                }
+            }
+            if (falling && !top) {
+                float foot = clamp(code - 4.0, 0.0, 1.0);
+                float white = smoothstep(0.5, 0.74, sheet + foot * foot * 0.3);
+                result = mix(result, vec3(0.72, 0.83, 0.84) * light, white * 0.75);
+                alpha = clamp(mix(0.28, 0.8, smoothstep(0.3, 0.62, gap)) + white * 0.35, 0.0, 0.96);
             }
             // Flusswasser: helle Fäden ziehen mit der Strömung, in Schnellen wird daraus Schaum
             if (top && FRONT_FACING && pace > 0.03 && length(VERTEX) < 90.0) {
@@ -1007,6 +1063,18 @@ public static partial class BlockMaterials
         SetAll("mist_top", mistTop);
         SetAll("mist_amount", mist);
         SetAll("mist_color", new Vector3(mistColor.R, mistColor.G, mistColor.B));
+    }
+
+    /// <summary>
+    /// Trübung der Luft: wie viel sie höchstens verdeckt, nach wie vielen Blöcken zwei Drittel davon erreicht sind, ab wo sie beginnt und wie viele Blöcke höher sie
+    /// um zwei Drittel dünner ist (Regen und Schnee hängen bis zu den Wolken).
+    /// </summary>
+    public static void SetAir(float strength, float distance, float start, float height)
+    {
+        SetAll("aerial_strength", strength);
+        SetAll("aerial_distance", distance);
+        SetAll("aerial_start", start);
+        SetAll("aerial_falloff", height);
     }
 
     /// <param name="sight">So weit (Blöcke) reicht die Sicht mit Fernland gerade, bei Regen und Schnee weniger; 0 ohne Fernland.</param>

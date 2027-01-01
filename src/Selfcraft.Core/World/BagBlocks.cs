@@ -10,7 +10,7 @@ public static class BagBlocks
 {
     public static readonly ModernKind[] Kinds =
     [
-        .. Bags.All.Select(b => new ModernKind(b.Block, "standing_" + b.Key, b.Name)
+        .. Bags.Old.Select(b => new ModernKind(b.Block, "standing_" + b.Key, b.Name)
         {
             Faced = true, Container = b.Container, Material = BlockMaterial.Plant, Hardness = 0.3f, Tile = TileOf(b), Box = n => BoxOf(b, (n & 1) == 0),
             Tune = (def, _) => def with { NeedsSupport = true, Drop = BlockIds.Air }, // was herausfällt, ist die Tasche mit ihrem Inhalt

@@ -28,6 +28,7 @@ public static partial class Models
         || QuenchGlows(tile) // glühendes Metall (Models.Quench.cs)
         || Content.HousePack.Glows(tile) // Lampenschirme, Röhren, Skala (Paket House)
         || BlockRegistry.IsCaveGlow(tile) // Leuchtpilze und Glühwürmchen
+        || Content.VariantTiles.Glows(tile) // Heizwendel, glühende Kohlen
         || Content.LateTiles.Glows(tile) // Leuchtfarbe, Massagebett, Schlafkapsel
         || Clutter.IsGlowTile(tile) // Zierat: erleuchtetes Laternenglas, Glut in der Feuerschale
         || ElectricLineGlows(tile) // Strom: Glaskolben, Lampenschirm, Ladelampen des Akkus

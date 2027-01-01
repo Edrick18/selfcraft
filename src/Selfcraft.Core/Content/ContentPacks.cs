@@ -98,7 +98,7 @@ public static class ContentPacks
         : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
         : Wool.WoolIds.Is(id) || Wool.WoolIds.IsItem(id) ? Of(ContentId.Wool) // vor dem trockenen Holz, dessen Bereich bis 29699 reicht
         : Herdbook.HerdbookPack.IsItem(id) ? Of(ContentId.Herdbook)
-        : LateIds.Is(id) || LateIds.IsItem(id) ? Of(ContentId.Epochs)
+        : LateIds.Is(id) || LateIds.IsItem(id) || VariantIds.Is(id) || VariantIds.IsItem(id) ? Of(ContentId.Epochs)
         : SteelIds.Is(id) || SteelIds.IsItem(id) ? Of(ContentId.Steel)
         : SpanIds.Is(id) || SpanIds.IsItem(id) ? Of(ContentId.Spans)
         : LeisureIds.Is(id) || LeisureIds.IsItem(id) ? Of(ContentId.Leisure)

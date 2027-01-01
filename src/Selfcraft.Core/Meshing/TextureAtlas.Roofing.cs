@@ -75,8 +75,8 @@ public static partial class TextureAtlas
     private static Texel ThatchEnds(int x, int y)
     {
         double u = Hashing.Unit(9031, x, y, 1), v = (Hashing.Unit(9032, x, y, 1) - 0.5) * 30 + Value(9033, x + 0.5, y + 0.5, 8) * 12;
-        if (u < 0.3) return Rgb(74 + v * 0.5, 56 + v * 0.45, 30 + v * 0.3);
-        return u < 0.72 ? Rgb(150 + v, 120 + v * 0.9, 68 + v * 0.7) : Rgb(204 + v, 174 + v * 0.95, 108 + v * 0.8);
+        if (u < 0.22) return Rgb(112 + v * 0.5, 88 + v * 0.45, 50 + v * 0.3);
+        return u < 0.72 ? Rgb(172 + v, 142 + v * 0.9, 86 + v * 0.7) : Rgb(212 + v, 182 + v * 0.95, 116 + v * 0.8);
     }
 
     /// <summary>Fransen: Halme verschiedener Länge, dazwischen ist die Kachel durchsichtig. Oben (Zeile 0) dicht, nach unten immer lichter.</summary>

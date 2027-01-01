@@ -6,9 +6,6 @@ namespace Selfcraft.Core.Gen;
 /// <summary>Was auf dem Boden wächst und liegt: Bäume, Unterwuchs, wilde Feldfrüchte, lose Dinge.</summary>
 public sealed partial class TerrainGenerator
 {
-    /// <summary>Teil 36: so viel hohes Gras kommt an Stufenkanten dazu (Säulen, deren Nachbar einen Block höher oder tiefer liegt; vorläufig von Claude).</summary>
-    public const double StepGrass = 0.4;
-
     /// <summary>Teil 29: zusätzliche lose Steine je Säule im dichten Wald (vorläufig von Claude).</summary>
     public const double ForestStones = 0.008;
 
@@ -114,9 +111,11 @@ public sealed partial class TerrainGenerator
     public double ForestFloor(int x, int z)
     {
         double wood = SmoothStep(LitterFrom, LitterFull, ForestNoise(x, z)), giant = UnderGiant(x, z);
-        if (wood <= 0 && giant <= 0) return 0;
+        // kurz vor dem Waldrand schon eine Spur (unter ColumnClimate.LitterMin): Darin geht der Ton der Wiese in den des Waldbodens über
+        if (wood <= 0 && giant <= 0) return LitterTrace * SmoothStep(LitterFrom - 0.16, LitterFrom, ForestNoise(x, z));
         double patchy = 0.72 + 0.28 * System.Math.Clamp(_detail.Noise(x / 12.0 - 410, z / 12.0 + 230) * 1.6, -1, 1);
         double litter = wood * patchy;
+        giant *= giant + (1 - giant) * wood; // auf der Wiese läuft sie langsam aus, sonst endete der Waldboden um einen einzelnen Baum an einer harten Kante
         litter += (GiantLitter * (0.5 + 0.5 * wood) - litter) * giant; // unter einem Riesen dicker, auf der Wiese um einen einzelnen dünner
         return System.Math.Clamp(litter * (IsSteppe(x, z) ? 0.2 : 1), 0, 1);
     }
@@ -126,6 +125,9 @@ public sealed partial class TerrainGenerator
 
     /// <summary>In einer Sonnenlücke im Wald (<see cref="SunAt"/>): so viel mehr Farn und so viele Blumen je Säule (vorläufig von Claude).</summary>
     public const double SunFern = 0.12, SunFlowers = 0.1;
+
+    /// <summary>So viel zählt noch nicht als Streu.</summary>
+    private const double LitterTrace = 7 / 255.0;
 
     /// <summary>Teil 29: Laubstreu ab diesem Waldrauschen, voll ab dem zweiten (Bäume ab 0,15; vorläufig von Claude).</summary>
     public const double LitterFrom = -0.12, LitterFull = 0.3;
@@ -184,25 +186,49 @@ public sealed partial class TerrainGenerator
         if (WildCropAt(x, z, h) is var crop && crop != BlockIds.Air) return crop;
         if (SinkPlant(x, z, h) is var sunk && sunk != BlockIds.Air) return sunk;
         if (Undergrowth(x, z, h, forest) is var under && under != BlockIds.Air) return under;
+        double steep = Steepness(x, z), growth = Growth(x, z);
+        if (Thicket(x, z, h, forest, growth + SlopeThicket * steep, steep) is var dense && dense != BlockIds.Air) return dense;
         double meadow = _detail.Noise(x / 40.0 + 100, z / 40.0);
         double grass = MeadowGrassBase + System.Math.Max(0, meadow + 0.15) * MeadowGrassExtra; // Teil 11: dichter (vorher 0,06 + 0,45 × Wiese)
         if (IsSteppe(x, z) || IsSwamp(x, z, h)) grass += 0.3;
+        // Dichte Stellen, lichte und kahle wechseln sich ab, am Hang wie in der Ebene (Growth). An jeder Stufenkante eigens Gras zu pflanzen, zog Heckenreihen über den Hang
+        grass = System.Math.Min(ThickestGrass, grass * (BareGrass + (LushGrass - BareGrass) * SmoothStep(-0.42, 0.3, growth + SlopeGrowth * steep)) * (1 + 0.35 * steep));
         // Teil 29: auf dem Waldboden liegt Laub, dort wächst wenig hohes Gras (Vintage Story: Waldboden fast ohne Gras)
         grass *= 1 - ForestGrassCut * SmoothStep(LitterFrom, LitterFull, forest);
-        if (r < bush + grass) return BlockIds.TallGrass;
-        // Teil 36: an Stufenkanten wächst mehr Gras, so verschwinden die Kanten wie in Vintage Story unter Bewuchs
-        // (die Nachbarhöhen nur abfragen, wenn der Wurf es überhaupt erlaubt)
-        if (r < bush + grass + StepGrass * (1 - ForestGrassCut * SmoothStep(LitterFrom, LitterFull, forest)) && AtStep(x, z, h))
-            return BlockIds.TallGrass;
-        return BlockIds.Air;
+        return r < bush + grass ? BlockIds.TallGrass : BlockIds.Air;
     }
 
-    /// <summary>Teil 36: Liegt ein Nachbar dieser Säule genau einen Block höher oder tiefer?</summary>
-    private bool AtStep(int x, int z, int h)
+    /// <summary>So viel vom gewöhnlichen Anteil des hohen Grases steht auf kahlen und auf dichten Stellen, und mehr als dieser Anteil der Säulen nirgends.</summary>
+    private const double BareGrass = 0.18, LushGrass = 1.7, ThickestGrass = 0.78;
+
+    /// <summary>
+    /// Wie üppig es hier wächst, etwa −1 (kurzer Rasen) bis 1 (Dickicht): Flecken von etwa zehn Blöcken mit ausgefranstem Rand. Danach richten sich hohes Gras, Büsche und Farn
+    /// auf offenem Land.
+    /// </summary>
+    private double Growth(int x, int z) => _detail.Noise(x / 10.0 + 710, z / 10.0 - 330) * 0.95 + _detail.Noise(x / 4.0 - 140, z / 4.0 + 260) * 0.45;
+
+    /// <summary>Um so viel üppiger wächst es am steilen Hang: dort weidet und geht niemand, und Gebüsch deckt die Stufen.</summary>
+    private const double SlopeGrowth = 0.85, SlopeThicket = 0.5;
+
+    /// <summary>0 in der Ebene bis 1 am Hang mit einer Stufe je Block.</summary>
+    private double Steepness(int x, int z) =>
+        SmoothStep(1, 4, System.Math.Abs(SurfaceHeight(x + 2, z) - SurfaceHeight(x - 2, z)) + System.Math.Abs(SurfaceHeight(x, z + 2) - SurfaceHeight(x, z - 2)));
+
+    /// <summary>Büsche und Farn im Dickicht auf offenem Land und Büsche auf Felskanten; was im Wald und auf der Wiese sonst wächst, sagt <see cref="Undergrowth"/>.</summary>
+    private ushort Thicket(int x, int z, int h, double forest, double growth, double steep)
     {
-        int a = SurfaceHeight(x + 1, z), b = SurfaceHeight(x - 1, z), c = SurfaceHeight(x, z + 1), d = SurfaceHeight(x, z - 1);
-        return System.Math.Abs(a - h) == 1 || System.Math.Abs(b - h) == 1 || System.Math.Abs(c - h) == 1 || System.Math.Abs(d - h) == 1;
+        double u = Hashing.Unit(Seed, x, 61, z);
+        if (u >= ThicketShrub + ThicketFern || IsSteppe(x, z)) return BlockIds.Air;
+        double rain = Rain(x, z, h), wet = System.Math.Clamp((rain / 255 - 0.3) / 0.4, 0, 1), temp = MeanTemperature?.Invoke(x, z) ?? 12;
+        double thicket = wet <= 0 ? 0 : SmoothStep(0.16, 0.5, growth) * (1 - SmoothStep(-0.2, 0.15, forest)) * (temp < 0 ? 0.4 : 1);
+        double shrub = thicket * ThicketShrub * (0.4 + 0.6 * wet) * (1 + 0.3 * steep), fern = thicket * ThicketFern * wet;
+        if (u < shrub) return BlockIds.Shrub;
+        if (u < shrub + fern) return FernAt(x, z, temp, rain);
+        return u < RimShrub && h > Sea + 6 && DropAt(x, z, h) >= BareDrop ? BlockIds.Shrub : BlockIds.Air;
     }
+
+    /// <summary>Anteil der Büsche und (bei Regen) der Farne in einem Dickicht auf offenem Land, und der Büsche an einer Felskante.</summary>
+    private const double ThicketShrub = 0.26, ThicketFern = 0.2, RimShrub = 0.3;
 
     /// <summary>Teil 29: so viel weniger hohes Gras im dichten Wald (vorläufig von Claude).</summary>
     public const double ForestGrassCut = 0.8;
@@ -331,6 +357,7 @@ public sealed partial class TerrainGenerator
             int wx = tx + ox, wy = baseY + oy, wz = tz + oz;
             if (Hashing.Unit(Seed, wx, wy + 700, wz) >= TropicVines * tropic) continue;
             int len = 1 + (int)(Hashing.Unit(Seed, wx, wy + 701, wz) * 5);
+            if (GroundAt(wx, wz) is { Flooded: true } wet) len = System.Math.Min(len, wy - 1 - wet.Water); // nicht ins Wasser: an der Stufe eines Bachs hielte sie es auf
             for (int k = 1; k <= len; k++)
             {
                 int ly = wy - k - y0, lx = wx - x0, lz = wz - z0;

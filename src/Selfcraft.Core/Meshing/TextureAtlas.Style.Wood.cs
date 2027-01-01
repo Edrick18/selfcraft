@@ -215,7 +215,7 @@ public static partial class TextureAtlas
     private static double Streak(int seed, double along, double across, int cellAlong, int cellAcross)
     {
         double fx = along / cellAlong, fy = across / cellAcross;
-        int ix = (int)System.Math.Floor(fx), iy = (int)System.Math.Floor(fy), px = TileSize / cellAlong, py = TileSize / cellAcross;
+        int ix = (int)System.Math.Floor(fx), iy = (int)System.Math.Floor(fy), px = TileSize / cellAlong * (1 + _moreX), py = TileSize / cellAcross * (1 + _moreY);
         double tx = fx - ix, ty = fy - iy;
         tx = tx * tx * (3 - 2 * tx);
         ty = ty * ty * (3 - 2 * ty);
@@ -250,14 +250,14 @@ public static partial class TextureAtlas
         double x = along + 0.5, y = across + 0.5, knot = 99, bend = 0;
         if (knots)
         {
-            double dx = x - Hashing.Unit(seed, 0, 7, 1) * 32, dy = y - Hashing.Unit(seed, 0, 7, 2) * 32;
-            dx -= 32 * System.Math.Round(dx / 32);
+            double dx = x - Hashing.Unit(seed, 0, 7, 1) * SpanX, dy = y - Hashing.Unit(seed, 0, 7, 2) * 32;
+            dx -= SpanX * System.Math.Round(dx / SpanX);
             dy -= 32 * System.Math.Round(dy / 32);
             knot = System.Math.Sqrt(dx * dx * 0.5 + dy * dy * 1.8);
             bend = dy / (1 + knot * knot * 0.35) * 1.3;
         }
         int fibre = Wrap((int)System.Math.Floor((y + Value(seed + 1, x, y, 16) * 1.1 + bend) * 1.5), 48);
-        double run = Hashing.Unit(seed, Wrap(along + (int)(Hashing.Unit(seed, fibre, 3, 8) * 32), 32) / 11, fibre, 9) - 0.5; // Fasern reißen ab
+        double run = Hashing.Unit(seed, Wrap(along + (int)(Hashing.Unit(seed, fibre, 3, 8) * 32), SpanX) / 11, fibre, 9) - 0.5; // Fasern reißen ab
         double light = (Hashing.Unit(seed, fibre, 0, 4) - 0.5) * 42 + run * 42 + Streak(seed + 2, x, y, 16, 4) * 11 + (Hashing.Unit(seed, along / 2, across, 5) - 0.5) * 20;
         if (Hashing.Unit(seed, along / 6, fibre, 6) < (knots ? 0.03 : 0.012)) light -= 20; // Trockenriss
         if (knot < 1.4) light -= 30; else if (knot < 2.3) light -= 13;
@@ -329,13 +329,13 @@ public static partial class TextureAtlas
             double v = (y + Hashing.Unit(seed, c, 0, 2) * 32 + Value(seed + 20 + c, 0.5, y, 16) * high * 0.3) / high + (fx - 0.5) * (Hashing.Unit(seed, c, 1, 2) - 0.5) * 4 / high;
             int plate = (int)System.Math.Floor(v);
             fy = v - plate;
-            bool grown = Hashing.Unit(seed, c, Wrap(fy < 0.5 ? plate : plate + 1, b.Plates), 3) < b.Grown;
+            bool grown = Hashing.Unit(seed, c, Wrap(fy < 0.5 ? plate : plate + 1, b.Plates * (1 + _moreY)), 3) < b.Grown;
             edge = System.Math.Min(System.Math.Min(fx, 1 - fx) * wide, grown ? 99 : System.Math.Min(fy, 1 - fy) * high * 1.3);
-            tone = Hashing.Unit(seed, c, Wrap(plate, b.Plates), 5);
+            tone = Hashing.Unit(seed, c, Wrap(plate, b.Plates * (1 + _moreY)), 5);
         }
         double rough = (Hashing.Unit(seed, px, py / 2, 4) - 0.5) * 1.5 + Value(seed + 3, x, y, 4) * 0.6;
         double deep = System.Math.Clamp(1 - (edge - b.Furrow + rough) / 1.5, 0, 1);
-        double strand = Hashing.Unit(seed, px, Wrap(py + (int)(Hashing.Unit(seed, px, 9, 6) * 32), 32) / 7, 7) - 0.5;
+        double strand = Hashing.Unit(seed, px, Wrap(py + (int)(Hashing.Unit(seed, px, 9, 6) * 32), SpanY) / 7, 7) - 0.5;
         double light = (tone - 0.5) * 22 + (0.45 - fx) * 24 + (0.5 - fy) * (b.Scaly ? 18 : 6) + strand * b.Fibre + (Hashing.Unit(seed, px, py, 8) - 0.5) * 10 + Value(seed + 5, x, y, 8) * 7;
         light *= 1 - deep * 0.6;
         return Lit(((int)(b.Ridge.R + (b.Deep.R - b.Ridge.R) * deep), (int)(b.Ridge.G + (b.Deep.G - b.Ridge.G) * deep), (int)(b.Ridge.B + (b.Deep.B - b.Ridge.B) * deep)), light);
@@ -352,7 +352,7 @@ public static partial class TextureAtlas
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= 1; i++)
             {
-                int c = Wrap(cu + i, cols), r = Wrap(cv + j, rows);
+                int c = Wrap(cu + i, cols), r = Wrap(cv + j, rows * (1 + _moreY));
                 double qx = cu + i + 0.1 + Hashing.Unit(seed, c, r, 21) * 0.8 - u, qy = cv + j + Hashing.Unit(seed, c, r, 22) - v, d = qx * qx + qy * qy;
                 if (d < d1) { d2 = d1; bx = ax; by = ay; d1 = d; ax = qx; ay = qy; tone = Hashing.Unit(seed, c, r, 23); }
                 else if (d < d2) { d2 = d; bx = qx; by = qy; }

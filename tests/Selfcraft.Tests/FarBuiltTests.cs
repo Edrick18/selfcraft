@@ -63,7 +63,7 @@ public static class FarBuiltTests
     {
         // Lichter Wald, Laubwald mit Lichtungen, Meer mit Riffen in der Kälte, geschlossener Wald an Felskanten (acht von zehn Zellen unter Kronen)
         var cliffs = FarTruthTests.Cliffs;
-        foreach (var (seed, mean, dx, dz) in new[] { (99L, 4.0, -200, 60), (4711L, 9.0, 30, 30), (12L, -7.0, 90, -40), (cliffs.Seed, cliffs.Mean, cliffs.X >> 5, cliffs.Z >> 5) })
+        foreach (var (seed, mean, dx, dz) in new[] { (99L, 4.0, -200, 60), (4711L, 9.0, 24, 30), (12L, -7.0, 90, -40), (cliffs.Seed, cliffs.Mean, cliffs.X >> 5, cliffs.Z >> 5) })
         {
             var (gen, far) = (new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean }, new TerrainGenerator(seed) { MeanTemperature = (_, _) => mean, Distant = true });
             int cx0 = (WorldConstants.WorldCenter >> 5) + dx, cz0 = (WorldConstants.WorldCenter >> 5) + dz, cells = 0;

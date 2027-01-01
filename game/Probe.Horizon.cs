@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Selfcraft.Core.Client;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.Meshing;
@@ -115,6 +116,8 @@ public partial class Probe
         await AllBuilt(s, what);
         Note($"== Horizont, {what}: ({place.At.X:0}, {place.At.Y:0}, {place.At.Z:0}), alles zu sehen nach {load:0.0} s, {s.Renderer.MeshCount} Netze");
         var layers = AllBelow(s).OfType<CanvasLayer>().Where(l => l.Visible).ToList();
+        double sway = GameSettings.Options[GameOptions.Sway];
+        GameSettings.Set(GameOptions.Sway, 0); // im Wald wandern sonst die Schatten der Blätter über den Boden vor der Kamera
         try
         {
             var (coarse, few) = await Take(ChunkMesher.StageHorizon, "neu");
@@ -133,6 +136,7 @@ public partial class Probe
         finally
         {
             s.Renderer.CoarsestForTest = ChunkMesher.StageHorizon;
+            GameSettings.Set(GameOptions.Sway, sway);
         }
 
         async Task<(Image Picture, FrameLoad Load)> Take(int stage, string? name)

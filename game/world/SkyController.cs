@@ -15,15 +15,15 @@ namespace Selfcraft.Game.World;
 /// </summary>
 public partial class SkyController : Node
 {
-    private static readonly Color DayTop = new(0.2f, 0.44f, 0.88f); // Teil 10: tieferes Blau
-    private static readonly Color DayHorizon = new(0.55f, 0.72f, 0.93f); // Teil 10: Horizont nicht mehr fast weiß
+    private static readonly Color DayTop = new(0.14f, 0.37f, 0.84f); // Teil 10: tieferes Blau; 0.44: noch tiefer, damit der helle Horizont sich abhebt (vorher 0,2 | 0,44 | 0,88)
+    private static readonly Color DayHorizon = new(0.73f, 0.78f, 0.77f); // 0.44: hell und fast farblos wie Luft in der Sonne; blau (0,55 | 0,72 | 0,93) legte sich als kalter Schleier über die ganze Ferne
     private static readonly Color NightTop = new(0.010f, 0.014f, 0.035f);
     private static readonly Color NightHorizon = new(0.030f, 0.040f, 0.075f);
     private static readonly Color DuskHorizon = new(0.92f, 0.47f, 0.34f); // Teil 35: kräftiger und etwas dunkler (vorher 0,95 | 0,62 | 0,45)
     private static readonly Color BlueHourTop = new(0.07f, 0.11f, 0.26f);
     private static readonly Color GlowOrange = new(1.0f, 0.42f, 0.14f), GlowRed = new(0.62f, 0.22f, 0.26f);
     private static readonly Color SunHigh = new(1.0f, 0.96f, 0.88f), SunLow = new(1.0f, 0.55f, 0.25f);
-    private static readonly Color CloudDay = new(1.02f, 1.0f, 0.97f), CloudNight = new(0.028f, 0.033f, 0.05f);
+    private static readonly Color CloudDay = new(1.05f, 1.0f, 0.91f), CloudNight = new(0.028f, 0.033f, 0.05f);
     private static readonly Color MistDay = new(0.9f, 0.92f, 0.95f);
     /// <summary>Grafik-Plan, Teil 18: Taldunst und Morgennebel liegen bis so viele Blöcke über dem Meer (vorher 5).</summary>
     public const int MistAboveSea = 9;
@@ -71,7 +71,13 @@ public partial class SkyController : Node
 
     private static readonly Color AuroraLight = new(0.62f, 1.08f, 0.86f);
 
-    private static readonly Color OvercastTop = new(0.4f, 0.43f, 0.48f), OvercastHorizon = new(0.58f, 0.6f, 0.64f);
+    private static readonly Color OvercastTop = new(0.4f, 0.415f, 0.43f), OvercastHorizon = new(0.56f, 0.57f, 0.57f);
+
+    /// <summary>
+    /// 0.44, schweres Wetter: So viel Licht nimmt voller Regen dem bedeckten Himmel und dem Land, und so weit (Blöcke) sieht man im Grau, bis zwei Drittel
+    /// verschwunden sind (bei klarem Wetter <see cref="ClearAir"/>). Bäume und Türme sind dahinter nur noch Umrisse. Vorläufig von Claude.
+    /// </summary>
+    public const float RainSkyDim = 0.62f, RainLightDim = 0.3f, RainAir = 85, SnowAir = 60, ClearAir = 300;
 
     /// <summary>Farben für Regen und Schnee in der Ferne (<see cref="FarRain"/>), passend zu Himmel, Tageszeit, Wetter und Blitz.</summary>
     public readonly record struct RainVeil(Color Rain, Color Snow, Color CloudDark, Color CloudLight, Color Haze, Color WallLight, Vector3 Sun);
@@ -110,10 +116,10 @@ public partial class SkyController : Node
     private SunRays _rays = null!;
 
     /// <summary>Teil 10: Stärke der Lichtstrahlen bei hoher und tief stehender Sonne (vorläufig von Claude).</summary>
-    public const float RaysHigh = 0.4f, RaysLow = 2.2f; // Teil 28: bei tiefer Sonne kräftiger (vorher 0,5 und 0,9)
+    public const float RaysHigh = 0.75f, RaysLow = 2.2f; // Teil 28: bei tiefer Sonne kräftiger (vorher 0,5 und 0,9)
 
     /// <summary>Anteil des Himmelslichts, der bei vollem Tag als gerichtete Sonne kommt.</summary>
-    public const float SunShare = 0.76f; // Teil 10: etwas tiefere Schatten (vorher 0,72)
+    public const float SunShare = 0.8f; // 0.44: kräftigerer Gegensatz von Sonne und Schatten (Teil 10: 0,76, davor 0,72)
 
     /// <summary>Schattenstufe von 0 (aus) bis 5, siehe <see cref="RenderTuning.ShadowAt"/>.</summary>
     public int ShadowLevel { get; private set; } = -1;
@@ -152,7 +158,7 @@ public partial class SkyController : Node
             AmbientLightColor = Colors.White,
             // Leuchten: nur was heller als Weiß ist (Flammen, Glut, glühendes Metall)
             GlowEnabled = true,
-            GlowHdrThreshold = 1.0f,
+            GlowHdrThreshold = 0.92f, // 0.44: helle Flächen in der Sonne schimmern ganz leicht (vorher 1)
             GlowIntensity = 0.7f,
             GlowBloom = 0f,
             GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Additive,
@@ -185,6 +191,7 @@ public partial class SkyController : Node
         AddChild(_sunLight);
         AddChild(_rays = new SunRays());
         AddChild(_corners = new CornerShade());
+        AddChild(_vignette = new Vignette());
         FollowOptions(); // SkyController.Options.cs
     }
 
@@ -192,10 +199,10 @@ public partial class SkyController : Node
     public static bool VolumeFog { get; set; } = true;
 
     /// <summary>Belichtung, Sättigung und Kontrast nach dem Tonemapping (vorläufig von Claude; Teil 10 kräftiger nach dem Vergleich mit Vintage Story).</summary>
-    private const float Exposure = 1.05f, Saturation = 1.12f, Contrast = 1.06f;
+    private const float Exposure = 1.05f, Saturation = 1.14f, Contrast = 1.06f; // 0.44: Sättigung vorher 1,12
 
     /// <summary>Am Tag ist das Umgebungslicht (Himmel) etwas blauer, die Sonne etwas wärmer.</summary>
-    private static readonly Color AmbientTint = new(0.8f, 0.9f, 1.14f), SunTint = new(1.09f, 1.0f, 0.88f); // Teil 10: wärmer gegen kühler; Vintage-Ton: nicht mehr 1,14 | 1 | 0,8, davon wurde grauer Stein braun und Holz orange
+    private static readonly Color AmbientTint = new(0.93f, 0.94f, 0.98f), SunTint = new(1.14f, 1.02f, 0.8f); // 0.44: Schatten fast neutral statt blau (vorher 0,8 | 0,9 | 1,14), Sonne wärmer (vorher 1,09 | 1 | 0,88). Teil 10: wärmer gegen kühler; Vintage-Ton: nicht mehr 1,14 | 1 | 0,8, davon wurde grauer Stein braun und Holz orange
 
     public override void _Process(double delta)
     {
@@ -247,12 +254,20 @@ public partial class SkyController : Node
         float dim = 0.06f + 0.94f * day;
         top = top.Lerp(OvercastTop * dim, oc * 0.8f);
         horizon = horizon.Lerp(OvercastHorizon * dim, oc * 0.75f);
+        float heavy = Underwater ? 0 : Mathf.Clamp(Precipitation, 0, 1), gloom = heavy * (1 - 0.6f * SnowShare) * (0.5f + 0.5f * day);
+        if (heavy > 0)
+        {
+            // Im Regen ist der Himmel eine einzige graue Fläche, in der die Ferne verschwindet
+            var grey = OvercastHorizon * dim * (1 - RainSkyDim * gloom);
+            horizon = horizon.Lerp(grey, Mathf.Min(1, heavy * 1.4f));
+            top = top.Lerp(grey * 0.8f, Mathf.Min(1, heavy * 1.4f));
+        }
         // Paket Weather: im Dunst wird der Himmel milchig, im Nebel hell und grau; das Abendrot versinkt darin
         float mist = Underwater ? 0 : Mathf.Clamp(Haze, 0, 1);
         horizon = horizon.Lerp(Washed(horizon, 0.7f, 1).Lerp(MistDay * (0.025f + 0.8f * day), 0.55f), mist * (1 - 0.35f * glow));
         glow *= 1 - Math.Max(oc * 0.8f, mist * 0.7f);
         Sandy(ref top, ref horizon, ref glow, ref mist, day); // SkyController.Dust.cs
-        var cloudLit = CloudNight.Lerp(CloudDay, day).Lerp(glowColor * 1.15f, glow * 0.65f) * (1 - 0.42f * oc);
+        var cloudLit = CloudNight.Lerp(CloudDay, day).Lerp(glowColor * 1.15f, glow * 0.65f) * (1 - 0.42f * oc) * (1 - RainSkyDim * 0.5f * gloom);
         var cloudShade = (cloudLit * 0.52f + top * 0.4f) * (1 - 0.35f * oc);
         if (Flash > 0)
         {
@@ -278,7 +293,7 @@ public partial class SkyController : Node
         _sky.Put("cloud_cover_here", _clouds ? Mathf.Lerp(SkyCycle.CloudCover(calendar.TotalDays) * clearing, 1f, oc) : 0);
         _sky.Put("cirrus_cover", _clouds ? (1 - SkyCycle.CloudCover(calendar.TotalDays + 3.3)) * clearing : 0);
         _sky.Put("cover_slope", _clouds ? FrontPull * 0.42f * (1 - oc) : Vector2.Zero);
-        _sky.Put("haze", mist);
+        _sky.Put("haze", Math.Max(mist, Math.Min(0.95f, 1.25f * heavy)));
         _sky.Put("haze_color", ToVec(horizon));
         _sky.Put("aurora", AuroraHiddenForTest ? 0 : Aurora * (1 - oc) * (1 - mist));
         _sky.Put("cloud_lit", ToVec(cloudLit));
@@ -323,9 +338,12 @@ public partial class SkyController : Node
         BlockMaterials.SetWaterSky(top, horizon, glowColor, glow, toSun, sunColor, day * Mathf.SmoothStep(-0.02f, 0.05f, e) * _glint);
         var mistColor = horizon.Lerp(MistDay.Lerp(SandDay, SandHere) * (0.15f + 0.85f * day), 0.55f);
         // Teil 18: Luftperspektive zwischen Horizont und Himmel, etwas blauer; Taldunst bis 9 über dem Meer
-        var aerialColor = horizon.Lerp(top, 0.3f) * new Color(0.95f, 0.98f, 1.04f);
+        var aerialColor = horizon.Lerp(top, 0.12f) * new Color(1.0f, 0.99f, 0.95f); // 0.44: hell und warm statt himmelblau (vorher zu 30 % die Farbe des Zenits)
         BlockMaterials.SetFog(horizon, fogBegin, fogEnd, Selfcraft.Core.World.WorldConstants.SeaLevel + MistAboveSea, SkyCycle.Mist(calendar.TotalDays), mistColor,
-            aerialColor);
+            heavy > 0 ? aerialColor.Lerp(horizon * 0.88f, Mathf.Min(1, heavy * 1.4f)) : aerialColor);
+        // Im Regen ist der Dunst etwas dunkler als der Himmel, so bleiben Bäume und Türme als Umrisse stehen. Regen und Schnee trüben schon die Nähe: Die Luft füllt sich in wenigen Dutzend Blöcken und lässt am Ende nichts durch
+        float air = MathF.Sqrt(heavy), dense = Mathf.Lerp(RainAir, SnowAir, SnowShare);
+        BlockMaterials.SetAir(Mathf.Lerp(0.55f, 0.95f, air), MathF.Pow(ClearAir, 1 - air) * MathF.Pow(dense, air), Mathf.Lerp(20, 4, air), Mathf.Lerp(80, 400, air));
         _env.AmbientLightColor = Colors.White * (0.15f + 0.85f * day);
         // Teil 29: im Wald Dunst zwischen den Stämmen und dichterer Volumennebel
         float woods = Underwater ? 0 : Mathf.Clamp(ForestCover, 0, 1);
@@ -334,18 +352,19 @@ public partial class SkyController : Node
         BlockMaterials.SetOpenAir(Mathf.Clamp(OpenAir, 0, 1));
 
         // Teil 9: unter dichter Decke dunkler, der Blitz hellt kurz auf
-        float lit = Math.Min(1, daylight * (1 - 0.36f * oc) + Flash * 0.7f);
+        float lit = Math.Min(1, daylight * (1 - 0.3f * oc) * (1 - RainLightDim * gloom) + Flash * 0.7f);
         var lightColor = NightLightColor.Lerp(Colors.White, day).Lerp(DuskLightColor, dusk * DuskLightShare * day * (1 - oc));
         // Paket Weather: im Nebel etwas matter; unter dem Polarlicht liegt ein Hauch Grün auf dem Schnee
         lit *= 1 - 0.12f * mist;
         lightColor = lightColor.Lerp(AuroraLight, 0.4f * Aurora * (1 - day) * (1 - oc) * (1 - mist));
-        BlockMaterials.SetDaylight(lit, lightColor * Colors.White.Lerp(AmbientTint, day).Lerp(new Color(0.95f, 0.97f, 1.02f), oc));
+        BlockMaterials.SetDaylight(lit, lightColor * Colors.White.Lerp(AmbientTint, day).Lerp(new Color(0.97f, 0.98f, 0.97f), oc));
 
 
         // Sonne für die Blöcke: blendet am Horizont weich aus; ihr Anteil fehlt dafür dem Umgebungslicht
         float share = SunShare * day * Mathf.SmoothStep(-0.02f, 0.12f, toSun.Y) * (1 - Math.Max(0.85f * oc, 0.8f * mist)); // Teil 9: bedeckt fast ohne harte Schatten
         BlockMaterials.SetSunShare(share);
         _env.TonemapExposure = Exposure * (1 - GlowExposureDim * glow * day); // Teil 35: im Abendrot dunkler, damit die Farben kräftig bleiben
+        _vignette.Share = Mathf.Lerp(0.5f, 1, Mathf.Clamp(OpenAir, 0, 1) * Math.Max(day, 0.4f));
         _env.AdjustmentSaturation = Mathf.Lerp(Saturation + GlowSaturation * glow * day, 0.94f, oc) * _color; // Teil 10: unter der Wolkendecke matter; Teil 35: im Abendrot kräftiger
         // Teil 10: Lichtstrahlen, am kräftigsten bei tief stehender Sonne; nicht unter Wasser, kaum bei Wolkendecke
         float low = 1 - Mathf.SmoothStep(0.15f, 0.6f, e);

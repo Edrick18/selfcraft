@@ -16,8 +16,8 @@ public static partial class TextureAtlas
         >= GlazeTiles.Wall and < GlazeTiles.Wall + GlazeIds.TileKinds => TileWall(k - GlazeTiles.Wall, x, y),
         >= GlazeTiles.Single and < GlazeTiles.Single + GlazeIds.TileKinds => TileFace(k - GlazeTiles.Single, x, y),
         >= GlazeTiles.Glass and < GlazeTiles.Glass + 2 * GlazeIds.GlassKinds => TintedGlass((k - GlazeTiles.Glass) / 2, rim: (k - GlazeTiles.Glass) % 2 == 1, x, y),
-        GlazeTiles.RoseCrystal => CrystalFacets(9710, x, y, (224, 146, 166)),
-        GlazeTiles.SmokyCrystal => CrystalFacets(9720, x, y, (126, 106, 92)),
+        GlazeTiles.RoseCrystal => Facets(9710, x + 0.5, y + 0.5, (214, 128, 152)),
+        GlazeTiles.SmokyCrystal => Facets(9720, x + 0.5, y + 0.5, (126, 102, 84)),
         GlazeTiles.PinkCloth => PinkCloth(x, y),
         GlazeTiles.PinkHem => PinkHem(x, y),
         GlazeTiles.PinkBath => PinkBathTexel(x, y),
@@ -155,18 +155,6 @@ public static partial class TextureAtlas
     }
 
     // ---------------- Quarz ----------------
-
-    /// <summary>Kristallflächen: breite senkrechte Bänder unterschiedlicher Helligkeit mit Glanzkanten, unten etwas dunkler.</summary>
-    private static Texel CrystalFacets(int seed, int x, int y, (int R, int G, int B) c)
-    {
-        double px = x + 0.5 + Value(seed, x + 0.5, y + 0.5, 16) * 1.6;
-        int band = (int)System.Math.Floor(px / 5.3);
-        double v = (Hashing.Unit(seed + 1, band, 0, 1) - 0.5) * 56 + (Hashing.Unit(seed + 2, x, y, 2) - 0.5) * 12 + Value(seed + 3, x + 0.5, y + 0.5, 8) * 9;
-        if (px - band * 5.3 < 1.1) v += 34; // Glanz auf der Kante
-        v -= System.Math.Max(0, y - 22) * 1.6;
-        if (Hashing.Unit(seed + 4, x / 2, y / 2, 3) < 0.03) v += 42;
-        return Rgb(c.R + v, c.G + v, c.B + v);
-    }
 
     // ---------------- Rosa ----------------
 

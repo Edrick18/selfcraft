@@ -77,18 +77,18 @@ public static class MapPalette
         double green = System.Math.Clamp((g - System.Math.Max(r, b)) * 5, 0, 1) * 0.7;
         double lum = r * 0.3 + g * 0.59 + b * 0.11;
         // gemäßigt, Steppe, Regenwald, Tundra (wie climate_color im Shader)
-        double cr = 0.36, cg = 0.53, cb = 0.22;
+        double cr = 0.43, cg = 0.5, cb = 0.1;
         void To(double tr, double tg, double tb, double k) => (cr, cg, cb) = (cr + (tr - cr) * k, cg + (tg - cg) * k, cb + (tb - cb) * k);
-        To(0.64, 0.58, 0.30, Smooth(0.42, 0.16, rain) * Smooth(2, 14, temperature));
-        To(0.16, 0.50, 0.15, Smooth(0.6, 0.85, rain) * Smooth(16, 24, temperature));
-        To(0.47, 0.50, 0.37, Smooth(4, -8, temperature));
+        To(0.66, 0.55, 0.19, Smooth(0.42, 0.16, rain) * Smooth(2, 14, temperature));
+        To(0.24, 0.50, 0.07, Smooth(0.6, 0.85, rain) * Smooth(16, 24, temperature));
+        To(0.50, 0.49, 0.24, Smooth(4, -8, temperature));
         if (leaves)
         {
-            To(0.54, 0.68, 0.18, 0.45);
+            To(0.55, 0.66, 0.05, 0.5);
             (cr, cg, cb) = (cr * 1.45, cg * 1.45, cb * 1.45);
         }
-        else if (meadow > 0) To(0.64, 0.60, 0.28, meadow * 0.6);
-        else To(0.17, 0.41, 0.13, -meadow * 0.55);
+        else if (meadow > 0) To(0.56, 0.56, 0.13, meadow * 0.6);
+        else To(0.24, 0.42, 0.06, -meadow * 0.55);
         double k = lum * 2.2;
         return Pack(r + (cr * k - r) * green, g + (cg * k - g) * green, b + (cb * k - b) * green);
     }

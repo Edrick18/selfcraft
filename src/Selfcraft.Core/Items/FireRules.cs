@@ -188,6 +188,7 @@ public static class FireRules
         if (SpawnItems.IsCrock(id)) return (4, 1); // Steintopf mit Pilzbrut
         if (Stowage.GroundLayout(id) is { } jug) return jug; // Paket Chests
         if (Content.WaterCans.GroundLayout(id) is { } can) return can; // Paket Water
+        if (Content.Cookware.IsPot(id)) return (4, 1);
         return id switch
         {
             ItemIds.RawVessel or ItemIds.RawFlowerBowl => (1, 1),

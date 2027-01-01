@@ -12,7 +12,7 @@ namespace Selfcraft.Game.Player
     {
         partial void WaterClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
         {
-            if (creature is not null || held.Id is not (WaterCans.Empty or WaterCans.Full) || KeyMap.Held(GameAction.Sneak)) return;
+            if (creature is not null || !WaterCans.Holds(held.Id) || KeyMap.Held(GameAction.Sneak)) return;
             // zum Füllen geht der Blick ins Wasser, nicht hindurch auf den Grund
             if (_client.AimAtWater(_body.Eye, _body.LookDirection, Reach) is { } water)
             {
@@ -21,7 +21,7 @@ namespace Selfcraft.Game.Player
                 done = true;
                 return;
             }
-            if (held.Id != WaterCans.Full || hit is not { } h) return;
+            if (!WaterCans.IsFull(held.Id) || hit is not { } h) return;
             ushort block = _client.World.GetBlock(h.Block);
             bool fire = block is BlockIds.CampfireLit or BlockIds.ForgeLit or BlockIds.PitKilnLit || Blazes.Near(_client.World, h.Block);
             if (!fire && WaterCans.Yields(block)) return; // Truhe und Co. öffnen

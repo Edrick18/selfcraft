@@ -14,9 +14,9 @@ public static partial class BlockMaterials
     // als Eigenschaft: Common steht in einer anderen Datei und wäre als Feld hier womöglich noch leer
     private static string BoatShader => "shader_type spatial;\nrender_mode cull_back, diffuse_lambert, specular_disabled, ambient_light_disabled;\n"
         + """
-        instance uniform vec2 item_light = vec2(1.0, 0.0); // Himmel, Fackel 0..1; dieselbe Reihenfolge wie bei Blöcken und Glas
-        instance uniform float item_full = -1.0;
-        instance uniform vec3 sail = vec3(0.0);            // Bauch in Blöcken (Vorzeichen: Seite), Schlagen 0..1, Takt
+        instance uniform vec2 item_light : instance_index(0) = vec2(1.0, 0.0); // Himmel, Fackel 0..1; dieselben Nummern wie bei Blöcken und Glas
+        instance uniform float item_full : instance_index(4) = -1.0;
+        instance uniform vec3 sail : instance_index(5) = vec3(0.0);            // Bauch in Blöcken (Vorzeichen: Seite), Schlagen 0..1, Takt
         const float SAIL_BEAT = 9.0;
 
         """

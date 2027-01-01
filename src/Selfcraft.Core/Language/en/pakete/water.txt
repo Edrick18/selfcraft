@@ -129,6 +129,8 @@ Mähen am Seil
 	Reaping on a rope
 Niedrig, mit vielen winzigen himmelblauen Blüten und gelbem Auge.
 	Low, with many tiny sky-blue flowers with a yellow eye.
+Nur der Drucksprüher macht drei mal drei Felder zugleich ganz nass.
+	Only the pressure sprayer soaks three by three fields at once.
 nur im Gebirge, in kühler Gegend
 	only in the mountains, in cool country
 Orange Kugelmalve
@@ -179,6 +181,8 @@ Wachsbleiche Stängel mit je einer nickenden Blüte, ohne ein grünes Blatt; abg
 	Waxy pale stems, each with one nodding flower and not a single green leaf; it crumbles when picked.
 Weiße Lupine
 	White lupine
+Welche Kanne was kann
+	What each can does
 Wiesenkerbel
 	Cow parsley
 Wildblumen
@@ -192,7 +196,7 @@ Wächst wild {0}. {1}
 	Grows wild {0}. {1}
 Zwei breite Blätter und ein Bogen kleiner weißer Glöckchen.
 	Two broad leaves and an arc of small white bells.
-# {0} ItemRegistry.Get(Full).Name, {1} (s.Data + 9) / 10
+# {0} ItemRegistry.Get(s.Id).Name, {1} (s.Data + 9) / 10
 {0} (noch {1} s)
 	{0} ({1} s left)
 # {0} Name(drill), {1} Name(reaper), {2} Name(ItemIds.Plow)

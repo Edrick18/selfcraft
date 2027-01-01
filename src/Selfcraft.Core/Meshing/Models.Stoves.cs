@@ -42,6 +42,7 @@ public static partial class Models
         RangePots, // Elektroherd (Modell in Models.ElectricMachines.cs)
         RangePots, // Induktionsherd (Content/Epochs/Models.EpochStove.cs)
         [new(8, HearthGrate, 7, 0.8f)], // nach allen Herden der offene Kamin (Models.House.Living.cs)
+        [new(8, 10.4f, 8, 0.85f)], // Kohlebecken (Content/Variants)
     ];
 
     private static ModelBox[] Stove(ushort id)
@@ -702,6 +703,7 @@ public static partial class Models
             "twin_hearth" => [Fire(8, 1.6f, 11.4f, 4.6f, 3.4f), Smoke(8, 15.4f, 2.9f)],
             "brick_stove" => [Fire(5.2f, 2, 12.1f, 3.4f, 2), Smoke(8, 16, 3.1f)],
             "jack_range" => [Fire(5.2f, 2, 12.1f, 3.4f, 2), Smoke(8, 16, 3)],
+            "brazier" => [Fire(8, 8.2f, 8, 6.5f, 4.5f), Smoke(8, 12, 8)], // Content/Variants
             "fireplace" or "stone_fireplace" or "white_fireplace" => [Fire(8, 3.2f, 7, 7.5f, 6.5f), Smoke(8, 15.9f, 5)], // Paket House
             _ => [Spot(FireLook.Steam, 11.6f, 16, 3.2f, 2, 0, false)],
         };
@@ -724,7 +726,7 @@ public static partial class Models
             if (at >= items.Count || items[at].IsEmpty) continue;
             ushort id = items[at].Id;
             var spot = spots[pot];
-            if (Cooking.IsFireVessel(id)) Place(parts, Toned(spot.Scale == 1 ? Piece(id).Select(QuarterTurn) : Piece(id), items[at]), spot.X, spot.Y, spot.Z, spot.Scale); // die Ösen neben die Rückwand, nicht hinein
+            if (Cooking.IsFireVessel(id)) Place(parts, spot.Scale == 1 ? Toned(Piece(id), items[at]).Select(QuarterTurn) : Toned(Piece(id), items[at]), spot.X, spot.Y, spot.Z, spot.Scale); // die Ösen neben die Rückwand, nicht hinein
             else if (Hardening.HoldsHeat(id)) Place(parts, LyingTool(id, Hardening.Look(items[at])), spot.X, spot.Y + 0.6f, spot.Z, 0.42f); // zum Anlassen
             else PanRoast(parts, id, spot);
         }

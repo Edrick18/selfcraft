@@ -59,7 +59,7 @@ public sealed partial class GameServer
             switch (ContainerRules.KindOf(id))
             {
                 case ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Fridge or ContainerKind.Cupboard or ContainerKind.Crate or ContainerKind.TreasureChest or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet when ContainerAt(p) is { } c: net.Chests.Add(c); break;
-                case ContainerKind.Freezer or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest when ContainerAt(p) is { } c && !net.Chests.Contains(c): net.Chests.Add(c); break; // zwei Hälften sind ein Behälter
+                case ContainerKind.Freezer or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Amphora or ContainerKind.BoundChest or ContainerKind.DrawerCabinet or ContainerKind.Locker when ContainerAt(p) is { } c && !net.Chests.Contains(c): net.Chests.Add(c); break; // zwei Hälften sind ein Behälter
                 case ContainerKind.CellDrive when Electrics.IsOn(id) && ContainerAt(p) is { } c: AddCells(net, c); break;
                 case ContainerKind.Crafter: net.Crafters.Add(p); break;
                 case ContainerKind.InputChest when ContainerAt(p) is { } c: net.Inputs.Add(c); break;

@@ -41,7 +41,7 @@ public static partial class Models
     /// <summary>Zähne der beiden Räder an der Rolle; danach drehen sie gegeneinander.</summary>
     public const int ReelTeeth = 7, ReelGearTeeth = 16;
 
-    private static readonly RodForm?[] RodForms = new RodForm?[4];
+    private static readonly RodForm?[] RodForms = new RodForm?[8];
 
     public static RodForm RodFormOf(RodLook look)
     {
@@ -51,6 +51,7 @@ public static partial class Models
                 RodLook.Ringed => RingedForm(),
                 RodLook.Geared => GearedForm(),
                 RodLook.Ledger => LedgerForm(),
+                >= RodLook.Pole => VariantRodForm(look), // Content/Variants
                 _ => new RodForm(RodJoints, RodJointLength, RodButt, RodJoint, [new RodPart(RodPiece.Winder, 1, 0, RodWinderAt.Y, RodWinderAt.Z, RodWinder)])
                     { Crook = RodCrook, Tip = (RodJointLength - 0.4f, -0.6f) },
             };
@@ -461,7 +462,9 @@ public static partial class Models
         switch (look)
         {
             case RodLook.Ringed: Hang(SpinnerShape(BaitKind.Spinner), 2.4f, 0.95f); break;
-            case RodLook.Geared: Hang([.. Float.Select(b => b with { Y0 = b.Y0 - 3, Y1 = b.Y1 - 3 })], 3, 0.72f); break;
+            case RodLook.Winch or RodLook.Carbon: Hang(SpinnerShape(BaitKind.BronzeSpinner), 2.4f, 0.95f); break;
+            case RodLook.Pole: Hang([.. Float.Select(b => b with { Y0 = b.Y0 - 3, Y1 = b.Y1 - 3 })], 2.6f, 0.8f); break;
+            case RodLook.Geared or RodLook.Power: Hang([.. Float.Select(b => b with { Y0 = b.Y0 - 3, Y1 = b.Y1 - 3 })], 3, 0.72f); break;
             default:
                 Hang(Sinker, 3.4f, 1.05f);
                 var bell = form.Parts.First(p => p.Piece == RodPiece.Bell);

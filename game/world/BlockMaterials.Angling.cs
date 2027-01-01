@@ -8,12 +8,12 @@ namespace Selfcraft.Game.World;
 /// </summary>
 public static partial class BlockMaterials
 {
-    // item_light und item_full stehen hier wie im gewöhnlichen Stoff: Beide Durchgänge teilen sich die Werte je Stück, auch ihre Reihenfolge
+    // item_light und item_full tragen hier dieselben Nummern wie im gewöhnlichen Stoff: Beide Durchgänge teilen sich die Werte je Stück
     private static string TackleVeilShader => "shader_type spatial;\nrender_mode unshaded, cull_back, blend_mix, depth_draw_never;\n" + Common + """
-        instance uniform vec2 item_light = vec2(-1.0);
-        instance uniform float item_full = -1.0;
-        instance uniform float surface = -1000000.0; // Höhe der Wasserfläche darüber
-        instance uniform float flash = 0.0;          // so hell blitzt blankes Metall gerade
+        instance uniform vec2 item_light : instance_index(0) = vec2(-1.0);
+        instance uniform float item_full : instance_index(4) = -1.0;
+        instance uniform float surface : instance_index(5) = -1000000.0; // Höhe der Wasserfläche darüber
+        instance uniform float flash : instance_index(6) = 0.0;          // so hell blitzt blankes Metall gerade
         const float SEEN = 0.9, PER_BLOCK = 0.1;
         const vec3 WATER = vec3(0.05, 0.2, 0.2);
 

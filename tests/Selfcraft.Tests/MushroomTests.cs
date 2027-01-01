@@ -342,7 +342,7 @@ public static class MushroomTests
                     instead.Add(BlockRegistry.Get(id).Name);
                     bool side = Mushrooms.Of(shroom)!.OnTrunk; // Baumpilze verdrängen auch zu Beginn kein Gras
                     Assert.True(id != BlockIds.Air && (id != BlockIds.TallGrass || side), $"{pos} {x} {y} {z}: wo Platz ist, steht er");
-                    Assert.True(id == BlockIds.TallGrass || id is >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Fern or BlockIds.Shrub || Trees.IsLog(id) || BlockRegistry.IsLoose(id) || BlockIds.IsErratic(id) || id is BlockIds.GrapeVine or BlockIds.GrapeVineRipe, $"{BlockRegistry.Get(id).Name}: darf im Weg stehen");
+                    Assert.True(id == BlockIds.TallGrass || BlockRegistry.Get(id) is { Material: BlockMaterial.Plant, Solid: false } || id is >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Fern or BlockIds.Shrub || Trees.IsLog(id) || Trees.IsLeaves(id) || BlockRegistry.IsLoose(id) || BlockIds.IsErratic(id) || BlockIds.IsRubble(id) || id is BlockIds.FallenBranch or BlockIds.GrapeVine or BlockIds.GrapeVineRipe, $"{BlockRegistry.Get(id).Name}: darf im Weg stehen");
                 }
             }
         }

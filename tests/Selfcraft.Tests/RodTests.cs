@@ -86,6 +86,24 @@ public static class RodTests
                 Assert.True(Landed(rod, kind, Fair) >= 0.97, $"{rod.Name}: {Fishes.Get(kind).Name} ist leicht");
     }
 
+    /// <summary>Auch die Ausführungen neben der Leiter (<see cref="Angling.More"/>) verlangen Geschick, und jede kann etwas anderes besser als die Rute ihrer Zeit.</summary>
+    [Test]
+    public static void EveryOtherRodIsGoodAtSomethingElse()
+    {
+        foreach (var rod in Angling.More)
+        {
+            double yank = Landed(rod, FishKind.Catfish, Yank), good = Landed(rod, FishKind.Catfish, Good);
+            Assert.True(yank < 0.35 && yank < good - 0.2, $"{rod.Name}: nur gezogen {yank:P0}, gut gespielt {good:P0}");
+            foreach (var kind in new[] { FishKind.Perch, FishKind.Trout, FishKind.Herring })
+                Assert.True(Landed(rod, kind, Fair) >= 0.97, $"{rod.Name}: {Fishes.Get(kind).Name} ist leicht");
+        }
+        RodDef pole = Angling.More[0], winch = Angling.More[1], power = Angling.More[2], carbon = Angling.More[3];
+        Assert.True(pole.Reel > Ring.Reel && pole.Line < Ring.Line && !pole.Spins, "Stipprute: schnell, aber kurz und ohne Blinker");
+        Assert.True(winch.Line > Ring.Line && winch.Strength > Ring.Strength && winch.Brake == 0, "Haspelrute: mehr Schnur, hält mehr");
+        Assert.True(power.Reel > Angling.Rods.Max(r => r.Reel), "Elektrorute: holt am schnellsten ein");
+        Assert.True(carbon.Line > Angling.Rods.Max(r => r.Line) && carbon.Strength > Gear.Strength && carbon.Reel > Gear.Reel, "Karbonrute: weiter, stärker und schneller als die Rollenrute");
+    }
+
     /// <summary>Die Bremse: Hält man nur fest, läuft Schnur ab, statt zu reißen. Ist sie zu Ende, oder kurbelt man lange dagegen, reißt sie doch.</summary>
     [Test]
     public static void TheBrakeGivesLineInsteadOfSnapping()

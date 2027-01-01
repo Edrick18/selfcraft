@@ -261,6 +261,7 @@ public sealed partial class TerrainGenerator
         PlaceGeothermal(chunk, x0, y0, z0, ground); // Paket Modes: heiße Quellen und Lava, nur in Welten mit Erdwärme
         PlaceStoneBeds(chunk, x0, y0, z0, ground); // Bauen und Deko: Linsen aus Travertin, Tuff, Schieferton und Schlackegestein, nur an Stelle ihrer Wirte
         PlaceNature(chunk, x0, y0, z0, ground); // Gruppe Natur: hängende Flechten in Luft, Rinnsale an Hang und Fels
+        PlaceCreepers(chunk, x0, y0, z0, ground); // Ranken unter Felskanten, nur in Luft (TerrainGenerator.Crags.cs)
         PlaceForestFloor(chunk, x0, y0, z0, ground); // Gruppe Wiese: Laub und Nadeln, nur an Stelle von Gras
         PlaceOverhangs(chunk, x0, y0, z0); // Felsbögen, Felsdächer und vorspringende Wände: darunter wächst nichts
         SortSands(chunk, x0, y0, z0, ground); // Sand und Kies nach dem Gestein: ganz zuletzt, alles davor rechnet mit den gewöhnlichen
@@ -308,6 +309,7 @@ public sealed partial class TerrainGenerator
                 int soil = SoilTier(x, z, h);
                 under = Soil.Dirt(soil);
                 top = h >= Sea ? Soil.Grass(soil) : under;
+                if (drop >= BareDrop) deep = RimSoil; // Gras bis an die Felskante: nur eine dünne Lage Erde
                 break;
         }
         if (lake) LakeGround(x, z, h, g.Water, ref top, ref under);

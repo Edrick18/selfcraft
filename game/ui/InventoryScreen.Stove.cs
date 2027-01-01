@@ -126,7 +126,7 @@ public partial class InventoryScreen
         for (int pot = 0; pot < pots; pot++)
         {
             ushort input = Slot(Stoves.PotInput(pot)).Id;
-            if (input == ItemIds.CookingPot) Need(Cooking.PotMinTemperature, "kocht ab");
+            if (Core.Content.Cookware.IsPot(input)) Need(Cooking.PotMinTemperature, "kocht ab");
             else if (Cooking.Single(input) is { Output: not 0 } single) Need(single.MeltPoint, "gart ab");
         }
         return marks;
@@ -169,14 +169,14 @@ public partial class InventoryScreen
             row.Row.Visible = pot < pots;
             var input = Slot(Stoves.PotInput(pot));
             float progress = pot == 0 ? c.Progress : g.Progress2;
-            string word = input.Id == ItemIds.CookingPot ? "Kochen" : "Garen";
+            string word = Core.Content.Cookware.IsPot(input.Id) ? "Kochen" : "Garen";
             row.Arrow.Set(progress);
             row.Word.Text = progress > 0 ? $"{word} {progress * 100:0} %" : word;
             // die Felder „Im Gefäß“ gibt es wie an der Feuerstelle nur mit Kochtopf (oder solange noch etwas darin liegt)
             bool inside = false;
             for (int i = Stoves.ContentFirst(pot); i < Stoves.ContentFirst(pot) + Stoves.ContentSlots && i < _containerCells.Count; i++)
             {
-                _containerCells[i].Visible = pot < pots && (input.Id == ItemIds.CookingPot || !Slot(i).IsEmpty);
+                _containerCells[i].Visible = pot < pots && (Core.Content.Cookware.IsPot(input.Id) || !Slot(i).IsEmpty);
                 inside |= _containerCells[i].Visible;
             }
             row.Caption.Visible = inside;

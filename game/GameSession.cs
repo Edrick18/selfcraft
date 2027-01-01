@@ -201,6 +201,7 @@ public partial class GameSession : Node3D
         _watch.Add(IceboxRenderer.Wants, _iceboxes.Refresh);
         _watch.Add(MachineToolRenderer.Wants, _machineTools.Refresh);
         ConnectHouse(); // GameSession.House.cs
+        ConnectVariants(); // GameSession.Variants.cs
         _watch.Add(FireRenderer.Wants, _fires.Refresh);
         _creatures = new Creatures(_audio, _client) { Listener = () => _player.WorldPosition, Night = () => _sky.Daylight < 0.35f };
         AddChild(_creatures);
@@ -630,6 +631,7 @@ public partial class GameSession : Node3D
                 _iceboxes.OnChunkUnloaded(u.Pos);
                 _machineTools.OnChunkUnloaded(u.Pos);
                 _house.OnChunkUnloaded(u.Pos);
+                _variants.OnChunkUnloaded(u.Pos);
                 _steel.OnChunkUnloaded(u.Pos);
                 UnloadLeisure(u.Pos);
                 _fires.OnChunkUnloaded(u.Pos);
@@ -645,6 +647,7 @@ public partial class GameSession : Node3D
                 _iceboxes.Refresh(b.Pos);
                 _machineTools.Refresh(b.Pos);
                 _house.Refresh(b.Pos);
+                _variants.Refresh(b.Pos);
                 _steel.Refresh(b.Pos);
                 RefreshLeisure(b.Pos);
                 _fires.Refresh(b.Pos);

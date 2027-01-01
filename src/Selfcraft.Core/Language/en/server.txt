@@ -924,6 +924,8 @@ Du riechst nach Schlick. Monster bemerken dich erst aus der Nähe.
 	You smell of mire. Monsters notice you only from close by.
 Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feiner und weiter.
 	Darkens corners, gaps and the ground close to things (SSAO). High level: finer and farther.
+Dunkle Bildecken
+	Dark picture corners
 Dunst
 	Haze
 Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
@@ -3431,6 +3433,8 @@ Zinn an der Oberfläche
 	Tin on the surface
 Zinn ist zu weich für Werkzeuge.
 	Tin is too soft for tools.
+Zu den Ecken hin wird das Bild sanft dunkler, der Blick bleibt in der Mitte.
+	The picture gently darkens towards its corners, which keeps your eyes on the middle.
 Zu diesem Rufschalter gehört keine Plattform. Er wirkt bis drei Blöcke neben ihr, irgendwo an ihrer Schiene.
 	No platform belongs to this call switch. It works up to three blocks beside the platform, anywhere along its rail.
 Zu Eintopf und Suppe gehört eine Scheibe ohne Belag.

@@ -154,6 +154,7 @@ public static class Recipes
         .. MetalItems.Recipes(), // Metall: Rezeptnummern 51000–51999
         .. Content.MasonryPack.GraveRecipes(), // Grabsteine und Friedhofszaun: Rezeptnummern 53700–53799
         .. Content.LateItems.Recipes(), // Zweite Ausführungen: Rezeptnummern 54600–54799
+        .. Content.VariantItems.Recipes(), // Ausführungen: Rezeptnummern 55500–55699
         .. MasonryItems.Recipes(), // Baustoffe: Rezeptnummern 2250–2299
         .. DyeItems.Recipes(), // Farben: Rezeptnummern 2300–2349
         .. DecorItems.Recipes(), // Schmuck: Rezeptnummern 2350–2399

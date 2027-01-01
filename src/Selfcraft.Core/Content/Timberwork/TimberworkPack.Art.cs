@@ -52,7 +52,7 @@ public sealed partial class TimberworkPack
     private static double Smooth(int seed, double x, double y, int cx, int cy)
     {
         double fx = x / cx, fy = y / cy;
-        int ix = (int)System.Math.Floor(fx), iy = (int)System.Math.Floor(fy), nx = 32 / cx, ny = 32 / cy;
+        int ix = (int)System.Math.Floor(fx), iy = (int)System.Math.Floor(fy), nx = TextureAtlas.DrawnWide / cx, ny = TextureAtlas.DrawnHigh / cy;
         double tx = fx - ix, ty = fy - iy;
         tx = tx * tx * (3 - 2 * tx);
         ty = ty * ty * (3 - 2 * ty);
@@ -61,7 +61,9 @@ public sealed partial class TimberworkPack
         return top * (1 - ty) + bottom * ty;
     }
 
-    private static Rgb Average(int tile)
+    private static Rgb Average(int tile) => TextureAtlas.MeanOnce(tile, 1, MeanOf);
+
+    private static Rgb MeanOf(int tile)
     {
         long r = 0, g = 0, b = 0;
         for (int y = 0; y < 16; y++)
@@ -146,14 +148,7 @@ public sealed partial class TimberworkPack
     }
 
     /// <summary>Zwei behauene Kanthölzer nebeneinander mit Fase an der Fuge.</summary>
-    private static Rgb QuarterSmoothSide(int wood, int x, int y)
-    {
-        var c = WoodColor(wood);
-        var p = Hewn(wood, c, (x + 16 * (x / 16 % 2) * 1 + 5 * (x / 16)) % 32, (y + 11 * (x / 16)) % 32);
-        int edge = System.Math.Min(x % 16, 15 - x % 16);
-        if (edge == 0) return Scale(c, x < 16 ? 0.52 : 0.7);
-        return edge == 1 ? Tone(p, x % 16 < 8 ? 14 : -14) : p;
-    }
+    private static Rgb QuarterSmoothSide(int wood, int x, int y) => TextureAtlas.HewnSide(wood, WoodColor(wood), x, y);
 
     /// <summary>Vier Viertel eines Stamms zum Würfel gefügt: Jahresringe um die Mitte, die Fugen als Kreuz; mit Rinde im Bogen außen.</summary>
     private static Rgb QuarterEnd(int wood, int x, int y, bool bark)

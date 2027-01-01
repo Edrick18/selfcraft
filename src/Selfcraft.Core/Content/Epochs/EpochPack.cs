@@ -42,9 +42,12 @@ public sealed partial class EpochPack : ContentPack
         .. EpochTools.Defs(),
         .. ArmorParts.PartDefs(i => EpochIds.IsItem(ArmorParts.IdAt(i))),
         .. Wardrobe.Defs(EpochClothes.Ids),
+        .. VariantItems.Defs(),
     ];
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => LateIds.IsItem(id) ? Models.LateForm(id) : Models.EpochForm(id);
+    public override bool Explains(ushort id) => VariantIds.IsItem(id) && WaterCans.IsFull(id); // erklärt das Gießen, kein Fundort
+
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => VariantIds.IsItem(id) ? Models.VariantForm(id) : LateIds.IsItem(id) ? Models.LateForm(id) : Models.EpochForm(id);
 
     // ---------------- Stapel ----------------
 
@@ -53,6 +56,7 @@ public sealed partial class EpochPack : ContentPack
         (4, [EpochIds.RawCrucible, EpochIds.Crucible, EpochIds.FilledCrucible, EpochIds.CastCrucible]),
         (16, [EpochIds.GrindingDisc, EpochIds.DiamondDisc, EpochIds.DiamondCrown, EpochIds.Ceramic, EpochIds.RawCeramic, EpochIds.WelderGlass, EpochIds.BatteryPack]),
         .. LateItems.StackRows(),
+        .. VariantItems.StackRows(),
     ];
 
     public override (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => id == LateIds.DriedJelly ? (2160, 224, 0.25) : null; // wie Tang
@@ -60,7 +64,7 @@ public sealed partial class EpochPack : ContentPack
     public override IEnumerable<ushort> WholeStacks() =>
     [
         EpochIds.RawRubber, EpochIds.RubberMix, EpochIds.Rubber, EpochIds.Grit, EpochIds.DiamondDust, EpochIds.Flux, EpochIds.ManganesePlate, EpochIds.Aramid, EpochIds.Membrane,
-        EpochIds.RubberBelt, EpochIds.RubberRoller, .. LateItems.WholeStacks(),
+        EpochIds.RubberBelt, EpochIds.RubberRoller, .. LateItems.WholeStacks(), .. VariantItems.WholeStacks(),
     ];
 
     // ---------------- Rezepte ----------------

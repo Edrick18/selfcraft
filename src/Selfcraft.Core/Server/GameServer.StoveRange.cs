@@ -190,6 +190,7 @@ public sealed partial class GameServer
             return copy;
         }).ToList();
         var vessel = TakeFrom(plan, ItemIds.CookingPot, 1);
+        foreach (var own in Content.Cookware.All) if (vessel.IsEmpty) vessel = TakeFrom(plan, own.Id, 1); // sonst einer aus Metall
         if (vessel.IsEmpty) return "leerer Kochtopf fehlt in der Kiste";
 
         var content = new ItemStack[Stoves.ContentSlots];
@@ -260,7 +261,7 @@ public sealed partial class GameServer
     {
         var input = c.Slots[Stoves.PotInput(pot)];
         var output = c.Slots[Stoves.PotOutput(pot)];
-        if (input.Id == ItemIds.CookingPot)
+        if (Content.Cookware.IsPot(input.Id))
             return (output.IsEmpty || Cooking.IsPotProduct(output.Id)) && Cooking.Evaluate(c.Slots.AsSpan(Stoves.ContentFirst(pot), Stoves.ContentSlots), station.Servings).Cooks
                 ? Cooking.PotMinTemperature : 0;
         return Cooking.Single(input) is { Output: not 0 } single && input.Count >= Cooking.InputPer(input.Id)

@@ -1236,7 +1236,10 @@ public static partial class BlockRegistry
     public static readonly int TileLate0 = TileWool0 + Content.Wool.WoolTiles.Count; // zweite Ausführungen (Content/Late)
     public static readonly int TileSteel0 = TileLate0 + LateTiles.Count; // Puddelofen, Konverter, Supraleiterkabel (Content/Steel)
     public static readonly int TileLeisure0 = TileSteel0 + SteelTiles.Count; // Springbrunnen, Feuerwerk, Schnee (Content/Leisure)
-    public static readonly int TileCount = TileLeisure0 + LeisureTiles.Count;
+    public static readonly int TileVariants0 = TileLeisure0 + LeisureTiles.Count; // weitere Ausführungen (Content/Variants)
+    public static readonly int TileTurf0 = TileVariants0 + VariantTiles.Count; // Rand der Wiese (World/TurfEdges.cs)
+    public static readonly int TilePanels0 = TileTurf0 + TurfEdges.TileCount; // große Bilder für Wände und Böden (Meshing/WallPanels.cs)
+    public static readonly int TileCount = TilePanels0 + Meshing.WallPanels.Count;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1469,6 +1472,7 @@ public static partial class BlockRegistry
         all = [.. all, .. garden];
         var late = ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Epochs)], all.Select(x => x.Key)); // späte Epochen (61000–61499, Content/Epochs), ohne Lücken dazwischen
         foreach (var own in late) all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
+        all = VariantBlocks.Append(all, gap); // weitere Ausführungen (61100–61499, Content/Variants)
         all = Metalwork.Append(all, gap); // Blasebälge (61500–61999, World/Metalwork.cs)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Animals)], all.Select(x => x.Key))) // Haustiere (62000–62199, Content/Animals/Pets)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
@@ -2145,7 +2149,8 @@ public static partial class BlockRegistry
     public static bool IsStorageNode(ushort id) => Electrics.PartOf(id) == ElectricPart.RadioBoard || MachineFacings.Base(Clays.Base(id)) is BlockIds.StoragePipe or BlockIds.Chest or BlockIds.Vessel or BlockIds.ReedBasket
         or BlockIds.Terminal1 or BlockIds.Terminal2 or BlockIds.Terminal3 or BlockIds.InputChest or BlockIds.OutputChest
         or BlockIds.Terminal4 or BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn || StorageParts.Is(id)
-        || Electrics.PartOf(id) == ElectricPart.Fridge || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id);
+        || Electrics.PartOf(id) == ElectricPart.Fridge || Cells.IsDrive(id) || Cells.IsCrafter(id) || Shelves.IsCupboard(id) || Stainless.IsFreezer(id) || Icebox.Is(id)
+        || ContainerRules.IsVariant(VariantBlocks.KindAt(id)?.Container ?? ContainerKind.None);
 
     /// <summary>Stufe eines Lagerbretts (1–4), 0 wenn es keines ist. Das Funkbrett kann so viel wie das Lagerhaus, auch ohne Strom öffnet es sich.</summary>
     public static int TerminalTier(ushort id) => id switch

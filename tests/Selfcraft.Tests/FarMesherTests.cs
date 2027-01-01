@@ -29,7 +29,7 @@ public static class FarMesherTests
             float[] s = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], t = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
             float nx = t[1] * s[2] - t[2] * s[1], ny = t[2] * s[0] - t[0] * s[2], nz = t[0] * s[1] - t[1] * s[0];
             int f = hi[1] == lo[1] ? ny > 0 ? 0 : 1 : hi[0] == lo[0] ? nx > 0 ? 2 : 3 : nz > 0 ? 4 : 5;
-            all.Add(new Quad(f, Snap(lo[0]), lo[1], Snap(lo[2]), Snap(hi[0]), hi[1], Snap(hi[2]), (int)m.Layers[v]));
+            all.Add(new Quad(f, Snap(lo[0]), lo[1], Snap(lo[2]), Snap(hi[0]), hi[1], Snap(hi[2]), WallPanels.Plain((int)m.Layers[v])));
         }
         return all;
     }

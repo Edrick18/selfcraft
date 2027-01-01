@@ -168,6 +168,9 @@ public static class LaidLogs
     /// <summary>Kacheln der geschälten Stämme hinter dem gespaltenen Holz: Mantel und Hirnholz je Holz.</summary>
     public const int PeeledTiles = (BarkedCount + PlainCount) * 2;
 
+    /// <summary>Der Mantel eines geschälten Stamms (Stelle in <see cref="PeeledItems"/>).</summary>
+    public static int PeeledSide(int peeled) => PeeledTile(peeled, false);
+
     private static int PeeledTile(int peeled, bool end) => BlockRegistry.TileSplit0 + WoodCount + peeled * 2 + (end ? 1 : 0);
 
     // ---------------- Was von einem angefangenen Stamm noch da ist ----------------

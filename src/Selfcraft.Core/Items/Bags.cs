@@ -28,7 +28,7 @@ public sealed record BagDef(ushort Id, string Key, string Name, int Slots, BagSp
     public BagUse Use { get; init; }
 
     /// <summary>Der Block, wenn sie am Boden steht (vier Richtungen).</summary>
-    public ushort Block => (ushort)(BlockIds.BagsFrom + 4 * (Id - ItemIds.BagItemsFrom));
+    public ushort Block => Content.VariantIds.IsBag(Id) ? (ushort)(Content.VariantIds.StandingBags + 4 * (Id - Content.VariantIds.PackBasket)) : (ushort)(BlockIds.BagsFrom + 4 * (Id - ItemIds.BagItemsFrom));
 
     public ContainerKind Container => Use switch
     {
@@ -51,7 +51,7 @@ public sealed record BagDef(ushort Id, string Key, string Name, int Slots, BagSp
 public static class Bags
 {
     /// <summary>In der Reihenfolge ihrer Kennungen ab <see cref="ItemIds.BagItemsFrom"/>. Nur hinten anfügen (die Blöcke zählen mit).</summary>
-    public static readonly BagDef[] All =
+    public static readonly BagDef[] Old =
     [
         new(ItemIds.Basket, "basket", "Handkorb", 3, BagSpot.Side),
         new(ItemIds.HidePouch, "hide_pouch", "Fellbeutel", 4, BagSpot.Shoulder),
@@ -67,10 +67,22 @@ public static class Bags
         new(ItemIds.SturdyOreBag, "sturdy_ore_bag", "Feste Erztasche", 14, BagSpot.Side) { Use = BagUse.Ore },
     ];
 
+    /// <summary>Spätere Ausführungen (Content/Variants), in der Reihenfolge ihrer Kennungen ab <see cref="Content.VariantIds.PackBasket"/>.</summary>
+    public static readonly BagDef[] More =
+    [
+        new(Content.VariantIds.PackBasket, "pack_basket", "Tragekiepe", 7, BagSpot.Back),
+        new(Content.VariantIds.CourierBag, "courier_bag", "Botentasche", 7, BagSpot.Shoulder),
+        new(Content.VariantIds.TravelBag, "travel_bag", "Reisetasche", 11, BagSpot.Shoulder),
+        new(Content.VariantIds.ToolBag, "tool_bag", "Werkzeugtasche", 10, BagSpot.Side) { Use = BagUse.Tools },
+    ];
+
+    public static readonly BagDef[] All = [.. Old, .. More];
+
     /// <summary>So viele Plätze hat die größte.</summary>
     public static readonly int MostSlots = All.Max(b => b.Slots);
 
-    public static BagDef? Of(ushort id) => id >= ItemIds.BagItemsFrom && id < ItemIds.BagItemsFrom + All.Length ? All[id - ItemIds.BagItemsFrom] : null;
+    public static BagDef? Of(ushort id) => id >= ItemIds.BagItemsFrom && id < ItemIds.BagItemsFrom + Old.Length ? Old[id - ItemIds.BagItemsFrom]
+        : Content.VariantIds.IsBag(id) ? More[id - Content.VariantIds.PackBasket] : null;
 
     public static bool Is(ushort id) => Of(id) is not null;
 
@@ -79,7 +91,8 @@ public static class Bags
 
     /// <summary>Die Tasche, die als dieser Block am Boden steht, sonst null.</summary>
     public static BagDef? OfBlock(ushort block) =>
-        block >= BlockIds.BagsFrom && block < BlockIds.BagsFrom + 4 * All.Length ? All[(block - BlockIds.BagsFrom) / 4] : null;
+        block >= BlockIds.BagsFrom && block < BlockIds.BagsFrom + 4 * Old.Length ? Old[(block - BlockIds.BagsFrom) / 4]
+        : Content.VariantIds.IsStandingBag(block) ? More[(block - Content.VariantIds.StandingBags) / 4] : null;
 
     public static bool Is(ContainerKind kind) => kind is ContainerKind.Bag or ContainerKind.OreBag or ContainerKind.Quiver or ContainerKind.ToolBelt or ContainerKind.HerbBag;
 

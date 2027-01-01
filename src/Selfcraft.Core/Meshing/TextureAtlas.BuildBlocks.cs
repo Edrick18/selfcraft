@@ -75,31 +75,11 @@ public static partial class TextureAtlas
     private static readonly (int R, int G, int B)[] CourseColours =
         [(160, 84, 62), (216, 198, 156), (142, 139, 132), (74, 68, 68), (114, 66, 68), (190, 148, 108), (198, 118, 66), (132, 86, 60)];
 
-    /// <summary>
-    /// Sauber gesetzte Verblendziegel mit schmalen hellen Fugen: Läufer liegen halb versetzt, Grenadiere stehen in zwei Schichten, Köpfe sitzen als
-    /// kleine Quadrate. Jeder Ziegel hat seinen Ton, oben und links eine helle, unten und rechts eine dunkle Fase.
-    /// </summary>
+    /// <summary>Die drei großen Verbände: Läufer liegen halb versetzt, Grenadiere stehen in zwei Schichten, Köpfe sitzen als kleine Quadrate (<see cref="Veneer"/>).</summary>
     private static Texel BrickCourse(int colour, int bond, int x, int y)
     {
         var (wide, high, shift) = bond switch { BrickCourses.Running => (16, 8, 8), BrickCourses.Soldier => (8, 16, 0), _ => (8, 8, 0) };
-        int row = y / high, shifted = (x + (row & 1) * shift) % 32, col = shifted / wide, bx = shifted % wide, by = y % high, seed = 9860 + colour * 3 + bond;
-        double grit = Hashing.Unit(seed, x, y, 1) - 0.5;
-        if (bx == 0 || by == high - 1)
-        {
-            double m = grit * 16 + Fbm(9855, x + 0.5, y + 0.5, 8) * 10 - (by == high - 1 ? 6 : 0);
-            return colour == 3 ? Rgb(146 + m, 138 + m, 128 + m) : Rgb(178 + m, 170 + m, 154 + m);
-        }
-        var c = CourseColours[colour];
-        double light = (Hashing.Unit(seed, col, row, 2) - 0.5) * 38 + grit * 13 + Fbm(seed + 1, x + 0.5, y + 0.5, 8) * 13;
-        if (by == 0) light += 20;
-        else if (by == high - 2) light -= 22;
-        if (bx == 1) light += 11;
-        else if (bx == wide - 1) light -= 14;
-        if (Hashing.Unit(seed, x, y, 3) < 0.03) light -= 24;
-        double f = 1 + light / 130;
-        double r = c.R * f, g = c.G * f, b = c.B * f;
-        if (colour == BrickCourses.Clinker && Value(9856, x + 0.5, y + 0.5, 4) > 0.55) (r, g, b) = (r * 0.82, g * 0.96, b * 1.24); // Sinterhaut
-        return Rgb(r, g, b);
+        return Veneer(colour, 9860 + colour * 3 + bond, wide, high, (y / high & 1) * shift, x, y);
     }
 
     // ---------------- Verrostetes Metall ----------------

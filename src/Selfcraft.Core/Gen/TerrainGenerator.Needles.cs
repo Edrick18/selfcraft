@@ -12,7 +12,8 @@ public sealed partial class TerrainGenerator
 
     private double NeedlesHeight(int x, int z, double common, double w)
     {
-        double floor = Mix(common, Sea + NeedleFloor + _form.At(x, z, 210, 130) * 4 + _form.At(x, z, 60, 131) * 1.2, w);
+        var (fx, fz) = Tousled(x, z);
+        double floor = Mix(common, Sea + NeedleFloor + _form.At(fx, fz, 210, 130) * 4 + _form.At(fx, fz, 60, 131) * 1.2, w);
         double group = SmoothStep(0.02, 0.3, _form.At(x, z, 150, 132) + 0.1) * SmoothStep(0.25, 0.9, w); // dazwischen offenes Land
         if (group <= 0) return floor;
         double wx = x + _form.At(x, z, 13, 133) * 1.7 + _form.At(x, z, 5.5, 134) * 0.6, wz = z + _form.At(x, z, 13, 135) * 1.7 + _form.At(x, z, 5.5, 136) * 0.6;

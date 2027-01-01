@@ -62,7 +62,7 @@ public static class EpochIds
 
     // ---------------- Fragen ----------------
 
-    public static bool Is(ushort id) => id is >= First and < End;
+    public static bool Is(ushort id) => id is >= First and < VariantIds.First;
 
     public static bool IsItem(ushort id) => id is >= FirstItem and < EndItem;
 

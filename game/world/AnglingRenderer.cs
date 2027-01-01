@@ -360,7 +360,7 @@ public partial class AnglingRenderer : Node3D
         if (m.Phase != FishingPhase.Fight) return;
         l.Creak -= delta * (0.4 + l.Tension);
         l.Sing -= delta;
-        if (l.Tension > CreakFrom && l.Creak <= 0 && l.Rod.Look != RodLook.Ledger) // Stahl knarrt nicht
+        if (l.Tension > CreakFrom && l.Creak <= 0 && l.Rod.Look is not (RodLook.Ledger or RodLook.Power or RodLook.Carbon)) // Stahl und Faser knarren nicht
         {
             l.Creak = 0.55;
             _audio.Play(Sound.RodCreak, World(tip), 0.35f + (float)l.Tension * 0.75f, 0.85f + (float)l.Tension * 0.3f);

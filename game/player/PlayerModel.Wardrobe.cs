@@ -777,7 +777,7 @@ internal static partial class PlayerShapes
         var second = Paint(o, slot, g.Second);
         bool coat = g.Cut == GarbCut.Coat, fur = g.Has(Trimming.FurTrim);
         float wide = coat ? 1.1f : 0.98f + GarbTorso(g, true) * 5;
-        rings.Add(new ArmRing(wide, 0, 0.44f, main.Color.Darkened(0.04f), main.Grain, main.Pattern));
+        rings.Add(new ArmRing(wide, 0, 0.44f, main.Color.Darkened(0.04f), main.Grain, NearCloth(main.Pattern)));
         if (armored) return wide;
         if (g.Has(Trimming.Striped))
             for (float y = 0.05f; y < 0.39f; y += 0.058f) rings.Add(new ArmRing(wide + 0.02f, y, y + 0.024f, second.Color, second.Grain));
@@ -787,9 +787,12 @@ internal static partial class PlayerShapes
             var c = coat && g.Has(Trimming.Buttons) && g.Has(Trimming.Long) ? main.Dark(0.12f) : g.Has(Trimming.Parti) ? main : second;
             rings.Add(new ArmRing(wide + (fur ? 0.19f : g.Has(Trimming.Wide) || g.Has(Trimming.Open) ? 0.2f : 0.11f), fur ? 0.376f : 0.396f, 0.4435f, c.Color, c.Grain, c.Pattern));
         }
-        else rings.Add(new ArmRing(wide + 0.08f, 0.41f, 0.442f, main.Color.Darkened(0.2f), main.Grain, main.Pattern));
+        else rings.Add(new ArmRing(wide + 0.08f, 0.41f, 0.442f, main.Color.Darkened(0.2f), main.Grain, NearCloth(main.Pattern)));
         return wide;
     }
+
+    /// <summary>Glatter Stoff zeigt am eigenen Arm, so nah am Auge, sein Gewebe und ein paar Falten.</summary>
+    private static FigurePattern NearCloth(FigurePattern pattern) => pattern == FigurePattern.None ? FigurePattern.Woven : pattern;
 
     private static ArmDress? GarbHand(List<ArmRing> rings, Outfit o, float wide, Color skin)
     {
@@ -810,6 +813,6 @@ internal static partial class PlayerShapes
             rings.Add(new ArmRing(wide + (g.Has(Trimming.Long) ? 0.4f : 0.28f), g.Has(Trimming.Long) ? 0.306f : 0.396f, g.Has(Trimming.Long) ? 0.328f : 0.41f, edge.Color, edge.Grain));
         }
         else if (g.Cut == GarbCut.Mittens) rings.Add(new ArmRing(wide + 0.26f, 0.405f, 0.4445f, second.Color, second.Grain, second.Pattern));
-        return new ArmDress(rings, main.Color, main.Grain, g.Cut == GarbCut.Mittens ? 0.014f : 0.005f);
+        return new ArmDress(rings, main.Color, main.Grain, g.Cut == GarbCut.Mittens ? 0.014f : 0.005f, NearCloth(main.Pattern));
     }
 }

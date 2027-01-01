@@ -599,7 +599,7 @@ public static class MetalTests
             void Pump() => a.Poll(_ => { });
             int SlotOf(ushort id) => Array.FindIndex(a.Inventory.Snapshot(), s => s.Id == id);
             var feet = a.StartPosition.ToBlockPos();
-            Assert.Eventually(() => a.World.HasChunk(feet.Chunk), Pump, "Chunk");
+            Assert.Eventually(() => new[] { -4, 4 }.All(dx => new[] { -4, 4 }.All(dz => new[] { -3, 3 }.All(dy => a.World.HasChunk(feet.Offset(dx, dy, dz).Chunk)))), Pump, "Chunks ringsum, auch der Boden");
             var spot = FreeSpots(a.World, feet).First(p => a.World.GetBlock(p.Offset(0, 1, 0)) == BlockIds.Air);
             var top = spot.Offset(0, 1, 0);
             Give(a, BlockIds.WoodDoor, 1);

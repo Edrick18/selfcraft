@@ -21,7 +21,8 @@ public partial class Probe
 {
     private const int PondNorth = -16, PondSouth = -2, PondWide = 9;
 
-    private async Task AnglingLook(GameSession s)
+    /// <summary>Gräbt den Teich im Norden und stellt den Spieler ans Ufer.</summary>
+    private async Task<BlockPos> AnglingPond(GameSession s)
     {
         var server = s.Server!;
         s.SetInventoryOpen(false);
@@ -52,7 +53,13 @@ public partial class Probe
         s.Client.SendChat("/zeit 9");
         LookFrom(s, Spot(feet, 0, 0, 0), Spot(feet, 0, -0.9, -9));
         await Seconds(1.5);
+        return feet;
+    }
 
+    private async Task AnglingLook(GameSession s)
+    {
+        var server = s.Server!;
+        var feet = await AnglingPond(s);
         string only = OS.GetEnvironment("ANGEL_TEIL");
         bool Part(string name) => only.Length == 0 || only.Contains(name);
         if (Part("selbst")) await AnglingOwn(s, feet);

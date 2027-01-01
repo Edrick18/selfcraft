@@ -39,7 +39,7 @@ public partial class FountainRenderer : Node3D
             vec3 eye = normalize(CAMERA_POSITION_WORLD - at);
             float rim = pow(1.0 - clamp(dot(n, eye), 0.0, 1.0), 3.0);
             float spark = pow(clamp(dot(reflect(-eye, n), normalize(vec3(0.35, 0.8, 0.3))), 0.0, 1.0), 60.0);
-            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.0, 0.8, 0.56) * (0.025 + 0.975 * pow(COLOR.g, 2.8)));
+            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.2, 0.72, 0.32) * (0.025 + 0.975 * pow(COLOR.g, 2.5)));
             vec3 c = mix(vec3(0.10, 0.27, 0.33), sky, clamp(rim * 0.85 + 0.08, 0.0, 1.0)) + vec3(0.05, 0.08, 0.09) * h * stir + vec3(0.8) * spark * COLOR.r * daylight;
             ALBEDO = c * light;
             ALPHA = clamp(0.5 + rim * 0.4 + spark, 0.0, 0.95);
@@ -64,7 +64,7 @@ public partial class FountainRenderer : Node3D
             float streak = a * 0.65 + b * 0.35;
             float torn = COLOR.b; // 0 geschlossen, 1 zerrissen
             float body = smoothstep(torn * 0.62, torn * 0.62 + 0.3, streak + 0.12);
-            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.0, 0.8, 0.56) * (0.025 + 0.975 * pow(COLOR.g, 2.8)));
+            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.2, 0.72, 0.32) * (0.025 + 0.975 * pow(COLOR.g, 2.5)));
             ALBEDO = mix(vec3(0.30, 0.50, 0.58), vec3(0.93, 0.97, 1.0), smoothstep(0.45, 0.85, streak)) * light;
             ALPHA = body * mix(0.34, 0.78, streak) * COLOR.a;
         }

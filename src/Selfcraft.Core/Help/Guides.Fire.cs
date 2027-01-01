@@ -207,6 +207,7 @@ public static partial class Lexicon
                 "Marmelade|1 Eimer Honig, 2 Felder Obst|ein drittes Feld Obst"),
             P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig."),
             P.Table([.. potRows]),
+            .. Content.VariantPages.Pots(),
             P.Heading("Essen"),
             P.List(
                 "Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.",
@@ -232,7 +233,7 @@ public static partial class Lexicon
             P.See("guide:charakter", "guide:feuerstelle", "guide:kochherde", "guide:backofen", "guide:vorraete", "guide:klopfen", "guide:brenngrube"),
         ],
         [
-            ItemIds.CookingPot, ItemIds.Bowl, ItemIds.Crock,
+            ItemIds.CookingPot, ItemIds.Bowl, ItemIds.Crock, .. Content.VariantPages.PotIds,
             .. ItemRegistry.All.Where(d => Cooking.IsMeal(d.Id)).Select(d => d.Id),
         ]);
 

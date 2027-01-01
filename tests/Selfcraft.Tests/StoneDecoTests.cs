@@ -121,7 +121,8 @@ public static class StoneDecoTests
                             continue;
                         }
                         lying++;
-                        Assert.True(StoneRocks.IsLoose(now) && before is BlockIds.Air or BlockIds.TallGrass || (Rocks.IsWorldOnly(before) && Rocks.IsWorldOnly(now)),
+                        Assert.True(StoneRocks.IsLoose(now) && before is BlockIds.Air or BlockIds.TallGrass || (Rocks.IsWorldOnly(before) && Rocks.IsWorldOnly(now))
+                            || BlockIds.IsRubble(before) && BlockIds.IsRubble(now), // Geröll nimmt das Gestein der Linse an
                             $"{Name(before)} wurde {Name(now)}");
                     }
                 }

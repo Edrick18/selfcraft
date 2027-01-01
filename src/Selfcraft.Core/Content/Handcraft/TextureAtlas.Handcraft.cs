@@ -27,7 +27,7 @@ public static partial class TextureAtlas
     // ---------------- Ziegelverbände ----------------
 
     /// <summary>
-    /// Wie <see cref="BrickCourse"/> in Farbe und Fuge. Das Kleinformat hat halb so große Steine; Fuge und Fase bleiben einen Pixel breit, darum sind die Kanten dort sanfter.
+    /// Wie <see cref="BrickCourse"/> in Farbe und Fuge (<see cref="Veneer"/>). Das Kleinformat hat halb so große Steine; Fuge und Fase bleiben einen Pixel breit, darum sind die Kanten dort sanfter.
     /// </summary>
     private static Texel CoursePattern(int colour, BrickPatterns.Lay lay, bool small, int x, int y)
     {
@@ -39,26 +39,11 @@ public static partial class TextureAtlas
             BrickPatterns.Lay.Running => (row & 1) * wide / 2,
             BrickPatterns.Lay.RunningOff => (row + 1 & 1) * wide / 2,
             BrickPatterns.Lay.RunningLeft => row * wide / 4,
-            BrickPatterns.Lay.RunningRight => (32 - row * wide / 4) & 31,
+            BrickPatterns.Lay.RunningRight => -row * wide / 4,
             BrickPatterns.Lay.SoldierOff or BrickPatterns.Lay.HeaderOff => (row & 1) * wide / 2,
             _ => 0,
         };
-        int shifted = (x + shift) % 32, col = shifted / wide, bx = shifted % wide, by = y % high, seed = 15200 + colour * 31 + (int)lay * 3 + (small ? 17 : 0);
-        double grit = Hashing.Unit(seed, x, y, 1) - 0.5;
-        if (bx == 0 || by == high - 1)
-        {
-            double m = grit * 16 + Fbm(9855, x + 0.5, y + 0.5, 8) * 10 - (by == high - 1 ? 6 : 0);
-            return colour == 3 ? Rgb(146 + m, 138 + m, 128 + m) : Rgb(178 + m, 170 + m, 154 + m);
-        }
-        var c = CourseColours[colour];
-        double edge = small ? 0.6 : 1, light = (Hashing.Unit(seed, col, row, 2) - 0.5) * (small ? 46 : 40) + grit * 13 + Fbm(seed + 1, x + 0.5, y + 0.5, 8) * 13;
-        if (by == 0) light += 20 * edge;
-        else if (by == high - 2) light -= 22 * edge;
-        if (bx == 1) light += 11 * edge;
-        else if (bx == wide - 1) light -= 14 * edge;
-        if (Hashing.Unit(seed, x, y, 3) < 0.03) light -= 24;
-        double f = 1 + light / 130, warm = (Hashing.Unit(seed, col, row, 5) - 0.5) * 0.07; // jeder Stein einen Hauch anders gebrannt
-        return Rgb(c.R * f * (1 + warm), c.G * f, c.B * f * (1 - warm));
+        return Veneer(colour, 15200 + colour * 31 + (int)lay * 3 + (small ? 17 : 0), wide, high, shift, x, y);
     }
 
     // ---------------- Balken im gemeißelten Fachwerk ----------------

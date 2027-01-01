@@ -59,7 +59,7 @@ public static partial class EstateTests
             ushort id = (ushort)i;
             if (!RoomHeat.IsHeater(id) || Steam.IsBoilerFront(id)) continue; // beim Kessel sitzt das Rohr auf der hinteren Hälfte
             if (Selfcraft.Core.Content.Modes.ModeBlocks.IsGeothermalHeat(id)) continue; // Lava und heiße Quellen heizen ohne Rauch
-            Assert.True(RoomSmoke.IsSmoky(id) == !(Stoves.Of(id) is { HasFire: false }), $"{BlockRegistry.Get(id).Name} ({id}) heizt: raucht es?");
+            Assert.True(RoomSmoke.IsSmoky(id) == !(Stoves.Of(id) is { HasFire: false } || Selfcraft.Core.Content.VariantIds.IsFanHeater(id)), $"{BlockRegistry.Get(id).Name} ({id}) heizt: raucht es?");
         }
     }
 

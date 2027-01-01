@@ -56,7 +56,7 @@ public partial class GameSession
     private IEnumerable<(Sound, Vec3d, float)> BoilingPots()
     {
         foreach (var (pos, shown) in _client.Displays)
-            if (shown.Length is 1 or Stoves.DisplayLength && Array.Exists(shown, x => x.Id == ItemIds.CookingPot && x.Extra == 1)) yield return (Sound.LoopPot, pos.Center + new Vec3d(0, 0.5, 0), 1);
+            if (shown.Length is 1 or Stoves.DisplayLength && Array.Exists(shown, x => Core.Content.Cookware.IsPot(x.Id) && x.Extra == 1)) yield return (Sound.LoopPot, pos.Center + new Vec3d(0, 0.5, 0), 1);
     }
 
     /// <summary>Was an den Mauszeiger kommt, klingt; was davon weggeht, auch. Umschalt-Klicks meldet das Fenster, sobald der Server das Feld geleert hat.</summary>

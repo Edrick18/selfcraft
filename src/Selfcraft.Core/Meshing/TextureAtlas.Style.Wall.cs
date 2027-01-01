@@ -11,10 +11,7 @@ namespace Selfcraft.Core.Meshing;
 public static partial class TextureAtlas
 {
     /// <summary>Gebrannte Ziegel: rostig bis braun, erdige Fugen. Dieselben an der Mauer, an der Esse, unter der Dampfmaschine und an den Herden.</summary>
-    private static readonly Coursing Bricks = new(BrickRows, BrickJoints, (178, 106, 82), (140, 90, 72), (146, 134, 118), Spread: 0.7);
-
-    /// <summary>Dieselben Ziegel, zu nah am Feuer gebrannt: fast dunkelbraun. Einzelne davon sitzen in jeder Mauer.</summary>
-    private static readonly Coursing BurntBricks = Bricks with { Body = (118, 82, 64), Other = (108, 78, 63), Spread = 0.2 };
+    private static readonly Coursing Bricks = new(BrickRows, BrickJoints, (178, 106, 82), (140, 90, 72), (146, 134, 118), Spread: 0.7, Burnt: 0.15);
 
     /// <summary>Klinker am Herd mit Bratenwender: schärfer gebrannt, dunkel rotbraun.</summary>
     private static readonly Coursing Klinker = new(BrickRows, BrickJoints, (136, 94, 76), (102, 80, 70), (126, 117, 103), Spread: 0.6);
@@ -36,11 +33,11 @@ public static partial class TextureAtlas
 
     private static Texel? WallStyle(int tile, int x, int y) => tile switch
     {
-        BlockRegistry.TileBrickWall or BlockRegistry.TileOvBrick or BlockRegistry.TileStove0 + 2 => Course(8101, x, y, IsBurnt(x, y, Bricks) ? BurntBricks : Bricks),
+        BlockRegistry.TileBrickWall or BlockRegistry.TileOvBrick or BlockRegistry.TileStove0 + 2 => Course(8101, x, y, Bricks),
         BlockRegistry.TileStove0 + 3 => Course(8103, x, y, Klinker),
         BlockRegistry.TileMudBrick => Adobe(8111, x, y, MudBricks),
         BlockRegistry.TileMudBrickDark => Adobe(8117, x, y, DarkMudBricks),
-        BlockRegistry.TileDryStoneWall => FieldStone(8121, x, y, (92, 84, 75), 0.45),
+        BlockRegistry.TileDryStoneWall => FieldStone(8121, x, y, (62, 56, 50), 0.5),
         BlockRegistry.TileCob => RammedEarth(8131, x, y),
         BlockRegistry.TileWattleDaub => Wattled(8141, x, y, new((180, 150, 114), Straw: 0.2, Cracks: 0.6, Ribs: 10, Grit: 0.8), BareDone),
         BlockRegistry.TileDaubWattleRaw => Wattled(8147, x, y, new((130, 107, 86), Straw: 0.26, Cracks: 0, Ribs: 8, Strokes: 2, Grit: 0.9), BareRaw),
@@ -60,17 +57,6 @@ public static partial class TextureAtlas
         BlockRegistry.TileOvTerra => FiredClay(8193, x, y, (176, 116, 90)),
         _ => null,
     };
-
-    /// <summary>Gehört dieser Bildpunkt zu einem der wenigen fast dunkelbraunen Ziegel? Zählt die Steine wie <see cref="Course"/>.</summary>
-    private static bool IsBurnt(int px, int py, Coursing m)
-    {
-        int row = m.Rows.Length - 1;
-        while (m.Rows[row] > py) row--;
-        var joints = m.Joints[row % m.Joints.Length];
-        int n = joints.Length - 1;
-        while (n >= 0 && joints[n] > px) n--;
-        return (row, n < 0 ? joints.Length - 1 : n) is (1, 0) or (2, 2) or (5, 1);
-    }
 
     /// <summary>Korn eines Baustoffs, etwa −30 bis 30: einzelne Körner, kleine Flecken und hier und da eine Pore oder ein Glitzern.</summary>
     private static double Grain(int seed, int px, int py)
@@ -149,14 +135,21 @@ public static partial class TextureAtlas
     private static Texel Wattled(int seed, int px, int py, Loam m, (double X, double Y, double Rx, double Ry)[] bare)
     {
         double x = px + 0.5, y = py + 0.5;
-        if (px < 2 || px >= TileSize - 2)
+        int column = px % TileSize, part = px / TileSize + py / TileSize * 4;
+        if (column < 2 || column >= TileSize - 2)
         {
-            double fiber = (Hashing.Unit(seed, px, py / 6, 41) - 0.5) * 26 + Value(seed + 42, x, y, 4) * 10 + Grain(seed + 43, px, py) * 0.5 + (px is 0 or 30 ? 7 : -7);
+            double fiber = (Hashing.Unit(seed, px, py / 6, 41) - 0.5) * 26 + Value(seed + 42, x, y, 4) * 10 + Grain(seed + 43, px, py) * 0.5 + (column is 0 or 30 ? 7 : -7);
             double w = 1 + fiber / 130;
             return Rgb(112 * w, 88 * w, 64 * w);
         }
         double open = -1;
-        foreach (var (cx, cy, rx, ry) in bare) open = System.Math.Max(open, 1 - System.Math.Sqrt((x - cx) * (x - cx) / (rx * rx) + (y - cy) * (y - cy) / (ry * ry)));
+        for (int n = 0; n < bare.Length; n++)
+        {
+            // im großen Bild fehlt manche Stelle, und keine sitzt zweimal gleich
+            if (_moreX > 0 && Hashing.Unit(seed, part, n, 49) < 0.45) continue;
+            double slip = _moreX > 0 ? 7 : 0, dx = x % TileSize - bare[n].X - (Hashing.Unit(seed, part, n, 50) - 0.5) * slip, dy = y % TileSize - bare[n].Y - (Hashing.Unit(seed, part, n, 51) - 0.5) * slip;
+            open = System.Math.Max(open, 1 - System.Math.Sqrt(dx * dx / (bare[n].Rx * bare[n].Rx) + dy * dy / (bare[n].Ry * bare[n].Ry)));
+        }
         if (open > -0.6) open += Value(seed + 45, x, y, 4) * 0.45 + (Hashing.Unit(seed, px, py, 46) - 0.5) * 0.12;
         if (open <= 0)
         {
@@ -164,7 +157,7 @@ public static partial class TextureAtlas
             return open > -0.16 ? Rgb(clay.R * 1.12, clay.G * 1.12, clay.B * 1.1) : clay; // Bruchkante im Licht
         }
         int row = py >> 2, iy = py & 3;
-        bool stake = (px & 15) is >= 7 and <= 9, front = (row + (px >> 4) & 1) == 0;
+        bool stake = (px & 15) is >= 7 and <= 9, front = (row + (px >> 4) & 1) == 0; // das Geflecht liegt in jeder Kachel gleich
         double light = Grain(seed + 47, px, py) * 0.7 + (Hashing.Unit(seed, row, px >> 4, 48) - 0.5) * 22 - (open < 0.12 ? 18 : 0);
         if (stake && !front) light += ((px & 15) - 8) * -12 - 6;
         else light += iy switch { 0 => 18, 1 => 6, 2 => -12, _ => -44 };
@@ -180,7 +173,7 @@ public static partial class TextureAtlas
         for (int dy = -1; dy <= 1; dy++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            int cx = px / cell + dx, cy = py / cell + dy, wx = Wrap(cx, TileSize / cell), wy = Wrap(cy, TileSize / cell);
+            int cx = px / cell + dx, cy = py / cell + dy, wx = Wrap(cx, SpanX / cell), wy = Wrap(cy, SpanY / cell);
             if (Hashing.Unit(seed, wx, wy, 10) > share) continue;
             double sx = (cx + Hashing.Unit(seed, wx, wy, 11)) * cell, sy = (cy + Hashing.Unit(seed, wx, wy, 12)) * cell;
             double turn = Hashing.Unit(seed, wx, wy, 13) * System.Math.PI, vx = System.Math.Cos(turn), vy = System.Math.Sin(turn);
@@ -206,12 +199,13 @@ public static partial class TextureAtlas
     private static Texel RammedEarth(int seed, int px, int py)
     {
         double x = px + 0.5, y = py + 0.5, v = y + Value(seed, x, 0.5, 16) * 1.5 + Value(seed + 1, x, 0.5, 8) * 0.7;
-        v -= 32 * System.Math.Floor(v / 32);
-        int n = RammedLayers.Length - 1;
+        v -= SpanY * System.Math.Floor(v / SpanY);
+        int lift = (int)(v / TileSize) * RammedLayers.Length, n = RammedLayers.Length - 1;
+        v %= TileSize;
         while (RammedLayers[n].Top > v) n--;
         var c = RammedLayers[n];
         double deep = (n + 1 < RammedLayers.Length ? RammedLayers[n + 1].Top : TileSize) - v, grit = Hashing.Unit(seed, px, py, 1) - 0.5;
-        double light = Grain(seed, px, py) * 1.35 + Fbm(seed + 2, x, y, 16) * 12 + (Hashing.Unit(seed, n, 0, 11) - 0.5) * 10;
+        double light = Grain(seed, px, py) * 1.35 + Fbm(seed + 2, x, y, 16) * 12 + (Hashing.Unit(seed, n + lift, 0, 11) - 0.5) * 16;
         if (deep < 1) light -= Value(seed + 3, x, y, 8) > -0.2 ? 15 : 3;
         else if (v - c.Top < 1) light += 7;
         var stone = Cells(seed + 7, x, y, 8);
@@ -268,11 +262,12 @@ public static partial class TextureAtlas
     {
         double x = px + 0.5, y = py + 0.5, grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
         double u = x + Value(seed + 1, x, y, 16) * 1.5 + Value(seed + 2, x, y, 8) * 0.9, v = y + Value(seed + 3, x, y, 16) * 1.4 + Value(seed + 4, x, y, 8) * 0.8;
-        int n = FieldMap[Wrap((int)System.Math.Floor(v), TileSize) * TileSize + Wrap((int)System.Math.Floor(u), TileSize)];
-        var s = FieldStones[n];
+        var wide = _moreX > 0 ? WideField.Value : null;
+        int n = (wide?.Map ?? FieldMap)[Wrap((int)System.Math.Floor(v), SpanY) * SpanX + Wrap((int)System.Math.Floor(u), SpanX)];
+        var s = (wide?.Stones ?? FieldStones)[n];
         double hx = s.W / 2.0, hy = s.H / 2.0, dx = u - s.X - hx, dy = v - s.Y - hy;
-        dx -= TileSize * System.Math.Round(dx / TileSize);
-        dy -= TileSize * System.Math.Round(dy / TileSize);
+        dx -= SpanX * System.Math.Round(dx / SpanX);
+        dy -= SpanY * System.Math.Round(dy / SpanY);
         double round = System.Math.Min(hx, hy) * (0.5 + 0.35 * Hashing.Unit(seed, n, 0, 2));
         double qx = System.Math.Abs(dx) - (hx - gap - round), qy = System.Math.Abs(dy) - (hy - gap - round), ox = System.Math.Max(qx, 0), oy = System.Math.Max(qy, 0);
         double away = System.Math.Sqrt(ox * ox + oy * oy) + System.Math.Min(System.Math.Max(qx, qy), 0) - round; // unter 0: im Stein

@@ -93,7 +93,7 @@ public static class CastingTests
         Assert.True(Heat.FuelTemperature(ItemIds.Charcoal) > Heat.MeltPoint(Metal.CastIron) && Heat.FuelTemperature(ItemIds.Coal) >= Heat.MeltPoint(Metal.CastIron),
             "Holzkohle schmilzt Gusseisen");
         Assert.Equal("Gusseisen", Metals.Name(Metal.CastIron), "Name");
-        Assert.True(Metals.CastResult(MoldShape.Ingot, Metal.CastIron) == ItemIds.PigIron && Metals.CastResult(MoldShape.Pot, Metal.CastIron) == ItemIds.CookingPot
+        Assert.True(Metals.CastResult(MoldShape.Ingot, Metal.CastIron) == ItemIds.PigIron && Metals.CastResult(MoldShape.Pot, Metal.CastIron) == Selfcraft.Core.Content.VariantIds.IronPot
                     && Metals.CastResult(MoldShape.Gear, Metal.CastIron) == ItemIds.CastIronGear && Metals.CastResult(MoldShape.Pipe, Metal.CastIron) == ItemIds.CastIronPipe,
             "Gusseisen zu Massel, Topf, Zahnrad und Rohr");
         Assert.True(Metals.CastResult(MoldShape.Pickaxe, Metal.CastIron) == 0 && Metals.CastResult(MoldShape.Gear, Metal.Copper) == 0

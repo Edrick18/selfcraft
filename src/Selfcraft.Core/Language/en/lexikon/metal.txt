@@ -142,8 +142,6 @@ Die drei Kohlen
 	The three kinds of coal
 so heiß
 	heat
-brennt
-	burns
 Herd, Esse, Brenngrube, Koksofen, Kessel, Lok und Dampfboot
 	Stove, forge, pit kiln, coke oven, boiler, locomotive and steamboat
 dasselbe, dazu Rennofen und Zementationsofen

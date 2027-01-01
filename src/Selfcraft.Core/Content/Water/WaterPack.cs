@@ -65,7 +65,10 @@ public sealed partial class WaterPack : ContentPack
                 + "dreimal so langsam.",
                 "Auf brennende Feuerstelle, Esse oder Brenngrube gegossen, geht das Feuer aus. Auch Flammen ringsum löscht sie.",
                 "Ein abgebrochener Brand in der Grube lässt den Ton roh."),
-            LexiconPart.Recipes(WaterCans.Raw),
+            LexiconPart.Heading("Welche Kanne was kann"),
+            VariantPages.CanTable(),
+            LexiconPart.Text("Nur der Drucksprüher macht drei mal drei Felder zugleich ganz nass."),
+            LexiconPart.Recipes([WaterCans.Raw, .. VariantPages.CanIds]),
             LexiconPart.Show(WaterCans.Raw, WaterCans.Empty));
         yield return WildFlowerUses.Page(FirstRecipe);
         foreach (var page in FieldPages()) yield return page; // WaterPack.Fields.cs

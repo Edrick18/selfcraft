@@ -38,6 +38,7 @@ public static partial class Models
         return def.Render switch
         {
             RenderKind.Model when Block(itemId) is { Count: > 0 } => ItemLook.Model,
+            RenderKind.Model when VariantMoving(itemId).Count > 0 => ItemLook.Model, // Schaukelstuhl: besteht nur aus Bewegtem
             RenderKind.Rotor when Content.LeisureIds.IsBall(itemId) => ItemLook.Model, // Paket Leisure: Schneekugeln
             RenderKind.Pipe => ItemLook.Model, // Teil 8: Rohr oder Zaun gerade durch (Ost–West)
             RenderKind.Opaque when IsOvenFront(itemId) => ItemLook.Model, // Öfen: Tür, Abstich, Herde mit Vertiefungen

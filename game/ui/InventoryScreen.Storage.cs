@@ -326,7 +326,7 @@ public partial class InventoryScreen
         if (c is null) return;
         switch (c.Kind)
         {
-            case ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.Cupboard or ContainerKind.LargeChest:
+            case ContainerKind.Chest or ContainerKind.InputChest or ContainerKind.Cupboard or ContainerKind.LargeChest or ContainerKind.BoundChest or ContainerKind.DrawerCabinet or ContainerKind.Locker:
             {
                 _settingsBox.AddChild(SmallNote("Regel:"));
                 foreach (var cat in ItemCategories.Tabs.Append(ItemCategory.Single))

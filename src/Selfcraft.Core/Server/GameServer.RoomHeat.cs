@@ -76,7 +76,7 @@ public sealed partial class GameServer
     {
         if (_info.Settings.FoodSpoilSpeed <= 0) return "";
         var (t, room) = StoreClimate(c.Pos);
-        double rate = Farming.PerishRate(t);
+        double rate = Farming.PerishRate(t) * (c.Kind == ContainerKind.Amphora ? Content.VariantBlocks.AmphoraKeeps : 1);
         bool cellar = room.IsCellar && room.SoilWeight > 0.5;
         if (rate <= 0) return cellar ? $"Keller, {Degrees(t)}: gefroren" : $"{Degrees(t)}: gefroren";
         return cellar ? $"Keller, {Degrees(t)}: Essen verdirbt mit {rate * 100:0} %" : $"{Degrees(t)}: Essen verdirbt mit {rate * 100:0} %";

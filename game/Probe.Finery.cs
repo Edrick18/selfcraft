@@ -126,7 +126,7 @@ public partial class Probe
             s.Client.UseBlock(spot);
             await Until(() => server.MoldAt(spot).Units == 0, 3, "Gussstück herausgenommen");
         }
-        await Until(() => Slot(ItemIds.CastIronGear) >= 0 && Slot(ItemIds.CastIronPipe) >= 0 && Slot(ItemIds.CookingPot) >= 0, 3, "Zahnrad, Rohr und Topf im Inventar");
+        await Until(() => Slot(ItemIds.CastIronGear) >= 0 && Slot(ItemIds.CastIronPipe) >= 0 && Slot(Selfcraft.Core.Content.VariantIds.IronPot) >= 0, 3, "Zahnrad, Rohr und Topf im Inventar");
         s.SetInventoryOpen(true);
         await Seconds(0.6);
         Shot("165_gussstuecke");

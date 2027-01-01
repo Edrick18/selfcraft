@@ -85,6 +85,7 @@ public static class FarSeasonTests
             var (dx, dz) = side switch { 0 => (along, -r), 1 => (r, along), 2 => (-along, r), _ => (-r, -along) };
             var key = at with { X = at.X + dx * 5, Z = at.Z + dz * 5 };
             var tile = far.FarTileAt(key);
+            if (tile.Top.Any(b => BlockRegistry.Get(b).Key.StartsWith("aged_", StringComparison.Ordinal))) continue; // eine Ruine: auf Gebautem liegt von nahem nur gefallener Schnee, und in dieser Prüfung schneit es nicht
             FarSeasons.Today(tile, seasons ? new SeasonFrost(-1, server.Info.Settings.HarshWinters) : null, cold);
             if (seasons) FarSeasons.Today(tile, new SeasonFrost(1, server.Info.Settings.HarshWinters), warm);
             else (warm, _) = (new ushort[N], 0);

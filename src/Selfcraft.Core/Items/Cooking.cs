@@ -77,7 +77,7 @@ public static partial class Cooking
     public static ushort ServingVessel(ushort pot) => pot == ItemIds.HerbTeaPot ? ItemIds.Cup : ItemIds.Bowl;
 
     /// <summary>Gefäße, die man in das Feld „Garen“ der Feuerstelle stellt; ihr Inhalt liegt dann in den vier Feldern darunter.</summary>
-    public static bool IsFireVessel(ushort id) => id is ItemIds.Crucible or ItemIds.CrucibleMolten or ItemIds.CookingPot || IsPotMeal(id);
+    public static bool IsFireVessel(ushort id) => id is ItemIds.Crucible or ItemIds.CrucibleMolten || Content.Cookware.IsPot(id) || IsPotMeal(id);
 
     /// <summary>Sättigung und Gruppe einer Mahlzeit ohne Zutatenliste (aus Spielständen davor).</summary>
     public static FoodInfo Serving(MealKind k) => k switch
@@ -600,14 +600,14 @@ public static partial class Cooking
     public static string DescribeMeal(ItemStack meal, string fresh)
     {
         if (meal.Id == ItemIds.HerbTeaPot)
-            return $"Kochtopf mit {MeadowItems.TeaName(TeaIn(meal))} ({Servings(meal)} Portionen{(fresh.Length > 0 ? ", " + fresh : "")}; mit dem leeren Tonbecher schöpfen)";
+            return $"{Content.Cookware.Of(meal)?.Name ?? "Kochtopf"} mit {MeadowItems.TeaName(TeaIn(meal))} ({Servings(meal)} Portionen{(fresh.Length > 0 ? ", " + fresh : "")}; mit dem leeren Tonbecher schöpfen)";
         var n = NourishmentOf(meal);
         string parts = string.Join(", ", ItemRegistry.FoodGroupNames.Select((name, i) => (name, value: n.Groups[i]))
             .Where(g => g.value > 0).Select(g => $"{g.name} {g.value:0}"));
         string tail = fresh.Length > 0 ? ", " + fresh : "";
         if (HoldsServings(meal.Id))
         {
-            string vessel = IsPotMeal(meal.Id) ? "Kochtopf" : IsSealed(meal.Id) ? "Versiegelter Steintopf" : "Steintopf";
+            string vessel = IsPotMeal(meal.Id) ? Content.Cookware.Of(meal)?.Name ?? "Kochtopf" : IsSealed(meal.Id) ? "Versiegelter Steintopf" : "Steintopf";
             int left = Servings(meal);
             return $"{vessel} mit {DishName(meal)} ({left} {(left == 1 ? "Portion" : "Portionen")}, je +{n.Satiety:0} Sättigung: {parts}{tail})";
         }

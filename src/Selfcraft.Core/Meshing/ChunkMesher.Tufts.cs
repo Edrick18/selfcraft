@@ -24,7 +24,9 @@ public static partial class ChunkMesher
     {
         const float dot = 1f / TextureAtlas.TileSize;
         ulong hash = Gen.Hashing.Hash(0x6a55, pos.X * S + x, pos.Y * S + y, pos.Z * S + z), more = Gen.Hashing.Hash(0x6a57, pos.X * S + x, pos.Y * S + y, pos.Z * S + z);
-        int tallest = (int)((hash & 0xffff) * (uint)GrassTufts.Heights.Length >> 16);
+        // Hoch und niedrig wächst in Flecken (Lushness), darin würfelt jedes Büschel nur noch ein wenig
+        float lush = Lushness(pos.X * S + x, pos.Z * S + z) + ((hash & 0xffff) / 65535f - 0.5f) * 0.5f;
+        int tallest = System.Math.Clamp((int)(lush * GrassTufts.Heights.Length), 0, GrassTufts.Heights.Length - 1);
         float cx = x + 0.5f + ((hash >> 16 & 0xffff) / 32767.5f - 1) * TuftStray, cz = z + 0.5f + ((hash >> 32 & 0xffff) / 32767.5f - 1) * TuftStray, turn = (hash >> 48) / 65535f * MathF.Tau;
         Span<float> c = stackalloc float[12], uv = stackalloc float[8];
         for (int k = 0; k < TuftSheets; k++)

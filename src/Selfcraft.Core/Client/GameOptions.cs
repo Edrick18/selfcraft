@@ -74,7 +74,7 @@ public static class GameOptions
 
     public static readonly GameOption CornerShade = Graphic("corner_shade", Light, "Raumschatten",
         "Dunkelt Winkel, Fugen und den Boden dicht an Dingen ab (SSAO). Hohe Stufe: feiner und weiter.",
-        Levels("aus", "niedrig", "hoch"), 0, FrameCost.Medium);
+        Levels("aus", "niedrig", "hoch"), 1, FrameCost.Medium);
 
     public static readonly GameOption Glow = Graphic("glow", Light, "Leuchten",
         "Feuer, Glut und glühendes Metall strahlen über ihren Rand hinaus.",
@@ -87,6 +87,10 @@ public static class GameOptions
     public static readonly GameOption SunRays = Graphic("sun_rays", Light, "Sonnenstrahlen",
         "Strahlen, die um die Sonne aus Wolken, Laub und Bergen brechen, vor allem morgens und abends.",
         Levels("aus", "niedrig", "hoch", "sehr hoch"), 2, FrameCost.Low);
+
+    public static readonly GameOption Vignette = Graphic("vignette", Light, "Dunkle Bildecken",
+        "Zu den Ecken hin wird das Bild sanft dunkler, der Blick bleibt in der Mitte.",
+        Levels("aus", "schwach", "mittel", "stark"), 2, FrameCost.None);
 
     public static readonly GameOption MovingLights = Graphic("moving_lights", Light, "Scheinwerfer",
         "So viele Lampen von Booten und Grubenloks beleuchten zugleich Wasser und Land, die nächsten zuerst.",
@@ -263,7 +267,7 @@ public static class GameOptions
     public static readonly GameOption[] All =
     [
         ViewDistance, FarLand, FarDetail, RenderScale, Upscaler, Sharpness, Antialiasing,
-        Shadows, CornerShade, Glow, FogLight, SunRays, MovingLights,
+        Shadows, CornerShade, Glow, FogLight, SunRays, Vignette, MovingLights,
         Reflection, Glint, Sway, Particles, Clouds,
         Uploads, FarAnimals,
         Language,

@@ -33,7 +33,7 @@ public partial class TankRenderer : Node3D
         float bright(float l) { return 0.025 + 0.975 * pow(clamp(l, 0.0, 1.0), 1.35); }
         void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; face = NORMAL; }
         void fragment() {
-            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.0, 0.8, 0.56) * (0.025 + 0.975 * pow(COLOR.g, 2.8)));
+            vec3 light = max(vec3(bright(COLOR.r * daylight)), vec3(1.2, 0.72, 0.32) * (0.025 + 0.975 * pow(COLOR.g, 2.5)));
             bool top = face.y > 0.5;
             vec2 p = top ? at.xz : vec2(at.x + at.z, at.y * 1.4);
             float w = sin(p.x * 9.0 + TIME * 1.1 + sin(p.y * 7.0 + TIME * 0.8) * 1.4) * sin(p.y * 10.0 - TIME * 0.9 + sin(p.x * 6.0 - TIME * 0.7) * 1.3);

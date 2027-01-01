@@ -275,10 +275,6 @@ Rennen und Kälte lassen dich schneller hungern, im Schlaf zehrst du weniger.
 	Sprinting and cold make you hungry faster; asleep you use up less.
 Wie voll die Gruppen sind, zeigt das Charakterfenster (~character~).
 	The character window (~character~) shows how full the groups are.
-Mechanik
-	Machines
-Industrie
-	Industry
 Töpfe
 	Pots
 Glut (Spielstunden)

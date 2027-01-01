@@ -80,6 +80,7 @@ public static class Blazes
         if (Furniture.Is(id)) return false; // Holzmöbel brennen, auch der Schreibtisch mit seinem Inhalt
         if (Masonry.IsTimber(id)) return false; // Fachwerk: die Balken brennen
         if (WeaponBench.Is(id)) return false; // eine Werkbank aus Holz; was darauf liegt, fällt heraus
+        if (Content.VariantBlocks.Burns(id)) return false;
         if (Modern.Is(id) && Modern.GroupOf(id) is not (ModernGroup.Glazing or ModernGroup.Larder or ModernGroup.Decor or ModernGroup.Shelves or ModernGroup.Ice or ModernGroup.Hives)) return true;
         return ContainerRules.KindOf(id) switch
         {

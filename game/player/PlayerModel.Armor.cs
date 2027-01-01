@@ -15,10 +15,10 @@ namespace Selfcraft.Game.Player;
 /// der Abstand nach außen und <paramref name="Y"/> der nach oben, beides als Vielfaches der Armdicke.
 /// </summary>
 internal readonly record struct ArmRing(float Width, float Start, float End, Color Color, float Grain = 1, FigurePattern Pattern = FigurePattern.None,
-    float Height = 0, float X = 0, float Y = 0, int Only = 0); // Only: nur an diesem Arm (1 rechts, −1 links), 0 an beiden
+    float Height = 0, float X = 0, float Y = 0, int Only = 0, float Taper = 1); // Only: nur an diesem Arm (1 rechts, −1 links), 0 an beiden; Taper: so viel schmaler ist das vordere Ende
 
 /// <summary>Womit der Arm in der Ich-Sicht angezogen ist; die Hand ist bloß oder steckt in einem Panzerhandschuh (etwas größer).</summary>
-internal readonly record struct ArmDress(List<ArmRing> Rings, Color Hand, float HandGrain, float HandGrow);
+internal readonly record struct ArmDress(List<ArmRing> Rings, Color Hand, float HandGrain, float HandGrow, FigurePattern Pattern = FigurePattern.None);
 
 /// <summary>
 /// Was an einer Stelle der Rüstung steckt: Polster (Leinen oder Fell), Kette und die äußere Schicht je aus einem Metall; null =
@@ -1136,8 +1136,8 @@ internal static partial class PlayerShapes
                 if (!fore.Any) rings.Add(new ArmRing(1.3f, 0.384f, 0.4435f, FurTrim, 0.8f, FigurePattern.Fur));
                 break;
             case ItemIds.LinenShirt:
-                rings.Add(new ArmRing(wide = 1.0f, 0, 0.44f, Tinted(o, ShirtSlot, Linen).Darkened(0.05f)));
-                if (!fore.Any) rings.Add(new ArmRing(1.1f, 0.4f, 0.442f, Tinted(o, ShirtSlot, Linen).Darkened(0.2f)));
+                rings.Add(new ArmRing(wide = 1.0f, 0, 0.44f, Tinted(o, ShirtSlot, Linen).Darkened(0.05f), 1, FigurePattern.Woven));
+                if (!fore.Any) rings.Add(new ArmRing(1.1f, 0.4f, 0.442f, Tinted(o, ShirtSlot, Linen).Darkened(0.2f), 1, FigurePattern.Woven));
                 break;
             case ItemIds.BeeJacket:
                 rings.Add(new ArmRing(wide = 1.04f, 0, 0.44f, Canvas.Darkened(0.03f)));
@@ -1151,7 +1151,7 @@ internal static partial class PlayerShapes
                 break;
             default: // Weste, Umhang oder nichts: der Arm ist bloß
                 wide = GarbSleeve(rings, o, fore.Any);
-                if (wide == 0) rings.Add(new ArmRing(wide = 0.86f, 0, 0.44f, skin, 0.4f));
+                if (wide == 0) rings.Add(new ArmRing(wide = 0.86f, 0, 0.445f, skin, 0.4f, FigurePattern.Skin, Taper: 0.84f));
                 break;
         }
 
@@ -1225,9 +1225,9 @@ internal static partial class PlayerShapes
         if (fore is { Outer: { } foreMetal, Form: not ArmorForm.Plate }) ArmForm(rings, fore.Form, foreMetal, wide + 0.18f, elbow + 0.004f, end, true);
         if (o.Hands == ItemIds.LeatherGloves && !fore.Any && o.Coat == 0) rings.Add(new ArmRing(wide + 0.26f, 0.39f, 0.443f, Gloves.Darkened(0.12f), 0.5f));
         WristRings(rings, o, wide); // Armschmuck (PlayerModel.Jewels.cs)
-        var bare = o.Hands == ItemIds.LeatherGloves ? new ArmDress(rings, Gloves, 0.5f, 0.006f)
-            : o.Hands == ItemIds.FurMittens ? new ArmDress(rings, Fur, 0.8f, 0.016f)
-            : o.Shirt == ItemIds.BeeJacket ? new ArmDress(rings, GloveLeather, 0.5f, 0.004f)
+        var bare = o.Hands == ItemIds.LeatherGloves ? new ArmDress(rings, Gloves, 0.5f, 0.006f, FigurePattern.Leather)
+            : o.Hands == ItemIds.FurMittens ? new ArmDress(rings, Fur, 0.8f, 0.016f, FigurePattern.Fur)
+            : o.Shirt == ItemIds.BeeJacket ? new ArmDress(rings, GloveLeather, 0.5f, 0.004f, FigurePattern.Leather)
             : GarbHand(rings, o, wide, skin) ?? new ArmDress(rings, skin, 0.4f, 0);
         if (fore.Plate is not { } fm) return bare;
         var p = PlateColor(fm);

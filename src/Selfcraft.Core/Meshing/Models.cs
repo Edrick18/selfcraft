@@ -97,6 +97,9 @@ public static partial class Models
 
     private static readonly Dictionary<int, IReadOnlyList<ModelBox>> CrystalCache = new();
 
+    /// <summary>Die Spitze eines Kristalls: Breite und Höhe ihrer Absätze, in Breiten der Säule.</summary>
+    private static readonly (float Wide, float High)[] CrystalTip = [(0.8f, 0.24f), (0.56f, 0.26f), (0.32f, 0.26f)];
+
     /// <summary>Grafik-Plan, Teil 33: Abwandlungen je Kristallgruppe; der Mesher wählt sie nach der Stelle in der Welt.</summary>
     public const int CrystalVariants = 4;
 
@@ -138,7 +141,7 @@ public static partial class Models
                         (dx, dz) = (MathF.Cos(turn), MathF.Sin(turn));
                         (cx, cz) = (8 + ring * dx, 8 + ring * dz);
                         (len, w) = i == 0 ? (11.5f, 3.4f) : i < 5 ? (7 + U(2) * 2.4f, 2.4f + U(3) * 0.8f) : (3 + U(2) * 2, 1.7f + U(3) * 0.7f);
-                        tilt = i == 0 ? U(4) * 6 : i < 5 ? 12 + U(4) * 8 : 22 + U(4) * 10;
+                        tilt = i == 0 ? U(4) * 6 : i < 5 ? 12 + U(4) * 8 + i * 0.5f : 22 + U(4) * 10; // um das halbe Grad je Säule liegen zwei Flächen nie fast in einer Ebene
                         break;
                     }
                     case MoreCrystals.Small: // ein lockerer Rasen von Spitzen
@@ -147,11 +150,17 @@ public static partial class Models
                         tilt = 4 + U(4) * 24;
                         break;
                 }
-                float rx = tilt * dz, rz = -tilt * dx, tw = w * 0.55f, th = w * 0.9f;
+                float rx = tilt * dz, rz = -tilt * dx, at = len;
                 var shaft = new ModelBox(cx - w / 2, -1, cz - w / 2, cx + w / 2, len, cz + w / 2, tile, RotX: rx, RotZ: rz, Ox: cx, Oy: 0, Oz: cz);
-                var tip = new ModelBox(cx - tw / 2, len, cz - tw / 2, cx + tw / 2, len + th, cz + tw / 2, tile, RotX: rx, RotZ: rz, Ox: cx, Oy: 0, Oz: cz);
-                foreach (var p in new[] { shaft, tip })
-                    list.Add(hanging ? p with { Y0 = 16 - p.Y1, Y1 = 16 - p.Y0, Oy = 16, RotX = -p.RotX, RotZ = -p.RotZ } : p);
+                // die Unterseiten stecken im Fels oder im Stück darunter; weil man hindurchsieht, fielen sie dort auf
+                var parts = new List<ModelBox> { shaft with { Hide = HideFoot } };
+                foreach (var (wide, high) in CrystalTip) // die Spitze läuft in Absätzen zu
+                {
+                    parts.Add(new ModelBox(cx - wide * w / 2, at, cz - wide * w / 2, cx + wide * w / 2, at + high * w, cz + wide * w / 2, tile, RotX: rx, RotZ: rz, Ox: cx, Oy: 0, Oz: cz, Hide: HideFoot));
+                    at += high * w;
+                }
+                foreach (var p in parts)
+                    list.Add(hanging ? p with { Y0 = 16 - p.Y1, Y1 = 16 - p.Y0, Oy = 16, RotX = -p.RotX, RotZ = -p.RotZ, Hide = HideTop } : p);
             }
             var built = Separate(list);
             CrystalCache[key] = built;

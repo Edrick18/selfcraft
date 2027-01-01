@@ -93,6 +93,8 @@ public static class Bulk
 
         new("Morsche Stämme und ausgeräumte Termitenhügel", id => Content.Forage.ForageIds.IsRotten(id) || Content.Forage.ForageIds.IsHarvested(id), id => One(BoxOf(id))) { Solid = true },
 
+        new("Scherenstuhl und Sitzsack", id => Modern.ItemOf(id) is Content.VariantIds.FoldingStool or Content.VariantIds.BeanBag, id => One(BoxOf(id))) { Solid = true }, // Content/Variants
+
         // ---------------- ohne Körper ----------------
         new("Wedel, Blätter und Ranken (Paket Flora)", id => id is Content.FloraIds.TreeFernCrown or Content.FloraIds.TreeFernCrownYoung or Content.FloraIds.TallFern
             or Content.FloraIds.Rafflesia or Content.FloraIds.RafflesiaBrown or Content.FloraIds.Papyrus or Content.FloraIds.PapyrusInWater or Content.FloraIds.PapyrusCut
@@ -141,6 +143,8 @@ public static class Bulk
         new("Spiegel, Handtuchhalter, Garderoben, Uhren, Lampen und Ventilatoren an Wand und Decke", Content.HouseIds.IsFlat, null, OnWall), // Paket House
         new("Geschirr, Tischlampen und Radios", id => Content.HouseIds.IsLoose(id) || Content.LateIds.IsCutlery(id), null, Loose),
         new("Jalousien, Dachrinnen und Fallrohre", id => Content.GardenIds.IsBlind(id) || Content.GardenIds.IsGutter(id) || Content.GardenIds.IsDownpipe(id), null, OnWall), // Paket Garden
+        new("Thermometer", Content.VariantIds.IsThermometer, null, OnWall), // Content/Variants
+        new("Wetterfahne", Content.VariantIds.IsVane, null, "dünne Stange und Blech"),
         new("Feuerrad und Windspiel", id => Content.LeisureIds.IsWheel(id) || Content.LeisureIds.IsChime(id), null, OnWall), // Paket Leisure
         new("Raketen, Böller und Zündschnur", id => Content.LeisureIds.IsRocket(id) || id == Content.LeisureIds.Banger || Content.LeisureIds.IsCord(id), null, Loose),
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),

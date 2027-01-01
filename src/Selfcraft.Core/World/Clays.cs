@@ -5,9 +5,10 @@ namespace Selfcraft.Core.World;
 
 /// <summary>
 /// Farbe gebrannter Töpferware (Vintage Story). <see cref="Plain"/> ist blauer Ton aus der Brenngrube, das bisherige Aussehen; Rohes trägt schon die Farbe
-/// seines Tons (rot: <see cref="Earth"/>, Feuerton: <see cref="Fire"/>). Wird als Zahl gespeichert: nur hinten anfügen.
+/// seines Tons (rot: <see cref="Earth"/>, Feuerton: <see cref="Fire"/>). Hinter den Farben stehen die Töpfe aus Metall (<see cref="Content.Cookware"/>).
+/// Wird als Zahl gespeichert: nur hinten anfügen.
 /// </summary>
-public enum ClayHue : byte { Plain, Earth, Fire, Black, Brown, Cream, Gray, Orange, Red, Tan }
+public enum ClayHue : byte { Plain, Earth, Fire, Black, Brown, Cream, Gray, Orange, Red, Tan, CopperPot, IronPot, PressurePot }
 
 /// <summary>
 /// Farbige Keramik. Dinge ohne eigenen Block (Schüssel, Topf, Steintopf, Krug, Tiegel, Gießkanne, Gussformen, leere Öllampe, alles Rohe) tragen ihre Farbe in
@@ -141,10 +142,10 @@ public static class Clays
     public static bool Carries(ushort id) => Carrying.Value[id];
 
     /// <summary>Die Tonfarbe, die man sieht; Glasiertes und alles ohne Ton hat keine.</summary>
-    public static ClayHue HueOf(ItemStack s) => Carries(s.Id) ? s.Hue < Hues ? (ClayHue)s.Hue : ClayHue.Plain : Of(s.Id) is var style && style < Hues ? (ClayHue)style : ClayHue.Plain;
+    public static ClayHue HueOf(ItemStack s) => Content.Cookware.Of(s) is { } pot ? pot.Mark : Carries(s.Id) ? s.Hue < Hues ? (ClayHue)s.Hue : ClayHue.Plain : Of(s.Id) is var style && style < Hues ? (ClayHue)style : ClayHue.Plain;
 
     /// <summary>Derselbe Stapel in dieser Farbe; was keine Farbe hat, bleibt.</summary>
-    public static ItemStack With(ItemStack s, ClayHue hue) => s.IsEmpty ? s : Carries(s.Id) ? s with { Hue = (byte)hue } : In(s.Id, (int)hue) is var id && id != s.Id ? s with { Id = id, Hue = 0 } : s;
+    public static ItemStack With(ItemStack s, ClayHue hue) => s.IsEmpty ? s : Content.Cookware.IsMark(hue) ? Content.Cookware.In(s, hue) : Carries(s.Id) ? s with { Hue = (byte)hue } : In(s.Id, (int)hue) is var id && id != s.Id ? s with { Id = id, Hue = 0 } : s;
 
     /// <summary>Was aus einem Gefäß wird (gefüllt, geleert, umgefüllt), behält dessen Farbe.</summary>
     public static ItemStack Like(ItemStack source, ItemStack result) => HueOf(source) is var hue and not ClayHue.Plain ? With(result, hue) : result;
@@ -196,7 +197,7 @@ public static class Clays
     /// <summary>Name mit Farbe, etwa „Kochtopf (schwarz)“ oder „Ungebrannte Schüssel (roter Ton)“; steht schon etwas in Klammern, kommt die Farbe dahinter.</summary>
     public static string Named(ItemStack s, string name)
     {
-        if (!Carries(s.Id) || HueOf(s) is var hue && hue == ClayHue.Plain) return name;
+        if (!Carries(s.Id) || HueOf(s) is var hue && (hue == ClayHue.Plain || Content.Cookware.IsMark(hue))) return name; // Metalltöpfe nennt schon Cooking.DescribeMeal
         string color = Models.IsRawClay(s.Id) ? hue == ClayHue.Fire ? "Feuerton" : "roter Ton" : Colors[(int)hue].Name;
         return name.EndsWith(')') ? $"{name[..^1]}, {color})" : $"{name} ({color})";
     }

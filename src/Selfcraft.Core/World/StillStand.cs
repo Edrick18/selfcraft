@@ -13,7 +13,7 @@ public static class StillStand
         ContainerRules.KindOf(below) == ContainerKind.Campfire || Facings.Base(item) is BlockIds.Still or BlockIds.StillBoiling && IsRange(below);
 
     /// <summary>Ist das ein Kochherd mit Platte oder Ring?</summary>
-    public static bool IsRange(ushort id) => Stoves.Is(id) && !Content.HouseIds.IsFireplace(id);
+    public static bool IsRange(ushort id) => Stoves.Is(id) && !Content.HouseIds.IsFireplace(id) && !Content.VariantIds.IsBrazier(id);
 
     /// <summary>Heizt der Block darunter gerade?</summary>
     public static bool Heats(ushort below) => below == BlockIds.CampfireLit || IsRange(below) && Stoves.IsLit(below);

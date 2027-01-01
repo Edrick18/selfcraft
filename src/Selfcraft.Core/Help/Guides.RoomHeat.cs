@@ -45,6 +45,7 @@ public static partial class Lexicon
                 $"Mehrere Feuer helfen zusammen. Glut wärmt noch mit {RoomHeat.EmberShare * 100:0} % davon. Fackeln und Lampen wärmen nicht.",
                 "Draußen wärmt ein Feuer nur, wer nah dabei steht.",
                 "Auch Lava und heiße Quellen heizen einen Raum, Lava etwas stärker als eine Feuerstelle, Thermalwasser viel schwächer."),
+            .. Content.VariantPages.Heaters(),
             LexiconPart.Heading("Was es bringt"),
             LexiconPart.List(
                 "Du und deine Tiere spüren die Luft des Raums (Artikel Wetter, Kälte und Kleidung).",
@@ -65,6 +66,6 @@ public static partial class Lexicon
             LexiconPart.Heading("Später"),
             LexiconPart.Text("Mit Dampf heizt der Heizkörper, mit Strom heizt und kühlt das Klimagerät."),
             LexiconPart.See("guide:rauch", "guide:vorraete", "guide:wetter", "guide:klima", "guide:kesselhaus", "guide:gewaechshaus"),
-        ], []);
+        ], [Content.VariantIds.Brazier, Content.VariantIds.FanHeater, Content.VariantIds.Thermometer]);
     }
 }

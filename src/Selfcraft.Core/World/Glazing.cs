@@ -54,6 +54,15 @@ public static class Glazing
     /// Ist die Fläche Glas? Solche Flächen zeichnet das Spiel durchsichtig, in einem eigenen Durchgang nach allem anderen
     /// (<see cref="Meshing.MeshData.SplitGlass"/>). Jedes Modell darf sie benutzen.
     /// </summary>
+    public static bool IsClearTile(int tile) => (uint)tile < (uint)Clear.Tiles.Length && Clear.Tiles[tile];
+
+    /// <summary>Einmal nachgeschlagen: Der Flächenbau fragt für jede Ecke jedes Netzes.</summary>
+    private static class Clear
+    {
+        public static readonly bool[] Tiles = [.. Enumerable.Range(0, BlockRegistry.TileCount).Select(t => IsGlassTile(t) || MoreCrystals.AllTiles.Contains(t))];
+    }
+
+    /// <summary>Wirkliches Glas; Kristalle (<see cref="MoreCrystals.AllTiles"/>) gehen mit ihm in den durchsichtigen Durchgang, sind aber keins.</summary>
     public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile)
         || BuildBlocks.IsGlassTile(tile);
 

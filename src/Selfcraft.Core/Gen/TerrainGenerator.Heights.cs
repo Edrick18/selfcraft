@@ -136,7 +136,10 @@ public sealed partial class TerrainGenerator
         if (inland <= 0) return c < ChainSea + 0.1 ? WithPillars(x, z, WithIslands(x, z, CommonRelief(x, z, c))) : CommonRelief(x, z, c); // draußen im Meer liegen Inselketten und Felspfeiler
         var (kind, weight) = FormRegion(x, z);
         weight *= inland;
-        return weight <= 0 ? CommonRelief(x, z, c) : Landform(x, z, weight < 1 ? CommonRelief(x, z, c) : 0, kind, weight, out ledges);
+        var (hx, hz) = Tousled(x, z, inland); // Felswände brechen in Quadern (Chunky), die übrigen Hänge so
+        bool walls = kind is LandformKind.Mesa or LandformKind.Canyon or LandformKind.Karst or LandformKind.Needles;
+        double common = weight >= 1 ? 0 : CommonRelief(hx, hz, hx == x && hz == z ? c : Continent(hx, hz));
+        return weight <= 0 ? common : Landform(walls ? x : hx, walls ? z : hz, common, kind, weight, out ledges);
     }
 
     /// <summary>
@@ -198,7 +201,7 @@ public sealed partial class TerrainGenerator
             ridge = System.Math.Clamp(ridge, 0, 1);
             mountains = mountainRegion * (MountainBase + MountainRidge * ridge * ridge * ridge);
             // Felsnasen: zerklüftete Buckel auf den Graten, damit Berge felsig statt glatt wirken
-            double crag = _relief.Noise(x / 14.0, 9.1, z / 14.0) + _relief.Noise(x / 6.0, 2.9, z / 6.0) * 0.35;
+            double crag = _relief.Noise(x / 14.0, 9.1, z / 14.0) + Block(x, z, 5, 92) * 0.16;
             mountains += mountainRegion * System.Math.Max(0, crag) * CragHeight * (0.3 + ridge);
         }
         height += (hills + mountains) * inland;
@@ -225,7 +228,7 @@ public sealed partial class TerrainGenerator
     public bool IsBareRock(int x, int z, int h, int drop)
     {
         if (h <= Sea + 2) return false;
-        if (drop >= BareDrop) return true;
+        if (drop >= BareDrop) return !GrassyRim(x, z, h);
         if (h < Sea + BareHeight - AlpineBare - 26) return false;
         // Im Hochgebirge beginnt der Fels tiefer, sonst wären die Grate bis oben bewaldet und nicht als Grate zu erkennen
         var (form, weight) = FormRegion(x, z);
@@ -274,6 +277,7 @@ public sealed partial class TerrainGenerator
     private double DryNatural(int x, int z, out int water)
     {
         double height = RawHeight(x, z, out double ledges), raw = height, form = 1 - ledges;
+        ledges *= ledges; // zum Rand einer Landform hin: deren Wände haben eigene Absätze, zweierlei Stufen übereinander ergäben Kessel
         var river = RiverAt(x, z);
         water = Sea;
         if (river.Edge < 0 && (river.Level > Sea || height > Sea - 4))
@@ -327,9 +331,12 @@ public sealed partial class TerrainGenerator
         strength *= Unbroken(x, z);
         double k = (LedgeStep + _relief.Noise(x / 150.0, 12.7, z / 150.0) * 2.5) * (1 + 0.8 * form); // in Tafelland höhere Wände, breitere Absätze
         double jitter = _relief.Noise(x / 45.0, 13.9, z / 45.0) * k * 0.6 + _detail.Noise(x / 9.0, 14.3, z / 9.0) * 1.2;
+        // der Fels bricht in Quadern: Auf jedem liegt die Kante etwas höher oder tiefer, die Absätze selbst bleiben eben (Tafeln haben schon ihre eigenen, siehe Chunky)
+        double crag = Crag(x, z, 94) * 1.7 * (1 - form);
+        height += crag;
         // die Stufen sind ungleich hoch: eine Welle streckt und staucht sie, sonst läge am Hang Absatz über Absatz im selben Abstand
         double m = (height - Sea + jitter) / k, uneven = m + 0.2 * System.Math.Sin(m * 2.3 + 0.7), f = uneven - System.Math.Floor(uneven);
         double sink = (f - f * f * f * f) * k / (1 + 0.46 * System.Math.Cos(m * 2.3 + 0.7));
-        return height - sink * strength * 0.9;
+        return height - crag * (1 - strength * 0.9) - sink * strength * 0.9;
     }
 }

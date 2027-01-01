@@ -352,6 +352,7 @@ public static partial class Sounds
             return SoundGround.Dirt;
         if (Content.HousePack.GroundOf(id) is { } house) return house; // Paket House
         if (Content.LateBlocks.GroundOf(id) is { } late) return late;
+        if (Content.VariantBlocks.GroundOf(id) is { } variant) return variant;
         if (Content.GardenIds.Is(id) && Content.GardenIds.GroundOf(id) is not SoundGround.None and var garden) return garden; // Paket Garden
         if (Content.LeisureIds.Is(id) && Content.LeisureIds.GroundOf(id) is not SoundGround.None and var leisure) return leisure; // Paket Leisure
         if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || Content.HomeIds.IsRailing(id) && Content.HomeIds.RailingStuff(id) == Content.HomeIds.IronRailing || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer

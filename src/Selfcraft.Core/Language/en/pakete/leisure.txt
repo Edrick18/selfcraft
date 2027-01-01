@@ -265,6 +265,8 @@ Kristall aus Eis
 	Ice crystal
 Kugelrakete
 	Ball rocket
+Kupfererz, auch Malachit: Kupfer brennt blaugrün
+	Copper ore, malachite too: copper burns blue-green
 Lebende Strandkrabbe
 	Live shore crab
 Lebender Flusskrebs
@@ -274,8 +276,6 @@ Lebender Frosch
 # {0} Fireworks.Colors[id - LeisureIds.Star].Why
 Leuchtkugeln für Feuerwerk. Die Farbe kommt vom Salz darin. {0}.
 	Glowing stars for fireworks. The color comes from the salt in them. {0}.
-Malachit: Kupfer brennt blaugrün
-	Malachite: copper burns blue-green
 Mehrere nebeneinander oder übereinander werden ein großes Becken. Mit Wasser für Fische, trocken für Frösche und Falter.
 	Several side by side or stacked become one big tank. With water for fish, dry for frogs and butterflies.
 Mit dem Kescher am Strand gefangen. Lebt im Glasbecken mit Wasser.

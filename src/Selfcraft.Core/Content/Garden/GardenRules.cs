@@ -137,7 +137,7 @@ public static class GardenRules
     /// <summary>Tastenhilfe für alles andere aus dem Garten, das man benutzt; null bei allem Übrigen.</summary>
     public static string? Hint(ushort block, ushort held) =>
         GardenIds.IsCured(block) ? "Schalung abnehmen" : GardenIds.IsBlind(block) ? "verstellen" : GardenIds.IsParasol(block) ? GardenIds.IsParasolOpen(block) ? "zuklappen" : "aufspannen"
-        : GardenIds.IsWell(block) || block == GardenIds.RainBarrel ? held is ItemIds.Bucket or WaterCans.Empty or WaterCans.Full ? "Wasser schöpfen" : held == ItemIds.BucketWater && block == GardenIds.RainBarrel ? "hineingießen" : "Wasserstand ansehen"
+        : GardenIds.IsWell(block) || VariantIds.IsPump(block) || block == GardenIds.RainBarrel ? held == ItemIds.Bucket || WaterCans.Holds(held) ? "Wasser schöpfen" : held == ItemIds.BucketWater && block == GardenIds.RainBarrel ? "hineingießen" : "Wasserstand ansehen"
         : GardenIds.IsMailbox(block) ? held == 0 ? "öffnen" : "öffnen oder einwerfen"
         : GardenIds.IsGrill(block) ? GrillBurns(held) ? "Kohle nachlegen" : Grills(held) ? "auflegen" : "herunternehmen" : null;
 

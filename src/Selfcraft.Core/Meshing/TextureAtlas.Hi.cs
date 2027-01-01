@@ -47,6 +47,7 @@ public static partial class TextureAtlas
     /// <summary>Grundbild einer Abwandlung.</summary>
     public static int BaseTile(int tile)
     {
+        if (WallPanels.IsPart(tile)) return WallPanels.Owner(tile).Tile;
         if (tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood) return tile - MossVariantOf(tile) * 6; // Teil 42
         return tile >= BlockRegistry.TileVariant0 && tile < BlockRegistry.TileVariantEnd ? VariedTiles[(tile - BlockRegistry.TileVariant0) / 2] : tile;
     }
@@ -86,6 +87,7 @@ public static partial class TextureAtlas
     /// <summary>Die Kachel, wie sie gezeichnet ist, ohne den gemeinsamen Ton (<see cref="PixelHi"/>).</summary>
     private static (byte R, byte G, byte B, byte A) Drawn(int tile, int x, int y)
     {
+        if (WallPanels.IsPart(tile)) return PanelTexel(tile, x, y); // große Bilder für Wände und Böden (TextureAtlas.Panels.cs)
         int b = BaseTile(tile);
         if (World.WoodVariants.Source(b) is var (oak, wood)) return InWood(Drawn(oak, x, y), wood, x, y, GrainOf(oak)); // Möbel in anderen Hölzern
         if (World.BigGates.IsIconTile(b)) return ModelIconPixel(b, x, y); // Symbole der großen Holztore
@@ -97,7 +99,9 @@ public static partial class TextureAtlas
         if (GardenPack.OwnTexel(b, x, y) is { } garden) return garden; // Beton und Garten
         if (EpochTexel(b, x, y) is { } late) return late; // späte Epochen (Content/Epochs)
         if (LateTexel(b, x, y) is { } second) return second; // zweite Ausführungen (Content/Late)
+        if (VariantTexel(b, x, y) is { } variant) return variant; // weitere Ausführungen (Content/Variants)
         if (SteelTexel(b, x, y) is { } steel) return steel; // Puddelofen, Konverter (Content/Steel)
+        if (TurfEdges.IsTile(b)) return TurfEdge(b - BlockRegistry.TileTurf0, x, y); // Rand der Wiese (TextureAtlas.Turf.cs)
         if (LeisureTexel(b, x, y) is { } leisure) return leisure; // Springbrunnen, Feuerwerk, Schnee (Content/Leisure)
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
@@ -179,7 +183,7 @@ public static partial class TextureAtlas
         double grey = (r + g + b) / 3.0;
         // verwittert: grauer, mit dunkleren Flecken (Flechten, Schmutz)
         double patch = Fbm(ms + 7, x, y, 16) * 0.6 + Fbm(ms + 8, x, y, 4) * 0.4;
-        double dim = 0.86 - System.Math.Max(0, patch) * 0.1;
+        double dim = 0.94 - System.Math.Max(0, patch) * 0.1;
         double cr = (r + (grey - r) * 0.5) * dim, cg = (g + (grey - g) * 0.5) * (dim + 0.01), cb = (b + (grey - b) * 0.5) * (dim + 0.02);
         if (kind == MossKind.Bare) return Rgb(cr, cg, cb);
         double moss;
@@ -200,18 +204,6 @@ public static partial class TextureAtlas
         }
         double tone = Fbm(ms + 10, x, y, 8) * 16 + (Hashing.Unit(ms, px, py, 13) - 0.5) * 14 + System.Math.Min(moss - 0.5, 0.3) * 30;
         return Rgb(style.Green.R + tone * 0.8, style.Green.G + tone, style.Green.B + tone * 0.4);
-    }
-
-    /// <summary>Grafik-Plan, Teil 33: Kristallflächen als drei Bänder (hell, mittel, dunkel) mit Glanzkante und leichter Trübung.</summary>
-    private static (byte R, byte G, byte B, byte A) CrystalHi(int seed, double x, double y, bool amethyst)
-    {
-        double f = (x + Value(seed, x, y, 16) * 1.5) / (TileSize / 3.0);
-        double fl = System.Math.Floor(f), t = f - fl;
-        int band = Wrap((int)fl, 3);
-        double light = band == 0 ? 26 : band == 1 ? 4 : -22;
-        if (t < 0.14) light += 28;
-        light += Fbm(seed + 3, x, y, 8) * 8 + Value(seed + 5, x, y, 4) * 8 - y * 0.35;
-        return Tone(amethyst ? (172, 124, 222) : (220, 228, 240), light);
     }
 
     /// <summary>Die 16er-Grundzeichnung als RGBA8 (für die Formen der Gegenstände).</summary>
@@ -236,7 +228,7 @@ public static partial class TextureAtlas
     private static double Lattice(int seed, int ix, int iy, int cell)
     {
         int p = TileSize / cell;
-        return Hashing.Unit(seed, Wrap(ix, p), Wrap(iy, p), cell) * 2 - 1;
+        return Hashing.Unit(seed, Wrap(ix, p * (1 + _moreX)), Wrap(iy, p * (1 + _moreY)), cell) * 2 - 1;
     }
 
     /// <summary>Wertrauschen −1..1 mit Zellgröße <paramref name="cell"/> (Teiler von 32), nahtlos.</summary>
@@ -264,14 +256,14 @@ public static partial class TextureAtlas
     /// <summary>Zellen um verschobene Punkte: Abstand zum nächsten und zweitnächsten Punkt, Kennung und Mitte der nächsten Zelle.</summary>
     private static (double D1, double D2, int Id, double Cx, double Cy) Cells(int seed, double x, double y, int cell)
     {
-        int p = TileSize / cell;
+        int p = TileSize / cell * (1 + _moreX), q = TileSize / cell * (1 + _moreY);
         int ix = (int)System.Math.Floor(x / cell), iy = (int)System.Math.Floor(y / cell);
         double d1 = 1e9, d2 = 1e9, bx = 0, by = 0;
         int id = 0;
         for (int dy = -1; dy <= 1; dy++)
         for (int dx = -1; dx <= 1; dx++)
         {
-            int cx = ix + dx, cy = iy + dy, wx = Wrap(cx, p), wy = Wrap(cy, p);
+            int cx = ix + dx, cy = iy + dy, wx = Wrap(cx, p), wy = Wrap(cy, q);
             double px = (cx + 0.15 + Hashing.Unit(seed, wx, wy, 11) * 0.7) * cell;
             double py = (cy + 0.15 + Hashing.Unit(seed, wx, wy, 12) * 0.7) * cell;
             double d = System.Math.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
@@ -433,7 +425,9 @@ public static partial class TextureAtlas
     });
 
     /// <summary>Mittlere Farbe der deckenden Pixel einer 16er-Zeichnung.</summary>
-    private static (int R, int G, int B) Average16(int tile)
+    private static (int R, int G, int B) Average16(int tile) => MeanOnce(tile, 0, MeanOf16);
+
+    private static (int R, int G, int B) MeanOf16(int tile)
     {
         long r = 0, g = 0, b = 0, n = 0;
         for (int y = 0; y < GridSize; y++)
@@ -612,111 +606,6 @@ public static partial class TextureAtlas
             }
         }
         return Clear;
-    }
-
-    /// <summary>Teil 11: Gebüsch: dichte Blattkugel bis zum Boden, dunkler als Laub, ohne Stamm.</summary>
-    private static (byte, byte, byte, byte) Shrub(int seed, double x, double y)
-    {
-        double ex = (x - 16) / 15.5, ey = (y - 18) / 14.5;
-        double edge = ex * ex + ey * ey + Fbm(seed + 5, x, y, 8) * 0.45;
-        if (edge > 1 || y > 31.5) return Clear;
-        return LeafCutout(seed, x, y, (46, 98, 38), (78, 58, 38), WoodKind.Leaves);
-    }
-
-    private static readonly ((int R, int G, int B) Petal, (int R, int G, int B) Heart, double Size)[] FlowerLooks =
-    [
-        ((188, 46, 38), (40, 30, 30), 2.9),    // Mohn
-        ((76, 108, 214), (52, 48, 112), 2.9),  // Kornblume
-        ((240, 238, 228), (232, 186, 40), 3.2),// Margerite
-        ((244, 204, 44), (206, 150, 24), 2.7), // Hahnenfuß
-        ((150, 112, 192), (112, 80, 156), 1.25), // Teil 27: Lavendel (Ähre aus kleinen Blüten, eigene Zeichnung)
-        ((236, 232, 214), (200, 192, 160), 3.3), // Teil 27: Schafgarbe (flache Dolde aus Pünktchen, eigene Zeichnung)
-    ];
-
-    /// <summary>Teil 11: Blumen: ein Büschel Blätter am Fuß, vier bis sechs Stängel mit je einer Blüte und farbiger Mitte.</summary>
-    private static (byte, byte, byte, byte) Flowers(int seed, double x, double y, int kind)
-    {
-        var (petal, heart, size) = FlowerLooks[kind];
-        if (kind == 4) return Lavender(seed, x, y, petal, heart, size);
-        if (kind == 5) return Yarrow(seed, x, y, petal, heart, size);
-        int stems = 4 + (int)(Hashing.Unit(seed, kind, 0, 64) * 3);
-        for (int k = 0; k < stems; k++)
-        {
-            double h = 15 + Hashing.Unit(seed, k, 1, 64) * 13, bx = 4 + (k + 0.5) / stems * 24 + (Hashing.Unit(seed, k, 2, 64) - 0.5) * 3;
-            double lean = (Hashing.Unit(seed, k, 3, 64) - 0.5) * 6, topX = bx + lean, topY = 32 - h;
-            double ox = x - topX, oy = y - topY, r = System.Math.Sqrt(ox * ox + oy * oy);
-            if (r < size * 0.36) return Rgb(heart.R, heart.G, heart.B);
-            if (r < size)
-            {
-                double petals = System.Math.Cos(System.Math.Atan2(oy, ox) * 5 + k) * 0.3;
-                if (r < size * (0.85 + petals)) { double s = (oy < 0 ? 10 : -12) - r * 3; return Rgb(petal.R + s, petal.G + s, petal.B + s); }
-            }
-            double fromBottom = 32 - y;
-            if (fromBottom >= 0 && fromBottom < h - size * 0.5)
-            {
-                double t = fromBottom / h, sx = bx + lean * t * t;
-                if (System.Math.Abs(x - sx) < 0.55) return Rgb(66 - t * 6, 118 - t * 10, 42);
-            }
-        }
-        return Blades(seed + 9, x, y, count: 7, minHeight: 5, maxHeight: 11, (70, 124, 46));
-    }
-
-    /// <summary>
-    /// Grafik-Plan, Teil 27: Lavendel (wie in den Wiesen von Vintage Story): sieben dünne, graugrüne Stängel, das obere Drittel eine Ähre aus
-    /// kleinen Blüten, die nach oben heller werden.
-    /// </summary>
-    private static (byte, byte, byte, byte) Lavender(int seed, double x, double y, (int R, int G, int B) petal, (int R, int G, int B) dark, double r)
-    {
-        const int stems = 7;
-        for (int k = 0; k < stems; k++)
-        {
-            double h = 17 + Hashing.Unit(seed, k, 1, 65) * 12, bx = 3 + (k + 0.5) / stems * 26 + (Hashing.Unit(seed, k, 2, 65) - 0.5) * 2;
-            double lean = (Hashing.Unit(seed, k, 3, 65) - 0.5) * 7;
-            for (int f = 0; f < 7; f++)
-            {
-                double t = 0.62 + f * 0.063, px = bx + lean * t * t + (f % 2 == 0 ? -0.9 : 0.9), py = 32 - h * t;
-                double ox = x - px, oy = y - py;
-                if (ox * ox + oy * oy < r * r)
-                {
-                    double s = f * 4 - 10 + (oy < 0 ? 6 : -6);
-                    return f < 2 ? Rgb(dark.R + s, dark.G + s, dark.B + s) : Rgb(petal.R + s, petal.G + s, petal.B + s);
-                }
-            }
-            double fromBottom = 32 - y;
-            if (fromBottom >= 0 && fromBottom < h * 0.62)
-            {
-                double t = fromBottom / h, sx = bx + lean * t * t;
-                if (System.Math.Abs(x - sx) < 0.5) return Rgb(84 - t * 4, 112 - t * 8, 66);
-            }
-        }
-        return Blades(seed + 9, x, y, count: 7, minHeight: 5, maxHeight: 11, (70, 124, 46));
-    }
-
-    /// <summary>Grafik-Plan, Teil 27: Schafgarbe: vier Stängel mit flacher, weißer Dolde aus Pünktchen, darunter kurze Strahlen.</summary>
-    private static (byte, byte, byte, byte) Yarrow(int seed, double x, double y, (int R, int G, int B) petal, (int R, int G, int B) shade, double r)
-    {
-        const int stems = 4;
-        for (int k = 0; k < stems; k++)
-        {
-            double h = 16 + Hashing.Unit(seed, k, 1, 66) * 11, bx = 5 + (k + 0.5) / stems * 22 + (Hashing.Unit(seed, k, 2, 66) - 0.5) * 3;
-            double lean = (Hashing.Unit(seed, k, 3, 66) - 0.5) * 5, topX = bx + lean, topY = 32 - h;
-            double ox = x - topX, oy = y - topY;
-            double e = ox * ox / (r * r) + oy * oy / (oy < 0 ? 5.5 : 1.4); // oben gewölbt, unten flach
-            if (e < 1 && Hashing.Unit(seed, (int)System.Math.Floor(x), (int)System.Math.Floor(y), 67 + k) < 0.68)
-            {
-                double s = (oy < 0 ? 8 : -10) - e * 10;
-                return e > 0.6 ? Rgb(shade.R + s, shade.G + s, shade.B + s) : Rgb(petal.R + s, petal.G + s, petal.B + s);
-            }
-            // kurze Strahlen von der Dolde zum Stängel
-            if (oy > 0 && oy < 3 && System.Math.Abs(ox) < r * (1 - oy / 3) && System.Math.Abs(ox - System.Math.Round(ox / 1.5) * 1.5) < 0.35) return Rgb(80, 120, 58);
-            double fromBottom = 32 - y;
-            if (fromBottom >= 0 && fromBottom < h - 3)
-            {
-                double t = fromBottom / h, sx = bx + lean * t * t;
-                if (System.Math.Abs(x - sx) < 0.55) return Rgb(72 - t * 6, 116 - t * 10, 48);
-            }
-        }
-        return Blades(seed + 9, x, y, count: 7, minHeight: 5, maxHeight: 11, (70, 124, 46));
     }
 
     /// <summary>
@@ -917,100 +806,6 @@ public static partial class TextureAtlas
         if (tier >= 3 && speck < 0.05) return Tone((c.R + 40, c.G + 30, c.B + 18), 0);
         if (speck > 0.965) return Tone(c, -26); // kleine dunkle Löcher und Wurzelreste
         return Tone(c, light);
-    }
-
-    /// <summary>
-    /// Grasnarbe von oben. Grafik-Plan, Teil 19: ruhiger statt Tarnmuster. Weiche Tonstufen (zwei Rauschlagen), feines Korn und viele
-    /// kurze, ein Pixel breite Halme, wenig heller als der Grund, mit einem Schattenpixel daneben; kein Wechsel aus großen hellen
-    /// Büscheln und dunklen Lücken mehr. Bleibt grün genug für die Klimafarbe; die großen Farbflächen kommen im Shader dazu.
-    /// </summary>
-    private static (byte, byte, byte, byte) GrassTop(int seed, double x, double y)
-    {
-        double tone = Fbm(seed + 3, x, y, 16) * 11 + Fbm(seed + 4, x, y, 8) * 8 + (Hashing.Unit(seed, (int)x, (int)y, 28) - 0.5) * 7;
-        double blade = 0, shadow = 0;
-        const int cell = 2, p = TileSize / cell;
-        int ix = (int)System.Math.Floor(x / cell), iy = (int)System.Math.Floor(y / cell);
-        for (int dy = -2; dy <= 2; dy++)
-        for (int dx = -2; dx <= 2; dx++)
-        {
-            int cx = ix + dx, cy = iy + dy, wx = Wrap(cx, p), wy = Wrap(cy, p);
-            if (Hashing.Unit(seed, wx, wy, 29) < 0.35) continue;
-            double ox = (cx + Hashing.Unit(seed, wx, wy, 20)) * cell, oy = (cy + Hashing.Unit(seed, wx, wy, 22)) * cell;
-            double angle = Hashing.Unit(seed, wx, wy, 24) * System.Math.PI * 2, len = 2 + Hashing.Unit(seed, wx, wy, 26) * 2.5;
-            double vx = System.Math.Cos(angle) * len, vy = System.Math.Sin(angle) * len;
-            double t = System.Math.Clamp(((x - ox) * vx + (y - oy) * vy) / (len * len), 0, 1);
-            double qx = ox + vx * t - x, qy = oy + vy * t - y, d = qx * qx + qy * qy;
-            if (d < 0.3) blade = System.Math.Max(blade, 0.4 + 0.6 * t);
-            else if (System.Math.Abs(qx - 0.7) + System.Math.Abs(qy - 0.7) < 0.6) shadow = 1; // Schatten rechts unten am Halm
-        }
-        double lit = blade > 0 ? 8 + blade * 12 : shadow > 0 ? -11 : 0;
-        return Rgb(70 + tone + lit, 124 + tone * 1.1 + lit * 1.2, 44 + tone * 0.6 + lit * 0.5);
-    }
-
-    /// <summary>
-    /// Grafik-Plan, Teil 15: Halme, die über die Kante eines Grasblocks hängen (oben angewachsen, unten frei). Büschel von zwei bis
-    /// drei Pixeln, verschieden lang, spitz zulaufend, zur Spitze heller und gelblicher; einzelne Lücken, damit man durchsieht.
-    /// </summary>
-    private static (byte, byte, byte, byte) GrassFringe(int seed, double x, double y)
-    {
-        // Grafik-Plan, Teil 37 (siebter Vergleich: an Stufenkanten hingen helle, breite Büschel wie gestempelte Blätter): jede Spalte ein
-        // eigener, ein Pixel breiter Halm mit eigener Länge, dazwischen Lücken; an der Wurzel so dunkel wie die bewachsene Stufenseite
-        int px = (int)x;
-        if (Hashing.Unit(seed, px, 0, 9) < 0.18) return (0, 0, 0, 0);
-        double len = 6 + Hashing.Unit(seed, px, 0, 4) * 16 + Value(seed, x, 0, 8) * 3;
-        if (Hashing.Unit(seed, px, 0, 5) < 0.25) len += 9;                     // einzelne lange Halme
-        len = System.Math.Min(len, 31);
-        if (y >= len) return (0, 0, 0, 0);
-        double t = y / len;
-        double blade = (Hashing.Unit(seed, px, (int)y / 4, 8) - 0.5) * 14 + (Hashing.Unit(seed, px, 1, 10) - 0.5) * 16;
-        return Rgb(52 + t * 26 + blade * 0.8, 98 + t * 22 + blade, 34 + t * 6 + blade * 0.4);
-    }
-
-    /// <summary>Grasboden von der Seite: Erde mit überhängenden Halmen ungleicher Länge und einem Schattenstreifen darunter.</summary>
-    private static (byte, byte, byte, byte) GrassSide(int tile, double x, double y, (int R, int G, int B) c, int tier)
-    {
-        int seed = 4242;
-        int px = (int)x, py = (int)y;
-        // Narbe: Kante wellig mit einzelnen, spitz zulaufenden Halmbüscheln (zwei Pixel breit, das äußere kürzer)
-        // Teil 15: unregelmäßiger und stellenweise tiefer (vorher 5 ± 2 mit Büscheln bis +6 bei 30 %)
-        double edge = 5.5 + Value(seed, x, 0, 8) * 2.5 + Value(seed + 1, x, 0, 4) * 1.5 + (Hashing.Unit(seed, px, 0, 2) - 0.5) * 2;
-        int tuft = px / 2;
-        if (Hashing.Unit(seed, Wrap(tuft, 16), 0, 3) < 0.42)
-            edge += (2 + Hashing.Unit(seed, Wrap(tuft, 16), 0, 4) * 7) * (px % 2 == 0 ? 1 : 0.55);
-        if (y < edge)
-        {
-            double t = y / edge;
-            double blade = (Hashing.Unit(seed, px, py / 3, 5) - 0.5) * 18;
-            return Rgb(78 - t * 26 + blade * 0.8, 138 - t * 40 + blade, 48 - t * 16 + blade * 0.4);
-        }
-        var soil = SoilHi(tile * 101, x, y, c, tier);
-        double shadow = y - edge < 1.5 ? 0.6 : y - edge < 3 ? 0.8 : 1;
-        return ((byte)(soil.Item1 * shadow), (byte)(soil.Item2 * shadow), (byte)(soil.Item3 * shadow), 255);
-    }
-
-    /// <summary>
-    /// Grafik-Plan, Teil 34 (sechster Vergleich: in Vintage Story wirken Hügel durchgehend grün, bei Selfcraft stand an jeder
-    /// einblockhohen Stufe eine braune Erdwand): die Seite einer solchen Stufe ganz mit Gras bewachsen, senkrechte Halmstriche wie an der
-    /// Narbe der Grasseite, nach unten dunkler; unten in Flecken etwas Erde. Die grünen Punkte färben sich wie Gras nach Klima und Jahreszeit.
-    /// </summary>
-    private static (byte, byte, byte, byte) GrassBank(double x, double y)
-    {
-        int seed = 4243, px = (int)x, py = (int)y;
-        double t = y / TileSize;
-        // Teil 36: Erde nur in Flecken am Fuß (vorher + (t − 0,75) × 2,2, das gab einen durchgehenden rotbraunen Strich)
-        double soil = Value(seed + 2, x, y, 8) * 0.7 + Value(seed + 3, x, y, 4) * 0.3 + (t - 0.85) * 2.0;
-        if (soil > 0.5)
-        {
-            var s = SoilHi(seed, x, y, SoilColor(Soil.DefaultTier), Soil.DefaultTier);
-            return ((byte)(s.Item1 * 0.8), (byte)(s.Item2 * 0.8), (byte)(s.Item3 * 0.8), 255);
-        }
-        // klumpig wie die Grasoberseite, darüber senkrechte Halmstriche, nach unten dunkler
-        var top = GrassTop(seed, x, y);
-        double blade = (Hashing.Unit(seed, px, py / 3, 5) - 0.5) * 12 + (Hashing.Unit(seed, px, 0, 6) - 0.5) * 8;
-        // Teil 42: nicht mehr heller als die Oberseite (vorher 1,12 − 0,2 t); seit Teil 40 wird die Seite wie ein Hang beleuchtet, und die
-        // alte Aufhellung gegen den Seitenschatten machte sie grell
-        double k = 0.97 - t * 0.18 - (soil > 0.3 ? 0.08 : 0);
-        return Rgb(top.Item1 * k + blade * 0.6, top.Item2 * k + blade, top.Item3 * k + blade * 0.3);
     }
 
     /// <summary>

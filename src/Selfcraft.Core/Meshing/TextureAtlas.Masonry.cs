@@ -79,7 +79,7 @@ public static partial class TextureAtlas
         }
     }
 
-    /// <summary>Erdiger Mörtel in der Fuge, nah am Gestein: etwas dunkler als der Stein, nur neben Basalt etwas heller.</summary>
+    /// <summary>Erdiger Mörtel in der Fuge, nah am Gestein; er liegt tief und wird darum dunkler gezeichnet, als er ist.</summary>
     private static readonly (int R, int G, int B)[] AshlarMortar = [(104, 98, 87), (112, 98, 88), (154, 142, 118), (152, 125, 92), (74, 71, 67), (86, 81, 74),
         (110, 103, 95), (158, 152, 141), (82, 77, 74), (166, 161, 146), (110, 96, 80), (92, 78, 68), (166, 152, 124), (102, 98, 84),
         (100, 89, 76), (86, 92, 84), (84, 88, 70), (114, 70, 52), (98, 93, 87), (72, 67, 57)];
@@ -107,7 +107,13 @@ public static partial class TextureAtlas
         bool corner = System.Math.Min(ix, w - 1 - ix) + System.Math.Min(iy, h - 1 - iy) < (Hashing.Unit(own, ix * 2 / w, iy * 2 / h, 9) < 0.45 ? 2 : 1);
         bool broken = corner || (iy == h - 1 || iy == 0) && Hashing.Unit(own, ix / 3, iy, 10) < 0.1 || (ix == w - 1 || ix == 0) && Hashing.Unit(own, iy / 3, ix, 11) < 0.1;
         if (iy >= h || ix >= w || broken) // unter dem Stein im Schatten, seitlich etwas heller
-            return Tone(AshlarMortar[rock], grit * 6 + Value(seed + 3, px + 0.5, py + 0.5, 4) * 5 - (iy >= h ? 9 : 3));
+        {
+            // tief zurückliegend, immer dunkler als der Stein
+            double deep = (iy >= h ? 0.56 : broken ? 0.7 : 0.62) + grit * 0.05 + Value(seed + 3, px + 0.5, py + 0.5, 4) * 0.05;
+            var joint = AshlarMortar[rock];
+            if (joint.G > 150) deep += 0.14; // heller Stein wirft Licht in die Fuge
+            return Rgb(joint.R * deep, joint.G * deep, joint.B * deep);
+        }
 
         // jeder Stein anders hell und warm
         double tone = (Hashing.Unit(seed, stone.Stone, 0, 2) - 0.5) * (rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Spread : rock is 2 or 3 ? 50 : rock >= 4 ? 26 : 42), warm = (Hashing.Unit(seed, stone.Stone, 0, 3) - 0.5) * (rock is 1 or 2 or 3 or 10 or 11 or 12 ? 9 : 3);
@@ -204,9 +210,9 @@ public static partial class TextureAtlas
         double x = px + 0.5, y = py + 0.5;
         var (r, g, b) = PlasterColor(dye);
         double inner = System.Math.Clamp((System.Math.Min(System.Math.Min(x, TileSize - x), System.Math.Min(y, TileSize - y)) - 0.5) / 8, 0, 1);
-        double light = Fbm(seed, x, y, 16) * 17 * inner + (Hashing.Unit(seed, px, py, 20) - 0.5) * 25 + Value(seed + 21, x, y, 2) * 5;
+        double light = Fbm(seed, x, y, 16) * 22 * inner + (Hashing.Unit(seed, px, py, 20) - 0.5) * 11 + Value(seed + 21, x, y, 2) * 5 + Value(seed + 22, x, y, 4) * 5;
         double u = Hashing.Unit(seed, px, py, 21);
-        light += u < 0.03 ? -15 : u > 0.97 ? 11 : 0; // Sandkorn: herausgefallen oder im Licht
+        light += u < 0.02 ? -15 : u > 0.98 ? 9 : 0; // Sandkorn: herausgefallen oder im Licht
         // Kellenstriche: je Zelle ein Zug um einen Punkt, an seiner Kante ein feiner Grat
         var pull = Cells(seed + 5, x, y, 16);
         double turn = Hashing.Unit(seed, pull.Id, 0, 6) * System.Math.PI * 2, far = 14 + Hashing.Unit(seed, pull.Id, 0, 7) * 8;

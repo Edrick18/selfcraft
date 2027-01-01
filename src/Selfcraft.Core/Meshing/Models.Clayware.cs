@@ -71,7 +71,8 @@ public static partial class Models
 
     /// <summary>Dieselben Quader in der Tonfarbe dieses Stapels.</summary>
     private static IEnumerable<ModelBox> Toned(IEnumerable<ModelBox> boxes, ItemStack s) =>
-        Clays.HueOf(s) is var hue && hue == ClayHue.Plain ? boxes : WareTiles.Retile([.. boxes], (int)hue);
+        Content.Cookware.Of(s) is { } pot ? CookwareBoxes(pot, FillingOf(s.Id)) // Topf aus Metall: eigener Körper (Content/Variants)
+        : Clays.HueOf(s) is var hue && hue == ClayHue.Plain ? boxes : WareTiles.Retile([.. boxes], (int)hue);
 
     /// <summary>Dasselbe Netz mit getauschten Kacheln.</summary>
     private static MeshData Relayered(MeshData from, Func<int, int> tile)
@@ -100,6 +101,7 @@ public static partial class Models
     /// </summary>
     public static List<ModelBox>? Clayware(ushort id)
     {
+        if (Content.Cookware.Of(new ItemStack(id, 1)) is { } metal) return CookwareBoxes(metal, null);
         ushort shape = RawWare(id);
         if (shape == 0) return null;
         if (Clays.Of(id) is var style and > 0) return [.. WareTiles.Retile(Clayware(Clays.Base(id))!, style)];
@@ -259,7 +261,7 @@ public static partial class Models
         ushort id = it.Id;
         bool embers = block == BlockIds.CampfireEmbers;
         var pot = Clayware(id)!;
-        if (!embers && FillingOf(id) is null) Fill(pot, WareOf(RawWare(id)), VT(VesselForms.InsideFired), 3.4f);
+        if (!embers && FillingOf(id) is null && RawWare(id) != 0) Fill(pot, WareOf(RawWare(id)), VT(VesselForms.InsideFired), 3.4f);
         Place(list, Toned(pot, it), 8, embers ? 3 : 9, 8, 1);
     }
 
@@ -268,7 +270,7 @@ public static partial class Models
     /// <summary>Töpferware in der Hand: dasselbe Stück um die Blockmitte, Kleines anderthalbmal so groß, Großes auf die Breite eines Gegenstands gebracht.</summary>
     private static List<ModelBox>? WareInHand(ushort id)
     {
-        if (Clayware(id) is not { } boxes) return null;
+        if (RawWare(id) == 0 || Clayware(id) is not { } boxes) return null;
         var ware = WareOf(RawWare(id));
         float s = HandScale(ware.Wide, ware.Deep, ware.High);
         var list = new List<ModelBox>();

@@ -147,7 +147,7 @@ public sealed partial class FloraPack : ContentPack
             FloraIds.Rafflesia or FloraIds.RafflesiaBrown => "Selten im dichten Urwald (ab 30 °C im Jahresmittel)",
             FloraIds.SilverTorch => "In der Wüste (ab 20 °C, trocken); er sticht",
             FloraIds.CowSkull => "Selten als Fund in der Wüste",
-            FloraIds.WildVine => "An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)",
+            FloraIds.WildVine => "An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C), in milden Gegenden unter Felskanten",
             FloraIds.Papyrus => "Die Stoppeln von abgeschnittenem Papyrus ausgraben; er wächst an warmen Ufern (ab 24 °C)",
             FloraIds.GlacierIce or FloraIds.PackedGlacierIce => "In sehr kalten Bergen (unter -12 °C im Jahresmittel), mit der Spitzhacke",
             _ => null,

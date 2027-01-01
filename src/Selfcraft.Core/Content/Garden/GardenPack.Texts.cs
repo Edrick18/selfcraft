@@ -115,7 +115,8 @@ public sealed partial class GardenPack
             LexiconPart.List(
                 "Er steht auf gewachsenem Boden, drei Blöcke tief darf nichts hohl sein.",
                 $"Rechtsklick mit Eimer oder Gießkanne schöpft. {GardenRules.WellLiters} l stehen darin, wenn er voll ist, je Stunde laufen {GardenRules.WellLitersPerHour:0} l nach."),
-            LexiconPart.Recipes(GardenIds.Well),
+            VariantPages.PumpText(),
+            LexiconPart.Recipes(GardenIds.Well, VariantIds.HandPump),
             LexiconPart.Heading("Regenwasser vom Dach"),
             LexiconPart.List(
                 "Dachrinnen kommen an die Wand unter die Traufe, so dass das Dach dahinter ansteigt.",

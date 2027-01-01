@@ -26,4 +26,7 @@ enabled=PackedStringArray("res://addons/klangdateien/plugin.cfg")
 
 [rendering]
 
+; Jedes Stück Welt und jeder Gegenstand belegt 16 davon (instance uniform); mit den 65536 ab Werk reichte es bei Sichtweite 16 im Bergland nicht
+limits/global_shader_variables/buffer_size=262144
+
 textures/canvas_textures/default_texture_filter=0

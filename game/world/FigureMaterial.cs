@@ -4,9 +4,9 @@ namespace Selfcraft.Game.World;
 
 /// <summary>
 /// Muster auf dem Stoff: Kettenringe, Fellbüschel, geflochtenes Stroh, genarbtes Leder und Naht (Stiche aus hellem Garn auf einem
-/// dunklen Wulst). Die Zahl geht so an den Shader. <see cref="Glow"/> ist kein Muster: Das Stück leuchtet selbst und bleibt immer hell.
+/// dunklen Wulst); Haut und Gewebe nur am eigenen Arm, so nah am Auge. Die Zahl geht so an den Shader. <see cref="Glow"/> ist kein Muster: Das Stück leuchtet selbst und bleibt immer hell.
 /// </summary>
-public enum FigurePattern { None, Rings, Fur, Straw, Leather, Stitch, Glow, Veil, Denim, Knit, Check }
+public enum FigurePattern { None, Rings, Fur, Straw, Leather, Stitch, Glow, Veil, Denim, Knit, Check, Skin, Woven }
 
 /// <summary>
 /// Grafik-Plan, Teil 8: Stoff für die Klötzchen von Spielerfiguren, eigenem Arm, Karren und Knochen (Tiere und Monster: <see cref="BlockMaterials.Animals"/>). Statt einer flachen Farbe:
@@ -25,6 +25,8 @@ public static class FigureMaterial
         uniform float grain = 1.0;
         uniform vec3 half_size = vec3(0.5);
         uniform int pattern = 0;
+        uniform float detail = 1.0;  // so viel feiner ist das Muster (eigener Arm)
+        uniform float tuck = 0.0;    // so dunkel wird es nach hinten, wo die Hand im Ärmel steckt
 
         varying vec3 lpos;
         varying vec3 lnormal;
@@ -42,14 +44,29 @@ public static class FigureMaterial
             vec3 n2 = wnormal * wnormal;
             float shade = n2.x * 0.8 + n2.z * 0.7 + n2.y * (wnormal.y > 0.0 ? 1.0 : 0.55);
             // Körnung: Punkte im 32er-Raster, gröbere Flecken darüber
-            vec3 cell = floor(lpos * 32.0 + 0.001);
-            float fine = hash(cell), coarse = hash(floor(lpos * 8.0 + 0.001) + 17.0);
+            vec3 cell = floor(lpos * 32.0 * detail + 0.001);
+            float fine = hash(cell), coarse = hash(floor(lpos * 8.0 * detail + 0.001) + 17.0);
             float tex = 1.0 + grain * ((fine - 0.5) * 0.16 + (coarse - 0.5) * 0.08);
             vec3 tint = base_color; // beim Garn der Naht heller
             if (pattern > 0) { // Muster auf der Fläche, in Blöcken
                 vec3 axis = abs(lnormal);
                 vec2 uv = axis.x > 0.5 ? lpos.zy : (axis.y > 0.5 ? lpos.xz : lpos.xy);
-                if (pattern == 1) { // Kettenringe, Reihe um Reihe versetzt
+                if (pattern != 5 && pattern != 7 && pattern < 11) uv *= detail; // Naht und Schleier haben ihr eigenes Maß
+                if (pattern == 11) { // Haut: fleckig, zu den Kanten hin rötlich und dunkler, als wäre sie rund; feine Fältchen quer
+                    vec2 ext = axis.x > 0.5 ? half_size.zy : (axis.y > 0.5 ? half_size.xz : half_size.xy);
+                    vec2 q = floor(uv * 150.0 + 0.001), r = abs((q + 0.5) / 150.0) / ext;
+                    bool lengthways = ext.x > ext.y;
+                    float round_off = max(smoothstep(0.35, 1.05, lengthways ? r.y : r.x), 0.55 * smoothstep(0.75, 1.0, lengthways ? r.x : r.y));
+                    float blotch = hash(vec3(floor(q / 5.0), 4.0)) * 0.6 + hash(vec3(floor((q + 2.0) / 9.0), 8.0)) * 0.4;
+                    tint *= mix(vec3(1.02, 1.02, 1.02), vec3(0.83, 0.74, 0.69), clamp(round_off * 0.8 + (blotch - 0.5) * 0.3, 0.0, 1.0));
+                    float along = lengthways ? q.x : q.y, over = lengthways ? q.y : q.x;
+                    if (hash(vec3(along, floor(over / 4.0), 6.0)) < 0.07) tint *= vec3(0.94, 0.9, 0.88);
+                } else if (pattern == 12) { // Gewebe: Kette und Schuss im Wechsel, quer zum Arm ein paar weiche Falten
+                    vec2 q = floor(uv * 150.0 + 0.001);
+                    tex *= (mod(q.x + q.y, 2.0) < 1.0 ? 1.05 : 0.93) * (0.95 + 0.1 * hash(vec3(q.x, 1.0, 2.0)) * hash(vec3(1.0, q.y, 2.0)));
+                    float fold = sin(lpos.z * 95.0 + sin(lpos.x * 40.0 + lpos.y * 31.0) * 1.3 + sin(lpos.z * 37.0) * 1.6);
+                    tex *= 0.96 + 0.11 * fold;
+                } else if (pattern == 1) { // Kettenringe, Reihe um Reihe versetzt
                     vec2 g = uv * 30.0;
                     g.x += 0.5 * mod(floor(g.y), 2.0);
                     float d = length(fract(g) - 0.5);
@@ -101,6 +118,7 @@ public static class FigureMaterial
             float m1 = max(rel.x, max(rel.y, rel.z));
             float m2 = rel.x + rel.y + rel.z - m1 - min(rel.x, min(rel.y, rel.z)); // zweitgrößte: Nähe zur Kante auf der Fläche
             float edge = 1.0 - 0.14 * smoothstep(0.8, 1.0, m2);
+            edge *= 1.0 - tuck * smoothstep(-0.2, 1.0, lpos.z / max(half_size.z, 0.001));
             float b = max(pow(brightness, 2.2), 0.05); // Helligkeit war bisher auf die sRGB-Farbe gerechnet; nachts ein Hauch Mondlicht wie die Blöcke
             vec3 c = pow(tint, vec3(2.2)) * shade * tex * low * edge * b;
             ALBEDO = mix(c, vec3(0.8, 0.01, 0.01) * max(b, 0.1), hurt);

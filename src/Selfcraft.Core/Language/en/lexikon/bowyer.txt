@@ -87,9 +87,6 @@ bei trockenem Wetter
 	in dry weather
 im Regen
 	in the rain
-# {0} (Bowyer.SinewSpeed - 1) * 100:0
-{0} % schneller
-	{0}% faster
 # {0} (1 - Bowyer.SinewWetSpeed) * 100:0
 {0} % langsamer
 	{0}% slower

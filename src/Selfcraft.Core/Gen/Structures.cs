@@ -199,6 +199,9 @@ public sealed class StructurePlan
             if (!Def.Bare)
                 foreach (var (p, id) in RuinClutter.Of(this, blocks, chests, markers)) blocks[p] = id; // zurückgelassener Kram, erst auf dem gealterten Bau
         }
+        // Ranken an Pfeilern hängen bis an das Wasser, nicht hinein: Sie verdrängten die Quelle, und der Bach daneben liefe aus
+        foreach (var p in blocks.Where(b => b.Value == BlockIds.Vine).Select(b => b.Key).ToList())
+            if (_gen.GroundAt(p.X, p.Z) is { Flooded: true } wet && p.Y <= wet.Water) blocks.Remove(p);
         return new StructureBuild(blocks, chests, markers);
     }
 

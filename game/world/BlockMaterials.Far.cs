@@ -52,7 +52,6 @@ public static partial class BlockMaterials
         """;
 
     private static readonly string FarShader = "shader_type spatial;\n#define FAR\nrender_mode cull_back, diffuse_lambert, specular_disabled, ambient_light_disabled, shadows_disabled;\n" + Common + Ground + FarGrain + FadeUniform + """
-        uniform vec2 grain_origin = vec2(0.0); // Ursprung der Zeichnung in der Welt (FarOrigin)
 
         void fragment() {
         """ + "\n" + FadeCut + """
@@ -102,9 +101,14 @@ public static partial class BlockMaterials
                 albedo *= (1.0 + (other - 0.5) * 0.32 * grain) * mix(vec3(1.0), vec3(0.42, 0.54, 0.4), tuft * grain);
             } else albedo *= 1.0 + (other - 0.5) * 0.14 * grain;
             albedo = wet_on(albedo, open);
-            EMISSION = albedo * shaded * max(shade_sky(open), torch_color * torch_light(0.0));
+            EMISSION = albedo * shaded * max(shade_sky(open), flame_tone(torch_light(0.0)) * torch_light(0.0));
             float ao = clamp(shaded / face_shade(world_normal), 0.0, 1.0);
             ALBEDO = albedo * ao * smoothstep(0.45, 0.9, open);
+            if (wetness > 0.0 && leaf < 0.5) {
+                vec4 wet = wet_sheen(open, normalize(world_pos - CAMERA_POSITION_WORLD), blocks);
+                EMISSION = EMISSION * wet.a + wet.rgb * shaded;
+                ALBEDO *= wet.a;
+            }
             leaf_l = leaf;
             plant_l = grown * 0.5;
             bounce_l = 0.0;
@@ -118,8 +122,7 @@ public static partial class BlockMaterials
     public static void FarOrigin(Core.Math.BlockPos origin)
     {
         var within = new Vector2(origin.X & 4095, origin.Z & 4095);
-        Far.SetShaderParameter("grain_origin", within);
-        FarFading.SetShaderParameter("grain_origin", within);
+        foreach (var stuff in Blocks) stuff.SetShaderParameter("grain_origin", within);
     }
 
     private static ShaderMaterial? _far, _farFading, _liquidFading;

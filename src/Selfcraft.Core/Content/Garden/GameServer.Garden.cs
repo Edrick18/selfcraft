@@ -448,10 +448,10 @@ public sealed partial class GameServer
     /// <summary>Eimer und Gießkanne an Brunnen und Regentonne; in die Tonne kann man auch gießen.</summary>
     private bool UseTank(PlayerSession s, BlockPos pos, ushort block, ushort hand)
     {
-        bool well = GardenIds.IsWell(block);
-        var foot = well && block >= GardenIds.WellTop ? pos.Offset(0, -1, 0) : pos;
+        bool pump = VariantIds.IsPump(block), well = pump || GardenIds.IsWell(block); // die Schwengelpumpe ist ein Brunnen mit eigenen Zahlen (Content/Variants)
+        var foot = !pump && well && block >= GardenIds.WellTop ? pos.Offset(0, -1, 0) : pos;
         if (ContainerAt(foot) is not { } c || c.Kind != (well ? GardenIds.WellKind : GardenIds.RainBarrelKind)) return false;
-        int liters = well ? GardenRules.WellLevel(c.Slots[0].Count, c.Timer, GameHours) : c.Slots[0].Count;
+        int liters = pump ? VariantBlocks.PumpLevel(c.Slots[0].Count, c.Timer, GameHours) : well ? GardenRules.WellLevel(c.Slots[0].Count, c.Timer, GameHours) : c.Slots[0].Count;
         void Now(int left)
         {
             if (well) SetWell(c, left);
@@ -459,22 +459,25 @@ public sealed partial class GameServer
             UpdateViewers(c);
             SendInventory(s);
         }
-        string Level(int now) => well ? $"Im Brunnen stehen {now} l Wasser." : $"In der Regentonne sind {now} von {GardenRules.BarrelLiters} l Wasser.";
-        if (hand == WaterCans.Empty || hand == WaterCans.Full && s.Inventory.SelectedStack.Data < WaterCans.FullTenths)
+        string Level(int now) => pump ? $"Im Rohr der Pumpe stehen {now} l Wasser." : well ? $"Im Brunnen stehen {now} l Wasser." : $"In der Regentonne sind {now} von {GardenRules.BarrelLiters} l Wasser.";
+        string Dry() => pump ? "Die Pumpe zieht Luft, das Grundwasser läuft nach." : well ? "Der Brunnen ist leer, das Grundwasser läuft nach." : "Die Regentonne ist leer.";
+        if (WaterCans.Holds(hand) && WaterCans.HasRoom(s.Inventory.SelectedStack))
         {
-            if (liters < 1) return Reply(s, well ? "Der Brunnen ist leer, das Grundwasser läuft nach." : "Die Regentonne ist leer.");
+            if (liters < 1) return Reply(s, Dry());
             s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Filled(s.Inventory.SelectedStack));
             Now(System.Math.Max(0, liters - 2));
+            if (pump) SwingPump(foot, block);
             EmitSound(Sound.BucketFill, foot.Center, 0.8f, 1.25f);
             return true;
         }
         if (hand == ItemIds.Bucket)
         {
             int take = System.Math.Min(LitersPerClick(s), liters);
-            if (take < 1) return Reply(s, well ? "Der Brunnen ist leer, das Grundwasser läuft nach." : "Die Regentonne ist leer.");
+            if (take < 1) return Reply(s, Dry());
             SwapOneHeld(s, Barrels.Bucket(ItemIds.WaterLiquid, take));
             Now(liters - take);
-            if (well) EmitSound(Sound.PressCreak, foot.Center, 0.6f, 1.3f);
+            if (pump) SwingPump(foot, block);
+            else if (well) EmitSound(Sound.PressCreak, foot.Center, 0.6f, 1.3f);
             EmitSound(Sound.BucketFill, foot.Center);
             return Reply(s, Level(liters - take));
         }

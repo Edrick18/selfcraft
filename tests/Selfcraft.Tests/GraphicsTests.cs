@@ -204,7 +204,8 @@ public static class GraphicsTests
         {
             float x = m.Positions[v * 3], y = m.Positions[v * 3 + 1], z = m.Positions[v * 3 + 2];
             if (x is >= 3 and <= 4 && z is >= 3 and <= 4 && y == 5 && m.Normals[v * 3 + 1] > 0.5f && m.Tints[v] > 0.5f // nicht die Steine daneben
-                && m.Layers[v] is < BlockRegistry.TileMossSide0 or >= BlockRegistry.TileWeathered0) // Teil 42: auch nicht ihr Moos
+                && m.Layers[v] is < BlockRegistry.TileMossSide0 or >= BlockRegistry.TileWeathered0 // Teil 42: auch nicht ihr Moos
+                && !(v < m.Covers.Count && TurfEdges.IsTile((int)m.Covers[v]))) // und nicht der Saum der Wiese auf ihnen, er trägt das Klima ihrer Säule
             {
                 grassTop++;
                 Assert.Equal(ColumnClimate.Code(climate, 3, 3, false, 3, 3), m.Tints[v], "Gras trägt das Klima seiner Säule (und seine Wiesenfläche)");

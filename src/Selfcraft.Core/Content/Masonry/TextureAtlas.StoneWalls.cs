@@ -41,7 +41,7 @@ public static partial class TextureAtlas
 
     private static readonly ConcurrentDictionary<int, Quarried> Quarries = new();
 
-    private static Quarried Quarry(int tile) => Quarries.GetOrAdd(tile, t =>
+    private static Quarried Quarry(int tile) => Quarries.GetOrAdd(tile, t => Alone(() =>
     {
         var px = new Texel[TileSize * TileSize];
         double r = 0, g = 0, b = 0;
@@ -52,7 +52,7 @@ public static partial class TextureAtlas
             (r, g, b) = (r + c.R, g + c.G, b + c.B);
         }
         return new Quarried(px, r / px.Length, g / px.Length, b / px.Length);
-    });
+    }));
 
     /// <summary>Der rohe Fels eines Gesteins (Stelle in <see cref="StoneWalls.Kinds"/>).</summary>
     private static Quarried Raw(int rock) => Quarry(BlockRegistry.Get(StoneWalls.Kinds[rock]).TileSide);
@@ -63,16 +63,22 @@ public static partial class TextureAtlas
     private sealed class Laying
     {
         public readonly (int X, int Y, int W, int H)[] Stones;
-        public readonly byte[] Map = new byte[TileSize * TileSize];
+        public readonly byte[] Map;
+        public readonly int Wide, High;
         public readonly double Round, Gap, Wobble;
 
-        public Laying(double round, double gap, double wobble, params (int X, int Y, int W, int H)[] stones)
+        public Laying(double round, double gap, double wobble, params (int X, int Y, int W, int H)[] stones) : this(round, gap, wobble, TileSize, TileSize, stones) { }
+
+        /// <summary>Über eine größere Fläche, für die Bilder aus mehreren Kacheln (<see cref="WallPanels"/>).</summary>
+        public Laying(double round, double gap, double wobble, int wide, int high, (int X, int Y, int W, int H)[] stones)
         {
-            (Round, Gap, Wobble, Stones) = (round, gap, wobble, stones);
+            (Round, Gap, Wobble, Stones, Wide, High) = (round, gap, wobble, stones, wide, high);
+            Map = new byte[wide * high];
+            if (stones.Length > 256) throw new InvalidOperationException($"{stones.Length} Steine in einem Bild");
             for (int n = 0; n < stones.Length; n++)
             for (int y = 0; y < stones[n].H; y++)
             for (int x = 0; x < stones[n].W; x++)
-                Map[Wrap(stones[n].Y + y, TileSize) * TileSize + Wrap(stones[n].X + x, TileSize)] = (byte)n;
+                Map[Wrap(stones[n].Y + y, high) * wide + Wrap(stones[n].X + x, wide)] = (byte)n;
         }
     }
 
@@ -119,17 +125,17 @@ public static partial class TextureAtlas
 
     private static Texel DrystoneTexel(int rock, int look, int px, int py)
     {
-        var lay = LayingOf(rock);
+        var lay = _moreX > 0 ? WideLayings.Value[LayingOf(rock)] : LayingOf(rock);
         var quarry = Raw(rock);
         int seed = 21000 + rock * 31;
         double x = px + 0.5, y = py + 0.5, grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
         double u = x + Value(seed + 1, x, y, 16) * 1.5 * lay.Wobble + Value(seed + 2, x, y, 8) * 0.9 * lay.Wobble;
         double v = y + Value(seed + 3, x, y, 16) * 1.3 * lay.Wobble + Value(seed + 4, x, y, 8) * 0.8 * lay.Wobble;
-        int n = lay.Map[Wrap((int)System.Math.Floor(v), TileSize) * TileSize + Wrap((int)System.Math.Floor(u), TileSize)];
+        int n = lay.Map[Wrap((int)System.Math.Floor(v), lay.High) * lay.Wide + Wrap((int)System.Math.Floor(u), lay.Wide)];
         var s = lay.Stones[n];
         double hx = s.W / 2.0, hy = s.H / 2.0, dx = u - s.X - hx, dy = v - s.Y - hy;
-        dx -= TileSize * System.Math.Round(dx / TileSize);
-        dy -= TileSize * System.Math.Round(dy / TileSize);
+        dx -= lay.Wide * System.Math.Round(dx / lay.Wide);
+        dy -= lay.High * System.Math.Round(dy / lay.High);
         double round = System.Math.Min(hx, hy) * (lay.Round + 0.2 * Hashing.Unit(seed, n, 0, 2));
         double qx = System.Math.Abs(dx) - (hx - lay.Gap - round), qy = System.Math.Abs(dy) - (hy - lay.Gap - round), ox = System.Math.Max(qx, 0), oy = System.Math.Max(qy, 0);
         double away = System.Math.Sqrt(ox * ox + oy * oy) + System.Math.Min(System.Math.Max(qx, qy), 0) - round; // unter 0: im Stein
@@ -151,7 +157,7 @@ public static partial class TextureAtlas
         int own = s.X < 1 || s.Y < 1 || s.X + s.W > TileSize - 1 || s.Y + s.H > TileSize - 1 ? 0 : look;
         int at = (int)(Hashing.Unit(seed, n, own, 3) * 1024);
         var (r, g, b) = quarry.At(px + at % 32, py + at / 32);
-        double tone = (Hashing.Unit(seed, n, own, 4) - 0.5) * 34, warm = (Hashing.Unit(seed, n, own, 5) - 0.5) * 7;
+        double tone = (n * 5 % 7 - 3) * 5 + (Hashing.Unit(seed, n, own, 4) - 0.5) * 18, warm = (Hashing.Unit(seed, n, own, 5) - 0.5) * 7;
         double rim = System.Math.Clamp(1 + away / 2.6, 0, 1);
         double light = tone - (dx / hx * 0.55 + dy / hy) * 30 * rim + grit * 5 + Fbm(seed + 11 + n % 7, x, y, 8) * 9;
         if (away > -1.2) light += dy > 0 ? -15 : 9; // Kante: unten im Schatten, oben im Licht
@@ -162,43 +168,45 @@ public static partial class TextureAtlas
 
     // ---------------- Bruchstein ----------------
 
-    /// <summary>Bruchsteine in Lehmmörtel: kantige Brocken jeder Größe, der Mörtel erdig und etwas tiefer.</summary>
+    /// <summary>
+    /// Bruchsteine in Lehmmörtel: kantige Brocken jeder Größe, der Mörtel liegt tief im Schatten. Die drei Abwandlungen der einzelnen Kachel unterscheiden sich nur im Ton
+    /// der inneren Steine; an Wänden liegt das große Bild (<see cref="WallPanels"/>).
+    /// </summary>
     private static Texel CobbleTexel(int rock, int look, int px, int py)
     {
         var quarry = Raw(rock);
         int seed = 22000 + rock * 31;
         double x = px + 0.5, y = py + 0.5, grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
-        double u = x + Value(seed + 1, x, y, 8) * 1.6 + Value(seed + 2, x, y, 4) * 0.7, v = y + Value(seed + 3, x, y, 8) * 1.6 + Value(seed + 4, x, y, 4) * 0.7;
-        var cell = Cells(seed + 5, u, v, 8);
-        double gap = cell.D2 - cell.D1, wide = 1.25 + Value(seed + 6, x, y, 8) * 0.55;
+        double u = x + Value(seed + 1, x, y, 8) * 1.5 + Value(seed + 2, x, y, 4) * 0.7, v = y + Value(seed + 3, x, y, 8) * 1.3 + Value(seed + 4, x, y, 4) * 0.7;
+        var (gap, id, dx, dy, size) = Rubble(seed + 5, u, v, 8);
+        double wide = 1.0 + Value(seed + 6, x, y, 8) * 0.4;
         if (gap < wide)
         {
-            // Mörtel: Lehm mit etwas vom Gestein, unter den Steinen dunkler
-            var m = Mortar(quarry);
-            double shade = grit * 9 + Fbm(seed + 7, x, y, 8) * 10 - (gap < wide * 0.55 ? 8 : 0);
-            if (Hashing.Unit(seed, px, py, 8) < 0.07) shade += 18; // Kiesel im Mörtel
-            return Rgb(m.R + shade, m.G + shade, m.B + shade * 0.9);
+            var m = DeepJoint(quarry);
+            double deep = 1 + grit * 0.1 + Fbm(seed + 7, x, y, 8) * 0.16 - (gap < wide * 0.55 ? 0.14 : 0);
+            if (Hashing.Unit(seed, px, py, 8) < 0.06) deep += 0.32; // Kiesel im Mörtel
+            return Rgb(m.R * deep, m.G * deep, m.B * deep);
         }
-        int wx = cell.Id % 4, wy = cell.Id / 4;
-        int own = wx is 0 or 3 || wy is 0 or 3 ? 0 : look;
-        int at = (int)(Hashing.Unit(seed, cell.Id, own, 3) * 1024);
+        int wx = id % 4, wy = id / 4;
+        int own = _moreX > 0 || wx is 0 or 3 || wy is 0 or 3 ? 0 : look;
+        int at = (int)(Hashing.Unit(seed, id, own, 3) * 1024);
         var (r, g, b) = quarry.At(px + at % 32, py + at / 32);
-        double dx = u - cell.Cx, dy = v - cell.Cy, slope = System.Math.Clamp(-(dx + dy) / 6, -1, 1);
-        double light = (Hashing.Unit(seed, cell.Id, own, 4) - 0.5) * 40 + slope * 14 + grit * 6 + Fbm(seed + 11 + cell.Id % 5, x, y, 8) * 10;
-        if (gap < wide + 1.3) light += dx + dy < 0 ? 17 : -22; // gebrochene Kante
+        double warm = (Hashing.Unit(seed, id, own, 5) - 0.5) * 9;
+        double light = (id * 5 % 7 - 3) * 6 + (Hashing.Unit(seed, id, own, 4) - 0.5) * 22 + System.Math.Clamp(-(dx + dy) / (6 * size), -1, 1) * 15 + grit * 6 + Fbm(seed + 11 + id % 5, x, y, 8) * 10 + (quarry.G < 80 ? 26 : 9); // dunkler Fels etwas heller, sonst verschwimmt die Mauer
+        if (gap < wide + 1.2) light += dx + dy < 0 ? 18 : -24; // gebrochene Kante
         // zweite Bruchfläche: ein Teil des Steins liegt schräg und fängt das Licht anders
-        double cut = dx * System.Math.Cos(cell.Id * 2.4) + dy * System.Math.Sin(cell.Id * 2.4);
-        if (cut > 0.8) light -= 11; else if (cut > 0.0) light += 8;
+        double cut = dx * System.Math.Cos(id * 2.4) + dy * System.Math.Sin(id * 2.4);
+        if (cut > 0.8) light -= 12; else if (cut > 0.0) light += 8;
         if (Hashing.Unit(seed, px, py, 9) < 0.035) light -= 18;
         double k = 1 + light / 125;
-        return Rgb(r * k, g * k, b * k);
+        return Rgb((r + warm) * k, g * k, (b - warm) * k);
     }
 
     /// <summary>Lehmmörtel zu einem Gestein: immer deutlich dunkler als die Steine, bei sehr dunklem Fels heller, damit die Fugen zu sehen sind.</summary>
     private static (double R, double G, double B) Mortar(Quarried q)
     {
         var (r, g, b) = (q.R * 0.3 + 82, q.G * 0.3 + 68, q.B * 0.3 + 50);
-        double stone = (q.R + q.G + q.B) / 3, aim = stone > 78 ? stone * 0.68 : stone + 26, k = aim * 3 / (r + g + b);
+        double stone = (q.R + q.G + q.B) / 3, aim = stone > 78 ? stone * 0.54 : stone + 26, k = aim * 3 / (r + g + b);
         return (r * k, g * k, b * k);
     }
 

@@ -16,6 +16,7 @@ public sealed partial class CornerShade : MeshInstance3D
         uniform int samples = 10;
         uniform float radius = 0.6;    // so weit (Blöcke) wirkt eine Kante
         uniform float strength = 1.0;
+        uniform float least = 0.5;     // so viel Licht bleibt auch im tiefsten Winkel, damit Zimmer nicht schwarz werden
         uniform float sight = 256.0;   // hier endet die Sicht im Dunst
 
         void vertex() {
@@ -54,7 +55,7 @@ public sealed partial class CornerShade : MeshInstance3D
                         float vv = dot(v, v), f = max(r2 - vv, 0.0);
                         sum += f * f * f * max((dot(v, n) - bias) / (vv + 0.01), 0.0);
                     }
-                    shade = mix(1.0, max(1.0 - sum / (r2 * r2 * r2) * radius * strength * 5.0 / float(samples), 0.0), fade);
+                    shade = mix(1.0, max(1.0 - sum / (r2 * r2 * r2) * radius * strength * 5.0 / float(samples), least), fade);
                 }
             }
             float slope = dFdxFine(shade);
@@ -79,9 +80,9 @@ public sealed partial class CornerShade : MeshInstance3D
     public void Set(int level, float sight)
     {
         Visible = level > 0;
-        _material.SetShaderParameter("samples", level > 1 ? 20 : 8);
-        _material.SetShaderParameter("radius", level > 1 ? 1.2f : 0.55f);
-        _material.SetShaderParameter("strength", level > 1 ? 0.45f : 0.6f); // im tiefsten Winkel bleibt gut die Hälfte des Lichts
+        _material.SetShaderParameter("samples", level > 1 ? 20 : 10);
+        _material.SetShaderParameter("radius", level > 1 ? 1.1f : 0.7f);
+        _material.SetShaderParameter("strength", level > 1 ? 0.38f : 0.42f);
         _material.SetShaderParameter("sight", sight);
     }
 }

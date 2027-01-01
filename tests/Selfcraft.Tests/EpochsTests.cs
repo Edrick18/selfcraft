@@ -12,7 +12,7 @@ namespace Selfcraft.Tests;
 /// <summary>Paket Epochs, was ohne Server zu prüfen ist: Wege zu jedem Gegenstand, Gummiband, Induktionsherd, Rüstungen, moderne Kleidung, Formen und Texte.</summary>
 public static class EpochsTests
 {
-    private static ushort[] Items => [.. Enumerable.Range(EpochIds.FirstItem, EpochIds.EndItem - EpochIds.FirstItem).Select(i => (ushort)i).Where(ItemRegistry.Exists)];
+    private static ushort[] Items => [.. Enumerable.Range(EpochIds.FirstItem, VariantIds.FirstItem - EpochIds.FirstItem).Select(i => (ushort)i).Where(ItemRegistry.Exists)];
 
     private static ItemStack S(ushort id, int count = 1, int data = 0) => new(id, count, data);
 

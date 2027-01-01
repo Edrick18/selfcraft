@@ -53,6 +53,9 @@ public static class MoreCrystals
         _ => BlockRegistry.TileCrystalQuartz,
     };
 
+    /// <summary>Die Flächen aller Arten: durchscheinend gezeichnet, mit hellen Kanten (<c>BlockMaterials.Glass</c>).</summary>
+    public static int[] AllTiles => [.. Enumerable.Range(0, Types).Select(Tile)];
+
     private static readonly (string Key, string Name)[] Names =
         [("quartz", "Quarz"), ("rose_quartz", "Rosenquarz"), ("smoky_quartz", "Rauchquarz"), ("amethyst", "Amethyst"), ("olivine", "Olivin")];
 

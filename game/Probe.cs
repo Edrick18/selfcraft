@@ -277,6 +277,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(MendGlacier))) await MendGlacier(s);
             if (s.Server is not null && Only is not null && Want(nameof(BigGatesLook))) await BigGatesLook(s); // Probe.BigGates.cs: die großen Holztore
             if (s.Server is not null && Only is not null && Want(nameof(MasonryLook))) await MasonryLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(BuildHouse))) await BuildHouse(s); // Probe.BuildLook.cs: Fachwerkhaus mit Stube, Tafeln, die eigene Hand
+            if (s.Server is not null && Only is not null && Want(nameof(BuildPanels))) await BuildPanels(s);
+            if (s.Server is not null && Only is not null && Want(nameof(BuildHand))) await BuildHand(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(WinterLook))) await WinterLook(s); // Probe.Winter.cs: Kandare, Vieh im Frost, Hackmesser, Bienen
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
@@ -473,6 +476,12 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(LatePlaces))) await LatePlaces(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(LateBoats))) await LateBoats(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(LateTexts))) await LateTexts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantThings))) await VariantThings(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantBernd))) await VariantBernd(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantRooms))) await VariantRooms(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantWork))) await VariantWork(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantTexts))) await VariantTexts(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(VariantRods))) await VariantRods(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseKitchen))) await HouseKitchen(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseBath))) await HouseBath(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HouseLiving))) await HouseLiving(s); // nur auf Wunsch
@@ -558,6 +567,11 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(WaterPlantsLook))) await WaterPlantsLook(s);
             if (s.Server is not null && Want(nameof(WaterAnimals))) await WaterAnimals(s);
             if (s.Server is not null && Want(nameof(SeaLifeLook))) await SeaLifeLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(DayLook))) await DayLook(s); // Probe.DayLook.cs
+            if (s.Server is not null && Only is not null && Want(nameof(RainLook))) await RainLook(s); // Probe.DayLook.cs
+            if (s.Server is not null && Only is not null && Want(nameof(LookCost))) await LookCost(s); // Probe.DayLook.cs
+            if (s.Server is not null && Only is not null && Want(nameof(WaterLook))) await WaterLook(s); // Probe.DayLook.cs
+            if (s.Server is not null && Only is not null && Want(nameof(FireLook))) await FireLook(s); // Probe.DayLook.cs; zuletzt, sein Haus steht sonst im Bild
             if (s.Server is not null && Want(nameof(ForestLook))) await ForestLook(s);
             if (s.Server is not null && Want(nameof(BoulderLook))) await BoulderLook(s);
             if (s.Server is not null && Want(nameof(SeasonsAndWildlife))) await SeasonsAndWildlife(s);
@@ -644,6 +658,8 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(SpansCable))) await Tried(nameof(SpansCable), () => SpansCable(s)); // nur auf Wunsch (Probe.Spans.cs)
             if (s.Server is not null && Only is not null && Want(nameof(SpansHook))) await Tried(nameof(SpansHook), () => SpansHook(s)); // nur auf Wunsch (Probe.Spans.cs)
             if (s.Server is not null && Only is not null && Want(nameof(SpansThings))) await Tried(nameof(SpansThings), () => SpansThings(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(NatureScenes))) await Tried(nameof(NatureScenes), () => NatureScenes(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(PerfNature))) await Tried(nameof(PerfNature), () => PerfNature(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
 
             if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt
 
@@ -668,6 +684,9 @@ public partial class Probe : Node
             if (lone.Count > 0) Note($"Knoten ohne Eltern am Ende: {CountByType(lone)}");
             foreach (string step in Only ?? []) // ein vertippter Name liefe sonst als „OK“ durch
                 if (!_asked.Contains(step)) Fail($"Den Schritt {step} hat dieser Lauf nicht ausgeführt");
+            string drawn = $"Zeichenstücke: höchstens {_mostDrawn} bei {DrawnLimit} Plätzen";
+            if (_mostDrawn > DrawnLimit * 0.7) Fail(drawn);
+            else if (_mostDrawn > 0) Note(drawn);
             Note(_failed ? "ERGEBNIS: FEHLER" : "ERGEBNIS: OK");
             File.WriteAllLines(Path.Combine(_dir, "probe.txt"), _report);
             _main.Session?.Shutdown();
@@ -1326,8 +1345,14 @@ public partial class Probe : Node
 
     private int _failures;
 
+    /// <summary>So viele Zeichenstücke standen beim vollsten Foto in der Szene. Jedes kann 16 Plätze für Werte je Stück belegen; sind alle weg, stimmt das Licht der übrigen nicht.</summary>
+    private int _mostDrawn;
+
+    private static int DrawnLimit => (int)ProjectSettings.GetSetting("rendering/limits/global_shader_variables/buffer_size") / 16;
+
     private void Shot(string name)
     {
+        _mostDrawn = System.Math.Max(_mostDrawn, AllBelow(GetTree().Root).OfType<GeometryInstance3D>().Count());
         if (MeasuresTexts) MeasureTexts(name); // Probe.TextFit.cs
         var img = GetViewport().GetTexture().GetImage();
         string path = Path.Combine(_dir, name + ".png");

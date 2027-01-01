@@ -29,6 +29,7 @@ public static partial class Lexicon
                     $"Drehstuhl|Strom|{Rest(Furniture.OfficeChair)}"),
                 LexiconPart.Text($"Der Hunger sinkt auf jedem Sitz um {(1 - Furniture.SitHunger) * 100:0} von 100 Teilen langsamer als im Stehen. Ein gutes Bett heilt noch schneller als der beste Sessel."),
                 LexiconPart.Recipes(Furniture.Stump, Furniture.Tripod, Furniture.Bench, Furniture.Chair, Furniture.Armchair, Furniture.TubeChair, Furniture.OfficeChair),
+                .. Content.VariantPages.Seats(Rest),
                 LexiconPart.Heading("Aufstellen"),
                 LexiconPart.List(
                     "Ein Stuhl schaut beim Setzen zu dir. Steht ein Tisch daneben, schaut er zum Tisch.",
@@ -46,9 +47,9 @@ public static partial class Lexicon
                     "Umschalt und Rechtsklick oben auf die Platte stellt Töpfe, Krüge und andere kleine Dinge ab, bis zu vier auf einen Tisch.",
                     $"Der Schreibtisch hat Schubladen mit {Furniture.DeskSlots} Fächern. Rechtsklick öffnet sie.",
                     "Brennt ein Tisch oder wird er abgebaut, fällt herunter, was darauf stand."),
-                LexiconPart.Recipes(Furniture.StoneTable, Furniture.WoodTable, Furniture.SideTable, Furniture.Desk, Furniture.SteelTable),
+                LexiconPart.Recipes(Furniture.StoneTable, Furniture.WoodTable, Furniture.SideTable, Furniture.Desk, Furniture.SteelTable, Content.VariantIds.TripodTable, Content.VariantIds.GlassTable),
                 LexiconPart.See("guide:schlafen", "guide:licht", "guide:heilen"),
             ],
-            [.. Furniture.Kinds.Select(k => k.First)]);
+            [.. Furniture.Kinds.Select(k => k.First), .. Content.VariantPages.SeatIds, .. Content.VariantPages.TableIds]);
     }
 }

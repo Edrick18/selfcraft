@@ -62,10 +62,10 @@ public static partial class TextureAtlas
         if (IsSplitWood(tile) || MoreBlocks.Softens(tile)) return false;
         if (tile >= BlockRegistry.TileQuench0 && tile < BlockRegistry.TileQuench0 + BlockRegistry.QuenchTiles) return true; // Glut- und Anlassfarben sind für sich abgestimmt
         if (Peat.IsTile(tile) || ShroomParts.IsTile(tile) || BerryTiles.IsTile(tile)) return true; // Naturboden, Pilze in den Farben ihrer Art, Sträucher und Beeren
-        if (GrassTufts.IsTile(tile)) return true; // färbt der Shader
+        if (GrassTufts.IsTile(tile) || TurfEdges.IsTile(tile) || tile is BlockRegistry.TileGrassBank or BlockRegistry.TileGrassFringe) return true; // färbt der Shader
         if (tile >= BlockRegistry.TileOverlay0 && tile < BlockRegistry.TileOverlay0 + Overlays.TileCount) return true; // Auflagen: von vornherein matt gemalt
         if (Clutter.IsTile(tile) || Clutter.IsFindTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
-        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile) || Content.Wool.WoolTiles.IsTile(tile) || Content.LateTiles.IsTile(tile) || Content.SteelTiles.IsTile(tile) || Content.LeisureTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
+        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile) || Content.Wool.WoolTiles.IsTile(tile) || Content.LateTiles.IsTile(tile) || Content.SteelTiles.IsTile(tile) || Content.LeisureTiles.IsTile(tile) || Content.VariantTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
         if (Content.HandcraftPack.KeepsColor(tile)) return true; // Paket Handcraft: Leder, Wurzel, Fisch, Getränke
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
@@ -101,7 +101,9 @@ public static partial class TextureAtlas
     /// <param name="Joint">Fuge: erdig und nah am Stein, nie weiß oder schwarz.</param>
     /// <param name="Spread">Wie verschieden hell die Steine sind (0–1).</param>
     /// <param name="Wear">Wie abgestoßen Kanten und Ecken sind (0–1).</param>
-    private sealed record Coursing(int[] Rows, int[][] Joints, (int R, int G, int B) Body, (int R, int G, int B) Other, (int R, int G, int B) Joint, double Spread = 0.5, double Wear = 0.4);
+    /// <param name="Burnt">Anteil der Ziegel, die zu nah am Feuer lagen: fast dunkelbraun.</param>
+    private sealed record Coursing(int[] Rows, int[][] Joints, (int R, int G, int B) Body, (int R, int G, int B) Other, (int R, int G, int B) Joint, double Spread = 0.5, double Wear = 0.4,
+        double Burnt = 0);
 
     /// <summary>Sechs Lagen Ziegel, je drei im Block.</summary>
     private static readonly int[] BrickRows = [0, 5, 11, 16, 21, 27];
@@ -111,32 +113,42 @@ public static partial class TextureAtlas
     private static readonly int[] BlockRows = [0, 8, 16, 24];
     private static readonly int[][] BlockJoints = [[0, 15], [7, 24]];
 
-    /// <summary>Ein Bildpunkt Mauerwerk: jeder Stein mit eigenem Ton, beleuchteter Oberkante, Schatten unten, rauer Fläche und abgestoßenen Ecken.</summary>
+    /// <summary>
+    /// Ein Bildpunkt Mauerwerk: jeder Stein mit eigenem Ton und etwas anderer Breite, beleuchteter Oberkante, Schatten unten, rauer Fläche und abgestoßenen Ecken. Der
+    /// Mörtel liegt tief zurück und ist immer dunkler als die Steine.
+    /// </summary>
     private static Texel Course(int seed, int px, int py, Coursing m)
     {
-        int row = m.Rows.Length - 1;
-        while (m.Rows[row] > py) row--;
-        int top = m.Rows[row], high = (row + 1 < m.Rows.Length ? m.Rows[row + 1] : TileSize) - top - 1, iy = py - top;
+        int ly = py % TileSize, row = m.Rows.Length - 1;
+        while (m.Rows[row] > ly) row--;
+        int top = m.Rows[row], high = (row + 1 < m.Rows.Length ? m.Rows[row + 1] : TileSize) - top - 1, iy = ly - top;
         var joints = m.Joints[row % m.Joints.Length];
-        int n = joints.Length - 1;
-        while (n >= 0 && joints[n] > px) n--;
-        int left = n < 0 ? joints[^1] - TileSize : joints[n], right = n + 1 < joints.Length ? joints[n + 1] : joints[0] + TileSize;
-        int stone = n < 0 ? joints.Length - 1 : n, ix = px - left - 1, wide = right - left - 1; // links die Fuge
+        int lay = row + py / TileSize * m.Rows.Length, stones = joints.Length * (1 + _moreX), n = (px / TileSize + 1) * joints.Length;
+        int Joint(int i)
+        {
+            int k = Wrap(i, joints.Length);
+            return joints[k] + (i - k) / joints.Length * TileSize + (int)(Hashing.Unit(seed, Wrap(i, stones), lay, 12) * 3) - 1;
+        }
+        while (Joint(n) > px) n--;
+        int left = Joint(n), stone = Wrap(n, stones), ix = px - left - 1, wide = Joint(n + 1) - left - 1; // links die Fuge
         double x = px + 0.5, y = py + 0.5, grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
 
-        bool corner = (ix <= 0 || ix >= wide - 1) && (iy == 0 || iy == high - 1) && Hashing.Unit(seed, stone * 4 + (ix <= 0 ? 0 : 1) + (iy == 0 ? 0 : 2), row, 4) < 0.35 + m.Wear;
+        bool corner = (ix <= 0 || ix >= wide - 1) && (iy == 0 || iy == high - 1) && Hashing.Unit(seed, stone * 4 + (ix <= 0 ? 0 : 1) + (iy == 0 ? 0 : 2), lay, 4) < 0.35 + m.Wear;
         if (ix < 0 || iy >= high || corner)
         {
             // Mörtel liegt zurück: unter dem Stein im Schatten, fleckig
-            double shade = (iy >= high ? -12 : -6) + grit * 7 + Fbm(seed + 9, x, y, 8) * 9;
-            return Tone(m.Joint, corner ? shade - 4 : shade);
+            double deep = (iy >= high ? 0.5 : corner ? 0.62 : 0.57) + grit * 0.05 + Fbm(seed + 9, x, y, 8) * 0.08;
+            return Rgb(m.Joint.R * deep, m.Joint.G * deep, m.Joint.B * deep);
         }
-        double mix = Hashing.Unit(seed, stone, row, 2), own = (Hashing.Unit(seed, stone, row, 3) - 0.5) * 52 * m.Spread;
+        // Töne reihum hell und dunkel, dazu Zufall: So ist jede Kachel im Mittel gleich hell
+        double mix = Hashing.Unit(seed, stone, lay, 2), own = ((stone * 3 + lay * 5) % 7 - 3) * 8 + (Hashing.Unit(seed, stone, lay, 3) - 0.5) * 26;
         double r = m.Body.R + (m.Other.R - m.Body.R) * mix, g = m.Body.G + (m.Other.G - m.Body.G) * mix, b = m.Body.B + (m.Other.B - m.Body.B) * mix;
-        double light = own + grit * 14 + Value(seed + 5 + stone + row * 3, x, y, 4) * 14 + Value(seed + 6, x, y, 2) * 10 + Fbm(seed + 7, x, y, 16) * 8;
-        if (iy == 0) light += 15; else if (iy == high - 1) light -= 17;
-        if (ix == 0) light += 7; else if (ix == wide - 1) light -= 9;
-        if (Hashing.Unit(seed, px / 2, py, 6) < 0.05 * (1 + m.Wear)) light -= 20; // Poren und Kerben
+        if (m.Burnt > 0 && (stone * 5 + lay * 7 + (int)(Hashing.Unit(seed, lay, stone / 4, 13) * 3)) % 20 < m.Burnt * 20)
+            (r, g, b, own) = (r * 0.66 + 6, g * 0.72 + 6, b * 0.76 + 6, own * 0.4);
+        double light = own * m.Spread + grit * 13 + Value(seed + 5 + stone + lay * 3, x, y, 4) * 15 + Value(seed + 6, x, y, 2) * 9 + Fbm(seed + 7, x, y, 16) * 8 + 9;
+        if (iy == 0) light += 16; else if (iy == high - 1) light -= 19;
+        if (ix == 0) light += 8; else if (ix == wide - 1) light -= 11;
+        if (Hashing.Unit(seed, px / 2, py, 6) < 0.05 * (1 + m.Wear)) light -= 22; // Poren und Kerben
         double k = 1 + light / 130; // im Verhältnis, damit dunkle Steine nicht grau werden
         return Rgb(r * k, g * k, b * k);
     }

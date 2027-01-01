@@ -89,7 +89,9 @@ public static class FarMeshTests
 
     /// <summary>Je Kachel die Grundbilder, deren Abwandlung sie ist (<see cref="TextureAtlas.BaseTile"/> kennt nicht alle).</summary>
     private static readonly ILookup<int, int> Drawings = (from tile in Enumerable.Range(0, BlockRegistry.TileCount) from variant in Enumerable.Range(0, 3)
-        select (Tile: tile, Variant: TextureAtlas.VariantTile(tile, variant))).ToLookup(p => p.Variant, p => p.Tile);
+        select (Tile: tile, Variant: TextureAtlas.VariantTile(tile, variant)))
+        .Concat(from panel in WallPanels.All from part in Enumerable.Range(panel.First, panel.Wide * panel.High) select (Tile: panel.Tile, Variant: part)) // Teile eines Wandbilds
+        .ToLookup(p => p.Variant, p => p.Tile);
 
     private static readonly (int X, int Y, int Z)[] Steps = [(0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)];
 
@@ -312,7 +314,7 @@ public static class FarMeshTests
         int near = (grass.Near.Opaque.Indices.Count - bare.Near.Opaque.Indices.Count) / 3, far = (grass.Far.Opaque.Indices.Count - bare.Far.Opaque.Indices.Count) / 3;
         Assert.True(far is >= 12 and <= 24 && near == far + 4, $"Büschel {near} Dreiecke, aus der Ferne {far}"); // drei Flächen aus einer oder zwei Kacheln, zweiseitig
         var stone = Both(Flat(m => m.SetBlock(new BlockPos(8, 96, 8), BlockIds.QuartzHanging)), new ChunkPos(0, 3, 0));
-        Assert.True(stone.Near.Opaque.VertexCount > stone.Far.Opaque.VertexCount && stone.Far.Opaque.VertexCount == bare.Far.Opaque.VertexCount, "Kleinkram fällt weg");
+        Assert.True(stone.Near.Glass.VertexCount > 0 && stone.Far.Glass.VertexCount == 0 && stone.Far.Opaque.VertexCount == bare.Far.Opaque.VertexCount, "Kleinkram fällt weg"); // Kristalle stehen im durchscheinenden Netz
     }
 
     /// <summary>Tief im Wasser fällt der Bewuchs weg, dicht unter der Fläche bleibt er; das Wasser selbst ist aus der Ferne dasselbe.</summary>
@@ -425,8 +427,8 @@ public static class FarMeshTests
             int tufts = Tufts(n.Opaque), away = Tufts(f.Opaque);
             Interlocked.Add(ref nearGrass, tufts);
             Interlocked.Add(ref farGrass, away);
-            Interlocked.Add(ref near, n.Opaque.Indices.Count / 3 - tufts);
-            Interlocked.Add(ref far, f.Opaque.Indices.Count / 3 - away);
+            Interlocked.Add(ref near, (n.Opaque.Indices.Count + n.Glass.Indices.Count) / 3 - tufts); // samt Kristallen
+            Interlocked.Add(ref far, (f.Opaque.Indices.Count + f.Glass.Indices.Count) / 3 - away);
             Interlocked.Add(ref least, Horizon(map, pos).Opaque.Indices.Count / 3);
             if (f.Opaque.VertexCount == 0) return;
             if (n.Opaque.VertexCount == 0) throw new Exception($"{pos}: Fernnetz ohne Nahnetz");

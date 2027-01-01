@@ -288,7 +288,8 @@ public static class ShroomGrowthTests
         using var rig = new Rig();
         rig.Server.AirTemperatureForTest = 15;
         BlockPos o = rig.At(4, -1), by = o.Offset(-2, 0, 0), far = o.Offset(-3, 0, 1), tree = o.Offset(0, 1, 0);
-        rig.Build([.. Around(o, 4).Select(p => (p, Soil.Grass(Soil.DefaultTier))), .. Enumerable.Range(0, 5).Select(y => (tree.Offset(0, y, 0), BlockIds.Log))]);
+        rig.Build([.. Enumerable.Range(1, 5).SelectMany(y => Around(o.Offset(0, y, 0), 7)).Select(p => (p, BlockIds.Air)), .. Around(o, 7).Select(p => (p, Soil.Grass(Soil.DefaultTier)))]); // Platz für die Pilze, auch wo der Start am Hang liegt
+        rig.Build([.. Enumerable.Range(0, 5).Select(y => (tree.Offset(0, y, 0), BlockIds.Log))]);
         var world = rig.Client.World;
         Assert.True(ShroomFarm.WhyNot(world, by, Bolete) is null, "zwei Blöcke neben dem Stamm");
         Assert.Equal(ShroomFarm.Where(Bolete), ShroomFarm.WhyNot(world, far, Bolete), "drei sind zu weit");

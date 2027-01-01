@@ -15,7 +15,7 @@ public static partial class TextureAtlas
         < MoreBlocks.TileSands and var k => k - MoreBlocks.TileFloor is var t && t < MoreTiles.Count ? TileWall(GlazeIds.TileKinds + t, x, y) : TileFace(GlazeIds.TileKinds + t - MoreTiles.Count, x, y),
         < MoreBlocks.TileEarth and var k => LocalSand(k - MoreBlocks.TileSands, x + 0.5, y + 0.5),
         < MoreBlocks.TileCrystal and var k => MoreEarthTexel((k - MoreBlocks.TileEarth) / MoreEarth.Looks, (k - MoreBlocks.TileEarth) % MoreEarth.Looks, x, y),
-        < MoreBlocks.TileWoods => CrystalFacets(28900, x, y, (128, 158, 72)), // Olivin
+        < MoreBlocks.TileWoods => Facets(28900, x + 0.5, y + 0.5, (126, 160, 64)), // Olivin
         var k => MoreWoodTexel(k - MoreBlocks.TileWoods, x, y),
     };
 

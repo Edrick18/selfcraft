@@ -37,6 +37,7 @@ public sealed partial class GameServer
         TickGuns(); // Schusswaffen (GameServer.Guns.cs)
         TickStainless(); // Deckel der Gefriertruhen (GameServer.Stainless.cs)
         TickHives(); // Klotzbeute und Magazinbeute (GameServer.Hives.cs)
+        TickVariants(); // Content/Variants: Schwengel der Pumpe
         TickIcebox(); // Deckel und Türen (GameServer.Icebox.cs)
     }
 
@@ -49,6 +50,7 @@ public sealed partial class GameServer
         || UseCells(s, pos, id, sneak)
         || UseOutfit(s, pos, id, sneak)
         || UseLate(s, pos, id, sneak) // Content/Late
+        || UseVariant(s, pos, id, sneak) // Content/Variants
         || UseBoats(s, pos, id, sneak)
         || UseAngling(s, pos, id, sneak)
         || UseFishes(s, pos, id, sneak)
@@ -113,6 +115,7 @@ public sealed partial class GameServer
             ModernGroup.Earthen => PlaceEarthen(pos, item, face, ref id),
             ModernGroup.Machining => PlaceMachineTool(pos, item, look, ref id, ref refusal),
             ModernGroup.Late => PlaceLate(pos, item, face, ref id, ref refusal),
+            ModernGroup.Variant => PlaceVariant(pos, item, look, ref id, ref refusal),
             _ => false,
         };
         if (own) return id;
@@ -166,6 +169,7 @@ public sealed partial class GameServer
             case ModernGroup.Apiary: AutoHivePlaced(pos, id); break;
             case ModernGroup.Ice: IceboxPlaced(pos, id); break;
             case ModernGroup.Machining: MachineToolPlaced(pos, id); break;
+            case ModernGroup.Variant: VariantPlaced(pos, id); break;
         }
         WorksPlaced(pos, id);
     }
@@ -212,6 +216,7 @@ public sealed partial class GameServer
             case ModernGroup.Ice: IceboxRemoved(pos, removed); break;
             case ModernGroup.Machining: MachineToolRemoved(pos, removed); break;
             case ModernGroup.Late: LateRemoved(pos, removed); break;
+            case ModernGroup.Variant: VariantRemoved(pos, removed); break;
         }
         WorksRemoved(pos, removed);
     }
@@ -229,6 +234,7 @@ public sealed partial class GameServer
         ModernGroup.Machining => MachineToolWatts(p, id),
         ModernGroup.Apiary => ApiaryWatts(id),
         ModernGroup.Late => LateWatts(p, id),
+        ModernGroup.Variant => VariantWatts(p, id),
         _ => 0,
     };
 
@@ -247,6 +253,7 @@ public sealed partial class GameServer
             case ModernGroup.Machining: ServeMachineTool(p, id, share, dt); break;
             case ModernGroup.Apiary: ServeApiary(p, id, share); break;
             case ModernGroup.Late: ServeLate(p, id, share); break;
+            case ModernGroup.Variant: ServeVariant(p, id, share); break;
         }
     }
 
@@ -260,6 +267,7 @@ public sealed partial class GameServer
         ModernGroup.Outfit => OutfitText(p, id, g),
         ModernGroup.Harbor => HarborText(p, id, g),
         ModernGroup.Stainless => StainlessText(p, id, g),
+        ModernGroup.Variant => VariantText(p, id),
         ModernGroup.Machining => MachineToolText(p, id, g),
         _ => null,
     };

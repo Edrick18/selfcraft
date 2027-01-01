@@ -821,6 +821,7 @@ public static partial class Models
     public static MeshData Item(ItemStack s, GunBook? book)
     {
         if (HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive)) return Item(hive); // Imkerei
+        if (Content.Cookware.Of(s) is { } pot) return CookwareInHand(s, pot); // Topf aus Metall, leer oder mit Mahlzeit (Content/Variants)
         if (Clays.Carries(s.Id) && s.Hue != 0) // farbige Keramik (World/Clays.cs)
         {
             var hue = Clays.HueOf(s);

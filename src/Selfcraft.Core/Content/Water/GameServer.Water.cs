@@ -20,10 +20,10 @@ public sealed partial class GameServer
     {
         if (PlayerById(player) is not { } s) return false;
         var can = s.Inventory.SelectedStack;
-        if (sneak || can.Id is not (WaterCans.Empty or WaterCans.Full)) return false;
+        if (sneak || !WaterCans.Holds(can.Id)) return false;
         if (BlockRegistry.IsStillWater(block) || BlockRegistry.IsFlowingWater(block) || Angling.InWater(block))
         {
-            if (can.Id == WaterCans.Full && can.Data >= WaterCans.FullTenths) return true;
+            if (!WaterCans.HasRoom(can)) return true;
             // Vintage Story: Salzwasser ist eine andere Flüssigkeit, damit füllt man die Kanne nicht
             if (BlockRegistry.IsStillWater(block) && FishHabitat.WaterAt(_world.Generator, _world, pos.X, pos.Y, pos.Z) == FishWater.Sea) return true;
             s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Filled(can));
@@ -32,7 +32,7 @@ public sealed partial class GameServer
             return true;
         }
         bool fire = Blazes.Near(_world, pos) || block is BlockIds.CampfireLit or BlockIds.ForgeLit or BlockIds.PitKilnLit;
-        if (can.Id != WaterCans.Full || !fire && WaterCans.Yields(block)) return false; // Truhe und Co. öffnen
+        if (!WaterCans.IsFull(can.Id) || !fire && WaterCans.Yields(block)) return false; // Truhe und Co. öffnen
         Pour(s, pos, block);
         return true;
     }
@@ -46,6 +46,7 @@ public sealed partial class GameServer
         double tenths = (fresh ? 0 : was.Carry) + step * 10;
         int whole = (int)tenths;
         _poured[s.Id] = (now, tenths - whole);
+        var (beside, corner) = WaterCans.Spread(s.Inventory.SelectedStack.Id);
         s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Poured(s.Inventory.SelectedStack, whole));
         SendInventory(s);
         if (fresh || (int)(now / 0.75) != (int)(was.Last / 0.75)) EmitSound(Sound.Pour, pos.Center, 0.6f, 1.4f);
@@ -54,7 +55,11 @@ public sealed partial class GameServer
         var field = Soil.IsFarmland(block) ? pos : pos.Offset(0, -1, 0);
         if (!Soil.IsFarmland(_world.GetBlock(field))) return;
         Soak(field, step / CanSeconds);
-        foreach (var (x, z) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)]) Soak(field.Offset(x, 0, z), step / CanSeconds / 3);
+        foreach (var (x, z) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+        {
+            Soak(field.Offset(x, 0, z), step / CanSeconds * beside);
+            if (corner > 0) Soak(field.Offset(x - z, 0, z + x), step / CanSeconds * corner); // um eine Ecke weiter
+        }
     }
 
     private void Soak(BlockPos field, double share)

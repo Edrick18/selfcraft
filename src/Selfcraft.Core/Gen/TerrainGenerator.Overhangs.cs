@@ -348,7 +348,7 @@ public sealed partial class TerrainGenerator
                 set(x, y, z, turf ? body.Turf : earth ? Soil.Dirt(Soil.Tier(body.Turf)) : rocks.At(y, out _));
             }
             for (int y = System.Math.Max(h, 0) + 1; y < lowest && y <= h + 3; y++)
-                set(x, y, z, y == h + 1 && y + 1 < lowest && Hashing.Unit(Seed + 9802, x, 0, z) < 0.07 && FinishedGroundAt(x, z) is { Flooded: false } ? Rocks.LooseOf(rocks.At(h, out _)) : (ushort)0);
+                set(x, y, z, y == h + 1 && y + 1 < lowest && Hashing.Unit(Seed + 9802, x, 0, z) < 0.07 && FinishedGroundAt(x, z) is { Flooded: false } ? LooseFrom(ref rocks, x, z, h, h - UnderSoil) : (ushort)0); // wie überall das Gestein unter dem Boden, nicht das des Dachs
         }
     }
 

@@ -18,8 +18,8 @@ Am Pfosten zieht der obere Hebel sie zum nächsten Halt hinauf, der untere hinab
 	On the post, the upper lever takes it up to the next stop, the lower one down. The lever can also be thrown during the ride.
 am Waldrand und auf Lichtungen in kühler, feuchter Gegend
 	at the forest edge and in clearings in cool, damp country
-An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C)
-	On trunks and in the leaves of damp, warm forests (15 °C and up)
+An Stämmen und im Laub feuchter, warmer Wälder (ab 15 °C), in milden Gegenden unter Felskanten
+	On trunks and in the leaves of damp, warm forests (15 °C and up), in mild country below the rims of cliffs
 Ans Ufer setzen, dort treibt er erst aus; geschnitten gibt er Halme zum Flechten und wächst nach. Mit dem Messer im Herstellraster zerteilt gibt er eine Papyruswurzel zum Garen
 	Plant it on a bank, where it has to sprout first; cut, it gives reeds for weaving and grows back. Cut up with a knife in the crafting grid it gives a papyrus root for cooking
 Antrieb

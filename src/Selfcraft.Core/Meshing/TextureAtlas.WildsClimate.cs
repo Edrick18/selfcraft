@@ -34,7 +34,7 @@ public static partial class TextureAtlas
             case ClimateTile.SnowyIceTop:
             {
                 // Schnee in Wehen auf dem Eis, dazwischen schaut es blau durch
-                double edge = System.Math.Clamp((Fbm(seed + 9, px, py, 16) + 0.55) / 0.45, 0.68, 1);
+                double edge = System.Math.Clamp((Fbm(seed + 9, px, py, 16) + 0.55) / 0.45, 0.45, 1);
                 var snow = FirnHi(seed + 1, px, py, 0);
                 var ice = IceHi(seed, px, py);
                 return Rgb(ice.R + (snow.R - ice.R) * edge, ice.G + (snow.G - ice.G) * edge, ice.B + (snow.B - ice.B) * edge);
@@ -124,7 +124,7 @@ public static partial class TextureAtlas
     private static Texel IceHi(int seed, double x, double y)
     {
         double deep = Fbm(seed, x, y, 16);
-        double r = 118 + deep * 26, g = 162 + deep * 22, b = 190 + deep * 14;
+        double r = 76 + deep * 24, g = 102 + deep * 22, b = 110 + deep * 18; // 0.44: dunkles Eis, unter dem das Wasser steht (vorher grell hellblau: 118 | 162 | 190)
         double wx = x + Fbm(seed + 3, x, y, 16) * 5, wy = y + Fbm(seed + 4, x, y, 16) * 5;
         var (d1, d2, id, _, _) = Cells(seed + 5, wx, wy, 16);
         double gap = d2 - d1;
@@ -143,7 +143,7 @@ public static partial class TextureAtlas
     {
         double t = y / TileSize, streak = Value(seed, x, y * 0.25, 4) * 8 + Fbm(seed + 1, x, y, 16) * 12;
         double crack = System.Math.Abs(x - 9 - Value(seed + 2, 0, y, 8) * 5) < 0.6 && y > 6 && y < 27 ? 40 : 0;
-        return Rgb(178 - t * 70 + streak + crack, 208 - t * 50 + streak + crack * 0.8, 224 - t * 36 + streak * 0.7 + crack * 0.5);
+        return Rgb(140 - t * 62 + streak + crack, 172 - t * 58 + streak + crack * 0.8, 182 - t * 56 + streak * 0.7 + crack * 0.5);
     }
 
     // ---------------- Böden ----------------
@@ -211,12 +211,12 @@ public static partial class TextureAtlas
     {
         double wx = x + Fbm(seed + 8, x, y, 8) * 2.5, wy = y + Fbm(seed + 9, x, y, 8) * 2.5;
         var (d1, d2, id, cx, cy) = Cells(seed, wx, wy, 4);
-        double fuzz = (Hashing.Unit(seed, (int)x, (int)y, 6) - 0.5) * 24;
+        double fuzz = (Hashing.Unit(seed, (int)x, (int)y, 6) - 0.5) * 15; // ruhig, sonst läge über dem Land ein Tarnmuster
         double kind = Hashing.Unit(seed, id, 0, 2);
         // Lücken nur, wo ein Ballen fehlt: rundum gezogene Fugen sähen wie Pflaster aus
-        if (kind > 0.86 || d2 - d1 < 0.5 && kind > 0.55) return Rgb(134 + fuzz, 126 + fuzz, 98 + fuzz * 0.8);
-        double light = ((cx - wx) + (cy - wy)) * 3 + fuzz + Fbm(seed + 11, x, y, 16) * 12;
-        return kind < 0.6 ? Rgb(168 + light, 168 + light, 138 + light) : Rgb(148 + light, 146 + light, 106 + light * 0.9);
+        if (kind > 0.86 || d2 - d1 < 0.5 && kind > 0.55) return Rgb(146 + fuzz, 140 + fuzz, 108 + fuzz * 0.8);
+        double light = ((cx - wx) + (cy - wy)) * 2 + fuzz + Fbm(seed + 11, x, y, 16) * 9;
+        return kind < 0.6 ? Rgb(163 + light, 162 + light, 131 + light) : Rgb(152 + light, 150 + light, 112 + light * 0.9);
     }
 
     /// <summary>Dürrer Grasboden: gezeichnet wie die Grasnarbe, aber strohgelb mit letzten olivgrünen Halmen und Erde, die durchscheint.</summary>

@@ -181,6 +181,7 @@ public static class Turning
     {
         for (int v = 0; v + 3 < m.VertexCount; v += 4)
         {
+            int tile = WallPanels.Plain((int)m.Layers[v]); // welcher Ausschnitt des Wandbilds zu sehen ist, hängt am Ort, nicht an der Richtung
             Span<float> low = [float.MaxValue, float.MaxValue, float.MaxValue], high = [float.MinValue, float.MinValue, float.MinValue];
             for (int c = 0; c < 4; c++)
             for (int a = 0; a < 3; a++)
@@ -189,7 +190,7 @@ public static class Turning
                 low[a] = MathF.Min(low[a], p);
                 high[a] = MathF.Max(high[a], p);
             }
-            faces.Add(new Face((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2, high[0] - low[0], high[1] - low[1], high[2] - low[2], (int)m.Layers[v]));
+            faces.Add(new Face((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2, high[0] - low[0], high[1] - low[1], high[2] - low[2], tile));
         }
     }
 
