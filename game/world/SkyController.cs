@@ -129,6 +129,7 @@ public partial class SkyController : Node
     public override void _Ready()
     {
         _sky = new ShaderMaterial { Shader = new Shader { Code = SkyShader.Code } };
+        ReadyStars(); // SkyController.Stars.cs
         float far = ViewDistance * Selfcraft.Core.World.WorldConstants.ChunkSize;
         _env = new Godot.Environment
         {
@@ -250,6 +251,7 @@ public partial class SkyController : Node
         float mist = Underwater ? 0 : Mathf.Clamp(Haze, 0, 1);
         horizon = horizon.Lerp(Washed(horizon, 0.7f, 1).Lerp(MistDay * (0.025f + 0.8f * day), 0.55f), mist * (1 - 0.35f * glow));
         glow *= 1 - Math.Max(oc * 0.8f, mist * 0.7f);
+        Sandy(ref top, ref horizon, ref glow, ref mist, day); // SkyController.Dust.cs
         var cloudLit = CloudNight.Lerp(CloudDay, day).Lerp(glowColor * 1.15f, glow * 0.65f) * (1 - 0.42f * oc);
         var cloudShade = (cloudLit * 0.52f + top * 0.4f) * (1 - 0.35f * oc);
         if (Flash > 0)
@@ -287,7 +289,7 @@ public partial class SkyController : Node
         Veil = new RainVeil(rain, Washed(horizon.Lerp(cloudLit, 0.35f), 0.25f, 0.56f), rain * 0.85f, (cloudLit * 0.82f).Lerp(rain, 0.72f), horizon, cloudLit * 0.86f, day > 0.02f ? toSun : toMoon);
         // Teil 4: Wind weht wie die Wolken ziehen; von fast still bis Sturm (Stärke 1,9) so weit wie früher zwischen klarem Himmel und Regen
         BlockMaterials.SetWind(0.03f + 0.072f * (float)Wind.Strength, new Vector2((float)Wind.Toward.X, (float)Wind.Toward.Z), _sway);
-        _sky.Put("star_angle", (float)((calendar.HourOfDay / 24 + calendar.YearFraction) * Math.PI * 2));
+        StepStars(calendar, 1 - day); // SkyController.Stars.cs
 
         // Dunst in der Ferne in der Farbe des Horizonts; Morgennebel in Tälern und über dem Wasser
         float far = ViewDistance * Selfcraft.Core.World.WorldConstants.ChunkSize;
@@ -298,7 +300,7 @@ public partial class SkyController : Node
         float thick = Precipitation * (0.55f + 0.2f * SnowShare);
         float fogBegin = far * (0.6f - 0.5f * thick), fogEnd = far * (0.95f - 0.6f * thick);
         bool wide = FarSight > far;
-        if (mist > 0 && !wide) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist);
+        if (mist > 0 && !wide) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist, NearSight);
         if (wide)
         {
             // Mit Fernland ist im Trockenen erst am Horizont Schluss. Regen und Schnee rücken von dort im Verhältnis heran, nicht um feste Blöcke: Aus 4096
@@ -306,7 +308,7 @@ public partial class SkyController : Node
             float inner = fogBegin / fogEnd * 0.9f;
             fogEnd = MathF.Pow(FarSight * 0.95f, 1 - thick) * MathF.Pow(fogEnd, thick);
             fogBegin = fogEnd * inner;
-            if (mist > 0) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist);
+            if (mist > 0) (fogBegin, fogEnd) = Misty(fogBegin, fogEnd, mist, NearSight);
         }
         SightEnd = wide || mist > 0 ? fogEnd / 0.95f : far;
         BlockMaterials.SetFarSight(wide ? SightEnd : 0, Mathf.Lerp(AirShare, 1, Math.Min(Math.Max(Precipitation / 0.15f, mist / 0.12f), 1))); // sobald es richtig regnet oder schneit, volle Trübung
@@ -319,7 +321,7 @@ public partial class SkyController : Node
         _env.FogSunScatter = Underwater ? 0 : (0.25f + GlowScatter * glow) * day * (1 - 0.8f * oc) * (1 - 0.7f * mist);
         BlockMaterials.SetUnderwater(Underwater, murk, Math.Max(1, Water.Sight), Water.Top);
         BlockMaterials.SetWaterSky(top, horizon, glowColor, glow, toSun, sunColor, day * Mathf.SmoothStep(-0.02f, 0.05f, e) * _glint);
-        var mistColor = horizon.Lerp(MistDay * (0.15f + 0.85f * day), 0.55f);
+        var mistColor = horizon.Lerp(MistDay.Lerp(SandDay, SandHere) * (0.15f + 0.85f * day), 0.55f);
         // Teil 18: Luftperspektive zwischen Horizont und Himmel, etwas blauer; Taldunst bis 9 über dem Meer
         var aerialColor = horizon.Lerp(top, 0.3f) * new Color(0.95f, 0.98f, 1.04f);
         BlockMaterials.SetFog(horizon, fogBegin, fogEnd, Selfcraft.Core.World.WorldConstants.SeaLevel + MistAboveSea, SkyCycle.Mist(calendar.TotalDays), mistColor,
@@ -361,9 +363,9 @@ public partial class SkyController : Node
     }
 
     /// <summary>Dunst und Nebel rücken das Sichtende heran, im Verhältnis und nicht um feste Blöcke; je dichter, desto näher beginnt er schon.</summary>
-    private static (float Begin, float End) Misty(float begin, float end, float mist)
+    private static (float Begin, float End) Misty(float begin, float end, float mist, float nearest)
     {
-        float near = MathF.Pow(mist, 0.8f), sight = MathF.Pow(end, 1 - near) * MathF.Pow(Math.Min(end, FogSight), near);
+        float near = MathF.Pow(mist, 0.8f), sight = MathF.Pow(end, 1 - near) * MathF.Pow(Math.Min(end, nearest), near);
         return (sight * Mathf.Lerp(begin / end, 0.03f, Math.Min(1, mist * 1.6f)), sight);
     }
 

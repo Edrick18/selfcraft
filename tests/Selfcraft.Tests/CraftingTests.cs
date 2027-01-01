@@ -59,6 +59,7 @@ public static class CraftingTests
             Selfcraft.Core.Content.Trade.TradeIds.Coin, // alte Münzen liegen in alten Truhen und im Pfannensand
             .. Enumerable.Range(0, Corroded.Count).Select(Corroded.Block), // verrostete Metallblöcke stecken in Ruinenmauern
             .. Clutter.Items, // Ruinen-Zierat steht in Ruinen
+            Selfcraft.Core.Content.SkyIds.Lugworm, // die Ebbe legt seine Häufchen frei
             BlockIds.OldHay, .. Enumerable.Range(0, Nature.Carcasses.Length).Select(k => Nature.Carcass(k))]; // ebenso altes Heu und trockene Kadaver
         var wrong = new List<string>();
         int found = 0;

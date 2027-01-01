@@ -115,6 +115,8 @@ public static class HandFed
                 return Churning.Line(Churning.View(shown));
             case ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine: // Paket Wool
                 return Content.Wool.WoolWorks.Line(block, Content.Wool.WoolWorks.View(shown));
+            case Content.StudioIds.WorksKind or Content.StudioIds.WallKind: // Paket Writing
+                return Content.StudioWorks.Line(block, Content.StudioWorks.View(shown));
             case ContainerKind.Bellows:
                 return Blowing.Line(block, Blowing.View(shown).Strokes);
             default:

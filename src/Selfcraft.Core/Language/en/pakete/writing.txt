@@ -3,89 +3,502 @@ Abgeschrieben von {0}
 	Copied by {0!}
 Abschreiben
 	Copy out
+Abzug eines Negativs oder aus der Sofortbildkamera; zum Ansehen, Rahmen, Anheften und Einkleben
+	Print of a negative, or from the instant camera; for viewing, framing, pinning up and gluing into an album
+Acht Pergament mit Ei und Silbersalz bestrichen
+	Eight sheets of parchment coated with egg and silver salt
+Acht Pergament zu zwei großen Bogen verleimt
+	Eight sheets of parchment glued into two large sheets
+albums
+	=
+Alles stehen lassen
+	Leave everything standing
+Am Dunkelkammertisch muss es dunkel sein: kein Tageslicht, keine Fackel. Die rote Lampe des Tischs schadet nicht. Jeder Gang braucht einen Teil Entwickler und einen Teil Fixiersalz.
+	It must be dark at the darkroom table: no daylight, no torch. The red lamp of the table does no harm. Every step uses one part developer and one part fixer.
+An der Spindelpresse mit leerer Hand gedrückt halten: Farbe auftragen, Karren einfahren, zudrehen, Blatt abheben.
+	At the screw press, hold with an empty hand: ink up, run the bed in, screw down, lift off the sheet.
+Angeheftetes Blatt
+	Pinned sheet
+Angeheftetes Plakat
+	Pinned poster
+Anschlag
+	Placard
+ansehen, mit Umschalt anheften
+	look at it, pin it up with shift
+Auf Pergament gedruckt, von Holzschnitt, Landkarte oder Foto
+	Printed on parchment from a woodcut, a map or a photo
+# {0} head.Author, {1} day
+Aufgenommen von {0}, Tag {1}
+	Taken by {0!}, day {1}
+Aufhängen
+	Hanging it up
+aufschlagen
+	open
 Aus Brettern und Flachszwirn; damit schöpft man aus vier Leinenbrei ein Pergament, es hält 200 Mal
 	Boards and flax twine; with it four linen pulp make one sheet of parchment, it lasts 200 times
+# {0} size
+Aus Brettern; {0}
+	Made of boards; {0}
+Aus der Plattenkamera. Am Tisch in der Dunkelkammer wird daraus ein Negativ
+	From the plate camera. At the table in the darkroom it becomes a negative
+# {0} size
+Aus Eisenblech; {0}
+	Made of sheet iron; {0}
 author
 	=
 Beim Lesen überträgt „Abschreiben“ die aufgeschlagene Seite auf ein leeres Pergament im Gepäck; dafür braucht es das Schreibzeug in der Nebenhand. Die Abschrift nennt den Verfasser und wer sie angefertigt hat.
 	While reading, “Copy out” transfers the open page to a blank parchment in your pack; this needs ink and quill in the off hand. The copy names the author and who made it.
+Belichtete Platte
+	Exposed plate
+Belichtete Platte, Entwickler und Fixiersalz auflegen, dann mit leerer Hand gedrückt halten: Im Bad erscheint das Negativ.
+	Put down the exposed plate, developer and fixer, then hold with an empty hand: the negative appears in the bath.
 Beschrieben
 	Written on
+Beschriften
+	Write title
+Bild an der Wand
+	Picture on the wall
+Bild austauschen
+	swap the picture
+Bild beschädigt
+	damaged picture
+Bild einrahmen
+	frame the picture
+Bild mit falscher Länge
+	picture of the wrong length
+Bleilettern
+	Lead type
 books
 	=
+Breite des Schnitts
+	Width of the cut
 Buch
 	Book
 Buch oder Pergament in die Hand, Tinte und Feder in die Nebenhand, dann Rechtsklick.
 	Book or parchment in the hand, ink and quill in the off hand, then right-click.
+Danach die belichtete Platte mit leerer Hand herausnehmen.
+	Then take out the exposed plate with an empty hand.
+Darauf ist nichts mehr zu erkennen.
+	Nothing can be made out on it any more.
+Das Album ist voll.
+	The album is full.
+Das Bild ist verblasst.
+	The picture has faded.
+Das Bild kommt gleich.
+	The picture is on its way.
+Das gehört hier nicht hinein.
+	That does not belong in here.
+Das nimmt der Tisch nicht an.
+	The table does not take that.
+Das nimmt die Kamera nicht an.
+	The camera does not take that.
+Das nimmt die Presse nicht an.
+	The press does not take that.
+Dazu Druckfarbe; auch von einer Landkarte, in der Schnellpresse auch von einem Foto
+	With printing ink; also from a map, and in the rapid press from a photo too
+Dazu ein signierter Text und Druckfarbe
+	With a signed text and printing ink
+Den letzten Schritt zurücknehmen
+	Take back the last step
+# {0} shape.Wide, {1} shape.High
+Der Rahmen braucht eine feste Wand, {0} breit und {1} hoch frei.
+	The frame needs a solid wall, free for {0} across and {1} up.
+Der Rahmen braucht eine feste Wand.
+	The frame needs a solid wall.
 Der Wegweiser braucht über sich Platz.
 	The signpost needs room above it.
+Die erste Seite eines signierten Textes, auf Pergament gedruckt
+	The first page of a signed text, printed on parchment
+Die Kamera steht auf drei Beinen und braucht zwei Blöcke Höhe. Ihr Objektiv zeigt von dir weg.
+	The camera stands on three legs and needs two blocks of height. Its lens points away from you.
+Die Maus schwenkt die Kamera ein Stück, das Mausrad holt heran. Linksklick löst aus, Rechtsklick geht zurück.
+	The mouse swivels the camera a little, the wheel zooms in. Left-click takes the picture, right-click goes back.
+Die Plattenkamera
+	The plate camera
+# {0} StudioWorks.RapidPace:0
+Die Schnellpresse läuft an einer Welle durch ihren Fuß. Sie druckt, solange Papier und Farbe da sind, und ist bei voller Kraft {0}-mal so schnell.
+	The rapid press runs on a shaft through its base. It prints as long as there is paper and ink, and at full power it is {0} times as fast.
+Die Sofortbildkamera
+	The instant camera
+Diese Platte ist schon belichtet.
+	This plate has already been exposed.
+Dieses Bild hat schon einen Titel.
+	This picture already has a title.
+Dieses Papier passt nicht zur Vorlage.
+	This paper does not suit the original.
 Doch nicht
 	Not yet
+drei Blöcke breit und zwei hoch, auch für Plakate
+	three blocks wide and two high, for posters too
+Druck
+	Print
+Drucken
+	Printing
+drucken (halten)
+	print (hold)
+Druckfarbe
+	Printing ink
+# {0} StudioWorks.RapidPace:0
+Druckt an der Welle, bis zu {0}-mal so schnell wie von Hand. Trichter und Greifer legen Papier und Farbe nach
+	Prints on a shaft, up to {0} times as fast as by hand. Hoppers and grabbers refill paper and ink
+Druckt von Hand: Vorlage, Papier und Farbe einlegen, dann mit leerer Hand gedrückt halten
+	Prints by hand: put in the original, paper and ink, then hold with an empty hand
+Du hast schon so viele Bilder aufgenommen, wie in diese Welt passen.
+	You have already taken as many pictures as this world allows you.
+Dunkelkammertisch
+	Darkroom table
+durch den Sucher sehen
+	look through the viewfinder
+Durch den Sucher sehen und auslösen
+	Look through the viewfinder and take the picture
+Eichenrinde und Pottasche; holt das Bild aus Platte und Papier
+	Oak bark and potash; brings the picture out of plate and paper
+Ein Anschlag passt in keinen Rahmen, er wird angeheftet.
+	A placard fits no frame, it is pinned up.
+Ein Bild, groß auf einen Plakatbogen gedruckt; drei Blöcke breit, zwei hoch
+	A picture printed large on a poster sheet; three blocks wide, two high
 Ein Brett über zwei Stöcken; mit Umschalt und einem Pigment in der Hand bekommt er Bretter mit Text in bis zu acht Richtungen
 	A board over two sticks; with shift and a pigment in hand it gets boards with text in up to eight directions
+Ein Buch druckt man in leere Bücher.
+	A book is printed into blank books.
+Ein Film reicht für zehn Bilder
+	One film is enough for ten pictures
+Ein Foto aus dem Gepäck auf das Holz zeichnen; noch einmal nimmt das nächste
+	Draw a photo from your pack onto the wood; again takes the next one
+Ein Foto zeigt, was beim Auslösen wirklich im Sucher stand: die Landschaft, das Haus, wer davor steht. Jedes Bild gehört zur Welt, alle Mitspieler sehen es.
+	A photo shows what really was in the viewfinder when you took it: the landscape, the house, whoever stands in front. Every picture belongs to the world, and all players see it.
 Ein Pergament fasst zwei Seiten, ein Buch 90. Oben steht der Titel, so heißt das Stück dann.
 	A sheet of parchment holds two pages, a book 90. The title goes at the top and becomes the name of the piece.
+# {0} size.Wide, {1} size.High
+Ein Plakat braucht eine feste Wand, {0} breit und {1} hoch frei.
+	A poster needs a solid wall, free for {0} across and {1} up.
+Ein Plakat braucht einen großen Rahmen.
+	A poster needs a large frame.
+Ein Text, groß auf einen Plakatbogen gedruckt; zwei Blöcke breit, drei hoch
+	A text printed large on a poster sheet; two blocks wide, three high
+# {0} StudioWorks.SheetsPerInk
+Ein Topf Farbe reicht für {0} Blatt; ein Plakat zählt doppelt, ein Buch vierfach. Jeder Druck hat eine Farbe.
+	One pot of ink is enough for {0} sheets; a poster counts double, a book four times. Every print has one colour.
 Ein Wegweiser braucht festen Boden und über sich Platz. Mit Holzkohle oder einem Farbpulver in der Hand und Umschalt öffnet Rechtsklick seine Beschriftung: Jede der acht Richtungen mit Text bekommt ein Brett, in der Farbe des Pigments. Meist bleibt es dabei in der Hand.
 	A signpost needs firm ground and room above it. With charcoal or a dye powder in hand, shift and right-click opens its lettering: every one of the eight directions with text gets a board, in the colour of the pigment. Mostly the pigment stays in your hand.
+Eine Landkarte zeichnet man auf leeres Pergament in der Hand.
+	A map is drawn on blank parchment in the hand.
+Eine Platte
+	One plate
+Eine Presse macht aus einer Vorlage viele gleiche Blätter. Sie braucht Druckfarbe, für Texte auch Bleilettern; beides legt man mit Rechtsklick ein.
+	A press turns one original into many identical sheets. It needs printing ink, and lead type for texts; both go in with right-click.
+einen Block groß
+	one block in size
+entwickeln
+	develop
+entwickeln (halten)
+	develop (hold)
+Entwickelte Platte, hell und dunkel vertauscht. Davon macht der Vergrößerer beliebig viele Abzüge
+	Developed plate, light and dark reversed. The enlarger makes any number of prints from it
+Entwickler
+	Developer
+# {0} v.Ink.Count * SheetsPerInk + v.InkLeft
+Farbe für {0} Blatt
+	Ink for {0} sheets
+# {0} World.Dyes.Noun((World.Dye)(s.Hue - 1))
+Farbe: {0}
+	Colour: {0}
+Fertig schneiden
+	Finish cutting
+Film einlegen
+	load film
+# {0} s.Extra
+Film für {0} Bilder
+	Film for {0} pictures
+Firnis
+	Varnish
+# {0} StudioWorks.SheetsPerInk
+Firnis und Farbpulver. Ein Topf reicht für {0} Blatt
+	Varnish and dye powder. One pot is enough for {0} sheets
+Fixiersalz
+	Fixer
+Flugblatt
+	Leaflet
+Foto
+	Photo
+Foto (nur Schnellpresse)|Druck|Plakat
+	Photo (rapid press only)|Print|Poster
+Foto übertragen
+	Trace photo
+Fotoalbum
+	Photo album
+Fotografieren
+	Photography
+fotografieren
+	take photos
+Fotopapier
+	Photo paper
+Fotopapier dazu und weiter gedrückt halten: Jedes Blatt wird ein Foto und trocknet an der Leine.
+	Add photo paper and keep holding: each sheet becomes a photo and dries on the line.
+Fotoplatte
+	Photographic plate
+Fotoplatte in die Hand und Rechtsklick legt sie ein. Mit leerer Hand siehst du durch den Sucher.
+	Right-click with a photographic plate in hand loads it. With an empty hand you look through the viewfinder.
+Für einen Text fehlen Bleilettern.
+	A text needs lead type.
 Gebrannte Schale, Feder und schwarzes Farbpulver; in der Nebenhand schreibt man damit, es verbraucht sich nicht
 	Fired bowl, feather and black dye powder; you write with it from the off hand, it does not get used up
 Geschabte Haut mit der Schere zuschneiden oder vier Leinenbrei durch das Sieb schöpfen; mit Schreibzeug in der Nebenhand beschreibbar (zwei Seiten)
 	Cut a scraped hide with shears or draw four linen pulp through the sieve; can be written on with ink and quill in the off hand (two pages)
+# {0} head.Author, {1} day
+Geschnitten von {0}, Tag {1}
+	Cut by {0!}, day {1}
+Geschnittener Holzstock; was stehen blieb, druckt
+	Cut woodblock; what was left standing prints
 # {0} view.Author
 Geschrieben von {0}
 	Written by {0!}
+Gesetzt wird nur, was signiert ist.
+	Only what is signed gets typeset.
+# {0} head.Author, {1} day
+Gezeichnet von {0}, Tag {1}
+	Drawn by {0!}, day {1}
+Goldrahmen
+	Gold frame
+Harz in Leinöl, einen halben Tag im Fass; mit Farbpulver wird daraus Druckfarbe
+	Resin in linseed oil, half a day in the barrel; with dye powder it becomes printing ink
+Herausnehmen
+	Take out
+Hier fehlen leere Bücher.
+	Blank books are missing here.
+Hier fehlt Druckfarbe.
+	Printing ink is missing here.
+Hier fehlt eine belichtete Platte oder ein Negativ.
+	An exposed plate or a negative is missing here.
+Hier fehlt eine Vorlage.
+	An original is missing here.
+Hier fehlt Entwickler.
+	Developer is missing here.
+Hier fehlt Fixiersalz.
+	Fixer is missing here.
+Hier fehlt Fotopapier.
+	Photo paper is missing here.
+Hier fehlt Papier.
+	Paper is missing here.
+Hier ist es zu hell, die Platte liefe schwarz an.
+	It is too bright here, the plate would turn black.
+Hier ist kein Platz.
+	There is no room here.
+Holzrahmen
+	Wooden frame
+# {0} size
+Holzrahmen, mit Gold belegt; {0}
+	Wooden frame covered with gold; {0}
+Holzschnitt
+	Woodcut
+Holzschnitt, Landkarte|Druck|Plakat
+	Woodcut, map|Print|Poster
+Holzstock
+	Woodblock
+Holzstock schneiden
+	Cut a woodblock
 id
 	=
+# {0} StudioWorks.EnlargeSeconds:0
+Im Dunkeln, dazu Entwickler und Fixiersalz; {0} Sekunden
+	In the dark, with developer and fixer; {0} seconds
+# {0} StudioWorks.DevelopSeconds:0
+Im Dunkeln, dazu Fixiersalz; {0} Sekunden
+	In the dark, with fixer; {0} seconds
 Im Fass: Flachsfasern, Flachszwirn oder ein Leinenverband einen Tag in Wasser
 	In the barrel: flax fibres, flax twine or a linen bandage soaked in water for a day
+Im Fenster der Karte; die Tinte in der Nebenhand
+	In the map window; the ink in the off hand
+# {0} PictureStore.AlbumPages
+Im Fotoalbum ist Platz für {0} Bilder.
+	The photo album has room for {0} pictures.
+Im Kartenfenster auf ein leeres Pergament gezeichnet, mit Tinte und Feder in der Nebenhand
+	Drawn on a blank parchment in the map window, with ink and quill in the off hand
+In der Dunkelkammer
+	In the darkroom
+In der Kamera ist kein Film.
+	There is no film in the camera.
+In der Kamera steckt keine Platte.
+	There is no plate in the camera.
+In dieser Welt passt kein weiteres Album mehr.
+	This world cannot hold any more albums.
+In dieser Welt passt kein weiteres Bild mehr.
+	This world cannot hold any more pictures.
 In dieser Welt passt kein weiteres Schriftstück mehr.
 	This world cannot hold any more writings.
 In dieser Welt stehen schon zu viele beschriftete Wegweiser.
 	This world already has too many lettered signposts.
+Ins Album kleben
+	Glue into the album
+Kamera aus Holz und Messing mit Balgen, auf drei Beinen. Nimmt eine Platte auf, das Bild wird braun
+	Camera of wood and brass with bellows, on three legs. Takes one plate, the picture turns out brown
+kein Bild
+	not a picture
+Kein Film
+	No film
+Kein Film: Auslösen legt neuen ein.
+	No film: the shutter loads a new one.
+Keine losen Bilder im Gepäck.
+	No loose pictures in your pack.
+Keine Platte eingelegt
+	No plate loaded
+Landkarte
+	Drawn map
+# {0} PictureStore.AlbumPages
+Leder, Zwirn und acht Pergament; fasst {0} Bilder
+	Leather, twine and eight sheets of parchment; holds {0} pictures
 Leinenbrei
 	Linen pulp
+Links schneiden, rechts stehen lassen. Dunkles druckt.
+	Left cuts, right leaves standing. Dark prints.
+Maus schwenkt, Mausrad holt heran, Linksklick löst aus, Rechtsklick geht zurück.
+	Mouse turns, wheel zooms in, left-click takes the picture, right-click goes back.
+Mehr Fertiges passt nicht hinein.
+	No room for more finished pieces.
+Metallrahmen
+	Metal frame
+Mit dem Meißel aus zwei Bleibarren geschnitten, dazu ein Brett als Kasten; nutzt sich nicht ab
+	Cut from two lead ingots with a chisel, with a board for the case; does not wear out
+Mit einem Holzstock in der Hand und Messer oder Meißel im Gepäck öffnet Rechtsklick das Schnittbild. Was stehen bleibt, druckt; das Spiel zeigt es gleich richtig herum. Ein Foto im Gepäck lässt sich als Vorlage übertragen.
+	With a woodblock in hand and a knife or chisel in your pack, right-click opens the cutting window. What is left standing prints; the game shows it the right way round at once. A photo in your pack can be traced as a model.
+Mit leerem Pergament in der Hand und dem Schreibzeug in der Nebenhand zeichnet ein Knopf im Kartenfenster den sichtbaren Ausschnitt ab.
+	With blank parchment in the hand and ink and quill in the off hand, a button in the map window draws the section you see.
+Mit Messer oder Meißel im Gepäck
+	With a knife or chisel in your pack
 Mit Umschalt an einem Wegweiser: seine Bretter beschriften (selten geht dabei ein Stück verloren)
 	With shift on a signpost: letter its boards (now and then a piece gets used up)
 Mit Umschalt an einem Wegweiser: seine Bretter in dieser Farbe beschriften (selten geht dabei etwas verloren)
 	With shift on a signpost: letter its boards in this colour (now and then some gets used up)
+Mit Umschalt und leerer Hand nimmt man Vorlage, Papier und Farbe wieder heraus.
+	With shift and an empty hand you take out the original, paper and ink again.
 Nach dem Signieren lässt sich nichts mehr ändern.
 	After signing nothing can be changed.
+Negativ
+	Negative
+Negativ herausnehmen
+	take out the negative
+Neu beginnen
+	Start over
+Noch leer
+	Still empty
+# {0} left
+Noch {0} Bilder
+	{0} pictures left
 Ohne Schreibzeug öffnet Rechtsklick das Geschriebene zum Lesen.
 	Without ink and quill, right-click opens the writing for reading.
 Pergament
 	Parchment
+Plakat
+	Poster
+Plakatbogen
+	Poster sheet
+Platte herausnehmen
+	take out the plate
+Plattenkamera
+	Plate camera
+Rechtsklick auf einen Rahmen setzt es ein, mit Umschalt und leerer Hand kommt es wieder heraus.
+	Right-click on a frame puts it in; with shift and an empty hand it comes out again.
+Rechtsklick hält ein Bild groß vor Augen. Mit Tinte und Feder in der Nebenhand bekommt es einen Titel.
+	Right-click holds a picture up close. With ink and quill in the off hand it gets a title.
+Rechtsklick mit leerer Hand nimmt Fertiges ab, mit Umschalt auch alles andere.
+	Right-click with an empty hand takes finished pieces, with shift everything else as well.
+Schnellpresse
+	Rapid press
 Schreiben
 	Writing
 Schreiben und signieren
 	Writing and signing
 Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.
 	Writings: a save file cannot be read, so nothing is freed.
+Schwefelpulver, Pottasche und Salz; danach schadet dem Bild kein Licht mehr
+	Sulphur powder, potash and salt; after that no light harms the picture any more
 # {0} at + 1, {1} _pages.Count
 Seite {0} / {1}
 	Page {0} / {1}
+# {0} StudioIds.FilmShots
+Sie passt in die Hand: Ein Film reicht für {0} farbige Bilder, sie kommen gleich ins Gepäck. Ist er leer, nimmt Rechtsklick den nächsten aus dem Gepäck.
+	It fits in the hand: one film is enough for {0} colour pictures, which go straight into your pack. When it is empty, right-click takes the next one from your pack.
 Signieren
 	Sign
 Signieren macht es fest: Danach ändert niemand mehr ein Wort, und das Stück nennt seinen Verfasser.
 	Signing makes it final: nobody changes a word afterwards, and the piece names its author.
+Signierter Text|Flugblatt (erste Seite)|Anschlag
+	Signed text|Leaflet (first page)|Placard
+Signiertes Buch|in leere Bücher: ein Exemplar|nicht möglich
+	Signed book|into blank books: one copy|not possible
+Silberbrocken im Fass in Schwefelsäure lösen, sechs Stunden. Es macht Platten und Papier lichtempfindlich
+	Dissolve silver nuggets in sulphuric acid in the barrel, six hours. It makes plates and paper sensitive to light
+Silbersalz
+	Silver salt
+Sofortbildfilm
+	Instant film
+Sofortbildkamera
+	Instant camera
 Speichern behält alles, man kann später weiterschreiben.
 	Saving keeps everything; you can write on later.
+Spindelpresse
+	Screw press
+Stahlblech, Linse, Platine, Gummi, Messingblech und Schrauben; nimmt auf, was im Sucher steht, und gibt das Bild gleich heraus
+	Sheet steel, lens, circuit board, rubber, sheet brass and screws; takes what is in the viewfinder and hands you the picture at once
+Stehendes und Weggeschnittenes vertauschen
+	Swap what stands and what is cut away
 Tinte und Feder
 	Ink and quill
+Tisch mit zwei Bädern, roter Lampe und Vergrößerer. Gearbeitet wird nur, wo es dunkel ist
+	Table with two baths, a red lamp and an enlarger. Work is only possible where it is dark
 Titel
 	Title
+Umkehren
+	Invert
+Umschalt und Rechtsklick auf eine Wand heftet es dort mit Nägeln an.
+	Shift and right-click on a wall pins it up there with tacks.
+Umschalt und Rechtsklick heftet Blätter und Plakate an eine feste Wand. Ein Plakat braucht drei Blöcke Breite und zwei Höhe, ein Anschlag zwei Breite und drei Höhe.
+	Shift and right-click pins sheets and posters to a solid wall. A poster needs three blocks across and two up, a placard two across and three up.
+vergrößern
+	enlarge
+Vier Glasscheiben mit Silbersalz in Leim begossen; kommt in die Plattenkamera
+	Four glass panes coated with silver salt in glue; goes into the plate camera
+Von Hand und mit Kraft
+	By hand and by power
+# {0} ItemRegistry.Get(v.Work.Id).Name
+Vorlage: {0}
+	Original: {0}
+Vorlage|Auf Pergament|Auf Plakatbogen
+	Original|On parchment|On a poster sheet
+Was man mit Bildern macht
+	What to do with pictures
 Wegweiser
 	Signpost
 Wer etwas festhalten will, braucht Pergament oder ein Buch und dazu Tinte und Feder. Pergament schneidet man aus geschabter Haut zurecht oder schöpft es aus Leinenbrei mit dem Sieb. Den Brei gibt ein Fass mit Wasser nach einem Tag aus Flachsfasern, Zwirn oder einem Verband.
 	To put something in writing you need parchment or a book, plus ink and quill. Parchment is cut from scraped hide or drawn from linen pulp with a sieve. A barrel of water turns flax fibres, twine or a bandage into pulp within a day.
+Zehn Blatt Fotopapier mit Entwickler und Fixiersalz in einer Packung: zehn Bilder
+	Ten sheets of photo paper with developer and fixer in one pack: ten pictures
+zeichnen
+	draw
 Zum Abschreiben braucht es ein leeres Pergament im Gepäck.
 	Copying needs a blank parchment in your pack.
 Zum Abschreiben braucht es Tinte und Feder in der Nebenhand.
 	Copying needs ink and quill in the off hand.
+Zum Beschriften braucht es Tinte und Feder in der Nebenhand.
+	Writing a title needs ink and quill in the off hand.
+Zum Schneiden braucht es ein Messer oder einen Meißel.
+	Cutting needs a knife or a chisel.
+Zum Zeichnen braucht es Tinte und Feder in der Nebenhand.
+	Drawing needs ink and quill in the off hand.
+Zwei Bretter zu einer glatten Platte verleimt. Mit Messer oder Meißel schneidet man ein Bild hinein
+	Two boards glued into one smooth block. With a knife or chisel you cut a picture into it
 Zwei Leder und acht Pergament, mit Farbpulver im Einband gefärbt; mit Schreibzeug in der Nebenhand bis 90 Seiten beschreibbar
 	Two leather and eight parchment, cover dyed with dye powder; with ink and quill in the off hand up to 90 pages
+zwei mal zwei Blöcke
+	two by two blocks
+# {0} faded
+{0} Bilder ohne Gegenstand freigegeben.
+	{0} pictures without an item released.
 # {0} freed
 {0} Schriftstücke ohne Gegenstand freigegeben.
 	Freed {0} writings that no item refers to.
 # {0} Dyes.Adjective(dye)
 {0}es Buch
 	{0} book
+~padrightstick~ schwenkt, ~padleftstick~ holt heran, ~padrt~ löst aus, ~padb~ geht zurück.
+	~padrightstick~ turns, ~padleftstick~ zooms in, ~padrt~ takes the picture, ~padb~ goes back.

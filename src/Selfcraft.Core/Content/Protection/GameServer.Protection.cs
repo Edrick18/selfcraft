@@ -43,7 +43,10 @@ public sealed partial class GameServer
         if (HomeIds.IsCarpet(b)) return Carpets.Group(pos, b).First().Pos;
         if (HouseIds.Is(b)) return HouseIds.Group(pos, b).First().Pos;
         if (GardenIds.IsUpperHalf(b)) return pos.Offset(0, -1, 0); // Paket Garden: Brunnen, Sonnenschirm
+        if (StudioIds.IsWorks(b)) return StudioIds.Main(pos, b); // Paket Writing: Kamera, Presse, Rahmen
+        if (StudioIds.IsFiller(b)) return StudioIds.WallMain(_world.GetBlock, pos, b) ?? pos;
         if (SteelIds.IsTop(b)) return pos.Offset(0, -1, 0); // Paket Steel: Lagerbock, Konverter
+        if (LeisureIds.IsSnowmanTop(b)) return pos.Offset(0, -1, 0); // Paket Leisure: Schneemann
         if (Stainless.IsFreezerRight(b)) return Stainless.FreezerOther(pos, b);
         if (Decor.IsWidePicture(b) && Decor.OtherHalf(pos, b) is var half && Decor.IsWidePicture(_world.GetBlock(half)))
             return (half.X, half.Z).CompareTo((pos.X, pos.Z)) < 0 ? half : pos;

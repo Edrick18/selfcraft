@@ -430,6 +430,8 @@ Aus alten Brettern und Stöcken. Niemand springt hinüber, weder Mensch noch Tie
 	Made of aged planks and sticks. Nobody jumps over it, neither people nor animals
 aus dem Fertigungszentrum
 	from the machining center
+Aus ihm fließt die Milchstraße, sagt man. Ein Bild des Spätsommers.
+	The Milky Way is said to flow out of it. A figure of late summer.
 # {0} 100 * FuelBonus(tier):0
 Aus sechs Schamottesteinen und Mörtel. Gilt überall, wo ein Feuerziegelrost verlangt wird. Haben im Zementationsofen alle Roste mindestens diese Stufe, hält die Kohle {0} % länger, zusätzlich zu dem, was Schamottemauern bringen
 	From six refractory bricks and mortar. Counts wherever a fire brick grating is required. If all gratings of a cementation furnace are at least this tier, the coal lasts {0} % longer, on top of what refractory walls give
@@ -953,6 +955,14 @@ Das Feuer brennt: {0} °C, {1}
 # {0} v.Degrees, {1} v.Hours
 Das Feuer heizt: {0} °C, {1}
 	The fire is heating: {0} °C, {1}
+Das Hufeisen
+	The Horseshoe
+Das Mühlrad
+	The Mill Wheel
+Das Rostauge
+	The Rust Eye
+Das Zeichen der warmen Meere: Steht er senkrecht, zeigt er nach Süden.
+	The sign of the warm seas: when it stands upright, it points south.
 Daunenschlafsack
 	Down sleeping bag
 Deck
@@ -965,14 +975,36 @@ der Acker feucht ist
 	the farmland is moist
 der Acker trocken ist
 	the farmland is dry
+Der Alte
+	The Elder
+Der Amboss
+	The Anvil
+Der Angler
+	The Angler
+Der Anker
+	The Anchor
 Der blaugraue Wels bleibt am Grund und beißt vor allem nachts.
 	This blue-grey catfish stays on the bottom and bites mostly at night.
 Der Boden alter Ruinen, über den lange gelaufen wurde; Gras wächst darauf nicht
 	The floor of old ruins, walked on for ages; grass does not grow on it
+Der Bogen
+	The Bow
 Der Eingang eines alten Bergwerks: eine Rampe führt in einen Stollen mit Holzstützen, verrosteten Schienen und Erzbrocken, am Ende liegt eine Truhe.
 	The entrance to an old mine: a ramp leads into a tunnel with wooden props, rusted rails and ore chunks, and there is a chest at the end.
 Der Fackelhalter braucht eine feste Wand.
 	The torch holder needs a solid wall.
+Der Fuchs
+	The Fox
+Der Hirsch
+	The Stag
+Der Krug
+	The Jug
+Der Pflug
+	The Plow
+Der Ringträger
+	The Ring Bearer
+Der Schlüssel
+	The Key
 Der Steinsarg braucht eine zweite Hälfte daneben.
 	The stone coffin needs a second half next to it.
 Der Trog ist leer
@@ -991,10 +1023,18 @@ Dickhornschaf
 	Bighorn sheep
 Dickhornwidder
 	Bighorn ram
+Die Barke
+	The Barque
+Die Botin
+	The Messenger
 die Eisentür
 	the iron door
+Die Eule
+	The Owl
 Die Fackel braucht festen Boden oder eine feste Wand.
 	The torch needs solid ground or a solid wall.
+Die Laterne
+	The Lantern
 # {0} v.Degrees, {1} v.Hours
 Die Nachhitze backt: {0} °C, {1}
 	Baking in the stored heat: {0} °C, {1}
@@ -1004,6 +1044,10 @@ Die rosarote Verwandte der Niltilapia, ebenfalls in warmen Gewässern.
 	The pinkish-red relative of the Nile tilapia, also found in warm waters.
 Die Ruine eines runden Wachturms aus behauenem Stein: durchgebrochene Holzböden, Leitern, alte Fackelhalter und oben, zwischen den Zinnen, eine Truhe.
 	The ruin of a round watchtower of dressed stone: broken wooden floors, ladders, old torch holders and, at the top between the battlements, a chest.
+Die Schlange
+	The Snake
+Die Sichel
+	The Sickle
 die Uhr zwischen
 	it is between
 Die Welle steht
@@ -1139,6 +1183,8 @@ Ein großer Drückerfisch, der Muscheln und Seeigel knackt.
 	A large triggerfish that cracks shellfish and sea urchins.
 Ein Kalksteinfelsen mit Feuersteinadern, die man mit der Hand abbauen kann, und viel Abschlag am Boden; in der Felshöhle liegt eine Truhe mit Steinwerkzeug.
 	A limestone rock with flint veins that you can mine by hand, and lots of flakes on the ground; in the rock shelter there is a chest with stone tools.
+Ein kleines, gleichmäßiges Viereck mit einem hellen Licht darin, mitten in der Milchstraße.
+	A small, even square with a bright light inside, in the middle of the Milky Way.
 Ein Kreis aufrechter Steine um einen Dolmen mit Altarstein; unter dem Deckstein steht eine reiche Truhe mit Opfergaben.
 	A circle of upright stones around a dolmen with an altar stone; under the capstone stands a rich chest with offerings.
 Ein kräftiger Fisch mit breitem Kopf, der fast alles frisst.
@@ -1314,6 +1360,8 @@ Erzrücken
 	Oreback
 Erztasche
 	Ore bag
+Es dreht sich um den Nagel, den Stern, der nie wandert. Unter ihm liegt Norden.
+	It turns around the Nail, the star that never moves. North lies below it.
 es dunkel ist
 	it is dark
 # {0} Need(job, At(1))
@@ -1593,6 +1641,8 @@ Fächerkoralle, violett
 	Fan coral, purple
 Fächerwürmer
 	Feather duster worms
+Fährt im Herbst den Himmelsäquator entlang, genau im Süden steht ihr Mast.
+	Sails along the celestial equator in autumn; its mast stands exactly in the south.
 Förderband
 	Conveyor belt
 Förderband (fallend)
@@ -1716,6 +1766,8 @@ Geschälter {0}
 	Stripped {0}
 Gesetzte Blöcke
 	Blocks placed
+Gespannt im Frühlingshimmel, der helle Stern ist die Pfeilspitze.
+	Drawn in the spring sky; the bright star is the arrowhead.
 Gesprungene Glocke
 	Cracked bell
 Gestampfte Erde
@@ -1771,6 +1823,8 @@ Glas
 	Glass
 Glasaugenbarsch
 	Walleye
+Glasbecken
+	Glass tank
 Glasblock
 	Glass block
 Glasdach
@@ -2407,6 +2461,8 @@ Kalt, Brennstoff für {0}
 	Cold, fuel for {0}
 Kaltwasserkoralle
 	Cold-water coral
+Kamera und Presse
+	Camera and press
 Kaninchenhäsin
 	Doe rabbit
 Kaninchenrammler
@@ -3296,6 +3352,8 @@ Offen
 	Open
 offen
 	open
+Offen nach Süden. Wer es ganz sieht, hat Glück auf dem Weg.
+	Open to the south. Whoever sees all of it has luck on the road.
 # {0} wood
 Offene Kiste aus {0}
 	Open {0} crate
@@ -3546,6 +3604,8 @@ Radkranz
 	Rim
 Radleuchter
 	Wheel chandelier
+Rahmen
+	Frames
 Rammler
 	Buck
 Randlinie, links
@@ -4017,6 +4077,8 @@ Schlank und violettrot mit gelbem Rücken schwärmt er über dem Riff.
 	Slender and purple-red with a yellow back, it swarms above the reef.
 Schlank wie ein Pfeil, mit dunklen Ketten auf den Flanken, lauert er auf kleine Fische.
 	Slim as an arrow, with dark chain marks on its flanks, it waits for small fish.
+Schleicht in Sommernächten dicht über den südlichen Horizont.
+	Creeps close above the southern horizon on summer nights.
 schlicht
 	plain
 # {0} ColumnNames[part].Name
@@ -4024,6 +4086,8 @@ Schlichter {0} aus Akazie
 	Plain acacia {0}
 Schlickgänger
 	Mire walker
+Schließt im Herbst das alte Jahr ab.
+	Locks up the old year in autumn.
 Schlitten aufschieben
 	Fit the slide
 Schloss einsetzen
@@ -4064,6 +4128,8 @@ Schneehäsin
 	Snow hare doe
 Schneekitz
 	Mountain goat kid
+Schneemann
+	Snowman
 Schneerammler
 	Snow hare buck
 Schneeziege
@@ -4187,6 +4253,8 @@ Schwefelporling
 # {0} HoursText(v.Hours)
 Schwelt, noch {0}
 	Smoldering, {0} left
+Schwer und breit, mit dem roten Funken auf der Bahn. Er geht im Winter auf.
+	Heavy and broad, with the red spark on its face. It rises in winter.
 Schwärzender Saftling
 	Blackening waxcap
 # {0} wood
@@ -4317,6 +4385,8 @@ Sitzendes Gerippe
 	Sitting skeleton
 Sitzreihen aus Stein im Halbrund um eine Bühne. Hinter der Bühnenwand liegen zwei Kammern, in einer steht eine Truhe.
 	Rows of stone seats in a half circle around a stage. Behind the stage wall are two chambers, one of them with a chest.
+Sitzt im Winter über dem Süden, seine Schnur hängt fast bis zum Horizont.
+	Sits above the south in winter; his line hangs almost down to the horizon.
 Sojabohne
 	Soybean
 Solarzelle
@@ -4428,6 +4498,8 @@ Stehlampe
 	Floor lamp
 Stehpult mit Folianten
 	Lectern with folios
+Steht im Frühling hoch. Die zwei Sterne seiner Schar zeigen auf den Nagel.
+	Stands high in spring. The two stars of its share point to the Nail.
 # {0} at.X, {1} at.Y, {2} at.Z
 Steht still: bei {0} {1} {2} ist etwas im Weg
 	Stopped: something is in the way at {0} {1} {2}
@@ -4808,6 +4880,8 @@ Truhe
 	Chest
 Truhenbett
 	Chest bed
+Trägt ein weites Geweih und zieht durch die Sommernächte.
+	Carries wide antlers and roams through the summer nights.
 trägt reich
 	heavy bearer
 trägt schwach
@@ -5209,6 +5283,8 @@ weniger als
 	fewer than
 weniger als einem Monat
 	less than a month
+Wenn sie am Abend sinkt, ist Erntezeit.
+	When it sinks in the evening, it is harvest time.
 # {0} Head(Condition, More) + middle + Tail(Condition)
 Wenn {0}, dann an, sonst aus.
 	If {0}, then on, otherwise off.
@@ -5242,6 +5318,8 @@ will schwärmen
 	about to swarm
 Winde
 	Winch
+Windet sich tief im Süden. Im hohen Norden geht sie nie auf.
+	Winds low in the south. In the far north it never rises.
 windmill
 	=
 Windmühlen-Ruine
@@ -5492,6 +5570,8 @@ Zuschlag
 	Flux
 Zutat
 	Ingredient
+Zwei helle Augen nebeneinander, am besten in Winternächten zu sehen.
+	Two bright eyes side by side, best seen on winter nights.
 Zweifarben-Kaiserfisch
 	Bicolor angelfish
 Zweilochherd

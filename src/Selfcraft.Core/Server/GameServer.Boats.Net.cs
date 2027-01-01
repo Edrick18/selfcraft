@@ -202,7 +202,7 @@ public sealed partial class GameServer
     {
         var p = at.ToBlockPos();
         int y = p.Y;
-        for (int i = 0; i < 24 && BlockRegistry.IsLiquid(_world.GetBlock(p.X, y + 1, p.Z)); i++) y++;
+        for (int i = 0; i < 24 && Waters.IsWet(_world, p.X, y + 1, p.Z); i++) y++;
         int x0 = FishStock.CellOf(at.X) * FishStock.Size, z0 = FishStock.CellOf(at.Z) * FishStock.Size, found = 0;
         for (int x = x0 + StockStep / 2; x < x0 + FishStock.Size; x += StockStep)
         for (int z = z0 + StockStep / 2; z < z0 + FishStock.Size; z += StockStep)

@@ -46,8 +46,6 @@ Daneben fehlt der Herd des Puddelofens.
 	The hearth of the puddling furnace is missing next to it.
 Darin liegt schon anderer Brennstoff.
 	There is already a different fuel in it.
-Darüber muss ein Block frei sein.
-	The block above it must be free.
 Das glüht noch: Nimm eine Zange.
 	That is still glowing: use tongs.
 # {0} pigs

@@ -12,7 +12,7 @@ public static partial class ChunkMesher
     /// </summary>
     private static bool TooDeepFar(ushort[] blocks, int x, int y, int z) => BlockRegistry.IsLiquid(blocks[I(x, y + 4, z)]);
 
-    private static void AddWaterlife(MeshData m, LightRegion region, int x, int y, int z, ushort id, ChunkPos pos)
+    private static void AddWaterlife(MeshData m, LightRegion region, int x, int y, int z, ushort id, ChunkPos pos, in TideCorners tides = default)
     {
         if (Waterlife.Clings(id))
         {
@@ -34,7 +34,9 @@ public static partial class ChunkMesher
         // Der Ausschlag wächst im untersten Block vom Fuß zur Oberkante; darüber schwingt alles gleich weit, sonst risse die Säule an den Blockgrenzen
         bool foot = blocks[I(x, y - 1, z)] != id;
         int stream = Waterlife.StreamOf(id);
-        for (int i = first; i < m.VertexCount; i++) m.Tints[i] = Waterlife.Sway(stream, foot ? m.Positions[i * 3 + 1] - y : 1);
+        int sway = stream < 0 && !tides.Still && IsTidal(blocks, x, y, z, id, pos.Y * S + y) && tides.At(x + 0.5, z + 0.5).Share > 0.4
+            ? foot && BlockRegistry.IsOpaque(blocks[I(x, y - 1, z)]) ? Waterlife.SwayLies : Waterlife.SwaySinks : stream;
+        for (int i = first; i < m.VertexCount; i++) m.Tints[i] = Waterlife.Sway(sway, foot ? m.Positions[i * 3 + 1] - y : 1);
         if (stream >= 0) AddBank(m, region, x, y, z, stream, h, stones: true);
     }
 

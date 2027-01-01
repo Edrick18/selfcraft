@@ -7,15 +7,15 @@ namespace Selfcraft.Core.World;
 /// und schickt es mit jedem Chunk; der Flächenbau gibt es den gefärbten Ecken mit. Je Säule ein Byte Temperatur
 /// (−28 bis 34 °C auf 1 bis 255) und ein Byte Regen (0 bis 255), erst alle Temperaturen, dann aller Regen. Grafik-Plan, Teil 29: dahinter
 /// je Säule ein Byte Laubstreu (0 bis 255, <see cref="TerrainGenerator.ForestFloor"/>), Teil 30: dann ein Byte Ton des nächsten Baums
-/// (0 keiner, 1 bis 31, <see cref="TerrainGenerator.TreeTones"/>).
+/// (0 keiner, 1 bis 31, <see cref="TerrainGenerator.TreeTones"/>). Ganz hinten stehen Ebbe und Flut (<see cref="TideCorners"/>).
 /// </summary>
 public static class ColumnClimate
 {
-    public const int Size = 4 * WorldConstants.ChunkSize * WorldConstants.ChunkSize;
+    public const int Size = 4 * WorldConstants.ChunkSize * WorldConstants.ChunkSize + TideCorners.Size;
     public const double MinTemperature = -28, MaxTemperature = 34;
 
     /// <summary>Klima der Säulen eines Chunks; Regen an der Geländehöhe.</summary>
-    public static byte[] Build(int cx, int cz, Func<int, int, double> meanTemperature, Func<int, int, double> rain255, Func<int, int, double>? litter01 = null, byte[]? treeTones = null)
+    public static byte[] Build(int cx, int cz, Func<int, int, double> meanTemperature, Func<int, int, double> rain255, Func<int, int, double>? litter01 = null, byte[]? treeTones = null, TideCorners tides = default)
     {
         const int s = WorldConstants.ChunkSize;
         var data = new byte[Size];
@@ -29,6 +29,7 @@ public static class ColumnClimate
             if (litter01 is not null) data[2 * s * s + z * s + x] = (byte)System.Math.Clamp(System.Math.Round(litter01(wx, wz) * 255), 0, 255);
             if (treeTones is not null) data[3 * s * s + z * s + x] = treeTones[z * s + x];
         }
+        tides.WriteTo(data.AsSpan(Size - TideCorners.Size));
         return data;
     }
 

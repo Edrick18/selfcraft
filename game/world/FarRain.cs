@@ -69,6 +69,7 @@ public sealed partial class FarRain : MeshInstance3D
         _material.SetShaderParameter("table_size", new Vector2(RainPanorama.Azimuths, RainPanorama.Rings));
         _material.SetShaderParameter("near_s", (float)RainPanorama.Near);
         ReadyWall(); // FarRain.Storm.cs
+        ReadyDust(); // FarRain.Dust.cs
         _material.SetShaderParameter("base_y", CloudBase);
         _material.SetShaderParameter("top_y", CloudTop);
         Visible = false;
@@ -112,7 +113,7 @@ public sealed partial class FarRain : MeshInstance3D
                 Start(map, weather, world.X, world.Z, far, sky.SightEnd);
         }
 
-        Visible = !underwater && !HiddenForTest && !_nothing && _strongest > 0;
+        Visible = !underwater && !HiddenForTest && !_nothing && (_strongest > 0 || _dustiest > 0.02f);
         if (!Visible) return;
         var wind = _client.Wind;
         // Regen fällt schräg mit dem Wind, Schnee noch schräger (auch bei Flaute etwas, sonst stehen die Streifen wie Stäbe)
@@ -129,6 +130,7 @@ public sealed partial class FarRain : MeshInstance3D
         _material.SetShaderParameter("cloud_light", Vec(veil.CloudLight));
         _material.SetShaderParameter("haze_color", Vec(veil.Haze));
         ShowWall(sky, clouds);
+        ShowDust(sky);
     }
 
     private static Vector3 Vec(Color c) => new(c.R, c.G, c.B);
@@ -157,6 +159,7 @@ public sealed partial class FarRain : MeshInstance3D
             var half = MemoryMarshal.Cast<byte, Half>(_bytes.AsSpan());
             for (int i = 0; i < _shown.Values.Length; i++) half[i] = (Half)_shown.Values[i];
             PackWall();
+            BuildDust(field, x, z, far, jumped ? 1 : 0.4f);
             BuildForTest = Math.Max(BuildForTest, (Time.GetTicksUsec() - from) / 1000.0);
         });
     }
@@ -175,10 +178,11 @@ public sealed partial class FarRain : MeshInstance3D
         using (var image = Image.CreateFromData(RainPanorama.Azimuths, RainPanorama.Rings, false, Image.Format.Rgbah, _bytes))
             _table.Update(image);
         TakeWall();
+        TakeDust();
         UploadForTest = Math.Max(UploadForTest, (Time.GetTicksUsec() - from) / 1000.0);
     }
 
-    private const string Code = Head + WallCode + Body;
+    private const string Code = Head + WallCode + DustCode + Body;
 
     private const string Head = """
         shader_type spatial;
@@ -257,7 +261,8 @@ public sealed partial class FarRain : MeshInstance3D
             float u = turn / TAU + 0.5 / table_size.x;
             vec4 all = sum_to(u, far_s);
             bool wall = clouds > 0.0 && wall_show > 0.0 && slope > -0.02;
-            if (!wall && all.x + all.w * clouds < 0.004) discard; // in diese Richtung regnet es nicht
+            bool sandy = dust_show > 0.0 && slope < 3.0;
+            if (!wall && !sandy && all.x + all.w * clouds < 0.004) discard; // in diese Richtung regnet es nicht
 
             // Vorhänge: breite, zusammenhängende Bahnen dichten Regens mit weichen Rändern, dazwischen klarer Himmel, dort, wo er in dieser
             // Richtung im Mittel fällt. Die Stelle hängt nur an der Richtung: So stehen sie aufrecht (im Wind schräg), ziehen mit und
@@ -325,9 +330,11 @@ public sealed partial class FarRain : MeshInstance3D
 
             // Dahinter türmt sich die Wolkenwand der Front, ganz hinten
             vec4 tower = wall ? wall_at(phi, slope, ahead, reach) : vec4(0.0);
-            float alpha = 1.0 - (1.0 - alpha_rain) * (1.0 - alpha_cloud) * (1.0 - tower.a);
+            vec4 sand = sandy ? dust_at(phi, slope, ahead, reach) : vec4(0.0); // die Sandwand steht vor allem anderen
+            float alpha = 1.0 - (1.0 - alpha_rain) * (1.0 - alpha_cloud) * (1.0 - tower.a) * (1.0 - sand.a);
             if (alpha < 0.004 && flare_a.z + flare_b.z <= 0.0) discard;
             vec3 col = col_rain * alpha_rain + (col_cloud * alpha_cloud + tower.rgb * tower.a * (1.0 - alpha_cloud)) * (1.0 - alpha_rain);
+            col = sand.rgb * sand.a + col * (1.0 - sand.a);
             // Wetterleuchten hellt Wolken und Schleier von innen auf
             if (flare_a.z + flare_b.z > 0.0) {
                 vec4 lit = flare(flare_a, phi, slope, reach, alpha) + flare(flare_b, phi, slope, reach, alpha);

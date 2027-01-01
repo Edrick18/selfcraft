@@ -54,8 +54,8 @@ public partial class PlayerController
 
     private void PlaceCamera()
     {
-        if (PlacePhotoCamera()) return; // PlayerController.Photo.cs
-        var eye = _renderer.ToLocal(_body.Position + new Vec3d(0, PlayerBody.EyeHeight + (LyingEye() - PlayerBody.EyeHeight) * SleepBlend - _body.EyeDrop + _body.EyeLag, 0)) + _stepOver;
+        if (PlacePhotoCamera() || PlaceFinderCamera() || PlaceTelescopeCamera()) return; // PlayerController.Photo.cs, PlayerController.Himmel.cs
+        var eye = _renderer.ToLocal(_body.Position + Sways + new Vec3d(0, PlayerBody.EyeHeight + (LyingEye() - PlayerBody.EyeHeight) * SleepBlend - _body.EyeDrop + _body.EyeLag, 0)) + _stepOver;
         _camera.Position = eye;
         _camera.Rotation = new Vector3(View == CameraView.Overhead ? OverheadPitch : (float)_body.Pitch, (float)_body.Yaw, 0);
         if (View != CameraView.First)

@@ -30,7 +30,7 @@ public partial class GameSession
 
     /// <summary>Braucht gerade ein Fenster die Maus?</summary>
     private bool WindowOpen => _pause.Visible || _hud.DeathVisible || _inventory.IsOpen || _work.IsOpen || _smith.IsOpen || _workModes.IsOpen || _lexicon.IsOpen
-        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || WritingOpen || GunWindowsOpen || _macros.IsOpen || _photo.IsOpen || _gestures.IsOpen || _padActions.IsOpen;
+        || _map.IsOpen || _core.IsOpen || _signWindow.IsOpen || TradeOpen || WritingOpen || GunWindowsOpen || _macros.IsOpen || _photo.IsOpen || _finder.IsOpen || _gestures.IsOpen || _padActions.IsOpen || SkyWindowOpen;
 
     private void ConnectExtras()
     {
@@ -191,7 +191,7 @@ public partial class GameSession
         _hud.ShowTaken(pointing ? _client.Cursor : ItemStack.Empty, _player.Pointer);
         _hud.PlaceCross(_player.CrossAt);
 
-        bool bare = (_bare || _photo.IsOpen) && _loaded && !_hud.ChatOpen && !_hud.DeathVisible; // Chat und Tod sieht man auch dann
+        bool bare = (_bare || _photo.IsOpen || _finder.IsOpen || _telescope.IsOpen) && _loaded && !_hud.ChatOpen && !_hud.DeathVisible; // Chat und Tod sieht man auch dann
         if (bare != _wasBare) _hud.Visible = !bare; // nur beim Wechsel: Der Probelauf blendet die Anzeige auch selbst aus
         _wasBare = bare;
         _mini.Away = _player.Bare = bare;
@@ -233,6 +233,7 @@ public partial class GameSession
             Say(GameAction.Use, held == Selfcraft.Core.Content.Wool.WoolIds.Cards ? "kardieren (halten)" : "spinnen (halten)"); // Paket Wool
         else if (_player.AimedRope(_client.Inventory.SelectedStack) is not null) Say(GameAction.Use, "Seil abschneiden"); // Paket Homeware
         else if (Crowbars.Is(held) && _player.AimedBeam() is not null) Say(GameAction.Use, "Balken abnehmen"); // Paket Handcraft
+        else if (SpanHint(_client.Inventory.SelectedStack) is { } span) Say(GameAction.Use, span); // Paket Spans
         else if (_player.Target is { } hit)
         {
             ushort block = _client.World.GetBlock(hit.Block);
@@ -263,11 +264,14 @@ public partial class GameSession
                 else if (Lanterns.Lined(block, Lanterns.LiningOf(_client.Inventory.SelectedStack)) is not null) Say(GameAction.Use, "auslegen");
                 else if (HouseHint(block, held) is { } house) Say(GameAction.Use, house); // Paket House
                 else if (WoolHint(hit.Block, block, held) is { } wool) Say(GameAction.Use, wool); // Paket Wool
+                else if (StudioHint(hit.Block, block, _client.Inventory.SelectedStack) is { } studio) { if (studio.Length > 0) Say(GameAction.Use, studio); } // Kamera und Druck
+                else if (!def.Interactable && StudioHeldHint(_client.Inventory.SelectedStack, hit.NormalY == 0) is { } sheet) Say(GameAction.Use, sheet);
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
                 else if (Core.Content.HomeIds.IsCurtain(block) || Core.Content.HomeIds.IsShutter(block)) Say(GameAction.Use, "auf und zu"); // Paket Homeware
                 else if (Core.Content.HomeIds.IsFlowerBox(block)) Say(GameAction.Use, held == 0 ? "Pflanze herausnehmen" : "einpflanzen");
                 else if ((Core.Content.GardenRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) ?? Core.Content.GardenRules.Hint(block, held)) is { } garden) Say(GameAction.Use, garden); // Paket Garden
+                else if (Core.Content.LeisureRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) is { } fun) Say(GameAction.Use, fun); // Paket Leisure
                 else if (Core.Content.HomeIds.IsRope(held)) Say(GameAction.Use, _client.RopeStart is null ? "Seil festmachen" : "Seil spannen");
                 else if (Core.Content.HandIds.IsBeamItem(held)) Say(GameAction.Use, _client.BeamStart is null ? "Balken ansetzen" : "Balken setzen"); // Paket Handcraft
                 else if (Core.Content.Cabinets.Is(block)) Say(GameAction.Use, CabinetHint(block, held));

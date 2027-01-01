@@ -216,6 +216,6 @@ public partial class Probe
         bool blown = server.IsBlownForTest(forges[1]);
         RightMouse(false);
         if (!blown) Fail("mit gehaltener rechter Taste gibt der kleine Blasebalg keinen Wind");
-        Rotors.HeldWind = null;
+        Rotors.HeldWind = SteadyWind;
     }
 }

@@ -86,7 +86,7 @@ public sealed partial class GameServer
         {
             if (s.Dead || !Sizzles(s.Inventory.SelectedStack) && !Sizzles(s.OffHand)) continue;
             var feet = s.Position.ToBlockPos();
-            if (!BlockRegistry.IsLiquid(_world.GetBlock(feet))) continue;
+            if (!Waters.IsWet(_world, feet)) continue;
             if (Sizzles(s.Inventory.SelectedStack)) Douse(ref s.Inventory.SlotRef(s.Inventory.Selected), Surface(feet), s);
             if (Sizzles(s.OffHand)) Douse(ref s.OffHand, Surface(feet), s);
             SendInventory(s);
@@ -117,7 +117,7 @@ public sealed partial class GameServer
     /// <summary>Ein Gegenstand am Boden oder ein steckender Speer.</summary>
     private static bool Lies(ServerEntity e) => !e.Removed && (e.Kind == EntityKind.Item || e.Shot is { Stuck: true });
 
-    private bool InWater(ServerEntity e) => BlockRegistry.IsLiquid(_world.GetBlock((e.Body.Position + new Vec3d(0, 0.1, 0)).ToBlockPos()));
+    private bool InWater(ServerEntity e) => Waters.IsWet(_world, (e.Body.Position + new Vec3d(0, 0.1, 0)).ToBlockPos());
 
     // ---------------- Regen und Schnee ----------------
 

@@ -78,7 +78,7 @@ public sealed partial class GameServer
         if (!weather.Hailing || Untouchable(s) || s.Vitals.Health <= HailSpares || (HailRollForTest ?? _rng.NextDouble()) >= HailHitsPerSecond * weather.Hail) return;
         if (s.Armor.Any(a => !a.IsEmpty && ArmorRules.SlotOf(a.Id) is var slot && slot >= 0 && slot != Outfit.HeadlampSlot && ArmorRules.SlotName(slot) == "Kopf")) return;
         var head = (s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0)).ToBlockPos();
-        if (BlockRegistry.IsLiquid(_world.GetBlock(head)) || !Weather.UnderSky(_world, head.X, head.Y, head.Z) || Content.GardenRules.UnderParasol(_world, head.Offset(0, -1, 0))) return;
+        if (Waters.IsWet(_world, head) || !Weather.UnderSky(_world, head.X, head.Y, head.Z) || Content.GardenRules.UnderParasol(_world, head.Offset(0, -1, 0))) return;
         HurtPlayer(s, HailDamage, DamageCause.Hail);
     }
 

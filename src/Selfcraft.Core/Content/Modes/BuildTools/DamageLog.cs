@@ -88,6 +88,7 @@ public sealed class DamageLog
         DamageCause.Trap => "Falle",
         DamageCause.Player => "Mitspieler",
         DamageCause.Hail => "Hagel",
+        DamageCause.Sand => "Sandsturm",
         _ => "Sonstiges",
     };
 }

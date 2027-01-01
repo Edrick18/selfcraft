@@ -131,7 +131,7 @@ public sealed record SignpostMsg(BlockPos Pos, byte Pigment, IReadOnlyList<strin
 }
 
 /// <summary>Die Unterarten und das Lesen. Was zu viel ist, wird nicht angenommen.</summary>
-public static class WritingMessages
+public static partial class WritingMessages
 {
     public const byte Open = 0, View = 1, Save = 2, Copy = 3, Heads = 4, EditSign = 5, SaveSign = 6, Sign = 7;
 
@@ -172,7 +172,7 @@ public static class WritingMessages
                 byte pigment = r.ReadByte();
                 return new SignpostMsg(pos, pigment, ReadTexts(r));
             }
-            default: return null;
+            default: return ReadStudio(kind, r);
         }
     }
 

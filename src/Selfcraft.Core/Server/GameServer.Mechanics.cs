@@ -146,6 +146,9 @@ public sealed partial class GameServer
                 case ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine when Content.Wool.WoolIds.IsMain(id): // Paket Wool (GameServer.Wool.cs)
                     TickWool(p, id, dt);
                     break;
+                case Content.StudioIds.WorksKind when Content.StudioIds.HasShaft(id) && Content.StudioIds.IsMain(id): // Paket Writing: Schnellpresse
+                    TickRapidPress(p, dt);
+                    break;
                 case ContainerKind.Bellows: // von Hand (GameServer.Bellows.cs)
                     TickBellows(p, id, dt);
                     break;
@@ -328,6 +331,7 @@ public sealed partial class GameServer
     {
         if (Mechanics.Demand(id) == 0) return false;
         if (Meadow.IsElevatorWinch(id)) return WinchWorks(p);
+        if (Content.SpanIds.HasShaft(id)) return Content.SpanIds.IsDrive(id) ? DriveWorks(p) : FlapWorks(p); // Paket Spans
         var kind = ContainerRules.KindOf(id);
         if (kind == ContainerKind.TripHammer) return TripHammerState(p) == TripState.Works;
         if (ContainerRules.IsMachine(kind))
@@ -335,6 +339,7 @@ public sealed partial class GameServer
         if (kind == ContainerKind.RollingMill) return _containers.TryGetValue(p, out var mill) && MillState(mill) == RollState.Works; // leer läuft es ohne Bedarf
         if (kind == ContainerKind.Extractor) return _containers.TryGetValue(p, out var spun) && Extracting.HasWork(spun.Slots);
         if (kind == ContainerKind.TextileMachine) return WoolWorksAt(p, id);
+        if (kind == Content.StudioIds.WorksKind) return StudioWantsPower(p); // Paket Writing
         if (kind == ContainerKind.Churn) return _containers.TryGetValue(p, out var churn) && Churning.HasWork(churn.Slots, Creamy(churn));
         if (kind == ContainerKind.FruitPress) return _containers.TryGetValue(p, out var press) && Drinks.ShaftPresses(press.Slots[Drinks.FruitSlot], press.Slots[Drinks.BucketSlot]) > 0;
         if (kind == ContainerKind.Thresher) return _containers.TryGetValue(p, out var drum) && FieldMachines.Threshes(drum.Slots);

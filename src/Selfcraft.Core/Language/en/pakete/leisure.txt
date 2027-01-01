@@ -1,0 +1,469 @@
+# {0} Fireworks.WheelSeconds:0
+An eine Wand oder einen Pfosten setzen und anzünden. Es dreht sich {0} Sekunden.
+	Place it on a wall or post and light it. It spins for {0} seconds.
+anstoßen
+	ring
+Anzünden
+	Lighting
+Aquarium und Terrarium
+	Aquarium and terrarium
+Arm anstecken
+	attach an arm
+Auf den Boden legen: Sie brennt von Block zu Block und zündet jedes Feuerwerk, an dem sie vorbeiläuft. Auch Stufen nimmt sie.
+	Lay it on the ground: it burns from block to block and lights every firework it passes. It climbs steps, too.
+Auf die Säule eine Schale oder Düse setzen. Auch Schale, Säule, kleinere Schale übereinander geht.
+	Put a bowl or nozzle on top of the column. Bowl, column, bowl stacked above each other works as well.
+Auf eine Säule setzen. Bekommt sie Wasser, läuft es ringsum über den Rand.
+	Place it on a column. Once water reaches it, it spills over the rim all around.
+aufsetzen
+	put on top
+Augen, Mund und Knöpfe setzen
+	add eyes, mouth and buttons
+Aus Eisbrocken gemeißelt. Unter 0 °C hält sie ewig, in der Wärme schmilzt sie.
+	Chiseled from ice lumps. Below 0 °C it lasts forever, in the warmth it melts.
+Aus zerriebenem Leinen und Wasser geschöpft. Auch drei Papierfetzen aus Ruinen ergeben einen Bogen.
+	Made from shredded linen and water. Three paper scraps from ruins also make one sheet.
+ausbessern
+	repair
+Becken nebeneinander setzen, sie wachsen zu einem zusammen. In die Mitte kommt eine Säule.
+	Place basins side by side and they join into one. A column goes in the middle.
+Becken nebeneinander wachsen zu einem zusammen. Mit einem Eimer füllen oder an eine Wasserleitung anschließen.
+	Basins side by side join into one. Fill them with a bucket or connect them to a water pipe.
+Blaugrün
+	Blue-green
+blaugrüne
+	blue-green
+Boden einstreuen
+	spread ground
+Boden: Kies, Sand oder Erde in die Hand nehmen und mit Rechtsklick einstreuen, je Block einmal.
+	Ground: take gravel, sand or soil in your hand and right-click to spread it, once per block.
+Boraxpulver: Bor brennt grün
+	Borax powder: boron burns green
+Brunnenbecken
+	Fountain basin
+Brunnenschale
+	Fountain bowl
+Brunnensäule
+	Fountain column
+Bär aus Eis
+	Ice bear
+Böller
+	Firecracker
+Büttenpapier
+	Handmade paper
+Dafür braucht es einen vollen Eimer.
+	That takes a full bucket.
+# {0} size + 2
+Dafür braucht es {0} Schneebälle.
+	That takes {0} snowballs.
+Darin ist kein Wasser.
+	There is no water in it.
+Darin lebt nichts, das fressen könnte.
+	Nothing in there could eat that.
+Darin lebt nichts.
+	Nothing lives in there.
+Darin sitzt ein Falter: Er will es trocken.
+	A butterfly lives in there: it needs to stay dry.
+Darüber muss ein Block frei sein.
+	The block above it must be free.
+Das Becken ist leer.
+	The basin is empty.
+Das Becken ist schon voll.
+	The basin is already full.
+Das Becken ist voll, das Wasser ist klar.
+	The tank is full and the water is clear.
+Das hat er schon.
+	He already has that.
+Das Vogelbad füllt sich im Regen oder mit einem Eimer. Steht Wasser darin, baden am Tag Vögel, solange niemand zu nah kommt.
+	The birdbath fills up in the rain or from a bucket. While it holds water, birds bathe in it by day as long as nobody gets too close.
+Das Vogelbad ist leer.
+	The birdbath is empty.
+Das Vogelbad ist voll.
+	The birdbath is full.
+Das Wasser ist gefroren.
+	The water is frozen.
+Das Wasser ist wieder klar.
+	The water is clear again.
+Das Windspiel hängt unter Decke, Balken oder Laub. Bambus klackt, Kupferrohre klingen lange nach, Muscheln klirren.
+	The wind chime hangs below a ceiling, beam or leaves. Bamboo clacks, copper pipes ring for a long time, shells tinkle.
+Den Knall hörst du erst nach dem Blitz, je weiter weg, desto später.
+	You hear the bang only after the flash, and the farther away it is, the later.
+Der Boden ist schon bedeckt. Mit Umschalt und leerer Hand holst du ihn heraus.
+	The ground is already covered. Sneak with an empty hand to take it out.
+Der Fisch ist nicht mehr frisch.
+	The fish is no longer fresh.
+Der Himmel ist zu, sie wirft keinen Schatten.
+	The sky is overcast, it casts no shadow.
+Der Kescher fängt Falter, Frösche, Flusskrebse und Strandkrabben lebend. Mit ihm holst du sie auch aus dem Becken.
+	The butterfly net catches butterflies, frogs, crayfish and shore crabs alive. It also gets them out of the tank again.
+Der Regen füllt es, ein Eimer auch. Bei Tag kommen Vögel zum Baden.
+	Rain fills it, and so does a bucket. By day birds come to bathe.
+# {0} (int)System.Math.Floor(hour)
+Der Schatten steht bei {0} Uhr.
+	The shadow points to {0}:00.
+# {0} (int)System.Math.Floor(hour), {1} q * 15:00
+Der Schatten steht bei {0}.{1} Uhr.
+	The shadow points to {0}:{1}.
+Dicke Schneekugel
+	Thick ball of snow
+Die Feuerwerksbatterie schießt von selbst eine ganze Folge ab.
+	The firework battery fires a whole sequence by itself.
+Die Kugel ist zu groß, um oben draufzupassen.
+	The ball is too big to fit on top.
+Die obere Kugel darf nicht größer sein als die untere.
+	The upper ball must not be bigger than the lower one.
+Die Sonnenuhr zeigt die Zeit mit ihrem Schatten. Nachts und bei Regen zeigt sie nichts.
+	The sundial tells the time with its shadow. At night and in the rain it shows nothing.
+Die Tiere brauchen das Wasser. Fang sie erst mit dem Kescher heraus.
+	The animals need the water. Catch them with the butterfly net first.
+Doppelkugel
+	Double ball rocket
+Dort geht es nicht weiter.
+	It won't go any farther there.
+Drei Kugeln genügen.
+	Three balls are enough.
+Ein Eimer Wasser füllt ein Becken auch ohne Leitung. Dann steht es still.
+	A bucket of water fills a basin even without a pipe. The water then stands still.
+Ein Falter gehört in ein trockenes Becken, mit Erde und Pflanzen.
+	A butterfly belongs in a dry tank with soil and plants.
+Ein Feuerrad braucht eine Wand oder einen Pfosten dahinter.
+	A pinwheel needs a wall or a post behind it.
+Ein Glasbecken wird mit Wasser zum Aquarium und trocken zum Terrarium. Setzt du mehrere aneinander, fallen die Scheiben dazwischen weg.
+	With water a glass tank becomes an aquarium, dry it is a terrarium. Put several next to each other and the panes between them disappear.
+Ein hoher Strahl.
+	A tall jet.
+Ein Knall, sonst nichts. Er erschreckt Tiere, beschädigt aber nichts.
+	A bang and nothing else. It scares animals but damages nothing.
+Ein Kranz aus acht Strahlen.
+	A crown of eight jets.
+Ein Schneemann wird gerollt, nicht hergestellt. Du brauchst Schnee am Boden und einen Schneeball.
+	A snowman is rolled, not crafted. You need snow on the ground and a snowball.
+Ein Springbrunnen entsteht aus Teilen: Becken, Säule, Schale, Düse und Wasserspeier, in fünf Gesteinen und drei Metallen. Alle passen zueinander.
+	A fountain is made of parts: basin, column, bowl, nozzle and water spout, in five kinds of rock and three metals. They all fit together.
+Ein Wasserspeier braucht eine Wand, eine Säule oder ein Rohr dahinter.
+	A water spout needs a wall, a column or a pipe behind it.
+Ein Wasserspeier hängt an der Wand oder an der Säule. Sein Strahl füllt das Becken davor oder bis zu sechs Blöcke darunter.
+	A water spout hangs on a wall or column. Its jet fills the basin in front of it or up to six blocks below.
+Ein Windspiel hängt: unter einer Decke, einem Balken oder Laub.
+	A wind chime hangs: below a ceiling, a beam or leaves.
+Eine Wasserglocke.
+	A water bell.
+Einrichten
+	Furnishing
+einsetzen
+	put in
+Eisenspäne: sprühen goldene Funken
+	Iron filings: throw golden sparks
+Er ist heil.
+	He is in good shape.
+Erst braucht er Arme: zwei Stöcke.
+	He needs arms first: two sticks.
+Erst Wasser hinein: Ein Eimer füllt einen Block.
+	Water first: one bucket fills one block.
+Falter wollen es trocken, Fische und Krebse brauchen Wasser, der Frosch nimmt beides.
+	Butterflies want it dry, fish and crustaceans need water, the frog takes either.
+Farbe|Woher sie kommt
+	Color|Where it comes from
+Fast geschmolzen
+	Almost melted
+Feuerfontäne und Feuerrad sprühen am Boden und an der Wand, das Römische Licht wirft einzelne Leuchtkugeln.
+	Fire fountain and pinwheel throw sparks on the ground and on the wall, the Roman candle shoots single glowing stars.
+# {0} Fireworks.Colors[c].Name.ToLowerInvariant()
+Feuerfontäne, {0}
+	Fire fountain, {0}
+Feuerrad
+	Pinwheel
+Feuerwerk
+	Fireworks
+Feuerwerk beschädigt weder Bauten noch Spieler. Tiere laufen vor dem Knall davon.
+	Fireworks damage neither buildings nor players. Animals run from the bang.
+Feuerwerksbatterie
+	Firework battery
+fireworks
+	=
+Fisch aus Eis
+	Ice fish
+Flussspat: Kalzium brennt ziegelrot
+	Fluorite: calcium burns brick red
+freilassen
+	set free
+Frisch geangelte Fische schwimmen weiter, sobald du sie einsetzt. Große brauchen ein langes Becken.
+	Freshly caught fish swim on as soon as you put them in. Big ones need a long tank.
+Frisches Wasser dazu, trübes läuft ab.
+	Fresh water goes in, murky water runs off.
+Für Papierhülsen, Feuerfontänen und Böller
+	For paper tubes, fire fountains and firecrackers
+Für Raketen, Feuerfontänen und Römische Lichter in dieser Farbe
+	For rockets, fire fountains and Roman candles in this color
+# {0} LeisureRules.FedHours:0
+Füttern mit Würmern, Teig, Fleisch oder Mehl, das hält {0} Stunden. Hungrige Tiere werden träge, sterben aber nicht.
+	Feed them worms, dough, meat or flour, that lasts {0} hours. Hungry animals grow sluggish but do not die.
+ganz trübes Wasser
+	very murky water
+Gerolltes Papier mit Mehlkleister. Hülle für Raketen, Römische Lichter und die Batterie.
+	Rolled paper with flour paste. Casing for rockets, Roman candles and the battery.
+Glasbecken mit Eisenrahmen
+	Glass tank with an iron frame
+Glasbecken mit Holzrahmen
+	Glass tank with a wooden frame
+Glasbecken mit Messingrahmen
+	Glass tank with a brass frame
+Große Schneekugel
+	Big ball of snow
+Größer wird sie nicht.
+	It won't get any bigger.
+Größere Schneekugel
+	Medium ball of snow
+grüne
+	green
+Hier fällt kein Sonnenlicht auf sie.
+	No sunlight falls on it here.
+Hier ist kein Platz für eine Schneekugel.
+	There is no room for a ball of snow here.
+# {0} Fireworks.RocketRise:0
+Hinstellen und mit Fackel oder Feuerbohrer anzünden. Sie steigt etwa {0} Blöcke, wenn der Himmel über ihr frei ist.
+	Set it up and light it with a torch or fire drill. It climbs about {0} blocks if the sky above it is open.
+hochheben
+	pick up
+Hut aufsetzen
+	put on the hat
+Hängt an einer Wand, einer Säule oder einem Wasserrohr und speit in das Becken davor oder darunter.
+	Hangs on a wall, a column or a water pipe and spouts into the basin in front or below.
+Hängt unter Decke, Balken oder Laub und klingt im Wind. Je stärker er weht, desto öfter.
+	Hangs below a ceiling, beam or leaves and rings in the wind. The stronger it blows, the more often.
+Ihm fehlt noch der Kopf.
+	He still needs a head.
+Ihm fehlt noch eine Kugel
+	He still needs another ball
+Im Regen geht die Lunte aus, unter einem Dach nicht.
+	Rain puts the fuse out, but not under a roof.
+Im Regen geht die Lunte gleich wieder aus.
+	In the rain the fuse goes right out again.
+in den Arm geben
+	put in his arm
+In diesem Feld leben schon drei Tiere.
+	Three animals already live in this block.
+In diesem Feld liegt nichts.
+	There is nothing in this block.
+In diesem Feld stehen schon vier Zierstücke.
+	There are already four decorations in this block.
+Kalk: Kalzium brennt orange
+	Lime: calcium burns orange
+klares Wasser
+	clear water
+Kleine Amphore
+	Small amphora
+Kleine Schatztruhe
+	Small treasure chest
+Kleine Schneekugel
+	Small ball of snow
+Kleine Turmruine
+	Small tower ruin
+Knisterrakete
+	Crackling rocket
+Kristall aus Eis
+	Ice crystal
+Kugelrakete
+	Ball rocket
+Lebende Strandkrabbe
+	Live shore crab
+Lebender Flusskrebs
+	Live crayfish
+Lebender Frosch
+	Live frog
+# {0} Fireworks.Colors[id - LeisureIds.Star].Why
+Leuchtkugeln für Feuerwerk. Die Farbe kommt vom Salz darin. {0}.
+	Glowing stars for fireworks. The color comes from the salt in them. {0}.
+Malachit: Kupfer brennt blaugrün
+	Malachite: copper burns blue-green
+Mehrere nebeneinander oder übereinander werden ein großes Becken. Mit Wasser für Fische, trocken für Frösche und Falter.
+	Several side by side or stacked become one big tank. With water for fish, dry for frogs and butterflies.
+Mit dem Kescher am Strand gefangen. Lebt im Glasbecken mit Wasser.
+	Caught on the beach with the butterfly net. Lives in a glass tank with water.
+Mit dem Kescher am Ufer gefangen. Lebt im Glasbecken, trocken oder mit Wasser.
+	Caught on the shore with the butterfly net. Lives in a glass tank, dry or with water.
+Mit dem Kescher im Süßwasser gefangen. Lebt im Glasbecken mit Wasser.
+	Caught in fresh water with the butterfly net. Lives in a glass tank with water.
+# {0} Fireworks.FuseSeconds.ToString("0.#", System.Globalization.C…
+Mit Fackel oder Feuerbohrer. Die Lunte brennt {0} Sekunden.
+	With a torch or fire drill. The fuse burns for {0} seconds.
+Moorwurzel
+	Bog root
+Nase einsetzen
+	add the nose
+Oben auf Säule oder Rohr, oder mitten ins Becken. Rechtsklick wechselt das Wasserbild: Strahl, Kranz oder Glocke.
+	On top of a column or pipe, or right in the basin. Right-click changes the water pattern: jet, crown or bell.
+Ohne Sonne zeigt sie nichts.
+	Without the sun it shows nothing.
+Palmenrakete
+	Palm rocket
+Papierhülsen
+	Paper tubes
+Raketen zeigen sechs Bilder: Kugel, Ring, Palme, Trauerweide, doppelte Kugel und Knistern.
+	Rockets show six patterns: ball, ring, palm, weeping willow, double ball and crackle.
+Rechtsklick auf die Düse wechselt zwischen hohem Strahl, Kranz und Wasserglocke.
+	Right-click the nozzle to switch between tall jet, crown and water bell.
+Rechtsklick mit leerer Hand rollt sie von dir weg. Jedes verschneite Feld macht sie größer und hinterlässt eine Spur.
+	Right-click with an empty hand to roll it away from you. Every snowy block makes it bigger and leaves a track.
+Riesige Schneekugel
+	Huge ball of snow
+Ringrakete
+	Ring rocket
+Rolle sie gegen eine andere, dann setzt sie sich darauf. Umschalt + Rechtsklick hebt sie hoch. Drei Kugeln genügen, oben nie größer als unten.
+	Roll it against another one and it settles on top. Shift + right-click picks it up. Three balls are enough, never a bigger one on top.
+rollen
+	roll
+# {0} Fireworks.Colors[c].Name.ToLowerInvariant()
+Römisches Licht, {0}
+	Roman candle, {0}
+Salz: Natrium brennt gelb
+	Salt: sodium burns yellow
+Schal umbinden
+	put on the scarf
+Schmilzt
+	Melting
+Schmuck abnehmen
+	take off a decoration
+Schmücken mit Rechtsklick: Hut, Schal, Möhre als Nase, dreimal Kohle für Augen, Mund und Knöpfe, zwei Stöcke als Arme, dazu ein Werkzeug in den Arm.
+	Decorate him with right-click: hat, scarf, carrot as a nose, three pieces of coal for eyes, mouth and buttons, two sticks as arms, and a tool for his arm.
+Schnee andrücken
+	pack on snow
+Schneekugel
+	Ball of snow
+Schneekugel anfangen
+	start a ball of snow
+Schneemann und Eisfiguren
+	Snowman and ice figures
+Schwan aus Eis
+	Ice swan
+Schwarzpulver treibt, Salpeter gibt den Sauerstoff, und das Metallsalz im Sternsatz macht die Farbe. Es sind die echten Flammenfarben.
+	Black powder drives it, saltpeter supplies the oxygen, and the metal salt in the star mix makes the color. These are the true flame colors.
+Sie sind satt.
+	They are full.
+# {0} names[s].Of
+Sonnenuhr aus {0}
+	Sundial of {0}
+Sonnenuhr, Windspiel, Vogelbad
+	Sundial, wind chime, birdbath
+Springbrunnen
+	Fountain
+# {0} names[LeisureIds.StoneStuffs + m].Of
+Springdüse aus {0}
+	Fountain nozzle of {0}
+# {0} Fireworks.FountainSeconds:0
+Sprüht {0} Sekunden lang Funken. Leise genug, dass Tiere bleiben.
+	Throws sparks for {0} seconds. Quiet enough that animals stay.
+Steht im Becken und führt das Wasser nach oben. Trägt Schale oder Düse.
+	Stands in the basin and carries the water upward. Holds a bowl or nozzle.
+# {0} Fireworks.Colors[c].Name.ToLowerInvariant()
+Sternsatz, {0}
+	Star mix, {0}
+swan
+	=
+Sylvin: Kalium brennt violett
+	Sylvite: potassium burns violet
+T
+	=
+Taut an
+	Starting to thaw
+Tier herausfangen
+	catch an animal
+Tiere
+	Animals
+Tiere hungrig
+	animals hungry
+Tiere satt
+	animals fed
+Trauerweide
+	Weeping willow rocket
+Trocken.
+	Dry.
+trübes Wasser
+	murky water
+Umschalt + Rechtsklick mit dem Schneeball auf Schnee legt eine kleine Kugel hin.
+	Shift + right-click on snow with a snowball puts down a small ball.
+Umschalt + Rechtsklick mit einem Schneeball auf Schnee, dann mit Rechtsklick durch den Schnee rollen. So wächst sie.
+	Shift + right-click on snow with a snowball, then right-click to roll it through the snow. That makes it grow.
+Umschalt + Rechtsklick mit leerer Hand nimmt das letzte Stück wieder heraus, ein leerer Eimer das Wasser.
+	Shift + right-click with an empty hand takes the last piece out again, an empty bucket takes the water.
+Umschalt + Rechtsklick mit leerer Hand nimmt den Schmuck wieder ab.
+	Shift + right-click with an empty hand takes the decorations off again.
+Unter freiem Himmel aufstellen. Der Schatten wandert mit der Sonne, Rechtsklick liest die Zeit ab.
+	Set it up under the open sky. The shadow moves with the sun, right-click reads the time.
+# {0} LeisureRules.FreezeAt:0
+Unter {0} °C friert der Brunnen ein, im Frühjahr läuft er wieder an.
+	Below {0} °C the fountain freezes, in spring it starts running again.
+# {0} names[s].Of
+Vogelbad aus {0}
+	Birdbath of {0}
+Was es gibt
+	What there is
+Wasser eingießen
+	pour in water
+Wasser kommt über Kupferrohre, wie bei Beregner und Bad. Das Rohr darf unter dem Becken oder hinter dem Speier enden, die Brunnenteile geben das Wasser untereinander weiter.
+	Water comes through water pipes, as for the sprinkler and the bath. The pipe may end below the basin or behind the spout, the fountain parts pass the water on to each other.
+Wasser mit Tieren wird langsam trüb. Wasserpflanzen verzögern es, ein Eimer frisches Wasser klärt es.
+	Water with animals in it slowly turns murky. Water plants slow that down, a bucket of fresh water clears it.
+Wasser: Ein Eimer füllt einen Block. Es verteilt sich über das ganze Becken.
+	Water: one bucket fills one block. It spreads through the whole tank.
+Wasserbild wechseln
+	change water pattern
+# {0} names[s].Of
+Wasserspeier aus {0}
+	Water spout of {0}
+wenig Wasser
+	little water
+Windspiel aus Bambus
+	Bamboo wind chime
+Windspiel aus Kupferrohr
+	Copper pipe wind chime
+Windspiel aus Muscheln
+	Shell wind chime
+Wird in der Welt gebaut: Schneekugeln rollen und aufeinandersetzen.
+	Built in the world: roll balls of snow and stack them.
+# {0} Fireworks.CandleShots
+Wirft nacheinander {0} Leuchtkugeln in die Luft.
+	Shoots {0} glowing stars into the air, one after another.
+Zeit ablesen
+	read the time
+Zierat für das Glasbecken: in die Hand nehmen und mit Rechtsklick hineinstellen.
+	Decoration for the glass tank: take it in your hand and right-click to place it inside.
+Zierat herausnehmen
+	take out a decoration
+# {0} LeisureRules.DecorPlaces
+Zierat: bis zu {0} Stücke je Block. Es passen Wasserpflanzen, Korallen, Seesterne, Muscheln, Farne, Blumen, Pilze und die kleinen Zierstücke unten.
+	Decorations: up to {0} pieces per block. Water plants, corals, starfish, shells, ferns, flowers, mushrooms and the small ornaments below all fit.
+Zinkbruch: brennt grell weiß
+	Zinc scrap: burns glaring white
+Zündschnur
+	Quick match
+Zündschnur (brennt)
+	Quick match (burning)
+Zündschnur verbindet mehrere Stücke zu einer Reihe. Sie zündet auch Bomben.
+	Quick match links several pieces into a row. It lights bombs, too.
+# {0} iceNames[i]
+{0} (schmilzt)
+	{0} (melting)
+# {0} level, {1} string.Join(", ", lives), {2} System.Math.Max(1, (int)hours)
+{0} Darin: {1}. Satt für {2} Stunden.
+	{0} Inside: {1}. Fed for {2} {2?hour|hours}.
+# {0} level, {1} string.Join(", ", lives)
+{0} Darin: {1}. Sie haben Hunger.
+	{0} Inside: {1}. They are hungry.
+# {0} Fireworks.BatteryShots
+{0} Schüsse in allen Farben, nacheinander aus einem Kasten.
+	{0} shots in every color, one after another from a single box.
+# {0} water / LeisureRules.UnitsPerLiter, {1} tank.Count * LeisureRules.TankLiters
+{0} von {1} l Wasser, klar.
+	{0} of {1} l of water, clear.
+# {0} water / LeisureRules.UnitsPerLiter, {1} tank.Count * LeisureRules.TankLiters
+{0} von {1} l Wasser, leicht trüb.
+	{0} of {1} l of water, slightly murky.
+# {0} water / LeisureRules.UnitsPerLiter, {1} tank.Count * LeisureRules.TankLiters
+{0} von {1} l Wasser, trüb: ein Eimer frisches Wasser hilft.
+	{0} of {1} l of water, murky: a bucket of fresh water helps.
+# {0} fish.Name, {1} need
+{0}: Das Becken muss dafür {1} Blöcke lang sein.
+	{0}: the tank must be {1} blocks long for that.
+Über 0 °C sackt er zusammen, je wärmer, desto schneller, im Regen noch dreimal so schnell. Schneebälle bessern ihn aus, fallender Schnee auch. Zuletzt liegt nur noch da, was er trug. Eisfiguren schmelzen ebenso.
+	Above 0 °C he slumps, the warmer the faster, and three times as fast in the rain. Snowballs patch him up, and so does falling snow. In the end only what he wore is left. Ice figures melt the same way.

@@ -26,6 +26,14 @@ public sealed class CarriedGoods
     public List<string>? Pages { get; set; }
     public string? Author { get; set; }
     public string? Transcriber { get; set; }
+
+    /// <summary>Foto, Druck oder Karte: Art (<see cref="PictureKind"/>), Punkte und die Nummer, die das Bild in seiner Welt hat. Titel und Urheber stehen oben.</summary>
+    public int Kind { get; set; }
+    public byte[]? Picture { get; set; }
+    public int Number { get; set; }
+
+    /// <summary>Ein Album: je Seite das Bild, der Gegenstand in <see cref="Inside"/>.</summary>
+    public List<CarriedGoods>? Leaves { get; set; }
 }
 
 /// <summary>Alles an einer Stelle, was nicht in der Blockkennung steht. Wird nach dem Anlegen nicht mehr verändert.</summary>
@@ -161,7 +169,28 @@ public sealed class Cutout
             Overlays = m.Overlays is null ? null : Turning.MirrorOverlays(m.Overlays),
             Post = m.Post is null ? null : Turning.MirrorEight(m.Post),
         });
+        MoveWallPieces(once);
         return northSouth ? once.Turned(2) : once;
+    }
+
+    /// <summary>
+    /// Rahmen und Blätter an der Wand trägt ihr Feld unten links, die übrigen sind nur Platzhalter. Im Spiegel läge es rechts: Es tauscht den Platz mit dem
+    /// anderen Ende der unteren Reihe. Ragt das Stück aus dem Bereich, bleibt es, wie es ist.
+    /// </summary>
+    private void MoveWallPieces(Cutout mirrored)
+    {
+        for (int i = 0; i < _blocks.Length; i++)
+        {
+            ushort id = _blocks[i];
+            if (!StudioIds.IsWallMain(id) || StudioIds.ShapeOf(id).Wide < 2) continue;
+            int x = i % SizeX, z = i / SizeX % SizeZ, y = i / SizeX / SizeZ, far = StudioIds.ShapeOf(id).Wide - 1;
+            var (rx, rz) = StudioIds.Right(StudioIds.Facing(id));
+            int ex = x + rx * far, ez = z + rz * far;
+            if (ex < 0 || ex >= SizeX || ez < 0 || ez >= SizeZ || !StudioIds.IsFiller(_blocks[(y * SizeZ + ez) * SizeX + ex])) continue;
+            int from = (y * SizeZ + z) * SizeX + SizeX - 1 - x, to = (y * SizeZ + ez) * SizeX + SizeX - 1 - ex;
+            (mirrored._blocks[from], mirrored._blocks[to]) = (mirrored._blocks[to], mirrored._blocks[from]);
+            if (mirrored._more.Remove(from, out var carried)) mirrored._more[to] = carried;
+        }
     }
 
     private Cutout Changed(int sizeX, int sizeZ, Func<int, int, (int X, int Z)> place, Func<ushort, ushort> turn, Func<CellMore, CellMore> detail)

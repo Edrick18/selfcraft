@@ -157,7 +157,7 @@ public partial class PlayerController
             if (_own is not null) _own.Visible = false;
             return;
         }
-        if (ShowOnChair() || ShowOnFloor() || ShowInWagon() || ShowOnMount()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs, content/Riding.cs
+        if (ShowOnChair() || ShowOnFloor() || ShowInWagon() || ShowInGondola() || ShowOnTrolley() || ShowOnMount()) return; // PlayerController.Sitting.cs, PlayerController.Wagon.cs, content/Riding.cs
         if (!InBoat || SeatOf?.Invoke(_client.PlayerId) is not { } seat)
         {
             if (_own is not null) _own.Visible = false;

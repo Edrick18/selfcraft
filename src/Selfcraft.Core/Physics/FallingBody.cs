@@ -70,7 +70,7 @@ public sealed class FallingBody
 
         var middle = new BlockPos(Cell.X, (int)System.Math.Floor(Y + 0.5), Cell.Z);
         double before = Speed;
-        if (BlockRegistry.IsLiquid(world.GetBlock(middle.X, middle.Y, middle.Z))) Speed += (WaterSpeed - Speed) * System.Math.Min(1, 8 * falls); // Wasser bremst ihn
+        if (Waters.IsWet(world, middle.X, middle.Y, middle.Z)) Speed += (WaterSpeed - Speed) * System.Math.Min(1, 8 * falls); // Wasser bremst ihn
         else Speed = System.Math.Min(MaxSpeed, Speed + Gravity * falls);
         double to = System.Math.Max(Y - (before + Speed) / 2 * falls, System.Math.Min(Y, floor));
         while (to < Cell.Y)

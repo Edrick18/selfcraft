@@ -44,7 +44,7 @@ public sealed partial class GameServer
         if (s.Wagon is not null) return TravelWay.Rail;
         if (s.Mounted != 0) return TravelWay.Ride;
         if (s.Mode.Fly != Content.Modes.FlyMode.Off || IsGliding(s.Id)) return TravelWay.Fly;
-        if (BlockRegistry.IsLiquid(_world.GetBlock((s.Position + new Vec3d(0, 0.9, 0)).ToBlockPos()))) return TravelWay.Swim; // bis zur Brust; wer watet, geht
+        if (Waters.IsWet(_world, (s.Position + new Vec3d(0, 0.9, 0)).ToBlockPos())) return TravelWay.Swim; // bis zur Brust; wer watet, geht
         if (s.Sneaking) return TravelWay.Sneak;
         return Aiming.Runs(s.Speed, WorldRules.WalkPace(_info.Settings)) ? TravelWay.Run : TravelWay.Walk;
     }

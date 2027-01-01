@@ -297,6 +297,18 @@ public static class BoardSigns
             "...........",
             "...kkkkkk..",
             "..........."),
+        BoardSign.Sandstorm => Stamp(
+            "...........",
+            "..OOOOO.O..",
+            ".......O..O",
+            "OOOOOOOO...",
+            "...........",
+            ".O..OOOOOOO",
+            "...........",
+            "OOOOOOOO.O.",
+            ".......O...",
+            "..OOOOO..O.",
+            "..........."),
         _ => new Sheet(Size, Size),
     };
 

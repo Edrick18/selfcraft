@@ -161,7 +161,7 @@ public sealed class Minnows(int seed)
             double a = R(0, System.Math.Tau), far = R(0, 3 + k * (Far - 3) / 4); // was nah ist, kommt eher dran
             int x = (int)System.Math.Floor(eye.X + System.Math.Cos(a) * far), z = (int)System.Math.Floor(eye.Z + System.Math.Sin(a) * far), from = (int)System.Math.Floor(eye.Y);
             if (!world.IsLoaded(x, from, z) || Shoals.Column(world, x, z, from) is not (var y, <= Shallow)) continue;
-            if (y == WorldConstants.SeaLevel && !Streams.Is(world.GetBlock(x, y, z))) continue; // nicht im Meer
+            if (Waters.IsSea(world, x, y, z)) continue; // nicht im Meer
             if (_patches.Any(o => o[new Vec3d(x + 0.5, y + 0.5, z + 0.5)] != Cell.None)) continue;
             var p = new Patch(x, y, z);
             if (!Survey(world, p, Patch.Index(Reach, 0, Reach))) continue;

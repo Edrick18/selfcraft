@@ -79,6 +79,7 @@ public partial class Weathering : Node
         _player.SetBed(Sound.LoopCanopy, canopy);
         // Hagel: das Prasseln der Körner, unter einem Dach nur noch gedämpft
         _player.SetBed(Sound.LoopHail, under ? 0 : _weather.Hail * (roofed ? 0.45f : 1));
+        _player.SetBed(Sound.LoopSand, under ? 0 : _weather.Dust * (roofed ? 0.4f : 1)); // Sandsturm
 
         // Wind: so stark, wie er weht, mit seinen Böen; bei Flaute still, auf Höhen kräftiger
         double wind = _client.Wind.Strength;

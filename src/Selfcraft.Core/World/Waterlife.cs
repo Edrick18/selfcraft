@@ -236,5 +236,8 @@ public static partial class Waterlife
     /// </summary>
     public const float SwayCode = 20, SwayShare = 0.9f;
 
+    /// <summary>Statt der Strömung: geht im Meer mit Ebbe und Flut, als Krone tief im Wasser oder als Pflanze, die auf dem Grund liegen bleibt, wenn er trockenfällt.</summary>
+    public const int SwaySinks = 61, SwayLies = 62;
+
     public static float Sway(int stream, float share) => -(SwayCode + stream + 1) - System.Math.Clamp(share, 0, 1) * SwayShare;
 }

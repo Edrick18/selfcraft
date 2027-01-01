@@ -196,6 +196,8 @@ internal sealed class Reach
         new("Fackel am Feuer anzünden", [BlockIds.Torch], [BlockIds.TorchUnlit], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Harz am Kiefernstamm absammeln", [ItemIds.Resin]),
         new("Zierat in einer Ruine mit Pechleim wiederherstellen und abbauen", [.. Clutter.Items], [ItemIds.Pitch]),
+        new("bei Ebbe im Watt aufheben", [Core.Content.SkyIds.Lugworm]),
+        new("nachts unter klarem Himmel zeichnen", [Core.Content.SkyIds.StarMap], [Core.Content.SkyIds.BlankChart]),
         // Gruppe Natur: steht als Kram in den Ruinen; das Korallenstück bleicht von selbst aus
         new("altes Heu und Kadaver in einer Ruine abbauen", [BlockIds.OldHay, .. Enumerable.Range(0, Nature.Carcasses.Length).Select(k => Nature.Carcass(k, 0))]),
         new("Korallenstück außerhalb des Wassers absterben lassen", [NatureItems.DeadPiece], [.. Enumerable.Range(0, NatureItems.DeadPiece - NatureItems.Piece0).Select(c => (ushort)(NatureItems.Piece0 + c))]),
@@ -283,6 +285,8 @@ internal sealed class Reach
             [.. ItemRegistry.All.Where(d => Core.Content.ToolItems.IsShears(d.Id)).Select(d => d.Id)])),
         .. Enumerable.Range(0, Core.Content.GardenIds.Hues).Select(k => new Deed("Beton gießen und fest werden lassen", // glatt, wie er liegt, und aus der Schalung
             [(ushort)(Core.Content.GardenIds.Smooth + k), (ushort)(Core.Content.GardenIds.Boarded + k)], [(ushort)(Core.Content.GardenIds.Fresh + k)], [Core.Content.GardenIds.Formwork])),
+        new("eine Schneekugel rollen und hochheben", [.. Enumerable.Range(0, Core.Content.LeisureIds.BallSizes).Select(k => (ushort)(Core.Content.LeisureIds.Ball + k))], [Core.Content.Thrown.ThrownItems.Snowball]),
+        new("Kleintiere mit dem Kescher fangen", [Core.Content.LeisureIds.LiveFrog, Core.Content.LeisureIds.LiveCrayfish, Core.Content.LeisureIds.LiveCrab], [ItemIds.ButterflyNet]),
     ];
 
     private bool Act()

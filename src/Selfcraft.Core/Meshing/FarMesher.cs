@@ -573,12 +573,16 @@ public static class FarMesher
         {
             if (s.Done[cz * N + cx]) continue;
             int level = s.Water[FarTile.At(cx, cz)], w = 1, h = 1;
-            while (cx + w < N && Fits(cx + w, cz)) w++;
-            while (cz + h < N && Whole(cz + h)) h++;
+            int tide = tile.Tide[FarTile.At(cx, cz)];
+            bool even = EvenTide(tile, cx, cz, tide);
+            while (even && cx + w < N && Fits(cx + w, cz)) w++;
+            while (even && cz + h < N && Whole(cz + h)) h++;
+            int first = m.VertexCount;
             for (int z = cz; z < cz + h; z++) Array.Fill(s.Done, true, z * N + cx, w);
             Put(m, tile.Key, 0, cx * cell, level, cz * cell, (cx + w) * cell, level + WaterLine, (cz + h) * cell, look);
+            MarkTide(tile, m, first);
 
-            bool Fits(int x, int z) => !s.Done[z * N + x] && s.Water[FarTile.At(x, z)] == level;
+            bool Fits(int x, int z) => !s.Done[z * N + x] && s.Water[FarTile.At(x, z)] == level && tile.Tide[FarTile.At(x, z)] == tide && EvenTide(tile, x, z, tide);
 
             bool Whole(int z)
             {
@@ -597,7 +601,42 @@ public static class FarMesher
             float high = s.Water[i] + WaterLine, low = s.Water[n] > 0 ? s.Water[n] + WaterLine : s.Ground[n];
             if (low >= high) continue;
             look.Shade = Faces[f].Shade;
+            int first = m.VertexCount;
             Put(m, tile.Key, f, cx * cell, low, cz * cell, (cx + 1) * cell, high, (cz + 1) * cell, look);
+            if (tile.Tide[i] > 0) MarkTide(tile, m, first);
+        }
+    }
+
+    /// <summary>Wirken Ebbe und Flut in allen Zellen mit Meer ringsum gleich? Dann dürfen Flächen zusammenwachsen.</summary>
+    private static bool EvenTide(FarTile tile, int cx, int cz, int tide)
+    {
+        for (int dz = -1; dz <= 1; dz++)
+        for (int dx = -1; dx <= 1; dx++)
+            if (FarTile.At(cx + dx, cz + dz) is var i && tile.Water[i] == WorldConstants.SeaLevel && tile.Tide[i] != tide) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Wie das Meer an den Ecken einer Fläche geht (<see cref="Tides.CodeOf"/>): das Mittel der Zellen mit Meer, die sich die Ecke teilen. So haben Nachbarn
+    /// dort denselben Wert und es bleibt kein Spalt.
+    /// </summary>
+    private static void MarkTide(FarTile tile, MeshData m, int first)
+    {
+        int cell = tile.Key.Cell;
+        for (int v = first; v < m.VertexCount; v++)
+        {
+            int cx = (int)MathF.Round(m.Positions[v * 3] / cell), cz = (int)MathF.Round(m.Positions[v * 3 + 2] / cell), n = 0;
+            double share = 0, mean = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                int i = FarTile.At(System.Math.Clamp(cx - (k & 1), -1, N), System.Math.Clamp(cz - (k >> 1), -1, N));
+                if (tile.Water[i] != WorldConstants.SeaLevel) continue;
+                share += tile.Tide[i];
+                mean += tile.Temperature[i];
+                n++;
+            }
+            if (n == 0 || share == 0) continue;
+            m.Tints[v] = Tides.CodeOf(share / n / 255, ColumnClimate.MinTemperature + (mean / n - 1) / 254 * (ColumnClimate.MaxTemperature - ColumnClimate.MinTemperature));
         }
     }
 

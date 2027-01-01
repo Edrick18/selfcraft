@@ -27,6 +27,7 @@ public partial class GameSession
         _works.Poured += at => _audio.Play(Sound.ScoopPour, at);
         ConnectRolling(); // Walzwerk (GameSession.Rolling.cs)
         ConnectSteel(); // Puddelofen, Konverter (GameSession.Steel.cs)
+        ConnectLeisure(); // Springbrunnen, Glasbecken, Schnee, Feuerwerk (GameSession.Leisure.cs)
         ConnectHives(); // Bienenhaltung (GameSession.Hives.cs)
         ConnectWool(); // Spinnerei und Weberei (GameSession.Wool.cs)
         _rotors.StampFell += (pos, stamp) =>
@@ -65,6 +66,7 @@ public partial class GameSession
         if (Rolling.IsMill(hitId)) return RollingLine(hit, hitId);
         if (Selfcraft.Core.Content.SteelIds.Is(hitId) && !Selfcraft.Core.Content.SteelIds.IsCable(hitId)) return SteelLine(hit, hitId);
         if (MachineTools.Is(hitId)) return MachineToolLine(hit, hitId);
+        if (Selfcraft.Core.Content.LeisureIds.Is(hitId)) return LeisureLine(hit, hitId);
         if (!Draft.IsScoop(hitId) && !Draft.IsStampMill(hitId)) return "";
         var pos = Draft.StampFoot(hit, hitId);
         ushort id = _client.World.GetBlock(pos);

@@ -20,17 +20,19 @@ public static partial class Sounds
     public static SoundGroup GroupOf(Sound s) => s switch
     {
         >= Sound.WoodTap and <= Sound.ItemClay => SoundGroup.Handling,
-        Sound.LoopRain or Sound.LoopWind or Sound.LoopHail or Sound.Thunder or Sound.ThunderFar or >= Sound.LoopFoliage and <= Sound.LoopCanopy
+        Sound.LoopRain or Sound.LoopWind or Sound.LoopHail or Sound.LoopSand or Sound.Thunder or Sound.ThunderFar or >= Sound.LoopFoliage and <= Sound.LoopCanopy
             or Sound.LoopPane or Sound.LoopRumble or Sound.HouseCreak => SoundGroup.Weather,
         >= Sound.BirdFinch and <= Sound.LoopFall or Sound.LoopStream or Sound.LoopLake or Sound.LoopUnder or Sound.Drip or Sound.FishJump or Sound.FishRing
             or Sound.BigSplash => SoundGroup.Nature,
+        Sound.LoopFountain => SoundGroup.Nature,
         Sound.LoopBees or Sound.ThornSpit or Sound.HulkQuake or Sound.FrogPlop or Sound.InkPuff => SoundGroup.Beasts,
         _ when IsAnimal(s) || IsMonster(s) => SoundGroup.Beasts,
         >= Sound.LoopSaw and <= Sound.LoopEmbers or Sound.LoopTorch or Sound.LoopPot or Sound.LoopSmolder or Sound.LoopSimmer // was sich dreht und was brennt
             or >= Sound.SwitchClick and <= Sound.LoopSpray or Sound.ScanPing or Sound.AlarmBell or Sound.SounderPing // Strom und Geräte
             or >= Sound.LoopHull and <= Sound.LoopFoils or >= Sound.StampCrush and <= Sound.GinCreak or Sound.RailSwitch // Boote, Pochwerk und Göpel, Bahn
             or >= Sound.LoopRolls and <= Sound.LoopRail or >= Sound.LoopTurning and <= Sound.ToolLoad or Sound.LoopExtractor or Sound.ElevatorStop
-            or >= Sound.LoopTap and <= Sound.ClockChime or >= Sound.SpadeBuzz and <= Sound.CoreGrind or >= Sound.SeedRun and <= Sound.LoopThresher or Sound.StunZap or >= Sound.PuddleStir and <= Sound.SteelPour => SoundGroup.Machines,
+            or >= Sound.LoopTap and <= Sound.ClockChime or >= Sound.SpadeBuzz and <= Sound.CoreGrind or >= Sound.SeedRun and <= Sound.LoopThresher or Sound.StunZap or >= Sound.PuddleStir and <= Sound.SteelPour
+            or Sound.SpanChain or Sound.SpanDock or Sound.LoopTrolley or Sound.LoopCableway => SoundGroup.Machines,
         Sound.Hit or >= Sound.BowDraw and <= Sound.CrossbowShot or Sound.AirShot or Sound.ArrowClink or Sound.ArrowThud or >= Sound.PowderPour and <= Sound.BulletHit
             or >= Sound.ShotRevolver and <= Sound.GunEmpty or >= Sound.Swing and <= Sound.ShieldMetal or Sound.DartShot => SoundGroup.Weapons,
         _ => SoundGroup.World,

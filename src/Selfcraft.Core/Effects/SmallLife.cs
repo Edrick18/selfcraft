@@ -105,16 +105,16 @@ public sealed class SmallLife(int seed)
         for (int k = 0; k <= 26; k++)
         {
             int at = y + 8 - k;
-            if (!BlockRegistry.IsLiquid(world.GetBlock(x, at, z))) continue;
+            if (!Waters.IsWet(world, x, at, z)) continue;
             ushort above = world.GetBlock(x, at + 1, z);
-            return !BlockRegistry.IsLiquid(above) && !BlockRegistry.IsSolid(above) ? at : null;
+            return !Waters.IsWet(world, x, at + 1, z) && !BlockRegistry.IsSolid(above) ? at : null;
         }
         return null;
     }
 
-    private static bool Wet(IBlockAccess world, Vec3d p) => BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(p.X), (int)System.Math.Floor(p.Y), (int)System.Math.Floor(p.Z)));
+    private static bool Wet(IBlockAccess world, Vec3d p) => Waters.IsWet(world, (int)System.Math.Floor(p.X), (int)System.Math.Floor(p.Y), (int)System.Math.Floor(p.Z));
 
-    private static double TopOf(IBlockAccess world, int x, int y, int z) => y + BlockRegistry.LiquidHeight(world.GetBlock(x, y, z));
+    private static double TopOf(IBlockAccess world, int x, int y, int z) => y + Waters.Fill(world, x, y, z);
 
     private void Search(IBlockAccess world, Vec3d eye, bool under, double day, double warmth, double rain)
     {
@@ -126,16 +126,16 @@ public sealed class SmallLife(int seed)
             if (under)
             {
                 // vom Kopf unter Wasser aus liegt die Fläche weit oben
-                while (from < eye.Y + 40 && BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(eye.X), from + 1, (int)System.Math.Floor(eye.Z)))) from++;
+                while (from < eye.Y + 40 && Waters.IsWet(world, (int)System.Math.Floor(eye.X), from + 1, (int)System.Math.Floor(eye.Z))) from++;
             }
             if (Surface(world, x, from, z) is not { } y) continue;
             int depth = 1;
-            while (depth < 24 && BlockRegistry.IsLiquid(world.GetBlock(x, y - depth, z))) depth++;
+            while (depth < 24 && Waters.IsWet(world, x, y - depth, z)) depth++;
             ushort water = world.GetBlock(x, y, z);
             if (!BlockRegistry.IsStillWater(water) || Content.Modes.ModeBlocks.IsHotWater(water)) continue;
             double top = TopOf(world, x, y, z);
             if (depth >= 2 && Groups(SmallKind.Fry) < MostSchools) AddSchool(world, x, y, z, depth, top);
-            bool calm = !Streams.Is(water) && y != WorldConstants.SeaLevel;
+            bool calm = !Streams.Is(water) && !Waters.IsSea(world, x, y, z);
             if (calm && warmth > StriderWarmth && day > 0.25 && rain < 0.3 && Groups(SmallKind.Strider) < MostStriders) AddStriders(x, y, z, top);
             if (calm && warmth > DragonflyWarmth && day > 0.6 && rain < 0.1 && _rng.NextDouble() < 0.25 && Groups(SmallKind.Dragonfly) < MostDragonflies) AddDragonfly(x, z, top);
             if (under && _vents.Count < 3 && _rng.NextDouble() < 0.3) _vents.Add((new Vec3d(x + R(0.2, 0.8), y - depth + 1.05, z + R(0.2, 0.8)), R(0.8, 3), 0));
@@ -268,10 +268,10 @@ public sealed class SmallLife(int seed)
             var next = t.At + t.Velocity * dt;
             int x = (int)System.Math.Floor(next.X), y = (int)System.Math.Ceiling(g.Top) - 1, z = (int)System.Math.Floor(next.Z);
             ushort water = world.GetBlock(x, y, z);
-            if (BlockRegistry.IsStillWater(water) && !Streams.Is(water) && !BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) t.At = next with { Y = TopOf(world, x, y, z) };
+            if (BlockRegistry.IsStillWater(water) && !Streams.Is(water) && Waters.IsWet(world, x, y, z) && !Waters.IsWet(world, x, y + 1, z)) t.At = next with { Y = TopOf(world, x, y, z) };
             else t.Velocity = Vec3d.Zero;
             // friert das Wasser zu oder verschwindet es, sind sie fort
-            if (!BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(t.At.X), y, (int)System.Math.Floor(t.At.Z)))) g.Leaving = true;
+            if (!Waters.IsWet(world, (int)System.Math.Floor(t.At.X), y, (int)System.Math.Floor(t.At.Z))) g.Leaving = true;
         }
     }
 

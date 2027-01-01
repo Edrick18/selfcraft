@@ -190,7 +190,7 @@ public static partial class Wardrobe
 
     // ---------------- Texte ----------------
 
-    private static readonly System.Lazy<HashSet<ushort>> SewnIds = new(() => [.. SewnList().Select(s => Of(s.Key)), .. Wool.WoolClothes.SewnKeys.Select(Of)]);
+    private static readonly System.Lazy<HashSet<ushort>> SewnIds = new(() => [.. SewnList().Select(s => Of(s.Key)), .. Wool.WoolClothes.SewnKeys.Select(Of), SkyIds.SandGoggles]);
 
     /// <summary>Woher ein Stück kommt, das man nicht (nur) selbst näht.</summary>
     public static string? Source(ushort id)

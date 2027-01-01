@@ -99,7 +99,7 @@ public static class OreLumpTests
         }
         Assert.True(OreLumps.All.Select(OreLumps.RecipeOf).Order().SequenceEqual(Enumerable.Range(2700, 36).Concat(Enumerable.Range(3250, 12))
             .Concat(Enumerable.Range(11250, 6)).Concat(Enumerable.Range(11258, 12))), "Rezepte 2700 bis 2735, 3250 bis 3261 und 11250 bis 11269 (ohne 11256, 11257)");
-        Assert.True(!Recipes.All.Any(r => r.Inputs.Any(OreLumps.Is)), "im Raster zerschlägt man nichts mehr");
+        Assert.Equal("", string.Join(", ", Recipes.All.Where(r => r.Inputs.Any(OreLumps.Is)).Select(r => $"{r.Id} {Name(r.Output.Id)}")), "im Raster zerschlägt man nichts mehr");
         Assert.True(Recipes.All.All(r => !OreLumps.Is(r.Output.Id)) && Mechanics.Recipes.All(r => !OreLumps.Is(r.Output)), "aus Brocken wird nie wieder ein Klumpen");
     }
 

@@ -63,6 +63,10 @@ public sealed record WorldSettings : IJsonOnDeserializing, IJsonOnDeserialized
     public bool Seasons { get; set; } = true;
     public bool HarshWinters { get; set; } = true;
 
+    /// <summary>Ebbe und Flut am Meer (<see cref="Tide"/>) und Sandstürme in trockenen Gegenden; beides auch in älteren Welten.</summary>
+    public bool Tides { get; set; } = true;
+    public bool Sandstorms { get; set; } = true;
+
     /// <summary>Ohne Jahreszeiten bleibt es so wie in diesem Monat (0 = Januar); gewöhnlich wie zu Beginn der Welt, Frühling.</summary>
     public int HeldMonth { get; set; } = GameCalendar.StartMonth;
 

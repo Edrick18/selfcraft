@@ -37,7 +37,7 @@ public sealed partial class GameServer
         if (_columnClimate.TryGetValue((cx, cz), out var known)) return known;
         var gen = _world.Generator;
         var data = ColumnClimate.Build(cx, cz, _climate.MeanTemperature, (x, z) => gen.Rain(x, z, gen.SurfaceHeight(x, z)), gen.ForestFloor,
-            gen.TreeTones(cx, cz)); // Teil 29: mit Laubstreu, Teil 30: mit Ton je Baum
+            gen.TreeTones(cx, cz), gen.TideCornersOf(cx, cz)); // Teil 29: mit Laubstreu, Teil 30: mit Ton je Baum
         _columnClimate[(cx, cz)] = data;
         return data;
     }
@@ -80,7 +80,7 @@ public sealed partial class GameServer
 
             Soak(s);
             var head = (s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0)).ToBlockPos();
-            bool headInWater = BlockRegistry.IsLiquid(_world.GetBlock(head));
+            bool headInWater = Waters.Contains(_world, s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0));
             if (headInWater) DouseHeldTorch(s);
             bool buried = Falling.IsLoose(_world.GetBlock(head)); // verschüttet (GameServer.Falling.cs)
 
@@ -301,9 +301,8 @@ public sealed partial class GameServer
         var p = s.Position;
         var feet = p.ToBlockPos();
         if (!_world.IsLoaded(feet.X, feet.Y, feet.Z)) return;
-        bool inWater = BlockRegistry.IsLiquid(_world.GetBlock(feet))
-                       || BlockRegistry.IsLiquid(_world.GetBlock(feet.Offset(0, 1, 0)));
-        if (inWater || PlayerBody.TouchesLava(_world, p) || Ladders.At(_world, p, below: true) is not null) // Wasser, Lava und Leitern fangen den Sturz ab
+        bool inWater = Waters.IsWet(_world, feet) || Waters.IsWet(_world, feet.Offset(0, 1, 0));
+        if (inWater || PlayerBody.TouchesLava(_world, p) || Ladders.At(_world, p, below: true) is not null || OnTrolley(s) || s.Car is not null) // Wasser, Lava, Leitern und Seilbahn fangen den Sturz ab
         {
             s.FallStartY = null;
             return;

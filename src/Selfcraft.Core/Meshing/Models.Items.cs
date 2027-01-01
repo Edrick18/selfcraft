@@ -38,6 +38,7 @@ public static partial class Models
         return def.Render switch
         {
             RenderKind.Model when Block(itemId) is { Count: > 0 } => ItemLook.Model,
+            RenderKind.Rotor when Content.LeisureIds.IsBall(itemId) => ItemLook.Model, // Paket Leisure: Schneekugeln
             RenderKind.Pipe => ItemLook.Model, // Teil 8: Rohr oder Zaun gerade durch (Ost–West)
             RenderKind.Opaque when IsOvenFront(itemId) => ItemLook.Model, // Öfen: Tür, Abstich, Herde mit Vertiefungen
             RenderKind.Opaque when Electrics.PartOf(itemId) == ElectricPart.Duct => ItemLook.Model, // Mauer mit dem Kabel darin
@@ -92,6 +93,7 @@ public static partial class Models
                     : Ladders.Is(itemId) ? LadderItem(itemId)
                     : ArmorStands.Is(itemId) ? ArmorStandItem()
                     : itemId == BlockIds.Construct ? ConstructFrame()
+                    : Content.SkyIds.IsTelescope(itemId) && SkyItem(Content.SkyIds.Telescope) is { } scope ? scope // Paket Weather: ganz in der Hand, es ragt sonst aus dem Block
                     : Content.FurnishIds.Is(itemId) && FurnishItem(itemId) is { } furnish ? furnish // Paket Furnish
                     : Content.HomeIds.Is(itemId) && HomeItem(itemId) is { } home ? home // Paket Homeware
                     : Content.HandIds.Is(itemId) && HandItem(itemId) is { } handcraft ? handcraft // Paket Handcraft
@@ -99,6 +101,9 @@ public static partial class Models
                     : Content.GardenIds.Is(itemId) && GardenItem(itemId) is { } garden ? garden // Paket Garden
                     : Content.Wool.WoolIds.Is(itemId) && WoolItem(itemId) is { } spun ? spun // Paket Wool
                     : Content.SteelIds.Is(itemId) && SteelItem(itemId) is { } works ? works // Paket Steel
+                    : Content.SpanIds.Is(itemId) && SpanBlockItem(itemId) is { } spans ? spans // Paket Spans
+                    : Content.LeisureIds.Is(itemId) && LeisureItem(itemId) is { } fun ? fun // Paket Leisure
+                    : StudioBlockItem(itemId) is { } studio ? studio // Paket Writing: Kamera, Presse, Rahmen
                     : LootBlockItem(itemId) is { } loot ? loot // Paket Wildlife: Dornenstreu
                     : Gates.Is(itemId) ? GateItem(itemId)
                     : World.BigGates.Is(itemId) && World.BigGates.IsHinge(itemId) ? BigGateItem(itemId)
@@ -116,7 +121,7 @@ public static partial class Models
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId) || Nature.Is(itemId) || itemId == Content.MonsterLoot.LureUrn || itemId == Content.Animals.PetIds.Basket) FitInBlock(m, 0.78f);
-                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId) || Content.Animals.PetIds.IsKennel(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
+                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.StudioIds.Is(itemId) || Content.LeisureIds.Is(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId) || Content.SpanIds.Is(itemId) || Content.Animals.PetIds.IsKennel(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (Content.Querns.Is(itemId)) Emit(m, QuernTiles(ProcMillRunner, itemId), 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -204,6 +209,12 @@ public static partial class Models
             var pile = new MeshData();
             Emit(pile, Loose(itemId, LooseIconVariant), -0.5f, -0.5f, -0.5f, 1, 0);
             return pile;
+        }
+        if (Content.SkyIds.IsFlotsam(itemId)) // Funde im Watt, wie sie daliegen
+        {
+            var find = new MeshData();
+            Emit(find, WaterlifeForm(itemId, 0, WaterlifeEnd.Free), -0.5f, -0.5f, -0.5f, 1, 0);
+            return find;
         }
         if (BlockIds.IsErratic(itemId)) // wie in der Welt ringsum verwittert, der bemooste oben grün; sonst sähe er aus wie der glatte Fels
         {

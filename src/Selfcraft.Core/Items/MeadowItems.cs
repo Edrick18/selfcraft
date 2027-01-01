@@ -8,11 +8,11 @@ public enum TeaKind : byte { Healing, Chamomile, Mint, Cough }
 
 /// <summary>
 /// Gegenstände und Rezepte der Gruppe Wiese (<see cref="Meadow"/>): getrocknete Kräuter, Kräutertees, gewürzter Braten, Pemmikan und Butter. Gegenstände
-/// 27600–27899, Rezepte 47000–47499. Wo Vintage Story Zahlen hat (Pemmikan, Butter), gelten sie; Tees und Würzen sind eine eigene Regel mit kleinen Boni.
+/// 27600–27799, Rezepte 47000–47499. Wo Vintage Story Zahlen hat (Pemmikan, Butter), gelten sie; Tees und Würzen sind eine eigene Regel mit kleinen Boni.
 /// </summary>
 public static partial class MeadowItems
 {
-    public const ushort First = 27600, End = 27900;
+    public const ushort First = 27600, End = 27800;
 
     public const int FirstRecipe = 47000;
 

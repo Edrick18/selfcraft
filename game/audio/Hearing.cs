@@ -46,7 +46,7 @@ public partial class Hearing : Node
     /// <summary>Was Wände einem Klang an dieser Stelle nehmen, in dB; beim Tauchen zählt die Wasserfläche mit, auch für das, was an ihr rauscht wie die Brandung.</summary>
     public double Walls(Vec3d at) => Acoustics.Between(_client.World, Ear, at) + (Underwater() && !Sunk(at.ToBlockPos()) ? Acoustics.Surface : 0);
 
-    private bool Sunk(BlockPos p) => BlockRegistry.IsLiquid(_client.World.GetBlock(p)) && BlockRegistry.IsLiquid(_client.World.GetBlock(p.Offset(0, 1, 0)));
+    private bool Sunk(BlockPos p) => Waters.IsWet(_client.World, p) && Waters.IsWet(_client.World, p.Offset(0, 1, 0));
 
     public override void _Process(double delta)
     {

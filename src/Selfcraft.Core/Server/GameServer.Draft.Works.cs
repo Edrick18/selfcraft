@@ -72,7 +72,7 @@ public sealed partial class GameServer
         foreach (var p in _active)
             if (Shows(_world.GetBlock(p))) Show(p, (ushort)System.Math.Clamp(System.Math.Round(WorksRate(p) * 1000), 0, ushort.MaxValue));
 
-        static bool Shows(ushort id) => Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Content.Wool.WoolIds.HasShaft(id);
+        static bool Shows(ushort id) => Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Content.Wool.WoolIds.HasShaft(id) || Content.StudioIds.HasShaft(id);
 
         void Show(BlockPos p, ushort rate)
         {

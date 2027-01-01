@@ -104,6 +104,8 @@ public sealed partial class GameServer
                 return c.IsEmpty ? [] : c.Slots.ToArray();
             case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind: // Paket Steel
                 return SteelDisplay(c);
+            case Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind: // Paket Leisure
+                return LeisureDisplay(c);
             case ContainerKind.RollingMill: // auch leer: beim Anschauen steht das Programm
                 return MillDisplay(c);
             default:
@@ -137,7 +139,7 @@ public sealed partial class GameServer
             // Block ersetzt, Behälter noch nicht aufgeräumt: nichts mehr zeigen
             var items = ContainerRules.KindOf(_world.GetBlock(pos)) == c.Kind ? c.Kind == ContainerKind.Crafter ? CrafterDisplay(c)
                 : c.Kind is ContainerKind.Crate or ContainerKind.MoldRack ? StowageDisplay(c) : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)
-                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : Content.Wool.WoolIds.IsKind(c.Kind) ? WoolDisplay(c) : c.Kind == ContainerKind.Bellows ? BellowsDisplay(c) : c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch ? FieldDisplay(c) : DisplayOf(c) : [];
+                : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : Content.Wool.WoolIds.IsKind(c.Kind) ? WoolDisplay(c) : Content.StudioIds.IsKind(c.Kind) ? StudioDisplay(c) : c.Kind == ContainerKind.Bellows ? BellowsDisplay(c) : c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch ? FieldDisplay(c) : DisplayOf(c) : [];
             bool had = _shown.TryGetValue(pos, out var old);
             if (items.Length == 0 && !had || had && SameDisplay(old!, items)) continue;
             if (items.Length == 0) _shown.Remove(pos);

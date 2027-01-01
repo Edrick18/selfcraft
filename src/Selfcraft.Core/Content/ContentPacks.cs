@@ -39,6 +39,8 @@ public static class ContentPacks
         new Wool.WoolPack(),
         new SteelPack(),
         new Herdbook.HerdbookPack(),
+        new SpanPack(),
+        new LeisurePack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -98,6 +100,8 @@ public static class ContentPacks
         : Herdbook.HerdbookPack.IsItem(id) ? Of(ContentId.Herdbook)
         : LateIds.Is(id) || LateIds.IsItem(id) ? Of(ContentId.Epochs)
         : SteelIds.Is(id) || SteelIds.IsItem(id) ? Of(ContentId.Steel)
+        : SpanIds.Is(id) || SpanIds.IsItem(id) ? Of(ContentId.Spans)
+        : LeisureIds.Is(id) || LeisureIds.IsItem(id) ? Of(ContentId.Leisure)
         : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) || SinkPlants.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)

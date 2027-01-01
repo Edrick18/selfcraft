@@ -87,6 +87,7 @@ public static partial class Models
         if (Hunting.LauncherOf(itemId) is { } launcher) return LauncherShape(launcher, 0, false);
         if (BenchToolBody(itemId) is { } benchTool) return benchTool; // Löffelbohrer und Feile (Models.WeaponBench.cs)
         if (itemId == Content.WeatherPack.Shovel) return SnowShovelShape(); // Paket Weather (Models.Snow.cs)
+        if (itemId == Content.SkyIds.Broom) return BroomShape(); // ebenso (Models.Himmel.cs)
         if (Calibers.Of(itemId) is not null) return null; // Kugel und Schrot sind kein Werkzeug
         if (ElectricItems.IsPowered(itemId) && Modern.GroupOf(itemId) is null) return BuildPowered(itemId); // Bohrhammer, Kettensäge (Models.PowerTools.cs)
         if (Hunting.ProjectileOf(itemId) is { } projectile)

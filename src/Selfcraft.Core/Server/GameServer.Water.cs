@@ -50,6 +50,9 @@ public sealed partial class GameServer
         return (WaterFaces(p, id) & face) != 0 && _world.ShapeWaterAt(p) < 0;
     }
 
+    /// <summary>Stehendes Wasser zum Schöpfen; bei Ebbe liegt das Meer trocken.</summary>
+    private bool HoldsWater(BlockPos p) => BlockRegistry.IsStillWater(_world.GetBlock(p)) && Waters.IsWet(_world, p);
+
     /// <summary>Wasser an der Stelle (Wasserblock oder Wasser im gemeißelten Block)?</summary>
     private bool IsWet(BlockPos p) => BlockRegistry.IsLiquid(_world.GetBlock(p)) || _world.ShapeWaterAt(p) >= 0;
 

@@ -22,6 +22,9 @@ public sealed class WeatherField
     /// <summary>Die Startzahl des Wetters. Das Spiel bekommt sie vom Server; auf die Startzahl der Welt lässt sie nicht schließen.</summary>
     public int Seed { get; }
 
+    /// <summary>Gibt es in dieser Welt Sandstürme (Weltregel)? Server und Spiel setzen es beide aus den Regeln.</summary>
+    public bool Dusty { get; set; } = true;
+
     /// <summary>Aus der Startzahl der Welt die des Wetters: in eine Richtung verrührt und auf die Hälfte gekürzt.</summary>
     public static int SeedOf(long worldSeed) => unchecked((int)(Hashing.Hash(worldSeed, 0x3E77, 0x5EED, 0x0038) >> 17));
 

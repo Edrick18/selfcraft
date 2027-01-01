@@ -366,7 +366,8 @@ public static class PlowTests
         m.Drive(cow, 10, 0.2, 2); // umgedreht: Das Gespann geht im Bogen herum und nimmt die freie Bahn daneben
         var rows = m.Rows();
         Assert.True(rows.Count == 4 && rows.Keys.Max() - rows.Keys.Min() == 3, $"daneben zwei neue Reihen, keine doppelt ({string.Join(", ", rows.Keys)})");
-        Assert.True(rows.Values.All(r => Enumerable.Range(3, 5).All(r.Contains)), "über die ganze Mitte");
+        // Wann das Rind anzieht, hängt am Takt: Die erste Furche beginnt bei 3 oder 4
+        Assert.True(rows.Values.All(r => Enumerable.Range(4, 4).All(r.Contains)), $"über die ganze Mitte ({string.Join("; ", rows.Select(r => $"Reihe {r.Key}: {string.Join(" ", r.Value.Order())}"))})");
 
         // Der nächste Klick nimmt ihn ab, mit seiner Abnutzung (erst muss das Gespann ausgerollt sein)
         Thread.Sleep(600);

@@ -571,6 +571,40 @@ public static class WorldRulesTests
         Assert.True(System.Math.Abs(Coldest(1, 6) - Coldest(0, 6)) < 0.01, "der Sommer bleibt gleich");
     }
 
+    [Test, Rule("gezeiten")]
+    public static void WithoutTidesTheSeaStaysHigh()
+    {
+        (double Server, double Game, string Said) AtEbb(double level)
+        {
+            using var f = new Field(With("gezeiten", level), floor: false);
+            int month = f.A.Calendar.DaysPerMonth;
+            double ebb = Enumerable.Range(0, month * 200).Select(k => month * 2 + k / 200.0).MinBy(t => Tides.DropAt(t, month));
+            f.Server.SetTotalDaysForTest(ebb);
+            f.Until(() => Math.Abs(f.A.Calendar.TotalDays - ebb) < 0.01, "Niedrigwasser");
+            f.A.AdvanceTime(0);
+            return (f.Server.TideForTest.Drop, f.A.World.Tide.Drop, f.Say("/zeit"));
+        }
+        var with = AtEbb(1);
+        var without = AtEbb(0);
+        Assert.True(with.Server < -1.8 && Math.Abs(with.Server - with.Game) < 0.05, $"Ebbe bei Server {with.Server:0.00} und Spieler {with.Game:0.00}");
+        Assert.True(without.Server == 0 && without.Game == 0, $"ohne bleibt das Meer stehen ({without.Server:0.00}, {without.Game:0.00})");
+        Assert.True(with.Said.Contains("Nächste") && !without.Said.Contains("Nächste"), $"/zeit: {with.Said} und {without.Said}");
+    }
+
+    [Test, Rule("sandsturm")]
+    public static void WithoutSandstormsTheDesertStaysClear()
+    {
+        int Storms(double level)
+        {
+            using var f = new Field(With("sandsturm", level), floor: false);
+            f.Server.NaturalWeatherForTest = true;
+            f.Server.RainClimateOverrideForTest = 0.1; f.Say("/zeit"); // ein Takt ist vorbei
+            return Enumerable.Range(0, 2000).Count(k => f.Server.SkyForTest(f.Feet.X, f.Feet.Z, 40 + k * 0.1, 30).Sandstorm);
+        }
+        Assert.True(Storms(1) > 20, "mit der Regel stürmt es in trockenem Land immer wieder");
+        Assert.Equal(0, Storms(0), "ohne nie");
+    }
+
     // ---------------- Überleben und Werkzeug ----------------
 
     [Test, Rule("hunger")]

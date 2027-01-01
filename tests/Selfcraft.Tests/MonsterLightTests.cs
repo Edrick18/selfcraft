@@ -192,7 +192,8 @@ public static class MonsterLightTests
             var feet = a.StartPosition.ToBlockPos();
             var hall = new Hall(server, a, feet);
             // Reichlich Zeit, bis die Welt steht: Auf einem einzigen Kern bauen sich hier fünf Welten zugleich auf, das dauerte gemessen bis zu 31 s.
-            hall.Until(() => a.World.HasChunk(feet.Offset(-Hall.Half - 1, 0, -Hall.Half - 1).Chunk) && a.World.HasChunk(feet.Offset(Hall.Half + 1, 0, Hall.Half + 1).Chunk), "Chunks", 60000);
+            // Alle Ecken, auch Boden und Decke: Die liegen oft in einem anderen Chunk, und was fehlt, lässt das Füllen aus (dann fehlt der Boden)
+            hall.Until(() => new[] { -Hall.Half - 1, 0, Hall.Half + 1 }.All(x => new[] { -Hall.Half - 1, 0, Hall.Half + 1 }.All(z => new[] { -1, Hall.High }.All(y => a.World.HasChunk(feet.Offset(x, y, z).Chunk)))), "Chunks", 60000);
             server.SetTimeOfDayForTest(23);
             server.AirTemperatureForTest = 15;
             server.FillForTest(feet.Offset(-Hall.Half - 1, -1, -Hall.Half - 1), feet.Offset(Hall.Half + 1, Hall.High, Hall.Half + 1), BlockIds.Stone);
@@ -301,12 +302,12 @@ public static class MonsterLightTests
         Wall(-4, -4, -4, 4, BlockIds.Stone);
         Wall(4, -4, 4, 4, BlockIds.Stone);
         h.Server.SetBlocks((h.Feet.Offset(-3, 0, -3), BlockIds.Torch), (h.Feet.Offset(3, 0, 3), BlockIds.Torch));
-        h.Watch(0.4, () => { });
+        h.Until(() => new[] { (0, 0), (1, 0), (2, 0), (1, 1), (-3, 3), (3, -3) }.All(p => h.Server.BodyLightForTest(h.At(p.Item1, p.Item2)) > Darkness.MaxLight), "die ganze Kammer ist hell");
         // zu: nirgends dunkel, also kauert es, direkt neben dem Spieler, und tut nichts
         int id = h.Spawn(kind, 1.2, 0);
         h.Watch(0.5, () => { });
         var start = h.Monster(id);
-        Assert.True(start.Light > Darkness.MaxLight, "hell in der Kammer");
+        Assert.True(start.Light > Darkness.MaxLight, $"{who}: hell in der Kammer");
         h.Watch(4, () => Assert.True((h.Monster(id).At - start.At).Length < 0.6 && h.Monster(id).Target is null, $"{who} kauert auf der Stelle"));
         Assert.True(h.Hurts == 0 && h.Strikes == 0, $"{who} schadet im Licht nicht");
 

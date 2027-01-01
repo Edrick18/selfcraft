@@ -631,7 +631,14 @@ Alte Spielstände laden noch (eine vorhandene Feuersteinspitzhacke wird zu Feuer
 - **Wetterlagen:** Das Wetter zieht langsam über die Welt (eine Lage hält einen halben bis zwei Tage). In feuchten Gegenden regnet es öfter, in der Steppe selten. Unter 1 °C fällt Schnee statt Regen, bei starkem Regen über 12 °C gewittert es. Die Wolken ziehen sich schon vor dem Regen zu.
 - **Im Bild:** Regen fällt als feine Schnüre und zieht mit dem Wind, Schnee als taumelnde Flocken. Unter Dächern, Bäumen und in Höhlen fällt nichts. Am Boden blühen Spritzringe auf. Der Himmel wird grau, harte Schatten verschwinden, der Dunst rückt näher (im Schnee noch mehr). Nach dem Regen ist der Boden unter freiem Himmel eine Weile dunkler und satter. Bei Gewitter zucken in der Ferne Blitze und hellen alles kurz auf.
 - **Wirkung:** Regen löscht Feuerstellen und offene Herde (ohne Glut) und brennende Fackeln unter freiem Himmel nach und nach (bei vollem Regen etwa nach einer Minute) und gießt Äcker unter freiem Himmel. Schnee legt sich als dünne Schicht auf Boden, Stein und Laub und deckt hohes Gras und Blumen zu; über 2 °C taut er, und die Pflanzen kommen wieder hervor.
-- **Befehl für Admins:** `/wetter klar|regen|gewitter|natur` stellt das Wetter (bei Frost wird aus Regen Schnee).
+- **Befehl für Admins:** `/wetter klar|regen|gewitter|sandsturm|natur` stellt das Wetter (bei Frost wird aus Regen Schnee, der Sandsturm weht nur, wo es trocken und warm ist).
+
+**Himmel und Meer (Sandsturm, Ebbe und Flut, Sternbilder):**
+
+- **Sandsturm:** In Wüste und trockener Steppe bringt eine Wetterfront meist Sand statt Regen. Er steht erst als Wand am Horizont, dann reicht die Sicht nur noch wenige Blöcke. Gegen den Wind geht man langsamer, und ohne Tuch vor dem Mund schadet der Staub nach einer Weile. Gesichtstuch, Staubbrille und Deckung helfen. Danach liegt auf festen Wegen und an Mauern dünner Sand; der Besen fegt ihn weg, sonst verweht er von selbst.
+- **Ebbe und Flut:** Das Meer sinkt und steigt zweimal am Tag um bis zu zwei Blöcke, bei Voll- und Neumond am stärksten, nie über die gewohnte Küste. Flüsse und Seen bleiben. Boote, Schwimmen, Angeln und die Ferne richten sich danach. Bei Ebbe liegt das Watt frei, mit Wattwürmern (Köder), Herzmuscheln und Strandgut.
+- **Sternhimmel:** Feste Sternbilder mit eigenen Namen, Milchstraße, vier Wandelsterne und Sternschnuppen. Der Himmel dreht sich um den „Nagel“, der genau im Norden steht, und wandert mit Jahreszeit und Breite. Ein leeres Kartenblatt wird in klarer Nacht zur Sternkarte, das Fernrohr auf Stativ holt Mond und Wandelsterne heran.
+- **Weltregeln:** `gezeiten` und `sandsturm` schalten beides ab.
 
 **Grafik, Teil 8 (Hand und Figuren):**
 
@@ -1914,6 +1921,17 @@ Eine Karte, die sich von selbst zeichnet: Was du schon gesehen hast, steht darau
 - **Gebautes und Gefälltes** zieht die Karte nach. Unter der Erde zeigt sie die Oberfläche, keine Höhlen.
 - **Jeder hat seine eigene:** Die Karte liegt auf deinem Rechner und nicht in der Welt.
 
+## Fotografieren und Drucken
+
+Bilder, die wirklich zeigen, was im Sucher stand, und Pressen, die daraus Blätter machen (im Lexikon unter „Fotografieren“ und „Drucken“).
+
+- **Plattenkamera (Industrie):** steht auf drei Beinen. Platte in die Hand und Rechtsklick legt sie ein, mit leerer Hand siehst du durch den Sucher; die Maus schwenkt, das Mausrad holt heran, Linksklick löst aus. Auf dem Bild ist nie etwas von der Bedienung zu sehen.
+- **Dunkelkammer:** Am Dunkelkammertisch wird aus der Platte ein Negativ und daraus beliebig viele Abzüge, mit Entwickler und Fixiersalz und nur, wenn es dunkel ist. Leere Hand gedrückt halten.
+- **Sofortbildkamera (Moderne):** zehn farbige Bilder je Film, gleich ins Gepäck.
+- **Bilder** lassen sich groß ansehen, betiteln, in neun Rahmen (drei Arten, drei Größen) hängen, mit Umschalt an die Wand heften und ins Album kleben. Im Mehrspieler sehen alle dasselbe.
+- **Spindelpresse (Mechanik)** von Hand, **Schnellpresse (Industrie)** an der Welle: drucken signierte Texte als Flugblatt oder Anschlag, ganze Bücher, Holzschnitte und Landkarten, die Schnellpresse auch Fotos. Den Holzschnitt schneidest du selbst, die Landkarte zeichnet der Knopf „Zeichnen“ im Kartenfenster ab.
+- **Grenzen:** Ein Bild hat 192 × 128 Punkte und belegt immer 12 KB. Eine Welt fasst 2000 Bilder, jeder Spieler 400. Was niemand mehr besitzt, wird beim Laden der Welt frei.
+
 ## Einstellungen
 
 Das Fenster „Einstellungen“ gibt es im Hauptmenü und im Pausenmenü (Esc). Alles gilt sofort und bleibt gespeichert. Rechts steht, was die Zeile unter der Maus bewirkt und wie viel Bildrate sie kostet, oben läuft die Bildrate mit. „Bild ansehen“ nimmt das Fenster kurz weg. Vorgaben, Stufen und Texte sind vorläufig von Claude.
@@ -1950,6 +1968,6 @@ Beim Erschaffen entscheidest du, wie hart die Welt ist (im Lexikon unter „Rege
 - Server: `server-data\worlds\<Welt>`
 - Karten: `%APPDATA%\Godot\app_userdata\Selfcraft\maps\<Kennung der Welt>` (darf man löschen, dann beginnt die Karte dieser Welt neu; Marker und Erzproben stehen im Spielstand)
 
-Gespeichert werden nur veränderte Chunks; alles andere entsteht beim Laden neu aus der Startzahl.
+Gespeichert werden nur veränderte Chunks; alles andere entsteht beim Laden neu aus der Startzahl. Fotos und Holzschnitte liegen im Spielstand unter `pictures` und gehen mit jeder Sicherung mit.
 
 Aufbau und Entscheidungen: [docs/BAUPLAN.md](docs/BAUPLAN.md).

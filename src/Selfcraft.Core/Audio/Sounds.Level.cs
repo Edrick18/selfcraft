@@ -23,12 +23,12 @@ public static partial class Sounds
         (-30, [StoneTake, PlaceClay]),
         (-32, [StickTake]),
         (-26, [BreakLeaves, BreakSnow]),
-        (-28, [SnowScoop]),
+        (-28, [SnowScoop, Sweep]),
         (-28, [Pickup]), // beim Drüberlaufen: Man soll es über den eigenen Schritten hören
 
         // Wetter und Landschaft bei voller Stärke. Wind und Regen waren dem Nutzer viel zu laut: Sie liegen unter jedem eigenen Schritt
         // (NatureNoiseTests.WeatherStaysInTheBackground hält die Grenze fest)
-        (-36, [LoopRain, LoopWind, LoopRoof, LoopCanopy, LoopHail]),
+        (-36, [LoopRain, LoopWind, LoopRoof, LoopCanopy, LoopHail, LoopSand]),
         (-34, [LoopStream, LoopUnder]),
         (-32, [LoopSurf, LoopFall]),
         (-33, [LoopRapids]),
@@ -133,9 +133,22 @@ public static partial class Sounds
         (-27, [BladeWhir]),
         (-29, [DriverWhir]),
         (-24, [StunZap]),
+        (-28, [ShutterClick, PressTurn]), // Kamera und Presse
+        (-31, [PhotoEject, PaperPin, TrayRinse, InkRoll]),
         (-22, [ConverterRoar]), // Puddelofen und Konverter
         (-26, [SteelPour]),
         (-28, [PuddleStir, PuddleBoil]),
+        (-25, [SpanFlap, HookCatch]), // Brücken, Seilbahn, Wurfhaken
+        (-28, [SpanChain, SpanDock, SpanRope, TrolleyCatch]),
+        (-32, [SpanCreak, HookWhirl]),
+        (-28, [LoopTrolley]),
+        (-31, [LoopCableway]),
+        (-16, [FireworkBang]), // Feuerwerk
+        (-24, [FireworkCrackle]),
+        (-25, [RocketLaunch]),
+        (-30, [LoopSparks, BallRoll]),
+        (-34, [LoopFountain, ChimeBamboo, ChimeMetal]),
+        (-36, [ChimeShell]),
         (-28, [RockChip, TapDull, TapFaint]),
         (-26, [TapRing, TapSing]),
         (-33, [RockBounce]),

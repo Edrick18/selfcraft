@@ -74,9 +74,12 @@ public sealed partial class GameServer
     {
         StowageRemoved(pos, removed);
         DropFurnishFrom(pos);
+        DropStarMapsFrom(pos);
         DropHomeFrom(pos);
         DropHouseFrom(pos);
+        DropStudioFrom(pos);
         DropGardenFrom(pos);
+        DropLeisureAround(pos);
         TrophyRemoved(pos);
         TimberRemoved(pos, removed);
     }

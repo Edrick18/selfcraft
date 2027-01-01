@@ -60,6 +60,9 @@ public partial class MapScreen : CanvasLayer
     /// <summary>Das Lexikon liegt darüber: Solange hört die Karte nicht auf Esc.</summary>
     public bool Covered { get; set; }
 
+    /// <summary>Den Ausschnitt auf ein Pergament zeichnen (content/Writing.Studio.cs).</summary>
+    public event Action? DrawRequested;
+
     /// <summary>Der Ausschnitt, der gerade zu sehen ist.</summary>
     public MapView View => new(_centerX, _centerZ, _scale, _canvas.Size);
 
@@ -137,6 +140,7 @@ public partial class MapScreen : CanvasLayer
         row.AddChild(new Control());
         _tools = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddChild(_tools);
+        row.AddChild(Small("Zeichnen", "Diesen Ausschnitt als Landkarte zeichnen: leeres Pergament in der Hand, Tinte und Feder in der Nebenhand", () => DrawRequested?.Invoke(), 88));
         row.AddChild(Small("Zu mir", "Die eigene Stelle in die Mitte holen", CenterOnMe, 76));
         row.AddChild(Small("Schließen", "", () => CloseRequested?.Invoke(), 96));
         row.AddChild(new Control { CustomMinimumSize = new Vector2(12, 0) });

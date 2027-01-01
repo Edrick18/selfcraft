@@ -28,10 +28,14 @@ public static class CutoutCheck
                 if (s is null) return broken;
                 else if (s.Id != 0 && !ItemRegistry.Known(s.Id)) return $"Die Vorlage enthält einen unbekannten Gegenstand ({s.Id}).";
             foreach (var g in m.Goods)
-                if (g.Inside is { Count: > MaxInside } || g.Gun is { } parts && (parts.Count > 32 || parts.Any(p => p is not { Length: 2 })) || g.Pages is { Count: > 256 }) return broken;
+                if (g.Inside is { Count: > MaxInside } || g.Gun is { } parts && (parts.Count > 32 || parts.Any(p => p is not { Length: 2 })) || g.Pages is { Count: > 256 }
+                    || WrongPicture(g) || g.Leaves is { } leaves && (leaves.Count > PictureStore.AlbumPages || leaves.Any(l => l is not { Leaves: null, Inside: [{ } item] } || !StudioIds.FitsAlbum(item.Id) || WrongPicture(l)))) return broken;
         }
         return null;
     }
+
+    private static bool WrongPicture(CarriedGoods g) =>
+        g.Picture is { } data && (g.Kind is < 0 or > (int)PictureKind.Map || data.Length != PictureStore.Length((PictureKind)g.Kind));
 
     /// <summary>
     /// Nur der Inhalt, die Schrift und die Regeln: Feuer, Garzeiten und halbfertige Arbeit beginnen von vorn, Mengen bleiben im Rahmen, und was zu dem
@@ -67,5 +71,6 @@ public static class CutoutCheck
     };
 
     /// <summary>Steht im Gegenstand nur die Nummer von etwas, das der Server anderswo führt?</summary>
-    public static bool HasNumber(ushort id) => Bags.Is(id) || id == ItemIds.StorageCell || ArmorParts.IsAssembled(id) || WritingIds.IsWritable(id) || GunItems.Of(id) is not null;
+    public static bool HasNumber(ushort id) => Bags.Is(id) || id == ItemIds.StorageCell || ArmorParts.IsAssembled(id) || WritingIds.IsWritable(id) || GunItems.Of(id) is not null
+        || StudioIds.HasPicture(id) || StudioIds.HasText(id) || id == StudioIds.Album;
 }

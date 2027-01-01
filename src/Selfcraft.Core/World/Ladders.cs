@@ -113,11 +113,13 @@ public static class Ladders
     {
         int x = (int)System.Math.Floor(feet.X), z = (int)System.Math.Floor(feet.Z);
         int lowest = (int)System.Math.Floor(feet.Y - (below ? 0.15 : 0));
+        var ropes = world is ChunkMap { Spans: { HasHooks: true } spans } ? spans : null; // Seil eines Wurfhakens
         for (int y = (int)System.Math.Floor(feet.Y + 0.9); y >= lowest; y--)
         {
             ushort id = world.GetBlock(x, y, z);
             if (Is(id)) return (KindOf(id), Facing(id), new BlockPos(x, y, z));
             if (Gates.RungOf(world, x, y, z, id) is { } rung) return (KindOf(rung), Facing(rung), new BlockPos(x, y, z)); // durch die offene Falltür
+            if (ropes?.RopeIn(new BlockPos(x, y, z)) is { } hook) return (LadderKind.Rope, hook.Facing, new BlockPos(x, y, z));
         }
         return null;
     }

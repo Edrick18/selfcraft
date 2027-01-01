@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Client;
 public enum BoardSign : byte
 {
     None, Date, Clock, Spring, Summer, Autumn, Winter, Outdoors, Room, Cellar, Greenhouse, Thermometer,
-    Clear, Cloudy, Rain, Snow, Storm, Wind, Felt, Body, Drunk, Refreshed, Hail, Haze, Fog,
+    Clear, Cloudy, Rain, Snow, Storm, Wind, Felt, Body, Drunk, Refreshed, Hail, Haze, Fog, Sandstorm,
 }
 
 /// <summary>Ein Zeichen mit kurzem deutschem Text.</summary>
@@ -48,6 +48,7 @@ public static class InfoBoard
         w.Hailing ? new(BoardSign.Hail, "Hagel")
         : w.Thunder && w.Precipitation > Wet ? new(BoardSign.Storm, "Gewitter")
         : w.Precipitation > Wet ? w.Snow ? new(BoardSign.Snow, "Schneefall") : new(BoardSign.Rain, "Regen")
+        : w.Sandstorm ? new(BoardSign.Sandstorm, "Sandsturm")
         : w.Foggy ? new(BoardSign.Fog, "Nebel")
         : w.Overcast > 0.5f ? new(BoardSign.Cloudy, "Bewölkt")
         : w.Haze >= Weather.HazeFrom ? new(BoardSign.Haze, "Dunst")

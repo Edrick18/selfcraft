@@ -237,6 +237,7 @@ public sealed partial class GameServer
         LeaveChair(s); // GameServer.Furniture.cs
         QuitWagon(s); // GameServer.Wagons.cs
         QuitMount(s); // Content/Riding
+        QuitCar(s); // Content/Spans
         if (s.Boat is not { } e) return;
         var ride = e.Boat!;
         s.Boat = null;
@@ -312,7 +313,7 @@ public sealed partial class GameServer
             {
                 var feet = new Vec3d(x, y, z);
                 if (PlayerBody.Collides(_world, feet) || !PlayerBody.Collides(_world, feet with { Y = y - 0.1 })) continue;
-                if (BlockRegistry.IsLiquid(_world.GetBlock(feet.ToBlockPos())) || !ClearWay(from, feet)) continue;
+                if (Waters.IsWet(_world, feet.ToBlockPos()) || !ClearWay(from, feet)) continue;
                 (best, spot) = (cost, feet);
                 break;
             }

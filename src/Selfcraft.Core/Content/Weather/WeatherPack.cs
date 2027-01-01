@@ -13,7 +13,7 @@ namespace Selfcraft.Core.Content;
 /// Paket Weather (10): Wetter und Wege: Schneeschichten (<see cref="SnowLayers"/>), Schneeschaufel, Schneeblock, Steinweg und Holzwege
 /// (<see cref="Paths"/>). Baulisten: mechaniken.md E, items.md 1.9. Die Nässe steht bei den Körperregeln. Bereiche in docs/BEREICHE.md.
 /// </summary>
-public sealed class WeatherPack : ContentPack
+public sealed partial class WeatherPack : ContentPack
 {
     public override ContentId Id => ContentId.Weather;
 
@@ -38,7 +38,7 @@ public sealed class WeatherPack : ContentPack
 
     public const int TilePathTop = 0, TilePathSide = 1, TileShovel = 2;
 
-    public override int TileCount => 3;
+    public override int TileCount => TilesAll; // ab TileBroom die Gruppe „Himmel“ (WeatherPack.Himmel.cs)
 
     /// <summary>
     /// Das Bild der Schaufel, aus ihrem Körper gezeichnet. Ein Werkzeug braucht dafür eine eigene Kachel: Was auf seiner Kachel steht, wird mit
@@ -48,6 +48,7 @@ public sealed class WeatherPack : ContentPack
 
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y)
     {
+        if (index >= TileBroom) return SkyTexel(index, x, y);
         if (index == TileShovel)
         {
             var picture = ShovelPicture.Value;
@@ -93,6 +94,7 @@ public sealed class WeatherPack : ContentPack
     public override IEnumerable<ItemDef> Items() =>
     [
         new(Shovel, "snow_shovel", "Schneeschaufel", FirstTile + TileShovel, Tool: new ToolInfo(ShovelKind, 1f, ShovelDurability, 0.5f)),
+        .. SkyItems(),
     ];
 
     public override IEnumerable<BlockDef> Blocks()
@@ -110,6 +112,7 @@ public sealed class WeatherPack : ContentPack
             { Material = BlockMaterial.Stone, ItemTile = top };
         for (int wood = 0; wood < Paths.Woods; wood++)
             foreach (var path in PathsOf(wood)) yield return path;
+        foreach (var sky in SkyBlocks()) yield return sky;
     }
 
     private static IEnumerable<BlockDef> PathsOf(int wood)
@@ -128,7 +131,7 @@ public sealed class WeatherPack : ContentPack
     internal static IEnumerable<BlockDef> AgedPaths() => PathsOf(WoodVariants.Aged);
 
     /// <summary>Holzwege stapeln wie in Vintage Story zu 64.</summary>
-    public override IEnumerable<ushort> WholeStacks() => Enumerable.Range(0, Paths.Woods).Append(WoodVariants.Aged).Select(wood => Paths.Wood(wood));
+    public override IEnumerable<ushort> WholeStacks() => Enumerable.Range(0, Paths.Woods).Append(WoodVariants.Aged).Select(wood => Paths.Wood(wood)).Append(SkyIds.Lugworm);
 
     public override IEnumerable<Recipe> Recipes()
     {
@@ -141,12 +144,13 @@ public sealed class WeatherPack : ContentPack
         for (int wood = 0; wood < Paths.Woods; wood++)
             yield return new(WoodPathRecipe + wood, new ItemStack(Paths.Wood(wood), 1), [(ushort)(ItemIds.Board0 + wood)], ToolKind.Saw)
                 { Shape = "T#", Amounts = [2], Exact = true };
+        foreach (var sky in SkyRecipes()) yield return sky;
     }
 
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id)
     {
         if (SnowLayers.Deep(id)) return [new ModelBox(0, 0, 0, 16, SnowLayers.Of(id) * 2, 16, BlockRegistry.TileSnow)];
-        return Paths.IsWood(id) ? PathModel(id) : null;
+        return Paths.IsWood(id) ? PathModel(id) : Models.SkyBlock(id);
     }
 
     internal static IReadOnlyList<ModelBox> PathModel(ushort id)
@@ -164,9 +168,9 @@ public sealed class WeatherPack : ContentPack
         : id == SnowLayers.SnowBlock ? $"Entsteht, wo die Schneeschaufel acht Schichten zusammenschiebt. Von Hand abgebaut bleibt er ein Block, eine Schaufel holt {SnowLayers.Full * IceItems.SnowPerLayer} Schnee heraus."
         : id == Paths.Stone ? "Auf ihm läufst du 30 % schneller, auch auf Treppen und Halbblöcken daraus."
         : Paths.IsWood(id) ? WoodPathText
-        : null;
+        : SkySource(id);
 
-    public override bool Explains(ushort id) => id == Shovel || id == SnowLayers.SnowBlock || id == Paths.Stone || Paths.IsWood(id);
+    public override bool Explains(ushort id) => id == Shovel || id == SnowLayers.SnowBlock || id == Paths.Stone || Paths.IsWood(id) || id is SkyIds.Broom or SkyIds.SandGoggles or SkyIds.BlankChart or SkyIds.StarMap or SkyIds.Telescope;
 
     public override IEnumerable<LexiconPage> Pages()
     {
@@ -186,13 +190,19 @@ public sealed class WeatherPack : ContentPack
                 "Schneller auf Wegen macht nicht hungriger."),
             LexiconPart.Recipes(Paths.Stone, Paths.Wood(0)),
             LexiconPart.See("guide:wetter", "guide:eis"));
+        foreach (var sky in SkyPages()) yield return sky;
     }
 
     // ---------------- Server ----------------
 
-    public override void Tick(GameServer server) => server.TickSnowCleanup();
+    public override void Tick(GameServer server)
+    {
+        server.TickSnowCleanup();
+        server.TickShore();
+    }
 
-    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UseSnowShovel(player, pos, block, sneak);
+    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) =>
+        server.UseSnowShovel(player, pos, block, sneak) || server.UseBroom(player, pos, sneak);
 
     public override JsonNode? SaveWorld(GameServer server) => server.SaveSnow();
 

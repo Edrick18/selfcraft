@@ -89,7 +89,7 @@ public sealed partial class GameServer
         if (s.Dead || HasTongs(s) || !CarriesHot(s)) return;
         var feet = s.Position.ToBlockPos();
         if (!_world.IsLoaded(feet.X, feet.Y, feet.Z)) return; // gerade erst beigetreten: Es fiele ins Leere
-        bool wet = BlockRegistry.IsLiquid(_world.GetBlock(feet));
+        bool wet = Waters.IsWet(_world, feet);
         var ahead = new Vec3d(-System.Math.Sin(s.Yaw), 0, -System.Math.Cos(s.Yaw));
         void Let(ref ItemStack stack)
         {

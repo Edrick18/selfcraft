@@ -770,7 +770,11 @@ public sealed partial class GameClient : IDisposable
     public void SendContent(ContentMsg msg) => _conn.Send(msg);
 
     /// <summary>Lässt die Uhr zwischen den Abgleichen des Servers weiterlaufen.</summary>
-    public void AdvanceTime(double seconds) => Calendar.TotalDays += seconds * Calendar.DaysPerSecond * TimeRate;
+    public void AdvanceTime(double seconds)
+    {
+        Calendar.TotalDays += seconds * Calendar.DaysPerSecond * TimeRate;
+        World.Tide = Tides.Now(Calendar, Rules); // Ebbe und Flut
+    }
 
     /// <summary>Aufstehen: der Spieler hat sich bewegt oder geklickt, während er schläft.</summary>
     public void WakeUp() => _conn.Send(new WakeUpMsg());

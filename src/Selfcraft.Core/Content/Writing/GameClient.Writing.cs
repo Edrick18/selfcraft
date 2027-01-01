@@ -13,8 +13,17 @@ public sealed partial class GameClient
     /// <summary>Die beschrifteten Wegweiser, nach dem unteren Block.</summary>
     public Dictionary<BlockPos, SignpostData> Signposts { get; } = new();
 
+    /// <summary>Bilder und gedruckte Texte, die der Spieler gesehen hat oder gerade bestellt.</summary>
+    public PictureBook Pictures => _pictures ??= new PictureBook(SendContent);
+    private PictureBook? _pictures;
+
     internal void ApplyWriting(ContentMsg msg)
     {
+        if (msg is StudioMsg studio)
+        {
+            Pictures.Apply(studio);
+            return;
+        }
         switch (msg)
         {
             case BookHeadsMsg heads:

@@ -53,6 +53,7 @@ public sealed partial class GameServer
             if (Content.SteelIds.IsKind(c.Kind)) return FeedSteel(c, stack); // Puddelofen, Konverter (Content/Steel)
             if (c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive) return FeedHive(c, stack); // GameServer.Hives.cs
             if (c.Kind == ContainerKind.Extractor) return FeedExtractor(c, stack); // GameServer.Extractor.cs
+            if (Content.StudioIds.IsKind(c.Kind)) return FeedStudio(c, stack); // Paket Writing
             if (Content.Wool.WoolIds.IsKind(c.Kind)) return FeedWool(c, stack); // GameServer.Wool.cs
             if (c.Kind == ContainerKind.Thresher) return FeedThresher(c, stack); // GameServer.Threshing.cs
             if (FeedDevice(c, stack) is { } unfit) return unfit; // Presse, Gestelle, Reuse (GameServer.Outlets.cs)
@@ -62,6 +63,7 @@ public sealed partial class GameServer
             return rest;
         }
         if (LoadWagon(target, stack) is { } left) return left; // Lorenbahn (GameServer.Wagons.cs)
+        if (LoadBasket(target, stack) is { } over) return over; // Lastkorb der Seilbahn (Content/Spans)
         if (intoAir && id == BlockIds.Air)
         {
             _entities.SpawnItem(target.Center - new Vec3d(0, 0.3, 0), stack, Vec3d.Zero, 0.5);
@@ -113,6 +115,7 @@ public sealed partial class GameServer
             }
         }
         else if (MachineMayReach(pos, above) && UnloadWagon(above, st => c.CanInsert(st) && c.Insert(st).IsEmpty)) changed = true; // Lore über dem Trichter
+        else if (MachineMayReach(pos, above) && UnloadBasket(above, st => c.CanInsert(st) && c.Insert(st).IsEmpty)) changed = true; // Lastkorb ebenso
         else
             foreach (var e in _entities.All.ToList())
             {
@@ -212,13 +215,13 @@ public sealed partial class GameServer
         foreach (var t in new[] { front, low })
         {
             ushort tid = _world.GetBlock(t);
-            if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !AtRail(t)) continue;
+            if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !AtRail(t) && !AtBasketStop(t)) continue;
             var rest = Deliver(t, e.Item, false, cell);
             if (rest.IsEmpty) { _entities.Remove(e); return; }
             e.Item = rest;
         }
         ushort f = _world.GetBlock(front);
-        if (!Chutes.Is(_world.GetBlock(low)) && (AtRail(front) || AtRail(low))) // wartet auf ein Fahrzeug
+        if (!Chutes.Is(_world.GetBlock(low)) && (AtRail(front) || AtRail(low) || AtBasketStop(front) || AtBasketStop(low))) // wartet auf ein Fahrzeug
         {
             e.SlideSpeed = 0;
             Slide(e, cell, 0.5 - EntityManager.ItemHalf);
@@ -280,7 +283,8 @@ public sealed partial class GameServer
         else if (ContainerRules.KindOf(srcId) != ContainerKind.None && ContainerAt(source) is { } from)
             moved = MachineMayReach(pos, from.Pos) && MoveOne(from, c.Setting, target, true, pos);
         else
-            moved = MachineMayReach(pos, source) && UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true, pos).IsEmpty) || GrabLoose(source, c.Setting, target, pos);
+            moved = MachineMayReach(pos, source) && UnloadWagon(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true, pos).IsEmpty)
+                || MachineMayReach(pos, source) && UnloadBasket(source, st => (c.Setting == 0 || st.Id == c.Setting) && Deliver(target, st, true, pos).IsEmpty) || GrabLoose(source, c.Setting, target, pos);
         if (moved) c.Progress = 0;
     }
 
@@ -350,7 +354,7 @@ public sealed partial class GameServer
             if (p.Y - (cell.Y + rest0) <= RideBand)
             {
                 double nx = p.X + vx * Dt, nz = p.Z + vz * Dt;
-                if (!Belt.IsSlope(id) && AtRail(Step(cell, facing))) // vor einem Gleis wartet es auf ein Fahrzeug, ehe die Trommel sich hinabwölbt
+                if (!Belt.IsSlope(id) && (AtRail(Step(cell, facing)) || AtBasketStop(Step(cell, facing)))) // vor einem Gleis wartet es auf ein Fahrzeug, ehe die Trommel sich hinabwölbt
                 {
                     const double most = 0.26;
                     if (dx != 0) nx = cell.X + 0.5 + dx * System.Math.Min((nx - cell.X - 0.5) * dx, most);
@@ -379,7 +383,7 @@ public sealed partial class GameServer
             foreach (var t in new[] { front, front.Offset(0, 1, 0) })
             {
                 ushort tid = _world.GetBlock(t);
-                if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !(t == front && (Chutes.Is(tid) || AtRail(t)))) continue;
+                if (StorageParts.Base(tid) != BlockIds.StoragePort && ContainerRules.KindOf(tid) == ContainerKind.None && !(t == front && (Chutes.Is(tid) || AtRail(t) || AtBasketStop(t)))) continue;
                 var rest = Deliver(t, e.Item, false, cell);
                 if (rest.Count == e.Item.Count) continue;
                 if (rest.IsEmpty) _entities.Remove(e);

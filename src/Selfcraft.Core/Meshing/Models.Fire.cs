@@ -113,7 +113,7 @@ public static partial class Models
     private static IReadOnlyList<ModelBox> ShownRaw(ushort block, IReadOnlyList<ItemStack> items)
     {
         var list = new List<ModelBox>();
-        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand || Content.SteelIds.Is(block)) return list; // die Teile zeichnet das Spiel in den Formen der Figur, Bad und Barren der SteelRenderer
+        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand || Content.SteelIds.Is(block) || Content.LeisureIds.Is(block)) return list; // die Teile zeichnet das Spiel in den Formen der Figur, Bad und Barren der SteelRenderer
         if (Content.DecoShelf.Is(block))
         {
             DecoShelfShown(list, block, items); // Paket Deco (Content/Deco/Models.Shelf.cs)
@@ -170,6 +170,7 @@ public static partial class Models
             TankContents(list, block, items); // Models.Stainless.cs
             return list;
         }
+        if (Content.StudioIds.Is(block)) return list; // Platten, Blätter und Bilder zeichnet das Spiel (StudioRenderer)
         if (Content.Wool.WoolIds.Is(block)) return list; // Vlies, Garn und Tuch zeichnet das Spiel (WoolRenderer)
         if (Meadow.IsChurn(block)) return list; // Stößel und Butter zeichnet das Spiel (ChurnRenderer)
         if (Hives.Is(block) || Hives.IsExtractor(block))

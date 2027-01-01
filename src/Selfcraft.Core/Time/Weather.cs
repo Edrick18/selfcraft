@@ -4,19 +4,20 @@ namespace Selfcraft.Core.Time;
 
 /// <summary>
 /// Wetter an einem Ort: Niederschlag 0..1, ob er als Schnee fällt, ob es gewittert, und wie dicht die Wolkendecke ist (0..1). Dazu, wie stark es hagelt
-/// (0..1, nur im Gewitter) und wie trüb die Luft ist (0..1: Dunst, ab <see cref="Weather.FogFrom"/> Nebel).
+/// (0..1, nur im Gewitter), wie trüb die Luft ist (0..1: Dunst, ab <see cref="Weather.FogFrom"/> Nebel) und wie dicht Sand weht (0..1, Weather.Dust.cs).
 /// </summary>
-public readonly record struct WeatherState(float Precipitation, bool Snow, bool Thunder, float Overcast, float Hail = 0, float Haze = 0)
+public readonly record struct WeatherState(float Precipitation, bool Snow, bool Thunder, float Overcast, float Hail = 0, float Haze = 0, float Dust = 0)
 {
     public static readonly WeatherState Clear = new(0, false, false, 0);
     public bool Raining => Precipitation > 0 && !Snow;
     public bool Snowing => Precipitation > 0 && Snow;
     public bool Hailing => Hail > 0.05f;
     public bool Foggy => Haze >= Weather.FogFrom;
+    public bool Sandstorm => Dust >= Weather.SandstormFrom;
 }
 
 /// <summary>Vom Server erzwungenes Wetter (Befehl /wetter), sonst das natürliche.</summary>
-public enum WeatherForce : byte { None, Clear, Rain, Storm, Hail, Fog, Aurora }
+public enum WeatherForce : byte { None, Clear, Rain, Storm, Hail, Fog, Aurora, Sandstorm }
 
 /// <summary>
 /// Grafik-Plan, Teil 9: Wetter wie in Vintage Story als Spielmechanik. Wetterlagen ziehen als Felder über die Welt
@@ -24,7 +25,7 @@ public enum WeatherForce : byte { None, Clear, Rain, Storm, Hail, Fog, Aurora }
 /// beginnt der Niederschlag früher, in der Steppe selten. Unter 1 °C fällt Schnee, bei starkem Regen über 12 °C gewittert es.
 /// Die Wolken ziehen sich schon vor dem Regen zu. Alles hängt nur von Zeit und Ort ab, damit Server, Spiel und Nachholen (Acker) übereinstimmen.
 /// </summary>
-public static class Weather
+public static partial class Weather
 {
     /// <summary>Unter dieser Lufttemperatur (°C) fällt Schnee statt Regen.</summary>
     public const double SnowBelow = 1;
@@ -50,13 +51,14 @@ public static class Weather
         bool storm = false;
         switch (force)
         {
-            case WeatherForce.Clear or WeatherForce.Fog or WeatherForce.Aurora: p = 0; overcast = 0; break;
+            case WeatherForce.Clear or WeatherForce.Fog or WeatherForce.Aurora or WeatherForce.Sandstorm: p = 0; overcast = 0; break;
             case WeatherForce.Rain: p = 0.7f; overcast = 1; break;
             case WeatherForce.Storm or WeatherForce.Hail: p = 1; overcast = 1; storm = true; break;
         }
         bool snow = temperature < SnowBelow;
         bool thunder = p > 0 && !snow && (storm || (p >= ThunderFrom && temperature > ThunderAbove));
-        return new WeatherState(p, snow, thunder, overcast, force == WeatherForce.Hail && thunder ? 1 : 0, force == WeatherForce.Fog ? 1 : 0);
+        return new WeatherState(p, snow, thunder, overcast, force == WeatherForce.Hail && thunder ? 1 : 0, force == WeatherForce.Fog ? 1 : 0,
+            force == WeatherForce.Sandstorm ? (float)DustyAir(rain01, temperature) : 0);
     }
 
     /// <summary>
@@ -66,8 +68,13 @@ public static class Weather
     public static WeatherState At(WeatherField field, double x, double z, double days, double rain01, double temperature, WeatherForce force = WeatherForce.None, bool natural = true)
     {
         if (force != WeatherForce.None || !natural) return At(0, rain01, temperature, force);
-        var w = At(field.Front(x, z, days), rain01, temperature);
-        return w with { Hail = HailIn(w, field, x, z, days, temperature), Haze = HazeIn(w, field, x, z, days, rain01, temperature) };
+        float front = field.Front(x, z, days);
+        var w = At(front, rain01, temperature);
+        return w with
+        {
+            Hail = HailIn(w, field, x, z, days, temperature), Haze = HazeIn(w, field, x, z, days, rain01, temperature),
+            Dust = field.Dusty ? DustIn(front, rain01, temperature) : 0,
+        };
     }
 
     /// <summary>Wie stark es bei diesem Wetter hier hagelt.</summary>
@@ -97,6 +104,7 @@ public static class Weather
     {
         WeatherForce.Rain => 0.7,
         WeatherForce.Storm or WeatherForce.Hail => 1,
+        WeatherForce.Sandstorm => 0.9,
         WeatherForce.None when natural => field.Gust(x, z, days),
         _ => 0,
     };

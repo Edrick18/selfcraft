@@ -183,7 +183,7 @@ public sealed partial class GameServer
 
             var v = e.Body.Velocity;
             v = v with { Y = v.Y - shot.Info.Gravity * Dt };
-            if (BlockRegistry.IsLiquid(_world.GetBlock(cell))) v *= 0.85; // Wasser bremst
+            if (Waters.IsWet(_world, cell)) v *= 0.85; // Wasser bremst
             var delta = v * Dt;
             double length = delta.Length;
             if (length < 1e-6) { e.Body.Velocity = v; continue; }

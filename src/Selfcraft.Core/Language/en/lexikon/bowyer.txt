@@ -10,8 +10,6 @@ höchstens den Anfang
 	a first try at best
 Vorher
 	Before
-Danach
-	After
 Spielstunden
 	Game hours
 Bogenbau

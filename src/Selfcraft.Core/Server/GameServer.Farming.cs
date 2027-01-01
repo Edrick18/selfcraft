@@ -874,7 +874,7 @@ public sealed partial class GameServer
         var shifts = new Dictionary<int, int>();
         foreach (var c in _containers.Values)
         {
-            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter || ShroomFarm.IsHost(c.Kind)) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
+            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter or Content.LeisureIds.TankKind || ShroomFarm.IsHost(c.Kind)) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
             // Warm hält nur, was auch brennt: ohne geladenen Block steht die Temperatur still und kostet keinen Brennstoff
             bool hot = c.Temperature > 75 && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z);
             double rate = c.Kind is ContainerKind.Henbox or ContainerKind.FishTrap or ContainerKind.Tank || hot || c is { Kind: ContainerKind.SmokeRack, Lit: true } ? 0 : Icebox.Is(c.Kind) ? IceboxRate(c) : c.Kind == ContainerKind.Freezer ? Stainless.FreezerRate(c.Temperature) : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeRate

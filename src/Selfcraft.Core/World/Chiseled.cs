@@ -344,6 +344,7 @@ public static class Chiseled
     public static bool SolidIn(IBlockAccess world, int x, int y, int z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, bool bulk = true)
     {
         if (world is ChunkMap { Beams.Count: > 0 } map && map.Beams.Touches(x, y, z, minX, minY, minZ, maxX, maxY, maxZ)) return true; // freie Stützbalken
+        if (world is ChunkMap { Spans.HasBodies: true } span && span.Spans.Touches(x, y, z, minX, minY, minZ, maxX, maxY, maxZ)) return true; // Hängebrücken und Klappen
         ushort id = world.GetBlock(x, y, z);
         if (Bulk.Has(id)) return bulk && Bulk.SolidIn(world, id, x, y, z, minX, minY, minZ, maxX, maxY, maxZ);
         if (!BlockRegistry.IsSolid(id)) return false;

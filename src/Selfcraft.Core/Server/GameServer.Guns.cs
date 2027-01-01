@@ -138,7 +138,7 @@ public sealed partial class GameServer
     private string? Misfire(PlayerSession s, Gun gun)
     {
         var eye = EyeOf(s).ToBlockPos();
-        if (BlockRegistry.IsLiquid(_world.GetBlock(eye))) return "Unter Wasser zündet nichts.";
+        if (Waters.IsWet(_world, eye)) return "Unter Wasser zündet nichts.";
         return gun.OpenPan && InRain(eye) ? "Das Zündpulver ist nass." : null;
     }
 
@@ -403,7 +403,7 @@ public sealed partial class GameServer
             var cell = b.Position.ToBlockPos();
             if (b.Age > BulletSeconds || !_world.IsLoaded(cell.X, cell.Y, cell.Z)) { _bullets.RemoveAt(i); continue; }
             b.Velocity = b.Velocity with { Y = b.Velocity.Y - b.Gravity * Dt };
-            if (BlockRegistry.IsLiquid(_world.GetBlock(cell))) b.Velocity *= BulletInWater;
+            if (Waters.IsWet(_world, cell)) b.Velocity *= BulletInWater;
             var step = b.Velocity * Dt;
             double length = step.Length;
             if (length < 0.02) { _bullets.RemoveAt(i); continue; } // im Wasser liegen geblieben

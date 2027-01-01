@@ -102,6 +102,8 @@ public static class Turning
             int start = Larder.IsDryRack(id) ? BlockIds.DryRack : Overheads.IsPole(id) ? BlockIds.PowerPole : BlockIds.SmokeRack; // je zwei: längs und quer
             return mirror ? id : (ushort)(start + (id - start ^ 1));
         }
+        if (StudioIds.IsWorks(id) && StudioIds.Of(id) is var s) // die Spalten zählen von links, im Spiegel von rechts
+            return StudioIds.Make(s.Kind, mirror ? s.Kind.Wide - 1 - s.Col : s.Col, s.Row, Side(s.Facing));
         if (Blazes.Is(id) && id > BlockIds.Blaze) return (ushort)(BlockIds.Blaze + 1 + SixSide(id - BlockIds.Blaze - 1, mirror));
         if (LateIds.IsPaint(id)) return (ushort)(LateIds.GlowPaint + SixSide(id - LateIds.GlowPaint, mirror));
         if (Shapes.IsStair(id)) return (ushort)(id - Shapes.Facing(id) + Side(Shapes.Facing(id)));

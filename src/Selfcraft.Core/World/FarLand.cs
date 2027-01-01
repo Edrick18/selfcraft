@@ -106,6 +106,9 @@ public sealed class FarTile(FarKey key)
     /// <summary>So viele Blöcke ragen Baumkronen (oder etwas Gebautes mit eigener Farbe) über den Boden, 0 ohne.</summary>
     public readonly byte[] Crown = new byte[N];
 
+    /// <summary>Wie stark Ebbe und Flut am Wasser dieser Zelle wirken (<see cref="Tides"/>), 0 bis 255; 0 ohne Meer.</summary>
+    public readonly byte[] Tide = new byte[N];
+
     /// <summary>
     /// So viele Blöcke Luft liegen zwischen Boden und Krone: Das Laub füllt <c>Ground + Under + 1</c> bis <c>Ground + Crown</c>, bei 0 bis zum Boden. Wo eine
     /// Krone steht, ist es immer kleiner als <see cref="Crown"/>. Ohne Krone, aber mit Stamm (<see cref="Wood"/>) reicht dieser so hoch. Nur bis zur Stufe
@@ -190,7 +193,7 @@ public sealed class FarTile(FarKey key)
         using var packed = new MemoryStream();
         using (var z = new System.IO.Compression.DeflateStream(packed, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true)) // ein Viertel kleiner als schnell gepackt und kostet je Kachel nur eine Millisekunde
         {
-            foreach (var bytes in (ReadOnlySpan<byte[]>)[Ground, Water, Crown, Under, Stem, Litter, Temperature, Rain]) z.Write(bytes);
+            foreach (var bytes in (ReadOnlySpan<byte[]>)[Ground, Water, Tide, Crown, Under, Stem, Litter, Temperature, Rain]) z.Write(bytes);
             var row = new byte[N * 2];
             foreach (var ids in (ReadOnlySpan<ushort[]>)[Top, Flank, Leaves, Wood, Frost])
             {
@@ -209,9 +212,9 @@ public sealed class FarTile(FarKey key)
         var tile = new FarTile(new FarKey(r.ReadByte(), r.ReadInt32(), r.ReadInt32()));
         if (tile.Key.Level >= FarLand.Levels) throw new InvalidDataException("Fernland: unbekannte Stufe");
         int size = r.ReadInt32();
-        if (size is < 0 or > N * 20 + LayersPerTile * 3) throw new InvalidDataException("Fernland: falsche Länge");
+        if (size is < 0 or > N * 21 + LayersPerTile * 3) throw new InvalidDataException("Fernland: falsche Länge");
         using var z = new System.IO.Compression.DeflateStream(new MemoryStream(r.ReadBytes(size)), System.IO.Compression.CompressionMode.Decompress);
-        foreach (var bytes in (ReadOnlySpan<byte[]>)[tile.Ground, tile.Water, tile.Crown, tile.Under, tile.Stem, tile.Litter, tile.Temperature, tile.Rain]) z.ReadExactly(bytes);
+        foreach (var bytes in (ReadOnlySpan<byte[]>)[tile.Ground, tile.Water, tile.Tide, tile.Crown, tile.Under, tile.Stem, tile.Litter, tile.Temperature, tile.Rain]) z.ReadExactly(bytes);
         var row = new byte[N * 2];
         foreach (var ids in (ReadOnlySpan<ushort[]>)[tile.Top, tile.Flank, tile.Leaves, tile.Wood, tile.Frost])
         {

@@ -87,7 +87,7 @@ public sealed partial class GameServer
     private bool CrabsAt(BlockPos pos)
     {
         int top = pos.Y;
-        while (top < pos.Y + 24 && BlockRegistry.IsLiquid(_world.GetBlock(pos.X, top + 1, pos.Z))) top++;
+        while (top < pos.Y + 24 && Waters.IsWet(_world, pos.X, top + 1, pos.Z)) top++;
         double mean = _climate.MeanTemperature(pos.X, pos.Z);
         var water = WaterCreatures.HabitatAt(_world.Generator, _world, pos.X, top, pos.Z, mean);
         int depth = System.Math.Max(1, FishHabitat.DepthBelow(_world, pos.X, top, pos.Z));
@@ -101,7 +101,7 @@ public sealed partial class GameServer
     private List<FishDef> TrapFish(BlockPos pos)
     {
         int top = pos.Y;
-        while (top < pos.Y + 24 && BlockRegistry.IsLiquid(_world.GetBlock(pos.X, top + 1, pos.Z))) top++;
+        while (top < pos.Y + 24 && Waters.IsWet(_world, pos.X, top + 1, pos.Z)) top++;
         // Am Ufer ist es oft nur einen Block tief: Es zählt das tiefere Wasser nebenan
         int area = 0, depth = 0;
         foreach (var (dx, dz) in TrapLooks)

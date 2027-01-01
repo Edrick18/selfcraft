@@ -72,7 +72,7 @@ public sealed partial class GameServer
     {
         double ahead = e.Body.HalfWidth + 0.4;
         var at = (e.Body.Position + new Vec3d(dirX * ahead, -0.1, dirZ * ahead)).ToBlockPos();
-        return BlockRegistry.IsLiquid(_world.GetBlock(at.X, at.Y, at.Z)) && Waters.CurrentIn(_world, at).Length > Waters.Foothold;
+        return Waters.IsWet(_world, at.X, at.Y, at.Z) && Waters.CurrentIn(_world, at).Length > Waters.Foothold;
     }
 
     /// <summary>Geht es so weit ohne Abhang weiter? Nur dann springt ein fliehendes Reh ab, denn in der Luft kann es vor keiner Kante bremsen.</summary>
@@ -115,7 +115,7 @@ public sealed partial class GameServer
             {
                 ushort id = _world.GetBlock(x, y - d, z);
                 if (BlockRegistry.IsLiquid(id)) return 0;
-                if (BlockRegistry.IsSolid(id)) return System.Math.Max(0, d);
+                if (BlockRegistry.IsSolid(id) || _world.Spans.Carries(x, y - d, z)) return System.Math.Max(0, d);
             }
             from = fallen;
         }
@@ -123,7 +123,8 @@ public sealed partial class GameServer
         bool Holds(double at)
         {
             int x = (int)System.Math.Floor(pos.X + dirX * at), z = (int)System.Math.Floor(pos.Z + dirZ * at);
-            return !_world.IsLoaded(x, y, z) || BlockRegistry.IsSolid(_world.GetBlock(x, y, z)) || BlockRegistry.IsSolid(_world.GetBlock(x, y + 1, z));
+            return !_world.IsLoaded(x, y, z) || BlockRegistry.IsSolid(_world.GetBlock(x, y, z)) || BlockRegistry.IsSolid(_world.GetBlock(x, y + 1, z))
+                || _world.Spans.Carries(x, y, z) || _world.Spans.Carries(x, y + 1, z); // Hängebrücke, Zugbrücke
         }
     }
 }

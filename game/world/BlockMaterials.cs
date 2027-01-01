@@ -67,6 +67,7 @@ public static partial class BlockMaterials
         uniform float aerial_strength = 0.55;
         uniform float aerial_falloff = 80.0;    // so viele Blöcke höher ist die Luft um 63 % dünner
         uniform float sea_level = 114.0;
+        uniform vec2 tide = vec2(0.0, -100.0); // Ebbe: Blöcke unter Hochwasser, Jahresmittel der Frostgrenze (BlockMaterials.Tides.cs)
         uniform vec3 aerial_color = vec3(0.62, 0.74, 0.9);
         uniform float valley_haze = 0.08;       // Taldunst am Tag, der Morgennebel kommt dazu
         // Fernland: so weit (Blöcke) reicht die Sicht, im Regen weniger; 0 ohne Fernland, dann ist alles wie bisher
@@ -105,6 +106,9 @@ public static partial class BlockMaterials
         varying float leaf_v;
         varying float plant_v; // Teil 24: Pflanzen (Windanteil ohne Laub), zur Spitze 1
         varying float weed_v;  // Wasserwelt: 1 bei Pflanzen, die sich im Wasser wiegen
+        #ifdef LIQUID
+        varying float film_v;  // nasser Grund bei Ebbe: so hoch liegt er über dem Wasser, −1000 bei allem anderen
+        #endif
         #endif
 
         float leaf_of(float tint) { return tint > 1.5 && mod(tint - 1.0, 131072.0) > 65535.5 ? 1.0 : 0.0; }
@@ -126,7 +130,23 @@ public static partial class BlockMaterials
             world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
             world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
             rest_pos = world_pos;
+        #ifdef LIQUID
+            film_v = -1000.0;
+        #endif
         #ifndef FIRM
+            // Ebbe und Flut: Was mit dem Meer geht, trägt im Fach „Färbung“, wie stark und wie warm es dort ist (Tides.CodeOf)
+            if (UV2.y < -199.5) {
+                float q = -UV2.y - (UV2.y < -99999.5 ? 100000.0 : 200.0);
+                float share = mod(q, 64.0) / 63.0, mean = floor(q / 64.0) / 1023.0 * 62.0 - 28.0;
+                float sink = tide.x * share * smoothstep(tide.y, tide.y + 3.0, mean);
+        #ifdef LIQUID
+                if (UV2.y < -99999.5) film_v = world_pos.y - (sea_level + 0.88 + sink);
+                else sink = min(sea_level + 0.88 + sink - world_pos.y, 0.0);
+                if (UV2.y < -99999.5) sink = 0.0;
+        #endif
+                VERTEX.y += sink;
+                world_pos.y += sink;
+            }
             // Wind: Böen als Welle über das Land, dazu schnelles Zittern; Alpha der Eckfarbe = 1 − Windanteil
             float w = 1.0 - COLOR.a;
             if (w > 0.001) {
@@ -139,11 +159,28 @@ public static partial class BlockMaterials
             }
             // Wasserwelt: Pflanzen wiegen sich (Waterlife.Sway). In stehendem Wasser langsam hin und her, höhere Stellen später als tiefere; in der
             // Strömung laufen Wellen mit ihr durch die Halme, die quer ausschlagen
-            weed_v = step(UV2.y, -19.5);
+            weed_v = step(UV2.y, -19.5) * step(-199.5, UV2.y);
             if (weed_v > 0.5) {
                 float sway = -UV2.y - 20.0;
                 float stream = floor(sway + 0.001);
                 float share = clamp((sway - stream) / 0.9, 0.0, 1.0);
+                // Bei Ebbe legt sich, was sonst aus dem Meer ragte (Waterlife.SwaySinks, SwayLies), und zwar so tief, dass die Kronen keinen
+                // Uferschaum bekommen; was auf trockenem Grund wächst, liegt flach darauf, zur Seite gekippt
+                if (stream > 61.5) {
+                    float low = sea_level + 0.5 + tide.x;
+                    if (stream > 62.5) low = max(low, floor(world_pos.y - share + 0.5) + 0.04 + 0.16 * share);
+                    float sink = min(low - world_pos.y, 0.0) * smoothstep(0.0, 0.3, -tide.x);
+                    VERTEX.y += sink;
+                    world_pos.y += sink;
+                    if (stream > 62.5) {
+                        vec2 over = world_normal.xz;
+                        over = dot(over, over) > 0.1 ? normalize(over) * (over.x + 0.37 * over.y < 0.0 ? -1.0 : 1.0) : vec2(0.8, 0.6);
+                        VERTEX.xz -= over * sink * 0.7;
+                        world_pos.xz -= over * sink * 0.7;
+                        share *= clamp(1.0 + sink * 1.5, 0.0, 1.0); // was liegt, wiegt sich nicht
+                    }
+                    stream = 0.0;
+                }
                 vec2 push;
                 if (stream < 0.5) {
                     push = vec2(0.1, 0.085) * vec2(sin(TIME * 0.8 + dot(world_pos.xz, vec2(0.55, 0.35)) - world_pos.y * 0.7),
@@ -260,14 +297,14 @@ public static partial class BlockMaterials
             float facing = 0.55 + 0.45 * clamp(dot(n, to_eye), 0.0, 1.0);
             return 0.975 * max(around, beam) * facing;
         }
-        """ + BoatLampCode + MountLampCode + """
+        """ + BoatLampCode + MountLampCode + FireLampCode + RedLampCode + """
         // Blocklicht der Stelle (b aus dem Netz oder vom Gegenstand) und Licht aus der Hand: Feuer warm und flackernd, Leuchtpilze und
         // Glühwürmchen kühl und ruhig. Zum Dunklen hin läuft das Kühle in den warmen Grundton der Finsternis aus, sonst sähe man seinen Rand.
         vec3 block_light(float b) {
             vec3 warm = torch_color * block_tone.x;
             vec3 tone = mix(warm, cool_color, block_tone.y * smoothstep(0.0, 0.3, b));
             vec3 carried = max(max(warm * max(hand_glow(world_pos, world_normal), mount_glow(world_pos, world_normal)), lamp_white * head_glow(world_pos, world_normal)), boat_white * boat_glow(world_pos, world_normal));
-            return max(tone * torch_light(b), carried);
+            return max(max(tone * torch_light(b), carried) + fire_glow(world_pos, world_normal), red_glow(world_pos, world_normal));
         }
 
         // cam: Kameraposition in der Welt; shade: Himmelslicht der Stelle (1 offen, unter 0,5 Höhle oder Raum). Teil 18: Den Dunst am
@@ -587,7 +624,7 @@ public static partial class BlockMaterials
         }
         """;
 
-    private static readonly string LiquidShader = "shader_type spatial;\nrender_mode unshaded, cull_disabled, blend_mix, depth_draw_opaque;\n" + Common + FadeUniform + Ripples.Code + """
+    private static readonly string LiquidShader = "shader_type spatial;\n#define LIQUID\nrender_mode unshaded, cull_disabled, blend_mix, depth_draw_opaque;\n" + Common + FadeUniform + Ripples.Code + """
         // Teil 3: Himmel für die Spiegelung (wie im Himmels-Shader), Sonne für den Glanz
         uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
         uniform vec3 zenith_color = vec3(0.32, 0.55, 0.86);
@@ -681,8 +718,16 @@ public static partial class BlockMaterials
             return col;
         }
 
+""" + TideFilm + """
         void fragment() {
         """ + "\n" + FadeCut + """
+            if (film_v > -900.0) {
+                vec4 film = tide_film(world_pos, film_v, length(VERTEX), normalize(INV_VIEW_MATRIX[3].xyz - world_pos), COLOR);
+                if (film.a < 0.004) discard;
+                vec4 dim = fog_at(VERTEX, CAMERA_POSITION_WORLD, 1.0);
+                ALBEDO = mix(film.rgb, dim.rgb, dim.a);
+                ALPHA = film.a;
+            } else {
             float code = UV2.y;
             vec2 flow = vec2(0.0);
             if (code > 1.5 && code < 3.5) { float a = (code - 2.5) * 6.2831853; flow = vec2(cos(a), sin(a)); }
@@ -828,6 +873,7 @@ public static partial class BlockMaterials
             ALPHA = clamp(alpha, 0.0, 1.0);
             vec4 fog = fog_at(VERTEX, CAMERA_POSITION_WORLD, 1.0);
             ALBEDO = mix(ALBEDO, fog.rgb, fog.a);
+            }
         }
         """;
 

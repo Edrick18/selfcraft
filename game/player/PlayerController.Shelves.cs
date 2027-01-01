@@ -18,7 +18,7 @@ public partial class PlayerController
     private static Transform3D ShelvesHold(Transform3D wristRest, ushort id, float side)
     {
         var box = ItemMeshes.Get(id).GetAabb();
-        bool flat = Shelves.IsToolWall(id) || Selfcraft.Core.Content.HouseIds.IsFlat(id) || Shelves.IsSign(id) || Selfcraft.Core.Content.FurnishIds.IsPlaque(id) || Selfcraft.Core.Content.Hangings.Is(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id);
+        bool flat = Shelves.IsToolWall(id) || Selfcraft.Core.Content.HouseIds.IsFlat(id) || Shelves.IsSign(id) || Selfcraft.Core.Content.FurnishIds.IsPlaque(id) || Selfcraft.Core.Content.SkyIds.IsStarMap(id) || Selfcraft.Core.Content.Hangings.Is(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id);
         float size = flat ? MathF.Min(0.24f / box.Size.X, 0.2f / box.Size.Y) : 0.2f / MathF.Max(box.Size.X, box.Size.Y);
         var facing = new Basis(Vector3.Right, Mathf.DegToRad(flat ? 5 : Shelves.IsGlassCase(id) ? 20 : 12)) * new Basis(Vector3.Up, Mathf.DegToRad(-28 * side));
         // Daumen und Zeigefinger blieben sonst vor der Form stehen oder stächen durch ihren Boden

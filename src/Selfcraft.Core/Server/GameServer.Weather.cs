@@ -24,13 +24,21 @@ public sealed partial class GameServer
     private WeatherField? _weatherField;
 
     /// <summary>Die Wetterlagen dieser Welt, aus ihrer Startzahl.</summary>
-    public WeatherField WeatherField => _weatherField ??= new WeatherField(WeatherField.SeedOf(_info.Seed));
+    public WeatherField WeatherField
+    {
+        get
+        {
+            _weatherField ??= new WeatherField(WeatherField.SeedOf(_info.Seed));
+            _weatherField.Dusty = _info.Settings.Sandstorms;
+            return _weatherField;
+        }
+    }
 
     /// <summary>So viele Säulen je Spieler und Sekunde prüft der Schnee (Liegenbleiben, Tauen), im Umkreis von <see cref="SnowRadius"/>.</summary>
     public const int SnowSamples = 48, SnowRadius = 40;
 
     /// <summary>Regen-Klima einer Säule 0..1.</summary>
-    private double RainAt(int x, int z) =>
+    private double RainAt(int x, int z) => RainClimateOverrideForTest ??
         ColumnClimate.At(ClimateOfColumn(x >> WorldConstants.ChunkShift, z >> WorldConstants.ChunkShift), x & WorldConstants.ChunkMask, z & WorldConstants.ChunkMask).Rain;
 
     /// <summary>Lufttemperatur, im Probelauf und in Tests fest.</summary>
@@ -66,7 +74,7 @@ public sealed partial class GameServer
             var here = WeatherAt(bp.X, bp.Y, bp.Z);
             var msg = WeatherMsg.From(here, NaturalNow, _weatherForce, spell) with
             {
-                Field = WeatherField.Seed, Stones = (byte)System.Math.Round(HailLying(bp) * 255), Aurora = (byte)System.Math.Round(AuroraAt(bp) * 255),
+                Latitude = (byte)System.Math.Round(_climate.Latitude(bp.Z) * 2), Field = WeatherField.Seed, Stones = (byte)System.Math.Round(HailLying(bp) * 255), Aurora = (byte)System.Math.Round(AuroraAt(bp) * 255),
             };
             if (msg != s.SentWeather)
             {
@@ -76,6 +84,7 @@ public sealed partial class GameServer
             if (s.Dead) continue;
             PeltPlayer(s, here); // Hagel (Content/Weather/GameServer.Hail.cs)
             SettleSnow(bp, SnowSamples);
+            TickSand(s, bp, here); // Sandsturm (Content/Weather/GameServer.Sandstorm.cs)
         }
     }
 
@@ -191,7 +200,7 @@ public sealed partial class GameServer
     /// <summary>Für Tests: brennt die Feuerstelle?</summary>
     public bool CampfireLitForTest(BlockPos pos) => _containers.TryGetValue(pos, out var c) && c.Lit;
 
-    /// <summary>Befehl /wetter: klar, regen, gewitter, hagel, nebel, polarlicht oder natur. Es gilt überall in der Welt.</summary>
+    /// <summary>Befehl /wetter: klar, regen, gewitter, hagel, nebel, sandsturm, polarlicht oder natur. Es gilt überall in der Welt.</summary>
     private string WeatherCommand(string[] parts)
     {
         WeatherForce? force = parts.Length < 2 ? null : parts[1].ToLowerInvariant() switch
@@ -202,10 +211,11 @@ public sealed partial class GameServer
             "hagel" or "hail" => WeatherForce.Hail,
             "nebel" or "fog" => WeatherForce.Fog,
             "polarlicht" or "aurora" => WeatherForce.Aurora,
+            "sandsturm" or "sandstorm" or "sand" => WeatherForce.Sandstorm,
             "natur" or "aus" or "off" or "auto" => WeatherForce.None,
             _ => null,
         };
-        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)";
+        if (force is not { } f) return "So geht es: /wetter klar, regen, gewitter, hagel, nebel, sandsturm, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)";
         ForceWeather(f);
         return f switch
         {
@@ -214,6 +224,7 @@ public sealed partial class GameServer
             WeatherForce.Storm => "Es gewittert jetzt.",
             WeatherForce.Hail => "Es hagelt jetzt (bei Frost schneit es).",
             WeatherForce.Fog => "Jetzt liegt überall Nebel.",
+            WeatherForce.Sandstorm => "Wo es trocken und warm ist, weht jetzt ein Sandsturm.",
             WeatherForce.Aurora => "Der Himmel ist jetzt klar, und nachts steht überall Polarlicht.",
             _ => "Das Wetter folgt wieder dem Klima.",
         };

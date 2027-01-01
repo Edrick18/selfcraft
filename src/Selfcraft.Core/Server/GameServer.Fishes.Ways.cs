@@ -27,8 +27,8 @@ public sealed partial class GameServer
     private double? FishGround(FishState f, Vec3d at)
     {
         int x = (int)System.Math.Floor(at.X), y = (int)System.Math.Floor(at.Y), z = (int)System.Math.Floor(at.Z);
-        if (!BlockRegistry.IsLiquid(_world.GetBlock(x, y, z))) return null;
-        for (int i = 0; i < 16 && BlockRegistry.IsLiquid(_world.GetBlock(x, y - 1, z)); i++) y--;
+        if (!Waters.IsWet(_world, x, y, z)) return null;
+        for (int i = 0; i < 16 && Waters.IsWet(_world, x, y - 1, z); i++) y--;
         return y + FishHabitat.Extent(f.Def, f.Size).High + FishWays.AboveGround(f.Def.Kind);
     }
 

@@ -271,7 +271,7 @@ public partial class RemotePlayers : Node3D
         foreach (var (id, f) in _figures)
         {
             var before = f.Current;
-            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta) || PlaceOnFloor(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
+            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta) || PlaceOnFloor(id, f, delta) || PlaceInGondola(id, f, delta) || PlaceOnTrolley(f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
             if (!aboard)
             {
                 f.Current = Exact ? f.Target : f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);
@@ -299,6 +299,7 @@ public partial class RemotePlayers : Node3D
                 HoldPlow(id, f); // RemotePlayers.Plow.cs
                 HoldGun(f, delta); // RemotePlayers.Guns.cs
                 if (SwingOf?.Invoke(id) is > 0 and var swing) f.Main.Shoulder.Rotation += new Vector3(swing * 1.1f, 0, 0);
+                if (Throws?.Invoke(id) == true) f.Main.Shoulder.Rotation = new Vector3(1.25f, 0, 0); // Paket Spans: der Arm am Seil des Wurfhakens
             }
 
             PlayGesture(f, delta); // RemotePlayers.Gestures.cs
@@ -518,6 +519,7 @@ public partial class RemotePlayers : Node3D
             Off = new Arm(_model.ShoulderLeft, 0.45f);     // links
             Label = new Label3D
             {
+                Layers = PlayerController.NameTags,
                 Text = name,
                 AutoTranslateMode = Godot.Node.AutoTranslateModeEnum.Disabled,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,

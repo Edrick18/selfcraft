@@ -31,7 +31,7 @@ public partial class PlayerController
     public bool OnWagon => _wagonId != 0;
 
     /// <summary>So viel tiefer sind die Augen: im Sitzen und wenn man unter etwas den Kopf einzieht.</summary>
-    private double RideDrop => OnWagon ? _rideDrop : 0;
+    private double RideDrop => OnWagon ? _rideDrop : InGondola ? SitMotion.EyeDrop(GondolaSeat) : 0;
 
     /// <summary>Vor allem anderen im Bild: Tasten für das eigene Fahrzeug, dann rollen alle weiter.</summary>
     public void SteerWagon(double delta)

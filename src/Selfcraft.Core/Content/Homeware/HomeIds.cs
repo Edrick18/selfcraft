@@ -5,12 +5,12 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Kennungen des Pakets Homeware (docs/BEREICHE.md: Blöcke 52000–54999, Gegenstände 27300–27599, Rezepte 46000–46999) und die Fragen an sie.
+/// Kennungen des Pakets Homeware (docs/BEREICHE.md: Blöcke 52000–53999, Gegenstände 27300–27499, Rezepte 46000–46999) und die Fragen an sie.
 /// Sie stecken in Spielständen: nie umnummerieren. Die Blöcke liegen über 32768 und zählen deshalb nicht auf der Karte und im Fernland.
 /// </summary>
 public static class HomeIds
 {
-    public const ushort First = 52000, End = 55000, FirstItem = 27300, EndItem = 27600;
+    public const ushort First = 52000, End = 54000, FirstItem = 27300, EndItem = 27500; // dahinter: Paket Spans
     public const int FirstRecipe = 46000, Recipes = 1000, FirstProbe = 9200;
 
     // ---------------- Blöcke ----------------

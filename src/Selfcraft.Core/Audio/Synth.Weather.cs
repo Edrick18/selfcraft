@@ -2,11 +2,13 @@ using System;
 
 namespace Selfcraft.Core.Audio;
 
-/// <summary>Paket Weather: Hagel.</summary>
+/// <summary>Paket Weather: Hagel, Sandsturm, Besen.</summary>
 public static partial class Synth
 {
     private static float[]? OfWeather(Sound sound, Random rng)
     {
+        if (sound == Sound.LoopSand) return SandRush(rng);
+        if (sound == Sound.Sweep) return SweepStroke(rng);
         if (sound != Sound.LoopHail) return null;
         // Viele harte Körner auf Erde, Stein und Laub: ein dichtes Prasseln, darin einzelne nahe Körner, die klacken und nachspringen; unter allem das Rauschen
         const double length = 3.0;
@@ -24,6 +26,35 @@ public static partial class Synth
                 Tone(knock, 0, hz * 0.62, 0.006, 0.3, hz * 0.5);
                 MixWrap(x, knock, (at + 0.075 * hop - 0.012 * hop * hop) % length, loud * System.Math.Pow(0.42, hop));
             }
+        }
+        return x;
+    }
+
+    /// <summary>Sand zischt über den Boden: feines Rauschen, das in langen Stößen an- und abschwillt, darunter der dumpfe Wind.</summary>
+    private static float[] SandRush(Random rng)
+    {
+        const double length = 6.0;
+        var hiss = Looped(Band(Noise(length + 0.5, rng), 4200, 0.6), 0.5);
+        var body = Looped(Band(Noise(length + 0.5, rng), 900, 0.8), 0.5);
+        var low = Looped(Low(Noise(length + 0.5, rng), 260), 0.5);
+        for (int i = 0; i < hiss.Length; i++)
+        {
+            double t = i / (double)hiss.Length * System.Math.Tau; // ganze Wellen je Runde, damit die Schleife schließt
+            double gust = 0.62 + 0.24 * System.Math.Sin(2 * t + 0.6) + 0.14 * System.Math.Sin(5 * t + 2.1), fine = 0.7 + 0.3 * System.Math.Sin(13 * t + 1);
+            hiss[i] = (float)(hiss[i] * 0.5 * gust * fine + body[i] * 0.3 * gust + low[i] * 0.55 * (0.7 + 0.3 * gust));
+        }
+        return hiss;
+    }
+
+    /// <summary>Ein Strich mit dem Reisigbesen: viele Halme setzen an, ziehen durch und heben ab.</summary>
+    private static float[] SweepStroke(Random rng)
+    {
+        double length = 0.42 + 0.08 * rng.NextDouble();
+        var x = Band(Noise(length, rng), 2100 + 500 * rng.NextDouble(), 0.7);
+        for (int i = 0; i < x.Length; i++)
+        {
+            double k = i / (double)x.Length;
+            x[i] *= (float)(System.Math.Pow(System.Math.Sin(System.Math.PI * System.Math.Pow(k, 0.7)), 1.4) * (0.75 + 0.25 * System.Math.Sin(k * 90)));
         }
         return x;
     }

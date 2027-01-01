@@ -462,7 +462,8 @@ public static class CuringTests
             Assert.True(rig.Server.RunCommand(FormattableString.Invariant($"/tp {water.X + 0.5:0.0} {water.Y + 1.2:0.0} {water.Z + 0.5:0.0} Anna")).Contains("ist jetzt bei"), "versetzt");
             Assert.Eventually(() => rig.Client.World.HasChunk(water.Chunk) && (rig.Server.PositionForTest("Anna")!.Value - water.Center).Length < 3, rig.Pump, "am Wasser", 60000);
             while (BlockRegistry.IsLiquid(rig.Block(water.Offset(0, 1, 0)))) water = water.Offset(0, 1, 0);
-            while (!BlockRegistry.IsLiquid(rig.Block(water))) water = water.Offset(0, -1, 0);
+            rig.Client.World.Tide = rig.Server.TideForTest; // bei Ebbe liegt das Wasser tiefer; das Gestell ruft nur die Nachrichten ab
+            while (!Waters.IsWet(rig.Client.World, water)) water = water.Offset(0, -1, 0);
             rig.Server.ClearInventoryForTest("Anna");
             rig.Server.SetSlotForTest("Anna", 0, S(ItemIds.Bucket));
             rig.Client.SelectSlot(0);

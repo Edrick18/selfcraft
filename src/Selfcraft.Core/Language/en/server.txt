@@ -282,6 +282,8 @@ beschwipst
 	tipsy
 Beschädigte Dateien dieser Welt:
 	Damaged files of this world:
+Besen
+	Broom
 betrunken
 	drunk
 Bewegung
@@ -298,6 +300,8 @@ Bild ab
 	Page down
 Bild auf
 	Page up
+Bild kommt heraus
+	Picture ejects
 Bildrate anzeigen
 	Show frame rate
 Bildschirm
@@ -497,6 +501,8 @@ Das kommt nicht in die Presse.
 	That does not go in the press.
 Das Kühlfass ist voll.
 	The cooling barrel is full.
+Das Meer sinkt und steigt zweimal am Tag um bis zu zwei Blöcke. Über die Küste steigt es nie.
+	The sea falls and rises twice a day by up to two blocks. It never rises above the shore.
 # {0} Litres(w.Supply), {1} Litres(w.Demand)
 Das Netz fördert {0}, die Abnehmer brauchen {1}
 	The network delivers {0}, the consumers need {1}
@@ -922,6 +928,8 @@ Dunst
 	Haze
 Dünner Dunst in der Nähe, in dem die Sonne Lichtfahnen durch Laub und Fenster zeichnet. Höhere Stufen zeichnen sie feiner.
 	Thin haze nearby in which the sun draws shafts of light through leaves and windows. Higher levels draw them more finely.
+Ebbe und Flut
+	Tides
 Ecke der Tafel
 	Board corner
 Edelstahl ist für den Amboss zu zäh, er gehört ins Walzwerk.
@@ -933,6 +941,8 @@ Eigener Befehl tippen
 # {0} Barrels.LitersIn(bucket), {1} Honey.LiquidName(bucket)
 Eimer mit {0} l {1}
 	Bucket with {0} l of {1}
+ein Bild
+	a picture
 Ein breites Bild braucht zwei freie Blöcke nebeneinander an einer festen Wand.
 	A wide picture needs two free blocks side by side on a solid wall.
 Ein Ei reicht.
@@ -1634,6 +1644,8 @@ Im Koksofen liegt keine Steinkohle.
 	There is no hard coal in the coke oven.
 im Rauch erstickt
 	suffocated in smoke
+im Sandsturm erstickt
+	suffocated in a sandstorm
 # {0} Barrels.LiquidName(inside.Id)
 Im Tank ist schon {0}.
 	There is already {0} in the tank.
@@ -1724,6 +1736,8 @@ In Ruhe bauen: Niemand greift an, und beim Tod geht nichts verloren.
 	Build in peace: nobody attacks, and nothing is lost on death.
 In welcher Gegend der Welt du aufwachst.
 	In which region of the world you wake up.
+In Wüsten und trockenen Steppen ziehen Stürme voller Sand auf.
+	Storms full of sand rise in deserts and dry steppes.
 Info-Tafel
 	Info board
 Inhalt von Kisten und Öfen
@@ -1786,6 +1800,8 @@ Jetzt mit einem Editor ändern und speichern, dann hier die Eingabetaste drücke
 	Change it in an editor now and save it, then press Enter here. Without changes the defaults apply.
 Jetzt noch den Haufen unter der anderen Sarghälfte anzünden.
 	Now light the pile under the other coffin half as well.
+Kamera löst aus
+	Camera clicks
 Kamera näher
 	Camera closer
 Kamera wechseln
@@ -1891,8 +1907,12 @@ Kessel leer
 # {0} kettle.Count, {1} Barrels.LiquidName(kettle.Id)
 Kessel {0} l {1}
 	Kettle {0} l of {1}
+Kette rasselt
+	Chain rattles
 kick <Spieler>, ban <Spieler> [Dauer] [Grund], unban <Spieler>, banlist, whitelist on|off|add|remove, spieler <Name> rolle <Rolle>, name frei <Spieler>, pvp an|aus
 	kick <player>, ban <player> [duration] [reason], unban <player>, banlist, whitelist on|off|add|remove, player <name> role <role>, name release <player>, pvp on|off
+Klappe schlägt an
+	Drawbridge thuds
 Klar
 	Clear
 Kleidung und Rüstung bleiben
@@ -2408,6 +2428,8 @@ Pandabär bellt drohend
 	Panda barks a threat
 Pandabär blökt
 	Panda bleats
+Papier raschelt
+	Paper rustles
 Password muss in Anführungszeichen stehen.
 	Password must be in quotation marks.
 Passwort fehlt
@@ -2440,6 +2462,8 @@ Portfreigabe nicht entfernt: Der Router antwortet nicht.
 	Port forwarding not removed: the router does not answer.
 Pos1
 	Home
+Presse arbeitet
+	Press at work
 # {0} basket, {1} below
 Presse: {0}, {1}.
 	Press: {0}, {1}.
@@ -2520,6 +2544,10 @@ Sand und Kies kommen auf
 	sand and gravel land
 Sand und Kies rutschen
 	sand and gravel slide
+Sandsturm
+	Sandstorm
+Sandstürme
+	Sandstorms
 satt genug zum Legen
 	full enough to lay
 Schaf blökt
@@ -2622,6 +2650,10 @@ sehr viele
 	very many
 sehr weich
 	very soft
+Seilbahn rastet ein
+	Cableway locks in
+Seilbahn surrt
+	Cableway hums
 # {0} e.Message
 Senden fehlgeschlagen: {0}
 	Sending failed: {0!}
@@ -2695,8 +2727,8 @@ So geht es: /schaden <Menge> [Spieler]
 	Usage: /damage <amount> [player]
 So geht es: /tp <x> <y> <z> [Spieler]
 	Usage: /tp <x> <y> <z> [player]
-So geht es: /wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)
-	Usage: /weather clear, rain, storm, hail, fog, aurora or auto (below 1 °C the rain falls as snow)
+So geht es: /wetter klar, regen, gewitter, hagel, nebel, sandsturm, polarlicht oder natur (unter 1 °C fällt statt Regen Schnee)
+	Usage: /weather clear, rain, storm, hail, fog, sandstorm, aurora or auto (below 1 °C the rain falls as snow)
 So heißt die Welt, auch in der Serverliste.
 	The name of the world, also in the server list.
 So ist das Spiel gedacht: Hunger, harte Winter und wilde Tiere.
@@ -3161,6 +3193,8 @@ Wasser mitnehmen
 	Carrying water
 Wasser plätschert
 	water splashes
+Wasser schwappt
+	Water sloshes
 Wasser tropft
 	water drips
 Wasser, Himmel und Natur
@@ -3312,6 +3346,8 @@ Wo die Tafel hängt. Die kleine Karte und die Leisten unten lassen ihr Platz.
 	Where the board hangs. The minimap and the bars at the bottom leave room for it.
 Wo es schneit, bleibt eine Decke liegen, bis sie taut.
 	Where it snows, a layer stays until it thaws.
+Wo es trocken und warm ist, weht jetzt ein Sandsturm.
+	Where it is dry and warm, a sandstorm is now blowing.
 Wohlfühlbereich
 	Comfort range
 Wolken
@@ -3324,6 +3360,8 @@ Womit du startest. Gute Ernährung gibt mehr dazu.
 	What you start with. Good nutrition adds more.
 Wundheilung
 	Wound healing
+Wurfhaken klirrt
+	Grappling hook clinks
 während des Spiels
 	while playing
 Wärme der Räume

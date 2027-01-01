@@ -100,8 +100,8 @@ public sealed partial class GameServer
             }
             else if (e.BehindAnimal is not null) (wishX, wishZ, speed) = FollowAnimal(e); // GameServer.Draft.Plow.cs
             if (speed == 0 && b.OnGround && b.Velocity.Length < 0.01 && b.Collides(_world, b.Position with { Y = b.Position.Y - 0.05 })) continue;
-            // Eine Stufe hinauf wie ein Tier (springen), damit er über unebenen Boden kommt
-            bool step = speed > 0 && b.OnGround && b.Collides(_world, b.Position + new Vec3d(wishX * 0.6, 0.1, wishZ * 0.6));
+            // Eine ganze Stufe hinauf wie ein Tier (springen), damit er über unebenen Boden kommt; an den Geländern einer Hängebrücke nicht
+            bool step = speed > 0 && b.OnGround && b.Collides(_world, b.Position + new Vec3d(wishX * 0.6, 0.55, wishZ * 0.6)) && _world.Spans.BridgeUnder(b.Position) is null;
             b.Step(_world, wishX, wishZ, speed, step, Dt, friction: 8);
             if (b.Collides(_world, b.Position)) b.Position = b.Position with { Y = System.Math.Floor(b.Position.Y) + 1 };
         }

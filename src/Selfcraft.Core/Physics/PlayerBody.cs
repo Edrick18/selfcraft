@@ -185,7 +185,9 @@ public sealed partial class PlayerBody
             Soar(world, input, dt);
             return;
         }
+        if (RideCable(world, input, dt)) return; // Laufrolle (Content/Spans)
         if (WorkFree(world, dt)) return;
+        ClearFlap(world);
         RideDeck(world); // Aufzug (MovingDeck.cs)
         StepOut(world);
 
@@ -496,7 +498,7 @@ public sealed partial class PlayerBody
         for (int x = x0; x <= x1; x++)
             if (y0 > 0 && Chiseled.SlopeSpillIn(world, x, y0 - 1, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth))
                 return true;
-        return false;
+        return AtRail(world, pos); // Hängebrücke
     }
 
     /// <summary>Überschneidet der Körper an <paramref name="pos"/> den Block <paramref name="block"/>?</summary>
@@ -638,11 +640,8 @@ public sealed partial class PlayerBody
     {
         double y = feet.Y + depth;
         var p = new Vec3d(feet.X, y, feet.Z).ToBlockPos();
-        ushort id = world.GetBlock(p.X, p.Y, p.Z);
-        if (!BlockRegistry.IsLiquid(id)) return false;
-        // Flaches, fließendes Wasser trägt nur, wenn man unter seiner Oberfläche ist.
-        bool fullAbove = BlockRegistry.IsLiquid(world.GetBlock(p.X, p.Y + 1, p.Z));
-        return fullAbove || y - p.Y < BlockRegistry.LiquidHeight(id);
+        // Flaches, fließendes Wasser und das Meer bei Ebbe tragen nur, wenn man unter ihrer Oberfläche ist.
+        return y - p.Y < Waters.Fill(world, p.X, p.Y, p.Z);
     }
 
     /// <summary>Wasser an den Füßen oder bis gut einen Block darunter (beim Herausklettern).</summary>
@@ -652,7 +651,7 @@ public sealed partial class PlayerBody
         for (int i = 0; i <= 1; i++)
         {
             int y = (int)System.Math.Floor(Position.Y - 1.3 * i);
-            if (BlockRegistry.IsLiquid(world.GetBlock(x, y, z))) return true;
+            if (Waters.IsWet(world, x, y, z)) return true;
         }
         return false;
     }

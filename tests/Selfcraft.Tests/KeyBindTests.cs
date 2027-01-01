@@ -273,7 +273,8 @@ public static class KeyBindTests
         {
             string file = Path.GetRelativePath(root, path).Replace('\\', '/');
             if (file == "game/KeyMap.cs" || Path.GetFileName(path).StartsWith("Probe", StringComparison.Ordinal)) continue;
-            bool window = file.StartsWith("game/ui/", StringComparison.Ordinal);
+            bool window = file.StartsWith("game/ui/", StringComparison.Ordinal)
+                || file is "game/content/Writing.Finder.cs" or "game/content/Writing.StudioWindows.cs"; // Sucher und Druckwerkstatt: Fenster ihres Pakets
             foreach (var (line, number) in File.ReadLines(path).Select((l, i) => (l, i + 1)))
             {
                 string rest = Regex.Replace(line, @"(\.PhysicalKeycode == |PhysicalKeycode: )?\bKey\.Escape\b", "");

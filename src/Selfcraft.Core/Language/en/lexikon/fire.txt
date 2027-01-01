@@ -15,8 +15,6 @@ Dann {0}-mal mit Feuerholz rechts auf das Trockengras klicken. Das Holz liegt gl
 	Then right-click the dry grass {0} times with firewood. The wood goes straight in as fuel.
 Feuerholz: einen Stamm hinlegen, mit dem Beil in der Hand die rechte Taste halten. Jeder Hieb gibt ein Scheit.
 	Firewood: lay down a log, hold an axe and keep the right mouse button down. Every blow gives one piece.
-Anzünden
-	Lighting
 # {0} FireRules.IgniteSecondsFire:0
 Feuerbohrer oder brennende Fackel in die Hand, auf die Feuerstelle blicken und die rechte Taste {0} Sekunden halten.
 	Hold a fire drill or a burning torch, look at the campfire and hold the right mouse button for {0} seconds.

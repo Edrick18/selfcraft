@@ -43,6 +43,7 @@ namespace Selfcraft.Game
                 case ContentId.Modes: ModesNews(msg); break;
                 case ContentId.Handcraft: HandcraftNews(msg); break;
                 case ContentId.Animals: AnimalsNews(msg); break;
+                case ContentId.Leisure: LeisureNews(msg); break;
             }
         }
 
@@ -67,6 +68,7 @@ namespace Selfcraft.Game
         partial void ClassesNews(ContentMsg msg);
         partial void ModesNews(ContentMsg msg);
         partial void AnimalsNews(ContentMsg msg);
+        partial void LeisureNews(ContentMsg msg);
     }
 
     public partial class Probe
@@ -131,6 +133,7 @@ namespace Selfcraft.Game.Player
         private bool ContentClick(ItemStack held, int? creature, RayHit? hit)
         {
             bool done = false;
+            if (SpansClick(held, creature, hit)) return true; // Brücken, Seilbahn, Wurfhaken (game/content/Spans.cs)
             TradeClick(held, creature, hit, ref done);
             RidingClick(held, creature, hit, ref done);
             WildlifeClick(held, creature, hit, ref done);
@@ -155,6 +158,7 @@ namespace Selfcraft.Game.Player
             if (!done) HandcraftClick(held, creature, hit, ref done); // freie Stützbalken
             GardenClick(held, creature, hit, ref done); // Hecken, Schalung, Rankgitter
             AnimalsClick(held, creature, hit, ref done); // Tiere und Boote
+            LeisureClick(held, creature, hit, ref done); // Glasbecken, Schnee, Springbrunnen
             return done;
         }
 
@@ -182,5 +186,6 @@ namespace Selfcraft.Game.Player
         partial void HandcraftClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void GardenClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void AnimalsClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void LeisureClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
     }
 }

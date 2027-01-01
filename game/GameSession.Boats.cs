@@ -29,6 +29,7 @@ public partial class GameSession
         long begin = Stopwatch.GetTimestamp();
         _client.GlideElevators(delta); // Aufzug: erst fährt die Plattform, dann bewegt sich, wer darauf steht
         _player.BoardElevators();
+        GlideSpans(delta); // Brücken und Seilbahn (content/Spans.cs)
         _player.SteerBoat(delta);
         _player.SteerWagon(delta);
         _entities.ShowBoats(delta);

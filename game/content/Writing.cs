@@ -24,7 +24,7 @@ namespace Selfcraft.Game
         public SignpostWindow? SignpostWindow => _signpostWindow;
         public SignpostLabels? SignpostView => _signpostLabels;
 
-        private bool WritingOpen => _bookWindow?.IsOpen == true || _signpostWindow?.IsOpen == true || _petName?.IsOpen == true;
+        private bool WritingOpen => _bookWindow?.IsOpen == true || _signpostWindow?.IsOpen == true || StudioOpen || _petName?.IsOpen == true; // Writing.Studio.cs
 
         private bool WritingCovered
         {
@@ -32,6 +32,7 @@ namespace Selfcraft.Game
             {
                 if (_bookWindow is not null) _bookWindow.Covered = value;
                 if (_signpostWindow is not null) _signpostWindow.Covered = value;
+                _pictureWindow.Covered = _albumWindow.Covered = _woodcutWindow.Covered = _finder.Covered = value;
                 if (_petName is not null) _petName.Covered = value; // Animals.Pets.cs
             }
         }
@@ -40,6 +41,7 @@ namespace Selfcraft.Game
         {
             _bookWindow?.Close();
             _signpostWindow?.Close();
+            CloseStudio();
             _petName?.Close();
         }
 
@@ -90,7 +92,13 @@ namespace Selfcraft.Game.Player
     {
         partial void WritingClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
         {
-            if (done || held.IsEmpty || creature is not null) return;
+            if (done || creature is not null) return;
+            if (StudioClick(held, hit)) // Kamera, Druck, Bilder (Writing.Studio.cs)
+            {
+                done = true;
+                return;
+            }
+            if (held.IsEmpty) return;
             bool sneak = KeyMap.Held(GameAction.Sneak);
             if (hit is { } aimed && sneak && WritingIds.IsSignpost(_client.World.GetBlock(aimed.Block)) && WritingIds.IsPigment(held.Id))
             {

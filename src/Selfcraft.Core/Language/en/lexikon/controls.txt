@@ -1,7 +1,5 @@
 Der Steuerkasten hängt an der Wand in der Leitung und schaltet, was hinter ihm liegt: Lampen, Motoren, Kühlschränke, Beregner. Wann, sagt seine Regel. Sie ist ein einziger Satz: Wenn das zutrifft, dann an, sonst aus.
 	The control box hangs on the wall in the line and switches whatever lies behind it: lamps, motors, fridges, sprinklers. Its rule says when. The rule is a single sentence: if this is true, then on, otherwise off.
-Aufhängen
-	Hanging it up
 Der Strom kommt von einer Seite an den Kasten, auf einer anderen geht das Kabel zum Gerät weiter. Nur solange der Kasten an ist, sind beide verbunden.
 	Power reaches the box from one side, and on another side the cable runs on to the device. The two are connected only while the box is on.
 Führt noch ein zweites Kabel am Kasten vorbei zum Gerät, schaltet er nichts.

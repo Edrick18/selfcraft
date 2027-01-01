@@ -325,7 +325,7 @@ public sealed partial class GameServer
         {
             if (_baitWaters.Count > 256) _baitWaters.Clear();
             int top = p.Y;
-            for (int i = 0; i < 40 && BlockRegistry.IsLiquid(_world.GetBlock(p.X, top + 1, p.Z)); i++) top++;
+            for (int i = 0; i < 40 && Waters.IsWet(_world, p.X, top + 1, p.Z); i++) top++;
             _baitWaters[cell] = water = FishHabitat.WaterAt(_world.Generator, _world, p.X, top, p.Z);
         }
         return System.Math.Min(1, FishHabitat.Hungry(water, range) * _fishStock.At(bait.X, bait.Z, _calendar.TotalDays) / there);

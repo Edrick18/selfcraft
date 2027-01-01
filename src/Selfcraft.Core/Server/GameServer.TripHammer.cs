@@ -150,6 +150,7 @@ public sealed partial class GameServer
         else if (c.Kind == ContainerKind.MagazineHive) ShowHive(c);
         else if (c.Kind == ContainerKind.Extractor) ShowExtractor(c);
         else if (Content.Wool.WoolIds.IsKind(c.Kind)) ShowNow(c, WoolDisplay(c));
+        else if (Content.StudioIds.IsKind(c.Kind)) ShowStudio(c);
         else if (c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch) ShowNow(c, FieldDisplay(c)); // GameServer.Threshing.cs
         else if (MachineTools.ToolOf(c.Kind) is { } tool) ShowTool(c, tool);
         else OutletTaken(c); // GameServer.Outlets.cs

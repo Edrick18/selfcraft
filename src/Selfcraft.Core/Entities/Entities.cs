@@ -362,7 +362,7 @@ public sealed partial class EntityBody(double halfWidth, double height)
         if (!world.IsLoaded(p.X, p.Y, p.Z)) return;
         Unstick(world);
 
-        InWater = BlockRegistry.IsLiquid(world.GetBlock(p.X, (int)System.Math.Floor(Position.Y + Height * 0.4), p.Z));
+        InWater = Waters.IsWet(world, p.X, (int)System.Math.Floor(Position.Y + Height * 0.4), p.Z);
         double t = System.Math.Min(1, (OnGround || InWater ? friction : friction * 0.2) * dt);
         if (InWater && Swimming is { } pace) speed *= pace.Value;
         double vx = Velocity.X + (wishX * speed - Velocity.X) * t;
@@ -379,7 +379,7 @@ public sealed partial class EntityBody(double halfWidth, double height)
             if (jump && OnGround) vy = 8.6;
             vy = System.Math.Max(vy, -60);
         }
-        AtWater = Stands && (InWater || BlockRegistry.IsLiquid(world.GetBlock(p.X, (int)System.Math.Floor(Position.Y - ClimbsAbove), p.Z)));
+        AtWater = Stands && (InWater || Waters.IsWet(world, p.X, (int)System.Math.Floor(Position.Y - ClimbsAbove), p.Z));
         if (jump && Blocked && AtWater) vy = System.Math.Max(vy, Physics.PlayerBody.ClimbOutSpeed); // am Ufer hinauf
 
         MoveAxis(world, 1, vy * dt, out bool hitY);
@@ -470,6 +470,9 @@ public sealed partial class EntityBody(double halfWidth, double height)
             if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, bulk: !Tethered && !_through))
                 return true;
         }
+        // Geländer einer Hängebrücke: halten, was größer ist als ein loses Ding; Tiere springen nicht darüber
+        if (HalfWidth >= 0.2 && world is ChunkMap { Spans: { HasRails: true } spans }
+            && spans.Rails(pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, TallFences)) return true;
         // Stufe 2: der Überstand einer Förderband-Schräge liegt im Block darüber, also in der Reihe unter den Füßen nachsehen
         for (int z = z0; z <= z1; z++)
         for (int x = x0; x <= x1; x++)

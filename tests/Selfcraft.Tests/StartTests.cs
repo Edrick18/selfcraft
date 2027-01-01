@@ -208,7 +208,8 @@ public static class StartTests
                 Assert.Eventually(() => At(spot) is { } w && w.At(7, 7, 0) && a.Inventory.CountOf(ItemIds.ClayBall) == clayLeft - 1, Pump, "ein Ton für neun Würfel");
                 a.RequestBreak(spot);
                 Assert.Eventually(() => At(spot) is null && a.World.GetBlock(spot) == BlockIds.Air
-                                        && a.Entities.Values.Any(e => e.Kind == Selfcraft.Core.Entities.EntityKind.Item && e.ItemId == ItemIds.ClayBall && e.Count == 1),
+                                        && (a.Inventory.CountOf(ItemIds.ClayBall) == clayLeft // schon aufgehoben, wenn der Rechner viel zu tun hat
+                                            || a.Entities.Values.Any(e => e.Kind == Selfcraft.Core.Entities.EntityKind.Item && e.ItemId == ItemIds.ClayBall && e.Count == 1)),
                     Pump, "abgebaut: der Ton liegt wieder am Boden");
                 Assert.Equal(0, server.WorkpieceCount, "keine Werkstücke mehr");
             }

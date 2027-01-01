@@ -144,7 +144,7 @@ public static class Angling
     /// <summary>Welcher Köder ein Gegenstand ist; None, wenn er keiner ist.</summary>
     public static BaitKind BaitOf(ushort item) => item switch
     {
-        ItemIds.Worm => BaitKind.Worm,
+        ItemIds.Worm or Content.SkyIds.Lugworm => BaitKind.Worm,
         _ when Breads.IsDough(item) => BaitKind.Dough,
         ItemIds.RawMeat or ItemIds.RawPoultry or ItemIds.RawBushmeat or ItemIds.RawCrab or ItemIds.FrogLegs or ItemIds.Jelly => BaitKind.Meat,
         ItemIds.RawMussel => BaitKind.Worm, // weich und klein wie ein Wurm

@@ -1,25 +1,93 @@
 Ab der zweiten Schicht stehst du ein wenig über dem Boden.
 	From the second layer on you stand a little above the ground.
+Angewehter Sand
+	Drifted sand
 Auf einem Schneeblock läufst du wie auf festem Grund.
 	On a snow block you walk as on solid ground.
 Auf ihm läufst du 12 % schneller. Die Bohlen liegen quer zu der Richtung, in die du beim Setzen schaust.
 	You walk 12% faster on it. The planks lie across the direction you look when placing it.
 Auf ihm läufst du 30 % schneller, auch auf Treppen und Halbblöcken daraus.
 	You walk 30% faster on it, also on stairs and slabs made of it.
+Auf Wegen, Plätzen und an Mauern liegt dünner Sand. Er verschüttet nichts und verweht in ein, zwei Tagen wieder. Wer nicht warten will, nimmt den Besen.
+	Thin sand lies on paths, in squares and along walls. It buries nothing and blows away again within a day or two. If you do not want to wait, take the broom.
+Aus den gekringelten Häufchen, die die Ebbe im Watt freilegt. Ein Köder wie der Regenwurm.
+	From the coiled casts that low tide uncovers on the mudflats. Bait, just like the earthworm.
+Bei Vollmond und Neumond ist der Unterschied am größten, bei Halbmond am kleinsten.
+	The difference is greatest at full moon and new moon, and smallest at half moon.
+Bleibt nach einem Sandsturm auf Wegen und an Wänden liegen. Ein Besen fegt ihn weg, sonst trägt ihn der Wind in ein, zwei Tagen wieder fort.
+	Stays on paths and along walls after a sandstorm. A broom sweeps it away; otherwise the wind carries it off within a day or two.
+Boote sinken und steigen mit. Was im Flachen ankert, liegt bei Ebbe trocken.
+	Boats sink and rise with it. Whatever is anchored in the shallows lies dry at low tide.
+Dafür muss es Nacht und der Himmel klar sein.
+	For this it must be night and the sky must be clear.
+Danach
+	After
+Das Meer steigt und fällt zweimal am Tag, mit dem Mond jeden Tag etwas später. Bei Flut steht es am höchsten, bei Ebbe bis zu 2 Blöcke tiefer. Höher als die Küste, die du kennst, steigt es nie.
+	The sea rises and falls twice a day, a little later each day with the moon. It is highest at high tide and up to 2 blocks lower at low tide. It never rises above the shore you know.
+Den Weg finden
+	Finding your way
+Die Ebbe legt an flachen Küsten einen Streifen Meeresgrund frei. Dort sitzen Seesterne und Miesmuscheln, Krebse laufen umher, und hier und da liegt etwas im Schlick.
+	On flat shores low tide uncovers a strip of sea floor. Starfish and blue mussels sit there, crabs walk about, and here and there something lies in the mud.
+Die Milchstraße, am dichtesten über der Laterne
+	The Milky Way, densest above the Lantern
+Die Sicht reicht nur wenige Blöcke weit.
+	You can only see a few blocks ahead.
+Die Sternkarte braucht eine Wand.
+	The star chart needs a wall.
 Durch den Schnee
 	Through the snow
+Ein Gesichtstuch, eine Maske, ein Schal oder ein Halstuch hält den Staub ab.
+	A face cloth, a mask, a scarf or a neckerchief keeps the dust out.
+Ein heller Stern wandert nie: der Nagel, die Nabe des Mühlrads. Unter ihm liegt Norden. Je weiter du nach Norden reist, desto höher steht er, am Äquator liegt er auf dem Horizont.
+	One bright star never moves: the Nail, the hub of the Mill Wheel. North lies below it. The farther north you travel, the higher it stands; at the equator it sits on the horizon.
+Eine Brille schützt die Augen: Du siehst weiter.
+	Goggles protect your eyes: you can see farther.
 # {0} SnowLayers.Full * IceItems.SnowPerLayer
 Entsteht, wo die Schneeschaufel acht Schichten zusammenschiebt. Von Hand abgebaut bleibt er ein Block, eine Schaufel holt {0} Schnee heraus.
 	Forms where the snow shovel pushes eight layers together. Broken by hand it stays a block; a shovel gets {0} snow out of it.
+Fernrohr auf Stativ
+	Telescope on a tripod
+Flüsse und Seen bleiben, wie sie sind, und ein Kanal vom Meer her wird zum Land hin ruhiger.
+	Rivers and lakes stay as they are, and a canal from the sea grows calmer farther inland.
+Gegen den Wind kommst du langsamer voran, mit ihm nicht.
+	You move more slowly against the wind, but not with it.
+Gekringelte Häufchen: Darunter sitzen Wattwürmer, ein guter Köder.
+	Coiled casts: lugworms sit below them, a good bait.
+Herzmuscheln
+	Cockles
+Herzmuscheln: Muschelfleisch, manchmal Kalk.
+	Cockles: mussel meat, sometimes lime.
 Holzweg aus jedem Holz: 12 % schneller. Schnee bleibt auf ihm nicht liegen.
 	Plank path from any wood: 12% faster. Snow does not settle on it.
 # {0} name
 Holzweg aus {0}
 	{0} plank path
+Im Gesicht getragen siehst du im Sandsturm weiter und kommst gegen den Wind besser voran.
+	Worn on the face, they let you see farther in a sandstorm and move better against the wind.
+Im Sturm
+	In the storm
+Im Watt
+	On the mudflats
+In der Wüste und der trockenen Steppe bringt eine Wetterfront meist Sand statt Regen. Du siehst ihn kommen: Am Horizont steht eine gelbe Wand, und der Wind frischt auf.
+	In the desert and the dry steppe a weather front mostly brings sand instead of rain. You can see it coming: a yellow wall stands on the horizon and the wind picks up.
+In einer klaren Nacht unter freiem Himmel die rechte Maustaste halten: Dann zeichnest du die Sternbilder ein.
+	Hold the right mouse button on a clear night under the open sky to draw in the constellations.
+In klaren Nächten stehen feste Sternbilder am Himmel. Sie ziehen in jeder Nacht von Osten nach Westen, und mit den Jahreszeiten kommen andere herauf.
+	On clear nights fixed constellations stand in the sky. Each night they move from east to west, and others rise as the seasons change.
 Jede Schicht bremst dich um 5 %, die Tiere ebenso.
 	Every layer slows you by 5%, and animals too.
+Leere Sternkarte
+	Blank star chart
+Liegt bei Ebbe im Watt. Was niemand aufhebt, nimmt die Flut wieder mit.
+	Lies on the mudflats at low tide. Whatever nobody picks up, high tide takes away again.
 Linksklick oder Rechtsklick auf Schnee schiebt ihn einen Block weit vor dir her, statt ihn zu zerstören. Wo sich acht Schichten häufen, wird ein Schneeblock daraus.
 	Left-click or right-click on snow pushes it one block ahead of you instead of destroying it. Where eight layers pile up, they become a snow block.
+Ohne Tuch vor dem Mund hustest du, und nach einer Weile schadet dir der Staub.
+	Without a cloth over your mouth you cough, and after a while the dust harms you.
+Rechtsklick auf angewehten Sand oder eine dünne Schneedecke fegt beides im Umkreis eines Blocks weg.
+	Right-click on drifted sand or a thin layer of snow sweeps both away within one block around.
+Rechtsklick schaut hindurch: Mit dem Mausrad holst du Mond, Wandelsterne und ferne Küsten heran.
+	Right-click to look through it: the mouse wheel brings the moon, the wandering stars and distant shores closer.
 Schnee und Wege
 	Snow and paths
 Schneeblock
@@ -30,11 +98,50 @@ Schneller auf Wegen macht nicht hungriger.
 	Going faster on paths does not make you hungrier.
 Sie schiebt den Schnee einen Block weit vor dir her, statt ihn zu zerstören. Ist dort kein Platz, weicht er zur Seite aus. Aus acht Schichten wird ein Schneeblock. Was unter dem Schnee wuchs, kommt wieder hervor.
 	It pushes the snow one block ahead of you instead of destroying it. If there is no room, the snow moves aside. Eight layers become a snow block. Whatever grew under the snow comes back.
+Spülsaum
+	Tide wrack
+Spülsaum: Tang, Stöcke und hin und wieder ein Brett, eine Schnur oder eine Feder.
+	Tide wrack: seaweed, sticks and now and then a board, some cordage or a feather.
+Staubbrille
+	Dust goggles
 Steinweg: 30 % schneller, auch als Treppe und Halbblock.
 	Stone path: 30% faster, also as stairs and slabs.
+Sternbild|Woran du es erkennst
+	Constellation|How to recognize it
+Sternhimmel
+	Starry sky
+Sternkarte und Fernrohr
+	Star chart and telescope
+Sternschnuppen, im Hochsommer und gegen Jahresende besonders viele
+	Shooting stars, especially many in midsummer and toward the end of the year
+# {0} Sandstorms.Lee
+Unter einem Dach oder bis zu {0} Blöcke hinter einer Wand ist es ruhig.
+	It is calm under a roof or up to {0} blocks behind a wall.
+Vier Wandelsterne: die Botin, das Rostauge, der Alte und der Ringträger
+	Four wandering stars: the Messenger, the Rust Eye, the Elder and the Ring Bearer
 Von Hand abgebaut bleibt er ein Block, mit einer Schaufel gibt er seinen Schnee her. Er taut nicht.
 	Broken by hand it stays a block; with a shovel it gives up its snow. It does not melt.
+Von hier siehst du den Himmel nicht.
+	You cannot see the sky from here.
+Was es zu sehen gibt
+	What there is to see
+Was hilft
+	What helps
+Wattwurm
+	Lugworm
+Wattwurmhäufchen
+	Lugworm cast
 Wege
 	Paths
+Wo das Meer zufriert, hält auch die Ebbe still.
+	Where the sea freezes over, the tide stands still too.
 Wo es schneit, wächst der Schnee auf bis zu drei Schichten, auf Laub und Dächern bleibt es bei einer. Er deckt Gras und Blumen zu und taut bei Wärme Schicht für Schicht wieder ab.
 	Where it snows, the snow grows up to three layers; on leaves and roofs it stays at one. It covers grass and flowers and melts away layer by layer when it is warm.
+Zeigt den Himmel, wie er gerade steht, mit Namen und Himmelsrichtungen. Kommt an eine Wand oder bleibt in der Hand, Rechtsklick in die Luft öffnet sie.
+	Shows the sky as it stands right now, with names and compass directions. Hang it on a wall or keep it in your hand; right-click into the air opens it.
+# {0} _calendar.DayOfMonth, {1} _calendar.MonthName, {2} _calendar.Year, {3} _calendar.ClockText, {4} GameCalendar.SeasonName(_calendar.Season), {5} at
+{0}. {1}, Jahr {2}, {3} Uhr ({4}). Nächste Ebbe um {5} Uhr.
+	{1} {0}, year {2}, {3} ({4}). Next low tide at {5}.
+# {0} _calendar.DayOfMonth, {1} _calendar.MonthName, {2} _calendar.Year, {3} _calendar.ClockText, {4} GameCalendar.SeasonName(_calendar.Season), {5} at
+{0}. {1}, Jahr {2}, {3} Uhr ({4}). Nächste Flut um {5} Uhr.
+	{1} {0}, year {2}, {3} ({4}). Next high tide at {5}.

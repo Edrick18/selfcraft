@@ -351,7 +351,7 @@ public static partial class Lexicon
                 "Befehl|Wirkung",
                 "/zeit <0–23 oder tag, mittag, abend, nacht>|Uhrzeit stellen",
                 "/monat <1–12>|Monat stellen",
-                "/wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur|Wetter festlegen oder wieder freigeben",
+                "/wetter klar, regen, gewitter, hagel, nebel, sandsturm, polarlicht oder natur|Wetter festlegen oder wieder freigeben",
                 "/gib <Ding> [Anzahl] [Spieler]|Gegenstände geben",
                 "/heilen [Spieler]|voll heilen",
                 "/satt [Wert] [Spieler]|Sättigung setzen",

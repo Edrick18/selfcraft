@@ -8,7 +8,20 @@ namespace Selfcraft.Core.Client;
 public sealed partial class GameClient
 {
     /// <summary>Die Wetterlagen dieser Welt, dieselben wie beim Server; null, bis er ihre Startzahl geschickt hat.</summary>
-    public WeatherField? WeatherField { get; private set; }
+    public WeatherField? WeatherField
+    {
+        get
+        {
+            if (_weatherField is { } lagen) lagen.Dusty = Rules.Sandstorms;
+            return _weatherField;
+        }
+        private set => _weatherField = value;
+    }
+
+    private WeatherField? _weatherField;
+
+    /// <summary>Die Breite hier in Grad (0 Äquator bis 90 Pol): So hoch steht der Himmelspol (<see cref="Stars"/>).</summary>
+    public double Latitude { get; private set; } = Stars.HomeLatitude;
 
     /// <summary>Wie dicht hier Hagelkörner liegen und wie hell heute Nacht das Polarlicht steht, je 0 bis 1.</summary>
     public float HailStones { get; private set; }
@@ -43,5 +56,6 @@ public sealed partial class GameClient
     {
         if (WeatherField?.Seed != msg.Field) WeatherField = new WeatherField(msg.Field);
         (HailStones, Aurora) = (msg.Stones / 255f, msg.Aurora / 255f);
+        Latitude = msg.Latitude / 2.0;
     }
 }

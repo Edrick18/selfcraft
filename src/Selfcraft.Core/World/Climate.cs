@@ -47,6 +47,13 @@ public sealed class Climate
         return System.Math.Clamp(mean, -28, 34);
     }
 
+    /// <summary>
+    /// Die Breite in Grad, 0 am Äquator bis 90 am Pol: So hoch steht dort der Himmelspol. Sie folgt dem Klima, wie es der Abstand zum Pol macht, ohne Landschaft und
+    /// Wärmeregel; im Flickenteppich ist sie überall gleich. Die Zahlen sind vorläufig (Claude): 10 °C Jahresmittel liegen auf 48 Grad.
+    /// </summary>
+    public double Latitude(int z) => System.Math.Clamp(68 - 2 * (_spawnMean + (_settings.ClimateSpread == ClimateSpread.Patchy ? 0
+        : (z - _spawnZ) / (double)System.Math.Max(1000, _settings.PolarEquatorDistance) * 45)), 0, 90);
+
     /// <summary>Beim Flickenteppich: so viele Grad liegen zwischen Flecken, und so groß sind sie (vorläufig).</summary>
     private const double PatchSpan = 40, PatchSize = 3500;
 

@@ -254,7 +254,7 @@ public sealed partial class GameServer
     private bool OpenWater(double x, double z, double top)
     {
         int bx = (int)System.Math.Floor(x), bz = (int)System.Math.Floor(z), y = (int)System.Math.Ceiling(top) - 1;
-        return BlockRegistry.IsStillWater(_world.GetBlock(bx, y, bz)) && !Content.Modes.ModeBlocks.IsHotWater(_world.GetBlock(bx, y, bz)) && !BlockRegistry.IsSolid(_world.GetBlock(bx, y + 1, bz)) && !BlockRegistry.IsLiquid(_world.GetBlock(bx, y + 1, bz));
+        return BlockRegistry.IsStillWater(_world.GetBlock(bx, y, bz)) && !Content.Modes.ModeBlocks.IsHotWater(_world.GetBlock(bx, y, bz)) && !BlockRegistry.IsSolid(_world.GetBlock(bx, y + 1, bz)) && !Waters.IsWet(_world, bx, y + 1, bz);
     }
 
     private void ThinkDuck(ServerEntity e, CreatureDef def, CreatureBrain b)
@@ -474,9 +474,9 @@ public sealed partial class GameServer
         }
         else
         {
-            if (!BlockRegistry.IsStillWater(_world.GetBlock(bx, by, bz)) || BlockRegistry.IsLiquid(_world.GetBlock(bx, by + 1, bz))) return null;
+            if (!BlockRegistry.IsStillWater(_world.GetBlock(bx, by, bz)) || !Waters.IsWet(_world, bx, by, bz) || Waters.IsWet(_world, bx, by + 1, bz)) return null;
             int deep = FishHabitat.DepthBelow(_world, bx, by, bz);
-            double top = by + BlockRegistry.LiquidHeight(_world.GetBlock(bx, by, bz));
+            double top = by + Waters.Fill(_world, bx, by, bz);
             if (kind == EntityKind.Jellyfish && deep < 3) return null;
             double floor = by - deep + 1.02, room = top - floor; // Grund und Wassersäule darüber
             at = new Vec3d(x, kind switch

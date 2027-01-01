@@ -34,6 +34,7 @@ public static class VoxelRaycast
         while (t <= maxDistance)
         {
             ushort id = world.GetBlock(x, y, z);
+            if (BlockRegistry.IsLiquid(id) && !IsSelectable(id) && !Waters.IsWet(world, x, y, z)) id = BlockIds.Air; // das Meer bei Ebbe
             if ((Gates.Is(id) || Glazing.IsThin(id) || Bodies.Is(id) || Doors.IsDoor(id) || BigGates.Is(id)) && isTarget(id))
             {
                 // Türen, Falltüren, Tore und Scheiben sind dünn: Der Strahl geht an der Platte vorbei und durch eine offene Tür hindurch

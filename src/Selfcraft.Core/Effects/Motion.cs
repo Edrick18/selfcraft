@@ -29,7 +29,7 @@ public static class Motion
     {
         ToolKind.Axe or Items.Crowbars.Kind => SwingStyle.Chop,
         ToolKind.Pickaxe or Content.OreIds.ProspectingPick => SwingStyle.Pick,
-        ToolKind.Shovel or Content.WeatherPack.ShovelKind => SwingStyle.Dig,
+        ToolKind.Shovel or Content.WeatherPack.ShovelKind or Content.WeatherPack.BroomKind => SwingStyle.Dig,
         ToolKind.Hoe => SwingStyle.Pull,
         ToolKind.Knife or ToolKind.Sword => SwingStyle.Slash,
         ToolKind.Scythe => SwingStyle.Reap,
@@ -102,7 +102,7 @@ public static class Motion
         ToolKind.Pickaxe or Content.OreIds.ProspectingPick => new(-0.7f, 2.15f, 0.22f),
         ToolKind.Hoe => new(-0.8f, 2.1f, 0.22f),
         ToolKind.Hammer or ToolKind.GeoHammer => new(-0.65f, 2.15f, 0.22f),
-        ToolKind.Shovel or Content.WeatherPack.ShovelKind => new(-0.95f, 0.15f, 0.15f, 0.42f), // nach vorn gestreckt, das Blatt von oben
+        ToolKind.Shovel or Content.WeatherPack.ShovelKind or Content.WeatherPack.BroomKind => new(-0.95f, 0.15f, 0.15f, 0.42f), // nach vorn gestreckt, das Blatt von oben
         ToolKind.Spear => new(-1.25f, 1.9f, 0.1f, 0.5f),   // zum Stoß nach vorn, die Spitze zum Ziel
         ToolKind.Tongs => new(-1.15f, 0.3f, 0.2f),
         ToolKind.Sword => new(-0.7f, 1.95f, 0.3f, 0.41f),

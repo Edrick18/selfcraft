@@ -1,0 +1,303 @@
+1 Brett fehlt
+	1 plank missing
+abnehmen
+	take down
+alle fehlenden Bretter legen
+	lay all missing planks
+Als Tragseil taugt die Kette nicht. Nimm Seil oder Stahlseil.
+	A chain is no good as a carrying cable. Use rope or steel cable.
+Am Seil hängt noch jemand.
+	Someone is still hanging on the rope.
+Am Seil kletterst du wie an einer Seilleiter: hineinlaufen steigt, schleichen geht hinab.
+	You climb the rope like a rope ladder: walk into it to go up, sneak to go down.
+An diesem Scharnier hängt noch keine Klappe. Klicke mit Brettern darauf.
+	There is no deck on this hinge yet. Click it with planks.
+An dieser Klappe hängen schon Ketten.
+	This deck already has chains.
+An dieser Station hängt noch kein Tragseil.
+	There is no carrying cable at this station yet.
+An dieser Station hängt schon ein Tragseil.
+	This station already has a carrying cable.
+An dieser Strecke hängt kein Fahrzeug.
+	There is no car on this line.
+An dieser Strecke hängt noch ein Fahrzeug. Nimm es zuerst ab.
+	There is still a car on this line. Take it down first.
+An dieser Strecke hängt schon ein Fahrzeug.
+	There is already a car on this line.
+An dieser Stütze hängen schon zwei Tragseile.
+	This support already holds two carrying cables.
+An dieser Winde hängt keine Klappe. Verbinde sie mit einer Kette: erst die Winde, dann das Scharnier anklicken.
+	No deck hangs on this winch. Connect them with a chain: click the winch first, then the hinge.
+An einer Stütze geht es nur mit demselben Seil weiter.
+	At a support the line can only go on with the same kind of cable.
+Auf der Brücke ist noch jemand.
+	Someone is still on the bridge.
+Auf der Klappe steht noch jemand, oder sie bewegt sich.
+	Someone is still standing on the deck, or it is moving.
+Auf fremdem Land hält er nur, wenn du dort bauen darfst.
+	On someone else’s land it only holds if you are allowed to build there.
+Auf jede Seite gehören zwei Brückenpfosten auf gleicher Höhe, direkt an die Kante, mit ein oder zwei freien Feldern dazwischen. Die schmale Brücke reicht für dich, für Karren und Vieh nimm die breite.
+	Each side needs two bridge posts at the same height, right at the edge, with one or two free blocks between them. The narrow bridge is enough for you; for carts and livestock take the wide one.
+Auf jeder Seite müssen zwei Brückenpfosten auf gleicher Höhe nebeneinander stehen, mit ein oder zwei freien Feldern dazwischen.
+	On each side two bridge posts have to stand next to each other at the same height, with one or two free blocks between them.
+# {0} Drawbridge.MostWidth
+Breiter als {0} Blöcke trägt das Scharnier keine Klappe.
+	The hinge cannot carry a deck wider than {0} blocks.
+Brett herausnehmen
+	take out the plank
+Brett legen
+	lay a plank
+Brücke abbauen
+	take the bridge down
+Brückenpfosten
+	Bridge post
+Brückenwinde
+	Bridge winch
+Das andere Ende der Seilbahn. Rechtsklick ruft das Fahrzeug oder schickt es los.
+	The other end of the cableway. Right-click calls the car or sends it off.
+# {0} LeastLength
+Das ist zu kurz: Von Pfosten zu Pfosten müssen es wenigstens {0} Blöcke sein.
+	That is too short: it has to be at least {0} blocks from post to post.
+Das ist zu steil für ein Tragseil.
+	That is too steep for a carrying cable.
+Das ist zu steil: Die Ufer müssen näher an einer Höhe liegen.
+	That is too steep: the two sides have to be closer to the same height.
+# {0} Footbridge.MakeName(make), {1} Cable.Most(make):0
+Das ist zu weit: {0} reicht als Tragseil höchstens {1} Blöcke.
+	That is too far: as a carrying cable, {0} spans at most {1} blocks.
+# {0} MakeName(make), {1} MostLength[make]
+Das ist zu weit: {0} reicht höchstens {1} Blöcke.
+	That is too far: {0} spans at most {1} blocks.
+Das Tragseil der Seilbahn. Zwischen Brückenpfosten gespannt gibt es die längsten und ruhigsten Hängebrücken.
+	The carrying cable of the cableway. Strung between bridge posts it makes the longest and steadiest rope bridges.
+Davor ist kein Platz für die Klappe.
+	There is no room for the deck in front of it.
+Der Antrieb braucht eine Welle, auch von einem Elektromotor. Ohne Kraft zieht man das Fahrzeug von Hand, das geht langsam.
+	The drive needs a shaft, an electric motor works too. Without power the car is pulled by hand, which is slow.
+# {0} CableCar.Slots
+Der Lastkorb fasst {0} Stapel. Er hält vor der Seilscheibe, zwei Blöcke unter dem Ausleger; Trichter, Rutschen, Bänder und Greifer, die dorthin reichen, füllen ihn, ein Trichter darunter leert ihn. Solange die Welle sich dreht, pendelt er von selbst.
+	The cargo basket holds {0} stacks. It stops in front of the cable wheel, two blocks below the arm; hoppers, chutes, conveyor belts and grabbers that reach there fill it, a hopper underneath empties it. As long as the shaft turns it goes back and forth on its own.
+Der Lastkorb ist nicht leer.
+	The cargo basket is not empty.
+Der Lastkorb ist voll.
+	The cargo basket is full.
+Die Brechstange nimmt die äußerste Reihe Bretter ab. Reißt die Kette ab, sinkt die Klappe langsam herunter.
+	The crowbar takes off the outermost row of planks. If the chain comes off, the deck slowly sinks down.
+Die Brechstange nimmt ein Brett heraus, mit Umschalt die ganze Brücke ab. Alles kommt zurück.
+	The crowbar takes out one plank, with Shift it takes down the whole bridge. You get everything back.
+Die Brechstange nimmt ein Tragseil ab, Umschalt und Rechtsklick mit leerer Hand ein leeres Fahrzeug.
+	The crowbar takes down a carrying cable, Shift and right-click with an empty hand takes down an empty car.
+# {0} Drawbridge.ChainReach:0
+Die Brückenwinde steht höchstens {0} Blöcke von einer Rolle entfernt. Mit der Kette erst die Winde, dann das Scharnier anklicken.
+	The bridge winch stands at most {0} blocks away from a pulley. With the chain in hand, click the winch first, then the hinge.
+Die Gondel ist voll.
+	The gondola is full.
+Die Klappe muss liegen, wenn du sie verlängerst.
+	The deck has to be down when you lengthen it.
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name
+Die Seilbahn steht: {0} ist im Weg.
+	The cableway has stopped: {0} is in the way.
+Die Strecke endet an einer Stütze. Am anderen Ende fehlt eine Station.
+	The line ends at a support. The other end needs a station.
+Die Stützen stehen zu dicht beieinander.
+	The supports are too close together.
+Die Ufer dürfen etwas versetzt und verschieden hoch sein, aber nicht zu steil.
+	The two sides may be a little offset and at different heights, but not too steep.
+# {0} Drawbridge.ChainReach:0
+Die Winde steht zu weit weg: höchstens {0} Blöcke von einer Kettenrolle.
+	The winch is too far away: at most {0} blocks from a chain pulley.
+Diese Winde zieht schon eine andere Klappe.
+	This winch already pulls another deck.
+Dreht sich die Welle an der Winde, genügt ein Klick, und ein zweiter hält an.
+	If the shaft at the winch is turning, one click is enough, and a second one stops it.
+Ein bis fünf nebeneinander an die Kante des Grabens setzen, bündig mit dem Boden. Rechtsklick mit Brettern baut die Klappe an.
+	Place one to five side by side at the edge of the ditch, flush with the ground. Right-click with planks builds the deck.
+Ein Ende der Seilbahn. Die Welle kommt von hinten, gegenüber dem Ausleger; ein Elektromotor an der Welle geht ebenso. Rechtsklick ruft das Fahrzeug oder schickt es los.
+	One end of the cableway. The shaft comes in from behind, opposite the arm; an electric motor on the shaft works just as well. Right-click calls the car or sends it off.
+Ein Tragseil von Stütze zu Stütze. Zuerst gleitest du mit der Laufrolle daran hinab, später fahren Gondel und Lastkorb, auch bergauf.
+	A carrying cable from support to support. At first you glide down it with the trolley, later a gondola and a cargo basket run on it, uphill too.
+Eine der beiden Stationen muss ein Seilbahnantrieb sein.
+	One of the two stations has to be a cableway drive.
+Eine Klappe über dem Graben, die an Ketten hochgeht und dann das Tor verschließt.
+	A deck across the ditch that goes up on chains and then closes the gate.
+# {0} flap.Width
+Eine Reihe braucht {0} Bretter.
+	One row takes {0} planks.
+einhängen
+	hook in
+einsteigen
+	get in
+Eisenkette
+	Iron chain
+Eiserner Brückenpfosten
+	Iron bridge post
+Er hält nur an der Oberkante fester, voller Blöcke, über denen Platz ist. An Laub, Sand und Kies rutscht er ab und kommt zurück.
+	It only holds on the top edge of firm, full blocks with room above them. It slips off leaves, sand and gravel and comes back.
+Etwas
+	Something
+fahren, mit Umschalt aussteigen
+	ride, Shift to get out
+Fahrzeug anhängen
+	hang the car
+Fahrzeuge trägt nur ein Stahlseil.
+	Only a steel cable carries cars.
+festmachen
+	tie
+Führt die Kette einer Zugbrücke. Über oder neben beide Enden des Scharniers setzen, einen Block höher, als die Klappe lang ist, oder noch höher.
+	Guides the chain of a drawbridge. Place one above or beside each end of the hinge, one block higher than the deck is long, or higher still.
+Für Gondel und Lastkorb muss die Strecke ganz aus Stahlseil sein und an beiden Enden eine Station haben, wenigstens eine davon ein Seilbahnantrieb.
+	For a gondola or cargo basket the whole line has to be steel cable with a station at each end, at least one of them a cableway drive.
+Gehoben
+	Raised
+Gesenkt
+	Lowered
+Haken einholen
+	bring in the hook
+Halb offen
+	Half open
+Hanfseil
+	Hemp rope
+Hebt sich
+	Going up
+Hebt und senkt eine Zugbrücke. Rechtsklick gedrückt halten, um zu kurbeln; dreht sich die Welle dahinter, genügt ein Klick.
+	Raises and lowers a drawbridge. Hold right-click to crank; if the shaft behind it is turning, one click is enough.
+Hier geht es hinunter. Steig an der Station aus.
+	It is a long way down here. Get out at the station.
+Hängebrücke
+	Rope bridge
+In der Gondel sitzt noch jemand.
+	Someone is still sitting in the gondola.
+In Fahrt lässt es sich nicht abnehmen.
+	It cannot be taken down while it is moving.
+Je zwei auf beiden Seiten einer Schlucht, dazwischen ein oder zwei freie Felder. Mit Seil, Kette oder Stahlseil erst einen Pfosten hier, dann einen drüben anklicken spannt eine Hängebrücke.
+	Two on each side of a ravine, with one or two free blocks between them. With rope, chain or steel cable, click a post here and then one on the other side to string a rope bridge.
+Ketten fehlen
+	No chains
+Kettenrolle
+	Chain pulley
+Klappe anbauen
+	build the deck
+Klappe verlängern
+	lengthen the deck
+kurbeln (halten)
+	crank (hold)
+Lastkorb
+	Cargo basket
+Laufrolle
+	Cable trolley
+# {0} Drawbridge.MostLength
+Länger als {0} Blöcke wird die Klappe nicht.
+	The deck cannot get longer than {0} blocks.
+Mit Brettern in der Hand legst du sie einzeln, in jeder Holzart. Umschalt und Rechtsklick legt alle, die noch fehlen. Ein Brett aus anderem Holz tauscht das alte aus.
+	With planks in hand you lay them one by one, in any wood. Shift and right-click lays all that are still missing. A plank of another wood replaces the old one.
+Mit der Laufrolle in der Hand gleitest du an jedem Tragseil hinab, über Stützen hinweg.
+	With the cable trolley in hand you glide down any carrying cable, past the supports.
+Mit Rechtsklick an eine Station der Seilbahn hängen. Trichter, Rutschen, Bänder und Greifer füllen und leeren ihn, und er pendelt von selbst.
+	Right-click a station of the cableway to hang it. Hoppers, chutes, conveyor belts and grabbers fill and empty it, and it goes back and forth on its own.
+Mit Rechtsklick an eine Station der Seilbahn hängen. Zwei Leute haben darin Platz.
+	Right-click a station of the cableway to hang it. It has room for two.
+Rechtsklick auf die Winde gedrückt halten kurbelt. Lässt du los, hält die Sperre die Klappe, der nächste Griff kurbelt zurück.
+	Hold right-click on the winch to crank. When you let go, the ratchet holds the deck; the next time you take hold, it cranks the other way.
+Rechtsklick auf eine Station ruft das Fahrzeug oder schickt es los. In der Gondel tut das ein Rechtsklick, Umschalt steigt aus.
+	Right-click a station to call the car or send it off. Inside the gondola a right-click does the same, Shift gets you out.
+Rechtsklick unter einem Tragseil hängt dich ein, das Gefälle trägt dich hinab. Mit den Lauftasten ziehst du dich langsam weiter, Springen oder Schleichen lässt los.
+	Right-click under a carrying cable to hook in, the slope takes you down. The movement keys pull you along slowly, jumping or sneaking lets go.
+# {0} HookRope.Rope
+Rechtsklick wirft ihn in Blickrichtung. Das Seil ist {0} Blöcke lang, und weit entfernt fällt er tiefer, also ziele etwas höher.
+	Right-click throws it where you look. The rope is {0} blocks long, and it drops over distance, so aim a little higher.
+Rechtsklick wirft ihn. An der Oberkante fester Blöcke hakt er ein, dann kletterst du am Seil. Umschalt und Rechtsklick auf das Seil holt ihn ein.
+	Right-click throws it. It catches on the top edge of firm blocks, then you climb the rope. Shift and right-click on the rope brings it in.
+rufen oder losschicken
+	call or send off
+Scharnierbalken
+	Hinge beam
+# {0} Drawbridge.MostWidth, {1} Drawbridge.MostLength
+Scharnierbalken in einer Reihe an die Kante setzen, bis {0} breit, mit dem Blick über den Graben. Rechtsklick mit Brettern darauf baut die Klappe an, Reihe für Reihe bis {1} Blöcke lang.
+	Place hinge beams in a row at the edge, up to {0} wide, while looking across the ditch. Right-click them with planks to build the deck, row by row up to {1} blocks long.
+Seil abnehmen
+	take the cable down
+# {0} Cable.MostHemp:0, {1} Cable.MostSteel:0
+Seil oder Stahlseil in die Hand, dann eine Stütze und die nächste anklicken. Hanf reicht {0} Blöcke weit, Stahlseil {1}. An jede Stütze passen zwei Seile.
+	Take rope or steel cable in hand, then click one support and the next. Hemp spans {0} blocks, steel cable {1}. Each support holds two cables.
+# {0} Footbridge.MostLength[0], {1} Footbridge.MostLength[1], {2} Footbridge.MostLength[2]
+Seil, Eisenkette oder Stahlseil in die Hand, dann Rechtsklick auf einen Pfosten hier und einen drüben. Hanf reicht {0} Blöcke weit, Kette {1}, Stahlseil {2}.
+	Take rope, iron chain or steel cable in hand, then right-click a post here and one on the other side. Hemp spans {0} blocks, chain {1}, steel cable {2}.
+Seilbahn
+	Cableway
+Seilbahnantrieb
+	Cableway drive
+Seilbahngondel
+	Cableway gondola
+Seilstütze
+	Cable support
+Seilstütze aus Stahl
+	Steel cable support
+Seilstützen tragen das Seil am Ende des Auslegers, zwei Blöcke vor dem Mast. Stell sie so hoch, dass darunter gut drei Blöcke frei sind.
+	Cable supports carry the cable at the end of their arm, two blocks in front of the mast. Place them high enough to leave a good three blocks free underneath.
+Senkt sich
+	Going down
+# {0} cost, {1} ItemRegistry.Get(rope).Name
+So weit brauchst du {0}× {1}.
+	To span that far you need {0} × {1}.
+spannen
+	string
+Spannt Hängebrücken zwischen Brückenpfosten und verbindet die Winde einer Zugbrücke mit ihrem Scharnier.
+	Strings rope bridges between bridge posts and connects the winch of a drawbridge to its hinge.
+Stahlseil
+	Steel cable
+Steht jemand auf der Klappe oder in ihrem Weg, wartet sie, bis er weg ist.
+	If someone stands on the deck or in its way, it waits until they are gone.
+Tragseil
+	Carrying cable
+Trägt ein Tragseil am Ende des Auslegers, zwei Blöcke vor dem Mast. Der Ausleger zeigt von dir weg.
+	Holds a carrying cable at the end of its arm, two blocks in front of the mast. The arm points away from you.
+Trägt ein Tragseil wie die hölzerne Seilstütze.
+	Holds a carrying cable like the wooden cable support.
+Umlenkstation
+	Return station
+Umschalt und Rechtsklick auf das Seil holt ihn ein, von oben oder von unten, aber nicht, solange jemand daran hängt.
+	Shift and right-click on the rope brings it in, from above or below, but not while someone is hanging on it.
+Vier Zinken an einem langen Seil: eine Wand hinauf, wo keine Leiter steht, oder in eine Schlucht hinunter.
+	Four prongs on a long rope: up a wall where there is no ladder, or down into a ravine.
+Was breiter ist als die Brücke, bleibt am Ufer stehen. Fällt ein Pfosten, fällt die Brücke.
+	Whatever is wider than the bridge stays on the bank. If a post falls, the bridge falls.
+werfen
+	throw
+Wurfhaken
+	Grappling hook
+Zugbrücke
+	Drawbridge
+Zum Abseilen klickst du den Block an der Kante an. Der Haken sitzt dann gleich dort.
+	To rope down, click the block at the edge. The hook then sits right there.
+Zum Einsteigen muss die Gondel stehen.
+	The gondola has to stand still to get in.
+Zwei Seile tragen die Bretter, zwei weitere sind das Geländer. Die Brücke hängt in der Mitte durch und gibt beim Gehen etwas nach.
+	Two ropes carry the planks, two more are the handrail. The bridge sags in the middle and gives a little as you walk.
+Zwischen Brückenpfosten gespannt wird daraus eine Hängebrücke, zwischen Seilstützen ein Seil für die Laufrolle.
+	Strung between bridge posts it becomes a rope bridge, between cable supports a line for the cable trolley.
+Zwischen diesen Pfosten hängt schon eine Brücke.
+	There is already a bridge between these posts.
+Zwischen diesen Stützen hängt schon ein Seil.
+	There is already a cable between these supports.
+# {0} b.Length
+{0} Blöcke lang
+	{0} {0?block|blocks} long
+# {0} gaps
+{0} Bretter fehlen
+	{0} {0?plank|planks} missing
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name, {1} wall.X, {2} wall.Y, {3} wall.Z
+{0} ist auf der Strecke im Weg, bei {1}, {2}, {3}.
+	{0} is in the way on the line, at {1}, {2}, {3}.
+# {0} BlockRegistry.Get(_world.GetBlock(wall)).Name
+{0} ist der Klappe im Weg.
+	{0} is in the way of the deck.
+# {0} who
+{0} ist der Klappe im Weg. Sie wartet.
+	{0} is in the way of the deck. It is waiting.
+äußerste Reihe abnehmen
+	take off the outermost row
+Über oder neben beide Enden der Reihe kommt je eine Kettenrolle, einen Block höher, als die Klappe lang ist, oder noch höher.
+	A chain pulley goes above or beside each end of the row, one block higher than the deck is long, or higher still.
+# {0} flap.PulleyHeight
+Über oder neben beiden Enden des Scharniers braucht es je eine Kettenrolle, wenigstens {0} Blöcke höher.
+	Each end of the hinge needs a chain pulley above or beside it, at least {0} blocks higher.

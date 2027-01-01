@@ -40,7 +40,13 @@ public sealed partial class GameServer
 
     internal void WritingReceive(int player, ContentMsg msg)
     {
-        if (PlayerById(player) is not { Dead: false } s || !MayWrite(player)) return;
+        if (PlayerById(player) is not { Dead: false } s) return;
+        if (msg is StudioMsg studio)
+        {
+            StudioReceive(s, studio); // Bilder, Kamera und Presse (GameServer.Pictures.cs)
+            return;
+        }
+        if (!MayWrite(player)) return;
         switch (msg)
         {
             case BookOpenMsg m: OpenBook(s, m.Item); break;
@@ -60,10 +66,10 @@ public sealed partial class GameServer
     private void OpenBook(PlayerSession s, ushort item)
     {
         var held = s.Inventory.SelectedStack;
-        if (held.IsEmpty || held.Id != item || !WritingIds.IsWritable(item)) return;
+        if (held.IsEmpty || held.Id != item || !WritingIds.IsWritable(item) && !StudioIds.HasText(item)) return;
         int id = WrittenId(held);
         var book = _books.Get(id);
-        bool editable = HasInk(s) && book is not { Signed: true };
+        bool editable = HasInk(s) && WritingIds.IsWritable(item) && book is not { Signed: true };
         if (book is null && !editable) return;
         s.Conn.Send(new BookViewMsg(id, held.Id, book?.Title ?? "", book?.Author ?? "", book?.Transcriber ?? "", editable,
             (byte)WritingIds.PageLimit(held.Id), book?.Pages.ToArray() ?? []));
@@ -152,6 +158,8 @@ public sealed partial class GameServer
     /// <summary>Alle paar Takte: Titel und Verfasser der Stücke, die der Spieler sieht, und verwaiste Wegweiser.</summary>
     internal void TickWriting()
     {
+        TickPictures();
+        TickStudio();
         if (_tickCount % (TicksPerSecond / 2) != 0) return;
         if (_books.Count > 0)
             foreach (var s in _players.Values) TellBooks(s);
@@ -164,7 +172,7 @@ public sealed partial class GameServer
         List<(int, BookHead)>? news = null;
         void See(ItemStack st)
         {
-            if (st.Extra != 0 && WritingIds.IsWritable(st.Id) && _books.Get(st.Extra) is not null && known.Add(st.Extra))
+            if (st.Extra != 0 && (WritingIds.IsWritable(st.Id) || StudioIds.HasText(st.Id)) && _books.Get(st.Extra) is not null && known.Add(st.Extra))
                 (news ??= []).Add((st.Extra, _books.Head(st.Extra)));
         }
         for (int i = 0; i < s.Inventory.Size; i++) See(s.Inventory[i]);
@@ -188,6 +196,7 @@ public sealed partial class GameServer
 
     internal bool WritingUseBlock(int player, BlockPos pos, ushort block, bool sneak)
     {
+        if (PlayerById(player) is { } user && StudioUse(user, pos, block, sneak)) return true;
         if (!sneak || !WritingIds.IsSignpost(block) || PlayerById(player) is not { } s || !WritingIds.IsPigment(s.Inventory.SelectedStack.Id)) return false;
         if (SignpostFootOf(pos, block) is not { } foot) return false;
         s.Conn.Send(new SignpostEditMsg(foot, (_signposts.GetValueOrDefault(foot) ?? SignpostData.Blank).Texts));
@@ -297,6 +306,7 @@ public sealed partial class GameServer
     {
         if (PlayerById(player) is not { } s) return;
         _toldBooks.Remove(player);
+        ForgetPicturesOf(player);
         foreach (var (pos, data) in _signposts) s.Conn.Send(new SignpostMsg(pos, (byte)data.Pigment, data.Texts));
     }
 
@@ -304,6 +314,7 @@ public sealed partial class GameServer
     {
         _toldBooks.Remove(player);
         _writingBudget.Remove(player);
+        ForgetPicturesOf(player);
     }
 
     /// <summary>
@@ -312,15 +323,22 @@ public sealed partial class GameServer
     /// </summary>
     private void FreeUnusedBooks()
     {
-        if (_books.Count == 0) return;
-        if (BookReferences.Scan(_options.WorldDirectory) is not { } used) Write("Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.");
-        else if (_books.KeepOnly(used) is > 0 and var freed) Write($"{freed} Schriftstücke ohne Gegenstand freigegeben.");
+        var files = _world.Storage.Pictures();
+        if (_books.Count == 0 && _pictures.Count == 0 && _pictures.Albums == 0 && files.Count == 0) return;
+        if (BookReferences.Scan(_options.WorldDirectory) is not { } used)
+        {
+            Write("Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.");
+            return;
+        }
+        if (_books.KeepOnly(used) is > 0 and var freed) Write($"{freed} Schriftstücke ohne Gegenstand freigegeben.");
+        if (_pictures.KeepOnly(used, files) is > 0 and var faded) Write($"{faded} Bilder ohne Gegenstand freigegeben.");
     }
 
     internal JsonNode? SaveWritingWorld()
     {
-        if (_books.Count == 0 && _signposts.Count == 0) return null;
+        if (_books.Count == 0 && _signposts.Count == 0 && _pictures.Count == 0 && _pictures.Albums == 0) return null;
         var node = _books.Save();
+        _pictures.SaveTo(node);
         var signs = new JsonArray();
         foreach (var (p, d) in _signposts)
             signs.Add(new JsonObject
@@ -335,6 +353,7 @@ public sealed partial class GameServer
     internal void LoadWritingWorld(JsonElement data)
     {
         _books.Load(data);
+        _pictures.LoadFrom(data);
         FreeUnusedBooks();
         _signposts.Clear();
         if (data.ValueKind != JsonValueKind.Object || !data.TryGetProperty("signs", out var signs) || signs.ValueKind != JsonValueKind.Array) return;

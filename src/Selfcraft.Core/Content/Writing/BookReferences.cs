@@ -26,7 +26,7 @@ public static class BookReferences
                         if (pack.Name != writing || pack.Value.ValueKind != JsonValueKind.Object) Walk(pack.Value, found);
                         else
                             foreach (var own in pack.Value.EnumerateObject())
-                                if (own.Name != "books") Walk(own.Value, found); // die Liste selbst zählt nicht
+                                if (own.Name is not ("books" or "pictures" or "albums")) Walk(own.Value, found); // die Listen selbst zählen nicht
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }

@@ -24,6 +24,9 @@ public partial class Probe : Node
     private readonly List<string> _report = new();
     private bool _failed;
 
+    /// <summary>Windräder sollen in den Proben drehen, auch wenn zur Probezeit Flaute wäre. Wer den Wind für sich verstellt, stellt das hier wieder her.</summary>
+    private const double SteadyWind = 0.7;
+
     public Probe(Main main, string dir, string? join)
     {
         _main = main;
@@ -50,8 +53,7 @@ public partial class Probe : Node
         try
         {
             Directory.CreateDirectory(_dir);
-            // Windräder sollen in den Proben drehen, auch wenn zur Probezeit Flaute wäre
-            Selfcraft.Core.World.Rotors.HeldWind = 0.7;
+            Selfcraft.Core.World.Rotors.HeldWind = SteadyWind;
             OS.AddLogger(_shaderWatch);
             if (_join is null && Only is not null && Want(nameof(MemoryParts))) TellParts("Vor dem Menü"); // Probe.MemoryParts.cs
             // Zuerst die Shader, die sonst erst mit der Welt übersetzt werden: Ein Fehler darin zeigt sich so sofort
@@ -482,6 +484,12 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(GardenDoors))) await GardenDoors(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(GardenSorts))) await GardenSorts(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(GardenItems))) await GardenItems(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureFountains))) await LeisureFountains(s); // nur auf Wunsch (Probe.Leisure.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureTanks))) await LeisureTanks(s); // nur auf Wunsch (Probe.Leisure.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureSnow))) await LeisureSnow(s); // nur auf Wunsch (Probe.Leisure.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureFireworks))) await LeisureFireworks(s); // nur auf Wunsch (Probe.Leisure.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureGarden))) await LeisureGarden(s); // nur auf Wunsch (Probe.Leisure.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(LeisureItems))) await LeisureItems(s); // nur auf Wunsch (Probe.Leisure.cs)
             if (s.Server is not null && Only is not null && Want(nameof(EpochFigures))) await Tried(nameof(EpochFigures), () => EpochFigures(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochThings))) await Tried(nameof(EpochThings), () => EpochThings(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochWork))) await Tried(nameof(EpochWork), () => EpochWork(s)); // nur auf Wunsch
@@ -542,6 +550,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FarLandShore))) await FarLandShore(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandSkies))) await FarLandSkies(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FarLandRain))) await FarLandRain(s);
+            if (s.Server is not null && Only is not null && Want(nameof(TideLook))) await TideLook(s); // Paket Himmel (Probe.Himmel.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(StarLook))) await StarLook(s); // Probe.Sterne.cs
+            if (s.Server is not null && Only is not null && Want(nameof(SandLook))) await SandLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(FarLandBuilt))) s = await FarLandBuilt(s); // startet die Welt neu
             if (s.Server is not null && Want(nameof(WaterworldLook))) await WaterworldLook(s);
             if (s.Server is not null && Want(nameof(WaterPlantsLook))) await WaterPlantsLook(s);
@@ -628,6 +639,11 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(FieldThings))) await Tried(nameof(FieldThings), () => FieldThings(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FieldTeams))) await Tried(nameof(FieldTeams), () => FieldTeams(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(FieldWorks))) await Tried(nameof(FieldWorks), () => FieldWorks(s)); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(SpansBridge))) await Tried(nameof(SpansBridge), () => SpansBridge(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(SpansDraw))) await Tried(nameof(SpansDraw), () => SpansDraw(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(SpansCable))) await Tried(nameof(SpansCable), () => SpansCable(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(SpansHook))) await Tried(nameof(SpansHook), () => SpansHook(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(SpansThings))) await Tried(nameof(SpansThings), () => SpansThings(s)); // nur auf Wunsch (Probe.Spans.cs)
 
             if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt
 

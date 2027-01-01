@@ -126,7 +126,7 @@ public sealed partial class MountBody
         world.IsLoaded((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Y), (int)System.Math.Floor(at.Z));
 
     private static bool Liquid(IBlockAccess world, Vec3d at) =>
-        BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Y), (int)System.Math.Floor(at.Z)));
+        Waters.IsWet(world, (int)System.Math.Floor(at.X), (int)System.Math.Floor(at.Y), (int)System.Math.Floor(at.Z));
 
     /// <summary>Würde der Körper an dieser Stelle etwas Festes (oder Ungeladenes) berühren?</summary>
     public static bool Collides(IBlockAccess world, Vec3d pos)
@@ -141,6 +141,8 @@ public sealed partial class MountBody
             if (y < 0 || !world.IsLoaded(x, y, z)) return true;
             if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, true)) return true;
         }
+        if (world is ChunkMap { Spans: { HasRails: true } spans } // Geländer einer Hängebrücke (Content/Spans)
+            && spans.Rails(pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, true)) return true;
         return false;
     }
 }

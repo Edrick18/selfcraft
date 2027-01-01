@@ -6,6 +6,37 @@ namespace Selfcraft.Core.World;
 public static class Waters
 {
     /// <summary>
+    /// Wie voll das Feld mit Wasser ist, 0 bis 1. Das Meer sinkt bei Ebbe, ohne dass sich ein Block ändert (<see cref="Tides"/>): Ein Wasserblock kann darum
+    /// ganz leer sein. Wer wissen will, ob irgendwo Wasser steht, fragt hier und nicht nach der Art des Blocks.
+    /// </summary>
+    public static double Fill(IBlockAccess world, int x, int y, int z) => Fill(world, x, y, z, world.GetBlock(x, y, z));
+
+    private static double Fill(IBlockAccess world, int x, int y, int z, ushort id)
+    {
+        if (!BlockRegistry.IsLiquid(id)) return 0;
+        double full = BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z)) ? 1 : BlockRegistry.LiquidHeight(id);
+        if (y is < Tides.Lowest or > WorldConstants.SeaLevel || world is not ITideAccess tides || !Ebbs(id)) return full;
+        double sea = tides.SeaAt(x, z);
+        if (sea >= y + full) return full;
+        // Reicht das Wasser höher als das Meer (ein Bach, ein Wasserfall), gehört es nicht dazu
+        for (int k = y + 1; k <= WorldConstants.SeaLevel + 1 && BlockRegistry.IsLiquid(world.GetBlock(x, k, z)); k++)
+            if (k > WorldConstants.SeaLevel) return full;
+        return System.Math.Max(0, sea - y);
+    }
+
+    /// <summary>Geht dieses Wasser mit dem Meer? Was fließt, folgt seiner eigenen Höhe.</summary>
+    public static bool Ebbs(ushort id) => BlockRegistry.IsLiquid(id) && !BlockRegistry.IsFlowingWater(id) && !Streams.Is(id);
+
+    /// <summary>Gehört das Wasser dieses Felds zum Meer oder zu dem, was auf gleicher Höhe steht? Bei Ebbe liegt dessen Fläche tiefer als sonst.</summary>
+    public static bool IsSea(IBlockAccess world, int x, int y, int z) => y is >= Tides.Lowest and <= WorldConstants.SeaLevel
+        && world.GetBlock(x, WorldConstants.SeaLevel, z) is var id && BlockRegistry.IsStillWater(id) && !Streams.Is(id);
+
+    /// <summary>Steht in diesem Feld Wasser?</summary>
+    public static bool IsWet(IBlockAccess world, BlockPos p) => Fill(world, p.X, p.Y, p.Z) > 0;
+
+    public static bool IsWet(IBlockAccess world, int x, int y, int z) => Fill(world, x, y, z) > 0;
+
+    /// <summary>
     /// Höhe der Wasserfläche in der Säule nahe <paramref name="y"/> (bis <paramref name="up"/> Blöcke darüber und <paramref name="down"/> darunter);
     /// null, wenn da kein Wasser ist. Gesucht wird von oben, damit unter einer Brücke nicht das Wasser im Keller zählt.
     /// </summary>
@@ -15,10 +46,11 @@ public static class Waters
         for (int k = by + up; k >= by - down; k--)
         {
             ushort id = world.GetBlock(bx, k, bz);
-            if (!BlockRegistry.IsLiquid(id)) continue;
+            double fill = Fill(world, bx, k, bz, id);
+            if (fill <= 0) continue;
             // von unten her suchen wir weiter nach oben: über der gefundenen Stelle kann noch Wasser stehen
-            while (BlockRegistry.IsLiquid(world.GetBlock(bx, k + 1, bz))) id = world.GetBlock(bx, ++k, bz);
-            return k + BlockRegistry.LiquidHeight(id);
+            while (fill == 1 && Fill(world, bx, k + 1, bz) is > 0 and var more) (k, fill) = (k + 1, more);
+            return k + fill;
         }
         return null;
     }
@@ -40,7 +72,7 @@ public static class Waters
         for (int k = 0; k < 4; k++)
         {
             int cx = x0 + (k & 1), cz = z0 + (k >> 1);
-            int cy = BlockRegistry.IsLiquid(world.GetBlock(cx, y, cz)) ? y : y - 1; // was schwimmt, schaut oben heraus
+            int cy = IsWet(world, cx, y, cz) ? y : y - 1; // was schwimmt, schaut oben heraus
             sum += CurrentIn(world, new BlockPos(cx, cy, cz)) * (((k & 1) == 0 ? 1 - tx : tx) * ((k >> 1) == 0 ? 1 - tz : tz));
         }
         return sum.Length < 0.02 ? Vec3d.Zero : sum;
@@ -70,7 +102,7 @@ public static class Waters
     public static Vec3d CurrentIn(IBlockAccess world, BlockPos at)
     {
         ushort here = world.GetBlock(at.X, at.Y, at.Z);
-        if (!BlockRegistry.IsLiquid(here)) return Vec3d.Zero;
+        if (!IsWet(world, at)) return Vec3d.Zero;
         if (Streams.Is(here))
         {
             var (dx, dz) = Streams.DirectionOf(here);
@@ -92,9 +124,8 @@ public static class Waters
     public static bool Contains(IBlockAccess world, Vec3d p)
     {
         var b = p.ToBlockPos();
-        ushort id = world.GetBlock(b.X, b.Y, b.Z);
-        if (!BlockRegistry.IsLiquid(id)) return false;
-        return BlockRegistry.IsLiquid(world.GetBlock(b.X, b.Y + 1, b.Z)) || p.Y - b.Y <= BlockRegistry.LiquidHeight(id);
+        double fill = Fill(world, b.X, b.Y, b.Z);
+        return fill > 0 && p.Y - b.Y <= fill;
     }
 
     /// <summary>Wassertiefe in Blöcken unter der Fläche, die <see cref="SurfaceAt"/> findet; 0 ohne Wasser, höchstens <paramref name="most"/>.</summary>

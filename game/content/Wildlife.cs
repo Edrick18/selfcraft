@@ -31,9 +31,10 @@ namespace Selfcraft.Game.World
             return Wings[(species, left)] = mesh;
         }
 
-        private static Visual ForButterfly(ClientEntity e)
+        private static Visual ForButterfly(ClientEntity e) => ButterflyOf(Math.Min((int)e.Breed, Butterflies.All.Length - 1));
+
+        private static Visual ButterflyOf(int species)
         {
-            int species = Math.Min((int)e.Breed, Butterflies.All.Length - 1);
             var node = new Node3D();
             var v = new Visual(node, false);
             float size = Butterflies.All[species].Size;
@@ -53,6 +54,13 @@ namespace Selfcraft.Game.World
             node.AddChild(body);
             v.Pieces.Add(body);
             return v;
+        }
+
+        /// <summary>Ein Falter für sich allein, mit den Gelenken beider Flügel (Glasbecken, TankRenderer).</summary>
+        internal static (Node3D Node, Node3D Left, Node3D Right) LooseButterfly(int species)
+        {
+            var node = ButterflyOf(species).Node;
+            return (node, (Node3D)node.GetChild(0), (Node3D)node.GetChild(1));
         }
 
         /// <summary>Flügelschlag: Beide Flügel heben und senken sich um den Leib, jeder Falter in seinem Takt.</summary>

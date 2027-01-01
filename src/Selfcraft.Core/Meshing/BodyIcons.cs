@@ -35,7 +35,7 @@ public static class BodyIcons
     /// ein Busch. Pilze schon: Ihre Kachel ist nur die Haut des Huts. Lose Funde zeigen den Haufen, der am Boden liegt, sonst sähen die Steine jedes Gesteins gleich aus. Die Gussform für Scheiben auch, obwohl ihre Gruppe gemalte Bilder hat: Sie steht neben den anderen Formen.
     /// </summary>
     public static bool Is(ushort itemId) => BlockRegistry.Exists(itemId)
-        ? itemId is not (BlockIds.GrapeVine or BlockIds.GrapeVineRipe) && (BlockRegistry.IsLoose(itemId) || BlockIds.IsCrystal(itemId) || Mushrooms.Is(itemId) || Models.LookOf(itemId) != ItemLook.Flat || BlockRegistry.Get(itemId).Render == RenderKind.Rotor)
+        ? itemId is not (BlockIds.GrapeVine or BlockIds.GrapeVineRipe) && (BlockRegistry.IsLoose(itemId) || BlockIds.IsCrystal(itemId) || Mushrooms.Is(itemId) || Content.SkyIds.IsFlotsam(itemId) || Models.LookOf(itemId) != ItemLook.Flat || BlockRegistry.Get(itemId).Render == RenderKind.Rotor)
         : ItemRegistry.Exists(itemId) && (Modern.GroupOf(itemId) is null or ModernGroup.Meals || itemId is ItemIds.RawPaneMold or ItemIds.PaneMold ? Models.Tool(itemId) is null : Modern.ShowsBodies(Modern.GroupOf(itemId)!.Value)) && Models.HasForm(itemId);
 
     /// <summary>
@@ -60,6 +60,8 @@ public static class BodyIcons
         if (Hives.IsTop(id)) return BlockIds.MagazineHive; // die obere Hälfte hat keine eigene Form
         if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
         if (Content.SteelIds.Is(id) && Content.SteelIds.ItemOf(id) is var works && works != id) return works; // Puddelofen, Konverter, Kokille: heiß wie kalt
+        if (Content.LeisureIds.Is(id) && Content.LeisureIds.ItemOf(id) is var fun && fun != id) return fun; // Springbrunnen, Eisfigur, Feuerrad: wie der Gegenstand
+        if (Content.StudioIds.IsFiller(id)) return Content.StudioIds.Frame(0, 1); // die übrigen Felder eines großen Bilds
         if (!Is(id)) return 0;
         if (!BlockRegistry.Exists(id) || Models.LookOf(id) == ItemLook.Cube || BlockRegistry.IsLoose(id)) return id;
         var def = BlockRegistry.Get(id);

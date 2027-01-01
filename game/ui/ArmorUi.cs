@@ -15,15 +15,18 @@ public static class ArmorUi
     /// <summary>Titel und Verfasser der beschriebenen Stücke (Paket Writing, setzt <see cref="GameSession"/>).</summary>
     public static IReadOnlyDictionary<int, Selfcraft.Core.Content.BookHead>? Books { get; set; }
 
+    /// <summary>Titel, Verfasser und Tag der Bilder (Paket Writing, setzt <see cref="GameSession"/>).</summary>
+    public static IReadOnlyDictionary<int, Selfcraft.Core.Content.PictureHead>? Pictures { get; set; }
+
     /// <summary>Kurzer Name, etwa „Körperrüstung (Eisen)“ (die Rechnung steht in <see cref="ArmorText.Name"/>).</summary>
-    public static string Name(ItemStack s, ArmorBook book, double? nowMinutes = null) => Selfcraft.Core.Content.WritingNames.Name(s, Books) ?? ArmorText.Name(s, book, nowMinutes);
+    public static string Name(ItemStack s, ArmorBook book, double? nowMinutes = null) => Selfcraft.Core.Content.WritingNames.Name(s, Books, Pictures) ?? ArmorText.Name(s, book, nowMinutes);
 
     /// <summary>Das wichtigste Teil eines Stücks: außen im Hauptmaterial an der größten Stelle, oder null.</summary>
     private static ArmorPartInfo? Main(IReadOnlyList<ItemStack> parts) => ArmorText.MainPart(parts);
 
     /// <summary>Text unter der Maus: Teile und Stücke mit Schutz je Schadensart (<see cref="ArmorText.Tooltip"/>), alles andere wie <see cref="ItemRegistry.Describe"/>.</summary>
     public static string Tooltip(ItemStack s, ArmorBook book, double? nowMinutes = null) =>
-        Selfcraft.Core.Content.WritingNames.Tooltip(s, Books) ?? ArmorText.Tooltip(s, book, nowMinutes) + GunText.Below(s, Guns);
+        Selfcraft.Core.Content.WritingNames.Tooltip(s, Books, Pictures) ?? ArmorText.Tooltip(s, book, nowMinutes) + GunText.Below(s, Guns);
 
     /// <summary>
     /// Wessen Bild der Gegenstand zeigt: ein zusammengebautes Stück das seines wichtigsten äußeren Teils (im Hauptmaterial, an der

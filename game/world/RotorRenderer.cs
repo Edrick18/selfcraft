@@ -83,7 +83,7 @@ public partial class RotorRenderer : Node3D
     public Func<BlockPos, bool>? Trodden { get; set; }
 
     /// <summary>Hat dieser Block hier ein eigenes Teil (dreht oder wird bewegt)? Danach sucht <see cref="BlockWatch"/> in jedem neuen Chunk.</summary>
-    public static bool Wants(ushort id) => PowerNet.Spins(id) || Metalwork.IsHandBellows(id) || Meadow.IsChurn(id) || Selfcraft.Core.Content.Wool.WoolIds.IsMain(id) || FieldMachines.IsSheave(id);
+    public static bool Wants(ushort id) => PowerNet.Spins(id) || Metalwork.IsHandBellows(id) || Meadow.IsChurn(id) || Selfcraft.Core.Content.Wool.WoolIds.IsMain(id) || FieldMachines.IsSheave(id) || Selfcraft.Core.Content.SpanIds.IsStation(id);
 
     /// <summary>
     /// Eine Bahn aus Bändern und Rollen in einer Reihe: Alle Stücke teilen sich diesen Winkel und diese Drehzahl, damit die Leisten über die
@@ -139,6 +139,10 @@ public partial class RotorRenderer : Node3D
     /// <summary>Alle Feldwinden und Umlenkrollen; Trommel, Seil und Mähmaschine zeichnet <see cref="FieldWinchRenderer"/>.</summary>
     public IReadOnlySet<BlockPos> Ropeways => _ropeways;
     private readonly HashSet<BlockPos> _ropeways = new();
+
+    /// <summary>Alle Brückenwinden und Stationen der Seilbahn; Trommel und Seilscheibe zeichnet <see cref="SpanRenderer"/>.</summary>
+    public IReadOnlySet<BlockPos> Spans => _spans;
+    private readonly HashSet<BlockPos> _spans = new();
 
     /// <summary>Dreht dort gerade irgendjemand von Hand (Dreschmaschine)?</summary>
     public Func<BlockPos, ushort, bool>? Cranked { get; set; }
@@ -245,6 +249,8 @@ public partial class RotorRenderer : Node3D
         else _wools.Remove(pos);
         if (FieldMachines.IsWinch(id) || FieldMachines.IsSheave(id)) _ropeways.Add(pos);
         else _ropeways.Remove(pos);
+        if (Selfcraft.Core.Content.SpanIds.IsWinch(id) || Selfcraft.Core.Content.SpanIds.IsStation(id)) _spans.Add(pos);
+        else _spans.Remove(pos);
         r.Light = (-1, -1);
         Rebuild(pos, r);
         if (neighbours && (wasLane || Belt.IsLane(id))) RefreshRollersAround(pos);
@@ -273,6 +279,7 @@ public partial class RotorRenderer : Node3D
         _churns.Remove(pos);
         _wools.Remove(pos);
         _ropeways.Remove(pos);
+        _spans.Remove(pos);
         foreach (var (node, _) in r.Parts) node.QueueFree();
         foreach (var (node, _) in r.Driven) node.QueueFree();
         r.Frame?.QueueFree();

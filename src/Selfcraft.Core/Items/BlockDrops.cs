@@ -29,7 +29,7 @@ public static class BlockDrops
     public static bool WearsBreaking(ToolKind kind) =>
         kind is ToolKind.Pickaxe or ToolKind.Axe or ToolKind.Shovel or ToolKind.Knife or ToolKind.Hoe or ToolKind.Sword or ToolKind.Hammer
             or ToolKind.Scythe or ToolKind.Saw or ToolKind.GeoHammer || kind == Content.OreIds.ProspectingPick
-        || kind == ToolItems.ShearsKind || kind == ToolItems.WrenchKind || kind == Crowbars.Kind || kind == Content.WeatherPack.ShovelKind;
+        || kind == ToolItems.ShearsKind || kind == ToolItems.WrenchKind || kind == Crowbars.Kind || kind is Content.WeatherPack.ShovelKind or Content.WeatherPack.BroomKind;
 
     /// <summary>Passt das Werkzeug zum Block (schneller, und es nutzt sich ab)? Bei Erzen muss auch die Stufe reichen.</summary>
     public static bool Suits(BlockDef block, ToolInfo? tool) =>
@@ -38,6 +38,7 @@ public static class BlockDrops
             || tool.Form == ToolForm.Mattock && block.Material == BlockMaterial.Soil
             || tool.Kind == ToolKind.Saw && block.Material == BlockMaterial.Wood
             || tool.Kind == Content.WeatherPack.ShovelKind && SnowLayers.Is(block.Id)
+            || tool.Kind == Content.WeatherPack.BroomKind && Content.SkyIds.IsDrift(block.Id)
             || tool.Kind == ToolItems.ShearsKind && block.Material == BlockMaterial.Leaves
             || tool.Kind == Crowbars.Kind && Crowbars.Pries(block.Id)
             || tool.Form == ToolForm.Machete && block.Material is (BlockMaterial.Leaves or BlockMaterial.Plant)
@@ -280,6 +281,9 @@ public static class BlockDrops
             case Minerals.ChromiteOre:
             case >= Content.GradedOres.First and < Content.GradedOres.First + Content.GradedOres.Lumped * 3: // arme, reiche und ergiebige davon
                 Add(list, OreLumps.Of(blockId), Amount(rng, OrePerBlock));
+                break;
+            case >= Content.SkyIds.LugCast and <= Content.SkyIds.Wrack: // Funde im Watt (Paket Weather)
+                list.AddRange(Content.WeatherPack.Roll(blockId, rng)!);
                 break;
             case >= BlockIds.WaterlifeFrom and < BlockIds.WaterlifeFrom + BlockIds.ModernGroupSize when WaterlifeItems.Roll(blockId, rng) is { } washed: // Wasserwelt
                 list.AddRange(washed);

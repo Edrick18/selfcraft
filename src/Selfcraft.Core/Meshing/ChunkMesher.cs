@@ -196,6 +196,8 @@ public static partial class ChunkMesher
         var overlays = stage >= StageHorizon ? null : source.GetChunk(pos)?.AllOverlays; // Auflagen auf Blockflächen (ChunkMesher.Overlays.cs)
         var climate = source.GetChunk(pos)?.Climate; // Grafik-Plan, Teil 4: Klima je Säule für Gras und Laub
 
+        var tides = pos.Y == WorldConstants.SeaLevel / S ? TideCorners.In(climate) : TideCorners.None; // Ebbe und Flut (ChunkMesher.Tides.cs)
+
         // Ohne sichtbare Fläche (Luft über dem Land, Stein tief unten) braucht es kein Licht.
         if (!HasVisibleFace(blocks)) return new ChunkMeshResult { Pos = pos, Opaque = opaque, Liquid = liquid };
         region.ComputeLight(source, tones: true);
@@ -270,11 +272,16 @@ public static partial class ChunkMesher
                     bool river = !covered && RiverCorners(blocks, x, y, z, id, stream);
                     if (!far && BlockIds.RiverWater <= id && id < BlockIds.RiverWaterEnd) AddRiverEdge(opaque, region, x, y, z, id, pos); // Wurzeln am Ufer
                     bool falling = covered || BlockRegistry.IsFlowingWater(id);
+                    bool tidal = !tides.Still && !river && IsTidal(blocks, x, y, z, id, pos.Y * S + y);
                     for (int f = 0; f < 6; f++)
                     {
                         var face = Faces[f];
                         ushort n = blocks[I(x + face.Nx, y + face.Ny, z + face.Nz)];
-                        if (BlockRegistry.IsLiquid(n) || Hidden(region, I(x + face.Nx, y + face.Ny, z + face.Nz), f)) continue; // Teil 6: hinter Laub mit Lücken das Wasser zeichnen
+                        if (BlockRegistry.IsLiquid(n) || Hidden(region, I(x + face.Nx, y + face.Ny, z + face.Nz), f)) // Teil 6: hinter Laub mit Lücken das Wasser zeichnen
+                        {
+                            if (tidal && f == 0 && !BlockRegistry.IsLiquid(n)) AddHiddenTop(liquid, region, x, y, z, pos, tides);
+                            continue;
+                        }
                         if (BlockIds.IsRounded(n)) continue; // Wildnis: das Wasser reicht bis an den gerundeten Wurzelballen (AddRounded)
                         int first = liquid.VertexCount;
                         AddFace(liquid, region, x, y, z, f, Angling.InWater(id) || Waterlife.Is(id) ? BlockRegistry.Get(BlockIds.Water) : def, liquidTop: false, pos: pos, tops: tops);
@@ -284,7 +291,9 @@ public static partial class ChunkMesher
                         if (river && face.Ny > 0)
                             for (int c = 0; c < 4; c++)
                                 (liquid.Tints[first + c], liquid.Shades[first + c]) = stream[face.Corners[c * 3] * 2 + face.Corners[c * 3 + 2]];
+                        if (tidal) MarkTide(liquid, first, tides);
                     }
+                    if (tidal && !far && BlockRegistry.IsOpaque(blocks[I(x, y - 1, z)])) AddFilm(liquid, region, x, y, z, pos, tides);
                     if (IceFloes.Is(id)) AddFloes(opaque, region, x, y, z, id, pos);
                     break;
                 }
@@ -369,10 +378,15 @@ public static partial class ChunkMesher
                     Models.Emit(opaque, Models.Rubble(id, (int)(Gen.Hashing.Hash(0xd3, pos.X * S + x, pos.Y * S + y, pos.Z * S + z) % Models.RubbleVariants)), x, y, z, ModelLight(region, x, y, z));
                     break;
                 case RenderKind.Model when Waterlife.Is(id): // Pflanzen und Tiere am Grund, mitten im Wasser
-                    if (sides is null && (!far || !TooDeepFar(blocks, x, y, z))) AddWaterlife(opaque, region, x, y, z, id, pos);
+                    if (sides is null && (!far || !TooDeepFar(blocks, x, y, z))) AddWaterlife(opaque, region, x, y, z, id, pos, tides);
                     goto case RenderKind.Liquid;
                 case RenderKind.Model when Waterlife.IsAfloat(id): // Krebsschere, Wasserlinsen, Froschlöffel, Seggen, Treibtang
-                    if (sides is null) AddAfloat(opaque, region, x, y, z, id, pos);
+                    if (sides is null)
+                    {
+                        int floats = opaque.VertexCount;
+                        AddAfloat(opaque, region, x, y, z, id, pos);
+                        if (!tides.Still && y > 0 && Waterlife.Floats(id) && IsTidal(blocks, x, y - 1, z, blocks[I(x, y - 1, z)], pos.Y * S + y - 1)) MarkTide(opaque, floats, tides);
+                    }
                     break;
                 case RenderKind.Model when SnowLayers.Is(id): // nur, was man sieht (ChunkMesher.Snow.cs)
                     AddSnow(opaque, region, blocks, x, y, z, id);
@@ -603,7 +617,7 @@ public static partial class ChunkMesher
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
             && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id) && !Content.HandIds.Is(def.Id) && !Content.HouseIds.Is(def.Id) && !Content.GardenIds.Is(def.Id) && !Content.Wool.WoolIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id) && !Content.HandIds.Is(def.Id) && !Content.HouseIds.Is(def.Id) && !Content.GardenIds.Is(def.Id) && !Content.Wool.WoolIds.Is(def.Id) && !Content.StudioIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)

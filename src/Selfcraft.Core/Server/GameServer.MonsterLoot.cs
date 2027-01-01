@@ -48,7 +48,7 @@ public sealed partial class GameServer
         if (_tickCount % TicksPerSecond != 0) return;
         foreach (var s in _players.Values)
         {
-            if (Muddy(s) && BlockRegistry.IsLiquid(_world.GetBlock((s.Position + new Vec3d(0, 0.9, 0)).ToBlockPos())))
+            if (Muddy(s) && Waters.IsWet(_world, (s.Position + new Vec3d(0, 0.9, 0)).ToBlockPos()))
             {
                 _mudUntil.Remove(s.Id);
                 Reply(s, "Das Wasser wäscht den Schlick ab.");

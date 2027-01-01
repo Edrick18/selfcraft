@@ -67,10 +67,28 @@ public sealed partial class GameServer
             else if (ArmorParts.IsAssembled(s.Id) && _armorBook.Get(s.Extra) is { } parts) goods.Add(new() { Slot = i, Inside = SavedContainer.Pack(parts) });
             else if (GunItems.Of(s.Id) is not null && GunState.Build(s) != 0 && _guns.Of(s) is { } gun)
                 goods.Add(new() { Slot = i, Gun = [.. gun.Parts.Select(p => new int[] { p.Item, p.Extra })] });
-            else if (WritingIds.IsWritable(s.Id) && _books.Get(s.Extra) is { } book)
+            else if (StudioIds.HasPicture(s.Id)) { if (PictureGoods(i, s.Extra) is { } picture) goods.Add(picture); }
+            else if (s.Id == StudioIds.Album && _pictures.Album(s.Extra) is { } pages)
+                goods.Add(new() { Slot = i, Leaves = [.. pages.Select(p => (Page: p, Goods: PictureGoods(0, p.Picture))).Where(p => p.Goods is not null).Select(p =>
+                {
+                    p.Goods!.Inside = [new() { Id = p.Page.Item, Count = 1, Hue = p.Page.Hue }];
+                    return p.Goods;
+                })] });
+            else if ((WritingIds.IsWritable(s.Id) || StudioIds.HasText(s.Id)) && _books.Get(s.Extra) is { } book)
                 goods.Add(new() { Slot = i, Title = book.Title, Pages = [.. book.Pages], Author = book.Author, Transcriber = book.Transcriber });
         }
         return goods;
+    }
+
+    private CarriedGoods? PictureGoods(int slot, int id) =>
+        _pictures.Head(id) is { } head && _pictures.Data(id) is { } data ? new() { Slot = slot, Title = head.Title, Author = head.Author, Kind = (int)head.Kind, Picture = data, Number = id } : null;
+
+    /// <summary>Die Nummer, unter der dieses Bild hier liegt: dieselbe wie in der Vorlage, wenn es dieselbe Welt ist, sonst eine neue; 0, wenn keines mehr passt.</summary>
+    private int PictureFrom(PlayerSession by, CarriedGoods? g)
+    {
+        if (g?.Picture is not { } data || g.Kind is < 0 or > (int)PictureKind.Map) return 0;
+        if (_pictures.Head(g.Number) is { } head && (int)head.Kind == g.Kind && _pictures.Data(g.Number) is { } known && known.AsSpan().SequenceEqual(data)) return g.Number;
+        return AddPicture(by, (PictureKind)g.Kind, WritingText.Line(g.Title, PictureStore.TitleMax), data, WritingText.Line(g.Author, WritingText.NameMax), g.Number);
     }
 
     /// <summary>Der Block verschwindet gleich: Inhalt, Schrift und Decke gehen mit ihm, ohne dass etwas herunterfällt. Fenster darauf gehen zu.</summary>
@@ -132,6 +150,15 @@ public sealed partial class GameServer
             var store = CellStoreOf(key);
             foreach (var (stack, i) in Loaded(g.Inside).Take(store.Slots.Length).Select((x, i) => (x, i))) store.Slots[i] = stack;
             return s with { Extra = key };
+        }
+        if (StudioIds.HasPicture(s.Id)) return s with { Extra = PictureFrom(by, g) };
+        if (s.Id == StudioIds.Album)
+        {
+            int album = g.Leaves is { Count: > 0 } ? _pictures.AddAlbum(OwnerName(by), n => _books.Get(n) is not null) : 0;
+            if (album != 0)
+                foreach (var leaf in g.Leaves!)
+                    if (leaf.Inside is [{ } item] && PictureFrom(by, leaf) is not 0 and var no) _pictures.Glue(album, new AlbumPage(no, item.Id, item.Hue));
+            return s with { Extra = album };
         }
         if (ArmorParts.IsAssembled(s.Id))
         {

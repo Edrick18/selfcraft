@@ -46,7 +46,11 @@ public sealed partial class BoatBody
         {
             ushort id = world.GetBlock(bx, y, bz);
             if (id == BlockIds.Air) continue;
-            if (BlockRegistry.IsLiquid(id)) return y + BlockRegistry.LiquidHeight(id);
+            if (BlockRegistry.IsLiquid(id))
+            {
+                if (Waters.Fill(world, bx, y, bz) is > 0 and var fill) return y + fill;
+                continue; // bei Ebbe leer: Das Kissen liegt auf dem Watt
+            }
             if (!Blocks(new BlockPos(bx, y, bz), id)) continue;
             return y + 1 <= from + CushionClimb ? y + 1 : null; // höher ist es eine Wand
         }

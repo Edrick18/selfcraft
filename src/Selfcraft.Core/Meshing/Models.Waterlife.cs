@@ -49,6 +49,11 @@ public static partial class Models
         int stream = Waterlife.StreamOf(id);
         float down = stream < 0 ? 0 : 90 - (stream & Streams.Directions - 1) * 360f / Streams.Directions, lie = stream < 0 ? 0 : stream >= Streams.Directions ? 70 : 54;
         var l = new List<ModelBox>();
+        if (Content.SkyIds.IsFlotsam(id)) // Funde im Watt (Content/Weather/Models.Himmel.cs)
+        {
+            FlotsamShape(l, id, variant, U);
+            return l;
+        }
         if (Nature.IsWet(id))
         {
             NatureShape(l, id, variant, end, U);

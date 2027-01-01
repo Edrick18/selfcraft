@@ -97,6 +97,7 @@ public static partial class Waterlife
     /// </summary>
     public static bool Is(ushort id) =>
         id is >= BlockIds.WaterlifeFrom and <= BlockIds.Shoreweed and not (>= BlockIds.ReefRock and < BlockIds.ReefRockEnd) and not BlockIds.VentStone
+        || Content.SkyIds.IsFlotsam(id) // Funde im Watt (Paket Weather)
         || Nature.IsWet(id); // die später dazugekommenen Arten: ein zweiter Bereich, denn die Gruppe hier ist voll
 
     public static bool IsReefRock(ushort id) => id is >= BlockIds.ReefRock and < BlockIds.ReefRockEnd || Nature.IsReefRock(id);

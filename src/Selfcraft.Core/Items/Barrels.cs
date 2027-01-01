@@ -60,6 +60,7 @@ public static partial class Barrels
         .. EarthItems.BarrelRecipes(), // Bauen mit Erde: gestampfte Erde in Löschkalk zu Kalkerde
         .. StuffItems.BarrelRecipes(), // Stoffe aus der Natur: Kompost im trockenen Fass
         .. Content.WritingPack.BarrelRecipes(), // Paket Writing: Leinenbrei
+        .. Content.StudioContent.BarrelRecipes(), // ebenso: Silbersalz, Firnis
         .. Content.Chemistry.ChemistryItems.BarrelRecipes(), .. Content.GlazeIds.BarrelRecipes(), // Paket Chemistry: Borax- und Alaunlösung
         .. Content.TrophyIds.BarrelRecipes(), // Paket Deko: ausgestopfte Fische
         .. Content.DecoRoofIds.BarrelRecipes(), .. Content.DecoDaubIds.BarrelRecipes(), // Paket Deko: Strohdach verwittern lassen

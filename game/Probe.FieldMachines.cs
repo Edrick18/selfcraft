@@ -282,7 +282,7 @@ public partial class Probe
         Shot("feld_27_winde_infofeld");
         await Still(s, MidOf(thresher, 0, 0, 2.1), MidOf(thresher, 0, 0.7), 0.6);
         Shot("feld_28_dreschmaschine_infofeld");
-        Rotors.HeldWind = null;
+        Rotors.HeldWind = SteadyWind;
 
         // Von Hand: Garben auflegen, die Kurbel halten
         var alone = At(-8, 2);

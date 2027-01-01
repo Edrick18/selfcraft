@@ -149,6 +149,10 @@ public static class WorldRules
             w => w.HarshWinters, (w, on) => w.HarshWinters = on) with { Applies = w => w.Seasons || w.HeldMonth == 0 },
         Switch("schnee", RuleGroup.Time, "Schnee bleibt liegen", "Wo es schneit, bleibt eine Decke liegen, bis sie taut.",
             w => w.SnowAccumulation, (w, on) => w.SnowAccumulation = on),
+        Switch("gezeiten", RuleGroup.Time, "Ebbe und Flut", "Das Meer sinkt und steigt zweimal am Tag um bis zu zwei Blöcke. Über die Küste steigt es nie.",
+            w => w.Tides, (w, on) => w.Tides = on),
+        Switch("sandsturm", RuleGroup.Time, "Sandstürme", "In Wüsten und trockenen Steppen ziehen Stürme voller Sand auf.",
+            w => w.Sandstorms, (w, on) => w.Sandstorms = on),
 
         // Überleben und Werkzeug
         new("hunger", RuleGroup.Survival, "Hunger", "Wie schnell du hungrig wirst.", Times(0.25, 0.5, 1, 1.5, 2),

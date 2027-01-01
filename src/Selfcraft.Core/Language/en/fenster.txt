@@ -215,6 +215,9 @@ Bitte eine Adresse eingeben.
 	Please enter an address.
 Blasenstahl ab
 	blister steel from
+# {0} side
+Blick nach {0}
+	Facing {0}
 Blickwinkel
 	Field of view
 Block
@@ -238,6 +241,8 @@ Bronze
 	=
 Buchstaben
 	Letters
+bulge
+	=
 Charakter
 	Character
 # {0} p.ToBlockPos().Chunk
@@ -279,6 +284,8 @@ Den eigenen Befehl .{0} gibt es nicht. .hilfe zeigt alle.
 	There is no local command .{0}. .help lists them all.
 Der Dampf wird dafür nicht heiß genug
 	The steam does not get hot enough for this
+Der Himmel, wie er jetzt steht
+	The sky as it stands now
 Der jetzige Stand wird vorher selbst gesichert.
 	The current state is backed up first.
 Der Ordner lässt sich nicht öffnen.
@@ -331,6 +338,8 @@ Diese Welt verlangt ein Passwort.
 	This world asks for a password.
 Diese Welt zeigt keine Koordinaten.
 	This world does not show coordinates.
+Diesen Ausschnitt als Landkarte zeichnen: leeres Pergament in der Hand, Tinte und Feder in der Nebenhand
+	Draw this section as a map: blank parchment in the hand, ink and quill in the off hand
 # {0} refresh
 Dieser Bildschirm zeigt {0} Bilder je Sekunde.
 	This screen shows {0} frames per second.
@@ -454,6 +463,8 @@ Fürs Heimnetz öffnen
 	Open to home network
 Fürs Internet öffnen
 	Open to the internet
+galaxy
+	=
 Gamepad
 	=
 Garen
@@ -542,6 +553,8 @@ Hahn auf und zu
 	tap on and off
 Hahn, mit Umschalt Stöpsel ziehen
 	tap, with Shift pull the plug
+Halte die Karte so, dass die Richtung, in die du schaust, unten liegt.
+	Hold the chart so that the direction you are facing is at the bottom.
 Hebel: hinab
 	Lever: down
 Hebel: hinauf
@@ -575,6 +588,8 @@ Herstellung
 	Crafting
 herunternehmen
 	take down
+Himmelsrichtung
+	=
 hineinlegen
 	put in
 hinlegen
@@ -766,6 +781,8 @@ Marker ({0} neu)
 	Markers ({0} new)
 Material auflegen
 	put material on
+Maus: schwenken. Mausrad: heranholen. Linke Taste: Linien und Namen. Rechte Taste oder Esc: beenden.
+	Mouse: pan. Mouse wheel: zoom. Left button: lines and names. Right button or Esc: leave.
 Mehr
 	More
 Mehrspieler
@@ -872,6 +889,8 @@ Nähzeug fehlt
 	Sewing kit missing
 nötig
 	required
+O
+	=
 oben
 	up
 oder
@@ -911,6 +930,8 @@ Pinsel
 # {0} Selfcraft.Core.Items.WorkModes.Name(_player.ClayMode)
 Pinsel {0}
 	Brush {0}
+planets
+	=
 # {0} p
 Position {0}
 	=
@@ -946,6 +967,8 @@ Rolle
 	Role
 Rüstung
 	Armor
+S
+	=
 Schaden
 	Damage
 Scharf bei
@@ -1069,6 +1092,8 @@ Stein setzen
 	place stone
 Stellt die ganze Grafik auf einmal um. „Hoch“ ist die Vorgabe. Verstellst du danach etwas einzeln, steht hier „Eigene“.
 	Changes all graphics settings at once. “High” is the default. If you then change a single setting, this shows “Custom”.
+Sternkarte
+	Star chart
 Strohpuppe
 	Straw dummy
 Strom
@@ -1114,6 +1139,8 @@ TCP
 	=
 Teilen
 	Share
+tide
+	=
 Tiefenunschärfe
 	Depth of field
 Tippen
@@ -1276,6 +1303,8 @@ X {0}  Y {1}  Z {2}
 	=
 z. B. 192.168.1.20
 	e.g. 192.168.1.20
+Zeichnen
+	Draw
 Zeichnet die Welt für das Bild noch einmal in doppelter Auflösung.
 	Draws the world once more at double resolution for the picture.
 Zeigt das Rezept am Rand des Bildes, mit den Zutaten, die dir noch fehlen.
@@ -1462,10 +1491,18 @@ Zylinder
 # {0} n / 1_000_000.0:0.#
 {0}M
 	=
+# {0} -up
+{0}° unter dem Horizont
+	{0}° below the horizon
+# {0} up
+{0}° über dem Horizont
+	{0}° above the horizon
 ~padcross~ wählt und verstellt, ~padhideui~ nimmt dieses Feld weg, ~padscreenshot~ nimmt auf, ~padb~ beendet.
 	~padcross~ selects and adjusts, ~padhideui~ hides this panel, ~padscreenshot~ takes a photo, ~padb~ ends it.
 ~padleftstick~ schiebt die Kamera, ~padrightstick~ dreht sie, ~padlt~ runter, ~padrt~ hoch.
 	~padleftstick~ moves the camera, ~padrightstick~ turns it, ~padlt~ down, ~padrt~ up.
+~padrightstick~ schwenkt, ~padlt~ und ~padrt~ holen heran, ~padb~ beendet.
+	~padrightstick~ pans, ~padlt~ and ~padrt~ zoom, ~padb~ leaves.
 Ändern
 	Change
 Öffnen

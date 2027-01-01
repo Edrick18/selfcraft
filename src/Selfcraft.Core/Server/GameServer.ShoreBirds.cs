@@ -188,7 +188,7 @@ public sealed partial class GameServer
             double a = _rng.NextDouble() * System.Math.Tau, far = 3 + _rng.NextDouble() * (i < 6 ? 9 : 28);
             int x = (int)System.Math.Floor(middle.X + System.Math.Cos(a) * far), z = (int)System.Math.Floor(middle.Z + System.Math.Sin(a) * far);
             for (int y = (int)System.Math.Floor(middle.Y) + 3, n = 0; n < 26; n++, y--)
-                if (_world.IsLoaded(x, y, z) && BlockRegistry.IsStillWater(_world.GetBlock(x, y, z)))
+                if (_world.IsLoaded(x, y, z) && BlockRegistry.IsStillWater(_world.GetBlock(x, y, z)) && Waters.IsWet(_world, x, y, z))
                 {
                     var there = new Vec3d(x + 0.5, y + 1, z + 0.5);
                     if (Foreign(e.Kind, there, there.Y)) break;

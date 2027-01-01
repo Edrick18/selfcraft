@@ -226,7 +226,7 @@ public sealed partial class PadDriver : CanvasLayer
     private GameSession? Session => _main.Session is { } session && IsInstanceValid(session) && !session.IsQueuedForDeletion() ? session : null;
 
     /// <summary>Steuert man gerade die Figur, oder bedient man ein Fenster?</summary>
-    private bool WorldNow => Session is { } session && !session.Hud.ChatOpen && (MouseCapture.Captured || session.Player.Pointing);
+    private bool WorldNow => Session is { } session && !session.Hud.ChatOpen && session.Finder is not { IsOpen: true } && (MouseCapture.Captured || session.Player.Pointing);
 
     private RealDelta _clock;
 

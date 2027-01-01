@@ -192,7 +192,7 @@ internal sealed class EntityManager
 
     public ServerEntity SpawnCart(Vec3d pos, float yaw)
     {
-        var body = new EntityBody(CartShape.HalfWidth, CartShape.Height) { Position = pos };
+        var body = new EntityBody(CartShape.HalfWidth, CartShape.Height) { Position = pos, StepHeight = Physics.PlayerBody.StepHeight }; // kleine Stufen nimmt er ohne Hüpfer
         var e = new ServerEntity(_nextId++, EntityKind.Cart, body) { Yaw = yaw };
         _entities.Add(e.Id, e);
         return e;
@@ -307,7 +307,7 @@ internal sealed class EntityManager
     {
         var at = b.Position with { Y = b.Position.Y + b.Height * 0.4 };
         var cell = at.ToBlockPos();
-        return BlockRegistry.IsLiquid(world.GetBlock(cell.X, cell.Y, cell.Z)) && (b.Buoyancy > 0 || Waters.CurrentAt(world, at) != Vec3d.Zero);
+        return Waters.IsWet(world, cell.X, cell.Y, cell.Z) && (b.Buoyancy > 0 || Waters.CurrentAt(world, at) != Vec3d.Zero);
     }
 
     /// <summary>

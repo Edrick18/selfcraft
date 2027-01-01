@@ -103,13 +103,13 @@ public static class FishHabitat
 
     private static bool IsSurface(IBlockAccess world, int x, int y, int z) =>
         world.GetBlock(x, y, z) is var id && (BlockRegistry.IsStillWater(id) && !Content.Modes.ModeBlocks.IsHotWater(id) || IceFloes.Is(id)) // in heißen Quellen lebt nichts
-        && !BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z));
+        && Waters.IsWet(world, x, y, z) && !Waters.IsWet(world, x, y + 1, z);
 
     /// <summary>Wasserblöcke von <paramref name="y"/> abwärts.</summary>
     public static int DepthBelow(IBlockAccess world, int x, int y, int z, int most = 24)
     {
         int n = 0;
-        while (n < most && BlockRegistry.IsLiquid(world.GetBlock(x, y - n, z))) n++;
+        while (n < most && Waters.IsWet(world, x, y - n, z)) n++;
         return n;
     }
 
@@ -119,7 +119,7 @@ public static class FishHabitat
     /// </summary>
     public static int Area(IBlockAccess world, int x, int y, int z, int most = MostArea, bool shallow = false)
     {
-        bool Deep(int cx, int cz) => IsSurface(world, cx, y, cz) && (shallow || BlockRegistry.IsLiquid(world.GetBlock(cx, y - 1, cz)));
+        bool Deep(int cx, int cz) => IsSurface(world, cx, y, cz) && (shallow || Waters.IsWet(world, cx, y - 1, cz));
         if (!Deep(x, z)) return 0;
         var seen = new HashSet<(int X, int Z)> { (x, z) };
         var open = new Queue<(int X, int Z)>();
@@ -230,10 +230,10 @@ public static class FishHabitat
         for (int x = x0; x <= x1; x++)
         for (int z = z0; z <= z1; z++)
         {
-            ushort id = BlockIds.Air;
+            double fill = 0;
             for (int y = y0; y <= y1; y++)
-                if (!BlockRegistry.IsLiquid(id = world.GetBlock(x, y, z))) return false;
-            if (p.Y + high > y1 + BlockRegistry.LiquidHeight(id) && !BlockRegistry.IsLiquid(world.GetBlock(x, y1 + 1, z))) return false;
+                if ((fill = Waters.Fill(world, x, y, z)) <= 0) return false;
+            if (p.Y + high > y1 + fill && !Waters.IsWet(world, x, y1 + 1, z)) return false;
         }
         return true;
     }

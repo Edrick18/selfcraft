@@ -70,7 +70,8 @@ public static class Blazes
     private static bool Spared(ushort id)
     {
         if (BlockIds.IsCactus(id) || Content.FloraIds.Stings(id) || BlockIds.IsReed(id) || id is BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || Mushrooms.Is(id)) return true;
-        if (Nature.IsWet(id)) return true; // steht im Wasser
+        if (Nature.IsWet(id) || Content.SkyIds.IsFlotsam(id)) return true; // steht im Wasser
+        if (Content.LeisureIds.Is(id)) return true; // Paket Leisure: Feuerwerk geht nur an der Lunte los
         if (id is BlockIds.WattleDaub or BlockIds.Lever or BlockIds.LeverOn or BlockIds.Clutch or BlockIds.ClutchEngaged or BlockIds.Construct || Metalwork.IsBellows(id) || Facings.Base(id) is BlockIds.Chute) return true;
         if (MachineFacings.Base(id) is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
         if (Sleeping.Of(id) is { Key: "bronze_couch" or "iron_bunk" or "iron_bunk_upper" or "spring_bed" }) return true; // Betten aus Metall
@@ -86,7 +87,7 @@ public static class Blazes
                 or ContainerKind.FruitPress or ContainerKind.Skep or ContainerKind.BedChest or ContainerKind.Desk or ContainerKind.ArmorStand or ContainerKind.SmokeRack or ContainerKind.DryRack or ContainerKind.Planter
                 or ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.Cupboard or ContainerKind.Sign or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.Bucket
                 or ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog or ContainerKind.BookShelf or ContainerKind.ScrollRack
-                or ContainerKind.LargeTrough or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.Churn or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet or ContainerKind.HouseDisplay => false,
+                or ContainerKind.LargeTrough or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.Churn or ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet or ContainerKind.HouseDisplay or Content.StudioIds.WorksKind or Content.StudioIds.WallKind => false,
             ContainerKind.FirewoodPile => id == BlockIds.CharcoalPitLit,
             _ => true,
         };

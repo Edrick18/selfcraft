@@ -18,7 +18,7 @@ public sealed partial class GameServer
         if (!body.Swept || WaterCreatures.Is(e.Kind)) return null;
         var from = body.Position;
         int top = (int)System.Math.Floor(from.Y + body.Height * 0.4);
-        while (BlockRegistry.IsLiquid(_world.GetBlock((int)System.Math.Floor(from.X), top + 1, (int)System.Math.Floor(from.Z)))) top++;
+        while (Waters.IsWet(_world, (int)System.Math.Floor(from.X), top + 1, (int)System.Math.Floor(from.Z))) top++;
         for (int far = 1; far <= ShoreSight; far++)
         for (int k = 0; k < 16; k++)
         {

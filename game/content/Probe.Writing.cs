@@ -14,7 +14,7 @@ namespace Selfcraft.Game
 {
     public partial class Probe
     {
-        partial void WritingSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.Add(("Schreiben", WritingLook));
+        partial void WritingSteps(List<(string Step, Func<GameSession, Task> Run)> steps) => steps.AddRange([("Schreiben", WritingLook), ("Kamera", KameraLook)]);
 
         /// <summary>Die Dinge in Hand und Gepäck, ein Buch schreiben, signieren und lesen, zwei Wegweiser beschriften und das Lexikon.</summary>
         private async Task WritingLook(GameSession s)

@@ -53,8 +53,7 @@ public sealed partial class GameServer
         }
         if (held.Id != ItemIds.Bucket) return false;
         var feet = s.Position.ToBlockPos();
-        bool water = BlockRegistry.IsStillWater(id) || BlockRegistry.IsStillWater(_world.GetBlock(pos.Offset(0, 1, 0)))
-                     || Panning.InWater(_world.GetBlock(feet), _world.GetBlock(feet.Offset(0, -1, 0)));
+        bool water = HoldsWater(pos) || HoldsWater(pos.Offset(0, 1, 0)) || Waters.IsWet(_world, feet) || Waters.IsWet(_world, feet.Offset(0, -1, 0));
         if (!water) return false;
         SwapOneHeld(s, Back(IsSeaAt(pos, feet) ? Larder.SeaBucket(liters) : Barrels.Bucket(ItemIds.WaterLiquid, liters)));
         if (liters == Barrels.BucketLiters) ScoopSource(pos, feet); // GameServer.Water.cs; ein einzelner Liter und der Krug lassen die Quelle stehen

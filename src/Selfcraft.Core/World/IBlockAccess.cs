@@ -19,6 +19,13 @@ public interface IWindAccess
     double MillWind(int x, int z);
 }
 
+/// <summary>Eine Welt, die weiß, wie hoch das Meer gerade steht (<see cref="Tides"/>); nur <see cref="Waters"/> fragt danach.</summary>
+public interface ITideAccess
+{
+    /// <summary>Höhe der Meeresfläche an dieser Säule, <see cref="Tides.High"/>, wo nichts sinkt.</summary>
+    double SeaAt(int x, int z);
+}
+
 /// <summary>Liefert Chunks nach Position (Welt oder eine Auswahl für Hintergrund-Threads).</summary>
 public interface IChunkSource
 {
@@ -65,12 +72,25 @@ public interface IShapeAccess
     byte[]? ShapeAt(BlockPos p);
 }
 
-public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, IWireAccess, IWindAccess
+public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, IWireAccess, IWindAccess, ITideAccess
 {
     /// <summary>Woher der Wind kommt: Server und Spiel hängen hier ihren Kalender an; ohne ihn weht der mittlere Wind.</summary>
     public Func<int, int, double>? WindSource { get; set; }
 
     double IWindAccess.MillWind(int x, int z) => WindSource?.Invoke(x, z) ?? Winds.MeanForce;
+
+    /// <summary>Der Stand des Meeres; Server und Spiel setzen ihn nach ihrem Kalender.</summary>
+    public Tide Tide { get; set; } = Tide.None;
+
+    public double SeaAt(int x, int z)
+    {
+        if (Tide.Drop == 0) return Tides.High;
+        var corners = TideCorners.In(GetChunk(new BlockPos(x, WorldConstants.SeaLevel, z).Chunk)?.Climate);
+        if (corners.Still) return Tides.High;
+        const int m = WorldConstants.ChunkMask;
+        var (share, mean) = corners.At((x & m) + 0.5, (z & m) + 0.5);
+        return Tide.LevelAt(share, mean);
+    }
 
     /// <summary>Alle Freileitungen, auch dort, wo gerade kein Chunk geladen ist (<see cref="Overheads"/>).</summary>
     public WireMap Wires { get; } = new();
@@ -79,6 +99,9 @@ public class ChunkMap : IBlockAccess, IChunkSource, IShapeAccess, IInlayAccess, 
 
     /// <summary>Freie Stützbalken zwischen zwei Punkten (Content/Handcraft).</summary>
     public Content.BeamMap Beams { get; } = new();
+
+    /// <summary>Hängebrücken, Zugbrücken, Tragseile und Wurfhaken (Content/Spans).</summary>
+    public Content.SpanMap Spans { get; } = new();
 
     protected readonly Dictionary<ChunkPos, Chunk> Chunks = new();
 

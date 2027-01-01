@@ -98,6 +98,7 @@ public static partial class TextureAtlas
         if (EpochTexel(b, x, y) is { } late) return late; // späte Epochen (Content/Epochs)
         if (LateTexel(b, x, y) is { } second) return second; // zweite Ausführungen (Content/Late)
         if (SteelTexel(b, x, y) is { } steel) return steel; // Puddelofen, Konverter (Content/Steel)
+        if (LeisureTexel(b, x, y) is { } leisure) return leisure; // Springbrunnen, Feuerwerk, Schnee (Content/Leisure)
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)
         if (BuildBlockTexel(b, x, y) is { } build) return build; // Baublöcke (TextureAtlas.BuildBlocks.cs)
         if (NatureTexel(b, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)

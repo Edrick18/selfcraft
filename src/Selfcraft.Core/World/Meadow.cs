@@ -4,8 +4,8 @@ namespace Selfcraft.Core.World;
 
 public static partial class BlockIds
 {
-    /// <summary>Gruppe Wiese (<see cref="Meadow"/>): 55000–56999.</summary>
-    public const ushort MeadowFrom = 55000, MeadowTo = 57000;
+    /// <summary>Gruppe Wiese (<see cref="Meadow"/>): 55000–55999.</summary>
+    public const ushort MeadowFrom = 55000, MeadowTo = 56000;
 
     /// <summary>Kräuter (<see cref="Herbs"/>), Kräuterbündel frisch und getrocknet.</summary>
     public const ushort Herb0 = MeadowFrom, HerbBundle0 = MeadowFrom + 40, DriedHerbBundle0 = MeadowFrom + 70;
@@ -15,7 +15,7 @@ public static partial class BlockIds
 }
 
 /// <summary>
-/// Die Gruppe Wiese: Kräuter und ihre Bündel, Waldboden, Butterfass und Aufzug. Blöcke 55000–56999, Gegenstände 27600–27899, Rezepte 47000–47499. Texte, Stapel
+/// Die Gruppe Wiese: Kräuter und ihre Bündel, Waldboden, Butterfass und Aufzug. Blöcke 55000–55999, Gegenstände 27600–27799, Rezepte 47000–47499. Texte, Stapel
 /// und Formen hängen am Paket Flora (<c>FloraPack.Meadow.cs</c>), weil ihre Nummern außerhalb der Paketbereiche liegen. Vorbild: Vintage Story.
 /// </summary>
 public static partial class Meadow

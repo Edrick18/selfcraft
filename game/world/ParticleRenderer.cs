@@ -322,7 +322,7 @@ public partial class ParticleRenderer : Node3D
 
         // Wasser: hineinspringen spritzt nach der Wucht, waten wirft kleine Tropfen
         var feet = eye.ToBlockPos();
-        bool inWater = BlockRegistry.IsLiquid(world.GetBlock(feet));
+        bool inWater = Waters.IsWet(world, feet);
         var vel = player.Body.Velocity;
         if (inWater && !_wasInWater && vel.Y < -1.5)
         {
@@ -330,7 +330,7 @@ public partial class ParticleRenderer : Node3D
             _sim.Splash(eye.X, SurfaceY(feet), eye.Z, (float)Math.Clamp(-vel.Y / 14, 0.1, 1));
         }
         _wadeTimer -= dt;
-        if (inWater && !BlockRegistry.IsLiquid(world.GetBlock(feet.Offset(0, 1, 0))) && vel.X * vel.X + vel.Z * vel.Z > 2.2 && _wadeTimer <= 0)
+        if (inWater && !Waters.IsWet(world, feet.Offset(0, 1, 0)) && vel.X * vel.X + vel.Z * vel.Z > 2.2 && _wadeTimer <= 0)
         {
             _wadeTimer = 0.22;
             _sim.SpawnLight = (15, 0);
@@ -339,12 +339,13 @@ public partial class ParticleRenderer : Node3D
         _wasInWater = inWater;
 
         var wind = BlockMaterials.WindVelocity;
-        _sim.Update(dt, (x, y, z) => BlockRegistry.IsSolid(world.GetBlock(x, y, z)), (x, y, z) => BlockRegistry.IsLiquid(world.GetBlock(x, y, z)), wind.X, wind.Y);
+        _sim.Update(dt, (x, y, z) => BlockRegistry.IsSolid(world.GetBlock(x, y, z)), (x, y, z) => Waters.IsWet(world, x, y, z), wind.X, wind.Y);
         Draw();
     }
 
     private double SurfaceY(BlockPos feet)
     {
+        if (Waters.IsSea(_client.World, feet.X, feet.Y, feet.Z)) return feet.Y + Waters.Fill(_client.World, feet.X, feet.Y, feet.Z) + 0.02; // Ebbe
         ushort id = _client.World.GetBlock(feet);
         int level = BlockRegistry.FlowLevel(id);
         return feet.Y + (level <= 0 ? 0.9 : 0.9 - level * 0.11);

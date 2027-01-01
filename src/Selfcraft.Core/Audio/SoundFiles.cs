@@ -44,7 +44,7 @@ public static class SoundFiles
     /// <summary>Nur was rundum ist, darf zwei Spuren haben; alles andere hat einen Ort in der Welt.</summary>
     public static bool MayBeStereo(Sound s) =>
         s is Sound.LoopRain or Sound.LoopWind or Sound.LoopRoof or Sound.LoopCanopy or Sound.LoopFoliage or Sound.LoopNeedles or Sound.LoopUnder or Sound.Thunder
-            or Sound.ThunderFar or Sound.LoopRumble or Sound.LoopHail;
+            or Sound.ThunderFar or Sound.LoopRumble or Sound.LoopHail or Sound.LoopSand;
 
     /// <summary>
     /// Bei Regen und Wind sind die Dateien keine Spielarten, sondern Stärken: 0 leicht, 1 stark. Das Spiel blendet zwischen ihnen, statt zu würfeln.

@@ -49,7 +49,8 @@ public static class WorldFiles
     }
 
     /// <summary>Gelände und Fernland: viele Dateien, die selten wechseln. Sie werden verknüpft, alles andere wird kopiert.</summary>
-    public static bool IsLand(string relative) => relative.EndsWith(".chunk", StringComparison.OrdinalIgnoreCase) || relative.EndsWith(".far", StringComparison.OrdinalIgnoreCase);
+    public static bool IsLand(string relative) => relative.EndsWith(".chunk", StringComparison.OrdinalIgnoreCase) || relative.EndsWith(".far", StringComparison.OrdinalIgnoreCase)
+        || Content.PictureFile.Is(relative); // Bilder ändern sich nie
 
     public static bool Same(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;
 
@@ -172,6 +173,7 @@ public static class WorldFiles
         {
             if (relative.EndsWith(".chunk", StringComparison.OrdinalIgnoreCase)) ReadChunk(default, data);
             else if (relative.EndsWith(".far", StringComparison.OrdinalIgnoreCase)) new FarBuilt().Load(0, 0, data);
+            else if (Content.PictureFile.Is(relative)) Content.PictureFile.Unpack(data);
             else if (relative.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
             {
                 using var doc = JsonDocument.Parse(Text(data));
@@ -204,6 +206,7 @@ public static class WorldFiles
         if (name.EndsWith(".chunk", StringComparison.Ordinal)) return "ein Stück Land";
         if (name.EndsWith(".far", StringComparison.Ordinal)) return "Bauten in der Ferne";
         if (Path.GetDirectoryName(relative) is "players") return "ein Spieler";
+        if (Content.PictureFile.Is(name)) return "ein Bild";
         return name switch
         {
             "world.json" => "Name, Startzahl und Regeln der Welt",

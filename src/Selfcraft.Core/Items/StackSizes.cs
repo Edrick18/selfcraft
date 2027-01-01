@@ -171,7 +171,11 @@ public static class StackSizes
         : Content.GardenIds.ItemOf(id) is var garden and not 0 ? garden // Paket Garden
         : Content.EpochIds.Is(id) ? Content.EpochIds.ItemOf(id) // Paket Epochs
         : Content.SteelIds.Is(id) ? Content.SteelIds.ItemOf(id) // Paket Steel
+        : Content.SpanIds.Is(id) ? Content.SpanIds.ItemOf(id) // Paket Spans
+        : Content.LeisureIds.Is(id) ? Content.LeisureIds.ItemOf(id) // Paket Leisure
+        : Content.StudioIds.ItemOf(id) is not 0 and var studio ? studio // Paket Writing
         : Content.Animals.PetIds.Is(id) ? Content.Animals.PetIds.ItemOf(id) // Paket Animals
+        : Content.SkyIds.IsBlock(id) ? Content.SkyIds.ItemOf(id) // Paket Weather: Himmel
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

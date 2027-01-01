@@ -125,6 +125,7 @@ public partial class WeatherRenderer : Node3D
         };
         AddChild(_bolt);
         ReadyHail(); // WeatherRenderer.Hail.cs
+        ReadySand(); // WeatherRenderer.Sand.cs
     }
 
     /// <summary>Ein Block hat sich geändert: seine Säule in der Deckkarte neu bestimmen.</summary>
@@ -191,6 +192,7 @@ public partial class WeatherRenderer : Node3D
         Roof = Math.Max(0, above);
 
         StepHail(dt, w, light, coverOrigin, o);
+        StepSand(dt, w, light, coverOrigin);
         StepLightning(dt, camera, w.Thunder && Precipitation > 0.4f);
     }
 
@@ -249,7 +251,10 @@ public partial class WeatherRenderer : Node3D
         int y = CoreWeather.CoverY(world, x, z, camY + 80);
         if (y < 0) return -1e4f;
         ushort id = world.GetBlock(x, y, z);
-        return y + (BlockRegistry.IsLiquid(id) ? 0.88f : 1f);
+        if (!BlockRegistry.IsLiquid(id)) return y + 1f;
+        // Bei Ebbe steht das Meer tiefer oder gibt den Grund frei
+        while (y > 1 && BlockRegistry.IsLiquid(world.GetBlock(x, y, z)) && !Waters.IsWet(world, x, y, z)) y--;
+        return y + (Waters.Fill(world, x, y, z) is > 0 and var fill ? (float)fill : 1f);
     }
 
     // ---------------- Blitze ----------------

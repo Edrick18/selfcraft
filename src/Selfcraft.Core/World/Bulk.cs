@@ -41,6 +41,7 @@ public static class Bulk
         new("Trog und Legenest", id => MachineFacings.Base(id) == BlockIds.Trough || id == BlockIds.Henbox, id => One(Fit(id))),
         new("Grabplatten und Steinbänke", id => Graves.IsBench(id) || Graves.IsStone(id) && Graves.FormOf(id) == GraveForm.Slab, id => One(Fit(id))) { Solid = true },
         new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
+        new("Kamera, Dunkelkammertisch und Druckerpressen", Content.StudioIds.IsWorks, id => One(Fit(id))), // Paket Writing
         new("Spinnrad, Webstühle und Textilmaschinen", Content.Wool.WoolIds.Is, id => One(Fit(id))), // Paket Wool
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
@@ -58,6 +59,8 @@ public static class Bulk
         new("Hängeschränke, Waschbecken, Toiletten, Standuhren, Ventilatoren und Stehlampen", Content.HousePack.IsBulky, id => One(Fit(id))), // Paket House
         new("Garten: Möbel, Hecken, Brunnen, Rankgitter (Paket Garden)", id => Content.GardenIds.HasBody(id) && !Content.GardenIds.IsPergola(id) && !Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))),
         new("Lagerbock des Konverters und Kokille", id => Content.SteelIds.IsStand(id) || Content.SteelIds.IsMold(id), id => One(Fit(id))) { Solid = true }, // Paket Steel
+        new("Brunnenbecken", Content.LeisureIds.IsBasin, _ => [.. Enumerable.Range(0, 64).Select(Content.LeisureRules.PoolBody)]), // Paket Leisure: Boden und Rand, darin watet man
+        new("Springbrunnen, Glasbecken, Schneemann, Eisfiguren, Feuerwerk, Sonnenuhr und Vogelbad", Content.LeisureRules.HasBody, id => One(Content.LeisureRules.Body(id))),
         new("Pergola und Sonnenschirm", id => Content.GardenIds.IsPergola(id) || Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))), // nur Pfosten und Balken; Sparren, Laub und Tuch ragen darüber hinaus
         new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
@@ -81,6 +84,7 @@ public static class Bulk
         new("Aufzugsschienen und Rufschalter", Meadow.OnElevatorWall, null, OnWall),
 
         // ---------------- fest, aber kleiner als ein Block ----------------
+        new("Brückenpfosten, Kettenrollen und Seilstützen", id => Content.SpanIds.IsPost(id) || Content.SpanIds.IsPulley(id) || Content.SpanIds.IsSupport(id), id => One(BoxOf(id))) { Solid = true }, // Paket Spans
         new("Bambusrohr", id => id is BlockIds.GreenBamboo or BlockIds.BrownBamboo, _ => One(new GateBox(2, 0, 2, 14, 16, 14))) { Solid = true }, // Vintage Story: 12 breit
         new("Feuerholz und Holzkohle", id => Charring.HeightOf(id) > 0, id => One(new GateBox(0, 0, 0, 16, (byte)Charring.HeightOf(id), 16))) { Solid = true }, // so hoch, wie sie liegen
         new("Haufen am Boden", GroundPiles.Is, id => id == GroundPiles.From ? One() : One(BoxOf(id))) { Solid = true }, // die niedrigste Stufe, zwei Pixel und oft nur ein paar Stücke, hält nicht auf
@@ -117,6 +121,8 @@ public static class Bulk
         new("Stocklage (Paket Joinery)", Content.JoineryIds.IsStickLayer, null, Loose),
         new("Werkstück am Boden", id => BlockRegistry.Get(id).Render == RenderKind.Workpiece, null, Loose),
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
+        new("Angewehter Sand", Content.SkyIds.IsDrift, null, "eine dünne Lage, man geht darüber"),
+        new("Sternkarte an der Wand", Content.SkyIds.IsStarMap, null, OnWall),
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
         new("Grabkranz und Grablicht", id => id is >= Graves.Wreath and <= Graves.CandleLit, null, Loose),
         new("Kleiner Zierat", Clutter.Is, null, "klein oder flach, liegt oder hängt: man geht daran vorbei"),
@@ -135,7 +141,10 @@ public static class Bulk
         new("Spiegel, Handtuchhalter, Garderoben, Uhren, Lampen und Ventilatoren an Wand und Decke", Content.HouseIds.IsFlat, null, OnWall), // Paket House
         new("Geschirr, Tischlampen und Radios", id => Content.HouseIds.IsLoose(id) || Content.LateIds.IsCutlery(id), null, Loose),
         new("Jalousien, Dachrinnen und Fallrohre", id => Content.GardenIds.IsBlind(id) || Content.GardenIds.IsGutter(id) || Content.GardenIds.IsDownpipe(id), null, OnWall), // Paket Garden
+        new("Feuerrad und Windspiel", id => Content.LeisureIds.IsWheel(id) || Content.LeisureIds.IsChime(id), null, OnWall), // Paket Leisure
+        new("Raketen, Böller und Zündschnur", id => Content.LeisureIds.IsRocket(id) || id == Content.LeisureIds.Banger || Content.LeisureIds.IsCord(id), null, Loose),
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),
+        new("Bilderrahmen und angeheftete Blätter", Content.StudioIds.IsWall, null, OnWall), // Paket Writing
         new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork
         new("Gleise", id => Rails.Is(id) || Estate.IsRail(id) || Wrecks.Is(id, WreckKind.Rail), null, "darauf fährt und geht man"),
         new("Flammen", id => Blazes.Is(id) || id == BlockIds.PitFire, null, "Feuer hält nicht auf, es brennt"),
@@ -191,7 +200,7 @@ public static class Bulk
     private static GateBox[] At(IBlockAccess world, int x, int y, int z, ushort id)
     {
         var forms = Forms[id]!.Boxes;
-        return forms.Length == 1 ? forms[0] : forms[Content.HomeIds.IsRailing(id) ? Content.HomeShapes.Climb(world.GetBlock(x, y - 1, z)) + 1 : Joins(world, x, y, z, id)];
+        return forms.Length == 1 ? forms[0] : forms[Content.HomeIds.IsRailing(id) ? Content.HomeShapes.Climb(world.GetBlock(x, y - 1, z)) + 1 : Content.LeisureIds.IsBasin(id) ? Content.LeisureShapes.Mask(id, (dx, dy, dz) => world.GetBlock(x + dx, y + dy, z + dz)) & 63 : Joins(world, x, y, z, id)];
     }
 
     /// <summary>Zu welchen Seiten ein Rohr weitergeht (Reihenfolge wie <see cref="PowerNet.Dirs"/> und <see cref="Models.ConnectSides"/>).</summary>
@@ -218,7 +227,7 @@ public static class Bulk
     public static bool InWay(ushort id) => Has(id) && Forms[id]!.Boxes[0].Any(b => b.Y1 > Physics.PlayerBody.StepHeight * 16);
 
     /// <summary>Sucht sich dieses Ding beim Setzen selbst Boden, Wand oder Decke? Ob es dort aufhält, steht erst danach fest.</summary>
-    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item) || Content.HouseIds.Is(item) || Content.GardenIds.PlacesItself(item);
+    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item) || Content.HouseIds.Is(item) || Content.GardenIds.PlacesItself(item) || Content.LeisureIds.PlacesItself(item);
 
     /// <summary>Oberkante des Körpers in der Mitte dieses Blocks, 0 ohne Körper; die Leiter steht nur am Rand.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>

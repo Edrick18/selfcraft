@@ -90,6 +90,7 @@ public sealed partial class MenuScene : Node3D
     private static void ResetMaterials()
     {
         BlockMaterials.SetWetness(0);
+        BlockMaterials.SetTide(Tide.None);
         BlockMaterials.SetAutumn(0);
         BlockMaterials.SetSeasonTint(new Color(0.36f, 0.6f, 0.22f), 0);
         BlockMaterials.SetHandLight(Vector3.Zero, 0);

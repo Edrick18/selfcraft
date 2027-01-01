@@ -229,7 +229,8 @@ public static partial class Wardrobe
 
     private static readonly Dictionary<string, ushort> ByKey = All.Select((g, i) => (g.Key, Id: Of(i)))
         .Concat(EpochClothes.All.Select((g, i) => (g.Key, Id: EpochClothes.Of(i))))
-        .Concat(Wool.WoolClothes.Ids.Select(id => (Wool.WoolClothes.Info(id)!.Key, Id: id))).ToDictionary(p => p.Key, p => p.Id, System.StringComparer.Ordinal);
+        .Concat(Wool.WoolClothes.Ids.Select(id => (Wool.WoolClothes.Info(id)!.Key, Id: id)))
+        .Concat(DustClothes.Ids.Select(id => (DustClothes.Info(id)!.Key, Id: id))).ToDictionary(p => p.Key, p => p.Id, System.StringComparer.Ordinal);
 
     /// <summary>Kennung zum Kennwort (etwa „felt_hat“).</summary>
     public static ushort Of(string key) => ByKey[key];
@@ -244,7 +245,7 @@ public static partial class Wardrobe
         [.. Butterflies.All.Select(s => new Garb("pin_" + s.Key, $"Anstecker „{s.Name}“", EmblemSlot, GarbCut.Butterfly, Fab.Copper, Fab.Copper, Fab.Copper, 0, 0, 0))];
 
     /// <summary>Das Stück zu einer Kennung, auch zu einem Anstecker aus einem Falter; sonst null.</summary>
-    public static Garb? Info(ushort id) => id >= First && id < First + All.Length ? All[id - First] : PinSpecies(id) is { } s ? Pins[s] : EpochClothes.Info(id) ?? Wool.WoolClothes.Info(id);
+    public static Garb? Info(ushort id) => id >= First && id < First + All.Length ? All[id - First] : PinSpecies(id) is { } s ? Pins[s] : EpochClothes.Info(id) ?? Wool.WoolClothes.Info(id) ?? DustClothes.Info(id);
 
     public static bool Is(ushort id) => Info(id) is not null;
 

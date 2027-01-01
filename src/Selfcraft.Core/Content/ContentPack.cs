@@ -52,6 +52,8 @@ public enum ContentId : byte
     Wool,       // Wolle, Spinnen und Weben (eigene Bereiche: Wool.WoolIds)
     Steel,      // Puddelofen, Konverter, Supraleiterkabel (eigene Bereiche: SteelIds)
     Herdbook,   // Tierrassen: Trophäen, Felle und Eier (eigene Bereiche: Herdbook.HerdbookPack)
+    Spans,      // Wege über Schluchten: Hängebrücken, Zugbrücken, Seilbahnen, Wurfhaken (eigene Bereiche: SpanIds)
+    Leisure,    // Springbrunnen, Glasbecken, Schneemann, Feuerwerk (eigene Bereiche: LeisureIds)
 }
 
 /// <summary>

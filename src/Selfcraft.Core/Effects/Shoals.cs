@@ -144,7 +144,7 @@ public sealed class Shoals(int seed)
 
     // ---------------- Auftauchen ----------------
 
-    private static bool Wet(IBlockAccess world, Vec3d p) => BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(p.X), (int)System.Math.Floor(p.Y), (int)System.Math.Floor(p.Z)));
+    private static bool Wet(IBlockAccess world, Vec3d p) => Waters.IsWet(world, (int)System.Math.Floor(p.X), (int)System.Math.Floor(p.Y), (int)System.Math.Floor(p.Z));
 
     /// <summary>
     /// Der oberste Wasserblock dieser Säule nahe <paramref name="from"/> und die Tiefe darunter; null ohne offenes Wasser. Es steht still oder ist ein
@@ -155,10 +155,10 @@ public sealed class Shoals(int seed)
         for (int y = from + 8; y >= from - 18; y--)
         {
             ushort id = world.GetBlock(x, y, z);
-            if (!BlockRegistry.IsLiquid(id)) continue;
-            if (Content.Modes.ModeBlocks.IsHotWater(id) || !BlockRegistry.IsStillWater(id) && !Streams.Is(id) || BlockRegistry.IsLiquid(world.GetBlock(x, y + 1, z))) return null;
+            if (!Waters.IsWet(world, x, y, z)) continue;
+            if (Content.Modes.ModeBlocks.IsHotWater(id) || !BlockRegistry.IsStillWater(id) && !Streams.Is(id) || Waters.IsWet(world, x, y + 1, z)) return null;
             int depth = 1;
-            while (depth < 40 && BlockRegistry.IsLiquid(world.GetBlock(x, y - depth, z))) depth++;
+            while (depth < 40 && Waters.IsWet(world, x, y - depth, z)) depth++;
             return (y, depth);
         }
         return null;
@@ -169,7 +169,7 @@ public sealed class Shoals(int seed)
         if (_all.Count(s => !s.Leaving) >= Most || FishCount >= MostFish - Least) return;
         int from = (int)System.Math.Floor(eye.Y);
         if (under)
-            for (int i = 0; i < 48 && BlockRegistry.IsLiquid(world.GetBlock((int)System.Math.Floor(eye.X), from + 1, (int)System.Math.Floor(eye.Z))); i++) from++;
+            for (int i = 0; i < 48 && Waters.IsWet(world, (int)System.Math.Floor(eye.X), from + 1, (int)System.Math.Floor(eye.Z)); i++) from++;
         for (int k = 0; k < 4; k++)
         {
             double a = _rng.NextDouble() * System.Math.Tau, far = under ? R(Behind, DiveFar) : R(Near, Far);
@@ -177,7 +177,7 @@ public sealed class Shoals(int seed)
             int x = (int)System.Math.Floor(eye.X + System.Math.Cos(a) * far), z = (int)System.Math.Floor(eye.Z + System.Math.Sin(a) * far);
             if (!world.IsLoaded(x, from, z) || Column(world, x, z, from) is not ({ } y, >= LakeDepth and var depth)) continue;
             // weithin offenes Wasser: in einem Tümpel oder einem engen Bach ist kein Platz für so viele, in einem breiten Fluss für einen kleinen Schwarm
-            bool stream = Streams.Is(world.GetBlock(x, y, z)), sea = !stream && y == WorldConstants.SeaLevel;
+            bool stream = Streams.Is(world.GetBlock(x, y, z)), sea = !stream && Waters.IsSea(world, x, y, z);
             if (sea && depth < SeaDepth) continue;
             int open = 0, room = sea ? 8 : stream ? 5 : 6;
             for (int i = 0; i < 8; i++)
@@ -189,7 +189,7 @@ public sealed class Shoals(int seed)
             bool warm = sea && mean(x, z) > (Gen.TerrainGenerator.CoolSeaBelow + Gen.TerrainGenerator.WarmSeaAbove) / 2;
             if (!sea && mean(x, z) < 1) continue;
             var kind = !sea ? ShoalKind.Bleak : !warm ? ShoalKind.Sprat : _rng.Next(2) == 0 ? ShoalKind.Fusilier : ShoalKind.Silverside;
-            double top = y + BlockRegistry.LiquidHeight(world.GetBlock(x, y, z));
+            double top = y + Waters.Fill(world, x, y, z);
             // Wer taucht, soll sie in seiner Höhe sehen; von oben sieht man nur, was flach zieht
             double below = under ? System.Math.Clamp(top - eye.Y + R(-2.5, 3), 1.2, System.Math.Max(1.2, depth - 1.2)) : R(1.2, System.Math.Clamp(depth - 1.2, 1.2, 4));
             int count = sea ? _rng.Next(80, Largest + 1) : _rng.Next(Least, stream ? 81 : 121);

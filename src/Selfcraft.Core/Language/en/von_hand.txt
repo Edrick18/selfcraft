@@ -151,6 +151,10 @@ spielmodus
 	gamemode
 schnee
 	snow
+gezeiten
+	tides
+sandsturm
+	sandstorms
 wasserquellen
 	watersources
 meisseln
@@ -593,3 +597,11 @@ Roosevelt-Wapiti
 	Roosevelt wapiti
 Tule-Wapiti
 	Tule wapiti
+N [Himmelsrichtung]
+	N
+O [Himmelsrichtung]
+	E
+S [Himmelsrichtung]
+	S
+W [Himmelsrichtung]
+	W

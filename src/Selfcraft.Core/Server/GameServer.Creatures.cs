@@ -345,6 +345,7 @@ public sealed partial class GameServer
             CatchButterfly(s, e); // Content/Wildlife
             return;
         }
+        if (e is not null && CatchSmall(s, e)) return; // Kescher: Frosch, Krebs, Krabbe (Content/Leisure)
         if (e is { Removed: false } other && Content.Thrown.ThrownKinds.Is(other.Kind))
         {
             StrikeThrown(s, other); // Strohpuppe, Bienenvolk (Content/Thrown)

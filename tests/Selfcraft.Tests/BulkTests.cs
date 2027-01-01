@@ -99,7 +99,7 @@ public static class BulkTests
                 for (int mask = 0; mask < forms.Length; mask++)
                 {
                     if (Draft.IsFlume(d.Id) && (mask & 0b1100) != 0 || StorageParts.Is(d.Id) && (mask >> StorageParts.Face(d.Id) & 1) != 0) continue;
-                    var (x0, y0, z0, x1, y1, z1) = Models.Bounds(Models.Connected(d.Id, Selfcraft.Core.Content.HomeIds.IsRailing(d.Id) ? mask << 8 : mask)); // Geländer: je Richtung der Treppe darunter
+                    var (x0, y0, z0, x1, y1, z1) = Models.Bounds(Models.Connected(d.Id, Selfcraft.Core.Content.HomeIds.IsRailing(d.Id) ? mask << 8 : Selfcraft.Core.Content.LeisureIds.IsBasin(d.Id) ? mask | Selfcraft.Core.Content.LeisureShapes.InPool : mask)); // Geländer: je Richtung der Treppe darunter; Becken: in der Welt immer mit dieser Marke
                     foreach (var b in forms[mask]) Compare($"{d.Key} verbunden {mask:b6}", b, (x0 * 16, y0 * 16, z0 * 16, x1 * 16, y1 * 16, z1 * 16));
                 }
         }

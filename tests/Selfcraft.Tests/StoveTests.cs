@@ -326,7 +326,7 @@ public static class StoveTests
             else g.Server.LightForTest(pos);
             var lit = Stoves.Make(kind, true, facing);
             g.Wait(() => g.Block(pos) == lit, $"{kind.Name}: brennt und bleibt ein Herd, gleiche Richtung");
-            Assert.True(g.State(pos).Lit && g.Slots(pos)[Stoves.FuelSlot] is { Id: ItemIds.DryGrass, Count: 1 }, $"{kind.Name}: ein Stück verbrennt");
+            g.Wait(() => g.State(pos).Lit && g.Slots(pos)[Stoves.FuelSlot] is { Id: ItemIds.DryGrass, Count: 1 }, $"{kind.Name}: ein Stück verbrennt");
             Assert.True(GameServer.IsHeatSource(lit) && !GameServer.IsHeatSource(Stoves.Cold(lit)), $"{kind.Name}: wärmt nur brennend (am Block)");
             Assert.True(GameServer.LightsTorch(lit) && !GameServer.LightsTorch(Stoves.Cold(lit)), $"{kind.Name}: daran zündet man Fackeln an");
             Assert.True(GameServer.IgniteSecondsWith(lit, ItemIds.FireDrill) == 0 && GameServer.IgniteSecondsWith(Stoves.Cold(lit), ItemIds.FireDrill) > 0,

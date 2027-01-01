@@ -40,7 +40,7 @@ public sealed class HeldPress
             ContainerKind.FishTrap => Angling.FitsTrap(held),
             // hier legt man mit der Hand hinein oder darauf, ohne Fenster
             ContainerKind.BreadBoard or ContainerKind.FruitPress or ContainerKind.Still or ContainerKind.Stove or ContainerKind.SmokeRack or ContainerKind.DryRack
-                or ContainerKind.FlowerPot or ContainerKind.Planter or ContainerKind.Shelf or ContainerKind.Showcase or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.HouseDisplay => true,
+                or ContainerKind.FlowerPot or ContainerKind.Planter or ContainerKind.Shelf or ContainerKind.Showcase or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.HouseDisplay or Content.StudioIds.WallKind => true,
             _ => IsMaterialFor(kind, held),
         };
     }

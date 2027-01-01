@@ -361,7 +361,7 @@ public sealed partial class GameServer
         var held = s.Inventory.SelectedStack;
         if (!Panning.IsFilled(held.Id)) return;
         var feet = s.Position.ToBlockPos();
-        if (!Panning.InWater(_world.GetBlock(feet), _world.GetBlock(feet.Offset(0, -1, 0))))
+        if (!Waters.IsWet(_world, feet) && !Waters.IsWet(_world, feet.Offset(0, -1, 0)))
         {
             if (!finish) s.Conn.Send(new ChatMsg(ChatKind.Reply, "Zum Auswaschen musst du im Wasser stehen."));
             s.PanStart = null;

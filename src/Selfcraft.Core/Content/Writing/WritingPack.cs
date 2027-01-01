@@ -15,6 +15,7 @@ namespace Selfcraft.Core.Content;
 /// Paket Writing (13): Schreiben wie in Vintage Story. Sieb und Leinenbrei (Fass) oder geschabte Haut und Schere geben Pergament, Feder, Schale und
 /// schwarze Farbe das Schreibzeug, Leder und Pergament ein Buch. Geschrieben wird mit Buch oder Pergament in der Hand und dem Schreibzeug in der Nebenhand;
 /// was signiert ist, bleibt, wie es ist. Dazu der Wegweiser mit Brettern in acht Richtungen. Baulisten: items.md 1.5, 8.8 bis 8.10, 14.2, mechaniken.md 1.20.
+/// Dazu Fotografieren und Drucken: Kamera, Dunkelkammer, Pressen, Rahmen und Plakate (Dateien Studio… und Picture…).
 /// </summary>
 public sealed class WritingPack : ContentPack
 {
@@ -25,10 +26,11 @@ public sealed class WritingPack : ContentPack
 
     private static readonly Lazy<byte[]> SieveIcon = new(() => TextureAtlas.ToolIconRgba(WritingIds.Sieve, 0));
 
-    public override int TileCount => TileSieveIcon + 1;
+    public override int TileCount => StudioArt.First + StudioArt.Count;
 
     public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y)
     {
+        if (index >= StudioArt.First) return StudioArt.Texel(index - StudioArt.First, x, y); // Kamera und Druckerpresse
         if (index != TileSieveIcon) return WritingArt.Texel(index, x, y);
         int at = (y * 32 + x) * 4;
         var rgba = SieveIcon.Value;
@@ -52,6 +54,7 @@ public sealed class WritingPack : ContentPack
             ushort id = WritingIds.BookOf(dye);
             yield return new ItemDef(id, "writing_book_" + Dyes.Key(dye), Dyes.Adjective(dye) + "es Buch", t + WritingArt.Cover(id));
         }
+        foreach (var own in StudioContent.Items()) yield return own;
     }
 
     public override IEnumerable<BlockDef> Blocks()
@@ -64,11 +67,12 @@ public sealed class WritingPack : ContentPack
         yield return Of(WritingIds.Signpost, "writing_signpost");
         for (int mask = 0; mask < 16; mask++) yield return Of((ushort)(WritingIds.SignpostFoot + mask), "writing_signpost_foot_" + mask);
         for (int mask = 0; mask < 16; mask++) yield return Of((ushort)(WritingIds.SignpostTop + mask), "writing_signpost_top_" + mask);
+        foreach (var own in StudioContent.Blocks()) yield return own;
     }
 
-    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => Models.SignpostModel(id);
+    public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => StudioIds.Is(id) ? Models.StudioBlock(id) : Models.SignpostModel(id);
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => Models.WritingItemForm(id);
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => StudioIds.IsItem(id) ? Models.StudioItem(id) : Models.WritingItemForm(id);
 
     // ---------------- Rezepte ----------------
 
@@ -86,6 +90,7 @@ public sealed class WritingPack : ContentPack
             yield return new Recipe(next++, new ItemStack(WritingIds.BookOf(dye), 1), [ItemIds.Leather, ItemIds.DyeOf(dye), WritingIds.Parchment, ItemIds.Leather])
                 { Shape = "##/#/#", Amounts = [1, 1, 8, 1] };
         yield return new Recipe(next, new ItemStack(WritingIds.Signpost, 1), [board, ItemIds.Stick, ItemIds.Stick]) { Shape = "#/#/#" };
+        foreach (var own in StudioContent.Recipes()) yield return own;
     }
 
     /// <summary>Leinenbrei im Fass wie in Vintage Story: aus Fasern, Zwirn oder einem Verband, 24 Stunden.</summary>
@@ -97,14 +102,17 @@ public sealed class WritingPack : ContentPack
         new(ItemIds.WaterLiquid, ItemIds.SterileBandage, 1, 0, WritingIds.Pulp, 2, 4, Barrels.SoakHours),
     ];
 
+    public override IEnumerable<ProcessRecipe> Processes() => StudioContent.Processes();
+
     public override IEnumerable<(int Size, ushort[] Items)> StackRows() =>
     [
+        .. StudioContent.StackRows(),
         (1, [WritingIds.InkAndQuill, .. WritingIds.Books]),
         (16, [WritingIds.Pulp]),
         (32, [WritingIds.Parchment]),
     ];
 
-    public override IEnumerable<ushort> WholeStacks() => [WritingIds.Signpost];
+    public override IEnumerable<ushort> WholeStacks() => [WritingIds.Signpost, .. StudioContent.WholeStacks()];
 
     // ---------------- Lexikon ----------------
 
@@ -116,10 +124,10 @@ public sealed class WritingPack : ContentPack
         WritingIds.InkAndQuill => "Gebrannte Schale, Feder und schwarzes Farbpulver; in der Nebenhand schreibt man damit, es verbraucht sich nicht",
         _ when WritingIds.IsBook(id) => "Zwei Leder und acht Pergament, mit Farbpulver im Einband gefärbt; mit Schreibzeug in der Nebenhand bis 90 Seiten beschreibbar",
         _ when id == WritingIds.Signpost => "Ein Brett über zwei Stöcken; mit Umschalt und einem Pigment in der Hand bekommt er Bretter mit Text in bis zu acht Richtungen",
-        _ => null,
+        _ => StudioContent.Source(id),
     };
 
-    public override bool Explains(ushort id) => id == WritingIds.InkAndQuill || id == WritingIds.Signpost;
+    public override bool Explains(ushort id) => id == WritingIds.InkAndQuill || id == WritingIds.Signpost || StudioContent.Explains(id);
 
     public override string? Uses(ushort id) => id switch
     {
@@ -149,6 +157,7 @@ public sealed class WritingPack : ContentPack
             LexiconPart.Show(WritingIds.Sieve, WritingIds.Pulp, WritingIds.Parchment, WritingIds.InkAndQuill, WritingIds.Book, WritingIds.Signpost),
             LexiconPart.Recipes(WritingIds.Parchment, WritingIds.InkAndQuill, WritingIds.Book, WritingIds.Signpost))
         { About = [WritingIds.Sieve, WritingIds.Pulp, WritingIds.Parchment, WritingIds.InkAndQuill, .. WritingIds.Books, WritingIds.Signpost] }, // die farbigen Bände auch
+        .. StudioContent.Pages(), // Fotografieren und Drucken
     ];
 
     // ---------------- Netz und Server ----------------

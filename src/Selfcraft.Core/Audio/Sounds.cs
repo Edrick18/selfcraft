@@ -115,12 +115,16 @@ public enum Sound : ushort
     ChurnStroke = 1060, ElevatorStop, // Gruppe Wiese: ein Stoß im Butterfass, die Plattform des Aufzugs rastet ein (Synth.Meadow.cs)
     LoopTap = 1540, LoopShower, LoopWasher, LoopFan, LoopClock, ToiletFlush, ClockChime, // Paket House (Synth.House.cs): Hahn, Dusche, Waschmaschine, Ventilator, Uhr, Spülung, Stundenschlag
     LoopHail = 1100, // Hagel prasselt nieder (Synth.Weather.cs)
+    LoopSand = 1210, Sweep, // 1200 bis 1208 hat das Paket Leisure; Sandsturm, Besen (Synth.Weather.cs)
     SpadeBuzz = 1080, BladeWhir, DiscCut, DriverWhir, CoreGrind, // Akkugeräte (Content/Epochs/Synth.Epochs.cs)
     SeedRun = 1090, ReaperCut, WinchRattle, LoopThresher, // Feldmaschinen: säen, mähen, die Winde zieht, die Dreschmaschine läuft (Synth.Fields.cs)
     BlackBearHuff = 1660, PolarBearRoar, PandaBark, SunBearRoar, BlackBearGrunt, PolarBearChuff, PandaBleat, SunBearHum, // Paket Herdbook: so drohen und rufen die Bärenarten (Content/Herdbook/BearVoices.cs)
     StunZap = 1180, // Elektroschlagstock (Content/Late)
     DogBark = 1620, DogGrowl, DogWhine, CatMeow, CatPurr, CatHiss, PetWhistle, // Haustiere und die Hundepfeife (Content/Animals/Pets/Synth.Pets.cs)
     PuddleStir = 1120, PuddleBoil, ConverterRoar, SteelPour, // Puddelofen und Konverter (Content/Steel/Synth.Steel.cs)
+    SpanCreak = 1680, SpanRope, SpanChain, SpanFlap, SpanDock, HookWhirl, HookCatch, TrolleyCatch, LoopTrolley, LoopCableway, // Brücken, Seilbahn, Wurfhaken (Content/Spans/Synth.Spans.cs)
+    RocketLaunch = 1200, FireworkBang, FireworkCrackle, LoopSparks, LoopFountain, ChimeBamboo, ChimeMetal, ChimeShell, BallRoll, // Paket Leisure: Feuerwerk, Springbrunnen, Windspiele, Schneekugel (Content/Leisure/Synth.Leisure.cs)
+    ShutterClick = 1260, PhotoEject, PaperPin, TrayRinse, PressTurn, InkRoll, // Kamera, Dunkelkammer und Presse (Content/Writing/Synth.Studio.cs)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -214,9 +218,12 @@ public static partial class Sounds
         Sound.PuddleStir or Sound.PuddleBoil => new(3, 20),
         Sound.ConverterRoar => new(4, 56),
         Sound.SteelPour => new(3, 28),
+        >= Sound.RocketLaunch and <= Sound.BallRoll => Synth.LeisureInfo(s),
         Sound.DiscCut => new(3, 36),
         Sound.DriverWhir => new(3, 16),
         Sound.StunZap => new(3, 24),
+        >= Sound.SpanCreak and <= Sound.LoopCableway => Synth.SpanInfo(s),
+        >= Sound.ShutterClick and <= Sound.InkRoll => Synth.StudioInfo(s),
         Sound.GateRattle => new(4, 32),
         Sound.Solder => new(4, 12),
         Sound.ScanPing => new(1, 8),
@@ -313,14 +320,15 @@ public static partial class Sounds
         Sound.ChurnStroke or Sound.ElevatorStop => Synth.MeadowInfo(s),
         >= Sound.LoopTap and <= Sound.ClockChime => Synth.HouseInfo(s),
         >= Sound.SeedRun and <= Sound.LoopThresher => Synth.FieldInfo(s),
-        Sound.LoopHail => new(1, 16, true),
+        Sound.LoopHail or Sound.LoopSand => new(1, 16, true),
         >= Sound.DogBark and <= Sound.PetWhistle => Synth.PetInfo(s),
+        Sound.Sweep => new(3, 16),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
 
     /// <summary>Was von überall draußen herkommt, ohne Ort: Im Haus hört man es nur durch Wände, Tür und Fenster.</summary>
-    public static bool FromOutdoors(Sound s) => s is Sound.LoopRain or Sound.LoopWind or Sound.LoopFoliage or Sound.LoopNeedles or Sound.Thunder or Sound.ThunderFar or Sound.LoopHail;
+    public static bool FromOutdoors(Sound s) => s is Sound.LoopRain or Sound.LoopWind or Sound.LoopFoliage or Sound.LoopNeedles or Sound.Thunder or Sound.ThunderFar or Sound.LoopHail or Sound.LoopSand;
 
     public static SoundGround Ground(ushort id)
     {
@@ -333,7 +341,7 @@ public static partial class Sounds
         if (Glazing.IsGlazed(id) || Shapes.IsGlassSlab(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
         if (MoreSands.IsGravel(id) || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
         if (id == BlockIds.StonySand || MoreSands.IsSand(id)) return SoundGround.Sand;
-        if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id) || Content.SteelIds.PlacesItself(id) || Content.SteelIds.IsMold(id)) return SoundGround.Metal;
+        if (Larder.IsSaltPan(id) || Roofs.IsMetal(id) || Rails.Is(id) || Rolling.IsMill(id) || StoneMetals.Is(id) || Content.SteelIds.PlacesItself(id) || Content.SteelIds.IsMold(id) || Content.SpanIds.IsMetal(id)) return SoundGround.Metal;
         if (Steam.IsBoiler(id) || Steam.IsHammer(id) || Steam.IsRadiator(id) || Modern.GroupOf(id) is ModernGroup.Stainless or ModernGroup.Machining) return SoundGround.Metal;
         if (Decor.IsSoft(id) || Content.HomeIds.IsSoft(id) || Content.HouseIds.IsSoft(id) || Content.TimberworkPack.IsCover(id) || Content.GardenIds.IsParasol(id)) return SoundGround.Cloth;
         if (Clutter.PieceOf(id) is { Stuff: ClutterStuff.Metal or ClutterStuff.Glass or ClutterStuff.Cloth } made) // Zierat klingt nach seinem Stoff
@@ -345,6 +353,7 @@ public static partial class Sounds
         if (Content.HousePack.GroundOf(id) is { } house) return house; // Paket House
         if (Content.LateBlocks.GroundOf(id) is { } late) return late;
         if (Content.GardenIds.Is(id) && Content.GardenIds.GroundOf(id) is not SoundGround.None and var garden) return garden; // Paket Garden
+        if (Content.LeisureIds.Is(id) && Content.LeisureIds.GroundOf(id) is not SoundGround.None and var leisure) return leisure; // Paket Leisure
         if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || Content.HomeIds.IsRailing(id) && Content.HomeIds.RailingStuff(id) == Content.HomeIds.IronRailing || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
@@ -404,8 +413,9 @@ public static partial class Sounds
         ushort At(double dx, double dy, double dz) =>
             world.GetBlock((int)System.Math.Floor(feet.X + dx), (int)System.Math.Floor(feet.Y + dy), (int)System.Math.Floor(feet.Z + dz));
 
+        if (world is ChunkMap { Spans: { HasBodies: true } spans } && (spans.BridgeUnder(feet, 0.2) is not null || spans.Carries((int)System.Math.Floor(feet.X), (int)System.Math.Floor(feet.Y - 0.1), (int)System.Math.Floor(feet.Z)))) return (SoundGround.Wood, false);
         ushort here = At(0, 0.05, 0);
-        if (BlockRegistry.IsLiquid(here)) return (SoundGround.Water, false);
+        if (Waters.Contains(world, feet + new Selfcraft.Core.Math.Vec3d(0, 0.05, 0))) return (SoundGround.Water, false);
         bool rustle = here != BlockIds.Air && BlockRegistry.Get(here).Render == RenderKind.Plant;
         if (SnowLayers.Is(here)) return (SoundGround.Snow, false);
         if (Paths.IsWood(here)) return (SoundGround.Wood, false);
@@ -425,6 +435,7 @@ public static partial class Sounds
     public static Sound Machine(ushort id)
     {
         if (Rotors.Is(id)) return Rotors.State(id).IsWater ? Sound.LoopWheel : Sound.LoopCreak;
+        if (Content.SpanIds.HasShaft(id)) return Sound.LoopGears; // Brückenwinde und Seilbahnantrieb
         if (Draft.HasWorksShaft(id)) return Sound.LoopCreak; // Schöpfrad und Pochwerk: Holz knarrt; Töpfe und Stempel klingen einzeln
         ushort machine = PowerNet.BackDriven(id) ? MachineFacings.Base(id) : Facings.Base(id);
         if (machine == BlockIds.Sawmill) return Sound.LoopSaw;
@@ -432,6 +443,7 @@ public static partial class Sounds
         if (MachineTools.HasShaft(id)) return Sound.LoopGears; // Drehbank und Hülsenpresse laufen leer mit; Drehen und Pressen klingen einzeln
         if (Hives.IsExtractor(id)) return Sound.LoopExtractor;
         if (Content.Wool.WoolIds.HasShaft(id)) return Content.Wool.WoolIds.Of(id).IsMain ? Sound.LoopGears : Sound.None; // Spinnerei: Räder und Riemen; Schützen und Hämmer klingen einzeln (WoolRenderer)
+        if (Content.StudioIds.HasShaft(id)) return Content.StudioIds.IsMain(id) ? Sound.LoopGears : Sound.None; // Schnellpresse: der Druck klingt einzeln
         if (FieldMachines.IsThresher(id)) return Sound.LoopThresher;
         if (machine == BlockIds.Pump) return Sound.LoopPump;
         if (machine == BlockIds.SteamEngineLit) return Sound.LoopSteam;

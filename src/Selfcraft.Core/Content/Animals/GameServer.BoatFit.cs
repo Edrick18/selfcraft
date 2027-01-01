@@ -362,7 +362,7 @@ public sealed partial class GameServer
     /// <summary>Hat ein Tier dieser Breite hier Boden unter sich, kein Wasser an den Beinen und nichts Festes im Leib?</summary>
     private bool StandsAt(Vec3d feet, double half, double height)
     {
-        if (BlockRegistry.IsLiquid(_world.GetBlock(feet.ToBlockPos()))) return false;
+        if (Waters.IsWet(_world, feet.ToBlockPos())) return false;
         var body = new EntityBody(half, height) { Position = feet };
         return !body.Collides(_world, feet) && body.Collides(_world, feet with { Y = feet.Y - 0.1 });
     }

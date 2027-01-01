@@ -336,6 +336,8 @@ public partial class GameSession : Node3D
         ConnectExtras(); // GameSession.Extras.cs
         ConnectComfort(); // GameSession.Comfort.cs
         ConnectPhoto(); // GameSession.Photo.cs
+        ConnectStudio(); // content/Writing.Studio.cs
+        ConnectHimmel(); // GameSession.Himmel.cs
         ConnectTogether(); // GameSession.Together.cs
         ConnectPad(); // GameSession.Pad.cs
 
@@ -346,7 +348,7 @@ public partial class GameSession : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!MouseCapture.Accepts(e)) return;
-        if (PhotoMouse(e)) GetViewport().SetInputAsHandled(); // GameSession.Photo.cs
+        if (_telescope.Takes(e) || PhotoMouse(e) || FinderMouse(e)) GetViewport().SetInputAsHandled(); // GameSession.Himmel.cs, GameSession.Photo.cs
         else if (KeyMap.IsPress(e)) Press(e);
         else if (KeyMap.Repeated(GameAction.Drop, e) && _inventory.IsOpen && !_lexicon.IsOpen && !_hud.ChatOpen) _inventory.PressKey(e); // gehalten: weiter wegwerfen
     }
@@ -370,7 +372,7 @@ public partial class GameSession : Node3D
     {
         var key = e as InputEventKey;
         var code = key?.PhysicalKeycode ?? Key.None;
-        if (PhotoKey(e)) // GameSession.Photo.cs
+        if (PhotoKey(e) || FinderKey(e)) // GameSession.Photo.cs, content/Writing.Studio.cs
         {
             GetViewport().SetInputAsHandled();
             return;
@@ -513,12 +515,15 @@ public partial class GameSession : Node3D
         _sky.Precipitation = _weather.Precipitation;
         _sky.SnowShare = _weather.SnowShare;
         (_sky.Haze, _sky.Aurora, _sky.FrontPull) = (_weather.Haze, _weather.Aurora, _farRain.Pull); // Paket Weather
+        StepHimmel(delta); // GameSession.Himmel.cs
         _shoals.Underwater = _sky.Underwater;
         (_smallLife.Underwater, _smallLife.Daylight, _smallLife.Rain) = (_sky.Underwater, _sky.Daylight, _weather.Precipitation);
         _sky.Flash = _weather.Flash;
         _sky.Wind = _client.Wind;
         StepPhoto(delta); // GameSession.Photo.cs
+        StepStudio(delta); // content/Writing.Studio.cs
         _sky.UpdateSky(ShownCalendar);
+        BlockMaterials.SetTide(_client.World.Tide); // Ebbe und Flut
         if (GetViewport().GetCamera3D() is { } rainCam)
             _farRain.Step(delta, rainCam.GlobalPosition, _sky, _far.Visible ? _far.Distance : 0, _sky.Underwater, GameSettings.Options.On(GameOptions.Clouds),
                 !_sky.Underwater && (_openAir > 0.02f || ViewEye.Y > WorldConstants.SeaLevel - 16));
@@ -538,6 +543,7 @@ public partial class GameSession : Node3D
         _particles.Daylight = _sky.Daylight;
         _sprinklers.Daylight = _sky.Daylight;
         StepHouse(delta);
+        StepLeisure();
         _works.Daylight = _sky.Daylight;
         _rolling.Daylight = _sky.Daylight;
         StepHives(); // GameSession.Hives.cs
@@ -625,6 +631,7 @@ public partial class GameSession : Node3D
                 _machineTools.OnChunkUnloaded(u.Pos);
                 _house.OnChunkUnloaded(u.Pos);
                 _steel.OnChunkUnloaded(u.Pos);
+                UnloadLeisure(u.Pos);
                 _fires.OnChunkUnloaded(u.Pos);
                 break;
             case ClientEvent.BlockChanged b:
@@ -639,6 +646,7 @@ public partial class GameSession : Node3D
                 _machineTools.Refresh(b.Pos);
                 _house.Refresh(b.Pos);
                 _steel.Refresh(b.Pos);
+                RefreshLeisure(b.Pos);
                 _fires.Refresh(b.Pos);
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
@@ -768,6 +776,7 @@ public partial class GameSession : Node3D
                 _stainless.Refresh(dc.Pos);
                 _iceboxes.Refresh(dc.Pos);
                 _crafters.Refresh(dc.Pos);
+                Studio.Refresh(dc.Pos);
                 break;
             case ClientEvent.CraftingChanged:
                 _inventory.RefreshCrafting();
@@ -904,6 +913,7 @@ public partial class GameSession : Node3D
         else if (!_pause.Visible)
         {
             if (_player.AimedElevator is not null) item = Selfcraft.Core.Items.MeadowItems.ElevatorPlatform;
+            else if (_player.AimedSpan is { } span) item = SpanLine(span).Item;
             else if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
             {
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart) item = ItemIds.Cart;
@@ -1044,6 +1054,12 @@ public partial class GameSession : Node3D
                 _hud.SetLookAt("Aufzugsplattform", BlockMaterials.Icon(Selfcraft.Core.Items.MeadowItems.ElevatorPlatform), state: KeyTexts.OnPad(Core.Language.Lang.Say(_player.ElevatorState(lift)))); // PlayerController.Elevator.cs
                 return;
             }
+            if (_player.AimedSpan is { } span)
+            {
+                var (spanItem, spanName, spanState) = SpanLine(span); // content/Spans.cs
+                _hud.SetLookAt(spanName, BlockMaterials.Icon(spanItem), state: spanState);
+                return;
+            }
             if (_player.AimedFitting() is var (fitting, fitState))
             {
                 _hud.SetLookAt(Selfcraft.Core.Items.ItemRegistry.Get(fitting).Name, BlockMaterials.Icon(fitting), state: fitState); // Ausbau am Boot: game/content/Animals.Boats.cs
@@ -1131,7 +1147,8 @@ public partial class GameSession : Node3D
             if (PowerNet.IsHammer(id)) state = HammerLine(hit.Block, id) + "\n" + state; // Amboss-Umbau, Teil G
             if (FieldMachines.HasShaft(id)) state = FieldLine(hit.Block, id) + "\n" + state; // Dreschmaschine, Feldwinde
             if (WorksLine(hit.Block, id) is { Length: > 0 } works) state = works + (state.Length > 0 ? "\n" + state : ""); // Schöpfrad, Pochwerk
-            if (HandFed.ContentText(id, _client.Displays.TryGetValue(WoolFoot(hit.Block, id), out var fed) ? fed : null) is { Length: > 0 } filled) state = filled + (state.Length > 0 ? "\n" + state : ""); // Behälter ohne Fenster
+            if (HandFed.ContentText(id, _client.Displays.TryGetValue(Selfcraft.Core.Content.StudioIds.Is(id) ? StudioFoot(hit.Block, id) : WoolFoot(hit.Block, id), out var fed) ? fed : null) is { Length: > 0 } filled) state = filled + (state.Length > 0 ? "\n" + state : ""); // Behälter ohne Fenster
+            if (StudioLine(hit.Block, id) is { Length: > 0 } title) state = title + (state.Length > 0 ? "\n" + state : ""); // Bild an der Wand
             if (SteamLine(hit.Block, id) is { Length: > 0 } steam) state = steam + (state.Length > 0 ? "\n" + state : ""); // Dampfnetz
             if (Selfcraft.Core.World.Rotors.State(id).IsWater)
                 state = Selfcraft.Core.World.WaterWheels.Line(_client.World, hit.Block, id) + "\n" + state;
@@ -1207,15 +1224,7 @@ public partial class GameSession : Node3D
     /// <summary>Von wo man sieht: die Augen, in der Außenansicht die Kamera. Danach richtet sich, was das ganze Bild färbt.</summary>
     private Vec3d ViewEye => _player.SeenFromOutside ? _player.ViewPosition : _player.Body.Eye;
 
-    private bool EyeUnderwater()
-    {
-        var eye = ViewEye;
-        var pos = eye.ToBlockPos();
-        ushort id = _client.World.GetBlock(pos);
-        if (!BlockRegistry.IsLiquid(id)) return false;
-        bool covered = BlockRegistry.IsLiquid(_client.World.GetBlock(pos.Offset(0, 1, 0)));
-        return eye.Y - pos.Y < (covered ? 1 : BlockRegistry.LiquidHeight(id));
-    }
+    private bool EyeUnderwater() => Selfcraft.Core.World.Waters.Contains(_client.World, ViewEye);
 
     private void UpdateSeasonTint()
     {

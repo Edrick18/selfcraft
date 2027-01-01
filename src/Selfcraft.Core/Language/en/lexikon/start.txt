@@ -635,8 +635,8 @@ Uhrzeit stellen
 	/month <1–12>
 Monat stellen
 	set the month
-/wetter klar, regen, gewitter, hagel, nebel, polarlicht oder natur
-	/weather clear, rain, storm, hail, fog, aurora or auto
+/wetter klar, regen, gewitter, hagel, nebel, sandsturm, polarlicht oder natur
+	/weather clear, rain, storm, hail, fog, sandstorm, aurora or auto
 Wetter festlegen oder wieder freigeben
 	fix the weather or let it run freely again
 /gib <Ding> [Anzahl] [Spieler]

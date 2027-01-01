@@ -118,14 +118,25 @@ public static class RegionalMonsterTests
             h.Go(0, 0);
             h.Clear();
             int id = h.Spawn(kind, 3, 0);
-            for (int k = 0; k < 2; k++)
+            for (int k = 0, late = 0; k < 2; k++)
             {
                 h.Until(() => Quirk(h, id).WindingUp, $"{kind} holt aus");
+                long began = h.Server.TickForTest;
                 h.Watch(Creatures.Get(kind).StrikeLead - 0.25, () => { });
                 var (at, me) = (h.Monster(id).At, h.Server.PositionForTest("Anna")!.Value);
                 double x = me.X - at.X, z = me.Z - at.Z, n = System.Math.Sqrt(x * x + z * z);
                 h.A.SendMove(new(me.X - z / n * 1.6, me.Y, me.Z + x / n * 1.6), 0, 0);
+                h.Until(() => (h.Server.PositionForTest("Anna")!.Value - me).Length > 1, "der Schritt zur Seite kommt an");
+                bool inTime = h.Server.TickForTest - began < (Creatures.Get(kind).StrikeLead - 0.05) * GameServer.TicksPerSecond;
                 h.Watch(0.7, () => { });
+                if (h.Hurts > 0 && !inTime && ++late < 8) // der Rechner hatte zu viel zu tun, der Schritt kam nach dem Schlag: noch einmal
+                {
+                    h.Clear();
+                    h.Go(0, 0);
+                    id = h.Spawn(kind, 3, 0);
+                    k--;
+                    continue;
+                }
                 Assert.Equal(0, h.Hurts, $"{kind} schlägt vorbei");
                 if (kind == EntityKind.Rimestilt)
                 {

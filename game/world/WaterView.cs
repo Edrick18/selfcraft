@@ -24,10 +24,10 @@ public readonly record struct WaterView(Vector3 Color, float Sight, float Top)
     {
         var pos = eye.ToBlockPos();
         int y = pos.Y;
-        while (y < pos.Y + Highest && BlockRegistry.IsLiquid(world.GetBlock(new BlockPos(pos.X, y + 1, pos.Z)))) y++;
+        while (y < pos.Y + Highest && Waters.IsWet(world, pos.X, y + 1, pos.Z)) y++;
         ushort surface = world.GetBlock(new BlockPos(pos.X, y, pos.Z));
-        float top = y + BlockRegistry.LiquidHeight(surface);
-        var (color, sight) = Streams.Is(surface) ? River : y != WorldConstants.SeaLevel ? Lake : SeaAt(world, pos);
+        float top = y + (float)Waters.Fill(world, pos.X, y, pos.Z);
+        var (color, sight) = Streams.Is(surface) ? River : !Waters.IsSea(world, pos.X, y, pos.Z) ? Lake : SeaAt(world, pos);
         return new WaterView(color, sight, top);
     }
 

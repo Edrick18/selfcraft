@@ -138,7 +138,7 @@ public partial class PlayerController : Node3D
     public double BreakProgress => _breaking is null ? 0 : _breakProgress;
 
     /// <summary>Fortschritt beim Essen (0..1), für die Anzeige.</summary>
-    public double EatProgress => _eatProgress;
+    public double EatProgress => Math.Max(_eatProgress, _chartProgress);
 
     // Ausnehmen eines Kadavers durch Halten der rechten Maustaste
     private int _butcherTarget = -1;
@@ -435,7 +435,7 @@ public partial class PlayerController : Node3D
         var input = ReadKeys(active); // PlayerController.Boat.cs
         input = input with { Sprint = Sprinting(input) };
         var cramped = Vitals.TemperatureSlowdown(_client.Stats?.BodyTemperature ?? Vitals.NormalBodyTemperature); // Unterkühlung und Hitzschlag machen langsam
-        _body.Pace = WorldRules.WalkPace(_client.Rules) * (1 - cramped.Walk);
+        _body.Pace = WorldRules.WalkPace(_client.Rules) * (1 - cramped.Walk) * SandPace(input); // PlayerController.Himmel.cs
         FollowWorn(); // vor der Bewegung: die Rüstung bremst, und die Ärmel folgen ihr
         input = input with { Load = _burden.Walk };
         // Blocken mit dem Schild: dieselbe Regel wie auf dem Server; dabei geht man langsamer
@@ -446,7 +446,7 @@ public partial class PlayerController : Node3D
         input = BehindPlow(input); // PlayerController.Plow.cs
         input = OnTheFloor(input); // PlayerController.Sitting.cs
 
-        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
+        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | RideGondola() | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
         _carried = aboard;
         if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
@@ -473,6 +473,7 @@ public partial class PlayerController : Node3D
         {
             UpdateTarget();
             AimAtPlayer(); // Mitspieler im Fadenkreuz (content/Protection.cs)
+            StepChart(delta, working); // PlayerController.Himmel.cs
             if (_attackTimer > 0) _attackTimer -= delta;
             StepSwing(delta, working); // PlayerController.Melee.cs
             if (working) HandleBlockActions(delta);
@@ -481,6 +482,7 @@ public partial class PlayerController : Node3D
         }
         UpdateNodes();
         _hands.Visible = View == CameraView.First && !_client.Spectator;
+        StepFinder(); // content/Writing.Finder.cs
         UpdateHeld(delta);
         ShowOwnFigure();
         UpdateMirror();
@@ -670,7 +672,7 @@ public partial class PlayerController : Node3D
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
         if (id is FieldItems.Drill or FieldItems.Reaper) return FieldGearHold(wristRest, side);
-        if (Shelves.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.Cabinets.Is(id) || Selfcraft.Core.Content.HandIds.IsPaneDoor(id) || Selfcraft.Core.Content.Querns.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
+        if (Shelves.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.Cabinets.Is(id) || Selfcraft.Core.Content.HandIds.IsPaneDoor(id) || Selfcraft.Core.Content.Querns.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id) || Selfcraft.Core.Content.SkyIds.IsStarMap(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
         bool shield = ItemRegistry.Shield(id) is not null;
         bool lamp = Selfcraft.Core.World.Lamps.Is(id) || Selfcraft.Core.World.TorchHolders.Is(id); // Halter liegen wie Lampen auf der Faust
@@ -685,6 +687,7 @@ public partial class PlayerController : Node3D
             return wristRest.AffineInverse() * new Transform3D(lean, at0);
         }
         if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id) || Selfcraft.Core.Content.Wool.WoolIds.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
+        if (Selfcraft.Core.Content.StudioIds.Is(id)) return StudioHold(wristRest, id, side); // content/Writing.Studio.cs
         if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
         if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldLow(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
         if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
@@ -719,7 +722,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();
@@ -925,7 +928,7 @@ public partial class PlayerController : Node3D
         ArmPose = pose;
         // Handmühle: die Hand führt im Kreis, so schnell wie der Läuferstein
         var circle = Vector3.Zero;
-        if (GrindingAt is not null || DrillingAt is not null)
+        if (GrindingAt is not null || DrillingAt is not null || StudioWorking)
         {
             _grindPhase = (_grindPhase + delta * PowerNet.HandSpin) % (Math.PI * 2);
             circle = new Vector3((float)Math.Cos(_grindPhase) * 0.07f - 0.12f, -0.02f, (float)Math.Sin(_grindPhase) * 0.09f - 0.08f);
@@ -955,7 +958,7 @@ public partial class PlayerController : Node3D
     {
         var held = _client.Inventory.SelectedStack;
         return (held.IsEmpty || Melting.Is(held.Id) || ItemRegistry.Tool(held.Id) is { Kind: not ToolKind.None })
-               && !BlockRegistry.IsLiquid(_client.World.GetBlock((int)Math.Floor(_body.Eye.X), (int)Math.Floor(_body.Eye.Y), (int)Math.Floor(_body.Eye.Z)));
+               && !Waters.Contains(_client.World, _body.Eye);
     }
 
     /// <summary>
@@ -1723,7 +1726,7 @@ public partial class PlayerController : Node3D
             return;
         }
         var feet = _body.Position.ToBlockPos();
-        bool water = Panning.InWater(_client.World.GetBlock(feet), _client.World.GetBlock(feet.Offset(0, -1, 0)));
+        bool water = Waters.IsWet(_client.World, feet) || Waters.IsWet(_client.World, feet.Offset(0, -1, 0));
         if (!_panning || water != _panWater)
         {
             // Beginn (oder ins Wasser getreten): dem Server melden; ohne Wasser antwortet er mit einem Hinweis
@@ -1750,6 +1753,7 @@ public partial class PlayerController : Node3D
         HandleButcher(delta);
         HandlePan(delta);
         HandleWoolWork(delta); // Handkarden und Handspindel (PlayerController.Wool.cs)
+        HandleStudioWork(delta); // Dunkelkammertisch und Spindelpresse (content/Writing.Studio.cs)
         HandleTend(delta); // PlayerController.Berries.cs
         HandleIgnite(delta);
         HandleBoiler(delta); // PlayerController.Boat.cs

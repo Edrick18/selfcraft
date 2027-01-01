@@ -110,6 +110,7 @@ namespace Selfcraft.Game
                 node.AddChild(model);
                 node.AddChild(new Label3D
                 {
+                    Layers = Selfcraft.Game.Player.PlayerController.NameTags,
                     Text = TraderLists.Of(spot.Kind).Name,
                     Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                     Position = new Vector3(0, 2.16f, 0),

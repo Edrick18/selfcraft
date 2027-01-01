@@ -421,7 +421,7 @@ public sealed partial class GameServer
         e.Yaw = msg.Yaw;
         double y = msg.Position.Y;
         if (!msg.OnGround) _rideTop[s.Id] = System.Math.Max(_rideTop.GetValueOrDefault(s.Id, y), y);
-        else if (_rideTop.Remove(s.Id, out double top) && top - y > 3.5 && !BlockRegistry.IsLiquid(_world.GetBlock(msg.Position.ToBlockPos())))
+        else if (_rideTop.Remove(s.Id, out double top) && top - y > 3.5 && !Waters.IsWet(_world, msg.Position.ToBlockPos()))
         {
             e.Health -= (float)((top - y - 3) * 0.5); // ein Reittier hält Stürze halb so schlecht aus wie ein Mensch (Vintage Story)
             EmitSound(Sound.PlayerHurt, msg.Position);

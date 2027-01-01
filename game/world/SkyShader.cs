@@ -3,11 +3,11 @@ namespace Selfcraft.Game.World;
 /// <summary>
 /// Grafik-Plan, Teil 2: eigener Himmel statt Godots Standardhimmel. Farbverlauf vom Horizont zum Zenit, Glühen um die tiefe Sonne
 /// (Morgen- und Abendrot, danach die blaue Stunde), Sonnenscheibe mit Hof, Mond als beleuchtete Kugel (die Phase ergibt sich aus der
-/// Richtung zur Sonne), Sterne, die sich mit der Nacht um den Himmelspol drehen, ein schwaches Himmelsband und zwei Wolkenschichten
+/// Richtung zur Sonne), der feste Sternhimmel (SkyShader.Stars.cs) und zwei Wolkenschichten
 /// (Haufenwolken und hohe Schleier), die im Wind ziehen und von der Sonne her hell sind. Alles aus Rauschen gerechnet, ohne Bilder.
 /// Die Farben setzt der <see cref="SkyController"/> je Bild.
 /// </summary>
-public static class SkyShader
+public static partial class SkyShader
 {
     public const string Code = """
         shader_type sky;
@@ -26,7 +26,6 @@ public static class SkyShader
         uniform int cloud_layers = 5;      // Lagen Rauschen in den Wolken: weniger sind weicher und schneller
         uniform vec3 cloud_lit = vec3(1.0);
         uniform vec3 cloud_shade = vec3(0.6, 0.65, 0.72);
-        uniform float star_angle = 0.0;
         uniform float time_s = 0.0;
         uniform float haze = 0.0;          // Dunst und Nebel 0..1 (Paket Weather)
         uniform vec3 haze_color = vec3(0.7);
@@ -73,28 +72,8 @@ public static class SkyShader
             return v * cos(a) + cross(axis, v) * sin(a) + axis * dot(axis, v) * (1.0 - cos(a));
         }
 
-        vec3 stars(vec3 d) {
-            // Himmelspol im Norden (−Z), 40° über dem Horizont
-            vec3 r = rotate(d, normalize(vec3(0.0, 0.64, -0.77)), star_angle);
-            vec3 p = r * 220.0;
-            vec3 cell = floor(p);
-            vec3 h = hash3(cell);
-            float lum = 0.0;
-            if (h.x > 0.93) {
-                vec3 star = cell + 0.2 + 0.6 * hash3(cell + 17.0);
-                float dist = length(p - star);
-                float bright = pow(h.y, 6.0) * 2.5 + 0.25;
-                float twinkle = 0.75 + 0.25 * sin(time_s * (2.0 + 3.0 * h.z) + h.x * 60.0);
-                lum = bright * twinkle * smoothstep(0.16, 0.0, dist);
-            }
-            vec3 tint = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.88, 0.72), h.z);
-            // schwaches Himmelsband
-            float band = exp(-pow(dot(r, normalize(vec3(0.5, 0.2, 0.84))), 2.0) * 22.0);
-            // aus drei Ebenen gemischt, damit das Rauschen nicht in eine Richtung gezogen wird
-            float cloudy = (fbm(r.xy * 6.0) + fbm(r.yz * 6.0 + 3.0) + fbm(r.zx * 6.0 + 7.0)) / 3.0;
-            float milky = band * smoothstep(0.4, 0.7, cloudy) * 0.03;
-            return tint * lum + vec3(0.55, 0.6, 0.75) * milky;
-        }
+
+        """ + StarCode + """
 
         vec3 moon(vec3 d, out float cover) {
             cover = 0.0;
@@ -174,10 +153,11 @@ public static class SkyShader
                 float above = smoothstep(-0.01, 0.06, h);
                 // Sterne und Mond hinter den Wolken
                 vec3 back = vec3(0.0);
-                back += stars(d) * night * above;
+                if (night > 0.01 && above > 0.0) back += stars(d) * night * night * above;
                 if (aurora * night > 0.02 && h > 0.02 && haze < 0.95) back += northern_light(d) * aurora * night * night * 0.34;
                 float moon_cover;
                 vec3 m = moon(d, moon_cover);
+                back *= 1.0 - moon_cover; // vor dem Mond steht kein Stern
                 back += m * (0.35 + 0.65 * night) * smoothstep(-0.02, 0.01, h);
                 col = mix(col, col * 0.4, moon_cover * night * 0.8) + back;
                 // Sonnenscheibe

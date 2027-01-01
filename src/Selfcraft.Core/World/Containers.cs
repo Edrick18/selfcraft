@@ -270,6 +270,8 @@ public static class ContainerRules
         _ when Content.GardenIds.Is(blockId) => Content.GardenIds.KindOf(blockId), // Paket Garden
         _ when Content.Wool.WoolIds.Is(blockId) => Content.Wool.WoolIds.KindOf(blockId), // Paket Wool
         _ when Content.SteelIds.Is(blockId) => Content.SteelIds.KindOf(blockId), // Paket Steel
+        _ when Content.LeisureIds.Is(blockId) => Content.LeisureIds.KindOf(blockId), // Paket Leisure
+        _ when Content.StudioIds.Is(blockId) => Content.StudioIds.KindOf(blockId), // Paket Writing: Kamera, Presse, Rahmen
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
         _ when Meadow.IsChurn(blockId) => ContainerKind.Churn, // Gruppe Wiese
         _ when Metalwork.IsHandBellows(blockId) => ContainerKind.Bellows, // Gruppe Metall
@@ -419,6 +421,10 @@ public static class ContainerRules
         Content.SteelIds.PuddlingKind => Content.Puddling.Slots,
         Content.SteelIds.ConverterKind => Content.Converting.Slots,
         Content.SteelIds.MoldKind => 1,
+        Content.LeisureIds.TankKind => Content.LeisureRules.TankSlots,
+        Content.LeisureIds.SnowmanKind => Content.Snowmen.Slots,
+        Content.StudioIds.WorksKind => Content.StudioWorks.Slots,
+        Content.StudioIds.WallKind => 1,
         Content.GardenIds.MailboxKind => Content.GardenRules.MailSlots,
         Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => 1,
         _ => 0,
@@ -547,6 +553,10 @@ public static class ContainerRules
         Content.SteelIds.PuddlingKind => "Puddelofen",
         Content.SteelIds.ConverterKind => "Konverter",
         Content.SteelIds.MoldKind => "Kokille",
+        Content.LeisureIds.TankKind => "Glasbecken",
+        Content.LeisureIds.SnowmanKind => "Schneemann",
+        Content.StudioIds.WorksKind => "Kamera und Presse",
+        Content.StudioIds.WallKind => "Rahmen",
         Content.GardenIds.MailboxKind => "Briefkasten",
         Content.GardenIds.RainBarrelKind => "Regentonne",
         Content.GardenIds.WellKind => "Brunnen",
@@ -685,6 +695,8 @@ public static class ContainerRules
         Content.SteelIds.PuddlingKind => Content.Puddling.Fits(slot, itemId), // Paket Steel
         Content.SteelIds.ConverterKind => Content.Converting.Fits(slot, itemId),
         Content.SteelIds.MoldKind => false,
+        Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind => false, // nur von außen, mit der Hand
+        Content.StudioIds.WorksKind or Content.StudioIds.WallKind => false, // der Server legt ein, was passt
         Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => false, // nur von außen
         ContainerKind.Campfire => slot switch
         {
@@ -800,6 +812,8 @@ public static class ContainerRules
         Content.SteelIds.PuddlingKind => [Content.Puddling.BloomSlot, Content.Puddling.SlagSlot], // Paket Steel
         Content.SteelIds.ConverterKind => [Content.Converting.SlagSlot],
         Content.SteelIds.MoldKind => [0],
+        Content.StudioIds.WorksKind => [Content.StudioWorks.Out],
+        Content.StudioIds.WallKind => [],
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => Enumerable.Range(0, SlotCount(kind)), // Paket House
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),

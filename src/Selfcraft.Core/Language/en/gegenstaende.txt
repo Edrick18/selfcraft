@@ -5240,10 +5240,10 @@ Welle {0}–{1}
 # {0} LinkNote(world, pos, id)
 Welle: hinten oder seitlich{0}
 	Shaft: at the back or side{0}
-# {0} LinkNote(world, Content.Wool.WoolIds.Of(id).Row == 0 ? pos :…
+# {0} LinkNote(world, pos, id)
 Welle: links oder rechts{0}
 	Shaft: left or right{0}
-# {0} PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id))) + LinkN…
+# {0} PowerNet.DirName(PowerNet.FacingDir(Content.SpanIds.ShaftFac…
 Welle: {0}
 	Shaft: {0}
 Wer beim Zielen schleicht, stützt die Waffe auf und trifft viel genauer. Macht sie schwerer

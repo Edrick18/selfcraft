@@ -52,6 +52,7 @@ public sealed partial class GameServer
             _ when Content.FloraIds.Grows(block) => FloraHours(block), // Paket Flora
             _ when Meadow.IsFreshBundle(block) => Content.HerbBundles.DryHours,
             _ when Content.GardenIds.Is(block) => GardenHours(block), // Paket Garden
+            _ when Content.LeisureIds.Is(block) => LeisureHours(block), // Paket Leisure: Schneekugel, Eisfigur
             _ => WildStuffs.RegrowHours(block),
         };
     }
@@ -113,6 +114,9 @@ public sealed partial class GameServer
                 break;
             case var _ when Content.GardenIds.Is(block): // Paket Garden: Beton, Hecken, Kletterpflanzen
                 GardenTimerDone(pos, block, temp);
+                break;
+            case var _ when Content.LeisureIds.Is(block): // Paket Leisure: schmilzt
+                LeisureTimerDone(pos, block);
                 break;
             case BlockIds.ResinLogPicked or MoreWoods.AcaciaResinPicked:
                 SetPlant(pos, WildStuffs.WithResin(block, true));

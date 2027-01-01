@@ -135,6 +135,7 @@ public sealed partial class GameServer
         GardenPlaced(s, pos, id); // Paket Garden
         WoolPlaced(pos, id); // Paket Wool
         TrophyPlaced(s, pos, id); // Paket Deko: Galionsfigur merkt sich die Richtung
+        StudioPlaced(pos, id); // Paket Writing: Kamera, Presse, Rahmen
         WritingPlaced(s, pos, id); // Paket Writing: der Wegweiser hat zwei Teile
         LootPlaced(pos, id); // Paket Wildlife: Lockurne (GameServer.MonsterLoot.cs)
         SmokePlaced(pos, id);
@@ -173,12 +174,15 @@ public sealed partial class GameServer
     {
         StowageRemoved(pos, removed); // Paket Chests
         DropFurnishFrom(pos); // Paket Furnish: Tafeln und Bilder an dieser Wand
+        DropStarMapsFrom(pos); // Paket Weather: Sternkarten
         DropHomeFrom(pos); // Paket Homeware: Vorhänge, Läden, Blumenkästen
         HandcraftRemoved(pos, removed); // Paket Handcraft: Schrankteile
         DropHouseFrom(pos); // Paket House: Schränke, Spiegel und Lampen an diesem Block
         DropGardenFrom(pos); // Paket Garden: Jalousien, Rinnen, Balken, Hecken
+        DropLeisureAround(pos); // Paket Leisure: Wasserspeier, Feuerrad, Windspiel
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
+        DropStudioFrom(pos); // Paket Writing: Rahmen und Blätter an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser
         DropPaintFrom(pos); // Content/Late: Leuchtfarbe an dieser Wand
         if (Larder.IsDryRack(removed)) JoinDryNeighbors(pos);

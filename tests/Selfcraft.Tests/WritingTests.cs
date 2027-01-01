@@ -61,7 +61,7 @@ public static class WritingTests
             Assert.True(ItemCatalog.RecipesFor(id).Any() || ItemCatalog.ProcessesFor(id).Any(), $"{ItemRegistry.Get(id).Name}: Rezept oder Fass");
             Assert.Equal(ItemCatalog.Source(id), ItemCatalog.SourceNote(id), $"{ItemRegistry.Get(id).Name}: ohne Vorwort");
         }
-        Assert.Equal(1, ItemCatalog.Listed.Count(d => d.Id >= WritingIds.FirstBlock && d.Id < WritingIds.FirstBlock + 200), "die Teile mit Brettern stehen nicht im Katalog");
+        Assert.Equal(1, ItemCatalog.Listed.Count(d => d.Id >= WritingIds.FirstBlock && d.Id < StudioIds.First), "die Teile mit Brettern stehen nicht im Katalog");
         Assert.Equal(32, ItemRegistry.MaxStack(WritingIds.Parchment), "Pergament");
         Assert.Equal(16, ItemRegistry.MaxStack(WritingIds.Pulp), "Leinenbrei");
         Assert.Equal(1, ItemRegistry.MaxStack(WritingIds.InkAndQuill), "Schreibzeug");

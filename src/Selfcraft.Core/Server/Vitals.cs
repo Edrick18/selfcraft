@@ -26,6 +26,7 @@ public enum DamageCause : byte
     Trap, // Fallgrube einer alten Anlage (Content/Explore)
     Player,    // von einem Mitspieler erschlagen (Content/Protection)
     Hail,      // Hagelkörner (Content/Weather)
+    Sand,      // Staub im Sandsturm (Content/Weather)
 }
 
 /// <summary>
@@ -460,6 +461,7 @@ public sealed class Vitals
         DamageCause.Trap => "in eine Falle geraten",
         DamageCause.Player => "von einem Mitspieler erschlagen",
         DamageCause.Hail => "vom Hagel erschlagen",
+        DamageCause.Sand => "im Sandsturm erstickt",
         _ => "gestorben",
     };
 }

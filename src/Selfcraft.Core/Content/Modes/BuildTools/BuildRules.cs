@@ -97,7 +97,8 @@ public static class BuildRules
         || WritingIds.IsSignpost(id) || CoffinFurnace.IsCoffin(id) || MachineTools.Is(id) || Wool.WoolIds.Is(id) || SteelIds.Is(id) || Stowage.IsRight(id)
         || FurnishIds.IsLargeTrough(id) || FurnishIds.IsDummy(id) || Draft.IsGin(id) || Rolling.IsTop(id) || Hives.IsTop(id) || Steam.IsBoilerFront(id)
         || Steam.IsBoilerRear(id) || Steam.IsHammer(id) || Steam.IsHammerTop(id) || Stainless.IsTank(id) || Stainless.IsTankTop(id) || Icebox.IsCabinetTop(id)
-        || Lamps.Of(id) is { Tall: true };
+        || Lamps.Of(id) is { Tall: true } || StudioIds.IsFiller(id) || StudioIds.IsWallMain(id) || StudioIds.IsWorks(id) && StudioIds.Of(id).Kind.Cells > 1
+        || LeisureIds.IsSnowman(id);
 
     /// <summary>Der Gegenstand, unter dem man einen Block kennt: Treppen nach Norden und nach Osten sind derselbe.</summary>
     public static ushort ItemOf(ushort id)

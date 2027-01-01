@@ -124,7 +124,7 @@ public sealed partial class GameServer
         for (double d = far; d > 0.5; d -= 1.6)
         {
             int x = (int)System.Math.Floor(pos.X + way.X * d), z = (int)System.Math.Floor(pos.Z + way.Z * d), y = (int)System.Math.Floor(pos.Y + 0.08);
-            if (!BlockRegistry.IsLiquid(_world.GetBlock(x, y, z)) || BlockRegistry.IsSolid(_world.GetBlock(x, (int)System.Math.Floor(pos.Y + high), z))) return false;
+            if (!Waters.IsWet(_world, x, y, z) || BlockRegistry.IsSolid(_world.GetBlock(x, (int)System.Math.Floor(pos.Y + high), z))) return false;
         }
         return true;
     }
@@ -184,7 +184,7 @@ public sealed partial class GameServer
     private double SeaFloor(Vec3d pos)
     {
         int x = (int)System.Math.Floor(pos.X), y = (int)System.Math.Floor(pos.Y + 0.1), z = (int)System.Math.Floor(pos.Z), n = 0;
-        while (n < 32 && BlockRegistry.IsLiquid(_world.GetBlock(x, y - 1, z))) (y, n) = (y - 1, n + 1);
+        while (n < 32 && Waters.IsWet(_world, x, y - 1, z)) (y, n) = (y - 1, n + 1);
         return y;
     }
 
@@ -289,7 +289,7 @@ public sealed partial class GameServer
                 var p = pos + ahead * (k * 1.7);
                 if (!OpenWater(p.X, p.Z, top)) return false;
                 int x = (int)System.Math.Floor(p.X), z = (int)System.Math.Floor(p.Z), y = (int)System.Math.Ceiling(top) - 1;
-                if (!BlockRegistry.IsLiquid(_world.GetBlock(x, y - 2, z)) || BlockRegistry.IsSolid(_world.GetBlock(x, y + 2, z))) return false;
+                if (!Waters.IsWet(_world, x, y - 2, z) || BlockRegistry.IsSolid(_world.GetBlock(x, y + 2, z))) return false;
             }
             return true;
         }
@@ -376,8 +376,8 @@ public sealed partial class GameServer
         for (int i = 0; i < 16; i++)
         {
             int x = p.X + _rng.Next(-9, 10), z = p.Z + _rng.Next(-9, 10), y = p.Y + 1, n = 0;
-            if (!BlockRegistry.IsLiquid(_world.GetBlock(x, y, z))) continue;
-            while (n < 14 && BlockRegistry.IsLiquid(_world.GetBlock(x, y - 1, z))) (y, n) = (y - 1, n + 1);
+            if (!Waters.IsWet(_world, x, y, z)) continue;
+            while (n < 14 && Waters.IsWet(_world, x, y - 1, z)) (y, n) = (y - 1, n + 1);
             if (_world.GetBlock(x, y, z) is BlockIds.Eelgrass or BlockIds.RedAlgae or BlockIds.Bladderwrack) return new Vec3d(x + 0.5, y + 0.12, z + 0.5);
         }
         return null;
