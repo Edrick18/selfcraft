@@ -219,12 +219,14 @@ public partial class GameSession
         if (!_loaded || !_player.ControlsActive || _client.Sleeping is not null) return "";
         var lines = new List<string>(3);
         void Say(GameAction action, string what) => lines.Add($"{KeyTexts.Of(action)}: {KeyTexts.OnPad(Lang.Say(what))}");
+        if (_player.PoleHints(Say)) return string.Join('\n', lines); // content/Modes.BuildTool.cs
         ushort held = _client.Inventory.SelectedStack.Id;
         if (_player.TargetCreature is { } id && _client.Entities.TryGetValue(id, out var creature))
         {
             if (creature.Kind == EntityKind.Carcass && Remains.CanButcher(held) && !Remains.UnpackButchered(creature.Count)) Say(GameAction.Use, "ausnehmen (halten)");
             else if (Selfcraft.Core.Content.Wool.Fleece.Grows(creature.Kind, (byte)creature.ItemId) && Selfcraft.Core.Content.ToolItems.IsShears(held)) Say(GameAction.Use, "scheren (halten)");
             else if (creature.Kind == EntityKind.Cart) Say(GameAction.Use, "öffnen");
+            else if (Pets.Is(creature.Kind)) Say(GameAction.Use, _player.PetHint(creature, held)); // Content/Animals/Pets
             else if (Creatures.TryGet(creature.Kind) is not null) Say(GameAction.Attack, "angreifen");
         }
         else if (Selfcraft.Core.Content.Wool.WoolWorks.IsHandTool(held) && (_player.Target is not { } near || !BlockRegistry.Get(_client.World.GetBlock(near.Block)).Interactable))

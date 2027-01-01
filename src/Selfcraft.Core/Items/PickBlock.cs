@@ -18,6 +18,9 @@ public static class PickBlock
             yield break;
         }
         if (Clutter.Is(block)) yield return Clutter.ItemOf(block); // Ruinen-Zierat: in der Hand ist er immer wiederhergestellt
+        if (World.Shapes.Is(block) && World.Shapes.ItemOf(block) is var part && part != block) yield return part; // Treppen und Halbblöcke aus demselben Baustoff
+        if (World.Gates.Is(block) && World.Gates.ItemOf(block) is var gate && gate != block) yield return gate; // im Holz des Tors, offen wie geschlossen
+        if (World.Mushrooms.Of(block) is { OnTrunk: true } shroom && shroom.Id != block) yield return shroom.Id; // Baumpilz an einer anderen Seite des Stamms
         if (ItemRegistry.Exists(block)) yield return block;
         if (Farming.CropOf(block) is { } crop) yield return crop.Seed;
         if (Lanterns.Has(block) && Lamps.Of(block)!.First is var lantern && lantern != block) yield return lantern; // vor der eisernen, bei der sie im Lexikon steht

@@ -95,6 +95,9 @@ public sealed record Gait(GaitKind Kind)
 
     public Vector3 At(Joint joint) => Pivots[(int)joint];
 
+    /// <summary>Ende des Schwanzes der stehenden Figur, im Maß des Bauplans wie <see cref="Pivots"/>: Hund und Katze legen ihn hin.</summary>
+    public Vector3 TailEnd { get; init; }
+
     /// <summary>Spitze des Unterkiefers der stehenden Figur: Damit frisst es am Boden (setzt <see cref="FigureBuilder.Build"/>).</summary>
     public Vector3 Mouth { get; init; }
 }

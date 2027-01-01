@@ -104,8 +104,6 @@ Fuchs des Puddelofens
 	Puddling Furnace Flue
 Funken sprühen, das Bad wird heiß
 	Sparks are flying, the bath is heating up
-Füllen
-	Filling
 Für den Puddelofen genügt rohe Steinkohle: Sie berührt das Eisen nicht
 	Raw hard coal is good enough for the puddling furnace: it never touches the iron
 gekippt bei|Stahl|Roheisen bleibt|Schlacke

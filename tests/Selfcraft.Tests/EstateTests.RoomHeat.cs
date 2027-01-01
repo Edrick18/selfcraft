@@ -141,7 +141,9 @@ public static partial class EstateTests
         }
         var after = g.Server.RoomCostForTest;
         int searches = after.Searches - before.Searches;
-        Assert.True(searches <= rooms.Count * (watch.Elapsed.TotalSeconds / 10 + 2), $"{searches} Suchen in {watch.Elapsed.TotalSeconds:0} s");
+        // Gesucht wird nicht nur in den fünf Räumen, auch vor ihren Wänden und wo Anna steht. So viele Plätze sind es höchstens, wie schon einmal gesucht wurde;
+        // jeder darf alle zehn Sekunden einmal wieder. Ohne Gedächtnis wären es zwanzigmal so viele
+        Assert.True(searches <= before.Searches * (watch.Elapsed.TotalSeconds / 10 + 1), $"{searches} Suchen in {watch.Elapsed.TotalSeconds:0} s, vorher {before.Searches}");
         Console.WriteLine($"Raumsuche: {after.Searches} Mal, im Mittel {after.Milliseconds / after.Searches:0.00} ms");
     }
 

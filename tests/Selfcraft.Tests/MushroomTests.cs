@@ -496,6 +496,12 @@ public static class MushroomTests
                 var near = chunks.SelectMany(c => Enumerable.Range(-2, 5).SelectMany(dx => Enumerable.Range(-2, 5).Select(dz => (X: c.X + dx, Z: c.Z + dz)))).Distinct();
                 foreach (var (x, z) in near) server.ChunkForTest(new ChunkPos(x, 0, z));
             }
+            // In einem Takt: Hier ist niemand, und was der Server zwischen Laden und Ansehen wieder fortlegte, fehlte den Stellen daneben
+            void Tend(GameServer server) => server.HoldForTest(() =>
+            {
+                Load(server);
+                server.TendMyceliaForTest();
+            });
             static string List(Dictionary<BlockPos, ushort> found) => string.Join(" ", found.OrderBy(f => (f.Key.X, f.Key.Y, f.Key.Z)).Select(f => $"{f.Key.X}/{f.Key.Y}/{f.Key.Z}:{f.Value}"));
 
             string seen;
@@ -504,7 +510,7 @@ public static class MushroomTests
                 server.Start();
                 spots = [.. Sites(server.Generator, 6, s => s.Fruits.Count > 2).Take(6)];
                 chunks = [.. spots.SelectMany(s => s.Fruits.Select(f => f.Pos).Append(s.Pos)).Select(p => p.Chunk).Distinct()];
-                Load(server);
+                Tend(server);
                 var first = Standing(server);
                 Assert.True(spots.Length >= 3 && first.Count > 5, $"es stehen Pilze ({spots.Length} von {Sites(server.Generator, 6, _ => true).Count} Stellen, {first.Count} Pilze)");
                 // hoch über einer Stelle baut jemand: Ihr Chunk wird gespeichert, die Pilze sind unberührt
@@ -513,8 +519,7 @@ public static class MushroomTests
                 for (int week = 0; week < 7; week++)
                 {
                     server.PassDaysForTest(6);
-                    Load(server);
-                    server.TendMyceliaForTest();
+                    Tend(server);
                 }
                 seen = List(Standing(server));
                 Assert.True(seen != List(first), "inzwischen stehen andere");
@@ -535,15 +540,14 @@ public static class MushroomTests
                 other.Start();
                 other.PassDaysForTest(75);
                 Assert.Equal(List(Standing(other)), seen, "in der Welt, in der nie jemand war, stehen genau dieselben, auch im gespeicherten Chunk");
-                server.TendMyceliaForTest();
+                Tend(server);
                 Assert.Equal(seen, List(Standing(server)), "und beim Ansehen ändert sich daran nichts");
 
                 // jemand pflückt: Nur diese eine Stelle steht jetzt im Spielstand, und nichts wächst gleich nach
                 var picked = Standing(server).Keys.First();
                 server.BuildForTest([(picked, BlockIds.Air)]);
                 server.SetBlocks((picked, BlockIds.Air));
-                Load(server);
-                server.TendMyceliaForTest();
+                Tend(server);
                 Assert.Equal(1, server.KeptMyceliaForTest(), "eine Stelle gemerkt");
                 Assert.True(!Standing(server).ContainsKey(picked), "gepflückt bleibt gepflückt");
             }
@@ -553,6 +557,78 @@ public static class MushroomTests
             foreach (string dir in new[] { watched, lonely })
                 try { Directory.Delete(dir, recursive: true); } catch { /* egal */ }
         }
+    }
+
+    /// <summary>
+    /// Zwei Stellen dicht beieinander meinen manchmal denselben Platz. Wer ihn bekommt, darf nicht daran hängen, welche der Server zuerst ansieht: Sonst stünde dort nach dem Laden ein
+    /// anderer Pilz als vorher.
+    /// </summary>
+    [Test]
+    public static void ASharedPlaceGoesToTheSameSpotInAnyOrder()
+    {
+        Dictionary<BlockPos, ushort> After(int weeks, bool watched, bool backwards, ref ChunkPos[]? chunks)
+        {
+            string dir = MechanicsTests.TempDir();
+            try
+            {
+                using var server = new GameServer(MechanicsTests.Options(dir));
+                server.Start();
+                chunks ??= [.. SharedPlaces(server.Generator, 8).Select(p => p.Chunk).Distinct()];
+                var near = chunks.SelectMany(c => Enumerable.Range(-2, 5).SelectMany(dx => Enumerable.Range(-2, 5).Select(dz => (X: c.X + dx, Z: c.Z + dz)))).Distinct().ToArray();
+                void Load() { foreach (var (x, z) in near) server.ChunkForTest(new ChunkPos(x, 0, z)); }
+                if (!watched) server.PassDaysForTest(6 * weeks);
+                else
+                    server.HoldForTest(() => // in einem Takt: Sonst legt der Server, bei dem niemand ist, zwischendurch Land wieder fort
+                    {
+                        Load();
+                        server.TendMyceliaForTest(backwards);
+                        for (int week = 0; week < weeks; week++)
+                        {
+                            server.PassDaysForTest(6);
+                            server.TendMyceliaForTest(backwards);
+                        }
+                    });
+                var found = new Dictionary<BlockPos, ushort>();
+                foreach (var pos in chunks)
+                {
+                    var chunk = server.ChunkForTest(pos).Chunk;
+                    for (int y = 0; y < WorldConstants.ChunkSize; y++)
+                    for (int z = 0; z < WorldConstants.ChunkSize; z++)
+                    for (int x = 0; x < WorldConstants.ChunkSize; x++)
+                        if (Mushrooms.Is(chunk.Get(x, y, z))) found[pos.Origin.Offset(x, y, z)] = chunk.Get(x, y, z);
+                }
+                return found;
+            }
+            finally
+            {
+                try { Directory.Delete(dir, recursive: true); } catch { /* egal */ }
+            }
+        }
+        ChunkPos[]? chunks = null;
+        foreach (int weeks in new[] { 3, 5, 7 })
+        {
+            var fresh = After(weeks, false, false, ref chunks);
+            Assert.True(fresh.Count > 5, $"es stehen Pilze ({fresh.Count})");
+            foreach (bool backwards in new[] { false, true })
+            {
+                var live = After(weeks, true, backwards, ref chunks);
+                string other = string.Join(", ", live.Keys.Union(fresh.Keys).Where(p => live.GetValueOrDefault(p) != fresh.GetValueOrDefault(p)).Select(p => $"{p}: {live.GetValueOrDefault(p)} statt {fresh.GetValueOrDefault(p)}"));
+                Assert.True(other.Length == 0, $"nach {weeks} mal sechs Tagen, {(backwards ? "rückwärts" : "vorwärts")} angesehen: {other}");
+            }
+        }
+    }
+
+    /// <summary>Plätze, die zwei Stellen in einem ihrer ersten Schübe meinen.</summary>
+    private static List<BlockPos> SharedPlaces(TerrainGenerator gen, int want)
+    {
+        var owner = new Dictionary<BlockPos, BlockPos>();
+        var shared = new List<BlockPos>();
+        foreach (var site in Sites(gen, 400, _ => true))
+            for (int flush = 0; flush < 4; flush++)
+                foreach (var (pos, _) in site.Places(new Mycelium { Kind = site.Kind.Id, Pos = site.Pos, Flush = flush }.Roll(gen.Seed)))
+                    if (!owner.TryAdd(pos, site.Pos) && owner[pos] != site.Pos && !shared.Contains(pos)) shared.Add(pos);
+        Assert.True(shared.Count >= want, $"Stellen, die denselben Platz meinen ({shared.Count})");
+        return shared[..want];
     }
 
     [Test]
@@ -599,7 +675,7 @@ public static class MushroomTests
         rig.Hold(tools[0], 1);
         for (int i = 1; i < tools.Length; i++) rig.Server.SetSlotForTest("Anna", i, new ItemStack(tools[i], 1));
         Assert.Eventually(() => tools.Select((t, i) => rig.Client.Inventory[i].Id == t).All(ok => ok), rig.Pump, "Werkzeug");
-        return rig.Total(kind.Id);
+        return rig.Settled(kind.Id); // von vorhin liegt noch etwas da und wird vielleicht gerade aufgehoben
     }
 
     /// <summary>Alle liegen da, keiner fehlt, keiner ist doppelt, und keiner hängt mehr in der Luft.</summary>

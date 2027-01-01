@@ -154,9 +154,12 @@ public static class WinterStockTests
         int ewe = f.Put(EntityKind.Sheep, Livestock.Female, 6, 0), ram = f.Put(EntityKind.Sheep, Livestock.Male, 7, 1);
         foreach (int id in new[] { ewe, ram }) f.Server.SetFodderForTest(id, Lean, ateHoursAgo: 0, tame: true);
         f.Server.SetLivestockForTest(ewe, portions: 50, breedInHours: 0);
-        f.Run(10);
+        // Ohne Zaun und ohne Herde geht jedes seiner Wege, und weiter als zehn Blöcke weg (Livestock.MaleRange) zählt der Widder nicht. Hier geht es um das Futter
+        void Together() => f.Server.MoveAnimalForTest(ram, f.Beast(ewe).At + new Vec3d(1.2, 0, 0));
+        f.Run(10, _ => { Together(); return false; });
         Assert.Equal(0.0, f.Server.AnimalForTest(ewe)!.Value.PregnantHours, "mager wird sie nicht trächtig");
         f.Server.SetFodderForTest(ewe, 0.8);
+        Together();
         f.Run(20, _ => f.Server.AnimalForTest(ewe)!.Value.PregnantHours > 0);
         Assert.True(f.Server.AnimalForTest(ewe)!.Value.PregnantHours > 0, "gut genährt wird sie trächtig");
 

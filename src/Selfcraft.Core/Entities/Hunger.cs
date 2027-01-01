@@ -138,4 +138,11 @@ public static class Hunger
     /// Wo Raubtiere leben, kommt Beute eher nach: um so viele Plätze steigt die Grenze <paramref name="cap"/> der übrigen Tiere, höchstens um gut ein Drittel.
     /// </summary>
     public static int MorePrey(int hunters, int cap) => System.Math.Min(System.Math.Min(hunters, MostHunters), (int)(cap * 0.35));
+
+    /// <summary>
+    /// Kommt in Gegenwart von Raubtieren jetzt nur Beute nach? Ausgewachsene Wildschweine, Auerochsen und Elche reißt und vertreibt keines. Nähme jede Art jeden frei
+    /// gewordenen Platz ein, sammelten sie sich an: Im kühlen Land wurden es in fünf Tagen mit einem Rudel doppelt so viele, und jedes sechste Beutetier fehlte.
+    /// Ohne Raubtiere ist rund jedes fünfte Tier wehrhaft; mehr als jedes vierte werden es deshalb auch mit ihnen nicht.
+    /// </summary>
+    public static bool OnlyPrey(int hunters, int defiant, int cap) => hunters > 0 && defiant >= cap / 4;
 }

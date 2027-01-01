@@ -10,7 +10,11 @@ using Selfcraft.Core.Audio;
 namespace Selfcraft.Game.Audio;
 
 /// <summary>Ein spielfertiger Klang; <paramref name="Trim"/> (dB) gleicht aus, was ihm auf <see cref="Loudness.Raw"/> fehlt.</summary>
-public sealed record Clip(AudioStream Stream, float Trim, double Seconds, bool Recorded);
+public sealed record Clip(AudioStream Stream, float Trim, double Seconds, bool Recorded)
+{
+    /// <summary>Kurz genug, um entpackt bereitzuliegen, aber noch gepackt: Er war noch nicht zu hören (<see cref="SoundBank"/>).</summary>
+    internal bool Packed { get; init; }
+}
 
 /// <summary>
 /// Alle Klänge, für Spiel und Bedienung gemeinsam und über Welten hinweg: aus <c>res://sounds/&lt;Klang&gt;_&lt;n&gt;.ogg</c>, sonst berechnet
@@ -31,6 +35,9 @@ public static class SoundBank
     public static (int Recorded, int Computed, double Seconds, int Late) Report => (_recorded, _computed, _seconds, _late);
     private static int _recorded, _computed, _late;
     private static double _seconds;
+
+    /// <summary>Für den Probelauf: so viele Bytes liegen entpackt oder berechnet bereit, ohne die gepackten Dateien.</summary>
+    public static long HeldBytes => Clips.Values.Where(c => c.IsValueCreated).Sum(c => c.Value.Stream is AudioStreamWav w ? (long)(w.GetLength() * w.MixRate * 2) : 0);
 
     private static Dictionary<Sound, string[]> Find()
     {
@@ -63,15 +70,32 @@ public static class SoundBank
     {
         var watch = Stopwatch.StartNew();
         // Dateien sind schnell gelesen, Berechnen dauert; davor kommt, was gleich nach dem Start zu hören ist
-        var order = Enum.GetValues<Sound>().Where(Known).OrderBy(s => Sounds.GroupOf(s) == SoundGroup.Handling ? 0 : s <= Sound.Wade ? 1 : Files.ContainsKey(s) ? 2 : 3);
+        var order = Enum.GetValues<Sound>().Where(Known).OrderBy(s => Often(s) ? Sounds.GroupOf(s) == SoundGroup.Handling ? 0 : 1 : Files.ContainsKey(s) ? 2 : 3);
         foreach (var sound in order)
             for (int v = 0; v < Variants(sound); v++)
             {
                 while (Urgent.TryDequeue(out var first)) Get(first.Item1, first.Item2);
                 Get(sound, v);
+                if (Often(sound)) Open((sound, v));
             }
         _seconds = watch.Elapsed.TotalSeconds;
     }
+
+    /// <summary>Handgriffe und Schritte: gleich nach dem Start und dann fortwährend zu hören.</summary>
+    private static bool Often(Sound sound) => Sounds.GroupOf(sound) == SoundGroup.Handling || sound <= Sound.Wade;
+
+    /// <summary>
+    /// Entpackt einen kurzen Klang, der noch gepackt liegt. Alle zusammen sind entpackt über 110 MB groß, gepackt 19, und in einer Sitzung hört man nur einen
+    /// Teil: Das erste Mal spielt Godot die Datei selbst (gut eine halbe Millisekunde), danach liegt der Klang entpackt bereit.
+    /// </summary>
+    private static void Open((Sound, int) key)
+    {
+        if (!Clips.TryGetValue(key, out var made) || made.Value is not { Packed: true, Stream: AudioStreamOggVorbis ogg } clip) return;
+        var open = clip with { Stream = Unpack(ogg, clip.Seconds), Packed = false };
+        Clips[key] = new Lazy<Clip>(open);
+    }
+
+    private static readonly ConcurrentDictionary<(Sound, int), bool> Opening = new();
 
     private static Clip Get(Sound sound, int variant) =>
         Clips.GetOrAdd((sound, variant), static key => new Lazy<Clip>(() => Make(key.Item1, key.Item2))).Value;
@@ -92,7 +116,11 @@ public static class SoundBank
     /// <summary>Genau diese Spielart, null, wenn sie noch nicht fertig ist.</summary>
     public static Clip? Take(Sound sound, int variant)
     {
-        if (Clips.TryGetValue((sound, variant), out var made) && made.IsValueCreated) return made.Value;
+        if (Clips.TryGetValue((sound, variant), out var made) && made.IsValueCreated)
+        {
+            if (made.Value.Packed && Opening.TryAdd((sound, variant), true)) System.Threading.Tasks.Task.Run(() => Open((sound, variant)));
+            return made.Value;
+        }
         _late++;
         Urgent.Enqueue((sound, variant));
         return null;
@@ -120,13 +148,13 @@ public static class SoundBank
                 stream.Loop = true;
                 return new Clip(stream, (float)(Loudness.Raw - lufs), info.Seconds, true);
             }
-            return new Clip(info.Seconds <= Unpacked && info.Channels == 1 ? Unpack(stream, info.Seconds) : stream, 0, info.Seconds, true);
+            return new Clip(stream, 0, info.Seconds, true) { Packed = info.Seconds <= Unpacked && info.Channels == 1 };
         }
         GD.PushWarning($"sounds/{file} lässt sich nicht lesen, der Klang wird berechnet");
         return null;
     }
 
-    /// <summary>Bis zu dieser Länge (Sekunden) liegen Dateien entpackt bereit: Jedes Abspielen einer Ogg-Datei kostet sonst über eine halbe Millisekunde.</summary>
+    /// <summary>Bis zu dieser Länge (Sekunden) liegen Dateien nach dem ersten Mal entpackt bereit: Jedes Abspielen einer Ogg-Datei kostet sonst über eine halbe Millisekunde.</summary>
     private const double Unpacked = 5;
 
     private static AudioStreamWav Unpack(AudioStreamOggVorbis ogg, double seconds)

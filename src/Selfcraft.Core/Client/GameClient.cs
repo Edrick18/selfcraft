@@ -133,6 +133,9 @@ public sealed class ClientEntity(int id, EntityKind kind, Vec3d position, float 
     public int Marks { get; set; } = Creatures.TryGet(kind) is not null || kind == EntityKind.Carcass ? Content.Animals.BeastMarks.Of(look) : 0;
     public byte Antlers => Content.Animals.BeastMarks.Antlers(Marks);
 
+    /// <summary>Hund und Katze: Haltung, Halsband, Name (Content/Animals/Pets).</summary>
+    public Content.Animals.PetLook Pet { get; set; }
+
     /// <summary>Letzte vom Server gemeldete Lage. Die Darstellung gleitet dorthin.</summary>
     public Vec3d Position { get; set; } = position;
     public float Yaw { get; set; } = yaw;
@@ -800,8 +803,9 @@ public sealed partial class GameClient : IDisposable
     /// <summary>
     /// Nächstes Tier, Monster, Kadaver oder Knochen auf dem Blickstrahl innerhalb von <paramref name="reach"/>
     /// (liegende Gegenstände zählen nicht). Fische nur mit <paramref name="fish"/>: Man sticht nach ihnen, sonst schwimmen sie nur im Weg.
+    /// Ohne <paramref name="swarm"/> geht der Blick durch aufgebrachte Bienen hindurch.
     /// </summary>
-    public (int Id, double Distance)? PickCreature(Vec3d eye, Vec3d dir, double reach, bool fish = false)
+    public (int Id, double Distance)? PickCreature(Vec3d eye, Vec3d dir, double reach, bool fish = false, Func<int, bool>? skip = null, bool swarm = true)
     {
         (int Id, double Distance)? best = null;
         foreach (var e in Entities.Values)
@@ -824,6 +828,7 @@ public sealed partial class GameClient : IDisposable
                     best = (e.Id, bite);
                 continue;
             }
+            if (!swarm && e.Kind == Content.Thrown.ThrownKinds.BeeMob) continue;
             // Falter nur mit dem Kescher anvisieren, sonst stünden sie beim Abbauen im Weg
             if (e.Kind == EntityKind.Butterfly && Inventory.SelectedStack.Id != ItemIds.ButterflyNet) continue;
             if (e.Kind == EntityKind.Butterfly) (half, height) = (Butterflies.HalfWidth, Butterflies.Height);
@@ -832,6 +837,7 @@ public sealed partial class GameClient : IDisposable
             else if (e.Kind == EntityKind.Cart) (half, height) = (CartShape.HalfWidth, CartShape.Height);
             else if (Content.Thrown.ThrownKinds.Size(e.Kind) is { } size) (half, height) = size; // Strohpuppe, Bienenvolk
             else continue;
+            if (skip?.Invoke(e.Id) == true) continue;
             double w = half + 0.1; // etwas großzügiger treffen
             var lo = new Vec3d(e.Position.X - w, e.Position.Y, e.Position.Z - w);
             var hi = new Vec3d(e.Position.X + w, e.Position.Y + height + 0.1, e.Position.Z + w);

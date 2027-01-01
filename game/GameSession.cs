@@ -1077,6 +1077,7 @@ public partial class GameSession : Node3D
                     else _hud.SetLookAt(remains, state: butchered ? "Ausgenommen" : "");
                 }
                 else if (Selfcraft.Core.Entities.NewMonsters.Disguised(e.Kind, e.Mood)) _hud.SetLookAt(null);
+                else if (e.Pet.Name is { Length: > 0 } petName) _hud.SetLookAt($"{petName} ({Selfcraft.Core.Entities.Breeds.Name(e.Kind, e.Breed, (byte)e.ItemId)})", state: e.Pet.Pose == Selfcraft.Core.Content.Animals.PetPose.Sleep ? "Schläft" : ""); // Haustier mit Halsband
                 else
                 {
                     var creature = Selfcraft.Core.Entities.Creatures.Get(e.Kind);

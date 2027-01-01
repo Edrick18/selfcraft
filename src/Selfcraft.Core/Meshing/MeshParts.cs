@@ -25,9 +25,6 @@ public sealed class MeshParts
     /// <summary>Ecken einer zweiseitigen Fläche, erst von vorn, dann von hinten (so legt der Flächenbau sie an).</summary>
     internal static readonly int[] TwoSides = [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3];
 
-    [ThreadStatic] private static byte[]? _kinds;
-    [ThreadStatic] private static int[]? _places;
-
     /// <param name="firm">Je Kachel: überall deckend?</param>
     /// <param name="apart">Hohes Gras für sich? Wo ohnehin nichts davon Schatten wirft, spart ein gemeinsames Stück einen Aufruf je Netz.</param>
     public static MeshParts Of(MeshData m, bool[] firm, bool apart = true)
@@ -47,6 +44,9 @@ public sealed class MeshParts
     {
         private readonly int[][] _vertices = [[], [], [], [], []], _indices = [[], [], [], [], []];
         private readonly int[] _corners = new int[Kinds], _entries = new int[Kinds];
+        // Gehören zu diesem Vorrat, nicht zum Thread: Netze baut mit der Zeit jeder Arbeitsfaden einmal, und jeder behielte seine eigenen
+        private byte[]? _kinds;
+        private int[]? _places;
 
         internal Span<int> Vertices(byte kind) => _vertices[kind].AsSpan(0, _corners[kind]);
         internal Span<int> Indices(byte kind) => _indices[kind].AsSpan(0, _entries[kind]);

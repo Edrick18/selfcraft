@@ -26,6 +26,7 @@ public sealed partial class AnimalPack : ContentPack
 
     public override IEnumerable<ItemDef> Items() =>
     [
+        .. PetItems(), // Pets/AnimalPack.Pets.cs
         .. AntlerGrowth.All.Where(a => a.Item != ItemIds.Antler).Select(a => new ItemDef(a.Item, a.Key, a.Name, Modern.IconTile(ItemIds.Antler))),
         new ItemDef(AnimalIds.BoatSeat, "boat_seat", "Bootsbank", BoatTiles.Of(BoatTiles.Floor)),
         new ItemDef(AnimalIds.TiePost, "boat_tie_post", "Anbindepfosten", BoatTiles.Of(BoatTiles.Frame)),
@@ -34,6 +35,7 @@ public sealed partial class AnimalPack : ContentPack
     /// <summary>Die Bank braucht fünf Bretter wie in Vintage Story; den Pfosten macht dort der Seilzaun, den es hier nicht gibt: ein Stamm, ein Brett, ein Seil.</summary>
     public override IEnumerable<Recipe> Recipes() =>
     [
+        .. PetRecipes(),
         new(FirstRecipe, new ItemStack(AnimalIds.BoatSeat, 1), [.. Enumerable.Repeat(Core.Items.Recipes.AnyBoard, BoatFittings.SeatBoards)]) { Shape = "###/#_#" },
         new(FirstRecipe + 1, new ItemStack(AnimalIds.TiePost, 1), [ItemIds.Rope, Core.Items.Recipes.AnyLog, Core.Items.Recipes.AnyBoard]) { Shape = "#/#/#" },
     ];
@@ -42,9 +44,10 @@ public sealed partial class AnimalPack : ContentPack
     [
         (4, [.. AntlerGrowth.Items.Where(i => i != ItemIds.Antler)]),
         (8, [AnimalIds.BoatSeat, AnimalIds.TiePost]), // die Bank wie in Vintage Story
+        .. PetStacks,
     ];
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => AntlerGrowth.Is(id) ? Models.AntlerForm(id) : Models.BoatFittingItem(id);
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => AntlerGrowth.Is(id) ? Models.AntlerForm(id) : PetModels.Item(id, FirstTile) ?? Models.BoatFittingItem(id);
 
     // ---------------- Lexikon ----------------
 
@@ -52,13 +55,14 @@ public sealed partial class AnimalPack : ContentPack
     {
         AnimalIds.BoatSeat => "Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: ein Platz mehr für Mitfahrer",
         AnimalIds.TiePost => "Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: Dahinter fährt ein Tier mit",
+        _ when PetSource(id) is { } text => text,
         _ when AntlerGrowth.Is(id) => "Werfen Hirsche einmal im Jahr ab: Es liegt dann dort, wo sie waren. Auch beim Ausnehmen, wenn es ausgewachsen ist",
         _ => null,
     };
 
-    public override bool Explains(ushort id) => id is AnimalIds.BoatSeat or AnimalIds.TiePost;
+    public override bool Explains(ushort id) => id is AnimalIds.BoatSeat or AnimalIds.TiePost || PetSource(id) is not null;
 
-    public override IEnumerable<LexiconPage> Pages() => AnimalPages.All();
+    public override IEnumerable<LexiconPage> Pages() => [.. AnimalPages.All(), .. PetPages.All()];
 
     // ---------------- Nachrichten ----------------
 
@@ -70,6 +74,10 @@ public sealed partial class AnimalPack : ContentPack
         MountBuyMsg.Number => MountBuyMsg.Read(r),
         BoatFitMsg.Number => BoatFitMsg.Read(r),
         BoatSlotMsg.Number => BoatSlotMsg.Read(r),
+        PetLookMsg.Number => PetLookMsg.Read(r),
+        PetNameMsg.Number => PetNameMsg.Read(r),
+        PetWhistleMsg.Number => PetWhistleMsg.Read(r),
+        PetBuyMsg.Number => PetBuyMsg.Read(r),
         _ => null,
     };
 
@@ -80,6 +88,9 @@ public sealed partial class AnimalPack : ContentPack
             case BeastTreatMsg t: server.TreatBeast(player, t.Entity, t.Slot); break;
             case MountBuyMsg b: server.BuyMount(player, b.CellX, b.CellZ); break;
             case BoatSlotMsg b: server.UseBoatSlot(player, b); break;
+            case PetNameMsg n: server.NamePet(player, n.Entity, n.Name); break;
+            case PetWhistleMsg w: server.Whistle(player, w.Herd); break;
+            case PetBuyMsg b: server.BuyPet(player, b.CellX, b.CellZ, b.Cat); break;
         }
     }
 

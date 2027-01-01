@@ -72,6 +72,7 @@ public partial class Probe
         Note($"Wolfsrudel: {Herd(pack)}");
         int she = pack.First(id => server.AnimalForTest(id) is { Variant: Livestock.Female });
         server.SetLivestockForTest(she, portions: 2);
+        server.SetFodderForTest(she, nutrition: 0.6); // wilde Tiere kommen auch mager zur Welt, und magere werden nicht trächtig
         // Die Wölfin bekommt ein eigenes Stück, sonst drängt sich das ganze Rudel um den einen Haufen
         server.MoveAnimalForTest(she, At(36, 0).Center with { Y = At(36, 0).Y });
         server.DropItemForTest(At(36, 0).Center, new ItemStack(ItemIds.RawMeat, 2));

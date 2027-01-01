@@ -80,6 +80,7 @@ public static partial class Models
             return ButterflyNetBody(Content.ContentPacks.Of(Content.ContentId.Wildlife).FirstTile + Entities.Butterflies.All.Length);
         if (Content.LateIds.IsWeapon(itemId)) return LateTool(itemId) is { } late ? [.. SeparateThin(late)] : null; // Content/Late
         if (PackTool(itemId, tempered) is { } packed) return packed; // Paket Tools: Schere, Schraubenschlüssel, Grunzstock
+        if (PoleShape(itemId) is { } pole) return pole; // Paket Modes: Fluchtstab
         if (CrowbarBody(itemId, tempered) is { } bar) return bar; // Brechstange (Models.Meadow.cs)
         if (WritingTool(itemId) is { } sieve) return sieve; // Paket Writing: Sieb
         if (Content.OreIds.PickMetal(itemId) is { } own) return OrePickTool(own); // Paket Ores (Content/Ores/Models.Ores.cs)

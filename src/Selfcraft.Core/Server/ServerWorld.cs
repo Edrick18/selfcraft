@@ -11,7 +11,7 @@ namespace Selfcraft.Core.Server;
 /// Die Welt auf dem Server. Fehlende Chunks werden auf Hintergrund-Threads geladen oder erzeugt
 /// und im Server-Takt eingefügt. Alle anderen Zugriffe laufen nur auf dem Server-Thread.
 /// </summary>
-internal sealed class ServerWorld : ChunkMap
+internal sealed partial class ServerWorld : ChunkMap
 {
     private readonly ConcurrentQueue<Chunk> _ready = new();
     private readonly ConcurrentQueue<ChunkPos> _busy = new(); // die Datei hielt ein anderes Programm fest
@@ -124,6 +124,9 @@ internal sealed class ServerWorld : ChunkMap
         _packed.Remove(chunk.Pos);
     }
 
+    /// <summary>Der Spieler sitzt im selben Programm: Er bekommt die Felder der Blöcke mit (<see cref="SharedBlocks"/>).</summary>
+    public bool Shares { get; init; }
+
     /// <summary>Gepackte Chunk-Daten, zwischengespeichert bis zur nächsten Änderung.</summary>
     public byte[] Packed(Chunk chunk)
     {
@@ -132,6 +135,7 @@ internal sealed class ServerWorld : ChunkMap
             data = chunk.Serialize();
             _packed[chunk.Pos] = data;
         }
+        if (Shares) chunk.Offer();
         return data;
     }
 
@@ -265,6 +269,7 @@ internal sealed class ServerWorld : ChunkMap
         {
             RemoveChunk(p);
             _packed.Remove(p);
+            SharedBlocks.Withdraw(p);
         }
         return remove.Count;
     }

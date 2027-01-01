@@ -18,7 +18,7 @@ namespace Selfcraft.Game;
 public partial class Probe
 {
     private const int WorldVisits = 6, Settled = 3;
-    private const string MeshPool = "Buffers.Spare";
+    private const string MeshPool = "MeshBuffers.Spare";
 
     private sealed record WorldHold(double Private, double Working, double Heap, double Committed, double Engine, double Video, double Objects, double Resources, int Threads, int Handles);
 
@@ -69,6 +69,22 @@ public partial class Probe
         await Show(s => s.SetPaused(true), s => s.SetPaused(false));
     }
 
+    /// <summary>
+    /// Was von der verlassenen Welt noch im Speicher steht. Eine Hintergrundaufgabe darf nach dem Hinausgehen noch zu Ende rechnen und hält die Welt solange fest;
+    /// danach muss sie frei sein.
+    /// </summary>
+    private async Task<string[]> StillHeld((string Name, WeakReference Ref)[] refs)
+    {
+        int waited = 0;
+        for (; waited < 20 && refs.Any(r => r.Ref.IsAlive); waited++)
+        {
+            await Seconds(1);
+            HoldNow();
+        }
+        if (waited > 0) Note($"  Die Welt war erst {waited} s später frei");
+        return [.. refs.Where(r => r.Ref.IsAlive).Select(r => r.Name)];
+    }
+
     private async Task WorldMemory()
     {
         string folder = Path.Combine(Main.SavesDirectory, "speicher");
@@ -91,15 +107,7 @@ public partial class Probe
             held.Add(now);
             if (round == Settled) _staticSizes = StaticSizes();
             Tell(round, now);
-            // Eine Hintergrundaufgabe darf nach dem Hinausgehen noch zu Ende rechnen und hält die Welt solange fest; danach muss sie frei sein
-            int waited = 0;
-            for (; waited < 20 && refs.Any(r => r.Ref.IsAlive); waited++)
-            {
-                await Seconds(1);
-                HoldNow();
-            }
-            if (waited > 0) Note($"  Die Welt war erst {waited} s später frei");
-            var alive = refs.Where(r => r.Ref.IsAlive).Select(r => r.Name).ToArray();
+            var alive = await StillHeld(refs);
             var lone = LoneNodes();
             if (lone.Count > 0) Fail($"Nach Besuch {round} Knoten ohne Eltern: {CountByType(lone)}");
             if (alive.Length == 0) continue;

@@ -35,7 +35,7 @@ public sealed partial class GameServer
         if (weapon is not null) WearSelected(s);
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), other.Position + new Vec3d(0, PlayerBody.Height / 2, 0));
         s.Vitals.Exert(Vitals.AttackSatiety);
-        HurtPlayer(other, strike.Damage, DamageCause.Player, s.Position, strike.Type, strike.Blow.Level);
+        HurtPlayer(other, strike.Damage, DamageCause.Player, s.Position, strike.Type, strike.Blow.Level, rival: s);
     }
 
     /// <summary>Pfeil, Bolzen, Speer, Schleuderstein oder Wurfgeschoss eines Mitspielers (nur bei PvP; Schneebälle: Content/Thrown).</summary>
@@ -52,6 +52,6 @@ public sealed partial class GameServer
             if (shot.Info.Line > 0 && shooter is { Dead: false }) ReturnHarpoon(at, e.Yaw, e.Item, shot);
             else if (_rng.NextDouble() >= shot.Info.BreakOnCreature && WearShot(e.Item, shooter) is { } back) SpawnDroppedItem(at - dir * 0.4, back, RandomToss(1.0), 0.5);
         }
-        if (damage > 0) HurtPlayer(target, damage, DamageCause.Player, target.Position - dir, shot.Type, shot.Info.Level, shot: true);
+        if (damage > 0) HurtPlayer(target, damage, DamageCause.Player, target.Position - dir, shot.Type, shot.Info.Level, shot: true, rival: _players.GetValueOrDefault(shot.Shooter));
     }
 }

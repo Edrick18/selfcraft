@@ -96,6 +96,23 @@ public sealed partial class MenuScene : Node3D
         BlockMaterials.SetHulls([]);
     }
 
+    /// <summary>
+    /// Gibt her, was der Start oder die letzte Welt hinterließ: die Vorräte des Netzbaus und einige hundert Megabyte Abfall, die .NET sonst behielte, bis
+    /// wieder viel Neues anfällt. Das hält alles kurz an, und jetzt sieht es niemand: Das Bild des Menüs ist noch dunkel und bewegt sich nicht.
+    /// </summary>
+    private void Sweep()
+    {
+        ulong from = Time.GetTicksUsec();
+        MeshData.DropSpare();
+        LightRegion.DropSpare();
+        MeshBuffers.DropSpare();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        SweepMilliseconds = (Time.GetTicksUsec() - from) / 1000.0;
+    }
+
+    /// <summary>Für den Probelauf: so lange dauerte das Aufräumen (<see cref="Sweep"/>).</summary>
+    public double SweepMilliseconds { get; private set; }
+
     /// <summary>Alle Flächen auf einmal, auf allen Kernen bis auf zwei; im Hintergrund.</summary>
     private void Mesh(MenuCamp camp)
     {
@@ -152,6 +169,7 @@ public sealed partial class MenuScene : Node3D
         MoveCamera();
         Live(delta);
         if (_waiting != 0 || _timber is not null || IsShown) return;
+        Sweep();
         IsShown = true;
         LoadSeconds = _time;
         Shown?.Invoke();

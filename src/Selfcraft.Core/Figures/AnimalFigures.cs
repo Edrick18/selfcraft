@@ -81,6 +81,9 @@ public static partial class AnimalFigures
         EntityKind.Fox => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Fox(variant, breed), // Content/Wildlife
         EntityKind.Raccoon => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Raccoon(variant, breed),
         EntityKind.Hyena => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Hyena(variant, breed),
+        EntityKind.Dog => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Dog(variant, breed), // Content/Animals/Pets
+        EntityKind.Cat => variant == Livestock.BabyFemale ? Of(kind, Livestock.Baby, breed) : Cat(variant, breed),
+        EntityKind.Mouse => Mouse(),
         EntityKind.Bogmaw => Bogmaw(), // die Monster der Gegenden (Entities/NewMonsters.cs)
         EntityKind.Duneplow => Duneplow(),
         EntityKind.Rimestilt => Rimestilt(),

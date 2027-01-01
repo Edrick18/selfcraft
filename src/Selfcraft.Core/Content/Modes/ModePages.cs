@@ -32,7 +32,7 @@ public static class ModePages
                 "Linksklick nimmt einen vollen Stapel, Rechtsklick ein Stück, Umschalt und Linksklick legt ihn gleich ins Inventar.",
                 "Was du in der Hand hältst und in die Liste klickst, verschwindet. Eine volle Tasche bleibt."),
             LexiconPart.Text("Tiere und Monster beachten dich nicht."),
-            LexiconPart.See("guide:zuschauen", "guide:mehrspieler", "guide:steuerung"),
+            LexiconPart.See("guide:bereiche", "guide:zuschauen", "guide:mehrspieler", "guide:steuerung"),
         ],
         []);
 
@@ -73,6 +73,59 @@ public static class ModePages
             LexiconPart.Text("Drei Kupferbarren übereinander geben einen Blitzableiter. Er muss das Höchste in seiner Säule sein, also nichts über ihm. Je höher er über der Umgebung steht, desto weiter fängt er Blitze ein, höchstens 40 Blöcke."),
             LexiconPart.Recipes(ModeBlocks.Rod),
             LexiconPart.Text("Mit der Welteinstellung „Blitze zünden“ kann ein Einschlag Holz, Laub und Gras anzünden. Der Regen löscht es meist bald; vor dem Ableiter ist nichts zu befürchten."),
+        ],
+        []);
+
+        yield return new LexiconPage("guide:bereiche", Lexicon.Start, "Bereiche bauen",
+        [
+            LexiconPart.Text("Mit dem Fluchtstab wählst du ganze Bereiche aus und füllst, ersetzt, kopierst oder verschiebst sie. Er liegt im Kreativinventar. Bauen dürfen damit alle im Kreativmodus und wer Serverrechte hat; fremdes Land bleibt geschützt."),
+            LexiconPart.Heading("Das Fenster"),
+            LexiconPart.Text("~toolmode~ öffnet mit dem Stab in der Hand das Fenster „Bauen“. Der Reiter dort bestimmt auch, was die Maustasten tun. Der Stab reicht 200 Blöcke weit."),
+            LexiconPart.Table(
+                "Reiter|~attack~|~use~|~sprint~ und Mausrad",
+                "Auswahl|erste Ecke|zweite Ecke|angeschaute Seite verschieben",
+                "Einfügen|Zwischenablage drehen|an der blassen Vorschau einfügen|höher oder tiefer",
+                "Kugel, Zylinder|–|bauen|Radius",
+                "Pinsel|andersherum|Gelände formen, gehalten weiter|Radius"),
+            LexiconPart.List(
+                "Mit ~sprint~ gilt für die Ecken das freie Feld vor dem Block statt des Blocks.",
+                "~pickblock~ macht den angeschauten Block zum Baustoff, mit ~sprint~ zu dem, der ersetzt wird.",
+                "Der Rahmen zeigt die Maße. Rot ist die erste Ecke, weiß die zweite.",
+                "Der Pinsel hebt an, senkt ab, glättet oder legt einen Stoff obenauf."),
+            LexiconPart.Heading("Kopieren und Vorlagen"),
+            LexiconPart.Text("Kisten behalten ihren Inhalt, Schilder ihre Schrift, gemeißelte Blöcke ihre Form. Türen, Betten und Maschinen drehen sich mit. Was in fremden, verschlossenen Kisten liegt, kommt nicht mit."),
+            LexiconPart.Text("Eine Vorlage ist eine Kopie unter einem Namen. Sie liegt auf deinem Rechner und lässt sich in jeder Welt laden."),
+            LexiconPart.Heading("Zurück"),
+            LexiconPart.Text("Die letzten 50 Schritte lassen sich im Fenster zurücknehmen und wiederholen, bis du die Welt verlässt. Das überschreibt auch, was andere inzwischen dort gebaut haben."),
+            LexiconPart.Heading("Grenzen"),
+            LexiconPart.List(
+                "Höchstens 256 Blöcke je Seite und 1 000 000 Blöcke im Ganzen.",
+                "Große Bereiche wachsen nach und nach; im Fenster steht, wie weit es ist, und du kannst abbrechen.",
+                "Grundgestein bleibt stehen. Beim Umbauen fällt nichts zu Boden."),
+            LexiconPart.Heading("Befehle"),
+            LexiconPart.Text("/bau allein zählt alle auf. Ohne Block gilt der in der Hand, ohne Richtung die Blickrichtung."),
+            LexiconPart.Table(
+                "Befehl|Wirkung",
+                "/bau 1, /bau 2|Ecken an deinen Füßen setzen",
+                "/bau füllen Granit|füllen; ebenso wände, hülle, leeren",
+                "/bau ersetzen Erde durch Granit|einen Block durch einen anderen ersetzen",
+                "/bau kopieren, /bau einfügen|an deinen Füßen einfügen",
+                "/bau drehen 180, /bau spiegeln ost|die Zwischenablage",
+                "/bau verschieben 5 ost|ebenso wiederholen und auswahl",
+                "/bau kugel 6 Granit hohl|ebenso zylinder mit Radius und Höhe",
+                "/bau speichern Turm|ebenso laden und löschen; vorlagen zählt sie auf",
+                "/bau zurück, /bau vor, /bau abbruch|Schritte"),
+            LexiconPart.See("guide:kreativ"),
+        ],
+        [PoleItems.Pole]);
+
+        yield return new LexiconPage("guide:schadensprotokoll", Lexicon.Start, "Schadensprotokoll",
+        [
+            LexiconPart.Text("Im offenen Chat (~chat~) steht neben dem Eingabefeld der Reiter „Schaden“. Strg und Tab wechselt ebenfalls. Er zeigt, was dich getroffen hat und was du getroffen hast, das Neueste unten."),
+            LexiconPart.List(
+                "Die Zahl ist der Schaden, der ankam. Dahinter steht, was Rüstung und Schild abgefangen haben.",
+                "Hunger, Kälte, Feuer und Atemnot zählen in einer Zeile weiter.",
+                "Mit dem Mausrad blätterst du zurück. Das Protokoll gilt, bis du die Welt verlässt."),
         ],
         []);
     }

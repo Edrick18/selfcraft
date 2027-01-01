@@ -119,6 +119,7 @@ internal sealed partial class AnimalRig
         _mood.Towards(Mood, passed);
         AnimalMotion.Set(_pose, _entry.Figure.Gait, _phase, own, time, seed, (float)_air, alert, Pain * (1 - 0.8f * bold), _wet, _turn);
         AnimalMotion.Moods(_pose, _entry.Figure.Gait, _mood, own, time, seed); // AnimalMotion.Moods.cs
+        Posturing(own, time, passed, seed); // Hund und Katze (content/Animals.Pets.cs)
         AnimalMotion.Strike(_pose, _entry.Figure.Gait, (float)AnimalMotion.Paced(_entry.Figure.Gait.Strike, Math.Min(_strike, 99), _lead), _side);
         AnimalMotion.Flinch(_pose, _entry.Figure.Gait, (float)Math.Min(_flinch, 99), _side);
         Enjoy(passed); // gestreichelt (Content/Animals)
@@ -249,5 +250,6 @@ internal sealed partial class AnimalRig
         foreach (var piece in _tack.Values) piece.Put("item_light", _light); // Sattelzeug (Content/Riding)
         _blanket?.Put("item_light", _light);
         LightGear(); // Halter und Bettrolle (Content/Animals)
+        LightPet(); // Halsband
     }
 }

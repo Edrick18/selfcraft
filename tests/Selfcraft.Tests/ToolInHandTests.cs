@@ -32,6 +32,11 @@ public static class ToolInHandTests
                 continue;
             }
             var parts = Models.Tool(item.Id);
+            if (item.Id == Selfcraft.Core.Content.Modes.PoleItems.Pole) // der Fluchtstab ist kein Werkzeug (er nutzt sich nicht ab), liegt aber wie eines in der Hand
+            {
+                Assert.True(parts is { Count: >= 3 } && Models.Item(item.Id).VertexCount == parts.Count * 24, $"{item.Name}: eigener Körper aus mehreren Teilen");
+                continue;
+            }
             if (Core.Content.ToolHeads.ToolOf(item.Id) != 0) // Werkzeugkopf: der Körper des Werkzeugs ohne Stiel
             {
                 Assert.True(parts is { Count: > 0 }, $"{item.Name}: Körper des Kopfes");

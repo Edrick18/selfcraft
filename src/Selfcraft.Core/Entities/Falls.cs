@@ -28,7 +28,9 @@ public static class Falls
         EntityKind.Deer when breed == Breeds.Moose => 0.65,
         EntityKind.Sheep or EntityKind.Deer or EntityKind.Wapiti => 0.5,
         EntityKind.Chicken => 0.75, // flattert
-        EntityKind.Crawler or EntityKind.Scurrier => 0,
+        EntityKind.Dog => 0.7,
+        EntityKind.Cat => 0.25, // sie landet auf den Pfoten
+        EntityKind.Crawler or EntityKind.Scurrier or EntityKind.Mouse => 0,
         _ when WaterCreatures.Is(kind) => 0, // sie schwimmen, hüpfen oder fliegen
         _ => 1,
     };

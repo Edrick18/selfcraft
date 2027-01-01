@@ -378,6 +378,7 @@ public partial class PlayerController : Node3D
         int sel = _client.Inventory.Selected;
         if (ModeKey(e)) return; // Kreativmodus (PlayerController.Modes.cs)
         if (_client.Spectator) { LookOnly(e); return; } // wer zuschaut, fasst nichts an
+        if (PoleKey(e)) return; // Fluchtstab (content/Modes.BuildTool.cs)
         if (KeyMap.Pressed(GameAction.PickBlock, e)) PickTarget(); // PlayerController.Bags.cs
         else if (KeyMap.Pressed(GameAction.NextSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? 0 : (sel + 1) % Inventory.HotbarSize); // von einem Taschenplatz zurück in die Leiste
         else if (KeyMap.Pressed(GameAction.PrevSlot, e)) _client.SelectSlot(sel >= Inventory.HotbarSize ? Inventory.HotbarSize - 1 : (sel + Inventory.HotbarSize - 1) % Inventory.HotbarSize);
@@ -466,6 +467,7 @@ public partial class PlayerController : Node3D
         if (!aboard) Footsteps(before, input.Sneak, input.Sprint && !input.Sneak);
         PlaceCamera(); // PlayerController.View.cs; vor dem Zielen: der Strahl geht von der Kamera aus
         ComputeAim();
+        AimPole(delta); // content/Modes.BuildTool.cs
         bool working = active && !OverUi && !_client.Spectator;
         using (TakeAim())
         {
@@ -975,8 +977,13 @@ public partial class PlayerController : Node3D
         && (e.Kind is Selfcraft.Core.Entities.EntityKind.Fish or Selfcraft.Core.Entities.EntityKind.Butterfly || Selfcraft.Core.Entities.Creatures.TryGet(e.Kind) is not null)
         && VoxelRaycast.Cast(_client.World, AimEye, AimLook, distance, Blows.Stops) is null;
 
-    private void UpdateTarget()
+    /// <summary>
+    /// Was unter dem Fadenkreuz liegt. Nach aufgebrachten Bienen schlägt man nur: Die rechte Taste (<paramref name="use"/>, oder sie ist gedrückt) geht
+    /// durch sie hindurch. Sonst ließe sich keine Tür öffnen und nichts bedienen, solange das Volk einem um den Kopf schwirrt.
+    /// </summary>
+    private void UpdateTarget(bool use = false)
     {
+        bool swarm = !use && !KeyMap.Held(GameAction.Use);
         bool floes = PicksIce(); // Eisschollen schwimmen im Wasser: anvisieren lassen sie sich nur, um Eis daraus zu holen
         bool hot = HoldsHot(); // PlayerController.Quench.cs
         bool away = OverUi || _client.Spectator; // der Zeiger liegt auf der Oberfläche oder man schaut nur zu: die Welt ist nicht gemeint
@@ -986,7 +993,7 @@ public partial class PlayerController : Node3D
         TargetCreature = null;
         _passed = null;
         // lange Waffen (Speer, Langschwert) reichen weiter, wie der Server es rechnet
-        if (!away && _client.PickCreature(AimEye, AimLook, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0), HuntsFish()) is { } c)
+        if (!away && _client.PickCreature(AimEye, AimLook, AttackReach + (ItemRegistry.Tool(_client.Inventory.SelectedStack.Id)?.ExtraReach ?? 0), HuntsFish(), swarm: swarm) is { } c)
         {
             // Loren stehen mitten im Block ihres Gleises: Da zählt, was der Blick wirklich zuerst trifft
             double blockDist = Target is not { } t ? double.MaxValue : _client.Wagons.ContainsKey(c.Id) ? t.Distance : (t.Block.Center - AimEye).Length - 0.5;
@@ -1172,6 +1179,7 @@ public partial class PlayerController : Node3D
     private void RightClick()
     {
         var held = _client.Inventory.SelectedStack;
+        if (TargetCreature is { } swarm && _client.Entities.TryGetValue(swarm, out var bees) && bees.Kind == Selfcraft.Core.Content.Thrown.ThrownKinds.BeeMob) UpdateTarget(use: true);
         if (_working) return; // mitten in der Arbeit an einem Stamm: erst loslassen, dann öffnet, setzt und bedient die Taste wieder etwas
         if (_passed is { } plant && BlockRegistry.Get(_client.World.GetBlock(plant.Block)).Interactable) (TargetCreature, Target) = (null, plant); // Beeren pflücken, auch wenn dahinter ein Tier steht
         if (RodTakesClick()) return; // Angel: auswerfen, einholen, anschlagen (HandleAngling)
@@ -1799,7 +1807,7 @@ public partial class PlayerController : Node3D
         if (!KeyMap.Held(GameAction.Attack)) _aloneHeld = false;
         if (KeyMap.Held(GameAction.Attack) && !_aloneHeld && Target is { } hit && !AimingAtAnvil(out _) && !(AimingAtWork(out _) && !shift)
             && !AimingAtChisel(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _)
-            && !HoldsPlumb && _playerAim < 0)
+            && !HoldsPlumb && !HoldsPole && _playerAim < 0)
         {
             var def = BlockRegistry.Get(_client.World.GetBlock(hit.Block));
             var breakTool = ItemRegistry.Tool(_client.Inventory.SelectedStack); // ein leeres Elektrowerkzeug ist wie die Hand

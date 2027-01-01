@@ -440,6 +440,7 @@ public partial class Hud : CanvasLayer
         };
         root.AddChild(_chatInput);
         BuildChatReading(root); // Hud.Chat.cs
+        BuildDamage(root); // Hud.Damage.cs
         root.Resized += PlaceChat;
         _air.VisibilityChanged += PlaceChat;
         _deathScreen.VisibilityChanged += PlaceChat;
@@ -461,6 +462,7 @@ public partial class Hud : CanvasLayer
         foreach (var (line, _) in _chatLines) line.CustomMinimumSize = new Vector2(_chatWide, 0);
         (_chatLog.OffsetLeft, _chatLog.OffsetRight, _chatLog.OffsetTop, _chatLog.OffsetBottom) = (ChatLeft, ChatLeft + _chatWide, under - 38, under - 38);
         (_newer.Position, _newer.Size) = (new Vector2(ChatLeft + ChatWidth - 212, _root.Size.Y + under - 28), new Vector2(200, 22)); // rechts im Eingabefeld
+        PlaceDamage(under); // Hud.Damage.cs
     }
 
     /// <summary>Etwas, das zur Anzeige gehört, aber selbst entscheidet, wann es da ist (Erznotiz): hinter alle Schleier.</summary>
@@ -771,6 +773,7 @@ public partial class Hud : CanvasLayer
         PlaceBoard(); // Fenstergröße, Anzeigedaten und die Leisten unten ändern sich jederzeit
         ShowFps();
         StepComfort(delta); // Hud.Comfort.cs
+        StepDamage(); // Hud.Damage.cs
         if (_keysShown != (KeyTexts.Version, Lang.Version)) ShowKeys();
         // Ein langer Verlauf reicht im kleinen Fenster bis an den Zettel zum Geologenhammer: Zeilen, die auf ihm lägen, bleiben so lange weg
         float free = _note is { Visible: true } ? _note.Position.Y + _note.Size.Y : 0;

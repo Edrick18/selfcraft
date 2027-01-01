@@ -23,7 +23,7 @@ public sealed partial class GameServer
     /// drinnen immer neue nach (<see cref="IsForgotten"/>).
     /// </summary>
     private const double CountDistance = 96;
-    private static bool IsLandAnimal(CreatureDef def) => def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind);
+    private static bool IsLandAnimal(CreatureDef def) => def.Category != CreatureCategory.Monster && !WaterCreatures.Is(def.Kind) && def.Kind != EntityKind.Mouse;
     private const double PlayerAttackReach = 4.0;
 
     /// <summary>Um so viel (Sekunden) darf ein Schlag früher ankommen, als der Schwung dauert: Die Meldungen sind verschieden lange unterwegs.</summary>
@@ -84,6 +84,7 @@ public sealed partial class GameServer
         if (b.Swing > 0) SwingOn(e, def, b);
         if (StandsAboard(e)) { b.Swing = 0; return; } // angebunden auf einem Boot (Content/Animals)
         if (RidingThink(e, def, b)) return; // auf dem Weg zum Köder in einer Falle (Content/Riding)
+        if (PetThink(e, def, b)) return; // Hund, Katze, Maus, und Vieh, das ein Hund treibt (Content/Animals/Pets)
         if (WaterCreatures.Is(def.Kind)) // Krebs, Frosch, Ente, Qualle … (GameServer.WaterCreatures.cs)
         {
             long from = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -204,7 +205,7 @@ public sealed partial class GameServer
         double dx = s.Position.X - e.Body.Position.X, dz = s.Position.Z - e.Body.Position.Z, dist = System.Math.Sqrt(dx * dx + dz * dz);
         if (dist > def.HalfWidth && -System.Math.Sin(e.Yaw) * dx - System.Math.Cos(e.Yaw) * dz < dist * StrikeCone) return;
         float damage = def.Damage * (b.Variant == Livestock.Female ? def.FemaleDamage : 1) * StrengthOf(def);
-        if (!HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, def.Attack, def.Level)) return;
+        if (!HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, def.Attack, def.Level, who: def.Name)) return;
         NoteBite(b, s); // GameServer.Pursuit.cs
         double push = Combat.Shove(damage);
         s.Conn.Send(new KnockbackMsg(dist > 0.01 ? new Vec3d(dx / dist * push, 4.5, dz / dist * push) : new Vec3d(0, 4.5, 0)));
@@ -349,7 +350,7 @@ public sealed partial class GameServer
             StrikeThrown(s, other); // Strohpuppe, Bienenvolk (Content/Thrown)
             return;
         }
-        if (e?.Def is not { } def || e.Brain is not { } b || e.Removed) return;
+        if (e?.Def is not { } def || e.Brain is not { } b || e.Removed || IsSpared(e)) return; // das eigene Haustier trifft niemand aus Versehen
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight, 0);
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
         var weapon = Items.ItemRegistry.Tool(s.Inventory.SelectedStack);
@@ -386,6 +387,7 @@ public sealed partial class GameServer
     /// </summary>
     private void HurtCreature(ServerEntity e, CreatureDef def, CreatureBrain b, PlayerSession s, float through, Vec3d push, bool bullet = false)
     {
+        if (IsSpared(e)) return; // Haustiere (Content/Animals/Pets)
         // Der schnellste Schwung dauert genauso lange: Kommt er wegen der Laufzeit etwas früher an, zählt er trotzdem
         if (!bullet && HurtClock - e.HurtAt < Combat.GraceSeconds - AttackSlack) return;
         if (through > Combat.GraceFrom) e.HurtAt = HurtClock;
@@ -394,6 +396,7 @@ public sealed partial class GameServer
         if (b.Sleep > 0 || b.Doze > 0) WakeCreature(e, b);
         b.Beast.HitAt = Clock;
         var center = e.Body.Position + new Vec3d(0, def.Height / 2, 0);
+        LogStruck(s, def.Name, through, e.Health); // Content/Modes
         e.Health -= through;
         TellHurt(e);
 
@@ -442,7 +445,7 @@ public sealed partial class GameServer
         }
         AlarmHerd(e, s);
 
-        if (e.Health > 0) return;
+        if (e.Health > 0) { NoteQuarry(e, s); return; } // seine Hunde setzen nach
         s.Record.Killed(e.Kind);
         CreatureDies(e, def);
         if (e.Kind == EntityKind.Scurrier) FrightenPack(e, s); // GameServer.Monsters.cs
@@ -459,11 +462,12 @@ public sealed partial class GameServer
         EmitDying(e, def);
         DropGear(e); // Pflug oder Karren hinter dem Zugtier (GameServer.Draft.Plow.cs)
         RidingDies(e); // Sattelzeug eines Reittiers (Content/Riding)
+        PetDies(e); // Halsband (Content/Animals/Pets)
         _entities.Remove(e);
         if (e.Harnessed) SpawnDroppedItem(center, new Items.ItemStack(Items.ItemIds.Halter, 1), RandomToss(2), 0.3); // das Halfter überlebt sein Tier
         // Tiere bleiben als Kadaver liegen (ausnehmen mit dem Messer), Monster zerfallen und lassen ihre Beute fallen: nur hier, wo ein
         // Spieler sie getötet hat, nicht im Tageslicht und nicht beim Verschwinden. Küken geben nichts (Vintage Story).
-        if (!drops || def.Kind == EntityKind.Chicken && e.Brain?.Variant == Chickens.Chick) { }
+        if (!drops || Pets.IsOurs(def.Kind) || def.Kind == EntityKind.Chicken && e.Brain?.Variant == Chickens.Chick) { }
         else if (!torn && Livestock.Of(def.Kind) is { } young && Livestock.IsYoung(e.Brain?.Variant ?? 0))
         {
             // Frischling und Lamm: kleine Ausbeute gleich am Boden (Vintage Story: eigener kleiner Kadaver, vorläufig)
@@ -546,7 +550,7 @@ public sealed partial class GameServer
             int animals = 0, wild = 0, monsters = 0, hunters = 0;
             foreach (var e in _entities.All)
             {
-                if (e.Def is null || WaterCreatures.Is(e.Kind) || HorizontalDistance(s.Position, e.Body.Position) > CountDistance) continue;
+                if (e.Def is null || WaterCreatures.Is(e.Kind) || Pets.IsOurs(e.Kind) || HorizontalDistance(s.Position, e.Body.Position) > CountDistance) continue;
                 if (e.Def.Category == CreatureCategory.Monster) monsters++;
                 else if (e.Brain is { Tame: false, Beast.Penned: true }) continue; // hinter seinem Zaun nimmt es keinem auf der Weide den Platz
                 else if (InstinctsForTest && IsWildHunter(e)) hunters++;
@@ -589,7 +593,10 @@ public sealed partial class GameServer
         var weights = Wildlife.Weights(fauna, _climate.MeanTemperature(x, z), _world.Generator.Rain(x, z, y - 1) / 255.0, y);
         if (onlyHunters) weights.RemoveAll(w => !BigHunter(w.Kind));
         else if (!HuntersFill(s)) weights.RemoveAll(w => BigHunter(w.Kind));
+        bool onlyPrey = !onlyHunters && Hunger.OnlyPrey(hunters, DefiantNear(s.Position), cap) && weights.Exists(w => Hunger.IsPrey(w.Kind, Livestock.Female));
+        if (onlyPrey) weights.RemoveAll(w => !Hunger.IsPrey(w.Kind, Livestock.Female));
         if (PickBreed(weights, zone, x, y, z) is not var (kind, breed)) return;
+        if (onlyPrey && !Hunger.IsPrey(kind, Livestock.Female, breed)) return; // ein Elch
         var members = Wildlife.HerdOf(kind, zone, _rng, breed);
         bool hunts = InstinctsForTest && BigHunter(kind);
         if (!GetsAway(x, y, z)) return; // GameServer.Straying.cs
@@ -611,6 +618,10 @@ public sealed partial class GameServer
         foreach (var e in SpawnHerd(kind, at, spot => StandsOnLand(spot, zone) && spot.ToBlockPos() is var feet && GetsAway(feet.X, feet.Y, feet.Z) && (!hunts || HunterMayAppear(kind, breed, spot)), members, breed))
             e.Brain!.Beast.Fed = Hunger.Gathers(kind, breed) ? 1 : WildHunger();
     }
+
+    /// <summary>Wilde Weidetiere um diese Stelle, die keine Beute sind (<see cref="Hunger.IsPrey"/>): Keiler, Bache, Auerochse, Elch, Waschbär.</summary>
+    private int DefiantNear(Vec3d at) => _entities.CountWhere(e => !e.Removed && e.Def is { Category: CreatureCategory.Passive } && e.Brain is { Tame: false } b && !WaterCreatures.Is(e.Kind)
+        && b.Beast.Penned != true && !Livestock.IsYoung(b.Variant) && !Hunger.IsPrey(e.Kind, b.Variant, e.Breed) && HorizontalDistance(at, e.Body.Position) <= CountDistance);
 
     /// <summary>Raubtier mit eigenen Plätzen (<see cref="Hunger.MostHunters"/>). Der kleine Fuchs jagt Hühner, zählt aber wie ein gewöhnliches Tier.</summary>
     private static bool BigHunter(EntityKind kind) => Hunger.Hunts(kind, Livestock.Male) && Creatures.Get(kind).Category == CreatureCategory.Predator;

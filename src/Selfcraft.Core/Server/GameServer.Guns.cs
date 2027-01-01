@@ -438,10 +438,10 @@ public sealed partial class GameServer
         SendToAll(new BulletHitsMsg([.. hits]));
         foreach (var (target, h) in shot)
         {
-            HurtPlayer(target, h.Damage, DamageCause.Player, target.Position - h.Dir, DamageType.Pierce, h.Level, shot: true, bullet: true);
+            HurtPlayer(target, h.Damage, DamageCause.Player, target.Position - h.Dir, DamageType.Pierce, h.Level, shot: true, bullet: true, rival: _players.GetValueOrDefault(h.Shooter));
         }
         foreach (var (e, h) in hurt)
-            if (e.Fish is not null) DropFish(CountFish(_players.GetValueOrDefault(h.Shooter), HurtFish(e, e.Body.Position - h.Dir, h.Damage)), e.Body.Position);
+            if (e.Fish is not null) DropFish(CountFish(_players.GetValueOrDefault(h.Shooter), HurtFish(e, e.Body.Position - h.Dir, h.Damage, _players.GetValueOrDefault(h.Shooter))), e.Body.Position);
             else if (_players.TryGetValue(h.Shooter, out var shooter) && e is { Removed: false, Def: { } def, Brain: { } brain })
                 HurtCreature(e, def, brain, shooter, h.Damage, h.Dir, bullet: true); // die Rüstung ist je Korn schon abgezogen
     }

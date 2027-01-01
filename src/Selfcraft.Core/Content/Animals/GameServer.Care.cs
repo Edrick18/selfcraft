@@ -95,7 +95,7 @@ public sealed partial class GameServer
 
     /// <summary>Zahm genug zum Streicheln: ab der ersten Generation, Küken, Frischlinge und Welpen immer, und jedes Reittier.</summary>
     private bool Pettable(ServerEntity e, CreatureBrain b) =>
-        MountOf(e) is not null || b.Generation >= Care.PetGeneration
+        MountOf(e) is not null || (Pets.Is(e.Kind) ? e.Care.Pet is { Owned: true } or { Trust: > 0.5 } : b.Generation >= Care.PetGeneration)
         || (e.Kind == EntityKind.Chicken ? b.Variant == Chickens.Chick : e.Kind is EntityKind.Pig or EntityKind.Wolf && Livestock.IsYoung(b.Variant)) && b.Beast.Penned == true;
 
     /// <summary>Rechtsklick mit leerer Hand auf ein Tier. <c>true</c>, wenn es sich streicheln ließ.</summary>
@@ -166,7 +166,8 @@ public sealed partial class GameServer
     /// </summary>
     private bool Collapses(ServerEntity e, CreatureDef def)
     {
-        if (e.Health > 0 || e.Brain is not { } b || MountOf(e) is not { } m) return false;
+        bool pet = IsSpared(e);
+        if (e.Health > 0 || e.Brain is not { } b || MountOf(e) is not { } m && !pet) return false;
         var c = e.Care;
         if (c.DownUntil > 0)
         {
@@ -178,11 +179,13 @@ public sealed partial class GameServer
         c.DownUntil = GameHours + Care.DownHours;
         c.FellAt = HurtClock;
         c.HealLeft = 0;
-        var owner = OwnerOf(m);
+        var mount = MountOf(e);
+        string owner = mount is not null ? OwnerOf(mount) : e.Care.Pet!.Owner, name = pet ? PetName(e, b, e.Care.Pet!) : "";
         foreach (var rider in _players.Values.Where(p => p.Mounted == e.Id).ToList()) Dismount(rider.Id);
         foreach (var s in _players.Values.Where(p => Low(p.Name) == owner || (p.Position - e.Body.Position).Length < 24))
-            s.Conn.Send(new ChatMsg(ChatKind.Reply, "Das Reittier ist zusammengebrochen. Verbinde es, sonst stirbt es binnen eines Tages."));
-        m.Caller = 0;
+            s.Conn.Send(new ChatMsg(ChatKind.Reply, pet ? $"{name} ist verletzt zusammengebrochen. Mit einem Verband kommt das Tier schneller auf die Beine." : "Das Reittier ist zusammengebrochen. Verbinde es, sonst stirbt es binnen eines Tages."));
+        if (mount is not null) mount.Caller = 0;
+        if (pet) Drop(e, e.Care.Pet!, null);
         (b.TargetPlayer, b.WanderTarget, b.FleeTime, b.FightTime, b.Stun, b.Swing) = (null, null, 0, 0, 0, 0);
         b.Fleeing = b.Provoked = false;
         ShowMarks(e);
@@ -197,7 +200,7 @@ public sealed partial class GameServer
             EmitSound(CreatureNoise.Cry(e.Kind, e.Brain!.Variant).Sound, e.Body.Position + new Vec3d(0, 1, 0), 0.7f, CreatureVoices.Own(e.Id));
             ShowMarks(e);
         }
-        else if (GameHours >= c.DownUntil)
+        else if (GameHours >= c.DownUntil && !RisesAlone(e, c)) // Haustiere stehen von selbst wieder auf
         {
             e.Health = 0;
             CreatureDies(e, def);
@@ -209,6 +212,7 @@ public sealed partial class GameServer
     {
         if (e.Care.DownUntil <= 0 && (!EnjoysPetting(e, b) || RiderOf(e.Id) is not null)) return false;
         if (e.Care.DownUntil > 0) b.Beast.FallTop = null;
+        if (e.Care.Pet is { } lying) ShowPet(e, b, lying);
         Move(e, b, 0, 0, 0);
         return true;
     }

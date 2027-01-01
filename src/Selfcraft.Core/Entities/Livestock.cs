@@ -102,6 +102,7 @@ public static class Livestock
             [FoodGroup.Vegetable], -19, 40,
             [new(ItemIds.RawMeat, 1)], MaleFightChance: 0, FemaleFightChance: 0),
         .. Content.NewAnimals.Stock,
+        .. Pets.Stock,
     ];
 
     /// <summary>
@@ -185,7 +186,7 @@ public static class Livestock
         Eats(kind, itemId) || itemId == ItemIds.DryGrass && kind is EntityKind.Sheep or EntityKind.Goat or EntityKind.Cattle;
 
     /// <summary>Kommt diese Art an den großen Futtertrog heran? Kleine Tiere nicht (Vintage Story: Huhn, Hase, Fuchs, Waschbär).</summary>
-    public static bool ReachesLargeTrough(EntityKind kind) => kind is not (EntityKind.Chicken or EntityKind.Hare or EntityKind.Fox or EntityKind.Raccoon);
+    public static bool ReachesLargeTrough(EntityKind kind) => kind is not (EntityKind.Chicken or EntityKind.Hare or EntityKind.Fox or EntityKind.Raccoon or EntityKind.Dog or EntityKind.Cat);
 
     /// <summary>Name nach Art und Variante, etwa „Keiler“, „Lamm“, „Rehbock“, „Hahn“.</summary>
     public static string Name(EntityKind kind, byte variant)
@@ -314,6 +315,9 @@ public static class Livestock
                 break;
             case var k when Content.NewAnimals.Is(k):
                 Content.NewAnimals.Herd(k, rng, list, breed);
+                break;
+            case EntityKind.Dog or EntityKind.Cat:
+                Add(rng.NextDouble() < 0.5 ? Female : Male, 1); // Streuner sind allein
                 break;
             default:
                 Add(0, 1);

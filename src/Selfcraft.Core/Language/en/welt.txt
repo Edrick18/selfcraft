@@ -3281,8 +3281,6 @@ Nur in alten Ruinen: Bruchstein, in den jemand Schädel gemauert hat
 # {0} MonthsText(info.CuttingMonths)
 nächster Steckling in {0}
 	next cutting in {0}
-oben
-	up
 # {0} Facings.Name(Facings.Of(id))
 Oben fehlt eine Holzrinne: im {0} neben dem Rad, einen Block höher als die Nabe
 	A wooden flume is missing at the top: to the {0} of the wheel, one block higher than the hub
@@ -4875,8 +4873,6 @@ Ungültige Klimakarte
 	Invalid climate map
 Unrat
 	Refuse
-unten
-	down
 unter einer Stunde
 	less than an hour
 Unterholz

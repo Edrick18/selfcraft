@@ -56,6 +56,12 @@ public partial class Hud
     /// <summary>Das Mausrad gehört dem Verlauf, solange der Chat offen ist, gleich wo der Zeiger steht: Die Maus ist da meist eingefangen.</summary>
     public override void _Input(InputEvent e)
     {
+        if (ChatOpen && MouseCapture.Accepts(e) && e is InputEventKey { CtrlPressed: true } && e.IsActionPressed("ui_focus_next")) // Strg und Tab
+        {
+            ChooseChatTab(!_damageTab); // Hud.Damage.cs
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (!ChatOpen || !MouseCapture.Accepts(e) || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return;
         ScrollChat(wheel.ButtonIndex == MouseButton.WheelUp ? WheelLines : -WheelLines);
         GetViewport().SetInputAsHandled();
@@ -63,7 +69,7 @@ public partial class Hud
 
     private void ScrollChat(int lines)
     {
-        if (_scrollback.Move(lines)) ShowChatWindow();
+        if ((DamageShown ? _damageScroll : _scrollback).Move(lines)) ShowChatWindow();
     }
 
     /// <summary>Nur der Ausschnitt steht in der Spalte; der Rest ist aufgehoben.</summary>
@@ -75,7 +81,8 @@ public partial class Hud
             bool shown = i >= from && i < to;
             if (_chatLines[i].Line.Visible != shown) _chatLines[i].Line.Visible = shown;
         }
-        int below = ChatOpen ? _scrollback.Below : 0;
+        int damage = ShowDamage(); // Hud.Damage.cs
+        int below = DamageShown ? damage : ChatOpen ? _scrollback.Below : 0;
         _newer.Visible = below > 0;
         if (below > 0) _newer.Text = Lang.Say(below == 1 ? "eine neuere Zeile" : $"{below} neuere Zeilen");
     }
@@ -85,6 +92,7 @@ public partial class Hud
     {
         _typed.Leave();
         _scrollback.ToEnd();
+        _damageScroll.ToEnd();
         ShowChatWindow();
     }
 }

@@ -24,7 +24,7 @@ namespace Selfcraft.Game
         public SignpostWindow? SignpostWindow => _signpostWindow;
         public SignpostLabels? SignpostView => _signpostLabels;
 
-        private bool WritingOpen => _bookWindow?.IsOpen == true || _signpostWindow?.IsOpen == true;
+        private bool WritingOpen => _bookWindow?.IsOpen == true || _signpostWindow?.IsOpen == true || _petName?.IsOpen == true;
 
         private bool WritingCovered
         {
@@ -32,6 +32,7 @@ namespace Selfcraft.Game
             {
                 if (_bookWindow is not null) _bookWindow.Covered = value;
                 if (_signpostWindow is not null) _signpostWindow.Covered = value;
+                if (_petName is not null) _petName.Covered = value; // Animals.Pets.cs
             }
         }
 
@@ -39,6 +40,7 @@ namespace Selfcraft.Game
         {
             _bookWindow?.Close();
             _signpostWindow?.Close();
+            _petName?.Close();
         }
 
         /// <summary>Darf jetzt ein Schreibfenster aufgehen (nichts anderes ist offen)?</summary>

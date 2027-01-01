@@ -201,6 +201,7 @@ public static class WorldRules
         new("tierschwimmen", RuleGroup.Creatures, "Tiere schwimmen", "Wie schnell Tiere im Wasser vorankommen.",
             [new("sehr langsam", 0.25), new("langsam", 0.5), new("gemächlich", 0.75), new("gewöhnlich", 1), new("flink", 1.5)],
             w => w.CreatureSwimSpeed, (w, v) => w.CreatureSwimSpeed = (float)v),
+        Switch("maeuse", RuleGroup.Creatures, "Mäuse", "Nachts knabbern Mäuse an offen gelagertem Getreide; Katzen und Fallen helfen.", w => w.Mice, (w, on) => w.Mice = on),
 
         // Land und Bodenschätze
         new("startklima", RuleGroup.Land, "Klima am Start", "In welcher Gegend der Welt du aufwachst.",

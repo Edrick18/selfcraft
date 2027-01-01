@@ -90,7 +90,7 @@ public static class FarMesher
     public static (MeshData Opaque, MeshData Liquid) Build(FarTile tile, bool[]? real = null, ushort[]? today = null, int sides = AllSides)
     {
         var s = _own ??= new Scratch();
-        var (opaque, liquid) = (MeshData.Rent(), MeshData.Rent());
+        var (opaque, liquid) = (MeshData.Rent(), MeshData.Rent(liquid: true));
         Survey(tile, s, today);
         if (!Hide(tile.Key, s, real)) return (opaque, liquid);
         Array.Clear(s.Green);

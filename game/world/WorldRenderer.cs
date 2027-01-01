@@ -339,12 +339,13 @@ public partial class WorldRenderer : Node3D
         System.Threading.Interlocked.Increment(ref _jobs);
         Task.Run(() =>
         {
-            var buffers = Buffers.Rent();
+            MeshBuffers? buffers = null;
             try
             {
                 var region = ChunkMesher.Region(set, pos);
                 run.Copied = true;
                 var r = ChunkMesher.Build(pos, region, set, stage);
+                buffers = MeshBuffers.Rent(); // erst jetzt: Der Bau der Flächen braucht sie nicht
                 buffers.Parts.Sort(r.Opaque, firm, stage == ChunkMesher.StageNear); // einfache Netze stehen weiter weg, als Gras Schatten wirft
                 var (mesh, thin, tufts) = Upload(buffers, r, stuff);
                 if (r.Light is null) region.Recycle(); // ohne sichtbare Fläche hat niemand den Ausschnitt behalten
@@ -359,7 +360,7 @@ public partial class WorldRenderer : Node3D
             }
             finally
             {
-                buffers.Return();
+                buffers?.Return();
                 System.Threading.Interlocked.Decrement(ref _jobs);
             }
         });

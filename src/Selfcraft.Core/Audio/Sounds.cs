@@ -119,6 +119,7 @@ public enum Sound : ushort
     SeedRun = 1090, ReaperCut, WinchRattle, LoopThresher, // Feldmaschinen: säen, mähen, die Winde zieht, die Dreschmaschine läuft (Synth.Fields.cs)
     BlackBearHuff = 1660, PolarBearRoar, PandaBark, SunBearRoar, BlackBearGrunt, PolarBearChuff, PandaBleat, SunBearHum, // Paket Herdbook: so drohen und rufen die Bärenarten (Content/Herdbook/BearVoices.cs)
     StunZap = 1180, // Elektroschlagstock (Content/Late)
+    DogBark = 1620, DogGrowl, DogWhine, CatMeow, CatPurr, CatHiss, PetWhistle, // Haustiere und die Hundepfeife (Content/Animals/Pets/Synth.Pets.cs)
     PuddleStir = 1120, PuddleBoil, ConverterRoar, SteelPour, // Puddelofen und Konverter (Content/Steel/Synth.Steel.cs)
 }
 
@@ -313,6 +314,7 @@ public static partial class Sounds
         >= Sound.LoopTap and <= Sound.ClockChime => Synth.HouseInfo(s),
         >= Sound.SeedRun and <= Sound.LoopThresher => Synth.FieldInfo(s),
         Sound.LoopHail => new(1, 16, true),
+        >= Sound.DogBark and <= Sound.PetWhistle => Synth.PetInfo(s),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
     };
@@ -488,7 +490,7 @@ public static partial class Sounds
         EntityKind.Whale => Sound.CallWhale,
         EntityKind.Gull => Sound.CallGull,
         EntityKind.Heron => Sound.CallHeron,
-        _ => Sound.None, // auch Krebse und Quallen, Schildkröte, Rochen, Krake, Hai und Schmetterling
+        _ => Sound.None, // auch Hund, Katze und Maus (sie melden sich nur aus einem Grund, GameServer.Pets.cs), Krebse und Quallen, Schildkröte, Rochen, Krake, Hai und Schmetterling
     };
 
     /// <summary>Tonhöhe der Stimme: Jungtiere rufen höher, der Stier brummt tiefer als die Kuh.</summary>

@@ -166,6 +166,53 @@ public static class BeastStockTests
     public static void PreySurvivesInIcyLand() => Compare(StartingClimate.Icy, 99, 100, 101, 102, 103);
 
     /// <summary>
+    /// Keiler, Bachen und Auerochsen reißt und vertreibt kein Rudel. Kämen sie neben ihm nach wie sonst, nähmen sie der Beute mit jedem Tag mehr Plätze weg:
+    /// im kühlen Land sank sie in fünf Tagen von 12 auf 10 Tiere, ohne Raubtiere blieb sie bei 12 (<see cref="Hunger.OnlyPrey"/>).
+    /// </summary>
+    [Test]
+    public static void BesideAPackOnlyPreyFillsTheGaps()
+    {
+        string dir = MechanicsTests.TempDir();
+        try
+        {
+            using var server = new GameServer(new ServerOptions
+            {
+                WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 6, Admins = ["Anna"], SpawnCreatures = true,
+                Settings = new WorldSettings { CreatureHostility = CreatureHostility.Off, HungerSpeed = 0 },
+            });
+            server.KeepPredatorsAwayForTest = true;
+            server.Start();
+            using var a = GameClient.Connect("127.0.0.1", server.Port, "Anna", TimeSpan.FromSeconds(10));
+            var feet = a.StartPosition.ToBlockPos();
+            Assert.Eventually(() => new[] { -64, 0, 64 }.All(dx => new[] { -64, 0, 64 }.All(dz => a.World.HasChunk(feet.Offset(dx, 0, dz).Chunk))), () => a.Poll(_ => { }), "Land ringsum", 60000);
+            int Filled(bool pack)
+            {
+                int defiant = 0;
+                for (int round = 0; round < (pack ? 12 : 90) && (pack || defiant == 0); round++) // ohne Raubtier genügt der erste, der kommt
+                {
+                    server.RemoveCreaturesNearForTest(a.StartPosition, 400);
+                    var own = Enumerable.Range(0, 4).Select(i => server.SpawnAnimalForTest(EntityKind.Cattle, Livestock.Female, a.StartPosition + new Vec3d(4 + i, 1, 4))).ToHashSet();
+                    server.KeepPredatorsAwayForTest = !pack;
+                    if (pack) server.SpawnAnimalForTest(EntityKind.Wolf, Livestock.Male, a.StartPosition + new Vec3d(-20, 1, 0));
+                    server.SpawnAnimalsForTest(300);
+                    var c = server.CensusForTest();
+                    Assert.True(c.Grazers > own.Count + 4, $"das Land füllt sich ({c.Grazers})");
+                    defiant += new[] { EntityKind.Pig, EntityKind.Cattle }.SelectMany(k => server.AnimalsOfKindForTest(k)).Count(id => !own.Contains(id) && server.AnimalForTest(id) is { } it && Livestock.IsAdult(it.Variant));
+                }
+                return defiant;
+            }
+            (int alone, int beside) = (0, 0);
+            server.HoldForTest(() => (alone, beside) = (Filled(false), Filled(true)));
+            Console.WriteLine($"  Neben vier Auerochsen kommen {alone} Wehrhafte nach, mit einem Wolf in zwölf Anläufen {beside}");
+            Assert.True(alone > 0 && beside == 0, $"ohne Raubtier {alone}, mit Raubtier {beside}");
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { /* der Server hält vielleicht noch eine Datei */ }
+        }
+    }
+
+    /// <summary>
     /// Pendelt sich der Bestand ein, oder wächst er immer weiter? Eine lange Messung, nur auf Wunsch: Die Umgebungsvariable <c>SELFCRAFT_BESTAND</c> nennt
     /// die Spieltage. Gezählt wird im ganzen geladenen Land. Eine Welt läuft zum Vergleich auch ohne Raubtiere.
     /// </summary>

@@ -27,6 +27,9 @@ public partial class Main : Node
     /// <summary>Ordner der Karten, je Welt einer. Der Probelauf hat auch dafür einen eigenen.</summary>
     public static string MapsDirectory => _savesOverride is { } saves ? Path.Combine(Path.GetDirectoryName(saves)!, "maps") : ProjectSettings.GlobalizePath("user://maps");
 
+    /// <summary>Ordner der Bauvorlagen, gemeinsam für alle Welten. Der Probelauf hat auch dafür einen eigenen.</summary>
+    public static string TemplatesDirectory => _savesOverride is { } saves ? Path.Combine(Path.GetDirectoryName(saves)!, "templates") : ProjectSettings.GlobalizePath("user://templates");
+
     /// <summary>Wer die Portfreigabe im Router anlegt. Der Probelauf setzt eine Attrappe: Er fasst nie einen echten Router an.</summary>
     public static Func<IRouter> Router { get; private set; } = () => new UpnpRouter();
 
@@ -96,6 +99,7 @@ public partial class Main : Node
         Directory.CreateDirectory(SavesDirectory);
         OptionApply.Step(GetWindow(), double.PositiveInfinity); // vor dem ersten Bild
         ShowMenu(null);
+        PipelineCache.Trim(ProjectSettings.GlobalizePath("user://vulkan"));
     }
 
     /// <summary>Vollbild und Bildschirmfoto gelten überall, auch im Hauptmenü; ein Fenster, das auf eine Taste wartet, kommt vorher dran.</summary>

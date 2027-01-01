@@ -271,7 +271,7 @@ namespace Selfcraft.Core.Server
             if (PlayerById(player) is not { Dead: false } s) return;
             var held = s.Inventory.SelectedStack;
             if (!HandIds.IsBeamItem(held.Id) || !InReach(s, end.Block)) return;
-            if (KeptOffClaims(s, end.Block, () => SetBeam(player, end))) return; // Content/Protection
+            if (!MayTouch(s, end.Block, ClaimRight.All, locks: false)) return; // Content/Protection
             if (!BeamHolds(end))
             {
                 Reply(s, "Hier hält ein Balken nicht.");
@@ -353,7 +353,8 @@ namespace Selfcraft.Core.Server
         internal void PryBeam(int player, int id)
         {
             if (PlayerById(player) is not { Dead: false } s || _world.Beams.Get(id) is not { } beam || !Crowbars.Is(s.Inventory.SelectedStack.Id)) return;
-            if (beam.Distance(s.Position + new Vec3d(0, 1.6, 0)) > 7 || KeptOffClaims(s, beam.A.Block, () => PryBeam(player, id))) return;
+            if (beam.Distance(s.Position + new Vec3d(0, 1.6, 0)) > 7) return;
+            if (!MayTouch(s, beam.A.Block, ClaimRight.All, locks: false) || !MayTouch(s, beam.B.Block, ClaimRight.All, locks: false)) return;
             RemoveBeam(beam);
             EmitSound(Sound.BreakWood, beam.A.At + (beam.B.At - beam.A.At) * 0.5, 0.8f, 1.15f);
             if (!Creative(s)) GiveOrDrop(s, BeamStack(beam), s.Position, send: false);

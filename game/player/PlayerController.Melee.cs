@@ -63,6 +63,7 @@ public partial class PlayerController
             Swish();
         }
         if (strikes && _playerAim >= 0) { StrikePlayer(blow.Reach, blow.Seconds); return; } // content/Protection.cs
+        if (strikes) StrikePastPets(); // content/Animals.Pets.cs
         if (!strikes || !aims || TargetCreature is not { } id || !_client.Entities.TryGetValue(id, out var e) || Creatures.TryGet(e.Kind) is not { } def) return;
         if (Melee.Gap(_body.Position, _body.Eye.Y, e.Position, def.HalfWidth, def.Height) > blow.Reach) return; // ins Leere
         _attackTimer = Math.Max(_attackTimer, blow.Seconds); // so lange nimmt auch der Server nichts anderes an

@@ -266,7 +266,11 @@ public sealed partial class GameServer
         var standing = new List<ShroomFruit>();
         foreach (var fruit in fruits)
         {
-            if (!Stands(m, fruit) && !ShowFruit(m, fruit)) continue;
+            if (!Stands(m, fruit))
+            {
+                MakeRoom(m, fruit);
+                if (!ShowFruit(m, fruit)) continue;
+            }
             standing.Add(fruit);
             _shroomOf[fruit.Pos] = m;
         }
@@ -314,11 +318,34 @@ public sealed partial class GameServer
     private bool ShowFruit(Mycelium m, ShroomFruit fruit)
     {
         if (m.Host is MyceliumHost.LaidLog or MyceliumHost.StrawBed or MyceliumHost.Box) return ShowFarmFruit(m, fruit);
-        if (!GivesWay(_world.GetBlock(fruit.Pos))) return false;
-        var (dx, dz) = Facings.Dir(fruit.Side);
-        if (m.Host == MyceliumHost.Trunk ? !IsShroomTrunk(fruit.Pos.Offset(dx, 0, dz)) : !Mushrooms.Feeds(_world.GetBlock(fruit.Pos.Offset(0, -1, 0)))) return false;
+        if (!GivesWay(_world.GetBlock(fruit.Pos)) || !FindsHold(m, fruit)) return false;
         SetMushroom(fruit.Pos, (ushort)(m.Kind + fruit.Side));
         return true;
+    }
+
+    /// <summary>Hat ein wilder Pilz hier seinen Stamm oder seinen Boden?</summary>
+    private bool FindsHold(Mycelium m, ShroomFruit fruit)
+    {
+        var (dx, dz) = Facings.Dir(fruit.Side);
+        return m.Host == MyceliumHost.Trunk ? IsShroomTrunk(fruit.Pos.Offset(dx, 0, dz)) : Mushrooms.Feeds(_world.GetBlock(fruit.Pos.Offset(0, -1, 0)));
+    }
+
+    /// <summary>
+    /// Meinen zwei unberührte Stellen denselben Platz, bekommt ihn die, die auch bei der Erzeugung zuerst kommt (<see cref="TerrainGenerator.ShroomQuarters"/>), gleich welche der Server
+    /// zuerst ansieht: Ihr weicht der Pilz der anderen. Sonst stünde dort nach dem Laden plötzlich eine andere Art.
+    /// </summary>
+    private void MakeRoom(Mycelium m, ShroomFruit fruit)
+    {
+        if (m.Touched || !_shroomOf.TryGetValue(fruit.Pos, out var other) || other == m || other.Touched || other.Dead || !ComesBefore(m, other) || !FindsHold(m, fruit)) return;
+        foreach (var theirs in other.Fruits.Where(f => f.Pos == fruit.Pos && _world.GetBlock(f.Pos) == other.Kind + f.Side).ToArray()) TakeAway(other, theirs);
+        if (!_shroomOf.ContainsKey(fruit.Pos)) other.Fruits = [.. other.Fruits.Where(f => f.Pos != fruit.Pos)];
+    }
+
+    private bool ComesBefore(Mycelium m, Mycelium other)
+    {
+        static (int, int, int) Turn(Mycelium m) => (m.Pos.Z >> 5, m.Pos.X >> 5, TerrainGenerator.ShroomQuarter(m.Pos));
+        int order = Turn(m).CompareTo(Turn(other));
+        return order != 0 ? order < 0 : _world.Generator.MyceliaIn(m.Pos.X >> 5, m.Pos.Z >> 5, TerrainGenerator.ShroomQuarter(m.Pos)).First(w => w.Pos == m.Pos || w.Pos == other.Pos).Pos == m.Pos;
     }
 
     /// <summary>Ein Pilz vergeht.</summary>
@@ -490,11 +517,13 @@ public sealed partial class GameServer
         return found;
     }
 
-    /// <summary>Für Tests und den Probelauf: alle Stellen sofort ansehen, statt auf ihren Takt zu warten.</summary>
-    public void TendMyceliaForTest() => RunOnTick(() =>
+    /// <summary>Für Tests und den Probelauf: alle Stellen sofort ansehen, statt auf ihren Takt zu warten; <paramref name="backwards"/>: in der umgekehrten Reihenfolge.</summary>
+    public void TendMyceliaForTest(bool backwards = false) => RunOnTick(() =>
     {
         while (_myceliumWakes.TryDequeue(out var column)) WakeMycelia(column);
-        foreach (var m in _myceliumAt.Values.ToArray()) TendMycelium(m);
+        var all = _myceliumAt.Values.OrderBy(m => (m.Pos.Z, m.Pos.X, m.Pos.Y)).ToList();
+        if (backwards) all.Reverse();
+        foreach (var m in all) TendMycelium(m);
     });
 
     /// <summary>Für Tests: so viele Stellen stehen im Spielstand.</summary>

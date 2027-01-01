@@ -244,7 +244,7 @@ public static class LetteringTests
         foreach (var font in Fonts)
         foreach (var glyph in font.Glyphs.Skip(1))
         {
-            if (glyph.Char == ' ') continue;
+            if (glyph.Char is ' ' or '\u00a0') continue; // beide Leerzeichen sind leer
             int ink = 0;
             for (double y = -248.3; y < 1000; y += 11.7)
             {

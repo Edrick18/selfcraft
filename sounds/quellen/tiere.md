@@ -38,6 +38,9 @@ Die Spalte „zu hören“ sagt, was wirklich aufgenommen wurde, wo es nicht das
 | ChickenHurt | 4 | 232495, 316920, 349177 |  |
 | CombCut | 3 | 148972, 234237 | Fleisch wird gerissen und gekaut, nasses Schmatzen |
 | Cough | 6 | 155905, 272029, 319363, 341086, 391284 |  |
+| DogBark | 5 | wie CallWolf_4 | bellender Hund; nur zwei verschiedene Beller, verschieden gereiht und im Tempo leicht verschoben |
+| DogGrowl | 3 | wie WolfGrowl_0, 2 und 3 | knurrende Hunde, gekürzt |
+| DogWhine | 3 | wie WolfHurt | winselnde Hunde |
 | Drink | 4 | 418853 |  |
 | Eat | 6 | 364924, 379343, 389655, 411170 |  |
 | FrogPlop | 4 | 164595, 391948, 398038, 398039 |  |

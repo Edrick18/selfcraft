@@ -121,6 +121,7 @@ public sealed partial class GameServer
         if ((e.Body.Position - s.Position).Length > PlayerAttackReach + 1) return;
         if (!WithHim(s, e) && !MayHandle(s, e.Body.Position, Content.ClaimRight.Use)) return; // Tiere auf fremdem Land führt niemand weg
         if (b.Sleep > 0) { RopeCreature(s, e, def, b); return; } // Betäubungsgewehr: ans Seil nehmen
+        if (Pets.IsOurs(def.Kind)) { UsePet(s, e, def, b, shift); return; } // Hund und Katze (Content/Animals/Pets)
         if (UseHalter(s, e, def, b, shift)) return; // Halfter anlegen, führen, abnehmen (GameServer.Draft.cs)
         if (s.Inventory.SelectedStack.IsEmpty) Pet(e, def, b); // streicheln (Content/Animals), dabei sieht man es sich an
         if (Livestock.Of(def.Kind) is { } stock)
@@ -309,6 +310,7 @@ public sealed partial class GameServer
     private Vec3d? TickHusbandry(ServerEntity e, CreatureDef def, CreatureBrain b)
     {
         TickCare(e, def, b); // Wunden, Geweih (Content/Animals)
+        if (Pets.IsOurs(def.Kind)) { if (!e.Removed) TickPetLife(e, def, b); return null; } // Content/Animals/Pets
         double now = GameHours;
         double daysPerTick = Dt * _calendar.DaysPerSecond * _worked;
 
@@ -602,7 +604,7 @@ public sealed partial class GameServer
 
     /// <summary>Zahme und eingesperrte Tiere sowie Kadaver und Knochen (animals.json). Freie wilde Tiere erscheinen immer neu.</summary>
     private List<SavedAnimal> SaveAnimals() => _entities.All
-        .Where(e => !e.Removed && (e is { Def: not null, Brain: { Tame: true } or { Beast.Penned: true } } || Remains.Is(e.Kind) || e.Kind is EntityKind.Cart or EntityKind.Boat || e.Wagon is not null))
+        .Where(e => !e.Removed && e.Kind != EntityKind.Mouse && (e is { Def: not null, Brain: { Tame: true } or { Beast.Penned: true } } || Remains.Is(e.Kind) || e.Kind is EntityKind.Cart or EntityKind.Boat || e.Wagon is not null))
         .Select(e => new SavedAnimal
         {
             Kind = (byte)e.Kind, X = e.Body.Position.X, Y = e.Body.Position.Y, Z = e.Body.Position.Z, Yaw = e.Yaw,

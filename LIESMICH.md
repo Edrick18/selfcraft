@@ -1047,6 +1047,17 @@ yield return new LexiconPage("guide:kurz", Craft, "Titel",
 - **Miteinander:** `P` halten zeigt die Spieler mit Rolle, gemeinsamen Gruppen und Ping, `J` halten das Rad der neun Gesten (auch `/geste <Name>`). `/pm <Spieler> <Text>` schreibt privat, `/r <Text>` antwortet. Marker lassen sich aus ihrem Fenster auf der Karte an Spieler oder Gruppen schicken oder dauerhaft mit einer Gruppe teilen.
 - **Eigener Server:** im fertigen Paket `Server\Server starten.cmd`, aus dem Quelltext `.\start.ps1 -Server`. Beim ersten Start entsteht `serverconfig.json` (Name, Startzahl, Anschluss, größte Sichtweite, Spielerzahl, Vorlage und alle Regeln der Welt mit Erklärung; `Password` setzt ein Passwort zum Beitreten, für das Internet braucht es eine Portfreigabe im Router). Befehle in der Konsole: `list`, `save`, `status`, `stop` und alle Chat-Befehle ohne Schrägstrich (etwa `zeit 12`).
 
+## Bereiche bauen
+
+Im Kreativmodus oder mit Serverrechten, nach dem Vorbild der Weltbearbeitung in Vintage Story; im Lexikon steht es unter „Bereiche bauen“.
+
+- **Fluchtstab** (nur im Kreativinventar): Linksklick und Rechtsklick setzen die Ecken, der Rahmen zeigt die Maße, Strg und Mausrad verschiebt die angeschaute Seite. Weitere Einstellungen: Einfügen mit blasser Vorschau, Kugel, Zylinder, Geländepinsel. `F` öffnet das Fenster „Bauen“.
+- **Fenster und Befehle** (`/bau` oder `/we`): füllen, ersetzen, leeren, Wände, Hülle, kopieren, ausschneiden, einfügen, drehen, spiegeln, verschieben, wiederholen, 50 Schritte zurück und vor.
+- **Vorlagen** liegen im Ordner `templates` neben den Spielständen (Endung `.scbau`) und gelten für alle Welten. Inhalte von Kisten, Schriften, gemeißelte Formen und mehrteilige Blöcke kommen mit.
+- **Grenzen:** 256 Blöcke je Seite, 1 000 000 im Ganzen (`BuildRules`, vorläufig). Der Server prüft Recht, Land und Größe und verteilt die Arbeit auf viele Takte.
+
+**Schadensprotokoll:** Der Chat hat zwei Reiter, „Allgemein“ und „Schaden“ (Klick oder Strg und Tab). Der zweite zeigt erlittenen und ausgeteilten Schaden nach Abzug der Rüstung.
+
 ## Jagd: Bögen, Armbrüste und Speere
 
 Jagen geht aus der Ferne. Mit dem Bogen: rechte Maustaste halten, zielen, loslassen. Beim Spannen sind beide Hände zu sehen, die Sehne läuft als V zur Zughand, und der Blick wird etwas enger. Der Balken unter dem Fadenkreuz zeigt, wie weit gespannt ist; je voller, desto schneller fliegt der Pfeil. Das Fadenkreuz geht beim Zielen in gut einer halben Sekunde zusammen, und der Schuss geht irgendwo dazwischen hin. Es bleibt blass, bis die Waffe schießen kann (beim Bogen nach zwei Dritteln der Spannzeit); vorher losgelassen, fliegt nichts. Wer geht oder rennt, trifft schlechter, und wer lange gespannt hält, wackelt ein wenig. Pfeile fliegen durch Gras und Farn hindurch.

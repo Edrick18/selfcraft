@@ -27,8 +27,6 @@ Eine Fackel zündet immer.
 	A torch always works.
 Ohne Brennstoff geht nichts.
 	Nothing happens without fuel.
-Das Fenster
-	The window
 Rechtsklick öffnet die Feuerstelle: „Brennstoff“, „Garen“, „Fertig“ und vier Felder „Im Gefäß“.
 	Right-click opens the campfire: “Fuel”, “Cook”, “Done” and four “In the pot” slots.
 Ins Feld „Garen“ passt ein ganzer Stapel. Er gart von selbst Stück für Stück, das Fertige sammelt sich im Feld „Fertig“. Wird das Feuer doppelt so heiß wie nötig, geht es doppelt so schnell.

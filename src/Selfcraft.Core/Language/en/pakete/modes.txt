@@ -1,3 +1,35 @@
+/bau 1, /bau 2|Ecken an deinen Füßen setzen
+	/we 1, /we 2|set corners at your feet
+/bau allein zählt alle auf. Ohne Block gilt der in der Hand, ohne Richtung die Blickrichtung.
+	/we alone lists them all. Without a block the one in your hand counts, without a direction the one you look in.
+/bau anheben|absenken|glätten|bedecken <Radius> [Stärke] [Block]
+	/we raise|lower|smooth|cover <radius> [strength] [block]
+/bau drehen 180, /bau spiegeln ost|die Zwischenablage
+	/we rotate 180, /we mirror east|the clipboard
+/bau ersetzen Erde durch Granit|einen Block durch einen anderen ersetzen
+	/we replace dirt with granite|replace one block with another
+/bau füllen Granit|füllen; ebenso wände, hülle, leeren
+	/we fill granite|fill; likewise walls, hull, empty
+/bau füllen [Block], ersetzen <Block> durch <Block>, leeren, wände [Block], hülle [Block]
+	/we fill [block], replace <block> with <block>, empty, walls [block], hull [block]
+/bau kopieren, /bau einfügen|an deinen Füßen einfügen
+	/we copy, /we paste|paste at your feet
+/bau kopieren, ausschneiden, einfügen, drehen [90|180|270], spiegeln [nord|ost]
+	/we copy, cut, paste, rotate [90|180|270], mirror [north|east]
+/bau kugel 6 Granit hohl|ebenso zylinder mit Radius und Höhe
+	/we ball 6 granite hollow|likewise cylinder with radius and height
+/bau kugel <Radius> [Block] [hohl], zylinder <Radius> <Höhe> [Block] [hohl]
+	/we ball <radius> [block] [hollow], cylinder <radius> <height> [block] [hollow]
+/bau speichern Turm|ebenso laden und löschen; vorlagen zählt sie auf
+	/we save Tower|likewise load and delete; list names them
+/bau speichern|laden|löschen <Name>, vorlagen, zurück, vor, abbruch, aufheben
+	/we save|load|delete <name>, list, undo, redo, cancel, clear
+/bau verschieben 5 ost|ebenso wiederholen und auswahl
+	/we move 5 east|likewise repeat and grow
+/bau verschieben <Blöcke> [Richtung], wiederholen <Anzahl> [Richtung], auswahl <Blöcke> [Richtung]
+	/we move <blocks> [direction], repeat <count> [direction], grow <blocks> [direction]
+/bau zurück, /bau vor, /bau abbruch|Schritte
+	/we undo, /we redo, /we cancel|steps
 /gamemode kreativ <Spieler> schaltet jemand anderen um.
 	/gamemode creative <player> switches someone else.
 /gamemode kreativ und /gamemode überleben, kurz /gm 2 und /gm 1.
@@ -6,18 +38,116 @@
 	/gamemode spectator switches, or /gm 3 for short; /gamemode survival or /gamemode creative brings you back.
 Abbauen geht sofort, auch mit leerer Hand; der Block gibt dabei nichts her.
 	Blocks break at once, even with an empty hand, and drop nothing.
+absenken
+	lower
 Am Rand heißer Quellen.
 	At the edge of hot springs.
+Aneinandergereiht
+	Repeated in a row
+Aneinanderreihen
+	Repeat in a row
+anheben
+	raise
+Atemnot
+	Drowning
+Ausgeschnitten
+	Cut out
+# {0} whom, {1} what + end
+Ausgeteilt ({0}): {1}
+	Dealt ({0}): {1}
+Auswahl|erste Ecke|zweite Ecke|angeschaute Seite verschieben
+	Selection|first corner|second corner|move the side you look at
 Bakterienmatte
 	Bacterial mat
+# {0} job.What, {1} e
+Bauwerkzeug ({0}): {1}
+	Building tool ({0}): {1}
+Bauwerkzeug: unbekannter Auftrag
+	Building tool: unknown request
+# {0} e
+Bauwerkzeug: {0}
+	Building tool: {0}
+Bauwerkzeuge, Ecken mit dem Fluchtstab oder /bau 1 und /bau 2, dann:
+	Building tools, corners with the ranging pole or /we 1 and /we 2, then:
+bedecken
+	cover
+Befehle
+	Commands
+Befehl|Wirkung
+	Command|Effect
+Bereiche bauen
+	Building areas
+Blitz
+	Lightning
 Blitz: unbekannter Ort
 	Lightning: unknown place
 Blitzableiter
 	Lightning rod
 creative
 	=
+Damit lässt sich kein Bereich füllen.
+	An area cannot be filled with that.
+Das Fenster
+	The window
+Das ging nicht.
+	That did not work.
+Das ist keine Vorlage, oder sie stammt aus einer neueren Fassung.
+	This is not a template, or it comes from a newer version.
+Das ist zu weit weg.
+	That is too far away.
 Das Wasser kocht: Wer darin steht, verbrüht sich langsam.
 	The water is boiling: whoever stands in it is slowly scalded.
+# {0} box.Volume * count:N0, {1} BuildRules.MaxCells:N0
+Das wären {0} Blöcke, höchstens {1}.
+	That would be {0} blocks, at most {1}.
+# {0} box.Volume:N0, {1} MaxCells:N0
+Der Bereich ist zu groß: {0} Blöcke, höchstens {1}.
+	The area is too large: {0} blocks, at most {1}.
+# {0} MaxSide
+Der Bereich ist zu lang: höchstens {0} Blöcke je Seite.
+	The area is too long: at most {0} blocks per side.
+Der Bereich lässt sich nicht laden.
+	The area cannot be loaded.
+Der Pinsel hebt an, senkt ab, glättet oder legt einen Stoff obenauf.
+	The brush raises, lowers, smooths or lays a material on top.
+Der Rahmen zeigt die Maße. Rot ist die erste Ecke, weiß die zweite.
+	The frame shows the size. Red is the first corner, white the second.
+Die Bauwerkzeuge gibt es nur im Kreativmodus oder mit Serverrechten.
+	The building tools need creative mode or server rights.
+Die Bauwerkzeuge gibt es nur im Spiel.
+	The building tools only work in the game.
+Die letzten 50 Schritte lassen sich im Fenster zurücknehmen und wiederholen, bis du die Welt verlässt. Das überschreibt auch, was andere inzwischen dort gebaut haben.
+	The last 50 steps can be undone and redone in the window until you leave the world. This also overwrites what others have built there in the meantime.
+# {0} id
+Die Vorlage enthält einen unbekannten Block ({0}).
+	The template contains an unknown block ({0}).
+# {0} s.Id
+Die Vorlage enthält einen unbekannten Gegenstand ({0}).
+	The template contains an unknown item ({0}).
+Die Vorlage ist beschädigt.
+	The template is damaged.
+Die Vorlage ist zu groß.
+	The template is too large.
+Die Vorlage ließ sich nicht lesen.
+	The template could not be read.
+Die Vorlage ließ sich nicht löschen.
+	The template could not be deleted.
+Die Vorlage ließ sich nicht speichern.
+	The template could not be saved.
+Die Zahl ist der Schaden, der ankam. Dahinter steht, was Rüstung und Schild abgefangen haben.
+	The number is the damage that got through. After it stands what armor and shield stopped.
+Die Zwischenablage ist leer. Kopiere erst etwas oder lade eine Vorlage.
+	The clipboard is empty. Copy something first or load a template.
+Die Zwischenablage ist leer. Kopiere erst etwas.
+	The clipboard is empty. Copy something first.
+Diese Richtung kenne ich nicht: nord, ost, süd, west, oben oder unten.
+	I don't know that direction: north, east, south, west, up or down.
+Dornen
+	Thorns
+Dort endet die Welt.
+	The world ends there.
+Drehen geht in Schritten von 90 Grad.
+	Rotation works in steps of 90 degrees.
 Drei Kupferbarren übereinander geben einen Blitzableiter. Er muss das Höchste in seiner Säule sein, also nichts über ihm. Je höher er über der Umgebung steht, desto weiter fängt er Blitze ein, höchstens 40 Blöcke.
 	Three copper ingots stacked on top of each other make a lightning rod. It has to be the highest thing in its column, with nothing above it. The higher it stands above its surroundings, the farther it catches lightning, at most 40 blocks.
 Drei Kupferbarren übereinander im Herstellraster. Hoch oben aufgestellt zieht er Blitze an.
@@ -26,34 +156,121 @@ Du fliegst immer. ~flymode~ wechselt zwischen durch Blöcke und gegen Blöcke.
 	You are always flying. ~flymode~ switches between passing through blocks and colliding with them.
 Du hungerst und frierst nicht und nimmst keinen Schaden. Beim Schlafen der anderen zählst du nicht mit.
 	You do not get hungry or cold and take no damage. You do not count when the others sleep.
+Ein Name hat höchstens 40 Zeichen: Buchstaben, Ziffern, Leerzeichen, - und _.
+	A name has at most 40 characters: letters, digits, spaces, - and _.
+Eine Vorlage ist eine Kopie unter einem Namen. Sie liegt auf deinem Rechner und lässt sich in jeder Welt laden.
+	A template is a copy with a name. It is stored on your computer and can be loaded in any world.
+# {0} name
+Eine Vorlage „{0}“ gibt es nicht.
+	There is no template “{0!}”.
+# {0} name
+Einen Block „{0}“ kenne ich nicht.
+	I don't know a block “{0!}”.
+einfügen
+	paste
+Einfügen|Zwischenablage drehen|an der blassen Vorschau einfügen|höher oder tiefer
+	Paste|rotate the clipboard|paste at the pale preview|higher or lower
+Eingefügt
+	Pasted
+erledigt
+	killed
+# {0} whom, {1} what + end
+Erlitten ({0}): {1}
+	Taken ({0}): {1}
+Ersetzt
+	Replaced
+erste Ecke
+	first corner
+Es gibt nichts zu wiederholen.
+	There is nothing to redo.
+Es gibt nichts zurückzunehmen.
+	There is nothing to undo.
+Es läuft nichts.
+	Nothing is running.
+# {0} job.What
+Es läuft noch: {0}.
+	Still running: {0}.
+Es wird gerade eine Vorlage geladen.
+	A template is being loaded right now.
+Falle
+	Trap
+Fallender Sand
+	Falling sand
 Fliegen
 	Flying
+Fluchtstab
+	Ranging pole
 Flugart unbekannt
 	Unknown flight mode
+Gefüllt
+	Filled
+Geleert
+	Emptied
 Gesetzte Blöcke und Saatgut werden nicht verbraucht, und nichts nutzt sich ab. Einlegen, Gießen, Füttern und Schießen verbrauchen wie im Überleben.
 	Blocks you place and seeds you sow are not used up, and nothing wears out. Putting things in, pouring, feeding and shooting use things up as in survival.
 Gewitter und Blitzableiter
 	Thunderstorms and lightning rods
+Gift
+	Poison
+glätten
+	smooth
+Glühendes Metall
+	Glowing metal
+Grenzen
+	Limits
+Große Bereiche wachsen nach und nach; im Fenster steht, wie weit es ist, und du kannst abbrechen.
+	Large areas grow bit by bit; the window shows how far it is, and you can cancel.
+Grundgestein bleibt stehen. Beim Umbauen fällt nichts zu Boden.
+	Bedrock stays. Nothing drops to the ground.
 Heiße Quellen
 	Hot springs
+Hitze
+	Heat
+hohl
+	hollow
+Hunger, Kälte, Feuer und Atemnot zählen in einer Zeile weiter.
+	Hunger, cold, fire and drowning add up in one line.
+Höchstens 256 Blöcke je Seite und 1 000 000 Blöcke im Ganzen.
+	At most 256 blocks per side and 1,000,000 blocks in all.
+Hülle gebaut
+	Hull built
 Im Gewitter schlägt es ab und zu ein. Wer in der Nähe des Einschlags steht, nimmt Schaden, ob Mensch oder Tier.
 	During a thunderstorm lightning strikes now and then. Anyone near the strike takes damage, person or animal.
 Im Inventar (~inventory~) hat die Liste rechts alle Gegenstände, jeden Baustoff einzeln, mit Suchfeld. Herstellraster und Tascheninhalt sind solange nicht zu sehen.
 	In the inventory (~inventory~) the list on the right has every item, each building material on its own, with a search box. The crafting grid and the contents of your bags are not shown meanwhile.
 Im Kreativmodus baust du ohne Grenzen: alles, was es gibt, kein Hunger und kein Schaden. Dein Gepäck ist dasselbe wie im Überleben: Was du nimmst oder verbaust, bleibt auch danach so. Leben, Sättigung und Wirkungen kommen beim Zurückschalten wieder, wie sie waren.
 	In creative mode you build without limits: everything there is, no hunger and no damage. You carry the same things as in survival: what you take or build with stays that way afterwards. Health, satiety and effects come back as they were when you switch back.
+Im offenen Chat (~chat~) steht neben dem Eingabefeld der Reiter „Schaden“. Strg und Tab wechselt ebenfalls. Er zeigt, was dich getroffen hat und was du getroffen hast, das Neueste unten.
+	In the open chat (~chat~) there is a “Damage” tab next to the input field. Ctrl and Tab switches as well. It shows what hit you and what you hit, the newest at the bottom.
 In der Kälte wärmt es schon am Rand.
 	In the cold it warms you even at the edge.
 Kein Platz im Gepäck.
 	There is no room in your inventory.
 Kieselsinter
 	Siliceous sinter
+Kisten behalten ihren Inhalt, Schilder ihre Schrift, gemeißelte Blöcke ihre Form. Türen, Betten und Maschinen drehen sich mit. Was in fremden, verschlossenen Kisten liegt, kommt nicht mit.
+	Chests keep their contents, signs their writing, chiseled blocks their shape. Doors, beds and machines turn with the rest. What lies in other players' locked chests is not copied.
+Kleiner geht es nicht.
+	It cannot get any smaller.
+Kopieren und Vorlagen
+	Copies and templates
+# {0} cut.SizeX, {1} cut.SizeY, {2} cut.SizeZ, {3} cut.Filled:N0
+Kopiert: {0} × {1} × {2}, {3} Blöcke.
+	Copied: {0} × {1} × {2}, {3} blocks.
 Kreativinventar
 	Creative inventory
 Kreativinventar: unbekannt
 	Creative inventory: unknown
 Kreativmodus
 	Creative mode
+Kugel bauen
+	build ball
+Kugel gebaut
+	Ball built
+Kugel, Zylinder|–|bauen|Radius
+	Ball, Cylinder|–|build|radius
+Kälte
+	Cold
 Lava
 	=
 Lava leuchtet und wärmt wie ein Feuer, zündet aber kein Holz an.
@@ -62,18 +279,50 @@ Lava und heiße Quellen
 	Lava and hot springs
 Linksklick nimmt einen vollen Stapel, Rechtsklick ein Stück, Umschalt und Linksklick legt ihn gleich ins Inventar.
 	Left-click takes a full stack, right-click a single piece, Shift and left-click puts the stack straight into the inventory.
+Mit dem Fluchtstab wählst du ganze Bereiche aus und füllst, ersetzt, kopierst oder verschiebst sie. Er liegt im Kreativinventar. Bauen dürfen damit alle im Kreativmodus und wer Serverrechte hat; fremdes Land bleibt geschützt.
+	With the ranging pole you select whole areas and fill, replace, copy or move them. It is in the creative inventory. Everyone in creative mode and everyone with server rights may build with it; other players' land stays protected.
+Mit dem Mausrad blätterst du zurück. Das Protokoll gilt, bis du die Welt verlässt.
+	Scroll back with the mouse wheel. The log lasts until you leave the world.
 Mit der Welteinstellung „Blitze zünden“ kann ein Einschlag Holz, Laub und Gras anzünden. Der Regen löscht es meist bald; vor dem Ableiter ist nichts zu befürchten.
 	With the world setting “Lightning starts fires”, a strike can set wood, leaves and grass alight. The rain usually puts it out soon; a strike on a lightning rod does no harm.
+Mit ~sprint~ gilt für die Ecken das freie Feld vor dem Block statt des Blocks.
+	With ~sprint~ the corners use the free cell in front of the block instead of the block.
+Mitspieler
+	Player
 Nichts fasst du an: kein Bauen, kein Abbauen, kein Gepäck, keine Behälter.
 	You touch nothing: no building, no breaking, no inventory, no containers.
+Nur im Kreativinventar. Wählt Bereiche aus und baut sie um.
+	Only in the creative inventory. Selects areas and rebuilds them.
 Ob es Erdwärme gibt, legt die Welteinstellung beim Erstellen fest.
 	Whether there is geologic activity is set by the world setting when the world is created.
+Ohne Block gilt der in der Hand, ohne Richtung die Blickrichtung.
+	Without a block the one in your hand counts, without a direction the one you look in.
+Pinsel|andersherum|Gelände formen, gehalten weiter|Radius
+	Brush|the opposite|shape the land, hold to go on|radius
+Rauch
+	Smoke
+Reiter|~attack~|~use~|~sprint~ und Mausrad
+	Tab|~attack~|~use~|~sprint~ and mouse wheel
+Schadensprotokoll
+	Damage log
+Seite verschieben
+	move side
+Setze erst zwei Ecken, mit dem Fluchtstab oder mit /bau 1 und /bau 2.
+	Set two corners first, with the ranging pole or with /we 1 and /we 2.
 Sie fließt zäh und höchstens sieben Blöcke weit. Neue Quellen entstehen nicht.
 	It flows slowly and at most seven blocks far. No new sources form.
+So geht es: /bau ersetzen <Block> durch <Block>
+	Like this: /we replace <block> with <block>
+So geht es: /bau kugel <Radius> [Block] [hohl]
+	Like this: /we ball <radius> [block] [hollow]
+So geht es: /bau zylinder <Radius> <Höhe> [Block] [hohl]
+	Like this: /we cylinder <radius> <height> [block] [hollow]
 So geht es: /gamemode kreativ|überleben|zuschauen [Spieler]
 	Usage: /gamemode creative|survival|spectator [player]
 spectator
 	=
+Spiegeln
+	Mirror
 Spielmodus unbekannt
 	Unknown game mode
 Spielmodus: Kreativ.
@@ -82,16 +331,44 @@ Spielmodus: Zuschauen.
 	Game mode: spectator.
 Spielmodus: Überleben.
 	Game mode: survival.
+Sturz
+	Fall
 Thermalwasser
 	Thermal water
 Tief im Fels steht Lava in den Höhlen, in unruhigen Gegenden reicht sie höher. Dort liegen auch heiße Quellen: flache Becken mit dampfendem Wasser, am Rand Kieselsinter und bunte Bakterienmatten.
 	Deep in the rock, lava stands in the caves; in restless regions it reaches higher. Hot springs lie there too: shallow pools of steaming water, rimmed with siliceous sinter and colourful bacterial mats.
+Tier oder Monster
+	Animal or monster
 Tiere und Monster beachten dich nicht.
 	Animals and monsters do not notice you.
 Trifft Wasser auf eine Lavaquelle, wird Obsidian daraus, auf fließende Lava Basalt.
 	Water turns a lava source into obsidian, and flowing lava into basalt.
+tödlich
+	fatal
 Umschalten dürfen nur der Besitzer der Welt und Admins, Gäste nicht.
 	Only the owner of the world and admins may switch, guests may not.
+unter 0,1
+	below 0.1
+Verschoben
+	Moved
+Verschüttet
+	Buried
+Vorlage laden
+	Load template
+# {0} done.Result.Name
+Vorlage „{0}“ geladen.
+	Template “{0!}” loaded.
+# {0} name
+Vorlage „{0}“ gelöscht.
+	Template “{0!}” deleted.
+# {0} name
+Vorlage „{0}“ gespeichert.
+	Template “{0!}” saved.
+Vorlage: unmögliche Größe
+	Template: impossible size
+# {0} string.Join(", ", all.Select(t => t.Name))
+Vorlagen: {0}
+	Templates: {0!}
 Was du in der Hand hältst und in die Liste klickst, verschwindet. Eine volle Tasche bleibt.
 	What you hold and click into the list disappears. A full bag stays.
 Wechseln
@@ -102,12 +379,33 @@ Wer hineingerät, verbrennt rasch. Heraus kommt man nur langsam; Liegengeblieben
 	Whoever gets in burns quickly. Getting out is slow; things left lying there are lost.
 Wer zuschaut, sieht sich die Welt an, ohne sie zu berühren. Die anderen sehen ihn nicht, weder als Figur noch auf der Karte, und Tiere beachten ihn nicht.
 	A spectator looks around the world without touching it. Others do not see them, neither as a figure nor on the map, and animals ignore them.
+Wiederholt
+	Redone
+Womit? Nenne einen Block oder nimm ihn in die Hand.
+	With what? Name a block or hold it in your hand.
+Wähle erst einen Bereich aus.
+	Select an area first.
+Wände gebaut
+	Walls built
 Zurück im Überleben ist alles so, wie du es verlassen hast, auch Leben und Sättigung.
 	Back in survival, everything is as you left it, health and satiety included.
+Zurückgenommen
+	Undone
 Zuschauen
 	Spectating
 Zweimal ~jump~ schaltet das Fliegen an und aus.
 	Press ~jump~ twice to turn flying on and off.
+zweite Ecke
+	second corner
+Zwischenablage
+	Clipboard
+Zylinder bauen
+	build cylinder
+Zylinder gebaut
+	Cylinder built
+# {0} job.Refused:N0
+{0} Blöcke gehören jemandem oder sind geschützt und blieben stehen.
+	{0} blocks belong to someone or are protected and were left alone.
 # {0} target.Name
 {0} ist im Kreativmodus.
 	{0!} is in creative mode.
@@ -126,9 +424,30 @@ Zweimal ~jump~ schaltet das Fliegen an und aus.
 # {0} target.Name
 {0} ist jetzt im Überlebensmodus.
 	{0!} is now in survival mode.
+# {0} Number(Hit.Amount)
+{0} Schaden
+	{0} damage
+# {0} Number(Hit.Stopped)
+{0} Schaden, alles abgefangen
+	{0} damage, all stopped
+# {0} Number(Hit.Amount), {1} Number(Hit.Stopped)
+{0} Schaden, {1} abgefangen
+	{0} damage, {1} stopped
+# {0} what, {1} job.Changed:N0
+{0}: abgebrochen nach {1} Blöcken.
+	{0}: cancelled after {1} blocks.
+# {0} BlockRegistry.Get(block).Name
+{0}: Damit lässt sich kein Bereich füllen.
+	{0}: An area cannot be filled with that.
+# {0} what
+{0}: Es gab nichts zu ändern.
+	{0}: There was nothing to change.
 # {0} target.Name, {1} now
 {0}: Spielmodus {1}.
 	{0!}: game mode {1}.
+# {0} what, {1} job.Changed:N0
+{0}: {1} Blöcke.
+	{0}: {1} blocks.
 ~flymode~ wechselt die Flugart: aus, Fliegen, Fliegen durch Blöcke.
 	~flymode~ changes the flight mode: off, flying, flying through blocks.
 ~flyslower~ langsamer, ~flyfaster~ schneller, in kleinen Schritten mit ~flyslowerfine~ und ~flyfasterfine~. Das Tempo zählt auch beim Gehen.
@@ -137,3 +456,7 @@ Zweimal ~jump~ schaltet das Fliegen an und aus.
 	~jump~ rises, ~sneak~ sinks, ~sprint~ is twice as fast.
 ~pickblock~ holt den angesehenen Block in die Hand, auch wenn du keinen hast.
 	~pickblock~ puts the block you look at into your hand, even if you have none.
+~pickblock~ macht den angeschauten Block zum Baustoff, mit ~sprint~ zu dem, der ersetzt wird.
+	~pickblock~ makes the block you look at the building material, with ~sprint~ the one to be replaced.
+~toolmode~ öffnet mit dem Stab in der Hand das Fenster „Bauen“. Der Reiter dort bestimmt auch, was die Maustasten tun. Der Stab reicht 200 Blöcke weit.
+	With the pole in hand ~toolmode~ opens the “Build” window. Its tab also decides what the mouse buttons do. The pole reaches 200 blocks.

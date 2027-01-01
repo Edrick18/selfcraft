@@ -21,8 +21,11 @@ public static class ModeBlocks
     public const ushort Mat = (ushort)(First + 10);
     public const ushort Rod = (ushort)(First + 11);
 
-    public const int TileCount = 5;
+    public const int TileCount = 8;
     private const int TileLava = 0, TileHot = 1, TileSinter = 2, TileMat = 3, TileCopper = 4;
+    internal const int TilePoleRed = 5, TilePoleWhite = 6, TilePoleIcon = 7; // Fluchtstab (BuildTools/PoleItems.cs)
+
+    private static readonly Lazy<byte[]> PoleIcon = new(() => TextureAtlas.ToolIconRgba(PoleItems.Pole, 0));
 
     public static bool IsLava(ushort id) => id >= Lava && id <= Lava + LavaLevels;
 
@@ -119,6 +122,16 @@ public static class ModeBlocks
                 return coarse < 0.35 ? Rgb(196 + fine * 30, 104 + fine * 26, 36)
                     : coarse < 0.7 ? Rgb(168 + fine * 28, 140 + fine * 22, 44)
                     : Rgb(96 + fine * 20, 108 + fine * 22, 50);
+            case TilePoleRed: // Lack mit ein paar Kratzern
+                return fine > 0.93 ? Rgb(172, 58, 48) : Rgb(188 + fine * 20, 38 + fine * 12, 30 + coarse * 10);
+            case TilePoleWhite:
+                return fine > 0.94 ? Rgb(210, 205, 192) : Rgb(226 + fine * 16, 224 + fine * 14, 214 + coarse * 14);
+            case TilePoleIcon:
+            {
+                int at = (y * TextureAtlas.TileSize + x) * 4;
+                var rgba = PoleIcon.Value;
+                return (rgba[at], rgba[at + 1], rgba[at + 2], rgba[at + 3]);
+            }
             default: // Kupfer mit etwas Grünspan
                 return coarse > 0.82 ? Rgb(92 + fine * 20, 150 + fine * 20, 130)
                     : Rgb(176 + fine * 34, 96 + fine * 24, 58 + fine * 16);

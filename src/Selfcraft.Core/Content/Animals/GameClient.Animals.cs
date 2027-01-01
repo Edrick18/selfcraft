@@ -70,6 +70,7 @@ public sealed partial class GameClient
             case BeastMarksMsg m when Entities.TryGetValue(m.Entity, out var e): e.Marks = m.Marks; break;
             case BoatFitMsg f: BoatFits[f.Boat] = f; break;
             case BeastPetMsg p when Petted.Count < 64: Petted.Enqueue(p.Entity); break;
+            case PetLookMsg p when Entities.TryGetValue(p.Entity, out var e): e.Pet = p.Look; break;
         }
     }
 

@@ -22,13 +22,26 @@ public sealed class MeshData
 
     public int VertexCount => Positions.Count / 3;
 
-    private static readonly System.Collections.Concurrent.ConcurrentBag<MeshData> Spare = new();
+    // Wasser für sich: Aus einem gemeinsamen Vorrat nahm mit der Zeit jedes Netz einmal das Land auf, und alle hielten so viel Platz wie das größte
+    private static readonly System.Collections.Concurrent.ConcurrentBag<MeshData> Spare = new(), SpareLiquid = new();
+    private bool _liquid;
 
     /// <summary>Ein leeres Netz, dessen Listen vom letzten Mal schon groß genug sind: Wachsende Listen waren der größte Teil des Speichers, der beim Netzbau anfiel.</summary>
-    internal static MeshData Rent() => Spare.TryTake(out var m) ? m : new MeshData();
+    /// <param name="liquid">Für Wasser; das sind wenige Ecken.</param>
+    internal static MeshData Rent(bool liquid = false) => (liquid ? SpareLiquid : Spare).TryTake(out var m) ? m : new MeshData { _liquid = liquid };
+
+    /// <summary>Für Prüfungen: wie viele Netze bereitliegen.</summary>
+    public static (int Land, int Liquid) SpareForTest => (Spare.Count, SpareLiquid.Count);
+
+    /// <summary>Gibt den Vorrat her, wenn keine Welt mehr offen ist.</summary>
+    public static void DropSpare()
+    {
+        Spare.Clear();
+        SpareLiquid.Clear();
+    }
 
     /// <summary>So viele Netze entstehen höchstens zugleich; mehr aufzuheben, kostet nur Speicher.</summary>
-    internal static readonly int MostSpare = System.Math.Clamp(System.Environment.ProcessorCount / 3, 4, 10);
+    public static readonly int MostSpare = System.Math.Clamp(System.Environment.ProcessorCount / 3, 4, 10);
 
     /// <summary>
     /// Ein ungewöhnlich großes Netz (Ecken) wird nicht aufgehoben, es hielte seinen Platz für immer. Die Listen wachsen in Verdoppelungen,
@@ -40,10 +53,11 @@ public sealed class MeshData
     /// <summary>Gibt ein Netz zurück, das niemand mehr liest.</summary>
     public void Recycle()
     {
-        if (Spare.Count >= 2 * MostSpare || Positions.Capacity > TooBig * 4) return; // je Bau eines für Festes und eines für Wasser
+        var spare = _liquid ? SpareLiquid : Spare;
+        if (spare.Count >= MostSpare || Positions.Capacity > TooBig * 4) return;
         foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Wind, Covers]) list.Clear();
         Indices.Clear();
-        Spare.Add(this);
+        spare.Add(this);
     }
     /// <summary>Gibt den Platz frei, den die Listen auf Vorrat haben: für Netze, die für immer bleiben.</summary>
     internal void Trim()
@@ -174,7 +188,7 @@ public static partial class ChunkMesher
         bool far = stage >= StageFar;
         var sides = stage >= StageHorizon ? Sides.Rent() : null;
         var opaque = MeshData.Rent();
-        var liquid = MeshData.Rent();
+        var liquid = MeshData.Rent(liquid: true);
         var result = new ChunkMeshResult { Pos = pos, Opaque = opaque, Liquid = liquid, Light = region };
         var blocks = region.Blocks;
         var shapes = source.GetChunk(pos)?.Shapes; // Umbau Schritt 7: Formen der gemeißelten Blöcke

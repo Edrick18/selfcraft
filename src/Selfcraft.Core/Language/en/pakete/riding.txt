@@ -92,8 +92,6 @@ Gazellenkitz
 # {0} Mounts.TamePortions
 Gib ihm Körner oder Gemüse auf den Boden oder in einen Futtertrog. Nach {0} Portionen ist es ausgewachsen und halb zahm. Wird es ohne Futter groß, bleibt es wild.
 	Give it grain or vegetables on the ground or in a feeding trough. After {0} portions it is grown and half tame. If it grows up unfed, it stays wild.
-Hier ist kein Platz für das Tier.
-	There is no room for the animal here.
 Hyänenwelpe
 	Hyena pup
 Hängt man mit Rechtsklick an ein gesatteltes Reittier: 16 Stapel reisen mit

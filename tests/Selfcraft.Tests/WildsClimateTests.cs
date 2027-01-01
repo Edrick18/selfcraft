@@ -425,7 +425,10 @@ public static class WildsClimateTests
             a.RequestBreak(wet);
             Assert.Eventually(() => a.World.GetBlock(wet) == BlockIds.Water, Pump, "über Wasser aufgehackt: Wasser");
 
-            // Unten abgehackt fällt der ganze Kaktus
+            // Unten abgehackt fällt der ganze Kaktus. Das Wasser vorher zudecken und ablaufen lassen: Sonst fließt es in die Lücke, und dort ist nie Luft
+            server.SetBlocks((wet, BlockIds.Stone), (wet.Offset(0, -1, 0), BlockIds.Stone));
+            Assert.Eventually(() => !Enumerable.Range(-9, 19).SelectMany(x => Enumerable.Range(-9, 19).Select(z => a.World.GetBlock(feet.Offset(x, 0, z))))
+                .Any(b => b == BlockIds.Water || b >= BlockIds.WaterFlow1 && b < BlockIds.WaterFlow1 + BlockIds.WaterFlowLevels), Pump, "das Wasser ist abgelaufen");
             var foot = feet.Offset(-2, 0, 0);
             server.SetBlocks((foot.Offset(0, -1, 0), BlockIds.Sand), (foot, BlockIds.CactusStem), (foot.Offset(0, 1, 0), BlockIds.CactusStem),
                 (foot.Offset(0, 2, 0), BlockIds.CactusArms), (foot.Offset(0, 3, 0), BlockIds.CactusTop));

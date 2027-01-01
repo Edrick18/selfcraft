@@ -36,7 +36,7 @@ public static class ReachTests
     [Test]
     public static void EverythingCanBeReachedFromEmptyHands()
     {
-        var lost = ItemCatalog.Listed.Where(d => !WithFinds.Value.Has(d.Id) && !Reach.Grows(d.Id) && !ItemCatalog.Source(d.Id).Contains("Nur mit dem Befehl"))
+        var lost = ItemCatalog.Listed.Where(d => !WithFinds.Value.Has(d.Id) && !Reach.Grows(d.Id) && !ItemCatalog.Source(d.Id).Contains("Nur mit dem Befehl") && !ItemCatalog.Source(d.Id).Contains("Nur im Kreativinventar"))
             .Select(d => $"{d.Id} {d.Name}").ToArray();
         Assert.True(lost.Length == 0, $"{lost.Length} Gegenstände sind auf keinem Weg zu bekommen: {Some(lost)}");
         foreach (ushort id in OnlyFound) Assert.True(!Everything.Value.Has(id), $"{Name(id)} hat jetzt einen Weg und gehört nicht mehr zu den Funden");

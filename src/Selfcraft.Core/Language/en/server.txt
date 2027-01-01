@@ -251,8 +251,8 @@ Befehl tippen
 	Type a command
 Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte
 	Commands: /list, /time, /temp, /rule [name], /lives, /map, /fire, /recipes
-Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]
-	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival|spectator [player]
+Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler], /bau
+	Commands: /list, /time, /time <hour> or /time day|noon|evening|night, /give <item> [amount] [player], /heal [player], /feed [value] [player], /damage <amount> [player], /spawn <kind> [amount], /tp <x> <y> <z> [player], /rule [name] [setting], /lives [number] [player], /map on|off or /map color|parchment, /fire on|off, /say <text>, /gamemode creative|survival|spectator [player], /we
 Befehle: list, save, backup, backups, status, stop, help, außerdem regel, zeit, gib, sag, kick, ban, unban, whitelist
 	Commands: list, save, backup, backups, status, stop, help, also regel, zeit, gib, sag, kick, ban, unban, whitelist
 bei einer Sprengung umgekommen
@@ -1554,6 +1554,14 @@ Honigschleuder läuft
 	honey extractor runs
 Hufe
 	hooves
+Hund bellt
+	Dog barks
+Hund knurrt
+	Dog growls
+Hund winselt
+	Dog whines
+Hundepfeife
+	Dog Whistle
 Hunger
 	=
 Hungerrate
@@ -1799,6 +1807,12 @@ Karte erlaubt
 	Map allowed
 Karte in Farbe
 	Map in color
+Katze faucht
+	Cat hisses
+Katze miaut
+	Cat meows
+Katze schnurrt
+	Cat purrs
 kein Abstich in der Wand
 	no taphole in the wall
 Kein Acker in der Nähe
@@ -2217,6 +2231,8 @@ Musik
 	Music
 Mähmaschine schneidet
 	Reaper cuts
+Mäuse
+	Mice
 mäßiger Wind
 	moderate wind
 Mühlen, Dampf, Strom, Bahn, Motorboote, Werkzeugmaschinen, Hausgeräte, Feuer und Glut.
@@ -2244,6 +2260,8 @@ Nachrücken
 	Restocking
 Nachschärfen
 	Sharpening
+Nachts knabbern Mäuse an offen gelagertem Getreide; Katzen und Fallen helfen.
+	At night mice nibble at openly stored grain; cats and traps help.
 Nahsuche nach Erz
 	Ore node search
 Name ungültig: 1 bis 16 Zeichen, nur Buchstaben, Ziffern, _ und -

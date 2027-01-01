@@ -34,7 +34,7 @@ public partial class Probe
             return;
         }
         foreach (var id in ids)
-            if (!Models.HasForm(id)) Fail($"{prefix}: {ItemRegistry.Get(id).Name} ist angemeldet, hat aber keine Form");
+            if (Models.IsExtruded(id)) Fail($"{prefix}: {ItemRegistry.Get(id).Name} ist angemeldet, hat aber keine Form");
 
         // heller Tag, nichts in den Händen, Blick auf den Boden vor dem Spieler
         s.SetInventoryOpen(false);

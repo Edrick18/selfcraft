@@ -15,8 +15,8 @@ public static partial class WaterCreatureTests
     [Test]
     public static void EveryNewKindIsKnownEverywhere()
     {
-        // alles ab dem Krebs ist ein Wassertier, außer den Landtieren und Schmetterlingen des Pakets Wildlife (ab 70)
-        var kinds = Enum.GetValues<EntityKind>().Where(k => k >= EntityKind.Crayfish && !Core.Content.NewAnimals.Is(k) && k != EntityKind.Butterfly).ToList();
+        // alles ab dem Krebs ist ein Wassertier, außer den Landtieren und Schmetterlingen des Pakets Wildlife (ab 70) und den Haustieren (52 bis 54) und den Monstern
+        var kinds = Enum.GetValues<EntityKind>().Where(k => k >= EntityKind.Crayfish && !Core.Content.NewAnimals.Is(k) && !Core.Entities.Pets.IsOurs(k) && Creatures.TryGet(k)?.Category != CreatureCategory.Monster && k != EntityKind.Butterfly).ToList();
         var last = kinds.Max();
         Assert.Equal(last, WaterCreatures.Last, "WaterCreatures.Last ist die letzte Kennung der Wassertiere");
         Assert.Equal(last - EntityKind.Crayfish + 1, WaterCreatures.Homes.Length, "zu jeder ein Gewässer");

@@ -39,6 +39,11 @@ public static class AngryBeesTests
         Rob(g, g.At);
         Assert.True(g.Server.BeeMobsForTest() is [var bees] && bees.Thief == g.Anna.PlayerId, "ein Schwarm, hinter Anna her");
         g.Wait(() => g.Anna.Entities.Values.Any(e => e.Kind == ThrownKinds.BeeMob), "Anna sieht ihn");
+        // Man schlägt nach ihm, aber die rechte Taste meint, was dahinter liegt: Sonst bekäme man vor dem Schwarm keine Tür auf (PlayerController.UpdateTarget)
+        var seen = g.Anna.Entities.Values.First(e => e.Kind == ThrownKinds.BeeMob);
+        var eye = seen.Position + new Selfcraft.Core.Math.Vec3d(0, 0.3, 2);
+        var ahead = new Selfcraft.Core.Math.Vec3d(0, 0, -1);
+        Assert.True(g.Anna.PickCreature(eye, ahead, 3)?.Id == seen.Id && g.Anna.PickCreature(eye, ahead, 3, swarm: false)?.Id != seen.Id, "ein Schlag trifft ihn, ein Rechtsklick geht hindurch");
         float before = g.Server.HealthForTest("Anna");
         g.Wait(() => g.Server.HealthForTest("Anna") < before - ThrownKinds.BeeSting * 1.5f, "er sticht wieder und wieder", 30);
         // Ein zweiter Raub macht keinen zweiten Schwarm

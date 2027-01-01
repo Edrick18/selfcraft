@@ -333,6 +333,7 @@ public static class Temper
         // Kaphase: im offenen Buschland, drückt sich nicht, rennt früher und weiter als der Feldhase (vorläufig, Claude)
         new(EntityKind.Hare, Breeds.CapeHare) { Grazer = true, Notice = 16, FleesAt = 6, FleesTo = 30, StareSeconds = 10, Zigzags = true, FleesWhenHit = 1 },
         .. Content.NewAnimals.Tempers,
+        .. Pets.Tempers,
         .. BreedTempers.All, // Hühner, Hausschafe und die Rassen von Waschbär, Hyäne, Gazelle und Wapiti
     ];
 

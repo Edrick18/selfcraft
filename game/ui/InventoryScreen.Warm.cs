@@ -30,7 +30,8 @@ public partial class InventoryScreen
     /// <summary>In jedem Bild ein Schritt; falsch, wenn alles getan ist.</summary>
     public bool Warm()
     {
-        if (_warmStep > WarmKinds.Length + 1 || IsOpen) return false;
+        // Der letzte Schritt (Nummer Length + 2) räumt auf. Blieb er aus, lag das Fenster unsichtbar über dem ganzen Bild und fing jeden Mausklick ab, bis man es öffnete
+        if (_warmStep > WarmKinds.Length + 2 || IsOpen) return false;
         switch (_warmStep++)
         {
             case 0:

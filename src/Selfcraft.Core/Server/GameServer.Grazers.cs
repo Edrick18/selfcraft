@@ -178,7 +178,7 @@ public sealed partial class GameServer
             if (Unseen(s) || far > def.HalfWidth + PlayerBody.HalfWidth + 0.25 || System.Math.Abs(s.Position.Y - e.Body.Position.Y) > 1.2 || dx * v.X + dz * v.Z <= 0) continue;
             b.AttackCooldown = 2;
             float damage = def.Damage * (float)Trampling * _info.Settings.CreatureStrength;
-            if (RuleFor(false) == CreatureHostility.Aggressive && !HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, DamageType.Blunt, def.Level)) continue;
+            if (RuleFor(false) == CreatureHostility.Aggressive && !HurtPlayer(s, damage, DamageCause.Creature, e.Body.Position, DamageType.Blunt, def.Level, who: def.Name)) continue;
             double push = Combat.Shove(damage);
             s.Conn.Send(new KnockbackMsg(far > 0.01 ? new Vec3d(dx / far * push, 4.5, dz / far * push) : new Vec3d(0, 4.5, 0)));
         }

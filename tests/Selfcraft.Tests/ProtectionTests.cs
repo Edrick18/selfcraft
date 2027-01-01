@@ -328,6 +328,59 @@ public static class ProtectionTests
         Assert.Eventually(() => f.Server.BlockForTest(dirt) == BlockIds.Air, bert.Pump, "mit allen Rechten gräbt er");
     });
 
+    /// <summary>Balken und Seile sind keine Blöcke; auf fremdem Land gehören sie trotzdem dazu, auch wenn nur ein Ende darauf steht.</summary>
+    [Test]
+    public static void BeamsAndRopesStayOffClaimedLand() => HuntTests.Run(f =>
+    {
+        BlockPos on = f.Feet.Offset(2, 0, 2), off = f.Feet.Offset(-2, 0, 2); // drinnen, draußen
+        f.Server.SetBlocks((on, BlockIds.Stone), (off, BlockIds.Stone));
+        Assert.Eventually(() => f.A.World.GetBlock(off) == BlockIds.Stone, f.Pump, "steht");
+        ClaimBox(f);
+        using var bert = new Other(f);
+        ushort crowbar = ItemRegistry.All.First(d => Crowbars.Is(d.Id)).Id, knife = ItemRegistry.All.First(d => d.Tool?.Kind == ToolKind.Knife).Id;
+        static Vec3d Top(BlockPos p) => new(p.X + 0.5, p.Y + 1, p.Z + 0.5);
+        void Hold(Selfcraft.Core.Client.GameClient who, string name, ushort item)
+        {
+            f.Server.SetSlotForTest(name, 0, new ItemStack(item, ItemRegistry.Get(item).Tool is null ? 8 : 1));
+            who.SelectSlot(0);
+            Assert.Eventually(() => who.Inventory[0].Id == item, bert.Pump, "in der Hand");
+        }
+
+        foreach (bool rope in new[] { false, true })
+        {
+            string what = rope ? "Seil" : "Balken";
+            int Count() => rope ? f.A.Ropes.Count : f.A.World.Beams.Count;
+            void Set(Selfcraft.Core.Client.GameClient who, BlockPos at)
+            {
+                if (rope) who.TieRope(at, Top(at));
+                else who.SetBeam(at, Top(at));
+            }
+            ushort item = rope ? HomeIds.Rope : HandIds.BeamItem, tool = rope ? knife : crowbar;
+
+            Hold(bert.Client, "Bert", item);
+            Set(bert.Client, off);
+            Assert.Eventually(() => rope ? bert.Client.RopeStart is not null : bert.Client.BeamStart is not null, bert.Pump, $"{what}: draußen darf er ansetzen");
+            Set(bert.Client, on);
+            bert.Wait(0.5);
+            Assert.Equal(0, Count(), $"{what}: aber nicht auf fremdes Land");
+
+            Hold(f.A, "Anna", item);
+            Set(f.A, off);
+            Set(f.A, on);
+            Assert.Eventually(() => Count() == 1, bert.Pump, $"{what}: der Besitzer schon");
+            Hold(bert.Client, "Bert", tool);
+            int id = rope ? f.A.Ropes.Keys.Single() : f.A.World.Beams.All.Single().Id;
+            if (rope) bert.Client.CutRope(id);
+            else bert.Client.PryBeam(id);
+            bert.Wait(0.5);
+            Assert.Equal(1, Count(), $"{what}: und ein Fremder nimmt es nicht ab, auch wenn das erste Ende draußen sitzt");
+            Hold(f.A, "Anna", tool);
+            if (rope) f.A.CutRope(id);
+            else f.A.PryBeam(id);
+            Assert.Eventually(() => Count() == 0, bert.Pump, $"{what}: der Besitzer nimmt es ab");
+        }
+    });
+
     [Test]
     public static void ExplosionsRespectReinforcementAndClaims() => HuntTests.Run(f =>
     {

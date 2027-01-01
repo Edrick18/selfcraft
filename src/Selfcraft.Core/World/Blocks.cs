@@ -501,7 +501,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.Wool.WoolIds.Is(id) || Content.EpochIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.Animals.PetIds.FacingBase(id) != 0 || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.Wool.WoolIds.Is(id) || Content.EpochIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -540,6 +540,7 @@ public static class Facings
         _ when Content.Wool.WoolIds.FacingBase(id) is var wool and not 0 => wool, // Paket Wool
         _ when Content.EpochIds.FacingBase(id) is var late and not 0 => late, // Paket Epochs
         _ when Content.SteelIds.FacingBase(id) is var works and not 0 => works, // Paket Steel
+        _ when Content.Animals.PetIds.FacingBase(id) is var pet and not 0 => pet, // Paket Animals
         _ when Nature.FacingBase(id) is var beast and not 0 => beast, // trockene Kadaver
         _ when Stowage.Is(id) => Stowage.FacingBase(id), // Paket Chests
         _ when Content.Thrown.ScrewLift.IsPorted(id) => Content.Thrown.ScrewLift.Ported,
@@ -1404,7 +1405,7 @@ public static partial class BlockRegistry
         if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
         all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
-        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs or ContentId.Wool or ContentId.Steel)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs or ContentId.Wool or ContentId.Steel or ContentId.Animals)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
@@ -1455,6 +1456,8 @@ public static partial class BlockRegistry
         var late = ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Epochs)], all.Select(x => x.Key)); // späte Epochen (61000–61499, Content/Epochs), ohne Lücken dazwischen
         foreach (var own in late) all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = Metalwork.Append(all, gap); // Blasebälge (61500–61999, World/Metalwork.cs)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Animals)], all.Select(x => x.Key))) // Haustiere (62000–62199, Content/Animals/Pets)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = MoreCuts.Append(all, gap); // gemeißelte Fassungen weiterer Baustoffe, Bauen und Handwerk (62600–64999, Content/Handcraft)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)
             if (all[i].Id != i && !ReferenceEquals(all[i], gap)) throw new InvalidOperationException($"Block {all[i].Key} hat Kennung {all[i].Id}, erwartet {i}");

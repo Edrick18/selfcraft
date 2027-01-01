@@ -25,16 +25,17 @@ public sealed partial class GameServer
         s.AttackCooldown = ToolForms.AttackSeconds(weapon);
         if (weapon is not null) WearSelected(s);
         EmitSound(Sounds.Struck(weapon, gun is { Stab: > 0 }), at);
-        DropFish(CountFish(s, HurtFish(e, s.Position, (weapon?.Damage ?? ItemRegistry.FistDamage) + (gun?.Stab ?? 0))), at);
+        DropFish(CountFish(s, HurtFish(e, s.Position, (weapon?.Damage ?? ItemRegistry.FistDamage) + (gun?.Stab ?? 0), s)), at);
     }
 
     /// <summary>
     /// Ein Treffer von <paramref name="from"/> her. Überlebt er, flieht er mit seinem Schwarm (am Haken kann er das nicht); sonst ist er aus der Welt
     /// und kommt als Gegenstand zurück.
     /// </summary>
-    private ItemStack HurtFish(ServerEntity e, Vec3d from, float damage)
+    private ItemStack HurtFish(ServerEntity e, Vec3d from, float damage, PlayerSession? by = null)
     {
         if (e.Fish is not { } f || e.Removed) return default;
+        LogStruck(by, f.Def.Name, damage * FishDef.Soft, f.Health);
         f.Health -= damage * FishDef.Soft;
         TellHurt(e);
         if (f.Mood != FishMood.Hooked) f.LuredBy = null; // vom Köder lässt er ab, vom Haken kommt er nicht los

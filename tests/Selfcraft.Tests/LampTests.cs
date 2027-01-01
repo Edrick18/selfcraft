@@ -165,8 +165,17 @@ public static class LampTests
         public int Settled(ushort item)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            while (sw.Elapsed.TotalSeconds < 0.7) { Pump(); Thread.Sleep(10); }
-            return Total(item);
+            void Wait(double until) { while (sw.Elapsed.TotalSeconds < until) { Pump(); Thread.Sleep(10); } }
+            Wait(0.7);
+            // Was gerade aufgehoben wird, liegt beim Server nicht mehr und steht beim Spieler noch nicht im Gepäck: noch einmal zählen, bis es stimmt
+            int now = Total(item);
+            for (int was = now + 1; was != now && sw.Elapsed.TotalSeconds < 5;)
+            {
+                was = now;
+                Wait(sw.Elapsed.TotalSeconds + 0.2);
+                now = Total(item);
+            }
+            return now;
         }
 
         public void Dispose()

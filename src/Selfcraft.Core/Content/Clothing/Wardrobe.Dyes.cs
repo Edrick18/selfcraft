@@ -24,6 +24,7 @@ public static partial class Wardrobe
         .. Enumerable.Range(0, ArmorParts.BodySpots).Select(s => (ushort)(MetalItems.Tailored0 + s)), // geschneidertes Polster (Wardrobe.Tailored.cs)
         .. EpochClothes.Ids.Where(id => EpochClothes.Info(id)!.Dyes), // die modernen
         .. Wool.WoolClothes.Ids, .. Wool.WoolIds.Coloured, // eigene Wolle: Kleider, dann Vlies, Garn, Tuch, Filz und Decke
+        Animals.PetIds.Collar, // Halsband für Hund und Katze (Content/Animals/Pets)
     ];
 
     private static readonly Dictionary<ushort, int> DyeIndex = Dyeable.Select((id, i) => (id, i)).ToDictionary(p => p.id, p => p.i);
@@ -108,6 +109,7 @@ public static partial class Wardrobe
     {
         if (Wool.WoolTiles.Dyed(tile, d) is { } wool) return wool;
         if (TailoredTile(tile, d) is { } quilt) return quilt;
+        if (Animals.PetArt.Dyed(tile, d) is { } strap) return strap;
         int first = Tile(Fab.Linen);
         bool cloth = tile == first || tile == ArmorFormTiles.Tile(ArmorFormTiles.Linen) || tile == ArmorFormTiles.Tile(ArmorFormTiles.Hood);
         bool hem = tile == Tile(Fab.Hem) || tile == ArmorFormTiles.Tile(ArmorFormTiles.Twine) || tile == ArmorFormTiles.Tile(ArmorFormTiles.HoodEdge)

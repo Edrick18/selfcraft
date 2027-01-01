@@ -77,8 +77,10 @@ public static class BodyIcons
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<ushort, System.Lazy<byte[]>> Images = new();
 
-    /// <summary>Das fertige Bild (<see cref="Render"/>), einmal gezeichnet und behalten. Nicht verändern.</summary>
-    public static byte[] Image(ushort itemId) => Images.GetOrAdd(itemId, id => new(() => Render(id))).Value;
+    /// <summary>Das fertige Bild (<see cref="Render"/>), einmal gezeichnet und gepackt behalten: Es sind rund 7000, ungepackt 110 MB.</summary>
+    public static byte[] Image(ushort itemId) => Packed.Unpack(Drawn(itemId), Size * Size * 4);
+
+    private static byte[] Drawn(ushort itemId) => Images.GetOrAdd(itemId, id => new(() => Packed.Pack(Render(id)))).Value;
 
     /// <summary>Ist dieses Bild schon gezeichnet? Dann kostet <see cref="Image"/> nichts mehr.</summary>
     public static bool IsDrawn(ushort itemId) => Images.TryGetValue(itemId, out var image) && image.IsValueCreated;
@@ -87,9 +89,9 @@ public static class BodyIcons
     public static void Prepare()
     {
         foreach (var item in ItemCatalog.Listed)
-            if (Is(item.Id)) Image(item.Id);
+            if (Is(item.Id)) Drawn(item.Id);
         foreach (var block in BlockRegistry.All)
-            if (block is not null && Subject(block.Id) is not 0 and var seen) Image(seen); // nicht alles im Rucksack, aber beim Anschauen
+            if (block is not null && Subject(block.Id) is not 0 and var seen) Drawn(seen); // nicht alles im Rucksack, aber beim Anschauen
     }
 
     /// <summary>Das Bild als RGBA, <see cref="Size"/> mal <see cref="Size"/>, der Hintergrund durchsichtig.</summary>
@@ -183,12 +185,12 @@ public static class BodyIcons
         float midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
         for (int i = 0; i < count; i++) (px[i], py[i]) = (n / 2f + (px[i] - midX) * scale, n / 2f - (py[i] - midY) * scale);
 
-        var near = new float[n * n];
+        if (!Canvases.TryTake(out var canvas)) canvas = new Canvas(n);
+        var (near, color, pane, paneTile) = (canvas.Near, canvas.Color, canvas.Pane, canvas.PaneTile);
         System.Array.Fill(near, float.MinValue);
-        var color = new float[n * n * 4];
+        System.Array.Clear(color);
+        System.Array.Clear(pane);
         var tiles = new Dictionary<int, byte[]>();
-        var pane = new float[n * n]; // Licht auf der vordersten Scheibe, 0 ohne Glas davor
-        var paneTile = new int[n * n]; // und ihre Kachel, für die Farbe
         foreach (bool glass in (bool[])[false, true])
             for (int t = 0; t < mesh.Indices.Count; t += 3)
             {
@@ -242,7 +244,21 @@ public static class BodyIcons
             color[at * 4 + 2] = color[at * 4 + 2] * (1 - share) + b * share * pane[at];
             color[at * 4 + 3] += (1 - color[at * 4 + 3]) * share;
         }
-        return Shrink(color, n, Models.LookOf(itemId) == ItemLook.Cube ? (78, 0.6f) : (100, 0.7f));
+        var image = Shrink(color, n, Models.LookOf(itemId) == ItemLook.Cube ? (78, 0.6f) : (100, 0.7f));
+        if (Canvases.Count < 2) Canvases.Add(canvas);
+        return image;
+    }
+
+    /// <summary>Zeichenflächen für das nächste Bild: Zusammen sind sie ein Megabyte groß, für jedes der 7000 Bilder neue hielten die Speicherbereinigung auf Trab.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentBag<Canvas> Canvases = [];
+
+    private sealed class Canvas(int n)
+    {
+        public readonly float[] Near = new float[n * n], Color = new float[n * n * 4];
+        /// <summary>Licht auf der vordersten Scheibe, 0 ohne Glas davor.</summary>
+        public readonly float[] Pane = new float[n * n];
+        /// <summary>Und ihre Kachel, für die Farbe; gilt nur, wo <see cref="Pane"/> nicht 0 ist.</summary>
+        public readonly int[] PaneTile = new int[n * n];
     }
 
     /// <summary>Breite oder Höhe eines Körpers im Bild (Blöcke), was größer ist.</summary>

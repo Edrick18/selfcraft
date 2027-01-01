@@ -42,8 +42,6 @@ Baum oder Feldfrucht, auch wilde
 	Tree or crop, including wild ones
 wie der Baum oder die Frucht
 	after the tree or crop
-Tier oder Monster
-	Animal or monster
 wie das Tier; bei allem, was angreift, mit dem Zeichen „Gefahr“
 	after the animal; with the “Danger” icon for anything that attacks
 Boden in einem alten Bauwerk

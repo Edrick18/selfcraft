@@ -122,7 +122,8 @@ public static class SoundTests
                 or EntityKind.Boat or EntityKind.Fish or EntityKind.Bobber or EntityKind.FallingBlock
                 or EntityKind.MineCart or EntityKind.MineLoco); // Fische sind stumm; Lore und Lok klingen über ihre Räder
             Assert.True(call != Sound.None == (living && kind is not (EntityKind.Hare or EntityKind.Crayfish or EntityKind.ShoreCrab or EntityKind.Jellyfish
-                or EntityKind.SeaTurtle or EntityKind.Ray or EntityKind.Octopus or EntityKind.ReefShark or EntityKind.Butterfly)), // Schmetterlinge auch in Vintage Story
+                or EntityKind.SeaTurtle or EntityKind.Ray or EntityKind.Octopus or EntityKind.ReefShark or EntityKind.Butterfly
+                or EntityKind.Dog or EntityKind.Cat or EntityKind.Mouse)), // Schmetterlinge auch in Vintage Story; Haustiere und Mäuse rufen nur aus einem Grund (PetTests prüft ihre Stimmen)
                 kind + ": Stimme, wenn lebendig (Hase, Krebse, Qualle, Schildkröte, Rochen, Krake, Hai und Schmetterling sind still)");
             if (call == Sound.None) continue;
             Assert.True(!Sounds.Info(call).Loop && Sounds.CallEvery(kind) >= 5, kind + ": ruft ab und zu, nicht dauernd");

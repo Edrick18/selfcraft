@@ -190,7 +190,7 @@ namespace Selfcraft.Core.Server
             if (PlayerById(player) is not { Dead: false } s) return;
             var held = s.Inventory.SelectedStack;
             if (!HomeIds.IsRope(held.Id) || !InReach(s, end.Block)) return;
-            if (KeptOffClaims(s, end.Block, () => TieRope(player, end))) return; // Content/Protection
+            if (!MayTouch(s, end.Block, ClaimRight.All, locks: false)) return; // Content/Protection
             if (!RopeHolds(_world.GetBlock(end.Block)))
             {
                 Reply(s, "Hier hält ein Seil nicht.");
@@ -260,7 +260,7 @@ namespace Selfcraft.Core.Server
             if (ItemRegistry.Tool(s.Inventory.SelectedStack.Id)?.Kind != ToolKind.Knife) return;
             var eye = s.Position + new Vec3d(0, 1.6, 0);
             double near = Enumerable.Range(0, 33).Min(i => (Rope.Point(rope.A.At, rope.B.At, i / 32.0) - eye).Length);
-            if (near > 7 || KeptOffClaims(s, rope.A.Block, () => CutRope(player, id))) return;
+            if (near > 7 || !MayTouch(s, rope.A.Block, ClaimRight.All, locks: false) || !MayTouch(s, rope.B.Block, ClaimRight.All, locks: false)) return;
             RemoveRope(rope);
             EmitSound(Sound.LineSnap, s.Position + new Vec3d(0, 1, 0));
             GiveOrDrop(s, new ItemStack((ushort)(HomeIds.Rope + rope.Kind), Rope.Cost(rope.Length)), s.Position);

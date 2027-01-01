@@ -51,6 +51,14 @@ gezogener
 	rifled
 schwerer
 	heavy
+Bauen [Bauen]
+	Build
+Füllen [Bauen]
+	Fill
+Laden [Bauen]
+	Load
+Vorlagen [Bauen]
+	Templates
 # Tierrassen, wo der Name der Rasse und nicht der des Tiers steht
 Bison
 	=
@@ -155,6 +163,8 @@ blitzfeuer
 	lightningfires
 tierschwimmen
 	swimspeed
+maeuse
+	mice
 weltbreite
 	worldwidth
 weltlaenge

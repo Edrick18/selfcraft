@@ -238,6 +238,13 @@ public static class ContentPackTests
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Epochs: alles darin");
                 continue;
             }
+            if (p.Id == ContentId.Modes) // nur die Gegenstände liegen anderswo (Bauwerkzeuge), der Rest wie gerechnet
+            {
+                Assert.True(p is { FirstItem: 23700, ItemSpan: 50, FirstBlock: 18600, FirstRecipe: 13600, FirstProbe: 6800 }, "Modes: Bereiche");
+                Assert.True(p.Items().Any() && p.Items().All(d => ContentPacks.Owner(d.Id) == p && d.Id >= p.FirstItem && d.Id < p.FirstItem + p.ItemSpan) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Modes: alles darin");
+                continue;
+            }
             if (p.Id == ContentId.Steel) // ebenso
             {
                 Assert.True(p is { FirstItem: 29750, ItemSpan: 50, FirstBlock: 51300, BlockSpan: 200, FirstRecipe: 54400, RecipeSpan: 100, FirstProbe: 11000 }, "Steel: Bereiche");
@@ -248,7 +255,7 @@ public static class ContentPackTests
             if (p.Id == ContentId.Animals) // ebenso
             {
                 Assert.True(p is { FirstItem: 29100, ItemSpan: 200, FirstBlock: 62000, BlockSpan: 500, FirstRecipe: 52000, RecipeSpan: 500, FirstProbe: 10000 }, "Animals: Bereiche");
-                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && !p.Blocks().Any() && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Animals: alles darin");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan) && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Animals: alles darin");
                 continue;
             }
             if (p.Id == ContentId.Homeware) // ebenso

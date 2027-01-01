@@ -34,7 +34,7 @@ public partial class Probe
         stage.Add((trough, BlockIds.Trough));
         server.SetBlocks([.. stage]);
         await Until(() => s.Client.World.GetBlock(trough) == BlockIds.Trough, 3, "Wiese und Pferch");
-        server.PutInContainerForTest(trough, 0, new ItemStack(ItemIds.Carrot, 8));
+        server.PutInContainerForTest(trough, 0, new ItemStack(ItemIds.Carrot, 16)); // ganz voll: Acht Möhren sind vier Portionen, und eine Rotte hat bis zu sechs Mäuler
 
         var penCenter = At(-19, -31).Center;
         var pigs = server.SpawnHerdForTest(EntityKind.Pig, penCenter);
@@ -46,6 +46,7 @@ public partial class Probe
         // Eine Bache frisst die zehnte Portion aus dem Trog und wird trächtig; dann werfen lassen
         int sow = pigs.First(id => server.AnimalForTest(id) is { Variant: Livestock.Female });
         server.SetLivestockForTest(sow, portions: 9);
+        server.SetFodderForTest(sow, nutrition: 0.6); // wilde Tiere kommen auch mager zur Welt, und magere werden nicht trächtig
         await Until(() => server.AnimalForTest(sow) is { PregnantHours: > 0 }, 60, "Bache trächtig"); // der Keiler muss in der Nähe sein
         Note($"Bache trächtig: wirft in {server.AnimalForTest(sow)!.Value.PregnantHours / 24:0.0} Tagen");
         int before = server.AnimalsOfKindForTest(EntityKind.Pig).Length;

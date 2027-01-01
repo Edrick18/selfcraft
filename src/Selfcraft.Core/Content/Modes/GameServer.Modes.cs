@@ -220,6 +220,7 @@ public sealed partial class GameServer
             (s.Mode.Fly, s.Mode.Speed) = (fly, Flying.Clamp(f.Speed));
         }
         else if (msg is CreativeMsg c) HandleCreative(s, c);
+        else ReceiveBuild(s, msg); // Build/
     }
 
     /// <summary>Das Kreativinventar. Was man hält und nicht dazupasst, verschwindet dort; eine volle Tasche bleibt.</summary>

@@ -277,7 +277,7 @@ public sealed partial class GameServer : IDisposable
         _shroomCalendars = new(() => new GameCalendar(_calendar.DayLengthMinutes, _calendar.DaysPerMonth));
         var generator = new TerrainGenerator(info.Seed)
             { MeanTemperature = _climate.MeanTemperature, Options = WorldGenOptions.From(info.Settings), Start = (info.SpawnX, info.SpawnZ), MushroomsNow = MushroomsNow };
-        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.SeasonalWeather() };
+        _world = new ServerWorld(generator, storage, Write) { ChunkAdded = ChunkArrived, Restored = RefreshMushrooms, InlayLost = InlayLost, RugLost = RugLost, Seasons = info.Settings.SeasonalWeather(), Shares = _options.LocalPlayer is not null };
         _world.WindSource = WindForceAt;
         _entities.Bags = _bags;
         _entities.LoadItems(storage.LoadItems());
@@ -414,7 +414,7 @@ public sealed partial class GameServer : IDisposable
             bool Unused(ChunkPos p) => !_awakeColumns.Contains((p.X, p.Z)) && !_players.Values.Any(s =>
                 System.Math.Abs(p.X - s.ChunkX) <= s.View + spare && System.Math.Abs(p.Z - s.ChunkZ) <= s.View + spare);
             FinishFalls(Unused);
-            _world.UnloadWhere(p => Unused(p) && !FarWaitsFor(p));
+            _world.UnloadWhere(p => Unused(p) && !FarWaitsFor(p) && !BuildHolds(p));
         }
         if (now - _lastAutosave > _options.AutosaveInterval)
         {
@@ -1420,11 +1420,11 @@ public sealed partial class GameServer : IDisposable
         if (id == BlockIds.Henbox || MachineFacings.Base(id) == BlockIds.Trough || FurnishIds.IsLargeTrough(id) && !FurnishIds.IsTroughRight(id)) ContainerAt(pos); // Hühner suchen Nest und Trog unter den Behältern
         if (Bees.IsSkep(id)) ContainerAt(pos); // Getränke, Teil 5: der Korb wird getaktet, sobald er steht
         if (_catchingUp) _lateBlocks.Add(pos); // gemeldet wird, was am Ende des Takts dasteht
-        else SendBlock(pos, id);
+        else if (!_quietBuild) SendBlock(pos, id); // Bauwerkzeuge schicken den ganzen Chunk (Content/Modes/BuildTools)
         if (Mechanics.IsMechanical(id)) ResnapGears(pos);
         if (PowerNet.IsClutch(id) || id == BlockIds.Air) UpdateTransmissions(pos);
         QueueLadderChecks(pos);
-        QueueFallChecks(pos, id); // Sand und Kies (GameServer.Falling.cs)
+        if (!_quietBuild) QueueFallChecks(pos, id); // Sand und Kies (GameServer.Falling.cs)
         ScheduleLava(pos); // Content/Modes
         TrackRod(pos, id);
     }
@@ -1474,12 +1474,15 @@ public sealed partial class GameServer : IDisposable
             case "help":
                 sender?.Conn.Send(new ChatMsg(ChatKind.Reply, ProtectionHelp));
                 return admin
-                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler]"
+                    ? "Befehle: /wer, /zeit, /zeit <Stunde> oder /zeit tag|mittag|abend|nacht, /gib <Ding> [Anzahl] [Spieler], /heilen [Spieler], /satt [Wert] [Spieler], /schaden <Menge> [Spieler], /tier <Art> [Anzahl], /tp <x> <y> <z> [Spieler], /regel [Name] [Stufe], /leben [Zahl] [Spieler], /karte an|aus oder /karte farbig|pergament, /feuer an|aus, /sag <Text>, /gamemode kreativ|überleben|zuschauen [Spieler], /bau"
                     : "Befehle: /wer, /zeit, /temperatur, /regel [Name], /leben, /karte, /feuer, /rezepte";
             case "gamemode":
             case "gm":
             case "spielmodus":
                 return ModeCommand(sender, admin, parts); // Content/Modes/GameServer.Modes.cs
+            case "bau":
+            case "we":
+                return BuildCommand(sender, parts); // Content/Modes/BuildTools
             case "wer":
             case "list":
                 return _players.Count == 0 ? "Niemand ist da." : $"{_players.Count} Spieler: {string.Join(", ", _players.Values.Select(p => p.Name))}";
@@ -1668,7 +1671,7 @@ public sealed partial class GameServer : IDisposable
                     "steppenwölfin" or "steppenwoelfin" => Wolf(Breeds.Steppe, Livestock.Female),
                     "wölfin" or "woelfin" or "she-wolf" => (EntityKind.Wolf, Livestock.Female),
                     "welpe" or "pup" => (EntityKind.Wolf, Livestock.BabyFemale),
-                    var other => Content.NewAnimals.Named(other) ?? ByName(other), // neue Tiere und die übrigen Rassen nach ihrem Namen
+                    var other => Content.NewAnimals.Named(other) ?? Pets.Named(other) ?? ByName(other), // neue Tiere und die übrigen Rassen nach ihrem Namen
                 } : null;
                 (EntityKind, byte)? ByName(string name)
                 {

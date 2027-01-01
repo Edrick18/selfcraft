@@ -37,6 +37,9 @@ public static class DamageTypeCombatTests
         (EntityKind.Stumpling, DamageType.Blunt), // Äste
         (EntityKind.Palegill, DamageType.Pierce), // Glaszähne
         (EntityKind.Urnback, DamageType.Slash), // Scheren
+        (EntityKind.Dog, DamageType.Pierce), // Biss
+        (EntityKind.Cat, DamageType.Slash), // Krallen
+        (EntityKind.Mouse, null),
     ];
 
     /// <summary>Was ein Treffer dieser Waffe an diesem Tier übrig lässt (Schadensart nach Bauform und Art der Waffe).</summary>

@@ -145,6 +145,7 @@ public sealed partial class GameServer
             for (int i = 0; i < n; i++)
             {
                 var at = pos + new Vec3d((_rng.NextDouble() - 0.5) * 1.5, 0.2, (_rng.NextDouble() - 0.5) * 1.5);
+                if (BornAsDog(e, b, at)) continue; // aus zahmen Wölfen werden Hunde (Content/Animals/Pets)
                 SpawnAnimal(def.Kind, _rng.NextDouble() < 0.5 ? Livestock.Baby : Livestock.BabyFemale, b.Generation + 1, at, 0.3f, b.HerdId, Breeds.Offspring(def.Kind, e.Breed)); // das Junge erbt die Rasse
             }
         }

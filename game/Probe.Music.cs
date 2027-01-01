@@ -45,11 +45,11 @@ public partial class Probe
             await Until(() => _main.Menu!.Scene.IsShown, 20, "die Kulisse steht nach der Rückkehr");
             await Seconds(1.5);
             HoldNow();
-            var alive = refs.Where(r => r.Item2.IsAlive).Select(r => r.Item1).ToArray();
+            var alive = await StillHeld(refs);
             if (alive.Length > 0) Fail($"Verlassen {how[visit]}: noch im Speicher: {string.Join(", ", alive)}");
             if (LoneNodes() is { Count: > 0 } lone) Fail($"Verlassen {how[visit]}: Knoten ohne Eltern: {CountByType(lone)}");
             if (MusicVoices() > 0) Fail($"Verlassen {how[visit]}: im Hauptmenü spielt noch etwas");
-            Note($"Verlassen {how[visit]}: alles frei, im Menü keine Musik");
+            if (alive.Length == 0) Note($"Verlassen {how[visit]}: alles frei, im Menü keine Musik");
         }
         Directory.Delete(folder, true);
     }
@@ -134,17 +134,19 @@ public partial class Probe
         await Until(() => s.Client.Weather.Precipitation == 0 && s.Client.Calendar.HourOfDay is > 12.9 and < 14, 6, "wieder klar, Mittag");
 
         // ---- Gefahr ----
-        async Task Flee(string what, Func<Task> threaten)
+        async Task Flee(string what, Func<Task> threaten, Action? meanwhile = null)
         {
+            if (s.Client.IsDead) Fail($"{what}: der Spieler ist schon vorher tot, da erklingt nie etwas");
             conductor.HurryForTest();
             await Until(() => tunes.Sounding && tunes.At > 3, 40, $"{what}: vorher erklingt ein Stück");
             await threaten();
-            await Until(() => conductor.Part < 1, 25, $"{what}: vertreibt die Musik");
+            await Until(() => { meanwhile?.Invoke(); return conductor.Part < 1; }, 25, $"{what}: vertreibt die Musik");
             ulong from = Time.GetTicksMsec();
             double before = conductor.Part, step = 0;
             while (conductor.Playing is not null)
             {
                 await Frame();
+                meanwhile?.Invoke();
                 step = Math.Max(step, before - conductor.Part);
                 before = conductor.Part;
             }
@@ -161,7 +163,7 @@ public partial class Probe
             server.KeepPredatorsAwayForTest = false;
             wolf = server.SpawnWildForTest(EntityKind.Wolf, s.Player.WorldPosition + new Vec3d(5, 0.2, 0));
             await Seconds(0.1);
-        });
+        }, () => server.SetHealthForTest("Probe", 100)); // er beißt wirklich: Der dritte Biss wäre tödlich, und einem Toten spielt nichts mehr
         Note($"  Schaden dabei: {(s.HurtLog.Count == 0 ? "keiner" : string.Join(", ", s.HurtLog))}");
         Shot("musik_wolf");
         server.KeepPredatorsAwayForTest = true;

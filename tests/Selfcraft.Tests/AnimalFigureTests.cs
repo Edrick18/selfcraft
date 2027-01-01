@@ -10,7 +10,7 @@ public static class AnimalFigureTests
 {
     private static readonly EntityKind[] Kinds =
         [EntityKind.Hare, EntityKind.Chicken, EntityKind.Deer, EntityKind.Wolf, EntityKind.Bear, EntityKind.Pig, EntityKind.Sheep, EntityKind.Goat, EntityKind.Cattle,
-         EntityKind.Fox, EntityKind.Raccoon, EntityKind.Hyena, EntityKind.Gazelle, EntityKind.Wapiti];
+         EntityKind.Fox, EntityKind.Raccoon, EntityKind.Hyena, EntityKind.Gazelle, EntityKind.Wapiti, EntityKind.Dog, EntityKind.Cat, EntityKind.Mouse];
 
     private static IEnumerable<(string Name, EntityKind Kind, byte Variant, Figure Figure, byte Breed)> All()
     {
@@ -366,7 +366,7 @@ public static class AnimalFigureTests
     {
         foreach (var (name, kind, _, f, _) in All())
         {
-            if (kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena)
+            if (kind is EntityKind.Wolf or EntityKind.Bear or EntityKind.Fox or EntityKind.Hyena or EntityKind.Dog or EntityKind.Cat or EntityKind.Mouse)
             {
                 Assert.True(f.Gait.Graze is null, $"{name} frisst nicht vom Boden");
                 continue;

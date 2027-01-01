@@ -69,6 +69,11 @@ public static partial class Sounds
         (-27, [CallPig, CallSheep, CallGoat, CallDeer, CallCattle, CallDolphin, CallSeal, CallGull, CallHeron, FoxBark]),
         (-31, [CallFrog, Halter, Hoof]),
         (-25, [FluteCall]),
+        (-23, [DogBark]),
+        (-25, [DogGrowl, PetWhistle]),
+        (-28, [DogWhine, CatHiss]),
+        (-30, [CatMeow]),
+        (-36, [CatPurr]),
         (-29, [ChurnStroke, SeedRun]),
         (-27, [ReaperCut, WinchRattle]),
         (-29, [LoopThresher]),
@@ -241,8 +246,9 @@ public static partial class Sounds
             or Sound.ShotRevolver or Sound.ShotPistol or Sound.ShotRapid or Sound.ShotRifle or Sound.ShotShell => 10,
         Sound.CallWolf or Sound.CallBear or Sound.CallMud or Sound.CallCrawler or Sound.CallSpitter or Sound.CallScurrier or Sound.CallHulk or Sound.CallWhale
             or Sound.WhaleBlow or Sound.HyenaLaugh or Sound.WapitiBugle or >= Sound.BlackBearGrunt and <= Sound.SunBearHum or >= Sound.CallBogmaw and <= Sound.CallUrnback => 8, // Gefahr hört man, ehe sie da ist
+        Sound.DogBark => 9, // er meldet, was man noch nicht sieht
         Sound.AnvilHit or Sound.HammerStrike or Sound.SteamStrike or Sound.IceCrack => 7,
-        Sound.WolfGrowl or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
+        Sound.WolfGrowl or Sound.DogGrowl or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
         _ => 4,
     };
 

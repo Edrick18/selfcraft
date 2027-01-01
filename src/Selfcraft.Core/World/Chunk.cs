@@ -7,12 +7,13 @@ namespace Selfcraft.Core.World;
 /// Würfel aus 32×32×32 Blöcken. Ein Chunk, der nur aus einer Blockart besteht (Luft, Stein),
 /// belegt keinen Speicher für die Blöcke, bis er verändert wird.
 /// </summary>
-public sealed class Chunk
+public sealed partial class Chunk
 {
     private const int S = WorldConstants.ChunkSize;
 
     private ushort[]? _blocks;
     private ushort _uniform;
+    private bool _shared; // _blocks gehört vielleicht noch einem anderen: vor dem Schreiben abschreiben (SharedBlocks)
 
     // Je Säule: 1 + höchste Stelle eines Blocks, der Licht schluckt (0 = keiner). Gibt es genau dann, wenn _blocks da ist.
     private byte[]? _tops;
@@ -74,6 +75,7 @@ public sealed class Chunk
             if (id == _uniform) return;
             Unfold();
         }
+        else Own();
         _blocks![Index(x, y, z)] = id;
         Changes++;
         if (_shapes is not null && !Chiseled.Is(id) && _shapes.ContainsKey(Index(x, y, z))) SetShape(x, y, z, null);
@@ -237,8 +239,36 @@ public sealed class Chunk
             _uniform = first;
             _blocks = null;
             _tops = null;
+            _shared = false;
         }
     }
+
+    /// <summary>Vor jedem Schreiben in <see cref="_blocks"/>: Ein geteiltes Feld wird erst abgeschrieben (<see cref="SharedBlocks"/>).</summary>
+    private void Own()
+    {
+        if (!_shared || _blocks is null) return;
+        _blocks = (ushort[])_blocks.Clone();
+        _shared = false;
+    }
+
+    /// <summary>Legt die Blöcke für das Spiel im selben Programm aus (<see cref="SharedBlocks"/>).</summary>
+    internal void Offer()
+    {
+        if (_blocks is null) return;
+        _shared = true; // vor dem Auslegen: Von da an schreibt niemand mehr in dieses Feld
+        SharedBlocks.Offer(Pos, _blocks);
+    }
+
+    /// <summary>Nimmt das ausgelegte Feld, wenn es dieselben Blöcke enthält wie das eigene, eben ausgepackte.</summary>
+    internal void Adopt()
+    {
+        if (_blocks is null || SharedBlocks.Take(Pos, _blocks) is not { } same) return;
+        _shared = true;
+        _blocks = same;
+    }
+
+    /// <summary>Für Prüfungen und den Probelauf: Liegen beide Chunks auf demselben Feld?</summary>
+    public bool SharesWith(Chunk other) => _blocks is not null && ReferenceEquals(_blocks, other._blocks);
 
     public Chunk Clone()
     {

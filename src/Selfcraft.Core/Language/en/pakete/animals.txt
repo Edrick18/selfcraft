@@ -1,15 +1,24 @@
 # {0} Compass((int)System.Math.Round(way.X), (int)System.Math.Roun…
 Abgemacht. Dein Reittier steht im {0} vor dem Lager.
 	Deal. Your mount is waiting outside the camp to the {0}.
+# {0} Breeds.Name(kind, breed, e.Brain!.Variant)
+Abgemacht. {0} gehört jetzt zu dir.
+	Deal. {0} belongs to you now.
 Abgeworfene Geweihe liegen am Boden, wo das Tier gerade war. Du brauchst es dafür nicht zu jagen.
 	Shed antlers lie on the ground where the animal happened to be. You do not have to hunt it for them.
 An Bord ist noch ein Tier angebunden.
 	An animal is still tied up aboard.
 Anbindepfosten
 	Tie post
+ansehen
+	look at
+Anweisungen
+	Commands
 # {0} BoatFittings.Slots(BoatKind.Raft)
 Auf dem Floß ist Platz für {0} Standkörbe. Steht vorn einer, fährt niemand mehr mit.
 	The raft has room for {0} reed baskets. With one in front, nobody else can ride along.
+Ausdauer, hält auch mit Reitern mit
+	Stamina, keeps up even with riders
 Axishirschgeweih
 	Chital antlers
 Bei Rentieren tragen auch die Kühe eines, beim Reh nur der Bock.
@@ -20,8 +29,12 @@ Beim Schatzsucher
 	At the Treasure Hunter
 Bettrolle hinten
 	Bedroll in the Back
+bleiben
+	staying
 Bootsbank
 	Boat seat
+bringen
+	fetching
 Da sitzt noch jemand darauf.
 	Somebody is still sitting on it.
 Dafür musst du Sattel und Zaumzeug dabeihaben. Du behältst sie.
@@ -30,6 +43,13 @@ Damhirschgeweih
 	Fallow deer antlers
 Das Reittier ist zusammengebrochen. Verbinde es, sonst stirbt es binnen eines Tages.
 	Your mount has collapsed. Bandage it, or it will die within a day.
+Das Tier gehört schon jemandem.
+	The animal already belongs to someone.
+Dein eigener Schlag und dein Pfeil gehen an ihm vorbei. Bricht er im Kampf zusammen, hilft ein Verband. Ohne Hilfe kommt er nach einem Tag von selbst wieder auf die Beine.
+	Your own blows and arrows pass it by. If it collapses in a fight, a bandage helps. Without help it gets back on its feet by itself after a day.
+# {0} Pets.Price(EntityKind.Dog)
+Der Händler für Landwirtschaft verkauft Welpen für {0} Münzen.
+	The agriculture trader sells puppies for {0} coins.
 Der Knopf dafür steht in seinem Handelsfenster. Das Tier wartet danach ein paar Schritte vor seinem Lager.
 	The button for this is in his trade window. Afterwards the animal waits a few steps outside his camp.
 Der Schatzsucher gibt sein Tier nur her, wenn du Sattel und Zaumzeug dabeihast.
@@ -39,12 +59,32 @@ Der Schatzsucher verkauft ein zahmes Wapiti für {0} Münzen. Sattel und Zaumzeu
 	The treasure hunter sells a tame wapiti for {0} coins. You must have a saddle and bridle (with or without a curb bit) with you, or he will not part with it; they remain yours.
 Die Bettrolle hängt am Sattel: Leg zuerst den Sattel auf.
 	The bedroll hangs from the saddle: put the saddle on first.
+die fleißigste Mäusejägerin
+	the keenest mouser
+Die Hundepfeife ruft ihn aus 64 Blöcken. Mit Umschalt treibt er das zahme Vieh zusammen und zu dir; sonst holt er es abends allein heim, wenn er den Hof bewacht.
+	The dog whistle calls it from 64 blocks away. With Shift it rounds up the tame livestock and drives it to you; otherwise it brings the animals home on its own in the evening when it is guarding the yard.
+# {0} Pets.DogGeneration
+Die Jungen zahmer Wölfe sind ab Generation {0} Hunde.
+	The young of tame wolves are dogs from generation {0} on.
 Dir fehlen Münzen.
 	You are short of coins.
 Dort sitzt jemand.
 	Somebody is sitting there.
 Dort steht ein Tier.
 	An animal is standing there.
+Dreifarbige Katze
+	Calico Cat
+Dreifarbiger Kater
+	Calico Tomcat
+Dreifarbiges Kätzchen
+	Calico Kitten
+Du nimmst die Maus heraus. Die Falle braucht einen neuen Köder.
+	You take the mouse out. The trap needs new bait.
+Ein Hund bewacht, treibt, jagt und warnt. Was er kann, lernt er durch Lob.
+	A dog guards, herds, hunts and warns. It learns its skills through praise.
+# {0} price
+Ein Kätzchen kostet {0} Münzen.
+	A kitten costs {0} coins.
 # {0} MountTrade.Price
 Ein Reittier kostet {0} Münzen.
 	A mount costs {0} coins.
@@ -57,10 +97,19 @@ Ein Tier an Bord bleibt dort, bis du es losbindest, auch wenn du weggehst oder d
 	An animal aboard stays there until you untie it, even if you walk away or quit the game.
 Ein tödlicher Treffer wirft ein Reittier erst um: Es liegt am Boden und lebt noch.
 	A deadly hit only knocks a mount down at first: it lies on the ground and is still alive.
+# {0} price
+Ein Welpe kostet {0} Münzen.
+	A puppy costs {0} coins.
 Ein wildes Tier lässt sich nicht verbinden.
 	A wild animal cannot be bandaged.
 Ein zahmer Wapitihirsch. Er steht danach vor dem Lager bereit.
 	A tame wapiti bull. It will be waiting outside the camp afterwards.
+# {0} Pets.CatRange:0
+Eine Katze vertreibt fast alle Mäuse im Umkreis von {0} Blöcken und fängt die übrigen.
+	A cat drives away almost all mice within {0} blocks and catches the rest.
+# {0} Pets.GrainsPerMouse
+Eine Maus nimmt höchstens {0} Stück und nie das letzte. Du hörst sie piepsen und knabbern; gehst du hin, läuft sie weg.
+	A mouse takes at most {0} pieces and never the last one. You can hear it squeak and gnaw; if you walk up to it, it runs away.
 Einen Tag lang heilt ein gestreicheltes Tier ein Viertel schneller und hält beim Melken ruhiger still.
 	For one day a petted animal heals a quarter faster and stands more calmly while being milked.
 Elchgeweih
@@ -68,22 +117,66 @@ Elchgeweih
 # {0} moose[0], {1} moose[1], {2} moose[2]
 Elch|{0}|{1}|{2}
 	Moose|{0}|{1}|{2}
+Er bellt, wenn Monster oder Räuber kommen, treibt Vieh, steht vor Wild vor, stellt angeschossenes Wild und bringt dir Pfeile und kleine Beute. Am Anfang gelingt das selten.
+	It barks when monsters or predators approach, herds livestock, points at game, holds wounded game at bay and brings you arrows and small kills. At first this rarely works.
+# {0} Pets.FullDays:0
+Er frisst Fleisch, Fisch und Eier, aus der Hand oder aus dem Napf. Ein voller Bauch reicht {0} Tage. Er verhungert nicht, aber hungrig arbeitet er schlechter.
+	It eats meat, fish and eggs, from your hand or from the bowl. A full belly lasts {0} days. It never starves, but it works less well when hungry.
+Erst muss es dir vertrauen. Füttere es.
+	It has to trust you first. Feed it.
+Es ist zahm, gehört dir und läuft dir gleich nach.
+	It is tame, belongs to you and follows you right away.
 Es steht hinter dem Pfosten, zum Heck hin. Dort muss ein Stellplatz frei sein, für Rinder und Reittiere zwei.
 	It stands behind the post, towards the stern. One spot must be free there, two for cattle and mounts.
+fasst Zutrauen
+	gaining trust
 Freier Stellplatz
 	Free spot
+Futter hinhalten
+	offer food
+Futternapf
+	Food Bowl
 Führ ein Tier am Halfter her, oder nimm ein Seil in die Hand und stell dich zu deinem zahmen Tier.
 	Lead an animal here by its halter, or take a rope in hand and stand next to your tame animal.
 Führ ein Tier am Halfter zum Boot und klick auf den Anbindepfosten. Reittiere und andere zahme Tiere holst du mit einem Seil in der Hand an Bord, wenn sie neben dir stehen.
 	Lead an animal to the boat by its halter and click the tie post. With a rope in hand you can also bring mounts and other tame animals aboard when they stand next to you.
+Füllst du mit Rechtsklick und Fleisch, Fisch oder Eiern; drei Portionen passen hinein
+	Fill it by right-clicking with meat, fish or eggs; it holds three portions
+füttern
+	feed
+# {0} _players.Values.FirstOrDefault(o => Low(o.Name) == p.Owner)?…
+gehört {0}
+	belongs to {0}
+gespannt
+	set
+Getigerte Katze
+	Tabby Cat
+Getigerter Kater
+	Tabby Tomcat
+Getigertes Kätzchen
+	Tabby Kitten
 Geweihe
 	Antlers
+Gibst du als Belohnung, gleich nachdem dein Hund etwas gut gemacht hat: So lernt er es schneller. Streuner locken sie an
+	Give them as a reward right after your dog has done something well, so it learns faster. They also attract strays
+groß und robust, jagt gern
+	big and sturdy, likes to hunt
+Halsband
+	Collar
+Halsband abnehmen
+	take off collar
+Halsband anlegen
+	put on collar
 Halter vorn
 	Holders in Front
+hat eine Maus gefangen
+	has caught a mouse
 Heilen
 	Healing
 Herunter kommt alles im Sattelzeug-Fenster (~sneak~ + Rechtsklick mit leerer Hand).
 	Everything comes off again in the tack window (~sneak~ + right-click with an empty hand).
+Hier ist kein Platz für das Tier.
+	There is no room for the animal here.
 Hier ist noch ein Tier angebunden.
 	An animal is still tied up here.
 Hier ist Platz an der Bordwand
@@ -99,8 +192,44 @@ Hirsche tragen ihr Geweih nur einen Teil des Jahres. Erst sind es Kolben, dann w
 # {0} deer[0], {1} deer[1], {2} deer[2]
 Hirsche, Rehe und Wapiti|{0}|{1}|{2}
 	Deer and wapiti|{0}|{1}|{2}
+Hofhund
+	Yard Dog
+Hofhundwelpe
+	Yard Dog Puppy
+Hofhündin
+	Female Yard Dog
+Hund
+	Dog
+Hunde
+	Dogs
+Hundehütte
+	Kennel
+Hündin
+	Female Dog
+Hütehund
+	Herding Dog
+Hütehundwelpe
+	Herding Dog Puppy
+Hütehündin
+	Female Herding Dog
+hüten
+	herding
+In den Weltregeln lassen sie sich abschalten.
+	They can be turned off in the world rules.
 In einer Welt ohne Jahreszeiten sind Geweihe immer blank und fallen nicht ab.
 	In a world without seasons antlers are always bare and never fall off.
+In Gefäßen, Truhen, Fässern und im Lagersystem ist es sicher, ebenso in jedem Keller.
+	It is safe in vessels, chests, barrels and the storage system, and in any cellar.
+Jagdhund
+	Hunting Dog
+Jagdhundwelpe
+	Hunting Dog Puppy
+Jagdhündin
+	Female Hunting Dog
+jagt nach Laune, fast immer weiblich
+	hunts when in the mood, almost always female
+jagt nachts, schläft am Tag
+	hunts at night, sleeps by day
 # {0} Care.HealPerHour:0.0, {1} Care.TameFactor:0.0, {2} Care.FedFactor:0.0
 Je Spielstunde kommt etwa {0} Leben zurück. Zahme Tiere heilen {1}-mal so schnell, wohlgenährte noch einmal {2}-mal; abgemagerte brauchen doppelt so lange.
 	About {0} health returns per game hour. Tame animals heal {1} times as fast, well-fed ones another {2} times; emaciated ones take twice as long.
@@ -108,18 +237,77 @@ Jede Art hat ihr eigenes. Im Bast oder als Kolben ist es noch nichts wert: Beim 
 	Every species has its own. In velvet or as buds they are worth nothing yet: butchering yields none then.
 Jedes Geweih hängt an der Halterung in seiner eigenen Form. Gemahlen gibt es Knochenmehl, ein großes mehr als ein kleines.
 	Each kind keeps its own shape on the mounting board. Ground up they make bone meal, large ones more than small ones.
+# {0} string.Join(", ", can)
+kann {0}
+	knows {0}
+Kater
+	Tomcat
+Katze
+	Cat
+Katzen
+	Cats
+Katzen kommen, wenn sie wollen. Mit Umschalt und Rechtsklick sagst du ihnen, ob sie bei dir bleiben oder im Haus.
+	Cats come when they feel like it. With Shift and right-click you tell them whether to stay with you or in the house.
+Katzen und Mäuse
+	Cats and Mice
+Katze|Wesen
+	Cat|Character
+Kätzchen
+	Kitten
+# {0} price
+Kätzchen kaufen ({0} Münzen)
+	Buy kitten ({0} coins)
+Körbchen
+	Pet Basket
+Leckerli
+	Treat
+Legst du deinem Hund oder deiner Katze mit Rechtsklick um; dabei bekommt das Tier seinen Namen. Im Färbebad nimmt es Farbe an, die Schere nimmt es wieder ab
+	Put it on your dog or cat with a right-click; the animal gets its name at the same time. It takes on color in the dye bath, and shears take it off again
+Lernen
+	Learning
+# {0} string.Join(", ", learns)
+lernt {0}
+	is learning {0}
+Lässt du ihn neben seiner Hütte oder seinem Körbchen bleiben, bewacht er den Platz.
+	If you tell it to stay next to its kennel or basket, it guards the place.
+Mausefalle
+	Mousetrap
+melden
+	warning
+Mischling
+	Mongrel
+Mischlingshündin
+	Female Mongrel
+Mischlingswelpe
+	Mongrel Puppy
 Mit Verband, Wickel oder Verbandkasten in der Hand zielst du auf ein verletztes zahmes Tier und hältst die rechte Maustaste, wie bei einem Mitspieler.
 	With a bandage, poultice, or first aid kit in hand, aim at a wounded tame animal and hold the right mouse button, just as with another player.
+Nachts kommen Mäuse an offenes Getreide, Mehl und Brot: auf dem Boden, in Schilfkorb, Kiste, Regal und Trog.
+	At night mice come for open grain, flour and bread: on the ground, in reed baskets, crates, shelves and troughs.
+Name auf der Marke
+	Name on the Tag
 Niemand angebunden
 	Nothing tied up
 Nimm das Stück in die Hand und klick mit ~sneak~ + Rechtsklick auf die Seite, an die es soll.
 	Take the item in hand and use ~sneak~ + right-click on the side where it should go.
+noch scheu
+	still shy
+Nur sein Besitzer gibt ihm Anweisungen.
+	Only its owner can give it commands.
+ohne Köder
+	no bait
 Pudugehörn
 	Pudu antlers
+Rassen
+	Breeds
+Rasse|Kann besonders gut
+	Breed|Especially good at
 Rechtsklick auf einen freien Stellplatz mit Bootsbank, Truhe, Kiste, Standkorb oder Anbindepfosten in der Hand stellt das Stück dorthin.
 	Right-click a free spot with a boat seat, chest, crate, reed basket, or tie post in hand to place it there.
 Rechtsklick auf Truhe, Kiste oder Korb öffnet sie, auch vom Sitz im Boot aus. Jede hat so viele Felder wie an Land, dazu kommt der Laderaum des Boots.
 	Right-click a chest, crate, or basket to open it, even from your seat in the boat. Each has as many slots as on land, in addition to the boat's hold.
+Rechtsklick mit leerer Hand streichelt ihn. Mit Umschalt bleibt er oder folgt dir wieder.
+	Right-click with an empty hand to pet it. With Shift it stays or follows you again.
 # {0} MountTrade.Price
 Reittier kaufen ({0} Münzen)
 	Buy mount ({0} coins)
@@ -127,15 +315,56 @@ Reittier kaufen und beladen
 	Buying and Loading a Mount
 Rentiergeweih
 	Reindeer antlers
+Rote Katze
+	Ginger Cat
+Roter Kater
+	Ginger Tomcat
+Rotes Kätzchen
+	Ginger Kitten
 Rothirschgeweih
 	Red deer antlers
+Ruft deine Hunde zu dir. Mit Umschalt treiben sie das Vieh zusammen
+	Calls your dogs to you. With Shift they round up the livestock
+satt
+	full
+scheu
+	shy
 # {0} BoatFittings.ShieldsPerSide
 Schilde hängst du mit Rechtsklick außen an die Bordwand, {0} auf jeder Seite. Sie sind nur Schmuck.
 	Right-click the outside of the hull to hang up shields, {0} on each side. They are only for show.
+Schlafplatz für den Hund; was er bewacht, liegt rundherum
+	A place for the dog to sleep; it guards what lies around it
+Schlafplatz für Katze und Hund
+	A place for cats and dogs to sleep
+Schlittenhund
+	Sled Dog
+Schlittenhundwelpe
+	Sled Dog Puppy
+Schlittenhündin
+	Female Sled Dog
+schläft viel, jagt selten
+	sleeps a lot, rarely hunts
+Schwarze Katze
+	Black Cat
+Schwarzer Kater
+	Black Tomcat
+Schwarzes Kätzchen
+	Black Kitten
 Segelboot und Floß beladen
 	Loading the Sailboat and Raft
+sehr hungrig
+	very hungry
+Sie schlafen gern im Körbchen und auf Möbeln.
+	They like to sleep in the basket and on furniture.
+So kommst du zu einem Hund
+	How to Get a Dog
+Spannst du mit einem Korn oder etwas Käse in der Hand und stellst sie neben das Getreide
+	Set it with a grain or some cheese in your hand and place it next to the grain store
 Spießhirschgehörn
 	Brocket antlers
+# {0} Pets.TrapRange:0
+Stelle sie höchstens {0} Blöcke neben das Getreide und spanne sie mit Rechtsklick und einem Korn oder Käse in der Hand. Nach jedem Fang leerst du sie mit Rechtsklick und spannst sie neu.
+	Place it no more than {0} blocks from the grain and set it by right-clicking with a grain or cheese in your hand. After each catch, empty it with a right-click and set it again.
 Stellen und Abbauen
 	Placing and Removing
 Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: Dahinter fährt ein Tier mit
@@ -144,6 +373,16 @@ Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: ein Platz m
 	Right-click a free spot in the sailboat to place it: one more seat for passengers
 Streicheln
 	Petting
+streicheln, mit Umschalt: bleib oder komm
+	pet, with Shift: stay or come
+# {0} Pets.RewardWindow:0
+Streichle ihn oder gib ihm ein Leckerli, gleich nachdem er etwas gut gemacht hat, höchstens {0} Sekunden danach. Dann gelingt es öfter.
+	Pet it or give it a treat right after it has done something well, no more than {0} seconds later. Then it succeeds more often.
+# {0} Pets.Price(EntityKind.Cat)
+Streunende Katzen gewinnst du mit Fleisch oder Fisch wie Hunde. Der Händler für Landwirtschaft verkauft Kätzchen für {0} Münzen.
+	Win over stray cats with meat or fish, just like dogs. The agriculture trader sells kittens for {0} coins.
+Streuner leben an alten Bauwerken und kommen abends ans Lagerfeuer. Nähere dich langsam, sonst laufen sie weg. Halte Fleisch, Fisch oder Ei hin oder lass es fallen: Nach einigen Mahlzeiten bleibt er bei dir.
+	Strays live near old structures and come to the campfire in the evening. Approach slowly or they run away. Hold out meat, fish or egg, or drop it: after a few meals the dog stays with you.
 Sumpfhirschgeweih
 	Marsh deer antlers
 Südandengeweih
@@ -156,38 +395,87 @@ Tiere pflegen
 	Caring for Animals
 Tier|Wächst ab|Blank ab|Fällt ab
 	Animal|Grows from|Bare from|Falls off from
+Treiben und Gehorchen
+	Herding and obeying
+trächtig
+	pregnant
 # {0} Care.DownHours:0
 Verbinde es innerhalb von {0} Spielstunden, bis es mindestens ein Fünftel seines Lebens hat. Dann steht es wieder auf.
 	Bandage it within {0} game hours until it has at least a fifth of its health. Then it gets up again.
 Verletzte Tiere erholen sich von selbst, auch wilde. Du kannst ihnen dabei helfen.
 	Wounded animals recover on their own, even wild ones. You can help them along.
+von allem etwas
+	a bit of everything
 Vor dem Lager ist kein Platz für das Tier. Komm später wieder.
 	There is no room for the animal outside the camp. Come back later.
 Vorn an den Schultern hat jedes Reittier zwei Halter: für eine Waffe, ein Werkzeug oder einen Kochtopf, auch mit Essen darin.
 	Every mount has two holders at its shoulders: for a weapon, a tool, or a cooking pot, even with food in it.
+Vorstehen, Stellen und Bringen
+	Pointing, holding at bay and fetching
+Waldkater
+	Forest Tomcat
+Waldkatze
+	Forest Cat
+Waldkätzchen
+	Forest Kitten
 Wapitigeweih
 	Wapiti antlers
+Warnen und Verteidigen
+	Warning and defending
 Wartest du zu lange oder trifft es noch einmal jemand, stirbt es. Was es trug, liegt dann daneben.
 	If you wait too long or somebody hits it again, it dies. Whatever it carried then lies beside it.
 Weißwedelgeweih
 	Whitetail antlers
+# {0} price
+Welpe kaufen ({0} Münzen)
+	Buy puppy ({0} coins)
 Wenn dein Reittier zusammenbricht
 	When Your Mount Collapses
 Werfen Hirsche einmal im Jahr ab: Es liegt dann dort, wo sie waren. Auch beim Ausnehmen, wenn es ausgewachsen ist
 	Shed by deer once a year: they lie where the animal was. Also from butchering when fully grown
+Wild stellen
+	holding game at bay
 Wilde Tiere lassen dich nicht heran, außer sie schlafen betäubt.
 	Wild animals do not let you near unless they have been put to sleep.
 # {0} Care.PetGeneration
 Zahme Tiere ab Generation {0} und dein Reittier streichelst du mit Rechtsklick und leerer Hand. Sie halten still, senken den Kopf und geben Laut.
 	Pet tame animals from generation {0} on, and your mount, by right-clicking with an empty hand. They hold still, lower their head, and make a sound.
+zufrieden
+	content
 Zum Losbinden klickst du mit leerer Hand auf den Pfosten. Das geht nur nahe am Ufer.
 	To untie it, click the post with an empty hand. This only works close to the shore.
+Zwei satte Hunde bekommen Welpen. Alte Hunde werden um die Schnauze grau und langsamer, sie sterben nicht daran.
+	Two well-fed dogs have puppies. Old dogs turn grey around the muzzle and get slower, but they do not die of it.
 # {0} ItemRegistry.Get(ride.Fit.Items[i].Id).Name
 {0} an Bord: erst ausräumen.
 	{0} aboard: empty it first.
 # {0} Core.Entities.Breeds.Name(beast.Kind, beast.Breed, (byte)bea…
 {0} angebunden
 	{0} tied up
+# {0} PetName(e, b, p)
+{0} bewacht diesen Ort.
+	{0} is guarding this place.
+# {0} PetName(e, b, p)
+{0} bleibt hier.
+	{0} stays here.
+# {0} PetName(e, b, p)
+{0} bleibt jetzt bei dir.
+	{0} is staying with you now.
+# {0} PetName(e, b, p)
+{0} folgt dir.
+	{0} follows you.
+# {0} PetName(e, e.Brain!, p)
+{0} ist gestorben.
+	{0} has died.
+# {0} PetName(e, b, p)
+{0} ist satt.
+	{0} is full.
+# {0} name
+{0} ist verletzt zusammengebrochen. Mit einem Verband kommt das Tier schneller auf die Beine.
+	{0} has collapsed from its wounds. A bandage gets the animal back on its feet faster.
+# {0} Portions(id), {1} BowlPortions
+{0} von {1} Portionen
+	{0} of {1} portions
 # {0} name
 {0}: erst abspannen.
 	{0}: unhitch it first.

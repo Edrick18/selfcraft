@@ -224,6 +224,7 @@ public static partial class ItemCatalog
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
         if (Content.EpochIds.Is(id)) return id != Content.EpochIds.ItemOf(id); // Paket Epochs ebenso
         if (Content.SteelIds.Is(id)) return id != Content.SteelIds.ItemOf(id); // Paket Steel ebenso
+        if (Content.Animals.PetIds.Is(id)) return id != Content.Animals.PetIds.ItemOf(id); // Paket Animals ebenso
         if (Content.TrophyIds.IsLaidHay(id)) return true; // Paket Deko: liegende Heuballen nur in der Welt
         if (DeadWood.WorldOnly(id)) return true; // abgestorbene Bäume: Im Gepäck liegt nur der trockene Stamm
         if (Meadow.WorldOnly(id)) return true; // Gruppe Wiese: Waldboden

@@ -1,9 +1,6 @@
 # {0} plain.Damage:0.#, {1} WearRules.Lasts(plain.Durability)
 {0} Schaden, hält {1}
 	{0} damage, lasts {1}
-# {0} sharp.Damage:0.#
-{0} Schaden
-	{0} damage
 Härten
 	Hardening
 Köpfe und Klingen aus Eisen, Meteoreisen und Stahl lassen sich härten, dazu Werkzeug ohne eigenen Kopf wie Meißel, Schere oder Säge. Ohne Ton wird das Stück schärfer, mit einer Schicht Feuerton hält es länger. Man kann es so oft tun, wie man will, aber jedes Mal bringt weniger, und das Stück kann dabei zerspringen.

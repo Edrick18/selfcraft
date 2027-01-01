@@ -459,7 +459,7 @@ public sealed partial class GameServer
             {
                 b.AttackCooldown = def.StrikePause;
                 if (b.SinceStrike > def.StrikeLead + 0.15) ShowStrike(e, b);
-                HurtPlayer(foe, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level);
+                HurtPlayer(foe, def.Damage * _info.Settings.CreatureStrength, DamageCause.Creature, pos, def.Attack, def.Level, who: def.Name);
                 m.Next = 1.8 + _rng.NextDouble(); // vorbei und in einem Bogen zurück
                 (m.Goal, m.GoalTime) = (pos + FishAhead(e) * 7, m.Next);
             }

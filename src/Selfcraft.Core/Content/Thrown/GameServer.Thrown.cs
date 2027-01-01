@@ -57,7 +57,7 @@ public sealed partial class GameServer
     {
         var shot = e.Shot!;
         _players.TryGetValue(shot.Shooter, out var shooter);
-        if (target?.Kind == ThrownKinds.Dummy) HurtDummy(target, shot.Damage);
+        if (target?.Kind == ThrownKinds.Dummy) HurtDummy(target, shot.Damage, by: shooter);
         else if (target?.Kind == ThrownKinds.BeeMob) HurtBees(target);
         bool sling = shot.Info == ThrownItems.SlingShot;
         if (!sling && !ThrownItems.IsThrowable(e.Item.Id)) return false;
@@ -88,7 +88,7 @@ public sealed partial class GameServer
         EmitSound(Sound.StepSnow, at, 0.8f, 1.4f);
         if (Untouchable(target)) return; // kreativ und beim Zuschauen schubst nichts
         if (e.Item.Id == ThrownItems.StoneSnowball && PvpOn
-            && !HurtPlayer(target, e.Shot!.Damage, DamageCause.Player, target.Position - dir, DamageType.Blunt, shot: true)) return;
+            && !HurtPlayer(target, e.Shot!.Damage, DamageCause.Player, target.Position - dir, DamageType.Blunt, shot: true, rival: _players.GetValueOrDefault(e.Shot.Shooter))) return;
         if (!target.Carried && target.SleepPos is null && target.Chair is null)
             target.Conn.Send(new KnockbackMsg(new Vec3d(dir.X, 0.6, dir.Z)));
     }
@@ -134,9 +134,10 @@ public sealed partial class GameServer
         return Melee.Gap(s.Position, s.Position.Y + PlayerBody.EyeHeight, e.Body.Position, half, height) <= ReachDistance;
     }
 
-    private void HurtDummy(ServerEntity e, float damage, bool byBees = false)
+    private void HurtDummy(ServerEntity e, float damage, bool byBees = false, PlayerSession? by = null)
     {
         if (e.Removed) return;
+        LogStruck(by, ItemRegistry.Get(ThrownItems.StrawDummy).Name, damage, e.Health);
         e.Health -= damage;
         TellHurt(e);
         if (!byBees) EmitSound(Sound.HitBlunt, e.Body.Position + new Vec3d(0, 1.2, 0), 0.7f, 1.2f);
@@ -157,7 +158,7 @@ public sealed partial class GameServer
         if (!Melee.Sees(_world, eye, Hunting.Direction(s.Yaw, s.Pitch), e.Body.Position, half, height)) return;
         s.AttackCooldown = strike.Blow.Seconds - AttackSlack;
         if (e.Kind == ThrownKinds.BeeMob) HurtBees(e);
-        else HurtDummy(e, ItemRegistry.Tool(held)?.Damage ?? ItemRegistry.FistDamage);
+        else HurtDummy(e, ItemRegistry.Tool(held)?.Damage ?? ItemRegistry.FistDamage, by: s);
         WearSelected(s);
     }
 

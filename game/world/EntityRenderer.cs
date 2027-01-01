@@ -297,6 +297,7 @@ public partial class EntityRenderer : Node3D
         ShowHalters(); // EntityRenderer.Halter.cs
         ShowTack(); // Sattelzeug (Content/Riding)
         ShowPetting(); // Content/Animals
+        ShowPets(eye); // content/Animals.Pets.cs
         ShowTeams(delta, eye); // EntityRenderer.Plow.cs
         ShowCarts(eye); // EntityRenderer.Cart.cs
         Ripples.Step(delta, _renderer);

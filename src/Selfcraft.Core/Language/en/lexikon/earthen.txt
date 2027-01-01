@@ -21,8 +21,6 @@ Die Stufen
 	The stages
 Stufe
 	Tier
-Block
-	=
 mit Feuersteinschaufel
 	with a flint shovel
 lose

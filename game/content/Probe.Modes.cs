@@ -17,6 +17,8 @@ public partial class Probe
     {
         steps.Add(("KreativLook", KreativLook));
         steps.Add(("WeltLook", WeltLook));
+        steps.Add(("BauLook", BauLook)); // Probe.Modes.Build.cs
+        steps.Add(("BauFenster", BauFenster));
     }
 
     /// <summary>Zuschauen, Lava und Obsidian, eine heiße Quelle aus der Welterzeugung mit Dampf, Blitz und Blitzableiter.</summary>

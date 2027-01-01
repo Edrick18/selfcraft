@@ -171,6 +171,7 @@ public static class StackSizes
         : Content.GardenIds.ItemOf(id) is var garden and not 0 ? garden // Paket Garden
         : Content.EpochIds.Is(id) ? Content.EpochIds.ItemOf(id) // Paket Epochs
         : Content.SteelIds.Is(id) ? Content.SteelIds.ItemOf(id) // Paket Steel
+        : Content.Animals.PetIds.Is(id) ? Content.Animals.PetIds.ItemOf(id) // Paket Animals
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First
         : Lamps.Of(id) is { } lamp ? lamp.First

@@ -64,8 +64,6 @@ Abgeschnitten
 	Truncated
 admin|alles, auch in beanspruchtem Land
 	admin|everything, even on claimed land
-alles
-	everything
 Als Besucher darfst du hier nichts anfassen.
 	As a visitor you may not touch anything here.
 Am Amboss aus einem Barren. Geduckt mit Rechtsklick auf einen verstärkten Block: Dann öffnet ihn nur noch, wer darf.
@@ -83,8 +81,6 @@ Aus beanspruchtem Land holt nur eine Maschine etwas, die selbst auf Land desselb
 # {0} s.Width, {1} s.Height, {2} s.Depth
 Auswahl: {0} × {1} × {2} Blöcke.
 	Selection: {0} × {1} × {2} blocks.
-Befehl|Wirkung
-	Command|Effect
 Besucher
 	visitor
 besucher|sich umsehen und schreiben, sonst nichts

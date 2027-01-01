@@ -168,7 +168,7 @@ public sealed partial class GameServer
         var (x, z, dist) = Towards(e, target.Position);
         double ahead = Ahead(e, target.Position, out double beside);
         if (target.Dead || dist > def.AttackRange + PlayerBody.HalfWidth + 0.2 || ahead < 0 || beside > 0.6 || System.Math.Abs(target.Position.Y - e.Body.Position.Y) > 2.1 || !SeesTarget(Mouth(e, def), target)) return;
-        if (!HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level)) return;
+        if (!HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level, who: def.Name)) return;
         double pull = System.Math.Min(1, (dist - 0.9) / 2) * TonguePull;
         if (pull > 0) target.Conn.Send(new KnockbackMsg(new Vec3d(-x * pull, 3, -z * pull)));
     }
@@ -217,7 +217,7 @@ public sealed partial class GameServer
         var (x, z, dist) = Towards(e, target.Position);
         double ahead = Ahead(e, target.Position, out double beside);
         if (target.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || ahead < 0 || beside > 0.75 || System.Math.Abs(target.Position.Y - e.Body.Position.Y) > 1.6) return;
-        if (HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level))
+        if (HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level, who: def.Name))
             target.Conn.Send(new KnockbackMsg(new Vec3d(x * 4.5, 5, z * 4.5)));
     }
 
@@ -261,7 +261,7 @@ public sealed partial class GameServer
             return;
         }
         var (x, z, _) = Towards(e, target.Position);
-        if (HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level))
+        if (HurtPlayer(target, def.Damage * MonsterStrength, DamageCause.Creature, e.Body.Position, def.Attack, def.Level, who: def.Name))
             target.Conn.Send(new KnockbackMsg(new Vec3d(x * 3, 3.5, z * 3)));
     }
 

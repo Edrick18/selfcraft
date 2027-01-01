@@ -17,6 +17,8 @@ public sealed partial class GameServer
         TickLava();
         BurnInLava();
         TickBolts();
+        TickBuild(); // BuildTools/
+        TickBuildState();
     }
 
     /// <summary>Für Tests: mit welchem Faktor Tiere schwimmen.</summary>

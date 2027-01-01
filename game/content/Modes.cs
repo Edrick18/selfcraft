@@ -32,6 +32,9 @@ namespace Selfcraft.Game
                 case HiddenMsg h:
                     _others.SetHidden(h.PlayerId, h.Hidden);
                     break;
+                case TemplateMsg t:
+                    TemplateNews(t); // content/Modes.Build.cs
+                    break;
                 case LightningMsg l:
                     if (GetViewport().GetCamera3D() is { } camera) _weather.StrikeAt(camera.GlobalPosition, _renderer.ToLocal(l.At));
                     break;

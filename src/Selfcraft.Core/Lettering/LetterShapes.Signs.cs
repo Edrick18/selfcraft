@@ -23,6 +23,7 @@ public static partial class LetterShapes
     private static readonly (char Char, double Air, string Path)[] Signs =
     [
         (' ', 255, ""),
+        ('\u00a0', 255, ""), // hält Zahl und Einheit in einer Zeile
         ('.', 0.62, "D 60 58 134"),
         (',', 0.62, "D 70 62 128 W 0.62 M 95 50 L 40 -95"),
         (':', 0.7, "D 60 58 134 D 64 420 134"),

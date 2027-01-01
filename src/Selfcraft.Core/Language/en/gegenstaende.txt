@@ -461,8 +461,6 @@ Bastsandalen
 # {0} BulbMinutes(10):0
 Batterie für das Stromnetz: speichert, was übrig bleibt, und gibt es ab, wenn Strom fehlt. Voll reicht sie für zehn Glühlampen {0} Minuten. Beim Abbauen geht die Ladung verloren
 	Battery for the power network: stores what is left over and gives it back when power runs short. Full, it runs ten light bulbs for {0} minutes. If you break it, the charge is lost
-Bauen
-	Building
 bauen
 	build
 Baum mit dem Beil fällen: Er fällt ab dem getroffenen Stamm ganz, jeder Stamm kostet einen Punkt Haltbarkeit (ohne Beil gibt es kein Holz)
@@ -2999,8 +2997,6 @@ Kürbisstück
 	Piece of pumpkin
 Ladehebel anbauen
 	Attach the loading lever
-Laden
-	Loading
 # {0} System.Math.Max(1, ChargeOf(s) * 100 / System.Math.Max(1, Fu…
 Ladung {0} %
 	Charge {0}%
@@ -4154,8 +4150,6 @@ Sauerkraut
 	=
 schaben
 	scrape
-Schaden
-	Damage
 Schafgarbe, Lavendel oder Süßholz, beliebig gemischt
 	Yarrow, lavender or licorice, in any mix
 Schaft

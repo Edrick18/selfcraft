@@ -107,6 +107,9 @@ public static class Breeds
     /// <summary>Waschbären, Hyänen, Gazellen und Wapitis.</summary>
     public const byte Raccoon = 0, CrabEater = 1, Cozumel = 2, Spotted = 0, Striped = 1, BrownHyena = 2, Thomson = 0, Dorcas = 1, Dama = 2, Elk = 0, Roosevelt = 1, Tule = 2;
 
+    /// <summary>Hunde und Katzen (Content/Animals/Pets).</summary>
+    public const byte HerdDog = 0, HuntDog = 1, GuardDog = 2, SledDog = 3, Mongrel = 4, TabbyCat = 0, BlackCat = 1, RedCat = 2, CalicoCat = 3, ForestCat = 4;
+
     private static readonly BreedDef[] Defs =
     [
         // Braunbär: kühler Wald, Taiga, Tundra und Gebirge
@@ -438,6 +441,7 @@ public static class Breeds
             Name = "Fuchsschaf", Speed = 0.95, Damage = 0.9,
             Lives = p => p.Zone == ClimateZone.Temperate && p.Temperature is >= 2 and <= 13 && p.Rain is >= 0.55 and <= 0.85 && p.AboveSea is >= 8 and < 45 ? 0.4 : 0,
         },
+        .. Pets.Races,
     ];
 
     /// <summary>So trocken muss es für den Tule-Wapiti sein, und bis zu so vielen Grad hält er es dann aus.</summary>

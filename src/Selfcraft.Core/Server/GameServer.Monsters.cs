@@ -115,7 +115,7 @@ public sealed partial class GameServer
     {
         _entities.Remove(e);
         EmitSound(Sound.ArrowHit, at, pitch: 0.9f);
-        if (HurtPlayer(s, e.Shot!.Damage, DamageCause.Creature, s.Position - dir, e.Shot.Type, Creatures.Get(EntityKind.Spitter).Level, shot: true))
+        if (HurtPlayer(s, e.Shot!.Damage, DamageCause.Creature, s.Position - dir, e.Shot.Type, Creatures.Get(EntityKind.Spitter).Level, shot: true, who: Creatures.Get(EntityKind.Spitter).Name))
             s.Conn.Send(new KnockbackMsg(new Vec3d(dir.X * 2, 1.2, dir.Z * 2)));
         if (_rng.NextDouble() < 0.4) SpawnDroppedItem(at, e.Item, Vec3d.Zero, 0.5);
     }
@@ -243,7 +243,7 @@ public sealed partial class GameServer
         {
             double dx = s.Position.X - pos.X, dz = s.Position.Z - pos.Z, dist = System.Math.Max(0.01, System.Math.Sqrt(dx * dx + dz * dz));
             if (s.Dead || dist > def.AttackRange + PlayerBody.HalfWidth || System.Math.Abs(s.Position.Y - pos.Y) > 1.6 || LightGuards(s, e) || Airborne(s)) continue;
-            if (HurtPlayer(s, def.Damage * MonsterStrength, DamageCause.Creature, pos, def.Attack, def.Level))
+            if (HurtPlayer(s, def.Damage * MonsterStrength, DamageCause.Creature, pos, def.Attack, def.Level, who: def.Name))
                 s.Conn.Send(new KnockbackMsg(new Vec3d(dx / dist * 5, 6, dz / dist * 5)));
         }
     }

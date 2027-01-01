@@ -116,6 +116,9 @@ public sealed record WorldSettings : IJsonOnDeserializing, IJsonOnDeserialized
     /// <summary>Wie schnell Tiere schwimmen (Faktor).</summary>
     public float CreatureSwimSpeed { get; set; } = 1;
 
+    /// <summary>Kommen nachts Mäuse an offen gelagertes Getreide (Content/Animals/Pets)?</summary>
+    public bool Mice { get; set; } = true;
+
     // Welt
     public int WorldWidth { get; set; } = World.WorldConstants.DefaultWorldSize; // Weltgröße um die Mitte; dahinter ist nichts
     public int WorldLength { get; set; } = World.WorldConstants.DefaultWorldSize;

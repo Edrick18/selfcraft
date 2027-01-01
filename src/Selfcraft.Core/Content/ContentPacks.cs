@@ -107,6 +107,7 @@ public static class ContentPacks
         : Riding.Curbs.IsItem(id) ? Of(ContentId.Riding)
         : FieldMachines.Is(id) || FieldItems.IsItem(id) ? Of(ContentId.Water)
         : MonsterLoot.IsItem(id) || MonsterLoot.IsBlock(id) ? Of(ContentId.Wildlife)
+        : Modes.PoleItems.IsItem(id) ? Of(ContentId.Modes)
         : null;
 
     // ---------------- Sammeln ----------------

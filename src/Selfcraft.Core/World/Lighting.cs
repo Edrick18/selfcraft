@@ -111,6 +111,13 @@ public sealed class LightRegion
 
     private static readonly System.Collections.Concurrent.ConcurrentBag<byte[]> SpareTones = [];
 
+    /// <summary>Gibt den Vorrat her, wenn keine Welt mehr offen ist.</summary>
+    public static void DropSpare()
+    {
+        Spare.Clear();
+        SpareTones.Clear();
+    }
+
     public int Index(int lx, int ly, int lz) => (ly * SZ + lz) * SX + lx;
 
     public bool Contains(int x, int y, int z) =>

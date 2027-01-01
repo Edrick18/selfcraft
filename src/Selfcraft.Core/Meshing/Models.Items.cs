@@ -26,7 +26,8 @@ public static partial class Models
     /// <summary>Dicke eines ausgestanzten Gegenstands in Pixeln.</summary>
     public const float ItemThickness = 1;
 
-    private static readonly Dictionary<ushort, MeshData> ItemCache = new();
+    /// <summary>Nur die letzten: Alle zusammen wären über 230 MB, und ein Netz ist im Mittel in einer Zehntelmillisekunde gebaut. Was das Spiel zeigt, liegt ohnehin in der Grafikkarte.</summary>
+    private static readonly MeshShelf<ushort> ItemCache = new(150_000);
 
     public static ItemLook LookOf(ushort itemId)
     {
@@ -61,21 +62,21 @@ public static partial class Models
         {
             m = Relayered(Item(WoodVariants.Oak(itemId)), l => WoodVariants.Tile(l, wood));
             m.Trim();
-            lock (Lock) ItemCache[itemId] = m;
+            lock (Lock) ItemCache.Put(itemId, m);
             return m;
         }
         if (Clays.Of(itemId) is var style and > 0) // farbige Keramik ebenso
         {
             m = Relayered(Item(Clays.Base(itemId)), l => WareTiles.Clay(l, style));
             m.Trim();
-            lock (Lock) ItemCache[itemId] = m;
+            lock (Lock) ItemCache.Put(itemId, m);
             return m;
         }
         if (HiveLooks.Form(itemId) is { } hive) // Rähmchen und Beuten nach ihrem Zustand
         {
             Emit(m, Separate(hive), -0.5f, -0.5f, -0.5f, 1, 0);
             m.Trim();
-            lock (Lock) ItemCache[itemId] = m;
+            lock (Lock) ItemCache.Put(itemId, m);
             return m;
         }
         switch (LookOf(itemId))
@@ -114,8 +115,8 @@ public static partial class Models
                     : ElectricLineItem(itemId) ?? DetailItem(itemId) ?? NatureItem(itemId) ?? TimberworkItem(itemId) ?? OvenFacade(itemId, null) ?? Block(BandItem(itemId)) ?? Connected(itemId, Graves.IsPillar(itemId) ? 0 : 0b11), -0.5f, -0.5f, -0.5f, 1, 0);
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
-                if (Content.FloraIds.Is(itemId) || Nature.Is(itemId) || itemId == Content.MonsterLoot.LureUrn) FitInBlock(m, 0.78f);
-                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
+                if (Content.FloraIds.Is(itemId) || Nature.Is(itemId) || itemId == Content.MonsterLoot.LureUrn || itemId == Content.Animals.PetIds.Basket) FitInBlock(m, 0.78f);
+                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId) || Content.Animals.PetIds.IsKennel(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (Content.Querns.Is(itemId)) Emit(m, QuernTiles(ProcMillRunner, itemId), 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -166,7 +167,7 @@ public static partial class Models
                 break;
         }
         m.Trim();
-        lock (Lock) ItemCache[itemId] = m;
+        lock (Lock) ItemCache.Put(itemId, m);
         return m;
     }
 

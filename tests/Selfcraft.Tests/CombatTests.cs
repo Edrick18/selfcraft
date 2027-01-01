@@ -60,6 +60,7 @@ public static class CombatTests
             (EntityKind.Gull, 0), (EntityKind.Heron, 0),
             (EntityKind.Fox, 0), (EntityKind.Raccoon, 0), (EntityKind.Hyena, 0.1f), (EntityKind.Gazelle, 0), (EntityKind.Wapiti, 0.05f),
             (EntityKind.Bogmaw, 0.3f), (EntityKind.Duneplow, 0.4f), (EntityKind.Rimestilt, 0.2f), (EntityKind.Stumpling, 0.35f), (EntityKind.Palegill, 0.1f), (EntityKind.Urnback, 0.7f),
+            (EntityKind.Dog, 0), (EntityKind.Cat, 0), (EntityKind.Mouse, 0),
         };
         foreach (var (kind, value) in armor) Assert.Equal(value, Creatures.Get(kind).Armor, Creatures.Get(kind).Name);
         Assert.Equal(Creatures.All.Count, armor.Length, "jede Art ist geprüft");

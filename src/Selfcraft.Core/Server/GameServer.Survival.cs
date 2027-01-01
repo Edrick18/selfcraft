@@ -130,9 +130,10 @@ public sealed partial class GameServer
 
     // ---------------- Leben und Tod ----------------
 
-    private void ApplyDamage(PlayerSession s, List<(float Amount, DamageCause Cause)> damage)
+    private void ApplyDamage(PlayerSession s, List<(float Amount, DamageCause Cause)> damage, Blow blow = default)
     {
         if (damage.Count == 0) return;
+        LogDamage(s, damage, blow); // Content/Modes
         foreach (var (amount, cause) in damage) s.Conn.Send(new PlayerHurtMsg(amount, (byte)cause));
         if (s.SleepPos is not null) WakePlayer(s, "Au! Du wachst auf.");
         if ((s.Chair is not null || s.FloorSeat is not null) && damage.Any(d => d.Cause is not (DamageCause.Hunger or DamageCause.Cold))) // wer getroffen wird, springt auf
@@ -149,24 +150,28 @@ public sealed partial class GameServer
     /// Rüstung an der getroffenen Stelle, je nach Schadensart und Schadensstufe (<paramref name="level"/>); <paramref name="shot"/>: Er kommt geflogen.
     /// Danach ist man kurz unverwundbar gegen Angriffe. In Vintage Story löst jeder Schaden das aus, auch Hunger und Feuer. Hier nicht: Gift, Ertrinken
     /// und Rauch kommen im Sekundentakt und höben sich sonst gegenseitig auf oder schützten vor dem nächsten Biss. Der Fall geht wie dort hindurch.
+    /// <paramref name="who"/> und <paramref name="rival"/> nennt das Schadensprotokoll: das Tier oder den Mitspieler.
     /// Falsch: Der Angriff kam zu früh nach dem letzten und zählt nicht, auch nicht als Rückstoß.
     /// </summary>
-    private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false, bool bullet = false)
+    private bool HurtPlayer(PlayerSession s, float amount, DamageCause cause, Vec3d? from = null, DamageType type = DamageType.Slash, int level = 0, bool shot = false, bool bullet = false,
+        string? who = null, PlayerSession? rival = null)
     {
         if (Untouchable(s) || cause == DamageCause.Creature && InCapsule(s)) return false; // an der Schlafkapsel beißt sich jedes Monster die Zähne aus
+        var blow = new Blow(amount, rival?.Name ?? who ?? "", rival); // fürs Schadensprotokoll (Content/Modes)
         amount = ArmorParts.Special(s.Armor, _armorBook, cause, amount); // Schweißer- und Splitterschutz (Content/Epochs)
         if (cause is DamageCause.Creature or DamageCause.Player)
         {
             if (!bullet && HurtClock - s.HurtAt < Combat.GraceSeconds) return false; // wie beim Tier: eine Kugel prallt nicht ab
             if (from is { } attacker) amount = BlockWithShield(s, amount, attacker, shot);
-            if (amount <= 0) return true; // ganz abgefangen: Die Rüstung bekommt nichts ab
+            if (amount <= 0) { LogStopped(s, cause, blow); return true; } // ganz abgefangen: Die Rüstung bekommt nichts ab
             if (bullet) amount = ArmorParts.Bullet(s.Armor, _armorBook, amount); // Keramikplatten
             if (s.Armor.Any(a => !a.IsEmpty)) amount = Combat.Through(amount, level, StrikeArmor(s, type));
+            if (amount < LogFrom) LogStopped(s, cause, blow);
             if (amount > Combat.GraceFrom) s.HurtAt = HurtClock;
         }
         var damage = new List<(float Amount, DamageCause Cause)>();
         s.Vitals.Hurt(amount, cause, damage);
-        ApplyDamage(s, damage);
+        ApplyDamage(s, damage, blow);
         return true;
     }
 
@@ -536,6 +541,7 @@ public sealed partial class GameServer
 
     private void SpawnDroppedItem(Vec3d at, ItemStack stack, Vec3d velocity, double pickupDelay)
     {
+        if (_quietBuild) return; // Bauwerkzeuge räumen Bereiche, ohne dass etwas herunterfällt (Content/Modes/BuildTools)
         while (stack.Count > 0)
         {
             int n = System.Math.Min(stack.Count, ItemRegistry.MaxStack(stack.Id));
@@ -658,6 +664,7 @@ public sealed partial class GameServer
                     s.Conn.Send(SpawnMsgOf(e));
                     if (e.Boat is not null) s.Conn.Send(BoatStateOf(e));
                     if (e.Boat is { Fit.Items.Length: > 0 }) s.Conn.Send(FitOf(e)); // Content/Animals
+                    IntroducePet(s, e);
                     if (e.Wagon is not null) IntroduceWagon(s, e);
                     if (e.Harnessed) s.Conn.Send(HarnessOf(e));
                     if (e.BehindAnimal is not null || e.Gear is { Down: true }) s.Conn.Send(GearOf(e));

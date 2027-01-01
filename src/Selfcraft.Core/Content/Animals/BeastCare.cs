@@ -60,12 +60,15 @@ public sealed class BeastCare
     /// <summary>Zusammengebrochen: Bis dahin (Spielstunden) lässt es sich retten; 0: Es steht.</summary>
     public double DownUntil { get; set; }
 
+    /// <summary>Hund oder Katze: Besitzer, Name, Können (Pets/PetState.cs); null bei allen anderen.</summary>
+    public PetState? Pet { get; set; }
+
     // nur für die laufende Welt
     public double FellAt { get; set; } = double.NegativeInfinity;
     public double PetAt { get; set; } = double.NegativeInfinity;
     public int SentMarks { get; set; }
 
-    public bool Empty => ShornAt is null && Antlers is (null or AntlerGrowth.Full) && PetUntil <= 0 && HealLeft <= 0 && DownUntil <= 0;
+    public bool Empty => ShornAt is null && Antlers is (null or AntlerGrowth.Full) && PetUntil <= 0 && HealLeft <= 0 && DownUntil <= 0 && Pet is null;
 }
 
 /// <summary>Dasselbe im Spielstand.</summary>
@@ -77,9 +80,10 @@ public sealed class SavedCare
     public float HealRate { get; set; }
     public double DownUntil { get; set; }
     public double? ShornAt { get; set; }
+    public SavedPet? Pet { get; set; }
 
-    public static SavedCare? Of(BeastCare c) => c.Antlers is null && c.Empty ? null : new() { Antlers = c.Antlers, PetUntil = c.PetUntil, HealLeft = c.HealLeft, HealRate = c.HealRate, DownUntil = c.DownUntil, ShornAt = c.ShornAt };
+    public static SavedCare? Of(BeastCare c) => c.Antlers is null && c.Empty ? null : new() { Antlers = c.Antlers, PetUntil = c.PetUntil, HealLeft = c.HealLeft, HealRate = c.HealRate, DownUntil = c.DownUntil, Pet = SavedPet.Of(c.Pet), ShornAt = c.ShornAt };
 
-    public void To(BeastCare c) => (c.Antlers, c.PetUntil, c.HealLeft, c.HealRate, c.DownUntil, c.ShornAt) =
-        (Antlers is { } a ? (byte)(System.Math.Min(a & 7, AntlerGrowth.Full) | a & Wool.Fleece.Woolly) : null, PetUntil, System.Math.Max(0, HealLeft), System.Math.Max(0, HealRate), DownUntil, ShornAt);
+    public void To(BeastCare c) => (c.Pet, c.Antlers, c.PetUntil, c.HealLeft, c.HealRate, c.DownUntil, c.ShornAt) =
+        (Pet?.Load(), Antlers is { } a ? (byte)(System.Math.Min(a & 7, AntlerGrowth.Full) | a & Wool.Fleece.Woolly) : null, PetUntil, System.Math.Max(0, HealLeft), System.Math.Max(0, HealRate), DownUntil, ShornAt);
 }

@@ -239,6 +239,7 @@ public static partial class Lexicon
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return garden; // Paket Garden
         if (Content.EpochIds.Is(id)) return Content.EpochIds.ItemOf(id); // Paket Epochs
         if (Content.SteelIds.Is(id)) return Content.SteelIds.ItemOf(id); // Paket Steel
+        if (Content.Animals.PetIds.Is(id)) return Content.Animals.PetIds.ItemOf(id); // Paket Animals
         if (Doors.IsDoor(id)) return Doors.Base(id);
         if (Fences.IsPart(id)) return ItemCatalog.EntryOf(id);
         if (Gates.Is(id)) return Gates.ItemOf(id);

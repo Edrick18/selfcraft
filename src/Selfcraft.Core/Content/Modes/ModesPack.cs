@@ -43,6 +43,11 @@ public sealed class ModesPack : ContentPack
                 var at = new Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble());
                 if (!double.IsFinite(at.X) || !double.IsFinite(at.Y) || !double.IsFinite(at.Z)) throw new InvalidDataException("Blitz: unbekannter Ort");
                 return new LightningMsg(at);
+            case 5: return BuildMsg.Read(r); // Bauwerkzeuge (BuildTools/)
+            case 6: return BuildStateMsg.Read(r);
+            case 7: return BuildDataMsg.Read(r);
+            case 8: return TemplateMsg.Read(r);
+            case 9: return DamageLogMsg.Read(r);
             default:
                 return null;
         }
@@ -68,14 +73,24 @@ public sealed class ModesPack : ContentPack
 
     public override IEnumerable<Recipe> Recipes() => ModeBlocks.Recipes(FirstRecipe);
 
+    /// <summary>Der Fluchtstab liegt im Bereich der Bauwerkzeuge (docs/BEREICHE.md).</summary>
+    public override ushort FirstItem => PoleItems.FirstItem;
+
+    public override int ItemSpan => PoleItems.EndItem - PoleItems.FirstItem;
+
+    public override IEnumerable<ItemDef> Items() => PoleItems.Defs();
+
+    public override IEnumerable<(int Size, ushort[] Items)> StackRows() => [(1, [PoleItems.Pole])];
+
     public override string? Source(ushort id) => id switch
     {
+        PoleItems.Pole => "Nur im Kreativinventar. Wählt Bereiche aus und baut sie um.",
         ModeBlocks.Sinter or ModeBlocks.Mat => "Am Rand heißer Quellen.",
         ModeBlocks.Rod => "Drei Kupferbarren übereinander im Herstellraster. Hoch oben aufgestellt zieht er Blitze an.",
         _ => null,
     };
 
-    public override bool Explains(ushort id) => id == ModeBlocks.Rod;
+    public override bool Explains(ushort id) => id is ModeBlocks.Rod or PoleItems.Pole;
 
     /// <summary>Der Blitzableiter stapelt wie in Vintage Story zu 64.</summary>
     public override System.Collections.Generic.IEnumerable<ushort> WholeStacks() => [ModeBlocks.Rod];
@@ -83,6 +98,8 @@ public sealed class ModesPack : ContentPack
     public override void Tick(GameServer server) => server.TickModes();
 
     public override void PlayerJoined(GameServer server, int player) => server.ModesJoined(player);
+
+    public override void PlayerLeaves(GameServer server, int player) => server.BuildLeft(player);
 
     public override JsonNode? SaveWorld(GameServer server) => server.SaveModesWorld();
 

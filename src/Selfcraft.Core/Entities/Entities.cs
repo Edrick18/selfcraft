@@ -60,6 +60,10 @@ public enum EntityKind : byte
     Stumpling = 49, // Borkenwicht, Wald bei Nacht
     Palegill = 50,  // Blindkiemer, tiefe Höhlenseen
     Urnback = 51,   // Urnenkriecher, alte Anlagen
+    // Haustiere (Content/Animals/Pets); 55 und 56 bleiben frei
+    Dog = 52,
+    Cat = 53,
+    Mouse = 54,
     Butterfly = 75, // Schmetterling (Content/Wildlife): kein Tier mit Werten, die Art steht im Feld für die Rasse
 }
 
@@ -244,6 +248,7 @@ public static class Creatures
             Attack: DamageType.Blunt, ResistSlash: 1.42f, ResistPierce: 1.26f, ResistBlunt: 0.32f) { Knock = 0.6, Stagger = 0, GuardLevel = 3, Level = 3, StrikeLead = Figures.AnimalMotion.QuakeLead, StrikePause = 3.4 },
         .. WaterCreatures.Defs,
         .. Content.NewAnimals.Species,
+        .. Pets.Species,
         .. NewMonsters.Defs,
     ];
 

@@ -21,6 +21,7 @@ public sealed partial class GameClient
     internal void ApplyModes(ContentMsg msg)
     {
         if (msg is ModeMsg m) (Mode, Fly, FlySpeed) = (m.Mode, m.Mode == GameMode.Survival ? FlyMode.Off : m.Fly, m.Speed);
+        else ApplyBuild(msg); // Build/GameClient.Build.cs
     }
 
     /// <summary>So will man fliegen; nur kreativ und beim Zuschauen, der Server merkt es sich.</summary>

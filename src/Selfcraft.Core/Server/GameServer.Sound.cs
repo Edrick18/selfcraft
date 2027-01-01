@@ -13,7 +13,7 @@ public sealed partial class GameServer
 {
     private void EmitSound(Sound sound, Vec3d at, float gain = 1, float pitch = 1, PlayerSession? only = null)
     {
-        if (sound == Sound.None || _catchingUp && sound is not (Sound.AlarmBell or Sound.Yawn)) return; // sonst hämmerte im Zeitraffer alles 24-mal
+        if (sound == Sound.None || _quietBuild || _catchingUp && sound is not (Sound.AlarmBell or Sound.Yawn)) return; // sonst hämmerte im Zeitraffer alles 24-mal
         var msg = new SoundMsg(sound, at, gain, pitch);
         if (only is not null)
         {

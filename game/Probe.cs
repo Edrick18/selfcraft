@@ -53,6 +53,7 @@ public partial class Probe : Node
             // Windräder sollen in den Proben drehen, auch wenn zur Probezeit Flaute wäre
             Selfcraft.Core.World.Rotors.HeldWind = 0.7;
             OS.AddLogger(_shaderWatch);
+            if (_join is null && Only is not null && Want(nameof(MemoryParts))) TellParts("Vor dem Menü"); // Probe.MemoryParts.cs
             // Zuerst die Shader, die sonst erst mit der Welt übersetzt werden: Ein Fehler darin zeigt sich so sofort
             (_, _) = (Selfcraft.Game.World.BlockMaterials.Shoal, Selfcraft.Game.World.BlockMaterials.ShoalVeil);
             StopOnShaderError();
@@ -70,6 +71,9 @@ public partial class Probe : Node
             if (_join is null && Want(nameof(KeyBinding))) await KeyBindingMenu();
             if (_join is null && Only is not null && Want("Pad")) await PadMenu(); // Probe.Pad.cs
             if (_join is null && Want(nameof(WorldMemory))) await WorldMemory();
+            if (_join is null && Only is not null && Want(nameof(MemoryParts))) await MemoryParts(); // Probe.MemoryParts.cs
+            if (_join is null && Only is not null && Want(nameof(StartTime))) await StartTime();
+            if (_join is null && Only is not null && Want(nameof(WindowOpening))) await WindowOpening();
             if (_join is null && Only is not null && Want(nameof(Together))) await Together(); // Probe.Together.cs
             if (_join is null && Only is not null && Want("Safety")) await SafetyMenu(); // Probe.Safety.cs
             if (_join is null && Only is not null && Want(nameof(ServerList))) await ServerList(); // Probe.Company.cs
@@ -97,6 +101,7 @@ public partial class Probe : Node
             Note($"Geladen nach {(DateTime.UtcNow - start).TotalSeconds:0.0} s, Position {s.Player.WorldPosition}");
 
             if (s.Server is not null) WearPacks(s);
+            if (ClickCatchers() is { Count: > 0 } caught) Fail($"Kein Fenster ist offen, aber unsichtbar fängt etwas die Mausklicks ab: {string.Join(", ", caught)}");
 
             // Weiterladen lassen und dabei die Bildrate messen.
             await Seconds(4);
@@ -1370,6 +1375,21 @@ public partial class Probe : Node
         double worst = times.Max() * 1000;
         int over25 = times.Count(t => t > 0.025);
         Note($"{what}: {avg:0} Bilder/s im Mittel, längstes Bild {worst:0.0} ms, {over25} Bilder über 25 ms");
+    }
+
+    /// <summary>Was in der Mitte des Bilds Mausklicks an sich nimmt, statt sie ins Spiel zu lassen. Ohne offenes Fenster darf das nichts sein.</summary>
+    private List<string> ClickCatchers()
+    {
+        var found = new List<string>();
+        var middle = GetViewport().GetVisibleRect().GetCenter();
+        void Look(Node node)
+        {
+            if (node is Control c && c.IsVisibleInTree() && c.MouseFilter != Control.MouseFilterEnum.Ignore && c.GetGlobalRect().HasPoint(middle))
+                found.Add($"{c.GetType().Name} in {c.GetParent()?.GetType().Name}");
+            foreach (var child in node.GetChildren()) Look(child);
+        }
+        Look(GetTree().Root);
+        return found;
     }
 
     private async Task Until(Func<bool> condition, double seconds, string what)

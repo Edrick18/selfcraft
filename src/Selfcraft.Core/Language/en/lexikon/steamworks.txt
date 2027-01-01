@@ -104,8 +104,6 @@ Hammerwerk oder Dampfhammer
 # {0} Steam.HammerSteam:0
 {0} Dampf
 	{0} steam
-Vorlagen
-	Patterns
 Barren, Blech, Kettenringe, Metallplättchen
 	Ingots, sheet, mail rings, metal platelets
 # {0} faster:0

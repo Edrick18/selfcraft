@@ -229,7 +229,7 @@ public sealed partial class GameServer
                 if (GameClient.RayBox(from, dir, new Vec3d(feet.X - half, feet.Y, feet.Z - half), new Vec3d(feet.X + half, feet.Y + height, feet.Z + half)) is { } far && far <= within) { within = far; struck = c; }
                 continue;
             }
-            if (c.Def is not { } def) continue;
+            if (c.Def is not { } def || IsSpared(c)) continue; // an Haustieren fliegt es vorbei
             double w = def.HalfWidth + 0.1;
             var lo = new Vec3d(c.Body.Position.X - w, c.Body.Position.Y - 0.05, c.Body.Position.Z - w);
             var hi = new Vec3d(c.Body.Position.X + w, c.Body.Position.Y + def.Height + 0.1, c.Body.Position.Z + w);
@@ -248,7 +248,7 @@ public sealed partial class GameServer
         if (target.Fish is not null)
         {
             // An der Harpune hängt ein erlegter Fisch und kommt mit ihr zurück
-            var catchOf = CountFish(shooter, HurtFish(target, shooter?.Position ?? target.Body.Position - dir, shot.Damage));
+            var catchOf = CountFish(shooter, HurtFish(target, shooter?.Position ?? target.Body.Position - dir, shot.Damage, shooter));
             if (shot.Info.Line > 0)
             {
                 if (!catchOf.IsEmpty && shooter is { Dead: false }) GiveOrDrop(shooter, catchOf, at);

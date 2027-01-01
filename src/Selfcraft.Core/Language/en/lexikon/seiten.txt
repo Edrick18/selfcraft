@@ -28,8 +28,6 @@ roh nicht essbar
 	not edible raw
 Nährstoffgruppe
 	Food group
-Gift
-	Poison
 # {0} toxic.Harm:0.#, {1} Mushrooms.EffectSeconds:0
 nimmt {0} Leben in {1} s
 	takes {0} health over {1} s
