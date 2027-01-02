@@ -81,7 +81,7 @@ public static partial class Lexicon
             BlockIds.DeadCrop, ItemIds.Wheat, ItemIds.FlaxGrain, ItemIds.Carrot, ItemIds.Onion, ItemIds.Turnip, ItemIds.Rye,
             ItemIds.Cabbage, ItemIds.Parsnip, ItemIds.Soybean, ItemIds.Peanut, ItemIds.Amaranth, ItemIds.Sunflower, ItemIds.Rice,
             ItemIds.CassavaRaw, ItemIds.CassavaSoaked, ItemIds.Cassava, ItemIds.Pineapple, ItemIds.PineappleSlice, ItemIds.Pumpkin,
-            ItemIds.PumpkinSlice, ItemIds.Fennel, ItemIds.Licorice, .. Variants(BlockIds.PumpkinVine0, 5),
+            ItemIds.PumpkinSlice, ItemIds.Fennel, ItemIds.Licorice, Content.PantryIds.SugarBeet, .. Variants(BlockIds.PumpkinVine0, 5),
             .. Variants(BlockIds.PumpkinFruit0, 4), ItemIds.OakSeed, BlockIds.TreeSeedling, BlockIds.Sapling, .. TreeSeedItems.Ids,
             .. TreeSeeds.Kinds.Select(TreeSeeds.SaplingOf), .. TreeSeeds.Kinds.Select(TreeSeeds.SeedlingOf).Where(id => id != 0),
             ItemIds.BoneMeal, ItemIds.Saltpeter, ItemIds.Phosphorite, ItemIds.Potash,

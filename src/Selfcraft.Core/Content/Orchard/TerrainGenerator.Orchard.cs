@@ -33,7 +33,7 @@ public sealed partial class TerrainGenerator
     private WildFruitTree[] OrchardSpots(int cx, int cz)
     {
         double U(int roll) => Hashing.Unit(Seed + OrchardSalt, cx, roll, cz);
-        if (U(0) >= OrchardChance) return [];
+        if (U(0) >= OrchardChance) return MulberrySpot(cx, cz);
         var found = new List<WildFruitTree>(2);
         int count = U(1) < SecondTree ? 2 : 1;
         for (int i = 0; i < count; i++)
@@ -46,8 +46,23 @@ public sealed partial class TerrainGenerator
         return [.. found];
     }
 
-    /// <summary>Kann auf dieser Säule ein Obstbaum stehen, und welcher (nach <paramref name="roll"/> unter denen, die das Klima mag)?</summary>
-    private WildFruitTree? FruitTreeSite(int x, int z, double roll)
+    /// <summary>Ein wilder Maulbeerbaum (Paket Dyeing): eigener Wurf, damit die anderen Obstbäume stehen, wo sie standen. Nur in Säulen ohne sie.</summary>
+    private WildFruitTree[] MulberrySpot(int cx, int cz)
+    {
+        double U(int roll) => Hashing.Unit(Seed + MulberrySalt, cx, roll, cz);
+        if (U(0) >= MulberryChance) return [];
+        const int span = OrchardCell - 2 * OrchardEdge;
+        int x = cx * OrchardCell + OrchardEdge + (int)(U(1) * span), z = cz * OrchardCell + OrchardEdge + (int)(U(2) * span);
+        return FruitTreeSite(x, z, 0, FruitTrees.Of(FruitKind.Mulberry)) is { } tree ? [tree] : [];
+    }
+
+    private const int MulberrySalt = 8740;
+
+    /// <summary>So oft ist in einer Chunk-Säule ein Maulbeerbaum gewürfelt (vorläufig, Claude).</summary>
+    private const double MulberryChance = 0.05;
+
+    /// <summary>Kann auf dieser Säule ein Obstbaum stehen, und welcher (nach <paramref name="roll"/> unter denen, die das Klima mag; <paramref name="only"/>: nur diese Sorte)?</summary>
+    private WildFruitTree? FruitTreeSite(int x, int z, double roll, FruitVariety? only = null)
     {
         var g = GroundAt(x, z);
         int h = g.Height;
@@ -55,7 +70,7 @@ public sealed partial class TerrainGenerator
         double forest = Forest01(x, z);
         if (forest < 0.3 || forest > 0.8) return null;
         double mean = MeanAt(x, z, h), rain = Rain(x, z, h) / 255;
-        var likes = FruitTrees.All.Where(v => mean >= v.MinTemperature && mean <= v.MaxTemperature && rain >= v.MinRain && rain <= v.MaxRain).ToList();
+        var likes = (only is null ? FruitTrees.Fruits : [only]).Where(v => mean >= v.MinTemperature && mean <= v.MaxTemperature && rain >= v.MinRain && rain <= v.MaxRain).ToList();
         if (likes.Count == 0) return null;
         int drop = DropAt(x, z, h);
         if (drop > 1 || IsBareRock(x, z, h, drop) || IsCaveMouth(x, z)) return null;

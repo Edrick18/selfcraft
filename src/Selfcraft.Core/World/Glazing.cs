@@ -64,7 +64,7 @@ public static class Glazing
 
     /// <summary>Wirkliches Glas; Kristalle (<see cref="MoreCrystals.AllTiles"/>) gehen mit ihm in den durchsichtigen Durchgang, sind aber keins.</summary>
     public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile)
-        || BuildBlocks.IsGlassTile(tile) || Content.HandcraftPack.IsGlassTile(tile);
+        || BuildBlocks.IsGlassTile(tile) || Content.HandcraftPack.IsGlassTile(tile) || Content.GlassworksTiles.IsGlass(tile);
 
     // ---------------- Tabelle ----------------
 

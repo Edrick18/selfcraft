@@ -37,6 +37,7 @@ public static class RoomHeat
         if (Content.Modes.ModeBlocks.IsHotWater(id)) return HotSpringWatts;
         if (Content.VariantIds.IsFanHeater(id)) return Modern.IsOn(id) ? Content.VariantBlocks.HeaterHeat : 0;
         if (Steam.IsBoiler(id)) return Steam.IsBoilerFront(id) && Modern.IsOn(id) ? BoilerWatts : 0;
+        if (Content.KilnIds.Burns(id)) return Content.KilnIds.IsLit(id) && Content.KilnIds.IsMain(id) ? KilnWatts : 0; // Paket Kiln: Glasmacherofen, Kühlofen
         return Facings.Base(id) switch
         {
             BlockIds.CampfireLit or BlockIds.PitKilnLit or BlockIds.PitFire => CampfireWatts,

@@ -115,10 +115,18 @@ public static class HandFed
                 return Churning.Line(Churning.View(shown));
             case ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine: // Paket Wool
                 return Content.Wool.WoolWorks.Line(block, Content.Wool.WoolWorks.View(shown));
+            case >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind: // Paket Dyeing
+                return Content.DyeWorks.Line(block, shown);
             case Content.StudioIds.WorksKind or Content.StudioIds.WallKind: // Paket Writing
                 return Content.StudioWorks.Line(block, Content.StudioWorks.View(shown));
+            case Content.PreserveIds.KettleKind: // Paket Preserves
+                return Content.Kettles.Line(block, shown);
+            case Content.PreserveIds.SeamerKind:
+                return Content.CanLine.Line(shown);
             case ContainerKind.Bellows:
                 return Blowing.Line(block, Blowing.View(shown).Strokes);
+            case Content.PantryIds.Kind: // Paket Pantry
+                return Content.PantryLook.Describe(block, shown is { Count: > 0 } ? shown[0].Extra : 0);
             default:
                 return null;
         }

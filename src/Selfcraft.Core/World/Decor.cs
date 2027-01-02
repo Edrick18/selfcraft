@@ -179,7 +179,7 @@ public static class Decor
 
     // ---------------- Töpfe und Pflanzen ----------------
 
-    public static bool IsPot(ushort id) => Clays.Base(id) is >= FlowerPot and <= Planter;
+    public static bool IsPot(ushort id) => Clays.Base(id) is >= FlowerPot and <= Planter || Content.KilnIds.HoldsFlowers(id);
 
     /// <summary>Was in den Topf kommt, wenn man ihn über diese Pflanze stülpt, 0 = passt nicht. Kakteen nur, solange sie klein sind, Baumpilze wie in Vintage Story gar nicht.</summary>
     public static ushort PlantOf(ushort block) => block switch

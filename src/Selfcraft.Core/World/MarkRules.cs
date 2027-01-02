@@ -107,6 +107,10 @@ public static class MarkRules
         if (Nature.IsTule(id) || id == BlockIds.TuleRoot) return Own(BlockIds.Tule, MarkIcon.Reed, "Grün"); // gibt Dachstroh
         // Paket Orchard: ein Obstbaum heißt wie sein Baum
         if (Content.Orchard.FruitTrees.IsPart(id)) return Look(Content.Orchard.FruitTrees.Of(Content.Orchard.FruitTrees.KindOf(id)).Tree, MarkIcon.Tree);
+        // Paket Pantry: Kaffee, Zuckerrohr und Kakao heißen in jeder Stufe gleich
+        if (Content.PantryIds.PlantOf(id) is { } grows)
+            return new MarkLook(Content.PantryPlants.NameOf(grows), grows switch { Content.PantryPlant.Coffee => MarkIcon.Berry, Content.PantryPlant.Cane => MarkIcon.Reed, _ => MarkIcon.Tree },
+                Colors.First(c => c.Name == (grows switch { Content.PantryPlant.Coffee => "Rot", Content.PantryPlant.Cane => "Grün", _ => "Orange" })).Rgb);
         if (MoreCrystals.Is(id)) return Own(MoreCrystals.ItemOf(id), MarkIcon.Ore, MoreCrystals.TypeOf(id) switch { MoreCrystals.Rose => "Rosa", MoreCrystals.Smoky => "Grau", MoreCrystals.Quartz => "Weiß", MoreCrystals.Olivine => "Grün", _ => "Violett" });
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, Content.GlazeIds.IsRoseCrystal(id) ? "Rosa" : Content.GlazeIds.IsCrystal(id) ? "Grau"
             : id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");

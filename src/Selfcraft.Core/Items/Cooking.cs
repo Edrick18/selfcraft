@@ -12,6 +12,7 @@ public enum MealKind : byte
     HerbTea,
     Soup,
     Jam,
+    Compote,
 }
 
 /// <summary>
@@ -29,7 +30,7 @@ public static partial class Cooking
     /// <summary>Mindesttemperatur und Mindestzeit (Sekunden) für den Kochtopf.</summary>
     public const double PotMinTemperature = 100, PotMinSeconds = 40;
 
-    public static readonly string[] MealNames = ["Fleischeintopf", "Gemüseeintopf", "Brei", "Rührei", "Heilkräutertee", "Suppe", "Marmelade"];
+    public static readonly string[] MealNames = ["Fleischeintopf", "Gemüseeintopf", "Brei", "Rührei", "Heilkräutertee", "Suppe", "Marmelade", "Kompott"];
 
     /// <summary>
     /// Der Heilkräutertee (Kupferzeit, siehe <see cref="HealingHerbs"/>): je Becher <see cref="TeaHerbsPerCup"/> Heilkräuter (Schafgarbe, Lavendel
@@ -47,6 +48,7 @@ public static partial class Cooking
         MealKind.HerbTea => ItemIds.HerbTeaPot,
         MealKind.Soup => ItemIds.PotSoup,
         MealKind.Jam => ItemIds.PotJam,
+        MealKind.Compote => ItemIds.PotCompote,
         _ => (ushort)(ItemIds.PotMeal0 + (int)k),
     };
 
@@ -55,11 +57,12 @@ public static partial class Cooking
         MealKind.HerbTea => ItemIds.HerbTea,
         MealKind.Soup => ItemIds.BowlSoup,
         MealKind.Jam => ItemIds.BowlJam,
+        MealKind.Compote => ItemIds.BowlCompote,
         _ => (ushort)(ItemIds.BowlMeal0 + (int)k),
     };
 
-    public static bool IsPotMeal(ushort id) => id is >= ItemIds.PotMeal0 and < ItemIds.PotMeal0 + 4 or ItemIds.HerbTeaPot or ItemIds.PotSoup or ItemIds.PotJam;
-    public static bool IsBowlMeal(ushort id) => id is >= ItemIds.BowlMeal0 and < ItemIds.BowlMeal0 + 4 or ItemIds.BowlSoup or ItemIds.BowlJam;
+    public static bool IsPotMeal(ushort id) => id is >= ItemIds.PotMeal0 and < ItemIds.PotMeal0 + 4 or ItemIds.HerbTeaPot or ItemIds.PotSoup or ItemIds.PotJam or ItemIds.PotCompote;
+    public static bool IsBowlMeal(ushort id) => id is >= ItemIds.BowlMeal0 and < ItemIds.BowlMeal0 + 4 or ItemIds.BowlSoup or ItemIds.BowlJam or ItemIds.BowlCompote;
 
     /// <summary>Mahlzeit im Kochtopf, im Steintopf oder in der Schüssel.</summary>
     public static bool IsMeal(ushort id) => IsPotMeal(id) || IsBowlMeal(id) || IsCrockMeal(id);
@@ -69,6 +72,7 @@ public static partial class Cooking
         ItemIds.HerbTeaPot => MealKind.HerbTea,
         ItemIds.PotSoup or ItemIds.BowlSoup => MealKind.Soup,
         ItemIds.PotJam or ItemIds.BowlJam => MealKind.Jam,
+        ItemIds.PotCompote or ItemIds.BowlCompote => MealKind.Compote,
         _ when IsCrockMeal(id) => (MealKind)(id - (IsSealed(id) ? ItemIds.SealedCrock0 : ItemIds.CrockMeal0)),
         _ => (MealKind)(IsPotMeal(id) ? id - ItemIds.PotMeal0 : id - ItemIds.BowlMeal0),
     };
@@ -87,7 +91,7 @@ public static partial class Cooking
         MealKind.Porridge => new FoodInfo(450, FoodGroup.Grain),
         MealKind.HerbTea => new FoodInfo(0, FoodGroup.Vegetable), // Tee nährt nicht; wird nie gegessen
         MealKind.Soup => new FoodInfo(300, FoodGroup.Vegetable),
-        MealKind.Jam => new FoodInfo(300, FoodGroup.Fruit),
+        MealKind.Jam or MealKind.Compote => new FoodInfo(300, FoodGroup.Fruit),
         _ => new FoodInfo(400, FoodGroup.Protein),
     };
 
@@ -100,6 +104,7 @@ public static partial class Cooking
         MealKind.HerbTea => (48, 24),
         MealKind.MeatStew or MealKind.VegetableStew or MealKind.Soup => (144, 36),
         MealKind.Jam => (1080, 180),
+        MealKind.Compote => (240, 72), // vorläufig, Claude
         MealKind.ScrambledEggs => (96, 36),
         _ => (96, 24),
     };
@@ -200,6 +205,13 @@ public static partial class Cooking
         new(MeadowItems.KitchenHerbs, "Kräutern", Group.Herb, 0, FoodGroup.Vegetable),
         new(MeadowItems.DriedFoxglove, "Fingerhut", Group.Herb, 0, FoodGroup.Vegetable),
         new(MeadowItems.Butter, "Butter", Group.Butter, MeadowItems.ButterSatiety, FoodGroup.Dairy),
+        // Paket Pantry: Zucker, Sirup und Melasse süßen wie Honig
+        new(Content.PantryIds.Sugar, "Zucker", Group.Sweet, Content.PantryRules.SugarSatiety, FoodGroup.Fruit),
+        new(Content.PantryIds.BucketSyrup, "Zuckersirup", Group.Sweet, HoneySatiety, FoodGroup.Fruit),
+        new(Content.PantryIds.BucketMolasses, "Melasse", Group.Sweet, HoneySatiety, FoodGroup.Fruit),
+        new(Content.PantryIds.SugarBeet, "Zuckerrübe", Group.Vegetable, 150, FoodGroup.Vegetable),
+        new(Content.PantryIds.VinegarPickles, "Essiggemüse", Group.Vegetable, 150, FoodGroup.Vegetable),
+        new(Content.DyeingIds.MulberryFruit, "Maulbeeren", Group.Fruit, 60, FoodGroup.Fruit), // Paket Dyeing, wie Kirschen
     ];
 
     /// <summary>Was der Honig je Portion Marmelade bringt, also 0,4 Liter (Vintage Story: 400 je Liter).</summary>
@@ -253,7 +265,10 @@ public static partial class Cooking
     public static bool IsPotProduct(ushort id) => id is ItemIds.HideGlue or ItemIds.Potash or ItemIds.Pitch or ItemIds.RenderedFat || id != 0 && id == Candle || Content.Forage.StinkBait.Is(id) || Content.Chemistry.ChemistryPot.IsProduct(id);
 
     /// <summary>Gehört zum Tee: ein Heilkraut oder ein Eimer Wasser.</summary>
-    public static bool IsTeaPart(ushort id) => MeadowItems.TeaOf(id) is not null || id == ItemIds.BucketWater;
+    public static bool IsTeaPart(ushort id) => MeadowItems.TeaOf(id) is not null || id == ItemIds.BucketWater || Content.PantryIds.IsGround(id);
+
+    /// <summary>Was süßt: Honig aus dem Eimer, Zucker, Zuckersirup, Melasse.</summary>
+    public static bool IsSweet(ushort id) => GroupOf(id) == Group.Sweet;
 
     /// <summary>Wird daraus Tee? Reine Heilkräuter gehören nur dorthin; Minze, Thymian und Salbei würzen auch, sie geben Tee, wenn sonst nur Wasser dabei ist.</summary>
     private static bool IsTea(List<ItemStack> filled) =>
@@ -261,30 +276,31 @@ public static partial class Cooking
         || filled.Any(s => MeadowItems.TeaOf(s.Id) is not null) && filled.All(s => IsTeaPart(s.Id));
 
     /// <summary>Ein Eimer, aus dem der Topf seinen Teil nimmt (<see cref="LitersFor"/>): Wasser für Suppe und Tee, Honig für Marmelade, Brei und Eintopf; er stapelt sich nie.</summary>
-    public static bool IsPotBucket(ushort id) => id is ItemIds.BucketWater or ItemIds.BucketHoney;
+    public static bool IsPotBucket(ushort id) => id is ItemIds.BucketWater or ItemIds.BucketHoney or Content.PantryIds.BucketSyrup or Content.PantryIds.BucketMolasses;
 
     /// <summary>
     /// So viele Liter nimmt der Topf für diese Portionen aus dem Eimer: je Portion einen, vom Honig wie in Vintage Story 0,4 l je Portion Marmelade
     /// und 0,2 l obendrauf auf Brei und Fleischeintopf (aufgerundet).
     /// </summary>
     public static int LitersFor(ushort bucket, int servings, bool jam = true) =>
-        bucket != ItemIds.BucketHoney ? servings : jam ? (servings * 2 + 4) / 5 : (servings + 4) / 5;
+        bucket == ItemIds.BucketWater ? servings : jam ? (servings * 2 + 4) / 5 : (servings + 4) / 5;
 
     /// <summary>Reicht der Inhalt dieses Eimers für so viele Portionen? Meerwasser taugt für nichts im Topf.</summary>
     public static bool BucketServes(ItemStack bucket, int servings, bool jam = true) =>
         IsPotBucket(bucket.Id) && !Larder.IsSeaWater(bucket) && Barrels.LitersIn(bucket) >= LitersFor(bucket.Id, servings, jam);
 
-    /// <summary>Wird aus diesen Sachen Marmelade: Honig und sonst nur Obst?</summary>
+    /// <summary>Wird aus diesen Sachen Marmelade: Honig oder Zucker und sonst nur Obst?</summary>
     public static bool IsJamRecipe(IEnumerable<ItemStack> filled)
     {
         var stacks = filled.Where(s => !s.IsEmpty).ToList();
-        return stacks.Any(s => s.Id == ItemIds.BucketHoney) && stacks.Where(s => !IsPotBucket(s.Id)).All(s => GroupOf(s.Id) == Group.Fruit);
+        return stacks.Any(s => IsSweet(s.Id)) && !stacks.Any(s => s.Id == ItemIds.BucketWater) && stacks.Where(s => !IsSweet(s.Id)).All(s => GroupOf(s.Id) == Group.Fruit);
     }
 
     /// <summary>Wie viele Portionen ein gemerktes Rezept (Zutaten aus dem Topf, mit Stückzahlen) ergibt: die Stückzahl der festen Zutaten, beim Tee die Kräuter je Becher.</summary>
     public static int RecipeServings(IEnumerable<ItemStack> recipe)
     {
         var stacks = recipe.Where(s => !s.IsEmpty && !IsPotBucket(s.Id)).ToList();
+        if (stacks.Any(s => Content.PantryIds.IsGround(s.Id))) return stacks.Sum(s => s.Count); // Kaffee: ein Pulver je Becher
         if (IsTea(stacks)) return stacks.Where(s => MeadowItems.TeaOf(s.Id) is not null).Sum(s => s.Count) / TeaHerbsPerCup;
         return stacks.FirstOrDefault().Count;
     }
@@ -302,7 +318,7 @@ public static partial class Cooking
     private static readonly int SortsAt = System.Array.FindIndex(Pantry, p => p.Name == Honey.Name(1));
 
     /// <summary>Steckt Honig in diesem Gericht?</summary>
-    public static bool HasHoney(ItemStack meal) => IsMeal(meal.Id) && Ingredients(meal.Extra).Any(id => GroupOf(id) == Group.Sweet);
+    public static bool HasHoney(ItemStack meal) => IsMeal(meal.Id) && Ingredients(meal.Extra).Contains(ItemIds.BucketHoney);
 
     /// <summary>Welcher Honig in dieser Marmelade ist (<see cref="Honey"/>).</summary>
     public static int HoneyIn(ItemStack jam)
@@ -354,13 +370,14 @@ public static partial class Cooking
         if (Content.Forage.StinkBait.Claims(filled)) return Content.Forage.StinkBait.Evaluate(filled, maxServings); // vor Tee (Süßholz ist ein Heilkraut) und Suppe
         if (filled.Any(s => MeadowItems.IsFoxglove(s.Id)) && filled.All(s => IsTeaPart(s.Id) || MeadowItems.IsFoxglove(s.Id)))
             return new(null, 0, 0, "Fingerhut ist giftig und gehört in keinen Tee.");
+        if (filled.Any(s => Content.PantryIds.IsGround(s.Id))) return EvaluateCoffee(filled, maxServings); // Paket Pantry
         if (IsTea(filled)) return EvaluateTea(filled, maxServings);
         if (filled.Any(s => IsCandlePart(s.Id))) return EvaluateCandles(filled, maxServings);
-        bool water = filled.Any(s => s.Id == ItemIds.BucketWater), honey = filled.Any(s => s.Id == ItemIds.BucketHoney), jam = !water && IsJamRecipe(filled);
+        bool water = filled.Any(s => s.Id == ItemIds.BucketWater), honey = filled.Any(s => IsSweet(s.Id)), jam = !water && IsJamRecipe(filled);
         // Was im Eimer steckt, zählt nicht mit den Stückzahlen, sondern in Litern
         var solid = filled.Where(s => !IsPotBucket(s.Id)).ToList();
         if (solid.Count == 0)
-            return new(null, 0, 0, water ? "Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee." : honey ? "Zum Honig fehlt Obst." : "Daraus wird keine Mahlzeit.");
+            return new(null, 0, 0, water ? "Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee." : honey ? "Zum Süßen fehlt Obst." : "Daraus wird keine Mahlzeit.");
         int servings = solid[0].Count;
         if (solid.Any(s => s.Count != servings)) return new(null, 0, 0, "Jedes Feld braucht gleich viele Stück.");
         if (servings > maxServings) return new(null, 0, 0, $"Höchstens {maxServings} Portionen.");
@@ -372,6 +389,13 @@ public static partial class Cooking
         if (filled.Count(s => GroupOf(s.Id) == Group.Butter) > 1) return new(null, 0, 0, "Nur ein Feld Butter.");
         var whole = filled;
         filled = filled.Where(s => GroupOf(s.Id) is not (Group.Herb or Group.Butter)).ToList();
+        bool compote = water && honey && filled.All(s => s.Id == ItemIds.BucketWater || GroupOf(s.Id) is Group.Sweet or Group.Fruit);
+        if (compote)
+        {
+            string wrong = CompoteProblem(filled);
+            return wrong.Length > 0 ? new(null, 0, 0, wrong) : new(MealKind.Compote, servings, CookSeconds(whole, servings), "", Mix(whole.Where(s => s.Id != ItemIds.BucketWater).ToList()));
+        }
+        if (water && filled.Any(s => GroupOf(s.Id) == Group.Fruit) && filled.All(s => s.Id == ItemIds.BucketWater || GroupOf(s.Id) == Group.Fruit)) return new(null, 0, 0, "Für Kompott fehlt Zucker, Sirup oder Honig.");
         if (water || jam)
         {
             string problem = water ? SoupProblem(filled) : JamProblem(filled);
@@ -394,8 +418,8 @@ public static partial class Cooking
         else if (Count(Group.Vegetable) >= 2 && Only(Group.Vegetable))
             meal = MealKind.VegetableStew;
         if (meal is null)
-            return new(null, 0, 0, honey && Count(Group.Fruit) >= 2 ? "In die Marmelade gehören nur Obst und Honig."
-                : Only(Group.Fruit) ? "Zum Obst fehlt ein Eimer Honig für Marmelade." : Only(Group.Vegetable) ? "Für Suppe fehlt ein Eimer Wasser, für Eintopf ein zweites Feld Gemüse."
+            return new(null, 0, 0, honey && Count(Group.Fruit) >= 2 ? "In die Marmelade gehören nur Obst und Honig oder Zucker."
+                : Only(Group.Fruit) ? "Zum Obst fehlt Honig oder Zucker für Marmelade." : Only(Group.Vegetable) ? "Für Suppe fehlt ein Eimer Wasser, für Eintopf ein zweites Feld Gemüse."
                 : "Daraus wird keine Mahlzeit.");
         return new(meal, servings, CookSeconds(whole, servings), "", honey ? Mix(whole) : Mix(whole.Select(s => s.Id)));
     }
@@ -418,9 +442,32 @@ public static partial class Cooking
     /// <summary>Marmelade wie in Vintage Story: Honig und mindestens zwei Felder Obst, sonst nichts. Leer, wenn es passt.</summary>
     private static string JamProblem(List<ItemStack> filled)
     {
-        if (filled.Count(s => s.Id == ItemIds.BucketHoney) > 1) return "Nur ein Eimer Honig.";
-        if (filled.Any(s => GroupOf(s.Id) is not (Group.Fruit or Group.Sweet))) return "In die Marmelade gehören nur Obst und Honig.";
+        if (filled.Count(s => IsSweet(s.Id)) > 1) return "Nur ein Feld Honig oder Zucker.";
+        if (filled.Any(s => GroupOf(s.Id) is not (Group.Fruit or Group.Sweet))) return "In die Marmelade gehören nur Obst und Honig oder Zucker.";
         return filled.Count(s => GroupOf(s.Id) == Group.Fruit) < 2 ? "Marmelade braucht zwei Felder Obst." : "";
+    }
+
+    /// <summary>Kompott: ein Eimer Wasser, ein Feld Süßes und Obst, dazu nach Wunsch Kräuter. Leer, wenn es passt.</summary>
+    private static string CompoteProblem(List<ItemStack> filled)
+    {
+        if (filled.Count(s => s.Id == ItemIds.BucketWater) > 1) return "Nur ein Eimer Wasser.";
+        if (filled.Count(s => IsSweet(s.Id)) > 1) return "Nur ein Feld Honig oder Zucker.";
+        return filled.Any(s => GroupOf(s.Id) == Group.Fruit) ? "" : "Für Kompott fehlt Obst.";
+    }
+
+    /// <summary>Kaffee im Topf (Paket Pantry): ein Pulver und ein Liter Wasser je Becher; gemischt zählt der mittlere Röstgrad.</summary>
+    private static PotResult EvaluateCoffee(List<ItemStack> filled, int maxServings)
+    {
+        if (filled.Any(s => s.Id != ItemIds.BucketWater && !Content.PantryIds.IsGround(s.Id))) return new(null, 0, 0, "Zum Kaffee gehören nur Kaffeepulver und Wasser.");
+        var buckets = filled.Where(s => s.Id == ItemIds.BucketWater).ToList();
+        var powder = filled.Where(s => s.Id != ItemIds.BucketWater).ToList();
+        int servings = powder.Sum(s => s.Count);
+        if (buckets.Count == 0) return new(null, 0, 0, "Für den Kaffee fehlt ein Eimer Wasser.");
+        if (buckets.Count > 1) return new(null, 0, 0, "Nur ein Eimer Wasser.");
+        if (servings > maxServings) return new(null, 0, 0, $"Höchstens {maxServings} Portionen.");
+        if (Barrels.LitersIn(buckets[0]) < servings) return new(null, 0, 0, $"Für {servings} Portionen braucht der Eimer {servings} l Wasser.");
+        int sort = (int)System.Math.Round(powder.Sum(s => s.Count * (double)Content.PantryRules.SortOf(s.Id)) / servings);
+        return new(MealKind.HerbTea, servings, TeaSeconds + TeaSecondsPerCup * servings, "", (int)TeaKind.CoffeeMild + sort);
     }
 
     /// <summary>Tee: Heilkräuter (je Becher zwei) und ein Eimer Wasser (ein Liter je Becher), sonst nichts im Topf.</summary>
@@ -519,7 +566,7 @@ public static partial class Cooking
     }
 
     /// <summary>Welcher Tee in diesem Topf ist; ein Topf aus alten Spielständen hält Heilkräutertee.</summary>
-    public static TeaKind TeaIn(ItemStack pot) => pot.Id == ItemIds.HerbTeaPot && pot.Extra is > 0 and <= (int)TeaKind.Cough ? (TeaKind)pot.Extra : TeaKind.Healing;
+    public static TeaKind TeaIn(ItemStack pot) => pot.Id == ItemIds.HerbTeaPot && pot.Extra is > 0 and <= (int)TeaKind.CoffeeStrong ? (TeaKind)pot.Extra : TeaKind.Healing;
 
     /// <summary>Derselbe Topf mit so vielen Portionen; ohne eine einzige bleibt das leere Gefäß.</summary>
     private static ItemStack WithServings(ItemStack pot, int servings) =>
@@ -549,7 +596,7 @@ public static partial class Cooking
         foreach (ushort id in ingredients)
         {
             var stock = Pantry[CodeOf(id) - 1];
-            float value = stock.Dish == Group.Sweet && MealOf(s.Id) != MealKind.Jam ? HoneySatiety / 2 : stock.Satiety; // obendrauf nur 0,2 l
+            float value = stock.Dish == Group.Sweet && IsPotBucket(id) && MealOf(s.Id) != MealKind.Jam ? HoneySatiety / 2 : stock.Satiety; // obendrauf nur 0,2 l
             satiety += value;
             groups[(int)stock.Food] += value;
         }
@@ -582,10 +629,12 @@ public static partial class Cooking
         var names = Ingredients(meal.Extra).Select(id => Pantry[CodeOf(id) - 1])
             .Where(i => i.Dish != Group.Sweet && !(k == MealKind.MeatStew && i.Dish == Group.Meat && (fish || !IsFish(i.Id))) && !(k == MealKind.ScrambledEggs && i.Dish == Group.Egg))
             .Select(i => i.Name).Distinct().ToList();
-        if (k != MealKind.Jam && HasHoney(meal)) names.Add(HoneyIn(meal) is > 0 and var topping ? Honey.Name(topping) : "Honig");
+        if (k is not (MealKind.Jam or MealKind.Compote))
+            foreach (ushort sweet in Ingredients(meal.Extra).Where(id => IsSweet(id) && id != ItemIds.BucketHoney)) names.Add(Pantry[CodeOf(sweet) - 1].Name);
+        if (k is not (MealKind.Jam or MealKind.Compote) && HasHoney(meal)) names.Add(HoneyIn(meal) is > 0 and var topping ? Honey.Name(topping) : "Honig");
         if (HasBread(meal)) names.Add("Brot");
-        string dish = fish ? "Fischeintopf" : MealNames[(int)k], of = k == MealKind.Jam ? "aus" : "mit"; // Marmelade aus Beeren
-        string honey = k == MealKind.Jam && HoneyIn(meal) is > 0 and var sort ? " mit " + Honey.Name(sort) : "";
+        string dish = fish ? "Fischeintopf" : MealNames[(int)k], of = k is MealKind.Jam or MealKind.Compote ? "aus" : "mit"; // Marmelade aus Beeren
+        string honey = k is MealKind.Jam or MealKind.Compote && HoneyIn(meal) is > 0 and var sort ? " mit " + Honey.Name(sort) : "";
         return honey.Length > 0 ? Named() + honey : Named();
 
         string Named() => names.Count switch
@@ -639,6 +688,7 @@ public static partial class Cooking
         ItemIds.Egg => (ItemIds.CookedEgg, 150, 15),
         // Vintage-Treue 7, Teil 4b: Branntkalk wie in Vintage Story aus 2 gemahlenem Kalk bei 825 °C (vorher aus dem Kalksteinblock)
         ItemIds.Lime => (ItemIds.Quicklime, 825, 20),
+        ItemIds.DriedKelp => (Content.DyeingIds.Soda, 600, 10), // Paket Dyeing: Soda aus der Asche von Tang
         Content.GardenIds.RawMeal => (Content.GardenIds.Clinker, Content.GardenPack.ClinkerHeat, Content.GardenPack.ClinkerSeconds), // Paket Garden: Zement
         // Vintage-Treue 6, Teil 3: Feuerstein brennen (Vintage Story: ab 1000 °C in der Feuerstelle)
         ItemIds.Flint => (ItemIds.CalcinedFlint, 1000, 13),

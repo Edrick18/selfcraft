@@ -83,11 +83,13 @@ public sealed partial class GameServer
         if (face >= Overlays.Faces || !InReach(s, pos) || _world.OverlayAt(pos, face) is not (> 0 and var entry)) return;
         var look = Overlays.LookOf(entry);
         var tool = ItemRegistry.Tool(s.Inventory.SelectedStack);
-        if (!Creative(s) && !OverlayItems.Removes(tool?.Kind, look.Group)) return;
+        bool sour = !Creative(s) && Content.PantryRules.Dissolves(s.Inventory.SelectedStack, look.Group); // Paket Pantry: Essig löst Rost
+        if (!Creative(s) && !sour && !OverlayItems.Removes(tool?.Kind, look.Group)) return;
         if (look.Group == OverlayGroup.Relief && !ChiselReady(s, pos)) return;
         SetOverlay(pos, face, 0);
         EmitSound(look.Group == OverlayGroup.Relief ? Sound.Chisel : Sound.SaltScrape, pos.Center, 0.6f, 1.1f);
         if (Creative(s)) return;
+        if (sour) SpendVinegar(s);
         if (look.Group == OverlayGroup.Relief) WearChiselTools(s);
         else if (tool is not null && OverlayItems.Removes(tool.Kind, look.Group)) WearSelected(s);
         if (OverlayItems.Scraped(entry) is not (> 0 and var item)) return;

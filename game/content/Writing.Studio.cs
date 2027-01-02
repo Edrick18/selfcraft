@@ -33,7 +33,7 @@ namespace Selfcraft.Game
         public WoodcutWindow WoodcutWindow => _woodcutWindow;
         public StudioRenderer Studio { get; private set; } = null!;
 
-        private bool StudioOpen => _pictureWindow.IsOpen || _albumWindow.IsOpen || _woodcutWindow.IsOpen;
+        private bool StudioOpen => _pictureWindow.IsOpen || _albumWindow.IsOpen || _woodcutWindow.IsOpen || _kilnWindow.IsOpen;
 
         private void ConnectStudio()
         {
@@ -93,6 +93,7 @@ namespace Selfcraft.Game
             _pictureWindow.Close();
             _albumWindow.Close();
             _woodcutWindow.Close();
+            _kilnWindow.Close(); // Paket Kiln
         }
 
         // ---------------- Sucher ----------------

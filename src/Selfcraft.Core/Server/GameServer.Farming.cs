@@ -811,7 +811,7 @@ public sealed partial class GameServer
 
         bool Age(ref ItemStack s, int shift)
         {
-            if (s.IsEmpty || !Farming.IsPerishable(s.Id) || Wrapping.IsSpoiled(s)) return false;
+            if (s.IsEmpty || !Farming.IsPerishable(s.Id) || Wrapping.IsSpoiled(s) || Content.Canning.IsSpoiled(s)) return false;
             int stamped = s.Data, bits = Farming.CountBits(s.Id); // Kochtopf, Steintopf und Milcheimer behalten Portionen oder Liter in den unteren Bits
             if (Wrapping.Is(s.Id)) shift += Wrapping.Spared(elapsed - shift, _rng.NextDouble()); // Imkerei: im Wachstuch altert es langsamer
             bool cures = Farming.Cures(s.Id); // gefettete Haut reift nach der Uhr: weder Kälte noch die Einstellung „Verderben“ zählen
@@ -825,7 +825,7 @@ public sealed partial class GameServer
             }
             if (!Farming.IsStamped(s))
             {
-                int stamp = (int)System.Math.Min(int.MaxValue, now + Farming.ShelfLifeDays(s) * Farming.MinutesPerDay / pace);
+                int stamp = (int)System.Math.Min(int.MaxValue, now + (Content.PreserveIds.IsFilled(s.Id) ? Content.Canning.ShelfLifeDays(s, _calendar.DaysPerYear) : Farming.ShelfLifeDays(s)) * Farming.MinutesPerDay / pace);
                 s = s with { Data = stamp & ~bits | s.Data & bits };
                 return true;
             }
@@ -837,7 +837,7 @@ public sealed partial class GameServer
             }
             if (now < s.Data) return Wrapping.Is(s.Id) && s.Data / Wrapping.ShownStep != stamped / Wrapping.ShownStep; // die Anzeige im Gepäck bleibt so auf dem Laufenden
             // Verdorben: Topf, Schüssel und Becher bleiben (vorläufig ohne Fäulnis darin), auch bei Tee und Salbe; sonst Verdorbenes
-            s = Farming.Spoiled(s);
+            s = SouredBucket(s) ?? Farming.Spoiled(s);
             return true;
         }
 
@@ -850,6 +850,7 @@ public sealed partial class GameServer
             ushort bucket = one.Id;
             Age(ref one, shift);
             bool spoiled = one.Id != bucket;
+            if (spoiled && TurnsSour(c, slot)) return true; // Paket Pantry: Gegorenes wird Essig
             if (spoiled && (c.Kind == ContainerKind.Bucket || tank.Id != ItemIds.MilkLiquid))
             {
                 c.Slots[slot] = ItemStack.Empty;
@@ -875,7 +876,7 @@ public sealed partial class GameServer
         var shifts = new Dictionary<int, int>();
         foreach (var c in _containers.Values)
         {
-            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter or Content.LeisureIds.TankKind || ShroomFarm.IsHost(c.Kind)) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
+            if (c.IsEmpty || c.Kind is ContainerKind.DryRack or ContainerKind.FlowerPot or ContainerKind.Planter or Content.LeisureIds.TankKind or Content.DyeingIds.TrayKind || ShroomFarm.IsHost(c.Kind)) continue; // das Trockengestell zählt selbst (GameServer.Larder.Drying.cs), im Topf wächst es weiter
             // Warm hält nur, was auch brennt: ohne geladenen Block steht die Temperatur still und kostet keinen Brennstoff
             bool hot = c.Temperature > 75 && _world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z);
             double rate = c.Kind is ContainerKind.Henbox or ContainerKind.FishTrap or ContainerKind.Tank || hot || c is { Kind: ContainerKind.SmokeRack, Lit: true } ? 0 : Icebox.Is(c.Kind) ? IceboxRate(c) : c.Kind == ContainerKind.Freezer ? Stainless.FreezerRate(c.Temperature) : c is { Kind: ContainerKind.Fridge, Lit: true } ? Farming.FridgeRate

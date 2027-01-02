@@ -3,7 +3,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content.Orchard;
 
 /// <summary>Die Obstsorten; die Nummer steckt in Blöcken, Gegenständen und Spielständen: nur anhängen.</summary>
-public enum FruitKind : byte { PinkApple, RedApple, YellowApple, Cherry, Mango, Olive, Orange, Peach, Pear, Breadfruit, Lychee, Pomegranate }
+public enum FruitKind : byte { PinkApple, RedApple, YellowApple, Cherry, Mango, Olive, Orange, Peach, Pear, Breadfruit, Lychee, Pomegranate, Mulberry }
 
 /// <summary>
 /// Die Formen eines Baumblocks: Stamm, Ast nach oben, Ast längs x oder z, Laub (mit Blüten, jungen oder reifen Früchten, oder kahl), Steckling (auch aufrecht
@@ -42,6 +42,7 @@ public sealed record FruitVariety(FruitKind Kind, string Key, string[] Names, bo
 
 public static class FruitTrees
 {
+    /// <summary>Die Sorten des Pakets Orchard. Dahinter steht in <see cref="All"/> noch der Maulbeerbaum mit Kennungen des Pakets Dyeing (<see cref="DyeingIds.Mulberry"/>).</summary>
     public const int Count = 12, Forms = 12;
 
     /// <summary>Erste Kennung des Pakets (Blöcke); je Sorte <see cref="Forms"/> Blöcke hintereinander.</summary>
@@ -109,20 +110,28 @@ public static class FruitTrees
             ["Granatapfelbaum", "Granatapfel", "Granatapfelstamm", "Granatapfelast", "Granatapfellaub", "Granatapfelblüten", "Granatapfellaub mit jungen Früchten",
                 "Granatapfellaub mit reifen Früchten", "Kahle Granatapfelzweige", "Granatapfelbaum-Steckling"],
             true, 22, 50, 0.3, 0.7, 0, 50, 12, 10, 10, 5, -99, 0, 10, 12, 0.3, 80, 360),
+        // Paket Dyeing: nicht in Vintage Story; Zahlen von Claude, vorläufig. Sein Laub fressen die Seidenraupen
+        new(FruitKind.Mulberry, "mulberry",
+            ["Maulbeerbaum", "Maulbeere", "Maulbeerstamm", "Maulbeerast", "Maulbeerlaub", "Maulbeerblüten", "Maulbeerlaub mit jungen Beeren", "Maulbeerlaub mit reifen Beeren",
+                "Kahle Maulbeerzweige", "Maulbeerbaum-Steckling"],
+            false, 3, 24, 0.35, 0.9, 5, 14, 8, 12, 10, 8, -4, 2, -24, 0, 0, 40, 60),
     ];
+
+    /// <summary>Nur die Sorten des Pakets Orchard, ohne den Maulbeerbaum.</summary>
+    public static IEnumerable<FruitVariety> Fruits => All.Take(Count);
 
     public static FruitVariety Of(FruitKind kind) => All[(int)kind];
 
     /// <summary>Gehört dieser Block zu einem Obstbaum (auch der abgestorbene Steckling)?</summary>
-    public static bool Is(ushort id) => id >= First && id < First + Count * Forms || id == DeadCutting;
+    public static bool Is(ushort id) => IsPart(id) || id == DeadCutting;
 
-    public static bool IsPart(ushort id) => id >= First && id < First + Count * Forms;
+    public static bool IsPart(ushort id) => id >= First && id < First + Count * Forms || DyeingIds.IsMulberry(id);
 
-    public static FruitKind KindOf(ushort id) => (FruitKind)((id - First) / Forms);
+    public static FruitKind KindOf(ushort id) => DyeingIds.IsMulberry(id) ? FruitKind.Mulberry : (FruitKind)((id - First) / Forms);
 
-    public static FruitForm FormOf(ushort id) => (FruitForm)((id - First) % Forms);
+    public static FruitForm FormOf(ushort id) => (FruitForm)((DyeingIds.IsMulberry(id) ? id - DyeingIds.Mulberry : id - First) % Forms);
 
-    public static ushort Block(FruitKind kind, FruitForm form) => (ushort)(First + (int)kind * Forms + (int)form);
+    public static ushort Block(FruitKind kind, FruitForm form) => (ushort)((kind == FruitKind.Mulberry ? DyeingIds.Mulberry : First + (int)kind * Forms) + (int)form);
 
     /// <summary>Holz (Stamm, Ast, Steckling, Edelreis), nicht das Laub.</summary>
     public static bool IsWood(ushort id) => IsPart(id) && FormOf(id) is var f && (f <= FruitForm.AlongZ || f >= FruitForm.Cutting);

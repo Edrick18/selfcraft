@@ -51,7 +51,7 @@ public sealed partial class GameServer
             c.Slots[Drinks.BucketSlot] = held.WithCount(1); // nur ein Eimer passt darunter
             s.Inventory.TakeOne(s.Inventory.Selected);
         }
-        else if (held.Id == ItemIds.Cup)
+        else if (Content.TinCups.IsEmptyCup(held.Id))
         {
             if (Drinks.ByBucket(bucket.Id) is not { Cup: not 0 } drink) return Reply(s, "Unter der Presse steht noch nichts zu trinken.");
             c.Slots[Drinks.BucketSlot] = Barrels.Left(bucket, Barrels.LitersIn(bucket) - 1);
@@ -67,7 +67,7 @@ public sealed partial class GameServer
     /// <summary>Tonbecher am Fass: ein Liter Getränk aus dem Fass in den Becher.</summary>
     private bool UseCup(PlayerSession s, BlockPos pos, ushort block)
     {
-        if (block != BlockIds.Barrel || s.Inventory.SelectedStack.Id != ItemIds.Cup) return false;
+        if (block != BlockIds.Barrel || !Content.TinCups.IsEmptyCup(s.Inventory.SelectedStack.Id)) return false;
         if (ContainerAt(pos) is not { Kind: ContainerKind.Barrel } c) return true;
         var tank = c.Slots[Barrels.LiquidSlot];
         ushort cup;
@@ -92,8 +92,9 @@ public sealed partial class GameServer
     private void FillCup(PlayerSession s, ushort cup, ItemStack source = default)
     {
         EmitSound(Sound.Pour, s.Position + new Vec3d(0, 1, 0), 0.6f, 1.3f);
+        var held = s.Inventory.SelectedStack;
         s.Inventory.TakeOne(s.Inventory.Selected);
-        GiveOrDrop(s, new ItemStack(cup, 1, Farming.IsPerishable(cup) ? Barrels.SpoilStamp(source) : 0), s.Position, send: false);
+        GiveOrDrop(s, Content.TinCups.Like(held, new ItemStack(cup, 1, Farming.IsPerishable(cup) ? Barrels.SpoilStamp(source) : 0)), s.Position, send: false);
     }
 
     private static string PressText(BlockContainer c)

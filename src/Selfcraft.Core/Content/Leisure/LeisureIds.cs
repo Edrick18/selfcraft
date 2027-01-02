@@ -28,7 +28,7 @@ public enum ChimeKind : byte { Bamboo, Copper, Shell }
 /// </summary>
 public static class LeisureIds
 {
-    public const ushort First = 56000, End = 57000, FirstItem = 27800, EndItem = 27900;
+    public const ushort First = 56000, End = 56500, FirstItem = 27800, EndItem = 27900;
     public const int FirstRecipe = 55200, RecipeCount = 200, FirstProbe = 11500;
 
     // ---------------- Springbrunnen ----------------

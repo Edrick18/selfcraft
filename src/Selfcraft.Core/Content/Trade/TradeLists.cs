@@ -53,10 +53,12 @@ public static class TraderLists
             W("cactus_fig", 4, 4, 2), W("berries", 8, 8, 1), W("cranberry", 8, 8, 1), W("parsnip", 8, 8, 2), W("bowl", 4, 2, 1), W("beeswax", 2, 4, 2),
             W("honeycomb", 1, 16, 1), W("loaf", 8, 4, 2), W("cooked_meat", 8, 4, 2), W("tallow", 3, 4, 2), W("oak_seed", 2, 4, 4), W("seed_maple", 2, 4, 4),
             W("seed_pine", 2, 4, 4), W("seed_redwood", 1, 2, 8), W("seed_kapok", 1, 2, 8), W("flax_seeds", 4, 2, 4), W("cabbage_seeds", 2, 2, 6),
+            W("madder_seeds", 4, 2, 4), W("woad_seeds", 4, 2, 4), W("weld_seeds", 4, 2, 4), W("mulberry_cutting", 1, 2, 6), // Paket Dyeing
             W("parsnip_seeds", 4, 2, 4), W("compost", 8, 4, 4), W("cheese", 4, 1, 10), W("smoked_cheese", 4, 1, 8),
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_crops", 1, 1, 5), W("clutter_ware_seeds", 1, 1, 4), W("clutter_clay_dishes", 1, 2, 2), W("clutter_handcart", 1, 1, 6), W("clutter_wine_rack", 1, 1, 6),
             W("raw_wool", 8, 4, 3), // Paket Wool
+            W("coffee_cherries", 4, 2, 5), W("sugar_cane_stalk", 4, 2, 4), W("sugar_beet_seeds", 4, 2, 4), // Paket Pantry
         ],
         [
             W("bronze_hoe", 1, 1, 5), W("bronze_knife", 1, 1, 6), W("bronze_scythe", 1, 1, 6), W("linen_bag", 1, 2, 1), W("skep", 1, 1, 1),
@@ -68,6 +70,7 @@ public static class TraderLists
         [
             W("vessel", 1, 6, 4), W("crock", 4, 8, 10), W("flower_pot", 1, 10, 2), W("flower_bowl", 1, 8, 3), W("planter", 1, 6, 5), W("bowl", 4, 8, 2),
             W("picture_lake", 1, 1, 5), W("picture_boat", 1, 1, 12), W("picture_poppies", 1, 1, 5), W("picture_bread", 1, 1, 6), W("hanging_red", 1, 1, 6),
+            W("glass_jar", 2, 4, 3), W("jar_cork", 4, 4, 1), // Paket Preserves
             W("hanging_blue", 1, 1, 6), W("hanging_green", 1, 1, 7), W("hanging_yellow", 1, 1, 7), W("roof_tile", 16, 8, 8), W("candlestick", 1, 4, 3),
             W("clay_tile_red", 16, 8, 8), W("clay_tile_red_centre", 16, 8, 8), W("clay_tile_red_circle", 16, 8, 8),
             // Glasiertes und Bemaltes macht niemand selbst (World/Clays.cs); Mengen und Preise aus Vintage Story
@@ -85,6 +88,7 @@ public static class TraderLists
             W("flower_bowl_undergrowth", 1, 5, 6),
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_pottery", 1, 1, 6), W("clutter_ware_crafts", 1, 1, 6), W("clutter_clay_figures", 1, 2, 4), W("clutter_clay_horse", 1, 1, 5), W("clutter_clay_kettle", 1, 2, 3), W("clutter_wooden_toys", 1, 1, 4),
+            W("belly_vase", 1, 4, 5), W("slim_vase", 1, 4, 5), W("handled_amphora", 1, 3, 7), W("wine_jug", 1, 4, 5), W("clay_plate", 4, 6, 3), // Paket Kiln: von der Töpferscheibe
         ],
         [
             W("clay_ball", 64, 3, 1), W("fire_clay", 32, 1, 1), W("tallow", 8, 2, 1), W("beeswax", 6, 2, 1), W("peat_piece", 12, 2, 1), W("charcoal", 12, 4, 1),
@@ -126,12 +130,14 @@ public static class TraderLists
             W("clutter_ware_clothes", 1, 1, 7), W("clutter_ware_hats", 1, 1, 6), W("clutter_clothes_pile", 1, 2, 3), W("clutter_fabric_pile", 1, 2, 4), W("clutter_coat_stand", 1, 1, 5),
             // Paket Wool: Garn und Tuch, wie Zwirn und Leinen
             W("wool_yarn", 4, 4, 3), W("wool_cloth", 2, 6, 7), W("wool_felt", 2, 4, 8), W("garb_knit_pullover", 1, 2, 4), W("garb_bobble_hat", 1, 2, 2), W("wool_blanket", 1, 1, 9),
+            W("silk_thread", 2, 4, 6), W("silk_cloth", 1, 4, 11), W("madder_root", 8, 4, 3), W("woad_ball", 2, 4, 4), // Paket Dyeing
         ],
         [
             W("cordage", 6, 5, 1), W("leather", 2, 4, 1), W("copper_ingot", 1, 4, 1), W("linen", 2, 5, 1), W("hide", 4, 4, 1), W("flax_fibers", 16, 3, 1),
             W("feather", 16, 3, 1), W("flax_grain", 16, 3, 1), W("tallow", 4, 3, 1), W("backpack", 1, 1, 8), W("sewing_kit", 1, 2, 2), W("wax_bag", 1, 2, 4),
             W("noble_necklace", 1, 1, 6),
             W("raw_wool", 16, 4, 1), W("wool_yarn", 6, 5, 1), W("wool_cloth", 2, 5, 1.5), W("wool_felt", 2, 4, 2), // Paket Wool
+            W("raw_silk", 2, 4, 2), W("silk_cloth", 1, 4, 5), W("madder_root", 8, 4, 1), W("weld", 8, 4, 1), // Paket Dyeing
         ]),
         new(TraderKind.Commodities, "Rohstoffhändler", 30, 6, 8, 8,
         [
@@ -139,9 +145,11 @@ public static class TraderLists
             W("cassiterite", 5, 6, 2), W("bismuthinite", 5, 6, 2), W("sphalerite", 5, 6, 2), W("sulfur", 8, 4, 4), W("saltpeter", 8, 8, 2), W("lime", 16, 12, 2),
             W("peat_piece", 16, 4, 2), W("linen", 2, 4, 6), W("salt_lump", 16, 12, 3), W("potash", 10, 4, 3), W("resin", 2, 5, 2), W("sewing_kit", 1, 2, 3.5),
             W("copper_nails", 2, 2, 2), W("fire_clay", 16, 5, 2),
+            W("green_coffee", 8, 3, 5), W("sugar_loaf", 1, 3, 7), // Paket Pantry
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_ores", 1, 1, 6), W("clutter_ware_hides", 1, 1, 5), W("clutter_pelt_stack", 1, 2, 4), W("clutter_mine_cart", 1, 1, 9), W("clutter_hand_truck", 1, 2, 4), W("clutter_cask_rack", 1, 1, 7),
             W("raw_wool", 8, 4, 4), W("wool_yarn", 4, 4, 3), // Paket Wool
+            W("soda", 8, 4, 3), W("soap_plain", 1, 4, 3), // Paket Dyeing
         ],
         [
             W("metal_parts", 1, 4, 2),
@@ -193,6 +201,8 @@ public static class TraderLists
             W("carpet_small_purple", 1, 1, 8), W("carpet_small_red", 1, 1, 8), W("carpet_medium_turquoise", 1, 1, 15), W("carpet_large_red", 1, 1, 34),
             W("shield_leather_purple_steel", 1, 1, 22),
             // Zierat für das herrschaftliche Haus
+            // Paket Kiln: Geblasenes
+            W("glass_vase", 1, 3, 9), W("glass_vase_blue", 1, 2, 11), W("glass_vase_red", 1, 2, 12), W("glass_vase_green", 1, 2, 11), W("glass_jug", 1, 3, 7), W("glass_tumbler", 4, 4, 7), W("glass_ball", 1, 4, 4),
             W("clutter_statue", 1, 1, 14), W("clutter_bust", 1, 1, 10), W("clutter_globe", 1, 1, 12), W("clutter_armillary", 1, 1, 14), W("clutter_candelabra", 1, 2, 8),
             W("clutter_vase_painted", 1, 2, 5), W("clutter_music_box", 1, 1, 11), W("clutter_chandelier", 1, 1, 9),
             W("clutter_ware_jewels", 1, 1, 12), W("clutter_ware_rugs", 1, 1, 9), W("clutter_cushion_pile", 1, 2, 5), W("clutter_table_dishes", 1, 1, 7), W("clutter_sundial_equatorial", 1, 1, 12),
@@ -203,14 +213,18 @@ public static class TraderLists
             W("garb_noble_gown", 1, 1, 16), W("garb_merchant_robe", 1, 1, 15), W("garb_noble_sash", 1, 1, 7), W("garb_golden_mask", 1, 1, 14), W("garb_lily_pin", 1, 1, 8),
             W("garb_falcon_pin", 1, 1, 8), W("garb_garnet_brooch", 1, 1, 10),
             W("peridot_necklace", 1, 1, 11), W("leaded_bronze_candlestick", 1, 1, 12), // aus seltenen Metallen (Content/Late)
+            W("cocoa_pod", 2, 2, 7), W("dark_chocolate", 3, 2, 9), // Paket Pantry
+            W("silk_cloth", 2, 3, 20), W("silk_parachute", 1, 1, 34), W("soap_lavender", 1, 3, 4), // Paket Dyeing
         ],
         [
+            W("silk_cloth", 2, 3, 11), W("soap_lavender", 1, 3, 2), W("soap_resin", 1, 3, 2), // Paket Dyeing
             W("gold_ingot", 1, 2, 4), W("picture_cave", 1, 1, 9), W("picture_mill", 1, 1, 9), W("picture_boat", 1, 1, 7), W("quartz", 4, 5, 2),
             W("gold_nugget", 8, 2, 4), W("hanging_purple", 1, 2, 9), W("hanging_white", 1, 2, 9), W("fur_coat", 1, 1, 5), W("fur_rug", 1, 2, 7),
             W("honeycomb", 4, 3, 3), W("cheese", 4, 2, 6), W("cup_berry_wine", 1, 2, 4), W("cup_mead", 1, 2, 4),
             W("noble_necklace", 1, 1, 6), W("golden_necklace", 1, 1, 9), W("gold_coronet", 1, 1, 16), W("royal_collar", 1, 1, 12), W("vessel_chthonic", 1, 1, 8),
             W("garb_noble_mantle", 1, 1, 14), W("garb_noble_breeches", 1, 1, 6), W("garb_noble_shoes", 1, 1, 4), W("garb_gold_belt", 1, 1, 12), W("garb_sun_pin", 1, 1, 5),
             W("electrum_goblet", 1, 1, 12), W("electrum_diadem", 1, 1, 16), W("emerald_bracelet", 1, 1, 12), W("cupronickel_cutlery", 2, 2, 5),
+            W("milk_chocolate", 3, 2, 6), W("nut_praline", 6, 2, 6), W("candied_fruit", 4, 2, 4), // Paket Pantry
         ]),
         new(TraderKind.SurvivalGoods, "Ausrüstungshändler", 25, 5, 14, 14,
         [

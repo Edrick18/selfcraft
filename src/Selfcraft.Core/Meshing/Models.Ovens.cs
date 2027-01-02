@@ -37,6 +37,7 @@ public static partial class Models
         || Outfit.Glows(tile) // Ausrüstung: Stirnlampe, Schirm des Scanners, Leselampe
         || tile == Et(Content.EpochTiles.HobOn) || tile == Et(Content.EpochTiles.PanelOn) || tile == Et(Content.EpochTiles.Led) // späte Epochen
         || Content.SteelTiles.Glows(tile) // flüssiges Eisen
+        || Content.GlassworksTiles.Glows(tile) // glühendes Glas
         || ElectricGlows(tile) // Heizdrähte, Kochplatten, Anzeige und Meldeglas der Strom-Geräte
         || ChipsGlows(tile) // Moderne: frisches Zinn, Arbeitslampe, Lötautomat
         || EstateGlows(tile) // Portal und Klimagerät

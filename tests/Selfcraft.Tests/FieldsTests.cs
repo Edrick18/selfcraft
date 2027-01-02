@@ -29,7 +29,7 @@ public static class FieldsTests
         Assert.True(Farming.Amaranth is { Main: Nutrient.Nitrogen, ColdDamageBelow: 6, HeatDamageAbove: 42 }, "Amaranth: N, 6 bis 42 °C");
         Assert.True(Farming.Sunflower is { Main: Nutrient.Nitrogen, Consumption: 36, GrowthMonths: 1.7 }, "Sonnenblume: N 36, 1,7 Monate");
         var fresh = new[] { Farming.Cabbage, Farming.Parsnip, Farming.Soybean, Farming.Peanut, Farming.Amaranth, Farming.Sunflower };
-        Assert.Equal(18, Farming.Crops.Count, "achtzehn Feldfrüchte (seit Vintage-Treue 8, Teil 3)");
+        Assert.Equal(22, Farming.Crops.Count, "zweiundzwanzig Feldfrüchte (achtzehn seit Vintage-Treue 8, Teil 3, dazu die Zuckerrübe aus dem Paket Pantry und Krapp, Waid, Wau aus Dyeing)");
         Assert.Equal(Farming.Crops.Count, Farming.Crops.Select(c => c.FirstStage).Distinct().Count(), "jede mit eigenen Stufen");
         foreach (var c in fresh)
         {

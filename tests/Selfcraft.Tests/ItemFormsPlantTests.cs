@@ -150,7 +150,7 @@ public static class ItemFormsPlantTests
         var ids = Ids.ToHashSet();
         // alle Samen der Feldfrüchte (die Ananaskrone gehört zur Nahrung)
         foreach (var crop in Farming.Crops.Where(c => c.Seed != ItemIds.PineappleSeeds))
-            Assert.True(ids.Contains(crop.Seed), $"{Name(crop.Seed)}: Samen mit Form");
+            Assert.True(ids.Contains(crop.Seed) || Selfcraft.Core.Content.ContentPacks.Owner(crop.Seed) is not null && Models.ItemForm(crop.Seed) is not null || Selfcraft.Core.Content.DyeingIds.IsItem(crop.Seed) && Models.ItemForm(crop.Seed) is { Count: >= 8 }, $"{Name(crop.Seed)}: Samen mit Form"); // die der Färbepflanzen liegen auf Papier (Paket Dyeing)
         foreach (ushort id in new[] { ItemIds.OakSeed, ItemIds.CassavaSeeds })
             Assert.True(ids.Contains(id), $"{Name(id)}: mit Form");
         // Blumen, Pilze, Kristalle, Ranken, Setzlinge

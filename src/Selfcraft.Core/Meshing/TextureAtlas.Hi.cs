@@ -102,6 +102,7 @@ public static partial class TextureAtlas
         if (LateTexel(b, x, y) is { } second) return second; // zweite Ausführungen (Content/Late)
         if (VariantTexel(b, x, y) is { } variant) return variant; // weitere Ausführungen (Content/Variants)
         if (SteelTexel(b, x, y) is { } steel) return steel; // Puddelofen, Konverter (Content/Steel)
+        if (GlassworksTexel(b, x, y) is { } glass) return glass; // Glas, Marmor, Schlicker (Content/Kiln)
         if (TurfEdges.IsTile(b)) return TurfEdge(b - BlockRegistry.TileTurf0, x, y); // Rand der Wiese (TextureAtlas.Turf.cs)
         if (LeisureTexel(b, x, y) is { } leisure) return leisure; // Springbrunnen, Feuerwerk, Schnee (Content/Leisure)
         if (MoreTexel(b, x, y) is { } more) return more; // weitere Baustoffe (TextureAtlas.More.cs)

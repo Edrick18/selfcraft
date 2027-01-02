@@ -408,7 +408,7 @@ public partial class PlayerController : Node3D
         else if ((KeyMap.Pressed(GameAction.Drop, e) || KeyMap.Pressed(GameAction.DropStack, e)) && !_client.Inventory.SelectedStack.IsEmpty)
             _client.Drop(wholeStack: KeyMap.Pressed(GameAction.DropStack, e));
         else if (BoatKey(e) || WagonKey(e) || MountKey(e) || GunKey(e)) { }
-        else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWorkMode()) { } // Werkstück und Amboss (PlayerController.WorkModes.cs)
+        else if (KeyMap.Pressed(GameAction.ToolMode, e) && (AskPipeForm() || AskWorkMode())) { } // Werkstück und Amboss (PlayerController.WorkModes.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWallLook()) { } // Muster für die Wand (content/Walls.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldsGun) RefitRequested?.Invoke();
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldingChisel)
@@ -653,6 +653,7 @@ public partial class PlayerController : Node3D
         if (Selfcraft.Core.Meshing.Models.RodSlant(id) is { } slant) return RodHold(wristRest, id, side, slant);
         if (id == ItemIds.OreScanner) return ScannerHold(wristRest, side);
         if (id == ItemIds.Plow) return PlowHold(wristRest, side); // PlayerController.Plow.cs
+        if (Selfcraft.Core.Content.KilnIds.IsPipe(id)) return PipeHold(wristRest, side); // content/Kiln.cs
         if (id is FieldItems.Drill or FieldItems.Reaper) return FieldGearHold(wristRest, side);
         if (Shelves.Is(id) || Selfcraft.Core.Content.HouseIds.Is(id) || Selfcraft.Core.Content.JoineryIds.IsTallCase(id) || Selfcraft.Core.Content.FurnishIds.IsHeldHigh(id) || Selfcraft.Core.Content.HomeIds.IsHeldHigh(id) || Selfcraft.Core.Content.Cabinets.Is(id) || Selfcraft.Core.Content.HandIds.IsPaneDoor(id) || Selfcraft.Core.Content.Querns.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldHigh(id) || Selfcraft.Core.Content.SkyIds.IsStarMap(id)) return ShelvesHold(wristRest, id, side); // PlayerController.Shelves.cs
         bool flat = Selfcraft.Core.Meshing.Models.LookOf(id) == Selfcraft.Core.Meshing.ItemLook.Flat;
@@ -668,10 +669,10 @@ public partial class PlayerController : Node3D
             var at0 = new Vector3(0.3f * side, fist.Y, -0.6f) - lean * new Vector3(0, box.Position.Y + box.Size.Y * 0.2f, 0);
             return wristRest.AffineInverse() * new Transform3D(lean, at0);
         }
-        if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id) || Selfcraft.Core.Content.Wool.WoolIds.Is(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
+        if (Selfcraft.Core.World.Draft.IsFlume(id) || Selfcraft.Core.World.Draft.IsStampMill(id) || Selfcraft.Core.World.Rolling.IsMill(id) || Selfcraft.Core.World.MachineTools.Is(id) || Selfcraft.Core.Content.Wool.WoolIds.Is(id) || Selfcraft.Core.Content.DyeingIds.IsWork(id) || Selfcraft.Core.Content.PreserveIds.IsSeamer(id)) return WorksHold(wristRest, id, side); // PlayerController.Works.cs
         if (Selfcraft.Core.Content.StudioIds.Is(id)) return StudioHold(wristRest, id, side); // content/Writing.Studio.cs
         if (Selfcraft.Core.World.Steam.IsBoiler(id) || Selfcraft.Core.World.Steam.IsHammer(id)) return SteamHold(wristRest, id, side); // PlayerController.SteamWorks.cs
-        if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldLow(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
+        if (Decor.HasBody(id) || Selfcraft.Core.Content.HomeIds.Is(id) || Selfcraft.Core.Content.GardenIds.IsHeldLow(id) || Selfcraft.Core.Content.PreserveIds.IsKettle(id)) return DecorHold(wristRest, id, side); // PlayerController.Decor.cs
         if (Rails.Is(id)) return RailHold(wristRest, id, side); // PlayerController.Rails.cs
         if (Selfcraft.Core.World.Roofs.Is(id))
         {
@@ -704,7 +705,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Selfcraft.Core.Content.VariantIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.KilnIds.Is(id) || Selfcraft.Core.Content.PantryIds.IsGear(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Selfcraft.Core.Content.VariantIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();
@@ -715,6 +716,8 @@ public partial class PlayerController : Node3D
             var turned = new Transform3D(facing, Vector3.Zero) * box;
             float bottom = (wristRest * new Vector3(0, -0.005f, -0.04f)).Y + 0.055f;
             var middle = turned.GetCenter();
+            if (Selfcraft.Core.Content.PantryIds.Is(id, Selfcraft.Core.Content.PantryGear.RoastPan)) // am Stiel gehalten, die Pfanne davor
+                return wristRest.AffineInverse() * new Transform3D(facing, new Vector3(0.3f * side, bottom - 0.02f, -0.63f) - facing * new Vector3(0, box.End.Y - 0.05f, box.End.Z - 0.14f));
             return wristRest.AffineInverse() * new Transform3D(facing, new Vector3(0.3f * side - middle.X, bottom - turned.Position.Y, -0.63f - middle.Z));
         }
         // Gegenstände mit eigener Form aus Quadern (Heilmittel, Nahrung, Gefäße, Stoffe, Rüstung, Pflanzen): ihre Maße liegen um 0,4 bis 0,9 Block, sie sind dicker
@@ -826,7 +829,7 @@ public partial class PlayerController : Node3D
         BlockMaterials.SetHeadLight(lampWay, head);
 
         ushort id = _client.Inventory.SelectedStack.Id;
-        var look = HeldLook.Of(_client.Inventory.SelectedStack);
+        var look = HeldLook.Of(WorkedGlass(_client.Inventory.SelectedStack));
         if (id == _heldId && look != _heldLook) _held.Mesh = ItemMeshes.Get(look, _client.Guns); // andere Teile, anderes Holz
         _heldLook = look;
         if (id != _heldId)
@@ -933,6 +936,7 @@ public partial class PlayerController : Node3D
         UpdateRod(delta); // die Angelrute biegt sich (PlayerController.Angling.cs)
         PoseUse(); // Heilmittel anwenden: der linke Unterarm kommt ins Bild, der Gegenstand dreht sich in der Faust (PlayerController.Heal.cs)
         HoldPlow(delta); // PlayerController.Plow.cs
+        PoseKiln(delta); // Töpferscheibe und Glasmacherpfeife (content/Kiln.cs)
     }
 
     /// <summary>Holt man mit dem, was man in der Hand hat, Eis aus dem Wasser? Mit leerer Hand, Eis oder Werkzeug, nicht beim Tauchen, Bauen, Schöpfen und Angeln.</summary>
@@ -1150,7 +1154,7 @@ public partial class PlayerController : Node3D
         get
         {
             var s = _client.Inventory.SelectedStack;
-            return !s.IsEmpty && ItemRegistry.Exists(s.Id) && (ItemRegistry.Get(s.Id).IsFood || Wrapping.CanEat(s) || HoldingHealing);
+            return !s.IsEmpty && ItemRegistry.Exists(s.Id) && (ItemRegistry.Get(s.Id).IsFood || Wrapping.CanEat(s) || Selfcraft.Core.Content.Canning.HandUse(s) || HoldingHealing);
         }
     }
 
@@ -1268,7 +1272,7 @@ public partial class PlayerController : Node3D
                 return;
             }
             // Destille: sie kommt immer oben auf Feuerstelle oder Herd, egal welche Seite man anklickt
-            if ((held.Id == BlockIds.Still || Larder.IsSaltPan(held.Id)) && StillStand.Carries(held.Id, id)
+            if ((held.Id == BlockIds.Still || Larder.IsSaltPan(held.Id) || Selfcraft.Core.Content.PantryIds.IsCooker(held.Id) || Selfcraft.Core.Content.DyeingIds.IsKettle(held.Id) || Selfcraft.Core.Content.PreserveIds.IsKettle(held.Id)) && StillStand.Carries(held.Id, id)
                 && BlockRegistry.Get(_client.World.GetBlock(hit.Block.Offset(0, 1, 0))).Replaceable)
             {
                 _client.RequestPlace(hit.Block.Offset(0, 1, 0));
@@ -1458,6 +1462,7 @@ public partial class PlayerController : Node3D
         if (GroundPiles.BuildsOn(block, held)) return false; // Steine auf einen Haufen bauen
         if (Selfcraft.Core.Content.FurnishIds.IsLabelChest(block) || Selfcraft.Core.Content.FurnishIds.IsGomoku(block)) return held == 0; // beschriften, Brett abräumen
         if (Selfcraft.Core.Content.HouseIds.Is(block) && Selfcraft.Core.Content.HouseIds.PartOf(block) is Selfcraft.Core.Content.HousePart.Tub or Selfcraft.Core.Content.HousePart.Toilet) return held == 0; // Stöpsel ziehen, spülen
+        if (Selfcraft.Core.Content.PreserveIds.IsKind(ContainerRules.KindOf(block))) return held == 0; // Dampf ablassen, alles herausnehmen
         var kind = ContainerRules.KindOf(block);
         if (kind is ContainerKind.Campfire or ContainerKind.GroundStorage or ContainerKind.PitKiln or ContainerKind.FirewoodPile or ContainerKind.Stove)
             return (held != 0 || GroundPiles.IsPlace(block)) && !Built.Is(held) // Bauteile baut man daneben, den Schornstein gleich auf den Herd
@@ -1521,6 +1526,7 @@ public partial class PlayerController : Node3D
     private bool AimingAtCrank(out BlockPos pos)
     {
         if (AimingAtQuernTop(out pos)) return true;
+        if (AimingAtWheel(out pos)) return true; // Töpferscheibe (content/Kiln.cs)
         if (TargetCreature is null && Target is { } stove && Selfcraft.Core.Content.SteelIds.IsHearth(_client.World.GetBlock(stove.Block)) && _client.Inventory.SelectedStack.Id == Selfcraft.Core.Content.SteelIds.Rabble
             && Selfcraft.Core.Content.Puddling.View(_client.Displays.GetValueOrDefault(stove.Block)) is { } bath && Selfcraft.Core.Content.Puddling.WantsStirring(bath)) // Puddelofen: rühren, solange das Eisen kocht
         {
@@ -1543,6 +1549,12 @@ public partial class PlayerController : Node3D
             pos = t.Block;
             return true;
         }
+        if (Selfcraft.Core.Content.PantryRules.Cranks(_client.World.GetBlock(t.Block), PantryNumber(t.Block))) // Rösttrommel drehen, im Kupferkessel rühren
+        {
+            pos = t.Block;
+            return true;
+        }
+        if (AimingAtReel(pos = t.Block)) return true; // Seidenhaspel (content/Dyeing.cs)
         if (AimingAtWool(t.Block, out pos)) return true; // Spinnrad und Webstühle (PlayerController.Wool.cs)
         if (FieldMachines.IsThresher(_client.World.GetBlock(t.Block))) // Dreschmaschine: kurbeln, solange es zu dreschen gibt; unten am Kasten nimmt man heraus
         {
@@ -1735,6 +1747,7 @@ public partial class PlayerController : Node3D
         HandleButcher(delta);
         HandlePan(delta);
         HandleWoolWork(delta); // Handkarden und Handspindel (PlayerController.Wool.cs)
+        HandleGlass(delta); // Glasmacherpfeife (content/Kiln.cs)
         HandleStudioWork(delta); // Dunkelkammertisch und Spindelpresse (content/Writing.Studio.cs)
         HandleTend(delta); // PlayerController.Berries.cs
         HandleIgnite(delta);

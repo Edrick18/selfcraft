@@ -301,6 +301,16 @@ public static class HardeningTests
                 if (Hunting.IsCrossbow(d.Id)) Assert.Equal(wood, HeldLook.Of(Hunting.WithLoad(wood, ItemIds.IronBolt, 1)), d.Name + ": die Ladung sieht man nicht");
             }
             if (!Heat.CarriesHeat(d.Id)) continue;
+            if (d.Id == Selfcraft.Core.Content.KilnIds.LoadedPipe) // zeigt statt Härte das Stück an der Pfeife: Form, Schritt und drei Glutstufen
+            {
+                for (int extra = 0; extra < 512; extra++)
+                foreach (int warm in (int[])[20, 480, 700, 950])
+                {
+                    var pipe = new ItemStack(d.Id, 1, warm, extra) { Hue = 4 };
+                    Assert.True(HeldLook.Of(pipe) == pipe && HeldLook.Extra(HeldLook.Of(pipe)) == HeldLook.Extra(pipe), $"{d.Name}: Zustand {extra}, {warm} °C kommt als {HeldLook.Of(pipe)} an");
+                }
+                continue;
+            }
             foreach (var state in Hardening.Hardenable(d.Id) ? new[] { HardState.Plain, HardState.Quenched, HardState.Tempered } : [HardState.Plain])
             for (int glow = 0; glow <= (d.Id is ItemIds.CrucibleMolten or Selfcraft.Core.Content.SteelIds.FullLadle ? 0 : 5); glow++)
             {

@@ -206,9 +206,9 @@ Zu kurz: {0}.
 	Too short: {0}.
 Zum Kardieren brauchst du gewaschene Wolle im Inventar.
 	For carding you need washed wool in the inventory.
-# {0} ByHand[^1].Need
-Zum Spinnen brauchst du kardierte Wolle oder {0} Flachsfasern im Inventar.
-	For spinning you need carded wool or {0} flax fibers in the inventory.
+# {0} Array.Find(ByHand, h => h.In == ItemIds.FlaxFibers)!.Need
+Zum Spinnen brauchst du kardierte Wolle oder {0} Flachsfasern im Inventar. Rohseide geht auch.
+	For spinning you need carded wool or {0} flax fibers in the inventory. Raw silk works too.
 # {0} Models.WoolSpindles
 Zwei Blöcke breit und hoch, {0} Spindeln. Braucht Kraft von einer Welle links oder rechts.
 	Two blocks wide and high, {0} spindles. Needs power from a shaft on the left or right.
@@ -222,9 +222,6 @@ Zwei Blöcke breit. Braucht Kraft von einer Welle links oder rechts. Greifer und
 	Two blocks wide. Needs power from a shaft on the left or right. Grabbers and hoppers can feed it.
 Zwei Blöcke hoch. Rechtsklick spannt Garn auf, dann die rechte Taste halten: Das Tuch wächst von oben nach unten.
 	Two blocks high. Right-click to string yarn, then hold the right button: the cloth grows from top to bottom.
-# {0} kind.Name
-{0}: braucht festen Boden.
-	{0}: needs solid ground.
 # {0} kind.Name
 {0}: braucht zwei freie Blöcke Breite und Höhe auf festem Boden.
 	{0}: needs two free blocks of width and height on solid ground.

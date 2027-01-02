@@ -4,11 +4,11 @@ namespace Selfcraft.Core.Items;
 
 /// <summary>
 /// Womit man Wände und Böden bemalt und belegt (<see cref="Overlays"/>): Moos, Schimmel, Schmutz, Putzbrocken und so fort, dazu Kreide und der Spurenstempel. Holzkohle und die
-/// beiden Ockererze malen ebenfalls. Gegenstände 26900–27099, Rezepte 45000–45499. Texte und Stapel hängen am Paket Holzbau (<c>TimberworkPack.Walls.cs</c>).
+/// beiden Ockererze malen ebenfalls. Gegenstände 26900–26999, Rezepte 45000–45499. Texte und Stapel hängen am Paket Holzbau (<c>TimberworkPack.Walls.cs</c>).
 /// </summary>
 public static class OverlayItems
 {
-    public const ushort First = 26900, End = 27100;
+    public const ushort First = 26900, End = 27000;
 
     public const ushort Moss = First, Lichen = First + 1, Mold = First + 2, DeadFungi = First + 3, Barnacles = First + 4, Grime = First + 5, Soil = First + 6, Pebbles = First + 7,
         Dust = First + 8, Rust = First + 9, PaperScraps = First + 10, ChalkPiece = First + 11, TrackStamp = First + 12, Plaster0 = First + 20;

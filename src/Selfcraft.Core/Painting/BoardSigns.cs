@@ -309,6 +309,18 @@ public static class BoardSigns
             ".......O...",
             "..OOOOO..O.",
             "..........."),
+        BoardSign.Washed => Stamp(
+            "......KK...",
+            "...K.K..K..",
+            "..K.K.KK...",
+            "...K.......",
+            "..PPPPPPP..",
+            ".PPPPPPPPP.",
+            ".PPpppppPP.",
+            ".PPPPPPPPP.",
+            ".ppppppppp.",
+            "..ppppppp..",
+            "..........."),
         _ => new Sheet(Size, Size),
     };
 

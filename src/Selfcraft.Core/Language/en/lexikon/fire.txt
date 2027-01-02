@@ -196,8 +196,8 @@ Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen
 # {0} Cooking.MaxServings
 Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {0}).
 	Put ingredients in the four “In the pot” slots: the same number in every slot you use. That number is the number of servings (at most {0}).
-Wasser kommt im Eimer dazu, je Portion ein Liter. Vom Honig braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.
-	Water is added in the bucket, one liter per serving. Jam takes 0.4 liters of honey per serving, porridge and meat stew 0.2 liters on top, each rounded up. What is left stays in the bucket.
+Wasser kommt im Eimer dazu, je Portion ein Liter. Von Honig, Zuckersirup oder Melasse braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.
+	Water is added in the bucket, one liter per serving. Jam takes 0.4 liters of honey, sugar syrup or molasses per serving, porridge and meat stew 0.2 liters on top, each rounded up. What is left stays in the bucket.
 # {0} Cooking.PotMinTemperature:0, {1} Cooking.PotMinSeconds:0
 Es muss mindestens {0} °C heiß sein; das Kochen dauert mindestens {1} Sekunden, je mehr, desto länger.
 	It must be at least {0} °C; cooking takes at least {1} seconds, and the more there is, the longer it takes.
@@ -230,10 +230,16 @@ Getreide, Obst, Gemüse; 1 Eimer Honig
 	1 bucket of water, 1 slot of vegetables
 Fleisch, Fisch oder Ei; Gemüse beliebig
 	Meat, fish or egg; any amount of vegetables
-1 Eimer Honig, 2 Felder Obst
-	1 bucket of honey, 2 slots of fruit
+1 Eimer Wasser, 1 Feld Obst, 1 Feld Süßes
+	1 bucket of water, 1 slot of fruit, 1 slot of sweetener
+ein zweites Feld Obst
+	a second slot of fruit
+1 Feld Süßes, 2 Felder Obst
+	1 slot of sweetener, 2 slots of fruit
 ein drittes Feld Obst
 	a third slot of fruit
+Süßes ist ein Eimer Honig, Zuckersirup oder Melasse oder je Portion ein Zucker. Es passt überall, wo in der Tabelle Honig steht.
+	Sweetener is a bucket of honey, sugar syrup or molasses, or one sugar per serving. It works wherever the table says honey.
 Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig.
 	Two slots may hold the same thing. If several dishes fit, the upper line counts. Soup stretches a few vegetables with water, but fills less than a stew of four slots. Seawater is too salty. Milk does not go into the pot; it becomes cheese. Soybeans and peanuts count as vegetables in cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous when cooked.
 Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.

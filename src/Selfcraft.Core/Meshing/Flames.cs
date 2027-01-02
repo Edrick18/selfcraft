@@ -59,7 +59,9 @@ public static class Flames
     {
         _ when Clutter.Is(id) => ClutterFlames(id), // Zierat: Lampen und Feuerschale brennen erst wiederhergestellt
         _ when Content.SnuffedLamps.Is(id) => None, // von Hand gelöscht
+        _ when Content.PantryIds.Is(id, Content.PantryGear.DrumLit) => Content.PantryShapes.DrumFire(id), // Glut und kleine Flammen unter der Rösttrommel
         _ when Lamps.Is(id) => Models.LampFlames(id),
+        _ when Content.KilnIds.IsLit(id) => Models.KilnFlames(id), // Glasmacherofen, Kühlofen
         _ when Lamps.IsOilMounted(id) => [Models.OilFlame(id)],
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),
         _ when Stoves.Is(id) => Models.StoveFlames(id),
@@ -89,6 +91,8 @@ public static class Flames
         BlockIds.SkepBees or BlockIds.SkepFull => [new(FireLook.Bees, 8, 6, 8, 16, 0, false)], // der Korb ist niedriger
         BlockIds.BeeSwarm => [new(FireLook.Bees, 8, 8, 8, 24, 0, false)],
         Content.OreIds.StoneCoffinLit => [CoalFlame],
+        Content.PreserveIds.Bath + 2 => [new(FireLook.Steam, 5.5f, 9, 6.5f, 7, 0, false), new(FireLook.Steam, 10.8f, 9, 10, 6, 0, false)], // Einkochkessel
+        Content.PreserveIds.Cooker + 2 => [new(FireLook.Steam, 10.5f, 15, 9.4f, 3, 0, false)], // Druckkessel: am Ventil
         BlockIds.BlastHearthLit or BlockIds.CementationFurnaceLit or BlockIds.CharcoalPitLit // Hochofen: Rauch steigt durch den Schacht
             => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)],
         _ when Content.SteelIds.IsFlue(id) && Content.SteelIds.IsHot(id) => [new(FireLook.Smoke, 8, 16, 8, 6, 0, true)], // Fuchs des Puddelofens

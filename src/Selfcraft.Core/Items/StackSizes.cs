@@ -159,6 +159,7 @@ public static class StackSizes
 
     /// <summary>Der Gegenstand zu einem Block: ohne Richtung und Zustand.</summary>
     private static ushort ItemOf(ushort id) =>
+        Content.KilnIds.Is(id) ? Content.KilnIds.ItemOf(id) : // Paket Kiln
         Electrics.Is(id) ? Electrics.ItemOf(id)
         : Modern.Is(id) ? Modern.ItemOf(id)
         : Rotors.Is(id) ? Rotors.ItemOf(id)
@@ -173,6 +174,9 @@ public static class StackSizes
         : Content.SteelIds.Is(id) ? Content.SteelIds.ItemOf(id) // Paket Steel
         : Content.SpanIds.Is(id) ? Content.SpanIds.ItemOf(id) // Paket Spans
         : Content.LeisureIds.Is(id) ? Content.LeisureIds.ItemOf(id) // Paket Leisure
+        : Content.PantryIds.Is(id) ? Content.PantryIds.ItemOf(id) // Paket Pantry
+        : Content.DyeingIds.IsWork(id) ? Content.DyeingIds.ItemOf(id) // Paket Dyeing
+        : Content.PreserveIds.Is(id) ? Content.PreserveIds.ItemOf(id) // Paket Preserves
         : Content.StudioIds.ItemOf(id) is not 0 and var studio ? studio // Paket Writing
         : Content.Animals.PetIds.Is(id) ? Content.Animals.PetIds.ItemOf(id) // Paket Animals
         : Content.Animals.PastureIds.IsSigned(id) ? Content.Animals.PastureIds.WithSign(id, false)

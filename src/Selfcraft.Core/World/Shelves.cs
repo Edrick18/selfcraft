@@ -244,7 +244,7 @@ public static class Shelves
     /// </summary>
     public static int PerPlace(ContainerKind kind, ushort item) =>
         kind != ContainerKind.Shelf || BlockRegistry.Exists(item) || ItemRegistry.MaxStack(item) == 1 || IsWare(item) || GrowBags.Is(item)
-            || Entities.Butterflies.SpeciesOf(item) is not null ? 1 : SmallGoods;
+            || Entities.Butterflies.SpeciesOf(item) is not null ? 1 : Content.PreserveIds.IsJar(item) ? 2 : SmallGoods; // zwei Einmachgläser hintereinander
 
     /// <summary>Geschirr, voll oder leer: Töpfe, Schalen, Becher und Eimer.</summary>
     private static bool IsWare(ushort item) =>

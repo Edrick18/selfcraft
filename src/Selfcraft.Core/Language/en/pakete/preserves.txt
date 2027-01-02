@@ -1,0 +1,341 @@
+Abstellen und mit Rechtsklick füllen: vier Stücke Obst, Gemüse oder Fleisch, oder zwei Portionen aus dem Kochtopf.
+	Set it down and fill it with a right click: four pieces of fruit, vegetables or meat, or two portions from the cooking pot.
+Abstellen und wie ein Einmachglas füllen, dann Deckel auflegen und verschließen.
+	Set it down and fill it like a preserving jar, then put on the lid and seal it.
+Auf ein verschlossenes Glas oder eine Dose kleben. Seine Farbe zeigt, was darin ist.
+	Stick it on a sealed jar or can. Its color shows what is inside.
+# {0} Canning.KettleLiters
+Auf eine Feuerstelle oder einen Herd stellen und {0} l Wasser eingießen. Kocht vier Einmachgläser ein.
+	Put it on a campfire or stove and pour in {0} l of water. Preserves four jars at a time.
+Auf eine volle Dose legen, dann mit Lot oder Hammer verschließen.
+	Put it on a full can, then seal it with solder or a hammer.
+Aus Eichenrinde geschnitten. Verschließt ein volles Einmachglas ohne Gummi.
+	Cut from oak bark. Closes a full preserving jar without rubber.
+Aus einer leeren Dose gehämmert. Trinkgefäß wie der Tonbecher.
+	Hammered from an empty can. A drinking cup like the clay one.
+Ausgelöffelte Dose
+	Empty opened can
+auskippen
+	tip out
+Benutzen-Taste halten öffnet das Glas in der Hand, Ring und Deckel bekommst du zurück. Danach isst du Stück für Stück daraus. Suppe schöpfst du auch mit einer Schüssel aus dem abgestellten Glas.
+	Holding the use key opens the jar in your hand, and you get the ring and lid back. Then you eat from it piece by piece. You can also ladle soup from a jar on the ground with a bowl.
+Blasen unter dem Deckel und Saft am Hals: undicht.
+	Bubbles under the lid and juice on the neck: leaking.
+Blechbecher
+	Tin cup
+Bleibt von einer leer gegessenen Dose. Daraus wird Weißblech, ein Blechbecher oder eine Laterne.
+	What is left of a can once you have eaten it. Makes tinplate, a tin cup or a lantern.
+Dampf ablassen
+	release the steam
+Darunter brennt nichts.
+	Nothing is burning underneath.
+Das Glas ist noch nicht voll.
+	The jar is not full yet.
+Das ist schon eingekocht.
+	This is already preserved.
+Das ist verdorben.
+	This has gone bad.
+Das Wasser wird heiß.
+	The water is heating up.
+Davon passt nichts mehr hinein.
+	No more of that fits in.
+Deckel auflegen
+	put the lid on
+Deckel falzen
+	fold the lid shut
+Der Deckel liegt nur auf. Mit Lot verlöten oder mit dem Hammer falzen.
+	The lid is only lying on top. Solder it or fold it shut with the hammer.
+Der Deckel steht unter Druck. Umschalt + Rechtsklick mit leerer Hand lässt den Dampf ab.
+	The lid is under pressure. Shift + right click with an empty hand releases the steam.
+Der Gummiring liegt auf dem Rand. Jetzt fehlt der Glasdeckel.
+	The rubber ring is on the rim. Now it needs the glass lid.
+Der Korken sitzt nicht dicht. Noch einmal einkochen.
+	The cork does not sit tight. Boil it once more.
+Dichtet den Korken eines eingekochten Einmachglases ab
+	Seals the cork of a boiled preserving jar
+Die Ablage ist voll.
+	There is no more room here.
+Die Dose ist noch nicht voll.
+	The can is not full yet.
+# {0} Canning.OpenerTurns, {1} Canning.KnifeCuts
+Dose abstellen, dann {0}-mal Rechtsklick mit dem Dosenöffner. Ein Messer braucht {1} Schnitte.
+	Set the can down, then right click {0} times with the can opener. A knife takes {1} cuts.
+Dose aufschneiden
+	cut the can open
+Dose mit losem Deckel
+	Can with loose lid
+Dose öffnen
+	open the can
+Dosen brauchen den Druckkessel.
+	Cans need the pressure canner.
+# {0} CanLine.SecondsPerCan:0
+Dosen, Deckel und Füllung mit Rechtsklick einlegen oder mit Greifer und Förderband zuführen. An der Welle verschließt sie alle {0} Sekunden eine Dose. Die Dosen müssen danach noch in den Druckkessel. Gerichte aus dem Kochtopf füllt man von Hand ab.
+	Put in cans, lids and filling with a right click, or feed them by grabber and conveyor belt. On the shaft it seals one can every {0} seconds. The cans still have to go into the pressure canner afterwards. Dishes from the cooking pot are filled in by hand.
+Dosendeckel
+	Can lid
+# {0} Canning.HammerBlows
+Dosendeckel auflegen. Mit Silberlot oder Bleilot verlöten oder mit {0} Hammerschlägen falzen.
+	Put on a can lid. Solder it with silver or lead solder, or fold it shut with {0} hammer blows.
+Dosenlaterne
+	Tin can lantern
+Dosenöffner
+	Can opener
+Druckkessel
+	Pressure canner
+Ein gefülltes, offenes Glas. Mit Gummiring und Glasdeckel oder mit einem Korken verschließen.
+	A filled, open jar. Close it with a rubber ring and glass lid or with a cork.
+Ein Korken aus Eichenrinde verschließt das Glas auch. Nach dem Einkochen mit Bienenwachs bestreichen, sonst hält es nur kurz. Ab und zu sitzt ein Korken nicht dicht, dann noch einmal einkochen.
+	A cork cut from oak bark closes the jar too. Coat it with beeswax after boiling, otherwise it only keeps for a short time. Now and then a cork does not sit tight, then boil the jar again.
+Eine aufgeblähte Dose mit Rost am Falz ist verdorben.
+	A bulging can with rust on the seam has gone bad.
+Eine gefüllte, offene Dose. Ihr fehlt der Deckel.
+	A filled, open can. It still needs its lid.
+Eine gelöcherte Dose mit einer Kerze darin.
+	A pierced can with a candle inside.
+Eine geöffnete Dose lässt sich nicht wieder verschließen.
+	An opened can cannot be sealed again.
+# {0} Canning.CanYears:0
+Eine Konservendose hält {0} Jahre und lässt sich stapeln. Dosen entstehen aus Weißblech, also verzinntem Eisenblech.
+	A can keeps for {0} years and can be stacked. Cans are made of tinplate, which is iron sheet coated with tin.
+einfüllen
+	fill in
+eingekocht, dicht
+	preserved, airtight
+eingekocht, Korken ohne Wachs
+	preserved, cork without wax
+Eingemachtes
+	Preserves
+# {0} what
+Eingemachtes Fleisch: {0}
+	Preserved meat: {0}
+# {0} what
+Eingemachtes Gemüse: {0}
+	Preserved vegetables: {0}
+# {0} what
+Eingemachtes: {0}
+	Preserved: {0}
+# {0} Canning.KettleLiters
+Einkochkessel auf eine brennende Feuerstelle oder einen Herd setzen, {0} l Wasser eingießen und die Gläser mit Rechtsklick hineinstellen.
+	Put the canning kettle on a burning campfire or a stove, pour in {0} l of water and place the jars inside with a right click.
+Einmachen
+	Preserving
+Einmachglas mit Bügel
+	Preserving jar with clip lid
+Einmachglas mit Gummiring
+	Preserving jar with rubber ring
+Einmachglas mit Korken
+	Preserving jar with cork
+Einmachglas mit Umschalt + Rechtsklick abstellen.
+	Set the preserving jar down with Shift + right click.
+Einmachglas mit Wachs
+	Preserving jar with wax
+Einmachglas ohne Gummiring
+	Preserving jar without rubber ring
+Einmachgummi
+	Preserving jar ring
+Eisenblech mit einer Haut aus Zinn. Es rostet nicht und taugt für Dosen.
+	Iron sheet with a skin of tin. It does not rust and is good for cans.
+Erst den Gummiring auf den Rand legen, dann den Glasdeckel.
+	First put the rubber ring on the rim, then the glass lid.
+Erst einkochen: Im heißen Wasser schmilzt das Wachs.
+	Boil it first: the wax melts in hot water.
+Erst füllen und verschließen.
+	Fill and close it first.
+Erst verschließen.
+	Close it first.
+Es fehlen Deckel.
+	You have no lids.
+Es fehlen leere Dosen.
+	You have no empty cans.
+Es fehlt Füllung.
+	It needs filling.
+Es ist genug Wasser darin.
+	There is enough water in it.
+Es kocht.
+	It is boiling.
+Etikett
+	Label
+Etikett aufkleben
+	stick on the label
+# {0} done
+Fertig: {0} Dose, noch nicht eingekocht
+	Done: {0} can, not preserved yet
+# {0} done
+Fertig: {0} Dosen, noch nicht eingekocht
+	Done: {0} cans, not preserved yet
+Fertige Gläser mit leerer Hand herausnehmen. Mit Umschalt kommen auch die heraus, die noch nicht fertig sind.
+	Take out finished jars with an empty hand. With Shift you also get those that are not done yet.
+Fleisch, Fleischeintopf|120 Sekunden|48 Sekunden
+	Meat, meat stew|120 seconds|48 seconds
+Füllen: Rechtsklick mit Obst, Gemüse, Fleisch oder Fisch, vier Stücke je Glas. Mit dem Kochtopf in der Hand füllst du Suppe, Eintopf, Brei, Kompott oder Marmelade ab.
+	To fill: right click with fruit, vegetables, meat or fish, four pieces per jar. With the cooking pot in your hand you fill in soup, stew, porridge, compote or jam.
+Füllt Dosen und falzt die Deckel. Die Welle sitzt hinten und läuft mit Dampf, Strom, Wind oder Wasser.
+	Fills cans and folds the lids shut. The shaft is at the back and runs on steam, electricity, wind or water.
+Gehört mit einem Gummiring auf ein volles Einmachglas.
+	Goes on a full preserving jar together with a rubber ring.
+Gemüse, Suppe, Brei|90 Sekunden|36 Sekunden
+	Vegetables, soup, porridge|90 seconds|36 seconds
+geöffnet
+	opened
+# {0} Span(Canning.OpenDays)
+Geöffnet|{0}
+	Opened|{0}
+Glasdeckel mit Bügel
+	Glass lid with clip
+Gummiring auflegen
+	put on the rubber ring
+# {0} Canning.GlassYears:0
+Gummiring und Bügel|{0} Jahre
+	Rubber ring and clip|{0} years
+# {0} Canning.GlassYears:0
+Gummiring und Glasdeckel sitzen. Eingekocht hält es {0} Jahre.
+	Rubber ring and glass lid are in place. Once boiled it keeps for {0} years.
+Hier fehlt der Gummiring unter dem Deckel. Es zieht Luft und hält nur wenige Tage.
+	The rubber ring under the lid is missing. It lets in air and only keeps for a few days.
+Hier kommen leere Dosen, Dosendeckel und Obst, Gemüse oder Fleisch hinein.
+	Empty cans, can lids and fruit, vegetables or meat go in here.
+# {0} Canning.CanYears:0
+Im Druckkessel eingekocht hält sie {0} Jahre. Abstellen und mit dem Dosenöffner öffnen.
+	Boiled in the pressure canner it keeps for {0} years. Set it down and open it with the can opener.
+# {0} Canning.CansPerPlace
+Im Druckkessel einkochen: {0} gleiche Dosen je Platz, vier Plätze. Der Deckel geht von selbst auf, wenn alles fertig ist.
+	Boil them in the pressure canner: {0} identical cans per place, four places. The lid opens by itself when everything is done.
+Im Keller und im Kühlschrank hält alles noch länger.
+	Everything keeps even longer in the cellar and in the fridge.
+Im Kessel ist kein Platz mehr.
+	There is no more room in the kettle.
+Im verschlossenen, eingekochten Glas hält Essen Jahre. Sobald du es öffnest, verdirbt es wie anderes auch.
+	Food keeps for years in a closed, boiled jar. Once you open it, it spoils like any other food.
+In den Druckkessel kommen gefüllte Dosen und Bügelgläser.
+	Filled cans and clip lid jars go into the pressure canner.
+In den Einkochkessel kommen gefüllte, verschlossene Gläser.
+	Filled and closed jars go into the canning kettle.
+In den Kessel kommt Wasser.
+	The kettle needs water.
+Inhalt|Im Einkochkessel|Im Druckkessel
+	Contents|In the canning kettle|In the pressure canner
+# {0} food.Satiety:0
+je Portion +{0} Sättigung
+	+{0} satiety per portion
+# {0} food.Satiety:0
+je Stück +{0} Sättigung
+	+{0} satiety per piece
+Klarer Saft: gut. Trüber Saft: zu kurz gekocht.
+	Clear juice: good. Cloudy juice: not boiled long enough.
+Kochzeit und Haltbarkeit
+	Boiling time and shelf life
+Kommt zwischen Glas und Glasdeckel. Beim Öffnen bekommst du ihn zurück.
+	Goes between jar and glass lid. You get it back when you open the jar.
+# {0} what
+Kompott aus {0}
+	Stewed fruit: {0}
+Konservendose
+	Can of food
+Konservendosen
+	Canned food
+Korken
+	Cork
+# {0} Canning.WaxYears:0
+Korken mit Wachs|{0} Jahr
+	Cork with wax|{0} year
+# {0} Span(Canning.CorkDays)
+Korken ohne Wachs|{0}
+	Cork without wax|{0}
+Korken und Wachs halten das eingekochte Glas ein Jahr lang dicht.
+	Cork and wax keep the boiled jar airtight for a year.
+Leere Dose
+	Empty can
+Leere Dose abstellen und füllen wie ein Einmachglas.
+	Set an empty can down and fill it like a preserving jar.
+Leere Dosen
+	Empty cans
+Mit der Falzmaschine
+	With the can seamer
+Mit Korken verschlossen. Nach dem Einkochen mit Bienenwachs abdichten.
+	Closed with a cork. Seal it with beeswax after boiling.
+mit Wachs abdichten
+	seal with wax
+nichts
+	nothing
+Noch ist nichts fertig. Umschalt + Rechtsklick nimmt das Eingelegte heraus.
+	Nothing is done yet. Shift + right click takes out what you put in.
+Noch ist nichts fertig. Umschalt + Rechtsklick nimmt es trotzdem heraus.
+	Nothing is done yet. Shift + right click takes it out anyway.
+noch nicht eingekocht
+	not preserved yet
+Obst, Marmelade|60 Sekunden|24 Sekunden
+	Fruit, jam|60 seconds|24 seconds
+Offene Dose
+	Open can
+Offenes Einmachglas
+	Open preserving jar
+Ohne Gummi
+	Without rubber
+roh
+	Raw
+Schimmel und brauner Inhalt: verdorben. Davon wirst du krank. Umschalt + Rechtsklick mit leerer Hand kippt es aus, das Glas bleibt.
+	Mold and brown contents: gone bad. It makes you ill. Shift + right click with an empty hand tips it out, and you keep the jar.
+Schritt für Schritt
+	Step by step
+Stell die Dose ab und öffne sie mit Dosenöffner oder Messer.
+	Set the can down and open it with a can opener or knife.
+Umschalt + Rechtsklick lässt vorher den Dampf ab. Was noch nicht fertig war, hält dann nur wenige Tage.
+	Shift + right click releases the steam early. Whatever was not done yet then keeps for only a few days.
+undicht, Blasen unter dem Deckel
+	leaking, bubbles under the lid
+undicht, Saft am Falz
+	leaking, juice on the seam
+# {0} Span(Canning.LeakyDays)
+Undicht|{0}
+	Leaking|{0}
+Unter Druck
+	Under pressure
+Unter Druck fliegt der Korken heraus.
+	The cork would fly out under pressure.
+# {0} Canning.Places * Canning.CansPerPlace
+Unter Druck wird das Wasser heißer. Kocht {0} Dosen oder vier Bügelgläser ein, schneller als der Einkochkessel.
+	Water gets hotter under pressure. Boils {0} cans or four clip lid jars, faster than the canning kettle.
+verdorben, die Dose ist aufgebläht
+	gone bad, the can is bulging
+verdorben, es schäumt
+	gone bad, it is foaming
+verdorben, Schimmel im Glas
+	gone bad, mold in the jar
+verlöten
+	solder shut
+Verlötet den Deckel einer Konservendose
+	Solders the lid onto a can of food
+verschließen
+	close
+Verschluss|Hält
+	Closure|Keeps for
+Was man am Glas sieht
+	What the jar tells you
+Weißblech
+	Tinplate
+zu kurz gekocht, der Deckel gibt nach
+	not boiled long enough, the lid gives way
+zu kurz gekocht, der Saft ist trüb
+	not boiled long enough, the juice is cloudy
+# {0} Span(Canning.ShortDays)
+Zu kurz gekocht|{0}
+	Not boiled long enough|{0}
+Zwei leere Dosen geben wieder ein Weißblech. Aus einer wird ein Blechbecher oder mit einer Kerze eine Laterne.
+	Two empty cans make one sheet of tinplate again. A single one makes a tin cup, or a lantern with a candle.
+# {0} cans, {1} lids, {2} food
+{0} Dosen, {1} Deckel, {2} Stück Füllung
+	{0} cans, {1} lids, {2} pieces of filling
+# {0} liters, {1} Canning.KettleLiters
+{0} von {1} l Wasser
+	{0} of {1} l of water
+# {0} PiecesIn(s).Count, {1} Pieces
+{0} von {1} Stück
+	{0} of {1} pieces
+# {0} name, {1} System.Math.Max(5, System.Math.Ceiling(left / 5) * 5):0
+{0}: noch {1} Sekunden
+	{0}: {1} seconds left
+Öffnen und Essen
+	Opening and eating
+# {0} Canning.OpenerTurns, {1} Canning.KnifeCuts
+Öffnet eine abgestellte Dose in {0} Zügen. Mit dem Messer sind es {1}.
+	Opens a can on the ground in {0} turns. With a knife it takes {1}.

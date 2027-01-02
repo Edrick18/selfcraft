@@ -26,7 +26,7 @@ public static class VesselForms
     public static int Tile(int k) => BlockRegistry.TileFormVessel0 + k;
 
     /// <summary>Die Kachel mit dem Spiegel dieses Getränks: aus dieser Gruppe in der Reihenfolge von <see cref="Drinks.All"/>, die der Pakete aus ihrem eigenen Bereich.</summary>
-    public static int DrinkSurface(Drinks.Drink d) => d.Work ? Content.HandcraftPack.Tile(Content.HandcraftPack.TileBrew + d.Surface) : d.Surface >= 0
+    public static int DrinkSurface(Drinks.Drink d) => Content.PantryRules.IsLiquid(d.Liquid) ? Content.PantryTiles.Tile(Content.PantryTiles.Sap + d.Surface) : d.Work ? Content.HandcraftPack.Tile(Content.HandcraftPack.TileBrew + d.Surface) : d.Surface >= 0
         ? Content.ContentPacks.Of(Content.ContentId.Orchard).FirstTile + d.Surface
         : Tile(GrapeJuice + System.Array.IndexOf(Drinks.All, d));
 }

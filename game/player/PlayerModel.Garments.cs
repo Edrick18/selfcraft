@@ -172,6 +172,7 @@ internal static partial class PlayerShapes
             case ItemIds.Poncho: Poncho(b, f, o); break;
             case ItemIds.FurWrap: FurWrapCloth(b, f, o); break;
             case Selfcraft.Core.Content.Explore.ExploreIds.Glider: PackedGlider(b, f, o); break;
+            case Selfcraft.Core.Content.DyeingIds.Parachute: PackedParachute(b, f, o); break; // content/Dyeing.cs
             default:
                 if (Core.Content.Wardrobe.Info(o.Shoulder) is { } garb) GarbShoulder(b, f, o, garb); // PlayerModel.Wardrobe.Over.cs
                 break;

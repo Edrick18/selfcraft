@@ -79,6 +79,9 @@ public sealed partial class PlayerBody
     /// <summary>Paket Explore: Der Gleitschirm ist offen (<see cref="Content.Explore.GliderFlight"/>).</summary>
     public bool Gliding { get; set; }
 
+    /// <summary>Paket Dyeing: Der offene Schirm ist ein Fallschirm (<see cref="Content.ParachuteFlight"/>), nicht der Gleitschirm.</summary>
+    public bool Parachute { get; set; }
+
     public Vec3d Position { get; set; }
     public Vec3d Velocity { get; set; }
     public bool OnGround { get; private set; }
@@ -253,7 +256,8 @@ public sealed partial class PlayerBody
         }
         else if (Gliding && !OnGround)
         {
-            (vx, vy, vz) = Content.Explore.GliderFlight.Step(new Vec3d(Velocity.X, vy, Velocity.Z), Yaw, Pitch, dt); // Paket Explore: die Tasten lenken nicht, nur der Blick
+            (vx, vy, vz) = Parachute ? Content.ParachuteFlight.Step(new Vec3d(Velocity.X, vy, Velocity.Z), vx, vz, dt) // vx, vz: wohin die Tasten wollen
+                : Content.Explore.GliderFlight.Step(new Vec3d(Velocity.X, vy, Velocity.Z), Yaw, Pitch, dt); // Paket Explore: die Tasten lenken nicht, nur der Blick
         }
         else
         {

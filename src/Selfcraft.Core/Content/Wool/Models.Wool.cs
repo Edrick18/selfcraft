@@ -119,8 +119,16 @@ public static partial class Models
         ItemIds.FlaxFibers => Ck(Clutter.TileStraw),
         ItemIds.Cordage => Ck(Clutter.TileRope),
         ItemIds.Linen => Ck(Clutter.TileCanvas),
+        DyeingIds.RawSilk or DyeingIds.SilkThread => DyeingTiles.Thread(hue), // Paket Dyeing
+        DyeingIds.SilkCloth => DyeingTiles.Silk(hue),
         _ => WoolTiles.Of(WoolStuff.Cloth, hue),
     };
+
+    /// <summary>Das Tuch, das aus dem aufliegenden Faden wird; ohne Faden das fertige.</summary>
+    private static ushort SpunOf(ushort fibre) => fibre switch { ItemIds.FlaxFibers => ItemIds.Cordage, DyeingIds.RawSilk => DyeingIds.SilkThread, _ => WoolIds.Yarn };
+
+    /// <summary>Das Tuch, das aus dem aufliegenden Faden wird; ohne Faden das fertige.</summary>
+    private static ushort WovenOf(WoolLook look) => look.In switch { 0 => look.Out, ItemIds.Cordage => ItemIds.Linen, DyeingIds.SilkThread => DyeingIds.SilkCloth, _ => WoolIds.Cloth };
 
     // ---------------- Spinnrad ----------------
 
@@ -180,7 +188,7 @@ public static partial class Models
         foreach (float z in (float[])[0.55f, 1.95f]) SteamRound(flyer, 2, z, z + 0.2f, 0, 0, 1.05f, oak); // Spule
         if (look.In != 0 || look.Out != 0)
         {
-            int yarn = look.Out != 0 ? WGoods(look.Out, look.OutHue) : WGoods(look.In == ItemIds.FlaxFibers ? ItemIds.Cordage : WoolIds.Yarn, look.InHue);
+            int yarn = look.Out != 0 ? WGoods(look.Out, look.OutHue) : WGoods(SpunOf(look.In), look.InHue);
             SteamRound(flyer, 2, 0.75f, 1.95f, 0, 0, 0.45f + 0.12f * look.Done + 0.012f * look.Grown, yarn);
         }
         var l = new List<WoolMove>
@@ -230,7 +238,7 @@ public static partial class Models
         var beam = WRoll(-7.6f, 7.6f, 0.85f, oak, WoPale);
         beam.Add(Wb(6.9f, -1.9f, -0.2f, 7.3f, 1.9f, 0.2f, dark)); // Knebel zum Drehen
         var l = new List<WoolMove>();
-        ushort yarn = look.In, cloth = look.In == ItemIds.Cordage ? ItemIds.Linen : look.In != 0 ? WoolIds.Cloth : look.Out;
+        ushort yarn = look.In, cloth = WovenOf(look);
         byte hue = look.In != 0 ? look.InHue : look.OutHue;
         if (look.Out != 0) SteamRound(beam, 0, WlX0 - 8, WlX1 - 8, 0, 0, 0.95f + 0.22f * look.Done, WGoods(look.Out, look.OutHue)); // fertiges Tuch, aufgerollt
         l.Add(new(WoolGait.Still, 8, WlTop, WlZ, 0, 0, 0, 0, false, beam));
@@ -333,7 +341,7 @@ public static partial class Models
             int thread = WGoods(look.In, look.InHue);
             SteamRound(warp, 0, -half - 0.3f, half + 0.3f, 0, 0, 1.05f + 0.22f * look.Full, thread);
         }
-        ushort cloth = look.In == ItemIds.Cordage ? ItemIds.Linen : look.In != 0 ? WoolIds.Cloth : look.Out;
+        ushort cloth = WovenOf(look);
         byte hue = look.In != 0 ? look.InHue : look.OutHue;
         if (look.Out != 0) SteamRound(take, 0, -half, half, 0, 0, 0.95f + 0.27f * look.Done, WGoods(look.Out, look.OutHue));
         l.Add(new(WoolGait.Turn, mid, backY, zBack + 0.7f, 0, 0, -0.02f, 0, false, warp));
@@ -509,7 +517,7 @@ public static partial class Models
             l.Add(new(WoolGait.Turn, 16, y, z, 0, 0, rate, 0, true, roll));
         }
         bool has = look.In != 0, made = look.Out != 0;
-        int wool = has ? WGoods(look.In, look.InHue) : 0, yarn = made ? WGoods(look.Out, look.OutHue) : has ? WGoods(look.In == ItemIds.FlaxFibers ? ItemIds.Cordage : WoolIds.Yarn, look.InHue) : 0;
+        int wool = has ? WGoods(look.In, look.InHue) : 0, yarn = made ? WGoods(look.Out, look.OutHue) : has ? WGoods(SpunOf(look.In), look.InHue) : 0;
         var cords = new List<ModelBox>();
         for (int k = 0; k < SfSpindles; k++)
         {

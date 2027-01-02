@@ -821,6 +821,8 @@ public static partial class Models
     public static MeshData Item(ItemStack s, GunBook? book)
     {
         if (HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive)) return Item(hive); // Imkerei
+        if (PreserveMesh(s) is { } jar) return jar; // Einmachglas und Dose mit ihrem Inhalt (Content/Preserves)
+        if (Content.TinCups.IsFull(s)) return TinCupMesh(s.Id);
         if (Content.Cookware.Of(s) is { } pot) return CookwareInHand(s, pot); // Topf aus Metall, leer oder mit Mahlzeit (Content/Variants)
         if (Clays.Carries(s.Id) && s.Hue != 0) // farbige Keramik (World/Clays.cs)
         {
@@ -828,6 +830,7 @@ public static partial class Models
             return Hardening.Look(s) == 0 ? ToneCache.GetOrAdd((s.Id, hue), _ => Relayered(Item(s.Id), l => WareTiles.Clay(l, (int)hue))) : Relayered(Item(s with { Hue = 0 }, book), l => WareTiles.Clay(l, (int)hue));
         }
         if (HerdbookItem(s) is { } marked) return marked; // Ei, Fell und Trophäe einer Rasse (Content/Herdbook)
+        if (KilnMesh(s) is { } glass) return glass; // Glasmacherpfeife und gefärbtes Glas (Content/Kiln)
         if (Content.Wardrobe.DyeOf(s) is { } dye) return ClothCache.GetOrAdd((s.Id, dye), _ => Relayered(Item(s.Id), l => Content.Wardrobe.Dyed(l, dye))); // gefärbtes Leinen
         if (GrowBags.IsLive(s.Id)) return GrowBagMesh(s); // Zuchtsack (Models.ShroomFarm.cs)
         if (GunState.Has(s.Id)) return GunMesh(GunLook.Of(s, book), inHand: true);

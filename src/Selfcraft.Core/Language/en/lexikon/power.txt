@@ -1,7 +1,5 @@
 auf den Amboss
 	on the anvil
-fertig
-	done
 Segelsätze
 	Sail sets
 Verbraucher

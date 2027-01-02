@@ -13,8 +13,8 @@ public static partial class TextureAtlas
         int first = Wardrobe.FirstDyeTile;
         if (index >= first)
         {
-            var (r, g, b) = Dyes.Rgb((Dye)((index - first) % Dyes.Count));
-            double dark = index - first >= Dyes.Count ? 0.72 : 1;
+            var (r, g, b) = Dyes.Rgb((Dye)((index - first) % Shades.Count));
+            double dark = index - first >= Shades.Count ? 0.72 : 1;
             return Woven(Weave.Linen, r * dark, g * dark, b * dark, x, y, index);
         }
         var (weave, rgb) = Wardrobe.Fabrics[index];

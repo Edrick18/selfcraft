@@ -260,10 +260,13 @@ public sealed partial class GameServer
 
     public bool IsGliding(int player) => _gliding.Contains(player);
 
+    /// <summary>Gleitschirm oder Fallschirm (Paket Dyeing) auf der Schulter.</summary>
+    private static bool HasCanopy(PlayerSession s) => s.Armor[Garments.ShoulderSlot].Id is ExploreIds.Glider or Content.DyeingIds.Parachute;
+
     internal void ExploreGlide(int player, bool on)
     {
         if (PlayerById(player) is not { } s) return;
-        if (on && (s.Dead || s.Armor[Garments.ShoulderSlot].Id != ExploreIds.Glider)) return;
+        if (on && (s.Dead || !HasCanopy(s))) return;
         if (on ? !_gliding.Add(player) : !_gliding.Remove(player)) return;
         _glideLast.Remove(player);
         foreach (var other in _players.Values)
@@ -278,7 +281,7 @@ public sealed partial class GameServer
     private void ExploreTrackGlide(PlayerSession s)
     {
         if (!_gliding.Contains(s.Id)) return;
-        if (s.Armor[Garments.ShoulderSlot].Id != ExploreIds.Glider)
+        if (!HasCanopy(s))
         {
             ExploreGlide(s.Id, false);
             return;

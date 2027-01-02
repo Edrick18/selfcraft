@@ -1245,6 +1245,8 @@ Eingestürzte Esse
 	Collapsed forge
 Eingestürzter Lehmofen
 	Collapsed clay furnace
+Einkochkessel
+	Canning kettle
 Einzelner Walwirbel
 	Single whale vertebra
 Eis
@@ -1411,6 +1413,8 @@ falsche Länge
 	wrong length
 Falterfisch
 	Butterflyfish
+Falzmaschine
+	Can seamer
 # {0} TierKey(tier)
 farmland{0}
 	=
@@ -1647,6 +1651,8 @@ Fächerwürmer
 	Feather duster worms
 Fährt im Herbst den Himmelsäquator entlang, genau im Süden steht ihr Mast.
 	Sails along the celestial equator in autumn; its mast stands exactly in the south.
+Färbekessel
+	Dye kettle
 Förderband
 	Conveyor belt
 Förderband (fallend)
@@ -1837,6 +1843,8 @@ Glasdach-Schräge
 	Glass roof slope
 Glaskolben
 	Glass flasks
+Glasmacherofen
+	Glass Furnace
 Glasscheibe
 	Glass pane
 Glasschwamm
@@ -2814,6 +2822,10 @@ Kurze Stirnseiten der Ziegel: vier Läufer- oder Grenadierschichten im Quadrat. 
 	The short ends of the bricks: four stretcher or soldier courses in a square. For bands and patterns
 Köcher
 	Quiver
+Küchengerät
+	Kitchen equipment
+Kühlofen
+	Annealing Oven
 Kühlschrank
 	Fridge
 Kühlschrank (kühlt)
@@ -3120,6 +3132,8 @@ Marmor abbauen: weiß mit grauen Schlieren, zwischen verkipptem Schiefer im Falt
 	Mine marble: white with gray streaks, between tilted slate in the fold belt and as a lens in gneiss. Needs a copper pickaxe; the mill turns it into lime
 Marmorgeröll
 	Marble rubble
+Marmorplatte
+	Marver
 Marmorquadern
 	Marble ashlar
 Massagebett
@@ -3628,6 +3642,8 @@ Rauchquarz
 	Smoky quartz
 Rauchquarzglas
 	Smoky quartz glass
+Raupengestell
+	Silkworm tray
 Raureif
 	Hoarfrost
 Rauten
@@ -4340,10 +4356,14 @@ Seiden-Junghenne
 	Silkie pullet
 Seidenhahn
 	Silkie rooster
+Seidenhaspel
+	Silk reel
 Seidenhenne
 	Silkie hen
 Seidenküken
 	Silkie chick
+Seifenform
+	Soap mold
 Seilhaufen
 	Heap of rope
 Seilhängematte
@@ -4914,6 +4934,8 @@ Tule-Wapitikuh
 	Tule wapiti cow
 Tänzer
 	Dancer
+Töpferscheibe
+	Potter's Wheel
 Töpferstand
 	Potter's stall
 Tüpfelhyäne
@@ -5144,6 +5166,8 @@ Wackliger Hocker
 	Wobbly stool
 Waffenbank
 	Gunsmith's bench
+Waidküpe
+	Woad vat
 Wal
 	Whale
 Waldboden mit Laub
@@ -5411,6 +5435,8 @@ Wächst tief in Höhlen zwischen den gewöhnlichen Kristallen; bleibt beim Abbau
 	Grows deep in caves among the ordinary crystals; stays whole when mined. Stand it up or hang it from the ceiling
 Wächst tief in Höhlen, wo Basalt oder Peridotit der Fels ist; bleibt beim Abbauen ganz. Man stellt ihn auf oder hängt ihn an die Decke
 	Grows deep in caves where the rock is basalt or peridotite; stays whole when mined. Stand it up or hang it from the ceiling
+Wäscheleine
+	Clothesline
 Wölfin
 	She-wolf
 Zackenbarsch

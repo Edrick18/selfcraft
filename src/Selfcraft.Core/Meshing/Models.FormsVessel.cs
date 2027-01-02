@@ -27,6 +27,7 @@ public static partial class Models
             ItemIds.RawOilLamp, ItemIds.OilLampEmpty,
             ItemIds.Bucket, ItemIds.BucketWater, ItemIds.BucketSlakedLime, ItemIds.BucketMilk, ItemIds.BucketTan, ItemIds.BucketLimeWater, ItemIds.BucketWeakTan,
             ItemIds.WaterLiquid, ItemIds.SlakedLime, ItemIds.MilkLiquid, ItemIds.TanLiquid, ItemIds.LimeWater, ItemIds.WeakTan,
+            Content.DyeingIds.Lye, Content.DyeingIds.BucketLye, Content.DyeingIds.SoapMass, Content.DyeingIds.BucketSoap, // Paket Dyeing
         };
         for (int i = 0; i < 4; i++)
         {
@@ -83,6 +84,8 @@ public static partial class Models
         if (id is ItemIds.WeakTan or ItemIds.BucketWeakTan) return VT(VesselForms.WeakTan);
         if (Content.Chemistry.ChemistryItems.FluidOf(id) is >= 0 and var fluid) // Paket Chemistry
             return Content.ContentPacks.Of(Content.ContentId.Chemistry).FirstTile + Content.Chemistry.ChemistryTiles.Surface0 + fluid;
+        if (id is Content.DyeingIds.Lye or Content.DyeingIds.BucketLye) return Content.DyeingTiles.Tile(Content.DyeingTiles.Lye); // Paket Dyeing
+        if (id is Content.DyeingIds.SoapMass or Content.DyeingIds.BucketSoap) return Content.DyeingTiles.Tile(Content.DyeingTiles.SoapMass);
         if (id is ItemIds.BrineLiquid or ItemIds.BucketBrine) return LrTile(Larder.TileBrine);
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket) return Dyes.TileOf(Dyes.TileBath0, DyeItems.DyeIn(id)); // Färbebad
         if (Content.GlazeIds.IsPinkFluid(id)) return Content.DecoPack.GlazeTile(GlazeTiles.PinkBath);

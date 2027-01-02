@@ -612,7 +612,7 @@ public static partial class Models
         float w = MathF.Max(0.01f, (high.X - low.X) * 16), h = MathF.Max(0.01f, (high.Y - low.Y) * 16), d = MathF.Max(0.01f, (high.Z - low.Z) * 16);
         (int X, int Y, int Z) grid = (1, 1, 1);
         float scale = 0, best = 0;
-        foreach (var g in per <= 1 ? [(1, 1, 1)] : ((int X, int Y, int Z)[])[(2, 1, 2), (1, 2, 2), (1, 4, 1), (2, 2, 1)])
+        foreach (var g in per <= 1 ? [(1, 1, 1)] : per == 2 ? [(1, 1, 2)] : ((int X, int Y, int Z)[])[(2, 1, 2), (1, 2, 2), (1, 4, 1), (2, 2, 1)])
         {
             float s = MathF.Min(most, MathF.Min(room.X / (g.X * w), MathF.Min(room.Y / (g.Y * h), room.Z / (g.Z * d))));
             float worth = g.Y == 1 ? s * 1.3f : s; // lieber etwas kleiner nebeneinander als gestapelt: Eier und Beeren türmt niemand auf

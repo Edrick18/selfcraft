@@ -824,7 +824,7 @@ public static class ItemRegistry
 
     private static IEnumerable<string> TakenKeys() => BlockItems.OfType<ItemDef>().Concat(Items).Select(d => d.Key);
 
-    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25899, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649, dazu Content/Late, Beute der Monster 29800–29879).</summary>
+    /// <summary>Was der Kern selbst in der zweiten Reihe hat (24300–24599, weitere Baustoffe 25000–25299, Natur 25600–25699, Garderobe 26200–26899, Auflagen 26900–27099, Wiese 27600–27899, Metall 28800–29099, trockenes Holz 29600–29609, Kandare 29610–29649, dazu Content/Late, Beute der Monster 29800–29879).</summary>
     private static IEnumerable<ItemDef> CoreSecondRow() => [.. FieldItems.Defs(), .. FareItems.Defs(), .. Breads.Defs(), .. ToolMaterials.SecondRowDefs(), .. Content.ToolHeads.CoreDefs(), .. MoreBlocks.Items(), .. NatureItems.Defs(), .. Content.Wardrobe.Defs(), .. OverlayItems.Defs(), .. MeadowItems.Defs(), .. MetalItems.Defs(), .. DeadWoodItems.Defs(), .. Content.Riding.Curbs.Defs(), .. Content.LateItems.Defs(), .. MonsterLoot.Defs()];
 
     private static ItemDef?[] NumberContent(ItemDef[] items)
@@ -910,8 +910,10 @@ public static class ItemRegistry
 
     private static string DescribePlain(ItemStack s, double? nowMinutes)
     {
+        if (Content.Canning.Describe(s, nowMinutes) is { } canned) return canned; // Paket Preserves: Inhalt, Zustand, Restzeit
         if (Stowage.Describe(s, nowMinutes) is { } kept) return kept; // Paket Chests: Inhalt des Krugs, Schild der Kiste
         if (WaterCans.Describe(s) is { } can) return can; // Paket Water: was noch in der Gießkanne ist
+        if (Content.KilnLines.Describe(s) is { } glass) return glass; // Paket Kiln: Pfeife mit ihrem Stück, farbiges Glas
         if (Bowyer.Describe(s, nowMinutes) is { } traits) return traits; // Holzart und Sehne vorn
         var def = Get(s.Id);
         if (s.Id == ItemIds.CrucibleMolten) return Casting.Describe(s);

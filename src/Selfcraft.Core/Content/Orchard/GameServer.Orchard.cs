@@ -32,6 +32,9 @@ public sealed partial class GameServer
         /// <summary>Abgeerntete Blöcke (nur Laub ohne Früchte) und abgeschlagenes Laub bis zur nächsten Blüte.</summary>
         public HashSet<(int X, int Y, int Z)> Picked = [], Broken = [];
 
+        /// <summary>Maulbeerlaub, aus dem jemand Blätter gepflückt hat, und der Spieltag dazu: So lange sieht man nur Zweige (Paket Dyeing).</summary>
+        public Dictionary<(int X, int Y, int Z), double> Plucked = [];
+
         /// <summary>Warme Stunden bis der Steckling oder das Edelreis anwächst (0 = angewachsen) und bis zum nächsten Holz.</summary>
         public float Rooting, Growth;
 
@@ -366,6 +369,7 @@ public sealed partial class GameServer
                 taken.Add(rel);
                 if (limb.Broken.Contains(rel)) continue;
                 var look = FruitCycle.Look(v, limb.State, day, now.Seasons, limb.Picked.Contains(rel), young);
+                if (limb.Plucked.TryGetValue(rel, out double plucked) && _calendar.TotalDays - plucked < Silkworms.RegrowDays) look = FruitForm.Bare;
                 want[tree.Root.Offset(rel.X, rel.Y, rel.Z)] = (FruitTrees.Block(limb.Kind, look), k, false);
             }
         }
@@ -500,7 +504,8 @@ public sealed partial class GameServer
     /// <summary>Rechtsklick auf reifes Laub: Die Früchte dieses Blocks fallen in die Hand.</summary>
     internal bool PickFruit(int player, BlockPos pos, ushort block)
     {
-        if (!FruitTrees.IsRipe(block) || PlayerById(player) is not { } s) return false;
+        if (PlayerById(player) is not { } s) return false;
+        if (!FruitTrees.IsRipe(block)) return DyeingIds.IsMulberry(block) && PluckMulberry(s, pos, block);
         if (s.Dead || !InReach(s, pos)) return true;
         if (!_fruitCells.TryGetValue(pos, out var cell) || !_fruitTrees.TryGetValue(cell.Root, out var tree)) return true;
         AdvanceTree(tree, Bushes.StepAt(_calendar.TotalDays));
@@ -631,6 +636,7 @@ public sealed partial class GameServer
                     ["wood"] = new JsonArray([.. l.Wood.Select((w, i) => (JsonNode)new JsonArray(w.Dx, w.Dy, w.Dz, (int)w.Form, w.Parent, l.Planned[i]))]),
                     ["picked"] = new JsonArray([.. l.Picked.Select(p => (JsonNode)new JsonArray(p.X, p.Y, p.Z))]),
                     ["broken"] = new JsonArray([.. l.Broken.Select(p => (JsonNode)new JsonArray(p.X, p.Y, p.Z))]),
+                    ["plucked"] = l.Plucked.Count == 0 ? null : new JsonArray([.. l.Plucked.Select(p => (JsonNode)new JsonArray(p.Key.X, p.Key.Y, p.Key.Z, p.Value))]),
                 })]),
             });
         return trees.Count == 0 ? null : new JsonObject { ["trees"] = trees };
@@ -670,6 +676,8 @@ public sealed partial class GameServer
                 }
                 foreach (var p in l.GetProperty("picked").EnumerateArray()) limb.Picked.Add(Rel(p));
                 foreach (var p in l.GetProperty("broken").EnumerateArray()) limb.Broken.Add(Rel(p));
+                if (l.TryGetProperty("plucked", out var plucked) && plucked.ValueKind == JsonValueKind.Array)
+                    foreach (var p in plucked.EnumerateArray()) limb.Plucked[Rel(p)] = p[3].GetDouble();
                 tree.Limbs.Add(limb);
             }
             if (tree.Limbs.Count == 0 || tree.Limbs[0].Wood.Count == 0) continue;

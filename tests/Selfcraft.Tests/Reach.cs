@@ -284,12 +284,35 @@ internal sealed class Reach
         new("mit der Mähmaschine mähen", [.. FieldItems.Sheaves], [FieldItems.Reaper]),
         new("flüssiges Roheisen am Hochofen abstechen", [Core.Content.SteelIds.FullLadle], [Core.Content.SteelIds.EmptyLadle], [BlockIds.BlastFurnace], [ItemIds.PigIron]),
         new("Späne aus der Drehbank", [.. MachiningItems.Swarfs.Select(s => s.Swarf)], [BlockIds.Lathe]),
+        new("mit der Glasmacherpfeife Glas aufnehmen", [Core.Content.KilnIds.LoadedPipe], [Core.Content.KilnIds.Pipe], [Core.Content.KilnIds.Item(Core.Content.KilnPart.GlassFurnace)], [ItemIds.GlassBatch], [ItemIds.Charcoal]),
+        new("Glas an der Pfeife kalt werden lassen", [Core.Content.KilnIds.Cullet], [Core.Content.KilnIds.LoadedPipe]),
         .. Enumerable.Range(0, Core.Content.GardenIds.Hedges).Select(k => new Deed("Hecke schneiden", [Trees.Def(Core.Content.GardenIds.HedgeTrees[k]).Leaves], [Core.Content.GardenIds.HedgeId(k)],
             [.. ItemRegistry.All.Where(d => Core.Content.ToolItems.IsShears(d.Id)).Select(d => d.Id)])),
         .. Enumerable.Range(0, Core.Content.GardenIds.Hues).Select(k => new Deed("Beton gießen und fest werden lassen", // glatt, wie er liegt, und aus der Schalung
             [(ushort)(Core.Content.GardenIds.Smooth + k), (ushort)(Core.Content.GardenIds.Boarded + k)], [(ushort)(Core.Content.GardenIds.Fresh + k)], [Core.Content.GardenIds.Formwork])),
+        // Paket Pantry: Presse, zu lange geröstet, in der Hitze geschmolzen
+        new("Zuckerrohr oder Zuckerrübe in der Obstpresse pressen", [Core.Content.PantryIds.BucketSap], [Core.Content.PantryIds.CaneStalk, Core.Content.PantryIds.SugarBeet], [ItemIds.Bucket], [BlockIds.FruitPress]),
+        new("Kaffee zu lange rösten", [Core.Content.PantryIds.Burnt], [Core.Content.PantryIds.GreenCoffee], [Core.Content.PantryIds.RoastPan], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
+        new("Zartbitterschokolade in der Hitze schmelzen lassen", [Core.Content.PantryIds.MoltenDark], [Core.Content.PantryIds.BarDark]),
+        new("Vollmilchschokolade in der Hitze schmelzen lassen", [Core.Content.PantryIds.MoltenMilk], [Core.Content.PantryIds.BarMilk]),
         new("eine Schneekugel rollen und hochheben", [.. Enumerable.Range(0, Core.Content.LeisureIds.BallSizes).Select(k => (ushort)(Core.Content.LeisureIds.Ball + k))], [Core.Content.Thrown.ThrownItems.Snowball]),
         new("Kleintiere mit dem Kescher fangen", [Core.Content.LeisureIds.LiveFrog, Core.Content.LeisureIds.LiveCrayfish, Core.Content.LeisureIds.LiveCrab], [ItemIds.ButterflyNet]),
+        // Paket Dyeing
+        new("Laub vom wilden Maulbeerbaum pflücken, manchmal mit einem Gelege", [Core.Content.DyeingIds.MulberryLeaves, Core.Content.DyeingIds.SilkEggs]),
+        new("Lauge aus dem Fass schöpfen", [Core.Content.DyeingIds.BucketLye], [Core.Content.DyeingIds.Lye], [ItemIds.Bucket], [BlockIds.Barrel]),
+        new("Lauge und Talg im Färbekessel sieden", [Core.Content.DyeingIds.BucketSoap], [Core.Content.DyeingIds.BucketLye], [ItemIds.Tallow], [Core.Content.DyeingIds.Kettle]),
+        new("Leinen kürzer im Sud lassen", [.. Enumerable.Range(0, Core.Content.DyeingIds.ShadeLinens).Select(k => (ushort)(Core.Content.DyeingIds.ShadeLinen + k))],
+            [ItemIds.Linen], [Core.Content.DyeingIds.Kettle], [Core.Content.DyeingIds.Madder], [Core.Content.DyeingIds.Weld], [Core.Content.DyeingIds.WoadBall], [Core.Content.DyeingIds.Vat]),
+        new("Vorhang aus gefärbter Seide nähen", [.. Enumerable.Range(1, Core.Content.DyeingIds.Hues - 1).Select(h => (ushort)(Core.Content.DyeingIds.Curtain + h * 8))], [Core.Content.DyeingIds.Curtain], [Core.Content.DyeingIds.Kettle]),
+        new("Kissen aus gefärbter Seide nähen", [.. Enumerable.Range(1, Core.Content.DyeingIds.Hues - 1).Select(h => (ushort)(Core.Content.DyeingIds.Cushion + h))], [Core.Content.DyeingIds.Cushion], [Core.Content.DyeingIds.Kettle]),
+        new("Einmachglas füllen", [Core.Content.PreserveIds.JarOpen], [Core.Content.PreserveIds.Jar], [ItemIds.Berries, ItemIds.Carrot]),
+        new("Einmachglas mit Gummiring und Deckel schließen", [Core.Content.PreserveIds.JarRing, Core.Content.PreserveIds.JarClosed, Core.Content.PreserveIds.JarLoose], [Core.Content.PreserveIds.JarOpen], [Core.Content.PreserveIds.Ring], [Core.Content.PreserveIds.Lid]),
+        new("Einmachglas verkorken", [Core.Content.PreserveIds.JarCork], [Core.Content.PreserveIds.JarOpen], [Core.Content.PreserveIds.Cork]),
+        new("eingekochtes Glas mit Wachs bestreichen", [Core.Content.PreserveIds.JarWaxed], [Core.Content.PreserveIds.JarCork], [Core.Content.PreserveIds.Bath, Core.Content.PreserveIds.Cooker], [ItemIds.Beeswax]),
+        new("Konservendose füllen", [Core.Content.PreserveIds.CanOpen], [Core.Content.PreserveIds.Can], [ItemIds.Berries, ItemIds.Carrot]),
+        new("Dosendeckel auflegen", [Core.Content.PreserveIds.CanLidded], [Core.Content.PreserveIds.CanOpen], [Core.Content.PreserveIds.CanLid]),
+        new("Konservendose falzen", [Core.Content.PreserveIds.CanSealed], [Core.Content.PreserveIds.CanLidded], Kind(ToolKind.Hammer)),
+        new("Konservendose öffnen und leer essen", [Core.Content.PreserveIds.CanUsed], [Core.Content.PreserveIds.CanSealed], [Core.Content.PreserveIds.Cooker], [Core.Content.PreserveIds.Opener, .. Kind(ToolKind.Knife)]),
     ];
 
     private bool Act()

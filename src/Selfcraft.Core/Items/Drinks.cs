@@ -82,6 +82,7 @@ public static class Drinks
         // Obstbäume: Säfte, Weine und Olivenöl (Content/Orchard)
         .. Content.Orchard.OrchardItems.DrinkList(),
         .. Content.GrainBrews.DrinkList(), // Paket Handcraft: Bier und Brand aus Mehl
+        .. Content.PantryRules.DrinkList(), // Paket Pantry: Zuckersaft, Sirup, Melasse, Essig
     ];
 
     /// <summary>So lange ist Saft frisch und so lange Gegorenes (Vintage Story: juiceportion, ciderportion), dazu je 48 Stunden am Verderben.</summary>
@@ -94,7 +95,7 @@ public static class Drinks
     public static Drink? ByLiquid(ushort id) => Find(d => d.Liquid == id);
     public static Drink? ByBucket(ushort id) => Find(d => d.Bucket == id);
     public static Drink? ByCup(ushort id) => id == 0 ? null : Find(d => d.Cup == id);
-    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == BerryItems.Canonical(Content.Orchard.OrchardItems.Canonical(id))); // leere Hand ist keine Frucht; jede Beere gibt Beerensaft
+    public static Drink? ByFruit(ushort id) => id == 0 ? null : Find(d => d.Fruit == BerryItems.Canonical(Content.Orchard.OrchardItems.Canonical(Content.PantryRules.Pressed(id)))); // leere Hand ist keine Frucht; jede Beere gibt Beerensaft
 
     /// <summary>Körner, aus denen man Keimkorn und damit Malz macht.</summary>
     public static readonly ushort[] Grains = [ItemIds.Wheat, ItemIds.Rye, ItemIds.Rice, ItemIds.Amaranth];

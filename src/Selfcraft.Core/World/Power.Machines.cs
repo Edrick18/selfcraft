@@ -180,7 +180,9 @@ public static partial class PowerNet
         if (Hives.IsExtractor(id)) return 1 << 2; // Honigschleuder: die Welle kommt von oben und dreht den Korb
         if (Content.StudioIds.HasShaft(id)) return Content.StudioIds.Ports(id); // Paket Writing: Schnellpresse
         if (Content.Wool.WoolIds.HasShaft(id)) return Content.Wool.WoolIds.Ports(id); // Paket Wool: die Welle geht unten quer durch
+        if (Content.KilnIds.HasShaft(id)) return Content.KilnIds.Ports(id); // Paket Kiln: Töpferscheibe mit Riemen
         if (Meadow.IsElevatorWinch(id)) return 1 << FacingDir(Meadow.ElevatorFacing(id)); // Aufzugswinde: nur dort, wohin sie zeigt
+        if (Content.PreserveIds.IsSeamer(id)) return 1 << FacingDir(Facings.Of(id)); // Paket Preserves: Falzmaschine, Welle hinten
         if (Metalwork.IsLargeBellows(id)) return 3 << Metalwork.ShaftDir(id); // großer Blasebalg: die Welle geht quer durch
         if (FieldMachines.HasShaft(id)) return 3 << FieldMachines.ShaftDir(id); // Dreschmaschine und Feldwinde ebenso
         if (Content.SpanIds.HasShaft(id)) return 1 << FacingDir(Content.SpanIds.ShaftFacing(id)); // Paket Spans: Brückenwinde, Seilbahnantrieb

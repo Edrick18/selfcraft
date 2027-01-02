@@ -1,0 +1,367 @@
+# {0} Glassworks.Way(form).Count
+1 Posten Glas, {0} Handgriffe
+	1 gather of glass, {0} steps
+# {0} StepName(next), {1} StepPlace(next)
+Als Nächstes: {0}, {1}.
+	Next: {0}, {1}.
+am Glasmacherofen
+	at the glass furnace
+am Kühlofen
+	at the annealing oven
+# {0} Glassworks.SoftFrom:0, {1} Glassworks.CracksBelow:0
+Am Ofen aufgenommenes Glas. Unter {0} °C ist es zu steif zum Formen, unter {1} °C springt es.
+	Glass gathered at the furnace. Below {0} °C it is too stiff to shape, below {1} °C it cracks.
+# {0} Glassworks.Hottest:0
+Am Ofen die rechte Taste halten: Die Pfeife nimmt einen Posten auf, {0} °C heiß.
+	Hold the right button at the furnace: the pipe takes up one gather, {0} °C hot.
+an der Blasform
+	at the blow mold
+an der Marmorplatte
+	at the marver
+An der Marmorplatte wird gewälzt, geschnitten und gehenkelt. Zum Schneiden brauchst du eine Schere, auf der Platte oder im Gepäck.
+	Rolling, cutting and putting on handles happens at the marver. Cutting needs shears, on the slab or in your bags.
+anwärmen
+	reheat
+Auf der Scheibe entstehen runde Gefäße schneller als beim Formen von Hand, und einige gibt es nur hier. Eckiges und Gussformen formst du weiter von Hand. Ton kostet beides gleich viel.
+	Round vessels are made faster on the wheel than by hand, and some can only be made here. Angular pieces and casting molds are still shaped by hand. Both take the same amount of clay.
+Auf der Scheibe steht schon ein Stück.
+	There is already a piece on the wheel.
+Auf der Töpferscheibe gedreht und gebrannt.
+	Thrown on the potter's wheel and fired.
+Auf der Töpferscheibe gedreht und gebrannt. Rechtsklick stellt Blumen hinein.
+	Thrown on the potter's wheel and fired. Right-click puts flowers in it.
+Auf die Scheibe gehört Ton.
+	The wheel takes clay.
+Bauchige Vase
+	Round-Bellied Vase
+blasen
+	blow
+Blasformen
+	Blow molds
+Bleibt der Blick beim Ring, geht es zügig voran. Daneben wird es langsamer, und das Stück fängt an zu eiern.
+	Keep looking at the ring and the work goes quickly. Look beside it and the work slows down and the piece starts to wobble.
+Bleibt übrig, wenn Glas an der Pfeife oder im Kühlofen springt. Im Hafen des Glasmacherofens schmilzt es wieder ein.
+	Left over when glass cracks on the pipe or in the annealing oven. It melts again in the pot of the glass furnace.
+# {0} PotteryWheel.MotorWatts:0
+Braucht beim Drehen {0} Watt. Läuft am ruhigsten und am schnellsten.
+	Needs {0} watts while turning. Runs the smoothest and the fastest.
+Braucht Kraft von einer Welle an der linken Seite. Ein Riemen treibt die Scheibe gleichmäßig an.
+	Needs power from a shaft on its left side. A belt drives the wheel evenly.
+Bronzene Töpferscheibe
+	Bronze Potter's Wheel
+Dafür braucht es eine Schere, auf der Platte oder im Gepäck.
+	This needs shears, on the slab or in your bags.
+# {0} need
+Dafür braucht es {0} Klumpen Ton.
+	This needs {0} lumps of clay.
+Dafür gehört ein anderer Ton auf die Scheibe.
+	This needs a different clay on the wheel.
+Dafür ist zu wenig Glas an der Pfeife.
+	There is not enough glass on the pipe for this.
+Dann der Reihe nach: auf der Platte wälzen, frei in der Luft blasen und schwenken, am Ofen wieder anwärmen. Was als Nächstes kommt, steht beim Glas.
+	Then step by step: roll it on the slab, blow and swing it in the open air, reheat it at the furnace. The glass tells you what comes next.
+Darin liegt schon etwas anderes.
+	There is already something else in it.
+# {0} Glassworks.AnnealSeconds
+Das fertige Stück kommt in den Kühlofen und braucht dort {0} Sekunden. Wer es früher herausholt oder das Feuer ausgehen lässt, behält Scherben.
+	The finished piece goes into the annealing oven for {0} seconds. Take it out sooner or let the fire die and you are left with shards.
+Das fertige Stück nimmst du mit leerer Hand ab. Gebrannt wird es wie jede Töpferware.
+	Take the finished piece off with an empty hand. It is fired like any other pottery.
+Das Glas an der Pfeife ist kalt geworden und gesprungen.
+	The glass on the pipe went cold and cracked.
+Das Glas im Hafen ist schon gefärbt. Erst ausarbeiten.
+	The glass in the pot is already colored. Use it up first.
+Das Glas ist zu steif. Erst am Ofen anwärmen.
+	The glass is too stiff. Reheat it at the furnace first.
+# {0} stack.Data
+Das Glas kühlt noch {0} Sekunden. Wer es jetzt herausholt (Umschalt), dem springt es.
+	The glass needs another {0} seconds to cool. Take it out now (Shift) and it cracks.
+Das Stück ist fertig. Es muss in den Kühlofen.
+	The piece is finished. It has to go into the annealing oven.
+# {0} StepName(next), {1} StepPlace(next)
+Das Stück ist noch nicht fertig. Als Nächstes: {0}, {1}.
+	The piece is not finished yet. Next: {0}, {1}.
+Davon wird der Ofen nicht heiß genug für Glas. Er braucht Holzkohle oder besser.
+	That will not get the furnace hot enough for glass. It needs charcoal or better.
+Der Glasmacherofen ist noch nicht heiß genug.
+	The glass furnace is not hot enough yet.
+# {0} Glassworks.PotHolds, {1} Glassworks.Units(ItemIds.Glass)
+Der Glasmacherofen schmilzt Glasgemenge, Scheiben und Scherben im Hafen. Er fasst {0} Posten, eine Scheibe gibt {1}. Er braucht Holzkohle, Steinkohle, Anthrazit oder Koks und den Feuerbohrer.
+	The glass furnace melts glass mix, panes and shards in its pot. It holds {0} gathers, one pane gives {1}. It needs charcoal, coal, anthracite or coke and a fire drill.
+Der Kühlofen ist noch kalt. Darin spränge das Glas.
+	The annealing oven is still cold. The glass would crack in it.
+Der Kühlofen ist voll.
+	The annealing oven is full.
+# {0} Glassworks.LehrPieces
+Der Kühlofen kühlt bis zu {0} Stücke langsam ab. Ihm reicht jeder Brennstoff. Heize ihn an, bevor du anfängst.
+	The annealing oven slowly cools up to {0} pieces. Any fuel will do. Light it before you start.
+# {0} PotteryWheel.MotorWatts:0
+Die Fußscheiben trittst du selbst. Die Scheibe mit Riemen braucht eine Welle an der linken Seite, bei schwacher Kraft dreht sie langsamer. Die mit Motor hängt am Stromkabel und braucht beim Drehen {0} Watt.
+	You work the kick wheels yourself. The belt-driven wheel needs a shaft on its left side and turns slower when power is weak. The motor wheel runs off a power cable and needs {0} watts while turning.
+Die Glashütte
+	The glassworks
+Die Holzform ist ausgebrannt.
+	The wooden mold has burned out.
+Die leere Pfeife in die Hand nehmen und mit F das Stück wählen.
+	Hold the empty pipe and choose the piece with F.
+Die rechte Taste halten und auf den nassen Ring am Ton blicken. Erst wird der Ton zentriert, dann geöffnet, dann in drei Zügen hochgezogen. Der Ring wandert dabei mit.
+	Hold the right button and look at the wet ring on the clay. First the clay is centered, then opened, then pulled up in three strokes. The ring moves along with the work.
+Die Scheibe ist leer
+	The wheel is empty
+Die Scheibe ist leer. Mit Ton in der Hand wählt man die Form.
+	The wheel is empty. Hold clay to choose a shape.
+Die Zeiten gelten für eine ruhige Hand, die Handzeit für das Formen von selbst. Blauer und roter Ton geben alle Formen, Feuerton nur die, die es allein von der Scheibe gibt.
+	The times are for a steady hand; the time by hand is for shaping that runs by itself. Blue and red clay make every shape, fire clay only those that come from the wheel alone.
+Diese Farbe hat das Glas schon.
+	The glass already has this color.
+Dünn geblasene Kugel. Aus ihr wird der Kolben einer Glühlampe.
+	A thin blown ball. It becomes the bulb of a light bulb.
+eiert
+	wobbling
+Eiert es zu lange, sackt es ein Stück zusammen. Das kostet Zeit, aber weder Ton noch Werk.
+	If it wobbles for too long, it slumps a little. That costs time, but neither the clay nor the piece.
+Ein Einmachglas gelingt nur aus klarem Glas.
+	A canning jar can only be made from clear glass.
+Ein Farbstoff oder ein Stück Erz färbt alles Glas, das gerade im Hafen ist. Farbige Scherben behalten ihre Farbe und schmelzen nur zu Glas derselben Farbe. Einmachgläser gelingen nur aus klarem Glas.
+	One dye or one piece of ore colors all the glass in the pot. Colored shards keep their color and only melt into glass of the same color. Canning jars can only be made from clear glass.
+Ein Stück blasen
+	Blowing a piece
+Einmachglas
+	Canning Jar
+# {0} name
+Eiserne Blasform ({0})
+	Iron Blow Mold ({0})
+Eiserne Töpferscheibe
+	Iron Potter's Wheel
+Eisernes Rohr mit Mundstück. Am heißen Glasmacherofen die rechte Taste halten: Sie nimmt einen Posten Glas auf. Welches Stück entsteht, wählst du mit F.
+	An iron tube with a mouthpiece. Hold the right button at the hot glass furnace to gather glass. Choose the piece to make with F.
+Erst Brennstoff hineinlegen.
+	Put in fuel first.
+Erst das fertige Stück abnehmen, mit leerer Hand.
+	Take off the finished piece first, with an empty hand.
+Erst Glas aus dem Glasmacherofen aufnehmen.
+	Gather glass from the glass furnace first.
+Erst muss Glas im Hafen geschmolzen sein.
+	There has to be molten glass in the pot first.
+Farbe|Farbstoff|Erz
+	Color|Dye|Ore
+fertig
+	done
+Feuer aus
+	Fire out
+Flasche
+	Bottle
+Form wählen
+	Choose a shape
+Formen
+	Shapes
+frei in der Luft
+	in the open air
+Fußscheibe mit schwerem Schwungrad. Läuft ruhiger und etwas schneller als die bronzene.
+	A kick wheel with a heavy flywheel. Runs smoother and a little faster than the bronze one.
+Fußscheibe: Rechtsklick mit Ton wählt die Form, dann die rechte Taste halten und mit dem Blick auf dem nassen Ring bleiben.
+	A kick wheel: right-click with clay to choose the shape, then hold the right button and keep looking at the wet ring.
+# {0} Glassworks.ColorName(Glassworks.Tints(id))
+Färbt das Glas im Glasmacherofen {0}.
+	Colors the glass in the glass furnace {0}.
+Geblasener Zylinder für Laternen und Lampen.
+	A blown cylinder for lanterns and lamps.
+Glas aufnehmen
+	gather glass
+Glas blasen
+	Glassblowing
+Glas färben
+	Coloring glass
+# {0} Glassworks.SoftFrom:0, {1} Glassworks.CracksBelow:0
+Glas kühlt schnell. Unter {0} °C ist es zu steif, dann hält man es wieder in den Ofen. Unter {1} °C springt es von der Pfeife.
+	Glass cools quickly. Below {0} °C it is too stiff and has to go back into the furnace. Below {1} °C it cracks off the pipe.
+Glasflasche
+	Glass Bottle
+Glaskrug
+	Glass Jug
+Glaskugel
+	Glass Ball
+Glasmacherpfeife
+	Blowpipe
+Glasmacherpfeife mit Glas
+	Blowpipe with Glass
+Glasscherben
+	Glass Shards
+Glasvase
+	Glass Vase
+# {0} Glassworks.ColorName(c)
+Glasvase ({0})
+	Glass Vase ({0})
+Hafen leer
+	Pot empty
+# {0} v.Units
+Hafen: {0} Posten Glas
+	Pot: {0} gathers of glass
+# {0} v.Units, {1} color
+Hafen: {0} Posten Glas, {1}
+	Pot: {0} gathers of glass, {1}
+Henkel ansetzen
+	put on the handle
+Henkelamphore
+	Handled Amphora
+Hier wälzt, schneidet und henkelt man Glas an der Pfeife. Eine Schere kann darauf bereitliegen.
+	Here glass on the pipe is rolled, cut and given handles. Shears can lie ready on it.
+hochziehen
+	pull up
+# {0} name
+Hölzerne Blasform ({0})
+	Wooden Blow Mold ({0})
+Im Hafen ist Glas in einer anderen Farbe.
+	The pot holds glass of another color.
+Im Hafen ist kein flüssiges Glas.
+	There is no molten glass in the pot.
+in den Hafen geben
+	put into the pot
+In den Hafen gehören Glasgemenge, Glas und Scherben, darunter Brennstoff, zum Färben Farbe oder ein Metalloxid.
+	The pot takes glass mix, glass and shards, with fuel below and dye or a metal oxide for color.
+In den Kühlofen kommt das fertige Stück von der Glasmacherpfeife, darunter Brennstoff.
+	The annealing oven takes the finished piece from the blowpipe, with fuel below.
+in den Kühlofen stellen
+	put into the annealing oven
+in den Kühlofen stellen (halten)
+	put into the annealing oven (hold)
+in die Form blasen
+	blow into the mold
+In die Form kommt das Glas, sobald es einmal aufgeblasen ist.
+	Glass goes into the mold once it has been blown up a first time.
+Ist das Glas einmal aufgeblasen, kannst du es in eine Form am Boden blasen. Das ersetzt alles bis zum Schneiden. Holzformen brennen dabei manchmal durch, eiserne halten.
+	Once the glass has been blown up, you can blow it into a mold on the ground. That replaces every step up to cutting. Wooden molds sometimes burn out, iron ones last.
+Kalt und leer
+	Cold and empty
+# {0} Glassworks.AnnealSeconds, {1} Glassworks.LehrPieces
+Kühlt geblasenes Glas in {0} Sekunden langsam ab, bis zu {1} Stücke zugleich. Unten brennt ein kleines Feuer, jeder Brennstoff reicht.
+	Slowly cools blown glass within {0} seconds, up to {1} pieces at once. A small fire burns below, any fuel will do.
+Lampenglas
+	Lamp Glass
+Loslassen ist erlaubt: Das Stück wartet. Mit Umschalt und leerer Hand nimmst du den Ton wieder herunter.
+	You may let go: the piece waits. With Shift and an empty hand you take the clay off again.
+Mit der Glasmacherpfeife am Glasmacherofen aufnehmen, formen und im Kühlofen kühlen.
+	Gather it at the glass furnace with the blowpipe, shape it and cool it in the annealing oven.
+Mit der Glasmacherpfeife geblasen und im Kühlofen gekühlt.
+	Blown with the blowpipe and cooled in the annealing oven.
+Mit der Glasmacherpfeife werden aus flüssigem Glas Flaschen, Trinkgläser, Krüge, Vasen, Lampengläser, Kugeln und Einmachgläser. Fensterscheiben gießt du weiter im Tiegel oder im Elektroofen.
+	With the blowpipe, molten glass becomes bottles, tumblers, jugs, vases, lamp glasses, balls and canning jars. Window panes are still cast in the crucible or the electric furnace.
+Mit Ton in der Hand anklicken, die Form wählen und die rechte Taste halten.
+	Click it with clay in hand, choose the shape and hold the right button.
+Mit Ton in der Hand auf die Scheibe klicken und die Form wählen. Der Klumpen sitzt nun auf dem Scheibenkopf.
+	Click the wheel with clay in hand and choose the shape. The lump now sits on the wheel head.
+nachlegen
+	add fuel
+Rand schneiden
+	cut the rim
+Scheiben
+	Wheels
+Scheibe|Tempo|verzeiht
+	Wheel|Speed|forgives
+Schere ablegen
+	put down the shears
+Schere nehmen
+	take the shears
+Schlanke Vase
+	Slender Vase
+Schmilzt auch im Glasmacherofen, zum Blasen mit der Glasmacherpfeife.
+	Also melts in the glass furnace, for blowing with the blowpipe.
+# {0} batch.Count, {1} ItemRegistry.Get(batch.Id).Name
+schmilzt: {0} × {1}
+	melting: {0} × {1}
+schwenken
+	swing
+Steht am Boden. Aufgeblasenes Glas bekommt darin in einem Zug seine Gestalt.
+	Stands on the ground. Blown glass gets its shape in it in one go.
+# {0} 1 / MoldBurns:0
+Steht am Boden. Aufgeblasenes Glas bekommt darin in einem Zug seine Gestalt. Sie brennt bei jedem {0}. Stück etwa einmal durch.
+	Stands on the ground. Blown glass gets its shape in it in one go. It burns out about once in every {0} pieces.
+Stück|Posten|danach
+	Piece|Gathers|after that
+Stück|Ton|Bronzescheibe|von Hand
+	Piece|Clay|Bronze wheel|By hand
+Ton zurücknehmen
+	take the clay back
+Tonteller
+	Clay Plate
+Trinkglas
+	Tumbler
+Töpferscheibe mit Motor
+	Motor Potter's Wheel
+Töpferscheibe mit Riemen
+	Belt-Driven Potter's Wheel
+Ungebrannte bauchige Vase
+	Unfired Round-Bellied Vase
+Ungebrannte Henkelamphore
+	Unfired Handled Amphora
+Ungebrannte schlanke Vase
+	Unfired Slender Vase
+Ungebrannter Tonteller
+	Unfired Clay Plate
+Ungebrannter Weinkrug
+	Unfired Wine Jug
+Vase
+	=
+Von der Töpferscheibe. Muss noch gebrannt werden, in der Brenngrube oder im Bienenkorbofen.
+	From the potter's wheel. It still has to be fired, in the firing pit or the beehive kiln.
+Weinkrug
+	Wine Jug
+# {0} ItemRegistry.Get(ItemIds.DyeOf((Dye)(c - 1))).Name
+Wie die klare Glasvase, aus gefärbtem Glas im Hafen: {0}.
+	Like the clear glass vase, from colored glass in the pot: {0}.
+Wozu
+	What for
+wälzen
+	roll
+zentrieren
+	center
+# {0} Glassworks.PotHolds
+Zwei Blöcke hoch. Schmilzt Glasgemenge, Glas und Scherben im Hafen, bis zu {0} Posten. Braucht Holzkohle, Steinkohle oder Koks.
+	Two blocks high. Melts glass mix, glass and shards in its pot, up to {0} gathers. Needs charcoal, coal or coke.
+# {0} Glassworks.StepName(work.Step)
+{0} (halten)
+	{0} (hold)
+# {0} PotteryWheel.PhaseName(w.Phase)
+{0} (halten), dem nassen Ring folgen
+	{0} (hold), follow the wet ring
+# {0} name, {1} s.Data
+{0} (kühlt noch {1} s)
+	{0} (cooling, {1} s left)
+# {0} name, {1} color, {2} s.Data
+{0} ({1}, kühlt noch {2} s)
+	{0} ({1}, cooling, {2} s left)
+# {0} name, {1} Glassworks.FormName(Glassworks.FormOf(s)), {2} Heat.Text(Heat.Of(s)), {3} Glassworks.StepName(Glassworks.Next(s))
+{0} ({1}, {2}, als Nächstes: {3})
+	{0} ({1}, {2}, next: {3})
+# {0} name, {1} color, {2} Glassworks.FormName(Glassworks.FormOf(s)), {3} Heat.Text(Heat.Of(s)), {4} Glassworks.StepName(Glassworks.Next(s))
+{0} ({1}, {2}, {3}, als Nächstes: {4})
+	{0} ({1}, {2}, {3}, next: {4})
+# {0} ItemRegistry.Get(shown[0].Id).Name
+{0} liegt bereit
+	{0} ready
+# {0} gathers, {1} Glassworks.Way(form).Count
+{0} Posten Glas, {1} Handgriffe
+	{0} gathers of glass, {1} steps
+# {0} need, {1} ItemRegistry.Get(clay).Name, {2} PotteryWheel.Seconds(i) / speed:0
+{0} {1}, etwa {2} s
+	{0} {1}, about {2} s
+# {0} part.Name
+{0}: braucht festen Boden.
+	{0}: needs solid ground.
+# {0} part.Name
+{0}: Darüber muss ein Block frei sein.
+	{0}: The block above it must be free.
+# {0} piece
+{0}: fertig
+	{0}: done
+# {0} Glassworks.FormName(form), {1} piece.Data
+{0}: noch {1} s
+	{0}: {1} s left
+# {0} KilnIds.Kinds[(int)part].Name, {1} speed * 100:0, {2} PotteryWheel.Good * ease:0.#
+{0}|{1} %|{2} Pixel
+	{0}|{1}%|{2} pixels
+# {0} Name(f.Raw), {1} PotteryWheel.Clay(f), {2} Secs(PotteryWheel.Seconds(PotteryWheel.FormOf(f.Raw)))
+{0}|{1}|{2}|nur hier
+	{0}|{1}|{2}|only here
+Über der Scheibe ist kein Platz.
+	There is no room above the wheel.

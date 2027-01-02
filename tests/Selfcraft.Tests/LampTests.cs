@@ -58,7 +58,9 @@ public static class LampTests
     {
         foreach (var kind in Lamps.Kinds)
         {
-            var recipes = Recipes.All.Where(r => r.Output.Id == kind.First).ToArray();
+            bool Blown(Recipe r) => r.Id is >= Selfcraft.Core.Content.KilnIds.FirstRecipe and < Selfcraft.Core.Content.KilnIds.FirstRecipe + Selfcraft.Core.Content.KilnIds.Recipes; // neben dem alten Weg einer mit geblasenem Lampenglas
+            Assert.Equal(kind.Key is "iron_lantern" or "clockwork_lamp" or "miner_lamp" ? 1 : 0, Recipes.All.Count(r => r.Output.Id == kind.First && Blown(r)), $"{kind.Name}: Rezept mit Lampenglas");
+            var recipes = Recipes.All.Where(r => r.Output.Id == kind.First && !Blown(r)).ToArray();
             Assert.Equal(kind.Key == "candle" ? 0 : kind.Key == "iron_lantern" ? 2 : 1, recipes.Length, $"{kind.Name}: Rezepte (Kerzen kocht man im Topf; die Laterne mit Glas oder Quarz)");
             Assert.True(recipes.All(r => r.Inputs.All(ItemRegistry.Exists) && r.Inputs.Length <= 9), $"{kind.Name}: Zutaten");
             Assert.True(kind.Epoch == 0 || kind.Key == "chandelier" || recipes[0].Inputs.Contains(Lamps.ByKey("candle").First), $"{kind.Name}: braucht Kerzen"); // in den Radleuchter steckt man sie
@@ -118,9 +120,9 @@ public static class LampTests
         public readonly BlockPos O;
         public readonly List<string> Chats = new();
 
-        public Rig()
+        public Rig(Func<string, ServerOptions>? options = null)
         {
-            Server = new GameServer(MechanicsTests.Options(Dir));
+            Server = new GameServer((options ?? MechanicsTests.Options)(Dir));
             Server.Start();
             Client = GameClient.Connect("127.0.0.1", Server.Port, "Anna", TimeSpan.FromSeconds(10));
             O = MechanicsTests.Area(Client, Pump).Offset(0, 0, 2);

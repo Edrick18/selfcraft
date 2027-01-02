@@ -10,16 +10,16 @@ public static class OrchardArt
 {
     public const int Bark = 0, BarkEnd = 1, Wrap = 2, Bare = 3, Dead = 4, Skins = 5, Leaves = Skins + FruitTrees.Count, LeafKinds = 4,
         JuiceSurface = Leaves + FruitTrees.Count * LeafKinds, WineSurface = JuiceSurface + 9, OilSurface = WineSurface + 9, BrandySurface = OilSurface + 1,
-        Count = BrandySurface + 12;
+        Mulberry = BrandySurface + 12, Count = Mulberry + 1 + LeafKinds; // Haut und Laub der Maulbeere (Paket Dyeing), hinten angehängt
 
     /// <summary>Haut der Frucht.</summary>
-    public static int Skin(FruitKind kind) => Skins + (int)kind;
+    public static int Skin(FruitKind kind) => kind == FruitKind.Mulberry ? Mulberry : Skins + (int)kind;
 
     /// <summary>Die Atlaskachel der Schale dieser Frucht, -1 für alles andere (Obstpresse, Pastete).</summary>
     public static int SkinOf(ushort id) => OrchardItems.FruitOf(id) is { } kind ? ContentPacks.Of(ContentId.Orchard).FirstTile + Skin(kind) : -1;
 
     /// <summary>Laub der Sorte: 0 nur Blätter, 1 mit Blüten, 2 mit jungen, 3 mit reifen Früchten.</summary>
-    public static int Leaf(FruitKind kind, int look) => Leaves + (int)kind * LeafKinds + look;
+    public static int Leaf(FruitKind kind, int look) => (kind == FruitKind.Mulberry ? Mulberry + 1 : Leaves + (int)kind * LeafKinds) + look;
 
     private readonly record struct Look(int Leaf, int Blossom, int Unripe, int Ripe, double Fruit, int Fruits, bool Long);
 
@@ -38,6 +38,7 @@ public static class OrchardArt
         new(0x296A2C, 0xD8D27C, 0x86A038, 0x94B846, 4.4, 3, false),  // Brotfrucht
         new(0x356F30, 0xEFE8B0, 0xA8AC50, 0xC8364A, 2.3, 10, true),  // Litschi
         new(0x44802E, 0xE8542A, 0xC08A38, 0xB41C30, 3.6, 5, true),   // Granatapfel
+        new(0x3F7C36, 0xD9DDA0, 0xB9C48A, 0x3A1830, 2.1, 11, false), // Maulbeere
     ];
 
     public static (byte R, byte G, byte B, byte A) Texel(int index, int x, int y)
@@ -70,7 +71,9 @@ public static class OrchardArt
         if (index >= Leaves && index < JuiceSurface) return LeafTexel((FruitKind)((index - Leaves) / LeafKinds), (index - Leaves) % LeafKinds, x, y);
         if (index >= JuiceSurface && index < WineSurface) return Surface(OrchardItems.Juices[index - JuiceSurface].Color, x, y, index);
         if (index >= WineSurface && index < OilSurface) return Surface(OrchardItems.Juices[index - WineSurface].WineColor, x, y, index);
-        if (index >= BrandySurface && index < Count) return Surface(OrchardItems.Brandies[index - BrandySurface].Color, x, y, index);
+        if (index == Mulberry) return SkinTexel(FruitKind.Mulberry, x, y);
+        if (index > Mulberry) return LeafTexel(FruitKind.Mulberry, index - Mulberry - 1, x, y);
+        if (index >= BrandySurface) return Surface(OrchardItems.Brandies[index - BrandySurface].Color, x, y, index);
         return index == OilSurface ? Surface((184, 170, 50), x, y, index) : default;
     }
 
@@ -123,6 +126,9 @@ public static class OrchardArt
             case FruitKind.Lychee when Hashing.Unit(38, x / 2, y / 2, 0) > 0.55: light *= 0.74; break;     // Höcker
             case FruitKind.Olive when y < 9 + 4 * Noise(x / 3, 0, 39): color = 0x5A5A2A; break;
             case FruitKind.Cherry when x % 16 == 0: light *= 0.8; break;
+            case FruitKind.Mulberry: // aus vielen kleinen Kügelchen
+                if ((x + y / 4 % 2 * 2) % 4 == 0 || y % 4 == 0) light *= 0.66; else if ((x + y / 4 % 2 * 2) % 4 == 2 && y % 4 == 2) light *= 1.5;
+                break;
         }
         return Shade(color, light);
     }

@@ -67,6 +67,7 @@ public static class GroundPiles
         FireRules.GroundLayout(item) is { Spots: > 0 } ware ? ware
         : PileSize(item) is > 0 and var size && ItemRegistry.Exists(item) ? (1, size)
         : IsLamp(item) ? (4, 1)
+        : Content.PreserveIds.IsStacked(item) ? (4, 3) // Dosen als Turm
         : !IsSmall(item) ? (0, 0)
         : IsBulky(item) ? (1, 1) : IsLong(item) ? (2, 1) : (4, 1);
 

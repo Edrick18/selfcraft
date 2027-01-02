@@ -157,7 +157,7 @@ public static class MapGround
     }
 
     private static bool IsEarthenWall(ushort id) =>
-        id is BlockIds.Cob or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || Charring.IsCoal(id) || Earthen.Is(id) || Content.GardenIds.Is(id) || Content.LeisureIds.Is(id);
+        id is BlockIds.Cob or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || Charring.IsCoal(id) || Earthen.Is(id) || Content.GardenIds.Is(id) || Content.LeisureIds.Is(id) || Content.KilnIds.Is(id) || Content.PantryIds.IsGear(id) || Content.DyeingIds.IsWork(id) || Content.PreserveIds.Is(id);
 
     /// <summary>Art einer Säule. Schnee auf offenem Land macht es weiß; ein verschneiter Wald bleibt Wald, ein verschneites Dach ein Dach.</summary>
     public static MapKind KindOf(int block)

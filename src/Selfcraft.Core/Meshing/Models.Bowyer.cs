@@ -357,7 +357,7 @@ public static partial class Models
             l.Add(Hung(-0.95f, -3.6f, -0.12f, -0.7f, 0, 0.12f, cord));
             l.Add(Hung(0.7f, -3.6f, -0.12f, 0.95f, 0, 0.12f, cord));
             l.Add(Hung(-1.25f, -3.9f, -1.5f, 1.25f, -3.5f, 1.5f, wood, 2));
-            l.Add(Hung(-0.95f, -3.5f, -1.1f, 0.95f, -2.5f, 1.1f, BlockRegistry.TileCharred, 2));
+            l.Add(Hung(-0.95f, -3.5f, -1.1f, 0.95f, -2.5f, 1.1f, Content.DyeingIds.IsSoap(s.Id) ? Content.DyeingTiles.Tile(Content.DyeingTiles.Soap + Content.SoapWorks.ScentOf(s.Id)) : BlockRegistry.TileCharred, 2));
             return;
         }
         bool limbs = s.Id is ItemIds.GluedLimbs or ItemIds.CuredLimbs, flat = s.Id is ItemIds.GreenFlatStave or ItemIds.FlatStave, tall = s.Id is ItemIds.GreenLongStave or ItemIds.LongStave;

@@ -57,7 +57,7 @@ public partial class GameSession
         return part switch
         {
             _ when HouseIds.Kind(part).Phases == 3 => "aus und an",
-            HousePart.Sink or HousePart.Basin or HousePart.Tub or HousePart.Shower when held == ItemIds.Cup => "Wasser trinken",
+            HousePart.Sink or HousePart.Basin or HousePart.Tub or HousePart.Shower when Core.Content.TinCups.IsEmptyCup(held) => "Wasser trinken",
             HousePart.Sink or HousePart.Basin or HousePart.Tub or HousePart.Shower when vessel => held == ItemIds.BucketWater ? "ausgießen" : "füllen",
             HousePart.Tub when HouseIds.IsBath(block) => HouseIds.Of(block).Half == 1 ? "hineinlegen" : "Hahn, mit Umschalt Stöpsel ziehen",
             HousePart.Sink or HousePart.Basin or HousePart.Tub or HousePart.Shower => "Hahn auf und zu",

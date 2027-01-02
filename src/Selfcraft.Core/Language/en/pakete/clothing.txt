@@ -25,6 +25,8 @@ Aus gegerbtem Leder und Zwirn. Wärmt wenig, aber die Hände bleiben frei von K�
 	Of tanned leather and cord. Gives little warmth, but keeps the cold off your hands
 Aus Rohfell und Zwirn: die warmen Fäustlinge für den Winter
 	Of rawhide and cord: the warm mittens for winter
+Aus Seide: leicht und kühl.
+	Made of silk: light and cool.
 Aus Wolle: hält warm, trocknet aber langsam.
 	Made of wool: keeps you warm but dries slowly.
 Bauchbinde
@@ -160,6 +162,8 @@ Holz und Bärenfell
 	Wood and bear fur
 Holzschuhe
 	Wooden clogs
+Im Färbekessel und in der Waidküpe färbst du mit Pflanzen, auch in hellen und dunklen Tönen.
+	In the dye kettle and the woad vat you dye with plants, in light and dark shades too.
 in Fetzen
 	in tatters
 Jedes Stück lässt sich mit jedem anderen tragen. Zusammen gedacht sind:
@@ -194,8 +198,8 @@ Lederschuhe
 	Leather shoes
 Lederweste
 	Leather vest
-Leinen, Leder, Fell und Wolle nähst du selbst. Wollsachen hat auch der Kleiderhändler, Feines nur der Luxushändler; beides hängt auch abgetragen in den morschen Kleiderschränken alter Ruinen: Reiß einen ab, dann fallen ein bis drei Stücke heraus. In Schatzkrügen liegen manchmal Seide, Samt und Broschen.
-	You sew linen, leather, fur and wool yourself. The clothing trader has woolens too, fine things only the luxury trader; both also hang, worn, in the rotten wardrobes of old ruins: tear one down and one to three pieces fall out. Treasure jars sometimes hold silk, velvet and brooches.
+Leinen, Leder, Fell, Wolle und Seide nähst du selbst. Wollsachen hat auch der Kleiderhändler, Feines der Luxushändler; beides hängt auch abgetragen in den morschen Kleiderschränken alter Ruinen: Reiß einen ab, dann fallen ein bis drei Stücke heraus. In Schatzkrügen liegen manchmal Seide, Samt und Broschen.
+	You sew linen, leather, fur, wool and silk yourself. The clothing trader has woolens too, the luxury trader fine things; both also hang, worn, in the rotten wardrobes of old ruins: tear one down and one to three pieces fall out. Treasure jars sometimes hold silk, velvet and brooches.
 Leinenkleid
 	Linen dress
 Leinenmanschetten
@@ -302,8 +306,8 @@ Südwester
 	Southwester
 Trachten
 	Costumes
-Umfärben geht jederzeit in einem anderen Bad. Leder, Fell und Seide nehmen keine Farbe an, die Wollsachen des Händlers behalten ihre.
-	You can redye at any time in another bath. Leather, fur and silk take no color, and the trader's woolens keep theirs.
+Umfärben geht jederzeit in einem anderen Bad. Leder und Fell nehmen hier keine Farbe an, Samt und die Wollsachen des Händlers behalten ihre.
+	You can redye at any time in another bath. Leather and fur take no color here; velvet and the trader's woolens keep theirs.
 Walkjacke
 	Boiled wool jacket
 Wolfsmaske

@@ -70,7 +70,7 @@ public static partial class Lexicon
             if (effect is { Toxic: true } toxic) Row("Gift", $"nimmt {toxic.Harm:0.#} Leben in {Mushrooms.EffectSeconds:0} s");
             if (effect is { Heady: true } heady) Row("Rausch", $"{System.Math.Min(1, heady.High) * 100:0} %");
         }
-        if (Farming.ShelfLifeDays(d.Id) is var days and > 0 && !Wrapping.Is(d.Id)) Row("Hält sich", $"{days:0.#} Spieltage (kühl gelagert länger)");
+        if (Farming.ShelfLifeDays(d.Id) is var days and > 0 && !Wrapping.Is(d.Id) && !Content.PreserveIds.IsFilled(d.Id)) Row("Hält sich", $"{days:0.#} Spieltage (kühl gelagert länger)");
         else if (d.Heal is not null) Row("Hält sich", "verdirbt nicht"); // Heilmittel, das sich hält: der Grund steht unter „Beschreibung“ (HealKeeps)
         if (d.Tool is { Kind: not (ToolKind.Mold or ToolKind.Pan) } tool)
         {
@@ -241,6 +241,10 @@ public static partial class Lexicon
         if (Content.SteelIds.Is(id)) return Content.SteelIds.ItemOf(id); // Paket Steel
         if (Content.SpanIds.Is(id)) return Content.SpanIds.ItemOf(id); // Paket Spans
         if (Content.LeisureIds.Is(id)) return Content.LeisureIds.ItemOf(id); // Paket Leisure
+        if (Content.KilnIds.Is(id)) return Content.KilnIds.ItemOf(id); // Paket Kiln
+        if (Content.PantryIds.Is(id)) return Content.PantryIds.PageOf(id); // Paket Pantry
+        if (Content.DyeingIds.PageOf(id) is var dyer and not 0) return dyer; // Paket Dyeing
+        if (Content.PreserveIds.Is(id)) return Content.PreserveIds.ItemOf(id); // Paket Preserves
         if (Content.StudioIds.ItemOf(id) is not 0 and var studio) return studio; // Paket Writing: Kamera, Presse, Rahmen
         if (Content.Animals.PetIds.Is(id)) return Content.Animals.PetIds.ItemOf(id); // Paket Animals
         if (Content.SkyIds.IsBlock(id)) return Content.SkyIds.ItemOf(id); // Paket Weather: Himmel
@@ -344,6 +348,9 @@ public static partial class Lexicon
         if ((HealingTinctures.ByLiquid(id) ?? HealingTinctures.ByBucket(id)) is { } brew) return brew.Cup != 0 ? brew.Cup : ItemIds.HealingDraught; // Tinkturen: zur Seite des Bechers (die Honigtinktur zum Heiltrank)
         if (id is ItemIds.LinseedOil or ItemIds.BucketLinseedOil) return ItemIds.BucketLinseedOil;
         if (id is Content.Orchard.OrchardItems.OliveOil or Content.Orchard.OrchardItems.BucketOliveOil) return Content.Orchard.OrchardItems.BucketOliveOil;
+        if (Content.PantryRules.IsLiquid(id) || Content.PantryRules.IsBucket(id)) return Drinks.ByLiquid(id)?.Bucket ?? id; // Paket Pantry: der Eimer steht für Saft, Sirup, Melasse und Essig
+        if (id == Content.DyeingIds.Lye) return Content.DyeingIds.BucketLye; // Paket Dyeing ebenso
+        if (id == Content.DyeingIds.SoapMass) return Content.DyeingIds.BucketSoap;
         if ((Drinks.ByLiquid(id) ?? Drinks.ByBucket(id)) is not { } drink) return id;
         if (drink.Cup != 0) return drink.Cup;
         return drink.Ferments != 0 && Drinks.ByLiquid(drink.Ferments) is { Cup: not 0 } ripe ? ripe.Cup : ItemIds.Bucket; // Würze, Honig

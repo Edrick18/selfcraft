@@ -429,7 +429,7 @@ public static class StainlessTests
     public static void ChurningIceLeavesTheMilk()
     {
         using var g = new Game();
-        var recipe = Recipes.All.Single(r => r.Output.Id == ItemIds.IceMix0);
+        var recipe = Recipes.All.Single(r => r.Output.Id == ItemIds.IceMix0 && r.Inputs.Contains(ItemIds.Honeycomb)); // mit Zucker geht es auch (Paket Pantry)
         g.Server.ClearInventoryForTest("Anna");
         g.Hold(S(ItemIds.Berries, 10), 1);
         g.Hold(S(ItemIds.Honeycomb, 4), 2);

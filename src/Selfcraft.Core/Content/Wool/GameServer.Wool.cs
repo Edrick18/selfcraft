@@ -254,7 +254,7 @@ public sealed partial class GameServer
         _bedBlankets.Clear();
         if (!data.TryGetProperty("blankets", out var list) || list.ValueKind != JsonValueKind.Array) return;
         foreach (var e in list.EnumerateArray())
-            if (e.ValueKind == JsonValueKind.Array && e.GetArrayLength() == 4) _bedBlankets[new BlockPos(e[0].GetInt32(), e[1].GetInt32(), e[2].GetInt32())] = (byte)System.Math.Clamp(e[3].GetInt32(), 0, Dyes.Count);
+            if (e.ValueKind == JsonValueKind.Array && e.GetArrayLength() == 4) _bedBlankets[new BlockPos(e[0].GetInt32(), e[1].GetInt32(), e[2].GetInt32())] = (byte)System.Math.Clamp(e[3].GetInt32(), 0, Shades.Count);
     }
 
     // ---------------- Für Tests und den Probelauf ----------------

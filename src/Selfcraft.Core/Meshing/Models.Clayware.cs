@@ -59,19 +59,22 @@ public static partial class Models
         _ when Cooking.IsBowlMeal(id) => ItemIds.RawBowl,
         _ when Cooking.IsPotMeal(id) => ItemIds.RawCookingPot,
         _ when Cooking.IsCrockMeal(id) || SpawnItems.IsCrock(id) => ItemIds.RawCrock,
+        _ when Content.PantryIds.IsCup(id) => ItemIds.RawCup, // Paket Pantry
         _ when Drinks.ByCup(id) is not null || HealingTinctures.TopTileOfCup(id) >= 0 => ItemIds.RawCup,
         _ => 0,
     };
 
     /// <summary>Zeigt dieser Gegenstand den Ton, aus dem er ist, und gibt es ihn deshalb in allen Farben (<see cref="Clays"/>)? Becher nicht: Die kennt Vintage Story nicht.</summary>
-    internal static bool ShowsClay(ushort id) => RawWare(id) is not (0 or ItemIds.RawCup) || id == ItemIds.WoundSalve || IceCream.IsMix(id) || IceCream.IsIce(id);
+    internal static bool ShowsClay(ushort id) => RawWare(id) is not (0 or ItemIds.RawCup) || Content.KilnIds.IsRawWare(id) || id == ItemIds.WoundSalve || IceCream.IsMix(id) || IceCream.IsIce(id);
 
     /// <summary>Ungebrannte Töpferware.</summary>
-    internal static bool IsRawClay(ushort id) => RawWare(id) == id && id != 0;
+    internal static bool IsRawClay(ushort id) => RawWare(id) == id && id != 0 || Content.KilnIds.IsRawWare(id);
 
     /// <summary>Dieselben Quader in der Tonfarbe dieses Stapels.</summary>
     private static IEnumerable<ModelBox> Toned(IEnumerable<ModelBox> boxes, ItemStack s) =>
-        Content.Cookware.Of(s) is { } pot ? CookwareBoxes(pot, FillingOf(s.Id)) // Topf aus Metall: eigener Körper (Content/Variants)
+        CoffeeIn(s) ? CoffeePot(boxes, s) // Paket Pantry
+        : Content.Cookware.Of(s) is { } pot ? CookwareBoxes(pot, FillingOf(s.Id)) // Topf aus Metall: eigener Körper (Content/Variants)
+        : Content.TinCups.IsFull(s) ? TinCupBoxes(s.Id) // Blechbecher mit Getränk (Content/Preserves)
         : Clays.HueOf(s) is var hue && hue == ClayHue.Plain ? boxes : WareTiles.Retile([.. boxes], (int)hue);
 
     /// <summary>Dasselbe Netz mit getauschten Kacheln.</summary>
@@ -179,6 +182,7 @@ public static partial class Models
         if (Cooking.IsPotMeal(id)) return (MealSurface(Cooking.MealOf(id)), 5.6f);
         if (Cooking.IsBowlMeal(id)) return (MealSurface(Cooking.MealOf(id)), 1.75f);
         if (MeadowItems.IsTeaCup(id)) return (ItemRegistry.Get(id).Tile, CupFull);
+        if (Content.PantryIds.IsCup(id)) return (CupTile(id), CupFull); // Paket Pantry
         if (id == ItemIds.HerbTea) return (HealingParts.Tile(HealingParts.TeaSurface), CupFull);
         if (id == ItemIds.Tincture) return (HealingParts.Tile(HealingParts.TinctureSurface), CupFull);
         if (id == ItemIds.HealingDraught) return (HealingParts.Tile(HealingParts.DraughtSurface), CupFull);
@@ -276,7 +280,7 @@ public static partial class Models
         float s = HandScale(ware.Wide, ware.Deep, ware.High);
         var list = new List<ModelBox>();
         Place(list, boxes, 8, 8 - ware.High * s / 2, 8, s);
-        if (Cooking.IsMeal(id) && !Cooking.IsCrockMeal(id) && Cooking.MealOf(id) != MealKind.Jam) Steam(list, 8 + ware.High * s / 2); // Marmelade isst man kalt
+        if (Cooking.IsMeal(id) && !Cooking.IsCrockMeal(id) && Cooking.MealOf(id) is not (MealKind.Jam or MealKind.Compote)) Steam(list, 8 + ware.High * s / 2); // Marmelade isst man kalt
         return list;
     }
 

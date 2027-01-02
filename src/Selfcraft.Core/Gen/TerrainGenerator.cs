@@ -109,6 +109,7 @@ public sealed partial class TerrainGenerator
         placed |= ApplyOrchards(chunk); // wilde Obstbäume (Content/Orchard)
         placed |= ApplyForage(chunk); // Termitenhügel, morsche Stämme, Bambusschösslinge (Content/Forage)
         placed |= ApplyExplore(chunk); // verschüttete Anlagen, Gewölbe und Krüge in Höhlen (Content/Explore)
+        placed |= ApplyPantryPlants(chunk); // Kaffee, Zuckerrohr, Kakao (Content/Pantry)
         PaintCaves(chunk); // Höhlenmalerei (TerrainGenerator.CaveArt.cs)
         if (placed) chunk.Compact();
         return chunk;

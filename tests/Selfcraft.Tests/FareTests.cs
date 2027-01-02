@@ -74,7 +74,7 @@ public static class FareTests
     }
 
     [Test]
-    public static void WineInTheBarrelTurnsToRot()
+    public static void WineInTheBarrelTurnsToVinegar()
     {
         string dir = Path.Combine(Path.GetTempPath(), "selfcraft-fare-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -98,7 +98,7 @@ public static class FareTests
             server.PutInContainerForTest(chest, 1, new ItemStack(ItemIds.CupGrapeJuice, 2));
             Wait(() => Barrels.SpoilStamp(server.BarrelForTest(barrel)!.Value.Liquid) != 0 && Farming.IsStamped(server.ContainerSlotsForTest(chest)[1]), "gestempelt");
             server.PassDaysForTest(400);
-            Wait(() => server.BarrelForTest(barrel)!.Value is { Liquid.IsEmpty: true, Input: { Id: ItemIds.Rot, Count: 5 } }, "Wein verdorben, halb so viel Verdorbenes wie Liter");
+            Wait(() => server.BarrelForTest(barrel)!.Value is { Liquid: { Id: Selfcraft.Core.Content.PantryIds.VinegarLiquid, Count: 10 }, Input.IsEmpty: true }, "Wein sauer geworden: ebenso viel Essig (Paket Pantry), nichts Verdorbenes");
             Wait(() => server.ContainerSlotsForTest(chest) is var c && c[0] == new ItemStack(ItemIds.Bucket, 1) && c[1] == new ItemStack(ItemIds.Cup, 2), "Eimer und Becher leer");
         }
         finally

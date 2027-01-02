@@ -35,7 +35,7 @@ public sealed class HeldPress
         {
             ContainerKind.None => false,
             ContainerKind.GroundStorage => shown is not null && shown.Take(ContainerRules.GroundSlots).Any(x => !x.IsEmpty
-                && (GroundWork.For(x.Id) is { Held: not 0 } t && (t.Held == held || t.Added == held) || SpawnItems.Belongs(x, held))),
+                && (GroundWork.For(x.Id) is { Held: not 0 } t && (t.Held == held || t.Added == held) || SpawnItems.Belongs(x, held) || Content.Canning.WorkOf(new ItemStack(held, 1), x, false) != Content.CanWork.None)),
             ContainerKind.Bucket => held == ItemIds.Honeycomb,
             ContainerKind.FishTrap => Angling.FitsTrap(held),
             // hier legt man mit der Hand hinein oder darauf, ohne Fenster

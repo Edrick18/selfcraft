@@ -307,8 +307,8 @@ aufkohlen
 	carburize
 Aufs Brot, als ein Feld in den Kochtopf und in Pasteten
 	On bread, as one slot in the cooking pot, and in pies
-Aufs Brotbrett 2 Mehl, dann ein Ei, zweimal Obst und zuletzt Milch aus dem Eimer; mit leerer Hand nehmen
-	On the breadboard: 2 flour, then an egg, fruit twice and finally milk from the bucket; take it with an empty hand
+Aufs Brotbrett 2 Mehl, dann ein Ei, zweimal Obst, wer mag, einen Zucker, und zuletzt Milch aus dem Eimer; mit leerer Hand nehmen
+	On the breadboard: 2 flour, then an egg, fruit twice, one sugar if you like, and finally milk from the bucket; take it with an empty hand
 Aufs Brotbrett 2 Teig, dann 4 Schichten Füllung zu je 2 Stück, Deckel aus 1 Teig wahlweise; mit leerer Hand nehmen
 	On the breadboard: 2 dough, then 4 layers of filling with 2 pieces each, and a lid of 1 dough if you like; take it with an empty hand
 Aufs Brotbrett eine Brotscheibe legen, bis zu drei Beläge dazu und mit leerer Hand nehmen
@@ -865,6 +865,8 @@ Chromitbrocken
 	Chromite chunk
 cleaver
 	=
+compote
+	=
 Crimson-King-Ahornsamen
 	Crimson King maple seeds
 Crimson-King-Ahornsetzling
@@ -1287,6 +1289,8 @@ Eine Handvoll kleiner Steine zum Verstreuen, trocken oder feucht.{0} Geht mit de
 	A handful of small stones to scatter, dry or damp.{0} Comes off again with your bare hand.
 Eine lange Stange aus Eisen, noch ohne Bohrung. Auf der Waffenbank wird sie zum Lauf
 	A long iron rod, not yet bored. On the gunsmith's bench it becomes the barrel
+Eine Portion Kompott, aus dem Kochtopf oder Steintopf geschöpft. Ein Feld Obst genügt dafür.
+	One serving of compote, ladled from the cooking pot or crock. One slot of fruit is enough for it.
 Eine Portion Marmelade, aus dem Kochtopf oder Steintopf geschöpft. Sie hält viel länger als jede andere Mahlzeit.
 	One serving of jam, ladled from the cooking pot or crock. It keeps much longer than any other meal.
 Eine Portion Suppe, aus dem Kochtopf oder Steintopf geschöpft.
@@ -1398,10 +1402,12 @@ Enden ansetzen
 	Attach the tips
 Entsteht am abgestellten Steintopf
 	Made at a crock that has been set down
-Entsteht im Kochtopf aus einem Eimer Honig und mindestens zwei Feldern Obst; mit der leeren Schüssel schöpfen oder in den Steintopf füllen.
-	Made in the cooking pot from a bucket of honey and at least two slots of fruit; ladle it out with the empty bowl or fill it into the crock.
 Entsteht im Kochtopf aus einem Eimer Wasser und Gemüse, dazu nach Wunsch ein Feld Fleisch, Fisch oder Ei; mit der leeren Schüssel schöpfen.
 	Made in the cooking pot from a bucket of water and vegetables, plus one slot of meat, fish or egg if you like; ladle it out with the empty bowl.
+Entsteht im Kochtopf aus einem Eimer Wasser, Obst und Zucker, Sirup oder Honig; mit der leeren Schüssel schöpfen oder in den Steintopf füllen.
+	Made in the cooking pot from a bucket of water, fruit and sugar, syrup or honey; ladle it out with the empty bowl or fill it into the crock.
+Entsteht im Kochtopf aus Honig oder Zucker und mindestens zwei Feldern Obst; mit der leeren Schüssel schöpfen oder in den Steintopf füllen.
+	Made in the cooking pot from honey or sugar and at least two slots of fruit; ladle it out with the empty bowl or fill it into the crock.
 Entsteht im Lehmbackofen auf halbem Weg vom Teig zum Brot; wieder hineingelegt backt es fertig
 	Forms in the clay oven halfway from dough to bread; put back in, it finishes baking
 Entsteht im Regal: Pilzbrut in den keimfreien Zuchtsack
@@ -1481,6 +1487,8 @@ Essen im Wachstuch
 	Food in waxed cloth
 Essen, das zu lange liegt, verdirbt dazu
 	Food that lies around too long spoils into this
+Essiggemüse
+	Vinegar pickles
 etwas nass
 	slightly wet
 # {0} Stainless.TankLiters, {1} Stainless.TankLiters / Barrels.Liters
@@ -1759,6 +1767,8 @@ Für das Betäubungsgewehr. Monster schlafen davon nicht ein.
 	For the tranquilizer rifle. It does not put monsters to sleep.
 Für den Docht fehlen Flachsfasern.
 	The wick needs flax fibers.
+Für den Kaffee fehlt ein Eimer Wasser.
+	The coffee still needs a bucket of water.
 Für den Leim fehlt ein Eimer Wasser.
 	The glue needs a bucket of water.
 Für den Tee fehlt ein Eimer Wasser.
@@ -1777,6 +1787,10 @@ Für eine Schräge liegen die Rollen zu nah beieinander.
 	The rollers are too close together for a slope.
 Für Kerzen fehlt Fett oder Bienenwachs.
 	Candles need fat or beeswax.
+Für Kompott fehlt Obst.
+	The compote still needs fruit.
+Für Kompott fehlt Zucker, Sirup oder Honig.
+	The compote still needs sugar, syrup or honey.
 Für kurze Läufe und Pistolen; auf der Waffenbank wird er aufgebohrt
 	For short barrels and pistols; it is bored out on the gunsmith's bench
 Für Pechleim fehlt Harz.
@@ -2504,8 +2518,8 @@ In die Hand oder Nebenhand (Taste X tauscht beide): Mit ihr trägt man, was hei�
 	For the hand or off hand (the X key swaps the two): they let you carry anything hotter than {0} °C without burning yourself and dropping it. Right-click the forge to take out the heated piece
 In die Hand, einen Hammer in die Nebenhand (Taste X): Linksklick schlägt Würfel aus Gestein, Holz, Brettern und Ziegeln; F wählt die Breite (1, 2, 4 oder 8 Würfel). Herausgeschlagenes kommt nicht zurück
 	Goes in your hand, with a hammer in the off hand (X key): left-click knocks cubes out of rock, wood, planks and bricks; F chooses the width (1, 2, 4 or 8 cubes). What you knock out does not come back
-In die Marmelade gehören nur Obst und Honig.
-	Only fruit and honey belong in jam.
+In die Marmelade gehören nur Obst und Honig oder Zucker.
+	Only fruit and honey or sugar belong in jam.
 In die Suppe gehören nur Gemüse, Fleisch, Fisch und Ei.
 	Only vegetables, meat, fish and egg belong in soup.
 In die Suppe passt nur ein Feld Fleisch, Fisch oder Ei.
@@ -2592,6 +2606,8 @@ Kammer treiben
 	Hammer out the chamber
 Kammerverschluss
 	Bolt action
+kandieren
+	candy
 # {0} Electrics.RadioRange, {1} Electrics.RadioWatts:0
 Kann alles, was das Lagerhaus kann, und findet Truhen, Vorratsgefäße, Kühlschränke und Gefriertruhen bis {0} Blöcke weit kabellos, ohne Lagerleitung. Braucht {1} W
 	Can do everything the warehouse can, and finds chests, storage jars, fridges and freezers up to {0} blocks away wirelessly, without a storage line. Needs {1} W
@@ -2770,8 +2786,10 @@ Kochtopf in die Feuerstelle (oder auf den Herd), darunter in den Feldern {0} Hei
 	Put the cooking pot in the campfire (or on the stove), and in the slots below it {0} healing herbs ({1}) and a bucket of water per cup (one liter per cup, at most {2}); the water bucket stays behind with what is left. From {3} °C the tea steeps in {4} seconds plus {5} per cup.
 Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Honig aus dem Eimer kommt auf Brei und Fleischeintopf. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
 	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Stew: 2 meat or 2 vegetables; porridge: 2 grain; scrambled eggs: 2 eggs; plus further ingredients. Honey from the bucket goes on top of porridge and meat stew. Every ingredient brings its own food group.
-Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Marmelade: ein Eimer Honig (0,4 Liter je Portion) und zwei oder drei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
-	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Jam: a bucket of honey (0.4 liters per serving) and two or three slots of fruit. Every ingredient brings its own food group.
+Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Kompott: ein Eimer mit einem Liter Wasser je Portion, ein Feld Zucker, Sirup oder Honig und ein oder zwei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
+	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Compote: a bucket with one liter of water per serving, one slot of sugar, syrup or honey and one or two slots of fruit. Every ingredient brings its own food group.
+Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Marmelade: ein Eimer Honig, Zuckersirup oder Melasse (0,4 Liter je Portion) oder ein Zucker je Portion, dazu zwei oder drei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
+	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Jam: a bucket of honey, sugar syrup or molasses (0.4 liters per serving) or one sugar per serving, plus two or three slots of fruit. Every ingredient brings its own food group.
 Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
 	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Soup: a bucket with one liter of water per serving and at least one slot of vegetables, plus more vegetables and at most one slot of meat, fish or egg. Seawater is too salty. Each ingredient brings its own nutrient group.
 # {0} Cooking.PotMinTemperature:0
@@ -2830,6 +2848,8 @@ Kompost
 	Compost
 kompostieren
 	compost
+Kompott
+	Compote
 Kopf
 	Head
 # {0} Facings.Name(Facings.Of(id))
@@ -2856,6 +2876,8 @@ Kraftquelle: Ein Tier im Halfter läuft im Kreis und dreht die Welle (Kuh {0} Kr
 # {0} Mechanics.SteamEnginePower
 Kraftquelle: {0}, solange Feuer brennt und Wasser da ist (daneben oder über Rohre von einer Pumpe)
 	Shaft power source: {0} as long as the fire burns and there is water (next to it or through pipes from a pump)
+Krapp
+	Madder
 Krause, dunkelrote Büschel auf Stein und Kies im flachen, kühlen Meer. Düngt den Acker mit Kalium.
 	Curly, dark red tufts on stone and gravel in shallow, cool seas. Fertilizes farmland with potassium.
 Krebs
@@ -2879,6 +2901,8 @@ Krug mit Gegorenem
 	Jug of fermented drink
 Krug mit Saft
 	Jug of juice
+kräftigem Kaffee
+	strong coffee
 Kräuterbraten
 	Herb roast
 Kräuterbutter
@@ -3056,6 +3080,8 @@ Lauf
 	Barrel
 Laufrohling
 	Barrel blank
+Lauge
+	Lye
 Lavendelhonig
 	Lavender honey
 lead
@@ -3344,6 +3370,8 @@ Matte aus Schilfhalmen, dicht an dicht verflochten. Liegt auf dem Boden, man lä
 	Mat of reed stalks, tightly woven. It lies on the floor and you walk over it; several join into one large mat
 mattock
 	=
+Maulbeeren
+	mulberries
 Meer
 	Sea
 Meeren
@@ -3359,6 +3387,8 @@ Meißel
 	Chisel
 meißel
 	chisel
+Melasse
+	Molasses
 messer
 	knife
 Messing
@@ -3390,6 +3420,8 @@ Milch (Liter)
 # {0} Dairy.CurdHours:0, {1} Dairy.CurdLiters, {2} Dairy.QuarkPerBatch
 Milch ins Fass gießen und ein Stück Eingelegtes hineinlegen: nach {0} Spielstunden geben {1} l {2} Quark
 	Pour milk into the barrel and put in a piece of pickled food: after {0} game hours, {1} l give {2} curd
+mildem Kaffee
+	mild coffee
 # {0} tool.Name, {1} tool.Tool!.Tier
 Mindestens {0} (Stufe {1})
 	At least {0:a} (tier {1})
@@ -3615,12 +3647,12 @@ nur an einer Seite verbunden
 # {0} ShroomFarm.SteamSeconds:0
 Nur auf dem Dampfherd: je Sack {0} Sekunden im Dampf.
 	Only on the steam stove: {0} seconds in the steam per bag.
-Nur ein Eimer Honig.
-	Only one bucket of honey.
 Nur ein Eimer Wasser.
 	Only one bucket of water.
 Nur ein Feld Butter.
 	Only one slot of butter.
+Nur ein Feld Honig oder Zucker.
+	Only one slot of honey or sugar.
 Nur ein Feld Kräuter.
 	Only one slot of herbs.
 Nur eine Sorte
@@ -4432,6 +4464,8 @@ Sehr selten beim Auswaschen von Sand oder Kies in der Waschpfanne (0,4 %); {0} g
 	Very rare when panning sand or gravel with the panning dish (0.4%); {0} make one gold ingot in the crucible
 sehr stark
 	very strong
+Seifenmasse
+	Soap mass
 Seil
 	Rope
 # {0} eff * 100:0
@@ -5188,6 +5222,8 @@ Wadenpolster
 	Shin pads
 Waffenlampe
 	Weapon light
+Waid
+	Woad
 Walnusssetzling
 	Walnut sapling
 walzbar
@@ -5218,6 +5254,8 @@ Wasser (Liter)
 # {0} Larder.LitersPerSalt
 Wasser ins Fass gießen und je {0} l ein Salz ins Feld „Salz“ legen. Es muss für die ganze Flüssigkeit reichen; dann wird sie sofort zu Lake.
 	Pour water into the barrel and put one salt per {0} l into the “Salt” slot. There must be enough for all of the liquid; then it turns into brine immediately.
+Wau
+	Weld
 weben
 	weave
 # {0} LeadMelts:0, {1} BallsPerMold
@@ -5243,8 +5281,14 @@ Welle {0}–{1}
 Welle: hinten oder seitlich{0}
 	Shaft: at the back or side{0}
 # {0} LinkNote(world, pos, id)
+Welle: hinten{0}
+	Shaft: at the back{0}
+# {0} LinkNote(world, pos, id)
 Welle: links oder rechts{0}
 	Shaft: left or right{0}
+# {0} LinkNote(world, pos, id)
+Welle: links{0}
+	Shaft: left{0}
 # {0} PowerNet.DirName(PowerNet.FacingDir(Content.SpanIds.ShaftFac…
 Welle: {0}
 	Shaft: {0}
@@ -5546,16 +5590,28 @@ zu {0} % geschmolzen
 # {0} with
 Zuchtsack mit {0}
 	Grow bag with {0}
-Zum Honig fehlt Obst.
-	The honey still needs fruit.
+Zucker
+	Sugar
+Zuckerkuchen
+	Sugar cake
+Zuckerrübe
+	Sugar beet
+Zuckerrüben
+	Sugar beets
+Zuckersirup
+	Sugar syrup
+Zum Kaffee gehören nur Kaffeepulver und Wasser.
+	Only ground coffee and water belong in coffee.
 Zum Leim gehören nur Rohfell und Wasser.
 	Glue takes only raw hide and water.
 Zum Meißeln und Zerkleinern; zum Schmieden braucht es einen Hammer aus Metall
 	For chiseling and breaking things up; forging takes a metal hammer
-Zum Obst fehlt ein Eimer Honig für Marmelade.
-	The fruit still needs a bucket of honey to make jam.
+Zum Obst fehlt Honig oder Zucker für Marmelade.
+	The fruit still needs honey or sugar to make jam.
 Zum Pechleim gehören nur Harz und Holzkohle.
 	Pitch glue takes only resin and charcoal.
+Zum Süßen fehlt Obst.
+	The sweetener still needs fruit.
 Zum Wasser fehlt Gemüse für Suppe oder Heilkräuter für Tee.
 	The water still needs vegetables for soup or healing herbs for tea.
 # {0} ItemRegistry.FistDamage + p.Effect.Stab:0.#

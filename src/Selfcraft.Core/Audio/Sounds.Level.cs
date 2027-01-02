@@ -151,6 +151,9 @@ public static partial class Sounds
         (-30, [LoopSparks, BallRoll]),
         (-34, [LoopFountain, ChimeBamboo, ChimeMetal]),
         (-36, [ChimeShell]),
+        (-30, [JarClip, CanTear]), // Einmachgläser und Dosen
+        (-29, [JarPop]),
+        (-26, [CanSeam]),
         (-28, [RockChip, TapDull, TapFaint]),
         (-26, [TapRing, TapSing]),
         (-33, [RockBounce]),

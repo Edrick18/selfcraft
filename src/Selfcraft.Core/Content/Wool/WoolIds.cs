@@ -41,7 +41,7 @@ public static class WoolIds
 
     public static bool IsItem(ushort id) => id is >= FirstItem and < EndItem;
 
-    public static bool IsColoured(ushort id) => id is >= RawWool and <= Felt or Blanket;
+    public static bool IsColoured(ushort id) => id is >= RawWool and <= Felt or Blanket || DyeingIds.IsSilk(id);
 
     // ---------------- Geräte ----------------
 

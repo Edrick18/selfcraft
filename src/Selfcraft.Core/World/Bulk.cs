@@ -43,6 +43,7 @@ public static class Bulk
         new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
         new("Kamera, Dunkelkammertisch und Druckerpressen", Content.StudioIds.IsWorks, id => One(Fit(id))), // Paket Writing
         new("Spinnrad, Webstühle und Textilmaschinen", Content.Wool.WoolIds.Is, id => One(Fit(id))), // Paket Wool
+        new("Töpferscheiben, Glashütte, Ton- und Glasware", Content.KilnIds.Is, id => One(Fit(id))), // Paket Kiln
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
         new("Kristalle", BlockIds.IsCrystal, id => One(Fit(id))),
@@ -59,8 +60,11 @@ public static class Bulk
         new("Hängeschränke, Waschbecken, Toiletten, Standuhren, Ventilatoren und Stehlampen", Content.HousePack.IsBulky, id => One(Fit(id))), // Paket House
         new("Garten: Möbel, Hecken, Brunnen, Rankgitter (Paket Garden)", id => Content.GardenIds.HasBody(id) && !Content.GardenIds.IsPergola(id) && !Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))),
         new("Lagerbock des Konverters und Kokille", id => Content.SteelIds.IsStand(id) || Content.SteelIds.IsMold(id), id => One(Fit(id))) { Solid = true }, // Paket Steel
+        new("Färbekessel, Waidküpe, Raupengestell, Seidenhaspel und Seifenform", id => Content.DyeingIds.IsWork(id) && !Content.DyeingIds.IsLine(id), id => One(Fit(id))), // Paket Dyeing
         new("Brunnenbecken", Content.LeisureIds.IsBasin, _ => [.. Enumerable.Range(0, 64).Select(Content.LeisureRules.PoolBody)]), // Paket Leisure: Boden und Rand, darin watet man
         new("Springbrunnen, Glasbecken, Schneemann, Eisfiguren, Feuerwerk, Sonnenuhr und Vogelbad", Content.LeisureRules.HasBody, id => One(Content.LeisureRules.Body(id))),
+        new("Rösttrommel, Kaffeemaschine, Gärkiste, Kupferkessel, Zuckerhutform und Essigtopf", Content.PantryRules.HasBody, id => One(Fit(id))), // Paket Pantry
+        new("Einkochkessel, Druckkessel, Falzmaschine und Dosenlaterne", Content.PreserveIds.Is, id => One(Fit(id))), // Paket Preserves
         new("Pergola und Sonnenschirm", id => Content.GardenIds.IsPergola(id) || Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))), // nur Pfosten und Balken; Sparren, Laub und Tuch ragen darüber hinaus
         new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
@@ -77,6 +81,7 @@ public static class Bulk
         new("Tierfallen", Content.Riding.Traps.Is, id => One(Fit(id))), // wie Korb- und Kistenfalle der Vorlage
         new("Sprengkörper", id => Content.Blasting.Bombs.Of(id) is not null, id => One(Fit(id))),
         new("Obstbaumholz", id => Content.Orchard.FruitTrees.IsWood(id) && Content.Orchard.FruitTrees.FormOf(id) <= Content.Orchard.FruitForm.AlongZ, id => One(Fit(id))),
+        new("Kakaostamm", Content.PantryIds.IsCocoaTrunk, id => One(Fit(id))), // Paket Pantry
         new("Wegweiser", Content.WritingIds.IsSignpost, id => One(BoxOf(id))),
         new("Steinsargdeckel", id => id == Content.OreIds.StoneCoffinLid, id => One(BoxOf(id))),
         new("Leitern", Ladders.Is, id => One(BoxOf(id))), // Vintage Story: 3 dick an der Wand, oben darauf steht man, klettern geht davor (Ladders)
@@ -101,6 +106,7 @@ public static class Bulk
             or Content.FloraIds.PapyrusCutInWater || Content.FloraIds.IsCroton(id) || Content.FloraIds.IsWildVine(id), null, Growth),
         new("Muscheln, Schädel und Gerippe (Paket Flora)", id => Content.FloraIds.IsShell(id) || Content.FloraIds.FacingBase(id) is Content.FloraIds.CowSkull or Content.FloraIds.Ribcage, null, Loose),
         new("Obstlaub, Stecklinge und Edelreiser", Content.Orchard.FruitTrees.Is, null, "Laub und junges Holz streift man"),
+        new("Kaffeestrauch, Zuckerrohr, Kakaosetzling und Zuckerrübe", id => Content.PantryIds.IsPlant(id) && id != Content.PantryIds.CocoaLeaves && !Content.PantryIds.IsCocoaTrunk(id) || Content.PantryIds.IsBeet(id), null, Growth), // Paket Pantry
         new("Flechten und Teichbinse (Gruppe Natur)", id => Nature.IsLichen(id) || Nature.IsTule(id) || id == BlockIds.TuleRoot, null, Growth),
         new("Kräuter und ihre Bündel (Gruppe Wiese)", id => Content.Herbs.Is(id) || Meadow.IsBundle(id), null, Growth),
         new("Tote Korallen und trockene Kadaver (Gruppe Natur)", id => Nature.IsDead(id) || Nature.IsCarcass(id), null, Loose),
@@ -146,8 +152,10 @@ public static class Bulk
         new("Jalousien, Dachrinnen und Fallrohre", id => Content.GardenIds.IsBlind(id) || Content.GardenIds.IsGutter(id) || Content.GardenIds.IsDownpipe(id), null, OnWall), // Paket Garden
         new("Thermometer", Content.VariantIds.IsThermometer, null, OnWall), // Content/Variants
         new("Wetterfahne", Content.VariantIds.IsVane, null, "dünne Stange und Blech"),
+        new("Wäscheleinen", Content.DyeingIds.IsLine, null, "dünne Pfosten und ein Seil"), // Paket Dyeing
         new("Feuerrad und Windspiel", id => Content.LeisureIds.IsWheel(id) || Content.LeisureIds.IsChime(id), null, OnWall), // Paket Leisure
         new("Raketen, Böller und Zündschnur", id => Content.LeisureIds.IsRocket(id) || id == Content.LeisureIds.Banger || Content.LeisureIds.IsCord(id), null, Loose),
+        new("Wasserkessel, Röstpfanne, Kannen und flache Formen", id => Content.PantryIds.IsGear(id) && !Content.PantryRules.HasBody(id), null, Loose), // Paket Pantry
         new("Schrotthaufen und Spielbrett", id => Content.FurnishIds.IsScrap(id) || Content.FurnishIds.IsGomoku(id), null, Loose),
         new("Bilderrahmen und angeheftete Blätter", Content.StudioIds.IsWall, null, OnWall), // Paket Writing
         new("Banner und Tapeten", id => Content.TimberworkPack.IsBanner(id) || Content.TimberworkPack.IsCover(id), null, "Tuch an dünner Stange und eine Schicht auf der Wand"), // Paket Timberwork
@@ -232,7 +240,7 @@ public static class Bulk
     public static bool InWay(ushort id) => Has(id) && Forms[id]!.Boxes[0].Any(b => b.Y1 > Physics.PlayerBody.StepHeight * 16);
 
     /// <summary>Sucht sich dieses Ding beim Setzen selbst Boden, Wand oder Decke? Ob es dort aufhält, steht erst danach fest.</summary>
-    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item) || Content.HouseIds.Is(item) || Content.GardenIds.PlacesItself(item) || Content.LeisureIds.PlacesItself(item);
+    public static bool FindsPlace(ushort item) => Lamps.Is(item) || Clays.Base(item) == BlockIds.OilLamp || ElectricLamps.Is(item) || Ladders.Is(item) || Content.HomeIds.PlacesItself(item) || Content.HouseIds.Is(item) || Content.GardenIds.PlacesItself(item) || Content.LeisureIds.PlacesItself(item) || Content.PantryIds.IsGear(item) || Content.DyeingIds.PlacesItself(item);
 
     /// <summary>Oberkante des Körpers in der Mitte dieses Blocks, 0 ohne Körper; die Leiter steht nur am Rand.</summary>
     public static double TopAt(IBlockAccess world, BlockPos p) =>

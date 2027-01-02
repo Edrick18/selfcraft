@@ -4,9 +4,9 @@ Wunsch: In jeder Epoche soll es von allem mehrere Ausführungen geben (Bögen, B
 unterscheiden: Platz, Haltbarkeit, Tempo, Bedienung, nicht nur Farbe. Dieses Blatt zeigt den Bestand, die Lücken in der Reihenfolge
 ihres Nutzens und was bewusst offen bleibt.
 
-Gezählt ist aus dem Code (Rezepte, Werkbänke, Öfen und die Epochen in den Tabellen), Stand 0.45. Eine Epoche heißt hier: ab da lässt
+Gezählt ist aus dem Code (Rezepte, Werkbänke, Öfen und die Epochen in den Tabellen), Stand 0.46. Eine Epoche heißt hier: ab da lässt
 sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt das Metall. Farben, Holz- und Steinsorten zählen nicht als Ausführung.
-**Fett** ist, was mit 0.44 und 0.45 dazukam. „–“ heißt: nichts Eigenes, das Ältere gilt weiter. Ein Werkzeug, das in einer Epoche keinen Sinn hätte, ist keine Lücke.
+**Fett** ist, was mit 0.44 bis 0.46 dazukam. „–“ heißt: nichts Eigenes, das Ältere gilt weiter. Ein Werkzeug, das in einer Epoche keinen Sinn hätte, ist keine Lücke.
 
 ## Bestand
 
@@ -46,7 +46,7 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Kleidung | Fell, Leinen, Wolle, Bauern-, Hirten- und Frostjägerkleidung | Kaufmann, Reise | Edle Kleider, Schmied | Seemann, Narr | – | Jeans, Latzhose, T-Shirt, Stiefel, Arbeitshandschuhe | Pullover, Regen-, Arbeits- und Daunenjacke, Anzug und mehr | – |
 | Betten | Strohbett, Federbett | Gurtbett, Kastenbett | Bronzeliege, Wandbett | Truhenbett, Himmelbett | Klappbett, Stockbett | Etagenbett, Stahlrohrbett | Heizdeckenbett, Massagebett | Verstellbett, Schlafkapsel |
 | Schlafsäcke, Hängematten | Strohsack, Fell- und Daunenschlafsack | Leinensack, Ledersack | Reisebündel, Pelzsack | Soldatensack, Biwaksack | Seil- und Leinenhängematte | Wachstuchsack, Wattesack | Luftmatratze | Biwakzelt |
-| Licht | Fackel, Kerze, Öllampe | Kerzenhalter, Kupferlampe | Wandleuchter, Bronzeleuchter | Eisenlaterne, Radleuchter | Spiegellampe, Uhrwerklampe | Grubenlampe, Gaslaterne | Glüh-, Hänge-, Steh-, Hof-, Tisch- und Bogenlampe, Leuchtröhre, Lichterketten, Laternenmast | Strahler, Weg-, Straßen- und Fassadenleuchte, Stirnlampe |
+| Licht | Fackel, Kerze, Öllampe | Kerzenhalter, Kupferlampe | Wandleuchter, Bronzeleuchter | Eisenlaterne, Radleuchter | Spiegellampe, Uhrwerklampe | Grubenlampe, Gaslaterne, **Dosenlaterne** | Glüh-, Hänge-, Steh-, Hof-, Tisch- und Bogenlampe, Leuchtröhre, Lichterketten, Laternenmast | Strahler, Weg-, Straßen- und Fassadenleuchte, Stirnlampe |
 
 ### Haus und Küche
 
@@ -54,8 +54,13 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 |---|---|---|---|---|---|---|---|---|
 | Kochstellen | Feuerstelle, Lehmbackofen | Lehmherd | Zweilochherd, **Kohlebecken** (ein Topf) | Gemauerter Herd, Grill | Herd mit Bratenwender | Dampfherd | Elektroherd | Induktionsherd |
 | Kochgeschirr | Kochtopf, Steintopf, Schüssel aus Ton | **Kupfertopf** | – | **Gusseisentopf** | – | – | – | **Schnellkochtopf** |
+| Töpfern | von Hand in der Welt | – | **Bronzene Töpferscheibe** | **Eiserne Töpferscheibe** | **Töpferscheibe mit Riemen** | – | **Töpferscheibe mit Motor** | – |
+| Glas | – | – | – | Tiegel auf dem Feuer und Gussform, **Glasmacherpfeife** mit Holzform | – | **eiserne Blasform** | – | – |
+| Vasen, Trinkgefäße | Blumentopf, Krug und Becher aus Ton | – | **Vasen, Henkelamphore, Weinkrug, Teller** von der Scheibe | **Flasche, Trinkglas, Krug, Vase, Kugel, Einmachglas** aus Glas, auch farbig | – | – | – | – |
+| Kaffee | Kochtopf | Wasserkessel, Filterkanne | – | Röstpfanne | Rösttrommel | Espressokocher | – | Kaffeemaschine |
+| Süßes, Essig | Gärkiste, Essigtopf, Zuckerhutform | Kupferkessel | – | Tafelform, Pralinenform | – | – | – | – |
 | Heizen | Feuerstelle, Rennofen-Kamin | – | **Kohlebecken** | Gemauerter Herd, offene Kamine | – | Heizkörper | **Heizlüfter** | Klimagerät |
-| Kühlen, Vorrat | Trocknen, Einsalzen, Vorratsgefäß, Eistruhe | – | Räuchergestell, **Amphore** | Eisschrank | – | – | Kühlschrank | Gefriertruhe |
+| Kühlen, Vorrat | Trocknen, Einsalzen, Vorratsgefäß, Eistruhe | **Einmachglas mit Kork und Wachs**, **Einkochkessel** | Räuchergestell, **Amphore** | Eisschrank | – | **Bügelglas mit Gummiring**, **Konservendose**, **Druckkessel**, **Falzmaschine** | Kühlschrank | Gefriertruhe |
 | Lagern | Kiste, Vorratsgefäß, Fass, Handkorb | Truhe, Große Truhe, Beschriftete Truhe | Kleine Schatztruhe, **Amphore** | **Beschlagene Truhe**, Lagerkontor, Annahme- und Ausgabetruhe | **Schubladenschrank** | **Stahlschrank**, Lagerhaus | Funkbrett | Laufwerk, Edelstahltank |
 | Schränke, Regale | Regal, Steckregal, Werkzeugwand, Vitrine, Bücherregal | Schrank, Schränkchen, Schranktüren | Kommode, Nachttisch, Garderobe | Schreibtisch | **Schubladenschrank** | **Stahlschrank** | – | Spülschrank, Spiegelschrank |
 | Sitzen | Baumstumpf- und Dreibeinhocker, Stuhl, Sitzkissen, Steinbank | Gartenbank, Gartenstuhl, Sofa | **Scherenstuhl** | Bank | **Schaukelstuhl** | Ledersessel, Stahlrohrstuhl, Drehstuhl | **Barhocker** | **Sitzsack** |
@@ -73,7 +78,10 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Landwirtschaft | Hacke | – | Hakenpflug | – | Sä- und Mähmaschine, Dreschmaschine, Butterfass | Feldwinde | – | Beregner, Ernte-Portal, Feldschiene, Pflanzerde |
 | Gießen | Gießkanne aus Ton | **Kupferkanne** | – | – | – | **Blechkanne** | – | **Drucksprüher**, Beregner |
 | Mühlen, Antrieb | Handmühle | – | – | – | Wasserräder, Windrotoren, Göpel, Pochwerk, Zahnräder | Dampfmaschine | Dynamo, Dampfgenerator, Elektromotor | Solarzelle |
-| Fahren, Ziehen | Floß, Segelboot, Sattel | Ruderboot, Gleitschirm | Karren, Lastkahn | Lore, Fischkutter | Aufzug | Dampfboot, Elektroboot, Grubenlok, Seilbahn | Schlauchboot | Tragflügelboot, Luftkissenboot |
+| Fahren, Ziehen | Floß, Segelboot, Sattel | Ruderboot, Gleitschirm, **Fallschirm** | Karren, Lastkahn | Lore, Fischkutter | Aufzug | Dampfboot, Elektroboot, Grubenlok, Seilbahn | Schlauchboot | Tragflügelboot, Luftkissenboot |
+| Färben | Färbebad aus dem Fass | **Färbekessel** mit sieben Färbepflanzen und Alaun, **Waidküpe**, **Wäscheleine** | – | – | – | – | – | – |
+| Stoffe | Leinen, Fell | **Seide** (Raupengestell, Haspel), Wolle | – | – | Spinn- und Webmaschinen | – | – | Kunststoffe |
+| Waschen | Wasser | **Seife** aus Lauge und Fett, drei Düfte | – | – | – | – | – | Waschmaschine, Dusche |
 | Musik, Spiel | Gomoku, Windspiel, Knochenflöte (ruft Reittiere) | – | – | – | – | – | – | Radio, Kofferradio |
 
 ## Was die neuen Ausführungen unterscheidet
@@ -97,10 +105,16 @@ Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`, die Fens
 | Haspelrute | Eisen | mehr Schnur und Kraft als die Ringrute, keine Bremse |
 | Elektrorute | Strom | holt am schnellsten ein |
 | Karbonrute | Moderne | wirft am weitesten, holt schneller ein als die Rollenrute |
+| Einmachglas mit Kork und Wachs | Kupfer | eingekocht hält Obst, Gemüse, Fleisch oder ein Gericht ein Jahr; ab und zu sitzt ein Korken undicht |
+| Bügelglas mit Gummiring | Industrie | drei Jahre, immer dicht, der Inhalt ist zu sehen |
+| Konservendose | Industrie | acht Jahre, stapelbar; die Falzmaschine macht Mengen; leer wird sie Blech, Becher oder Laterne |
+| Druckkessel | Industrie | kocht in zwei Fünfteln der Zeit ein, fasst 16 Dosen |
 | Amphore | Bronze | 8 Fächer, alles Essen verdirbt darin um 40 % langsamer |
 | Beschlagene Truhe | Eisen | 24 Fächer, brennt nicht |
 | Schubladenschrank | Mechanik | 30 Fächer auf einem Block, brennt |
 | Stahlschrank | Industrie | 36 Fächer auf einem Block (so viel wie eine große Truhe), brennt nicht |
+| Töpferscheiben | Bronze, Eisen, Mechanik, Strom | runde Gefäße in der halben Zeit und weniger; jede spätere dreht schneller und verzeiht eine unruhige Hand eher; Riemen an die Welle, Motor ans Netz |
+| Glasmacherpfeife | Eisen | bläst frei oder in eine Form; eine Holzform brennt manchmal durch, die eiserne nie |
 | Kohlebecken | Bronze | heizt ein Zimmer und trägt einen Topf, raucht |
 | Heizlüfter | Strom | heizt ohne Rauch, regelt sich selbst, zieht 120 W |
 | Scherenstuhl, Schaukelstuhl, Barhocker, Sitzsack | Bronze, Mechanik, Strom, Moderne | frei drehen; wippen; hoch sitzen; am schnellsten erholen |
@@ -111,6 +125,11 @@ Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`, die Fens
 | Kastenfenster, Dachfenster, Oberlicht | Industrie | halten wärmer als einfaches Glas, gehen auf und zu; die beiden letzten sitzen im Dach |
 | Isolierglasfenster | Moderne | hält am wärmsten, lässt sich kippen |
 | Schwengelpumpe | Industrie | 120 l im Rohr, 24 l je Stunde, ein Block groß |
+| Färbekessel | Kupfer | färbt am Feuer Ton um Ton tiefer; Stärke des Suds, Alaun und die Zahl der Gänge bestimmen die Farbe |
+| Waidküpe | Kupfer | braucht kein Feuer, gärt einen Tag; das Blau kommt erst an der Luft und wird mit jedem Tauchen tiefer |
+| Wäscheleine | Kupfer | trocknet vier Stücke, bei Wind und Wärme schneller, bei Regen nicht |
+| Fallschirm | Kupfer | sinkt mit 3,2 Blöcken je Sekunde, trägt kaum weiter; der Gleitschirm fliegt weit und braucht Übung |
+| Seife | Kupfer | 24 Wäschen; frisch gewaschen zehrt man 12 Stunden lang etwas weniger und heilt schneller |
 | Thermometer | Mechanik | zeigt und nennt die Luft im Raum |
 | Wetterfahne | Eisen | zeigt Windrichtung und Himmelsrichtungen |
 | Drahtzaun | Industrie | 2 Eisenbarren je 64 Blöcke an Draht; hält Vieh und Bären, kleine Tiere, Wölfe und Geschosse kommen hindurch |

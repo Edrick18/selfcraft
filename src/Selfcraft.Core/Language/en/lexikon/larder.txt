@@ -71,8 +71,6 @@ Fisch (Tage)
 	Fish (days)
 Das brauchst du
 	What you need
-roh
-	Raw
 getrocknet
 	Dried
 # {0} NameOf(BlockIds.DryRack)

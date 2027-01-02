@@ -119,6 +119,8 @@ public static partial class Larder
         .. Bowyer.DryJobs, // Bogenbau: geschnitzte Stäbe und geleimte Arme
         .. MeadowItems.DryJobs, // Wiese: Kräuterbündel und Pemmikan
         new(ItemIds.Jelly, Content.LateIds.DriedJelly, Content.LateItems.JellyDryHours),
+        .. Content.PantryRules.DryJobs, // Paket Pantry: Kaffee und Kakao
+        .. Enumerable.Range(0, Content.DyeingIds.Scents).Select(s => new DryJob((ushort)(Content.DyeingIds.FreshSoap + s), (ushort)(Content.DyeingIds.Soap + s), Content.SoapWorks.RipeHours)), // Seife reift
     ];
 
     private static readonly Dictionary<ushort, DryJob> DryJobOf = DryJobs.ToDictionary(j => j.Raw);

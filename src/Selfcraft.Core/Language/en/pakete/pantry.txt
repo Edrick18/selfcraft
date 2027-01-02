@@ -1,0 +1,868 @@
+abtropfen
+	drain
+Alle drei Tassen sind voll.
+	All three cups are full.
+alter Kaffeesatz im Sieb
+	old coffee grounds in the strainer
+Am Topf bleibt die Essigmutter. Sie macht den nächsten Essig doppelt so schnell.
+	The mother of vinegar stays in the crock. It makes the next vinegar twice as fast.
+Auch Gegorenes, das in Fass oder Eimer zu alt wird, schlägt in Essig um.
+	Fermented drinks that get too old in a barrel or bucket turn into vinegar as well.
+Auf dem Trockengestell trocknen, in Pfanne oder Trommel rösten und zu Kakaomasse mahlen.
+	Dry them on the drying rack, roast them in the pan or drum and grind them into cocoa mass.
+# {0} R.HotMinutes
+Auf Feuerstelle oder Herd stellen und Wasser eingießen. Umschalt + Rechtsklick nimmt ihn samt Wasser in die Hand, er bleibt etwa {0} Spielminuten heiß.
+	Put it on a campfire or stove and pour in water. Shift + right-click takes it into your hand with the water, it stays hot for about {0} game minutes.
+# {0} R.PanRoom
+Auf Feuerstelle oder Herd stellen, bis zu {0} Bohnen einfüllen und rechtzeitig herausnehmen.
+	Put it on a campfire or stove, add up to {0} beans and take them out in time.
+Auf Feuerstelle oder Herd stellen. Kocht Zuckersaft ein, schmilzt Bonbonmasse und rührt Schokolade.
+	Put it on a campfire or stove. It boils down sugar juice, melts candy and is used to stir chocolate.
+aufbrechen und einfüllen
+	crack open and fill in
+aufgießen
+	pour hot water
+Aus dem Espressokocher. Macht am muntersten, wärmt aber wenig.
+	From the moka pot. Wakes you up the most but hardly warms you.
+Aus dem Zuckerhut gemahlen. Ersetzt Honig in Marmelade, Brei, Kompott, Kuchen und Eis.
+	Ground from the sugar loaf. Replaces honey in jam, porridge, compote, cake and ice cream.
+# {0} R.CanePerPress, {1} R.CaneLiters
+Aus Zuckerrohr oder Zuckerrüben gepresst. {0} Stück geben {1} Liter. Im Kupferkessel einkochen.
+	Pressed from sugar cane or sugar beets. {0} pieces give {1} liters. Boil it down in the copper cauldron.
+# {0} PantryRules.SapPerBatch, {1} PantryRules.SyrupPerBatch
+Aus {0} Litern Saft werden {1} Liter Sirup.
+	{0} liters of juice become {1} liters of syrup.
+ausklopfen
+	knock out
+ausschalten
+	switch off
+Becher
+	cups
+Becher füllen
+	fill cup
+Becher|Weniger müde um|Wärmt um
+	Cup|Less tired by|Warms by
+Bereit für die Mühle. Sie macht Kakaomasse daraus.
+	Ready for the mill, which turns them into cocoa mass.
+# {0} R.BrewCups
+Bis zu {0} Kaffeepulver in den Filter geben und mit dem heißen Wasserkessel aufgießen. Einschenken mit leerem Becher.
+	Put up to {0} ground coffee into the filter and pour on hot water from the kettle. Serve with an empty cup.
+# {0} R.CrockLiters, {1} R.VinegarWarm:0, {2} R.VinegarHours:0
+Bis zu {0} Liter in den Essigtopf gießen. Bei {1} °C dauert es {2} Spielstunden, in der Kälte länger.
+	Pour up to {0} liters into the vinegar crock. At {1} °C it takes {2} game hours, longer in the cold.
+Bleibt nach dem Brühen im Sieb.
+	Stays in the strainer after brewing.
+Bleibt nach dem Brühen im Sieb. Ein milder Dünger für den Acker.
+	Stays in the strainer after brewing. A mild fertilizer for the field.
+Bohnen einfüllen
+	add beans
+Bohnen herausnehmen
+	take out beans
+Bonbons bekommen keine Füllung.
+	Candy does not get a filling.
+Bonbons gießt man in die Pralinenform.
+	Candy is poured into the praline mold.
+# {0} R.SugarPerCandy
+Bonbons: im Kupferkessel {0} Zucker je Form schmelzen, dazu Butter, Kräuter oder Obst, in die Pralinenform gießen und erkalten lassen.
+	Candy: melt {0} sugar per mold in the copper cauldron, add butter, herbs or fruit, pour it into the praline mold and let it cool.
+# {0} R.BrewerWatts
+Braucht {0} W. Wasser und Kaffeepulver einfüllen und mit leerer Hand einschalten. Ist sie fertig, schaltet sie sich ab.
+	Needs {0} W. Add water and ground coffee and switch it on with an empty hand. It switches itself off when it is done.
+Braune Kaffeebohnen
+	Brown coffee beans
+Brennende Rösttrommel
+	Lit roasting drum
+Brennstoff nachlegen
+	add fuel
+Brühen
+	Brewing
+brühen
+	brew
+Brühen: ein Pulver und ein Liter Wasser je Becher.
+	Brewing: one ground coffee and one liter of water per cup.
+brüht
+	brewing
+Da ist schon Milch darin.
+	There is milk in it already.
+Darin ist kein Kaffee.
+	There is no coffee in it.
+Darin ist schon anderer Kaffee.
+	There is a different coffee in it already.
+Darin steht schon etwas anderes.
+	There is something else in it already.
+Das gehört nicht dazu.
+	That does not belong in there.
+Das ist nichts zum Trinken.
+	That is nothing to drink.
+Das Kaffeegeschirr mit den drei Tassen lässt sich aus Kanne, Espressokocher oder Becher füllen. Mit leerer Hand trinkst du daraus.
+	The coffee set with its three cups can be filled from a jug, a moka pot or a cup. Drink from it with an empty hand.
+Das lässt sich nicht schöpfen.
+	That cannot be ladled.
+Das Sieb ist voll.
+	The strainer is full.
+Das Wasser ist nicht mehr heiß genug.
+	The water is no longer hot enough.
+Das wächst nur auf Erde.
+	That only grows on soil.
+Davon passt nicht mehr hinein.
+	No more of that fits in.
+Dazu passt keine Milch.
+	Milk does not go with that.
+Der Brennstoff ist noch nicht an.
+	The fuel is not lit yet.
+Der Eimer ist voll.
+	The bucket is full.
+Der Essigtopf ist leer.
+	The vinegar crock is empty.
+Der Essigtopf ist voll.
+	The vinegar crock is full.
+Der Filter steht schon voll Wasser.
+	The filter is already full of water.
+Der Kupferkessel ist leer.
+	The copper cauldron is empty.
+Der Kupferkessel ist voll.
+	The copper cauldron is full.
+Der Wasserkessel ist leer.
+	The kettle is empty.
+Der Wasserkessel ist voll.
+	The kettle is full.
+Der Zuckerhut ist trocken
+	The sugar loaf is dry
+Der Zuckerhut tropft noch ab
+	The sugar loaf is still draining
+Die Gärkiste ist voll.
+	The fermenting box is full.
+Die Kanne ist leer.
+	The jug is empty.
+Die Kurbel halten und drehen.
+	Hold the crank and turn.
+Die Pfanne ist voll.
+	The pan is full.
+Die Schokolade ist schon zu fest.
+	The chocolate is already too firm.
+# {0} R.BarsPerPortion, {1} R.PralinesPerPortion
+Die Tafelform gibt {0} Tafeln, die Pralinenform {1} Pralinen. Nüsse, Obst oder Karamellbonbons drückst du ein, solange die Schokolade weich ist.
+	The bar mold gives {0} bars, the praline mold {1} pralines. Press in nuts, fruit or caramels while the chocolate is soft.
+Die Tassen sind leer.
+	The cups are empty.
+Die Tassen sind leer. Mit Kaffeekanne, Espressokocher oder einem vollen Becher einschenken.
+	The cups are empty. Fill them from the coffee jug, the moka pot or a full cup.
+Die Trommel ist voll.
+	The drum is full.
+Die Zutaten sind schon abgemessen.
+	The ingredients are already measured out.
+drehen: halten
+	turn: hold
+Du kratzt den verbrannten Zucker heraus.
+	You scrape out the burnt sugar.
+Du wendest die Bohnen. Mit Luft geht es schneller.
+	You turn the beans. With air it goes faster.
+dunkel geröstet
+	dark roasted
+# {0} R.PanRoast[i]:0, {1} R.PanRoast[i + 1]:0, {2} R.DrumRoast[i]:0, {3} R.DrumRoast[i + 1]:0
+dunkel|{0} bis {1} s|{2} bis {3} s
+	dark|{0} to {1} s|{2} to {3} s
+Dunkle Kaffeebohnen
+	Dark coffee beans
+Dunkles Kaffeepulver
+	Dark ground coffee
+Dünger: etwas Stickstoff und Kalium
+	Fertilizer: some nitrogen and potassium
+Eimer mit Essig
+	Bucket of vinegar
+Eimer mit Melasse
+	Bucket of molasses
+Eimer mit Zuckersaft
+	Bucket of sugar juice
+Eimer mit Zuckersirup
+	Bucket of sugar syrup
+ein Karamellbonbon eindrücken
+	press in a caramel
+Ein Liter heißes Wasser aus dem Wasserkessel je Becher. Ebenso in der Kaffeemaschine.
+	One liter of hot water from the kettle per cup. The coffee maker works the same way.
+Ein Liter Milch reicht für die ganze Kanne. Den alten Kaffeesatz klopfst du mit leerer Hand aus, er düngt den Acker.
+	One liter of milk is enough for the whole jug. Knock out the old coffee grounds with an empty hand, they fertilize the field.
+Ein Tonkegel über einem Untersatz. Die Melasse tropft ab, der Zuckerhut bleibt stehen.
+	A clay cone over a tray. The molasses drips off, the sugar loaf remains.
+einem Kraut
+	an herb
+einkochen
+	boil down
+# {0} R.SapPerBatch, {1} R.SyrupPerBatch
+Einkochen: im Kupferkessel auf dem Feuer. Aus {0} Litern Saft werden {1} Liter Sirup, daraus Zuckermasse. Bleibt sie auf dem Feuer, verbrennt sie.
+	Boiling down: in the copper cauldron on the fire. {0} liters of juice become {1} liters of syrup, and that becomes sugar mass. Left on the fire, it burns.
+Einlegen: Salz oder Essig
+	Pickling: salt or vinegar
+einschalten
+	switch on
+einschenken
+	pour
+Er ist noch nicht durch.
+	It has not run through yet.
+Erdnuss oder Walnuss eindrücken
+	press in a peanut or walnut
+Ergebnis|Zutaten
+	Result|Ingredients
+Erst ausschenken.
+	Pour it out first.
+Erst brühen, dann die Milch.
+	Brew first, then add the milk.
+Erst das Geröstete herausnehmen.
+	Take out the roasted beans first.
+Erst Kaffeepulver in den Filter geben.
+	Put ground coffee into the filter first.
+Erst muss der Kupferkessel leer sein.
+	The copper cauldron has to be empty first.
+# {0} PantryRules.SugarPerCandy
+Erst Zucker hinein, {0} je Form.
+	Sugar goes in first, {0} per mold.
+es fehlt Zucker
+	sugar is missing
+Espresso
+	=
+Espressokocher
+	Moka pot
+# {0} R.MokaCups
+Espressokocher: Wasser und Pulver hinein, auf das Feuer stellen. Er macht {0} Becher.
+	Moka pot: put in water and ground coffee and set it on the fire. It makes {0} cups.
+Essig
+	Vinegar
+Essig (Liter)
+	Vinegar (liters)
+Essigtopf
+	Vinegar crock
+# {0} R.PickleHours:0, {1} R.VinegarKeepsHours / 24:0
+Essig|Essig im Fass, {0} Spielstunden|{1} Tage
+	Vinegar|Vinegar in the barrel, {0} game hours|{1} days
+# {0} R.DrumRoom
+Fasst {0} Bohnen. Brennstoff in die Wanne legen, anzünden und mit gehaltener Taste drehen. Ohne Drehen röstet nichts, es brennt aber auch nichts an.
+	Holds {0} beans. Put fuel into the trough, light it and turn the drum by holding the button. Nothing roasts without turning, but nothing burns either.
+# {0} R.BoxPods
+Fasst {0} Kakaofrüchte. Ab und zu mit leerer Hand wenden, dann gärt es schneller.
+	Holds {0} cocoa pods. Turn them with an empty hand now and then, and they ferment faster.
+# {0} R.CrockLiters
+Fasst {0} Liter. Ein offener Topf, damit Luft an den Wein kommt. Ein Rest Essig darin beschleunigt den nächsten Ansatz.
+	Holds {0} liters. An open crock that lets air reach the wine. A little vinegar left in it speeds up the next batch.
+Feldfrucht für gemäßigte Gegenden, wächst dort auch wild. Die Presse macht Zuckersaft daraus.
+	A crop for temperate regions that also grows wild there. The press turns it into sugar juice.
+Filterkanne
+	Filter jug
+Filterkanne: Pulver in den Filter, mit dem heißen Wasserkessel in der Hand aufgießen. Sie lässt sich mit Umschalt + Rechtsklick an den Tisch tragen.
+	Filter jug: put ground coffee into the filter and pour on water with the hot kettle in your hand. Shift + right-click picks it up so you can carry it to the table.
+# {0} MoldSorts[c.Stuff == CauldronStuff.Dark ? 0 : 1], {1} Of(c.Amount, "Form", "Formen")
+Flüssige {0} für {1}
+	Liquid {0} for {1}
+Form
+	Mold
+Form ausgießen
+	fill the mold
+# {0} R.LoafHours:0
+Formen: die Zuckermasse in die Zuckerhutform gießen. Nach {0} Spielstunden ist der Hut trocken, unten steht Melasse.
+	Molding: pour the sugar mass into the sugar loaf mold. After {0} game hours the loaf is dry and there is molasses below.
+Frisch gebrüht. Macht für eine Weile wach und wärmt den Körper.
+	Freshly brewed. Keeps you awake for a while and warms the body.
+Frucht
+	pod
+Frucht abnehmen
+	take the pod
+Fruchtbonbons
+	Fruit candy
+Fruchtpraline
+	Fruit praline
+Früchte
+	pods
+# {0} R.FermentHours:0
+Früchte in der Gärkiste, {0} Spielstunden lang. Dabei entsteht der Geschmack. Danach auf dem Trockengestell trocknen.
+	Pods kept in the fermenting box for {0} game hours. This is where the flavor comes from. Then dry the beans on the drying rack.
+# {0} R.FermentHours:0
+Früchte in die Gärkiste legen. Nach {0} Spielstunden sind die Bohnen braun. Ist es Zeit zum Wenden, hilft ein Rechtsklick mit leerer Hand.
+	Put the pods into the fermenting box. After {0} game hours the beans are brown. When it is time to turn them, right-click with an empty hand.
+Füllung eindrücken
+	press in filling
+für Bonbons fehlt Butter, Obst oder ein Kraut
+	candy still needs butter, fruit or an herb
+# {0} PantryRules.BarsPerPortion
+Für eine Form braucht es {0} davon.
+	One mold takes {0} of them.
+Für Kaffee im Kochtopf, in Filterkanne, Espressokocher und Kaffeemaschine
+	For coffee in the cooking pot, filter jug, moka pot and coffee maker
+Für kandierte Früchte im Fass, zum Süßen im Kochtopf und für Zuckerhüte
+	For candied fruit in the barrel, for sweetening in the cooking pot and for sugar loaves
+Für Pralinen und Bonbons. Solange die Schokolade noch weich ist, kommt die Füllung hinein.
+	For pralines and candy. The filling goes in while the chocolate is still soft.
+für Vollmilch fehlt Milch
+	milk chocolate still needs milk
+# {0} k.Sugar, {1} need
+Für {0} Zucker braucht es {1} davon.
+	{0} sugar takes {1} of them.
+Gefüllte Pralinenform
+	Filled praline mold
+Gefüllte Tafelform
+	Filled bar mold
+Gefüllte Zuckerhutform
+	Filled sugar loaf mold
+Gemahlene Kakaobohnen. Im Kupferkessel mit Zucker und Milch wird Schokolade daraus.
+	Ground cocoa beans. With sugar and milk in the copper cauldron they become chocolate.
+# {0} R.PickleHours:0, {1} R.PicklesPerLiter
+Gemüse {0} Spielstunden im Essigfass, je Liter {1}. Hält viel länger als in Salzlake.
+	Vegetables kept in a barrel of vinegar for {0} game hours, {1} per liter. Keeps much longer than in brine.
+Geröstete Kakaobohnen
+	Roasted cocoa beans
+Geschmolzene Vollmilchschokolade
+	Melted milk chocolate
+Geschmolzene Zartbitterschokolade
+	Melted dark chocolate
+Geschnittenes Rohr treibt aus der Stoppel neu aus. Schneide es mit leerer Hand, dann bleibt die Wurzel stehen.
+	Cut cane grows back from the stubble. Cut it with an empty hand so the root stays.
+Gewaschene Bohnen auf dem Trockengestell. Roh schmecken sie nicht, erst das Rösten macht Kaffee daraus.
+	Washed beans from the drying rack. They taste of nothing when raw, only roasting makes coffee out of them.
+Gewaschene Kaffeebohnen
+	Washed coffee beans
+grüne Kirschen
+	green cherries
+grüne Schoten
+	green pods
+Gärkiste
+	Fermenting box
+Halm stecken
+	plant a stalk
+# {0} MoldSorts[c.Stuff - CauldronStuff.Caramel + 2], {1} Of(c.Amount, "Form", "Formen")
+Heiße Masse für {0}, {1}
+	Hot mass for {0}, {1}
+hell geröstet
+	light roasted
+Helle Kaffeebohnen
+	Light coffee beans
+Helles Kaffeepulver
+	Light ground coffee
+# {0} R.PanRoast[i]:0, {1} R.PanRoast[i + 1]:0, {2} R.DrumRoast[i]:0, {3} R.DrumRoast[i + 1]:0
+hell|{0} bis {1} s|{2} bis {3} s
+	light|{0} to {1} s|{2} to {3} s
+# {0} PantryPlants.NameOf(plant), {1} PantryPlants.GrowsFrom(plant):0
+Hier ist es gerade zu kalt: {0} wächst erst ab {1} °C.
+	It is too cold here right now: {0} only grows from {1} °C.
+Hier steht es nicht fest.
+	It does not stand firmly here.
+Im Kupferkessel
+	In the copper cauldron
+Im Kupferkessel auf dem Feuer mit Zucker verrühren: leere Hand, Rechtsklick halten.
+	Stir it with sugar in the copper cauldron on the fire: empty hand, hold right-click.
+Im Kupferkessel eingekochter Zuckersaft. Süßt wie Honig, kandiert Obst im Fass und wird weitergekocht zu Zucker.
+	Sugar juice boiled down in the copper cauldron. Sweetens like honey, candies fruit in the barrel and boils down further to sugar.
+# {0} R.MeltsFrom:0
+Im Kupferkessel gerührt, in die Form gegossen und gekühlt. Über {0} °C schmilzt sie.
+	Stirred in the copper cauldron, poured into the mold and cooled. It melts above {0} °C.
+Im Kupferkessel gerührt. Macht satt und wärmt am besten.
+	Stirred in the copper cauldron. Fills you up and warms you best.
+Im Sieb steckt noch alter Kaffeesatz. Mit leerer Hand ausklopfen.
+	There are still old coffee grounds in the strainer. Knock them out with an empty hand.
+Im Untersatz steht noch keine Melasse.
+	There is no molasses in the tray yet.
+In der Wanne unter der Trommel liegt kein Brennstoff.
+	There is no fuel in the trough under the drum.
+# {0} R.SetBelow:0, {1} R.SetHours:0
+In die Hand nehmen und am Kupferkessel ausgießen. Unter {0} °C wird die Schokolade darin in {1} Spielstunden fest, auch im Keller oder Kühlschrank.
+	Hold it and fill it at the copper cauldron. Below {0} °C the chocolate in it sets within {1} game hours, in the cellar or fridge as well.
+In Handmühle oder Mühle gemahlen. Eines je Becher, im Kochtopf, in Filterkanne, Espressokocher oder Kaffeemaschine.
+	Ground in the hand mill or mill. One per cup, in the cooking pot, filter jug, moka pot or coffee maker.
+In Röstpfanne oder Rösttrommel geröstet. Je länger, desto dunkler und kräftiger. Zum Brühen in der Mühle mahlen.
+	Roasted in the roasting pan or roasting drum. The longer, the darker and stronger. Grind them in the mill for brewing.
+Je Becher eine Kakaomasse und ein Liter Milch, auf zwei Becher ein Zucker.
+	One cocoa mass and one liter of milk per cup, one sugar for every two cups.
+# {0} PantryRules.MassPerPortion
+je Form {0} Kakaomasse
+	{0} cocoa mass per mold
+# {0} PantryRules.SugarPerCandy
+je Form {0} Zucker
+	{0} sugar per mold
+# {0} PantryRules.MolassesPerLoaf
+Je Zuckerhut {0} Liter im Untersatz. Mit dem Eimer abgießen.
+	{0} liters in the tray per sugar loaf. Pour it off with the bucket.
+Jede Röstung geht. Ein Liter Wasser je Becher, auf Feuer oder Herd.
+	Any roast will do. One liter of water per cup, on a fire or stove.
+Junges Zuckerrohr
+	Young sugar cane
+Kaffee
+	Coffee
+Kaffee macht für eine Weile wach und wärmt. Von der Kirsche bis zum Becher sind es sechs Schritte.
+	Coffee keeps you awake for a while and warms you. It takes six steps from the cherry to the cup.
+Kaffee mit einem Schuss Milch, in der Kanne oder im Becher gemischt.
+	Coffee with a dash of milk, mixed in the jug or in the cup.
+Kaffeebohne
+	coffee bean
+Kaffeebohnen
+	coffee beans
+Kaffeekeimling
+	Coffee seedling
+Kaffeekirschen
+	Coffee cherries
+# {0} R.WashHours:0, {1} R.PerLiter
+Kaffeekirschen {0} Spielstunden ins Wasserfass legen, je Liter {1}. Danach auf dem Trockengestell trocknen.
+	Put coffee cherries into a barrel of water for {0} game hours, {1} per liter. Then dry them on the drying rack.
+Kaffeemaschine
+	Coffee maker
+Kaffeemaschine (an)
+	Coffee maker (on)
+Kaffeemaschine: am Stromnetz, mit leerer Hand einschalten.
+	Coffee maker: on the power grid, switch it on with an empty hand.
+Kaffeepulver
+	Ground coffee
+Kaffeepulver einfüllen
+	add ground coffee
+Kaffeesatz
+	Coffee grounds
+Kaffeesatz ausklopfen
+	knock out coffee grounds
+Kaffeestrauch
+	Coffee bush
+Kaffeestrauch (reif)
+	Coffee bush (ripe)
+Kakao und Schokolade
+	Cocoa and chocolate
+Kakaobaum
+	Cocoa tree
+Kakaobaum (reif)
+	Cocoa tree (ripe)
+Kakaobohne
+	cocoa bean
+Kakaobohnen
+	Cocoa beans
+Kakaobäume tragen ihre Früchte am Stamm. Sie stehen im heißen Regenwald oder in einem hohen Gewächshaus.
+	Cocoa trees bear their pods on the trunk. They stand in the hot rainforest or in a tall greenhouse.
+Kakaofrucht
+	Cocoa pod
+Kakaokeimling
+	Cocoa seedling
+Kakaolaub
+	Cocoa leaves
+Kakaomasse
+	Cocoa mass
+Kakaosetzling
+	Cocoa sapling
+Kandierte Früchte
+	Candied fruit
+# {0} R.CandyHours:0
+Kandierte Früchte: Obst {0} Spielstunden ins Fass mit Zuckersirup.
+	Candied fruit: put fruit into a barrel of sugar syrup for {0} game hours.
+Karamell
+	caramel
+Karamellbonbons
+	Caramels
+Karamellpraline
+	Caramel praline
+Keimling
+	seedling
+kein Feuer darunter
+	no fire below
+Kirschen pflücken
+	pick cherries
+Kochtopf: Kaffeepulver und einen Eimer Wasser hinein, dann mit dem Becher schöpfen.
+	Cooking pot: put in ground coffee and a bucket of water, then ladle it out with the cup.
+Kohl oder Fenchel mit Möhre, Zwiebel oder Rübe, angemacht mit einem Liter Essig.
+	Cabbage or fennel with carrot, onion or turnip, dressed with one liter of vinegar.
+Kompott: Obst mit Zucker und einem Eimer Wasser kochen.
+	Compote: cook fruit with sugar and a bucket of water.
+Kräftiger Kaffee
+	Strong coffee
+Kräuterbonbons
+	Herb candy
+Kupferkessel
+	Copper cauldron
+Leer bis auf die Essigmutter
+	Empty except for the mother of vinegar
+# {0} coal
+Leer.{0}
+	Empty.{0}
+# {0} R.SugarPerLoaf
+Mahlen: Ein Zuckerhut gibt {0} Zucker.
+	Grinding: one sugar loaf gives {0} sugar.
+Mahlen: in Handmühle oder Mühle.
+	Grinding: in the hand mill or mill.
+Mehr Milch braucht es dafür nicht.
+	It does not need more milk.
+Mehr Wasser passt nicht hinein.
+	No more water fits in.
+Melasse (Liter)
+	Molasses (liters)
+Melasse abgießen
+	pour off molasses
+Milch zugeben
+	add milk
+Milchkaffee
+	Coffee with milk
+Milder Kaffee
+	Mild coffee
+# {0} R.SetBelow:0
+Mit der leeren Form in der Hand ausgießen und unter {0} °C stehen lassen. Keller und Kühlschrank gehen immer.
+	Pour it out with the empty mold in your hand and let it stand below {0} °C. Cellar and fridge always work.
+Mit einem Zucker auf dem Feuer rühren, in die Tafelform gießen und kühl stellen.
+	Stir with one sugar on the fire, pour into the bar mold and keep cool.
+Mit einem Zucker und einem Liter Milch rühren, in die Tafelform gießen und kühl stellen.
+	Stir with one sugar and one liter of milk, pour into the bar mold and keep cool.
+Mit Meerwasser schmeckt kein Kaffee.
+	No coffee tastes good made with seawater.
+# {0} part
+Mit {0} schmelzen und in die Pralinenform gießen.
+	Melt it with {0} and pour it into the praline mold.
+mittel geröstet
+	medium roasted
+# {0} R.PanRoast[i]:0, {1} R.PanRoast[i + 1]:0, {2} R.DrumRoast[i]:0, {3} R.DrumRoast[i + 1]:0
+mittel|{0} bis {1} s|{2} bis {3} s
+	medium|{0} to {1} s|{2} to {3} s
+Naschwerk
+	Sweets
+noch grün
+	still green
+noch roh
+	still raw
+Nuss
+	nut
+Nusspraline
+	Nut praline
+Nüsse, Obst und Karamell kommen erst in die Form
+	nuts, fruit and caramel only go into the mold
+Nüsse, Obst und Karamell kommen erst in die Form.
+	Nuts, fruit and caramel only go into the mold.
+Obst eindrücken
+	press in fruit
+# {0} R.CandyHours:0, {1} R.PerLiter
+Obst {0} Spielstunden im Fass mit Zuckersirup, je Liter {1}. Hält ein halbes Jahr.
+	Fruit kept in a barrel of sugar syrup for {0} game hours, {1} per liter. Keeps for half a year.
+Ohne Brennstoff.
+	No fuel.
+ohne Füllung
+	without a filling
+# {0} until[i], {1} until[i + 1], {2} slow[i], {3} slow[i + 1]
+Pfanne: nach {0} bis {1} Sekunden auf dem Feuer. Trommel: nach {2} bis {3} Sekunden drehen.
+	Pan: after {0} to {1} seconds on the fire. Drum: after {2} to {3} seconds of turning.
+Pflücken: Kaffeesträucher stehen wild, wo es das ganze Jahr warm und feucht ist. Im Gewächshaus wachsen sie überall.
+	Picking: coffee bushes grow wild where it is warm and humid all year. In a greenhouse they grow anywhere.
+Pralinenform
+	Praline mold
+# {0} R.CanePerPress, {1} R.CaneLiters
+Pressen: {0} Stück geben {1} Liter Zuckersaft.
+	Pressing: {0} pieces give {1} liters of sugar juice.
+reife Kirschen
+	ripe cherries
+reife Schoten
+	ripe pods
+Rohkaffee
+	Green coffee beans
+Rohr schneiden
+	cut cane
+Rostflecken an Wänden und Böden: mit dem Essigeimer in der Hand abwischen, das kostet einen Liter je Fleck.
+	Rust stains on walls and floors: wipe them off with the bucket of vinegar in your hand. Each stain takes one liter.
+Rösten
+	Roasting
+Rösten: in der Pfanne auf dem Feuer oder in der Trommel. Die Farbe zeigt den Röstgrad.
+	Roasting: in the pan on the fire or in the drum. The color shows the degree of roasting.
+Röstgrad|Pfanne|Rösttrommel
+	Roast|Pan|Roasting drum
+Röstpfanne
+	Roasting pan
+Rösttrommel
+	Roasting drum
+rühren
+	stir
+rühren: halten
+	stir: hold
+Rührkuchen: Zucker in die Schüssel geben.
+	Batter cake: add sugar to the bowl.
+Salat
+	Salad
+Salat: Kohl oder Fenchel mit Wurzelgemüse in der Schüssel, angemacht mit einem Liter Essig.
+	Salad: cabbage or fennel with root vegetables in a bowl, dressed with one liter of vinegar.
+# {0} Farming.Perish(ItemIds.PickledVegetables).FreshHours / 24:0
+Salzlake|Wasser und Salz im Fass|{0} Tage
+	Brine|Water and salt in the barrel|{0} days
+samt Inhalt nehmen
+	take with contents
+Schokolade kommt in die Tafel- oder Pralinenform.
+	Chocolate goes into the bar mold or praline mold.
+Schokopraline
+	Chocolate praline
+Schoss
+	shoot
+Setzling
+	sapling
+Sie sind schon gefüllt.
+	They are already filled.
+Sonst noch
+	Also
+Speiseeis mit Obst geht auch mit Zucker.
+	Fruit ice cream can be made with sugar, too.
+Statt Honig
+	Instead of honey
+Steht Gegorenes offen an der Luft, wird es sauer. Das geht mit Wein, Bier und Met, nicht mit Gebranntem.
+	Fermented drinks turn sour when left open to the air. This works with wine, beer and mead, not with spirits.
+Stoppel, treibt neu aus
+	stubble, growing back
+säuern
+	sour
+Süßt Marmelade, Brei, Kompott, Rührkuchen und Eis
+	Sweetens jam, porridge, compote, batter cake and ice cream
+Tafelform
+	Bar mold
+Tasse
+	cup
+Tassen
+	cups
+trinken
+	drink
+Trinkschokolade
+	Hot chocolate
+Trinkschokolade, zwei Becher|2 Kakaomasse, 1 Zucker, 2 l Milch
+	Hot chocolate, two cups|2 cocoa mass, 1 sugar, 2 l milk
+# {0} R.DryHours:0
+Trocknen: auf dem Trockengestell, {0} Spielstunden bei gutem Wetter.
+	Drying: on the drying rack, {0} game hours in good weather.
+Tropft aus dem Zuckerhut in den Untersatz. Süßt Eintopf, Brei und Kompott.
+	Drips from the sugar loaf into the tray. Sweetens stew, porridge and compote.
+tropft durch
+	dripping through
+verbrannt
+	burnt
+Verbrannte Bohnen
+	Burnt beans
+Verbrannter Zucker, auskratzen
+	Burnt sugar, scrape it out
+# {0} R.PanRoast[3]:0, {1} R.DrumRoast[3]:0
+verbrannt|ab {0} s|ab {1} s
+	burnt|from {0} s|from {1} s
+Vergorene Bohnen vom Trockengestell. In Pfanne oder Trommel rösten.
+	Fermented beans from the drying rack. Roast them in the pan or drum.
+Vergorene Kakaobohnen
+	Fermented cocoa beans
+# {0} R.MassPerPortion
+Vollmilch, eine Form|{0} Kakaomasse, 1 Zucker, 1 l Milch
+	Milk chocolate, one mold|{0} cocoa mass, 1 sugar, 1 l milk
+Vollmilchschokolade
+	Milk chocolate
+Von wilden oder selbst gezogenen Zuckerrüben. Auf dem Acker säen.
+	From wild or homegrown sugar beets. Sow them on farmland.
+Was darin ist, gärt schon. Neue Früchte erst danach.
+	What is inside is already fermenting. Add new pods afterwards.
+Was er bewirkt
+	What it does
+# {0} R.PerLiter, {1} R.WashHours:0
+Waschen: {0} Kirschen je Liter Wasser ins Fass, {1} Spielstunden.
+	Washing: {0} cherries per liter of water in the barrel, {1} game hours.
+Wasser ausgießen
+	pour out water
+# {0} R.MokaCups
+Wasser und bis zu {0} Kaffeepulver hinein, dann auf Feuerstelle oder Herd stellen.
+	Put in water and up to {0} ground coffee, then set it on a campfire or stove.
+Wasserkessel
+	Kettle
+Weg|Braucht|Hält frisch
+	Method|Needs|Keeps fresh
+Wein, Bier oder Met im offenen Essigtopf. Auch was im Fass zu alt wird, schlägt in Essig um.
+	Wine, beer or mead in the open vinegar crock. Whatever gets too old in the barrel turns into vinegar, too.
+wenden oder herausnehmen
+	turn or take out
+# {0} with
+Wie Tafeln, aber in der Pralinenform: {0}.
+	Like bars, but in the praline mold: {0}.
+Wilde Kaffeesträucher wachsen in warmen, feuchten Gegenden zwischen 20 und 32 °C im Jahresmittel. Rechtsklick auf reife Kirschen pflückt sie, auf Erde gesetzt werden sie zum Strauch. Er wächst ab 12 °C, sonst im Gewächshaus.
+	Wild coffee bushes grow in warm, humid regions with a yearly average of 20 to 32 °C. Right-click ripe cherries to pick them, planted on soil they become a bush. It grows from 12 °C, otherwise in a greenhouse.
+Wilde Kakaobäume stehen im Regenwald ab 26 °C. Rechtsklick auf reife Schoten am Stamm nimmt sie ab. Auf Erde gesetzt wächst ein neuer Baum, er braucht 18 °C und vier Blöcke Platz nach oben.
+	Wild cocoa trees stand in the rainforest from 26 °C. Right-click ripe pods on the trunk to take them. Planted on soil, a new tree grows. It needs 18 °C and four blocks of space above.
+Wächst im Regenwald oder im Gewächshaus.
+	Grows in the rainforest or in a greenhouse.
+Wächst in gemäßigten Gegenden und auf dem Acker.
+	Grows in temperate regions and on farmland.
+Wächst in heißen, offenen Gegenden oder im Gewächshaus.
+	Grows in hot, open regions or in a greenhouse.
+Wächst in warmen, feuchten Gegenden oder im Gewächshaus.
+	Grows in warm, humid regions or in a greenhouse.
+# {0} R.MassPerPortion
+Zartbitter, eine Form|{0} Kakaomasse, 1 Zucker
+	Dark chocolate, one mold|{0} cocoa mass, 1 sugar
+Zartbitterschokolade
+	Dark chocolate
+Zu lange geröstet. Taugt nur noch als Dünger.
+	Roasted for too long. Only good as fertilizer.
+Zucker mit Butter, Kräutern oder Obst geschmolzen und in der Pralinenform erkaltet.
+	Sugar melted with butter, herbs or fruit and cooled in the praline mold.
+Zucker oder Kakaomasse fehlt
+	sugar or cocoa mass is missing
+Zucker und Süßes
+	Sugar and sweets
+Zucker, Sirup und Melasse süßen im Kochtopf wie Honig, auch für Marmelade.
+	Sugar, syrup and molasses sweeten in the cooking pot like honey, for jam as well.
+Zuckerhut
+	Sugar loaf
+Zuckerhutform
+	Sugar loaf mold
+Zuckerhüte
+	sugar loaves
+# {0} Of(c.Amount, "Zuckerhut", "Zuckerhüte")
+Zuckermasse für {0}
+	Sugar mass for {0}
+# {0} Of(c.Amount, "Zuckerhut", "Zuckerhüte")
+Zuckermasse für {0}, brennt bald an
+	Sugar mass for {0}, about to burn
+Zuckermasse kommt in die Zuckerhutform.
+	Sugar mass goes into the sugar loaf mold.
+# {0} R.LoafHours:0, {1} R.SugarPerLoaf, {2} R.SugarPerLoaf - 2
+Zuckermasse, die {0} Spielstunden in der Form abgetropft ist. Die Mühle macht {1} Zucker daraus, der Hammer {2}.
+	Sugar mass that has drained in the mold for {0} game hours. The mill makes {1} sugar out of it, the hammer {2}.
+Zuckerrohr
+	Sugar cane
+Zuckerrohr (reif)
+	Sugar cane (ripe)
+Zuckerrohr wächst in heißen Gegenden, die Zuckerrübe in gemäßigten. Beide kommen in die Fruchtpresse.
+	Sugar cane grows in hot regions, the sugar beet in temperate ones. Both go into the fruit press.
+Zuckerrohr wächst wild in heißen, offenen, feuchten Gegenden ab 24 °C. Ein Stück Halm in die Erde gesteckt treibt neu aus. Die Presse macht Zuckersaft daraus.
+	Sugar cane grows wild in hot, open, humid regions from 24 °C. A piece of stalk stuck into the soil sprouts again. The press turns it into sugar juice.
+Zuckerrohrschoss
+	Sugar cane shoot
+Zuckerrohrstoppel
+	Sugar cane stubble
+Zuckerrübe (reif)
+	Sugar beet (ripe)
+Zuckerrübensamen
+	Sugar beet seeds
+Zuckersaft
+	Sugar juice
+Zuckersaft (Liter)
+	Sugar juice (liters)
+Zuckersirup (Liter)
+	Sugar syrup (liters)
+Zum Ausgießen ist noch nichts fertig.
+	Nothing is ready to pour yet.
+Zum Einlegen von Gemüse, für Salat und um Rostflecken von Wänden und Böden zu wischen
+	For pickling vegetables, for salad and for wiping rust stains off walls and floors
+Zum Süßen im Kochtopf
+	For sweetening in the cooking pot
+Zutaten herausnehmen
+	take out ingredients
+# {0} f.Pods * PantryRules.BeansPerPod
+{0} Bohnen, fertig vergoren
+	{0} beans, fully fermented
+# {0} b.Powder
+{0} Kaffeepulver im Sieb
+	{0} ground coffee in the strainer
+# {0} b.Powder
+{0} Kaffeepulver im Sieb, kochendes Wasser fehlt
+	{0} ground coffee in the strainer, boiling water is missing
+# {0} b.Powder
+{0} Kaffeepulver im Sieb, Wasser fehlt
+	{0} ground coffee in the strainer, water is missing
+# {0} c.Mass
+{0} Kakaomasse
+	{0} cocoa mass
+# {0} v.Liters
+{0} l Essig
+	{0} l vinegar
+# {0} l.Molasses
+{0} l Melasse im Untersatz
+	{0} l molasses in the tray
+# {0} b.Water
+{0} l Wasser
+	{0} l water
+# {0} b.Water
+{0} l Wasser, das Pulver fehlt
+	{0} l water, ground coffee is missing
+# {0} k.Liters
+{0} l Wasser, kalt
+	{0} l water, cold
+# {0} k.Liters
+{0} l Wasser, kocht
+	{0} l water, boiling
+# {0} k.Liters
+{0} l Wasser, warm
+	{0} l water, warm
+# {0} c.Amount
+{0} l Zuckersaft, kocht ein
+	{0} l sugar juice, boiling down
+# {0} c.Amount, {1} heat
+{0} l Zuckersaft{1}
+	{0} l sugar juice{1}
+# {0} c.Amount
+{0} l Zuckersirup
+	{0} l sugar syrup
+# {0} c.Amount
+{0} l Zuckersirup, kocht weiter zu Zuckermasse
+	{0} l sugar syrup, boiling on to sugar mass
+# {0} v.Liters
+{0} l, riecht noch nach Wein
+	{0} l, still smells of wine
+# {0} v.Liters
+{0} l, riecht schon nach Essig
+	{0} l, already smells of vinegar
+# {0} v.Liters
+{0} l, wird säuerlich
+	{0} l, turning sour
+# {0} PantryRules.SyrupPerBatch, {1} PantryRules.LoafHours:0
+{0} Liter zu Zuckermasse kochen, in die Zuckerhutform gießen und {1} Spielstunden abtropfen lassen.
+	Boil {0} liters into sugar mass, pour it into the sugar loaf mold and let it drain for {1} game hours.
+# {0} PantryRules.VinegarHours:0, {1} PantryRules.VinegarWarm:0
+{0} Spielstunden bei {1} °C. Mit Essigmutter doppelt so schnell.
+	{0} game hours at {1} °C. Twice as fast with mother of vinegar.
+# {0} PantryRules.FermentHours:0, {1} PantryRules.FermentCold:0
+{0} Spielstunden über {1} °C. Wenden beschleunigt es.
+	{0} game hours above {1} °C. Turning speeds it up.
+# {0} Of(c.Amount, "Becher", "Becher")
+{0} Trinkschokolade
+	{0} of hot chocolate
+# {0} Of(full, "Tasse", "Tassen"), {1} string.Join(", ", CupsIn(x).Where(c => c > 0).Select(c => Pa…
+{0} voll: {1}
+	{0} full: {1}
+# {0} c.Sugar
+{0} Zucker
+	{0} sugar
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, das Fruchtfleisch zerfließt
+	{0}, the pulp is running
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, das Fruchtfleisch zerfließt; Zeit zum Wenden
+	{0}, the pulp is running; time to turn
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, fast fertig
+	{0}, almost done
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, fast fertig; Zeit zum Wenden
+	{0}, almost done; time to turn
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, frisch aufgebrochen
+	{0}, freshly cracked open
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, frisch aufgebrochen; Zeit zum Wenden
+	{0}, freshly cracked open; time to turn
+# {0} MoldSorts[m.Sort], {1} Fillings[m.Filling]
+{0}, gefüllt mit {1}
+	{0}, filled with {1}
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, warm, die Bohnen werden braun
+	{0}, warm, the beans are turning brown
+# {0} Of(f.Pods, "Frucht", "Früchte")
+{0}, warm, die Bohnen werden braun; Zeit zum Wenden
+	{0}, warm, the beans are turning brown; time to turn
+# {0} what
+{0}: fest, lässt sich ausklopfen
+	{0}: firm, can be knocked out
+# {0} what
+{0}: noch flüssig
+	{0}: still liquid
+# {0} what
+{0}: zieht an
+	{0}: setting
+# {0} string.Join(", ", parts)
+{0}; es fehlt ein Feuer darunter
+	{0}; there is no fire below
+# {0} string.Join(", ", parts)
+{0}; rühren: Rechtsklick halten
+	{0}; stir: hold right-click
+# {0} string.Join(", ", parts)
+{0}; schmilzt
+	{0}; melting
+# {0} c.Name, {1} Hours(c.Awake), {2} Warmth(c.Warmth)
+{0}|{1} Stunden|{2} °C
+	{0}|{1} hours|{2} °C
+# {0} R.MeltsFrom:0, {1} R.BarsPerPortion
+Über {0} °C geschmolzen. Je {1} im Kupferkessel geben wieder eine Form voll, oder gleich auslöffeln.
+	Melted above {0} °C. Every {1} in the copper cauldron fill one mold again, or just spoon it up.
+# {0} R.MeltsFrom:0, {1} Warmth(R.MeltSoftHours)
+Über {0} °C wird Schokolade weich und ist nach {1} Spielstunden geschmolzen, in der Truhe wie im Gepäck. Im Keller und im Kühlschrank bleibt sie fest.
+	Above {0} °C chocolate goes soft and has melted after {1} game hours, in a chest as well as in your bags. In the cellar and the fridge it stays firm.

@@ -66,7 +66,8 @@ public static class MealTests
         Assert.True(Problem(S(ItemIds.Berries), S(ItemIds.Berries)).Contains("Honig"), "Obst allein: es fehlt der Honig");
         Assert.True(Problem(S(ItemIds.Berries, 5), S(ItemIds.Berries, 5), Honey(1)).Contains("2 l Honig"), "zu wenig Honig");
         Assert.True(Problem(S(ItemIds.Berries), S(ItemIds.Berries), S(ItemIds.Carrot), Honey()).Contains("nur Obst"), "Möhren gehören nicht hinein");
-        Assert.True(Problem(S(ItemIds.Berries), Honey(), Water()) != "gekocht", "kein Honig in die Suppe");
+        Assert.True(Problem(S(ItemIds.Carrot), Honey(), Water()) != "gekocht", "kein Honig in die Suppe");
+        Assert.Equal(MealKind.Compote, Cook(S(ItemIds.Berries), Honey(), Water()).Meal, "Obst, Honig und Wasser sind Kompott (Paket Pantry)");
         // Vintage Story: Honig obendrauf auf Brei und Fleischeintopf, im Namen genannt und halb so viel wie in der Marmelade
         var sweet = Cook(S(ItemIds.Wheat, 2), S(ItemIds.Wheat, 2), Honey());
         Assert.True(sweet.Meal == MealKind.Porridge, $"Brei mit Honig ({sweet.Problem})");
@@ -108,6 +109,8 @@ public static class MealTests
             "Pökelgeflügel", "Raubtierfleisch", "Raubtierpökelfleisch", "eingelegtem Soja", // Speisen der zweiten Reihe, 97 bis 100
             "Saguarofrüchten", // Paket Flora, 101
             "Kräutern", "Fingerhut", "Butter", // Gruppe Wiese, 102 bis 104
+            "Zucker", "Zuckersirup", "Melasse", "Zuckerrübe", "Essiggemüse", // Paket Pantry, 105 bis 109
+            "Maulbeeren", // Paket Dyeing, 110
         ];
         using var table = ShroomLore.Enter(ShroomLoreTests.AsInTable); // jede Welt mischt die Namen der Pilze, hier zählt der Platz ihrer Art
         var names = Cooking.PantryNames;

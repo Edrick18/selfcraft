@@ -91,6 +91,11 @@ public sealed partial class TerrainGenerator
         (BlockIds.PumpkinFruit0, 0.015, 3, [3], 728, 5, 25, 0.35, 0.75, 0, OldMaxForest),
         // Getränke: wilde Weinreben am Waldrand in mildem Klima, mal mit, mal ohne Trauben (Häufigkeit vorläufig)
         (BlockIds.GrapeVine, 0.1, 4, [0, 1, 1], 729, 6, 24, 0.3, 0.8, 0.1, OldMaxForest),
+        (Content.PantryIds.Beet, 0.035, 5, [2, 4, 5, 5], 730, 4, 18, 0.35, 0.8, 0, OldMaxForest), // Paket Pantry: Zuckerrübe auf gemäßigten Wiesen (vorläufig)
+        // Paket Dyeing: Krapp in der Wärme, Waid bis in kühles Land, Wau auf trockenem Boden (Häufigkeit vorläufig)
+        (Content.DyeingIds.Madder0, 0.035, 7, [2, 3, 3, 4], 730, 9, 26, 0.25, 0.7, 0, OldMaxForest),
+        (Content.DyeingIds.Woad0, 0.045, 9, [1, 2, 3, 4, 4], 731, 0, 19, 0.3, 0.8, 0, OldMaxForest),
+        (Content.DyeingIds.Weld0, 0.04, 8, [2, 3, 4, 4], 732, 4, 27, 0.2, 0.62, 0, OldMaxForest),
     ];
 
     /// <summary>Wald 0–1 wie in Vintage Story aus dem Waldrauschen (−0,5 → 0, 0,5 → 1; Bäume ab 0,15, also ab 0,65; vorläufig).</summary>

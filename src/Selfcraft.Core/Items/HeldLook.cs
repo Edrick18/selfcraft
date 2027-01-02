@@ -11,7 +11,7 @@ public static class HeldLook
 {
     /// <summary>Das Sichtbare als Zahl: bei Waffen und Holz der Teil von <see cref="ItemStack.Extra"/>, bei Metall Glut und Zustand, bei der Imkerei der Zustand. 0: wie aus dem Katalog.</summary>
     public static int Extra(ItemStack s) => s.IsEmpty ? 0 : Clays.Carries(s.Id) ? (int)Clays.HueOf(s) << HueShift | Seen(s) : Content.Wardrobe.DyeOf(s) is not null ? s.Hue << HueShift
-        : Content.Herdbook.BreedMarks.Of(s) is not null ? s.Hue << HueShift : Content.Herdbook.Trophies.Is(s.Id) ? s.Extra : Seen(s);
+        : Content.Herdbook.BreedMarks.Of(s) is not null || Content.TinCups.IsFull(s) ? s.Hue << HueShift : Content.KilnIds.IsPipe(s.Id) || Content.KilnIds.IsTinted(s.Id) ? s.Hue << HueShift | (Content.KilnIds.IsPipe(s.Id) ? Content.Glassworks.Look(s) : 0) : Content.Herdbook.Trophies.Is(s.Id) || Content.PreserveIds.IsFilled(s.Id) ? s.Extra : Seen(s);
 
     /// <summary>Die Farbe von Ton und Leinenkleidern steht in den obersten acht Bits.</summary>
     private const int HueShift = 24;
@@ -20,7 +20,7 @@ public static class HeldLook
         : s.Extra == 0 ? 0 : GunState.Has(s.Id) ? GunState.Look(s) : GunWood.Carries(s.Id) ? s.Extra & GunWood.Bits : 0;
 
     /// <summary>Aus Kennung und Zahl (<see cref="Extra"/>) wieder ein Gegenstand, der so aussieht.</summary>
-    public static ItemStack Stack(ushort id, int look) => id == 0 ? ItemStack.Empty : (Clays.Carries(id) || Content.Wardrobe.Carries(id) || Content.Herdbook.BreedMarks.Carries(id)) && look >> HueShift is > 0 and var hue ? Stack(id, look & (1 << HueShift) - 1) with { Hue = (byte)hue } : Heat.CarriesHeat(id) ? Hardening.Looking(id, (byte)look) : new ItemStack(id, 1, 0, look);
+    public static ItemStack Stack(ushort id, int look) => id == 0 ? ItemStack.Empty : (Clays.Carries(id) || Content.Wardrobe.Carries(id) || Content.Herdbook.BreedMarks.Carries(id) || look == Content.TinCups.Mark << HueShift && Content.TinCups.IsFull(new ItemStack(id, 1) { Hue = Content.TinCups.Mark }) || Content.KilnIds.IsTinted(id)) && look >> HueShift is > 0 and var hue ? Stack(id, look & (1 << HueShift) - 1) with { Hue = (byte)hue } : id == Content.KilnIds.LoadedPipe ? Content.Glassworks.Looking(id, look) : Heat.CarriesHeat(id) ? Hardening.Looking(id, (byte)look) : new ItemStack(id, 1, 0, look);
 
     /// <summary>Derselbe Gegenstand, nur mit dem, was man sieht: gleich Aussehendes ist damit gleich.</summary>
     public static ItemStack Of(ItemStack s) => s.IsEmpty ? ItemStack.Empty : Stack(s.Id, Extra(s));

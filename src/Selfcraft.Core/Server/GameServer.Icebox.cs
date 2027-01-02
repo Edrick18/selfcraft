@@ -174,7 +174,7 @@ public sealed partial class GameServer
 
         static bool Freezes(BlockContainer c)
         {
-            foreach (var s in c.Slots) if (!s.IsEmpty && (IceCream.Is(s.Id) || Melting.Is(s.Id) || s.Id == ItemIds.IceBucket)) return true;
+            foreach (var s in c.Slots) if (!s.IsEmpty && (IceCream.Is(s.Id) || Melting.Is(s.Id) || s.Id == ItemIds.IceBucket || FeelsHeat(s.Id))) return true;
             return false;
         }
 
@@ -189,6 +189,7 @@ public sealed partial class GameServer
         {
             if (s.IsEmpty) return false;
             var before = s;
+            if (FeelsHeat(s.Id)) return FeelHeat(ref s, t, minutes); // Paket Pantry: Schokolade und gegossene Formen
             if (Melting.Is(s.Id))
             {
                 s = Melting.After(s, t, minutes);

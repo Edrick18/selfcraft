@@ -1849,6 +1849,27 @@ Frisches Fleisch hält 2,5 Tage. Trocknen, Räuchern und Pökeln machen es haltb
 - **Pökeln:** Fleisch, Geflügel oder Filet mit Salz ins Fass, nach 20 Tagen hält es 118 Tage, also länger als ein Jahr. Gemüse und Sojabohnen legst du 14 Tage in Lake ein.
 - **Schinken:** Pökelfleisch im Rauch wird zu Räucherschinken und hält 150 Tage.
 
+- **Einmachen:** Im Einkochkessel werden Obst, Gemüse, Fleisch oder fertige Gerichte im Einmachglas haltbar: mit Kork und Wachs ein Jahr, mit Gummiring (Industrie) drei Jahre. Konservendosen halten acht Jahre; die Falzmaschine verschließt sie in Mengen, der Druckkessel kocht schneller ein.
+- **Essig:** Gemüse in Essig hält deutlich länger als in Lake.
+
+## Töpferscheibe und Glasbläserei
+
+- **Töpferscheibe** (Bronze, Eisen, mit Riemen, mit Motor): Runde Gefäße gelingen in der halben Zeit und mit weniger Ton. Vasen, Henkelamphore, Weinkrug und Teller gibt es nur hier.
+- **Glasbläserei** (ab Eisen): Mit der Glasmacherpfeife Glas aus dem Glasmacherofen nehmen, auf der Marmorplatte rollen und frei oder in eine Form blasen. Ist es zu kalt, lässt es sich nicht mehr formen und springt zuletzt. Fertige Stücke kommen in den Kühlofen.
+
+## Färben, Seide und Seife
+
+- **Färbekessel:** färbt über dem Feuer Ton um Ton tiefer. Die Stärke des Suds, Alaun und die Zahl der Gänge bestimmen die Farbe. Krapp, Waid und Wau baust du auf dem Feld an.
+- **Waidküpe:** braucht kein Feuer, gärt einen Tag. Das Blau kommt erst an der Luft und wird mit jedem Tauchen tiefer. Nasses trocknet auf der Wäscheleine.
+- **Seide:** von den Raupen im Raupengestell, abgehaspelt zu Garn. Daraus wird auch der Fallschirm.
+- **Seife:** aus Lauge und Fett. Frisch gewaschen zehrst du 12 Stunden lang etwas weniger und heilst schneller.
+
+## Kaffee, Schokolade und Zucker
+
+- **Kaffee:** Bohnen rösten, mahlen und aufbrühen, erst im Kochtopf, später mit Filterkanne, Espressokocher oder Kaffeemaschine. Er vertreibt Müdigkeit und wärmt etwas.
+- **Schokolade:** Kakao gärt in der Gärkiste, wird geröstet und gemahlen und kommt in die Tafel- oder Pralinenform.
+- **Zucker:** wird im Kupferkessel eingekocht und in der Zuckerhutform fest.
+
 ## Torf
 
 Dunkle, faserige Erde aus alten Pflanzen, ein früher Brennstoff ohne Axt und Spitzhacke (im Lexikon unter „Torfstück“; Werte nach Vintage Story, das Übrige vorläufig).

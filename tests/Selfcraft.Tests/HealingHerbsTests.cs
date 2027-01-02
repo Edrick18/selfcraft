@@ -356,8 +356,8 @@ public static class HealingHerbsTests
         foreach (ushort id in new[] { ItemIds.HerbTea, ItemIds.HerbTeaPot })
             Assert.True(ItemCatalog.Listed.Any(d => d.Id == id) && ItemCatalog.Source(id).Length > 0 && ItemCatalog.Source(id).Contains("Kochtopf"), $"{ItemRegistry.Get(id).Name}: Fundort nennt den Kochtopf");
         Assert.True(ItemCatalog.OtherUses(ItemIds.HerbYarrow).Contains("Heilkräutertee") && ItemCatalog.OtherUses(ItemIds.HerbLavender).Contains("Kräuterumschlag"), "Kräuter nennen ihre Verwendung");
-        // die bisherigen Eintöpfe behalten ihre eigenen Wege (sechs Töpfe und sechs Schüsseln)
-        Assert.Equal(6, ItemCatalog.Processes().Count(p => p.Input == ItemIds.CookingPot && p.Station == ContainerKind.Campfire && p.Output != ItemIds.HerbTeaPot), "sechs Mahlzeiten");
+        // die bisherigen Eintöpfe behalten ihre eigenen Wege (je Gericht ein Topf und eine Schüssel)
+        Assert.Equal(7, ItemCatalog.Processes().Count(p => p.Input == ItemIds.CookingPot && p.Station == ContainerKind.Campfire && p.Output != ItemIds.HerbTeaPot), "sieben Mahlzeiten, seit dem Zucker auch Kompott");
     }
 
     [Test]

@@ -47,7 +47,7 @@ public static class Heat
     /// <summary>Trägt der Gegenstand eine Temperatur?</summary>
     public static bool CarriesHeat(ushort id) =>
         Metals.IngotMetal(id) is not null || id == ItemIds.CrucibleMolten || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id)
-        || RollingItems.IsRolled(id) || Hardening.HoldsHeat(id) || id == Content.SteelIds.FullLadle;
+        || RollingItems.IsRolled(id) || Hardening.HoldsHeat(id) || id == Content.SteelIds.FullLadle || id == Content.KilnIds.LoadedPipe;
 
     /// <summary>Was auf den Amboss kommt.</summary>
     public static bool ForgeStock(ushort id) => Metals.IngotMetal(id) is not null || id is ItemIds.Bloom or ItemIds.BlisterSteel || Forging.IsPiece(id);
@@ -88,7 +88,7 @@ public static class Heat
         double t = Of(s);
         if (t <= Ambient + 0.5) return false;
         double next = ForgeStock(s.Id) ? CoolStock(t, dt)
-            : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : s.Id == Content.SteelIds.FullLadle ? Content.Ladle.CoolTau : IngotTau);
+            : Approach(t, Ambient, dt, s.Id == ItemIds.CrucibleMolten ? CrucibleTau : RollingItems.IsRolled(s.Id) ? RolledTau : s.Id == Content.SteelIds.FullLadle ? Content.Ladle.CoolTau : s.Id == Content.KilnIds.LoadedPipe ? Content.Glassworks.CoolTau : IngotTau);
         // Gespeichert wird in ganzen Grad: mindestens ein Grad je Schritt, damit es nicht kurz über der Umgebung hängen bleibt.
         if (t - next < 1) next = System.Math.Max(Ambient, t - 1);
         var cooled = Hardening.Soak(With(s, next), heating: false);

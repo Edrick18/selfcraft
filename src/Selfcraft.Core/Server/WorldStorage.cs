@@ -61,6 +61,7 @@ public sealed class PlayerData
     public float? BodyTemperature { get; set; }
     public float? Drunk { get; set; }
     public float? Refreshed { get; set; } // Speiseeis
+    public float? Washed { get; set; } // mit Seife
     public float? Wetness { get; set; }
     public double? WetDay { get; set; }
     public float? RegenPool { get; set; }
@@ -155,7 +156,7 @@ public sealed class PlayerData
         {
             Layout = 1,
             X = pos.X, Y = pos.Y, Z = pos.Z, Yaw = yaw, Pitch = pitch, Selected = inv.Selected,
-            Health = vitals.Health, Satiety = vitals.Satiety, Nutrients = (float[])vitals.Nutrients.Clone(), BodyTemperature = vitals.BodyTemperature, Drunk = vitals.Drunk, Refreshed = vitals.Refreshed, RegenPool = vitals.RegenPool, RegenSeconds = vitals.RegenSeconds,
+            Health = vitals.Health, Satiety = vitals.Satiety, Nutrients = (float[])vitals.Nutrients.Clone(), BodyTemperature = vitals.BodyTemperature, Drunk = vitals.Drunk, Refreshed = vitals.Refreshed, Washed = vitals.Washed > 0 ? vitals.Washed : null, RegenPool = vitals.RegenPool, RegenSeconds = vitals.RegenSeconds,
             PoisonPool = vitals.PoisonPool, PoisonSeconds = vitals.PoisonSeconds, Wetness = vitals.Wetness, WetDay = vitals.WetDay,
         };
         for (int i = 0; i < inv.Size; i++)
@@ -203,6 +204,7 @@ public sealed class PlayerData
         if (BodyTemperature is { } bt) vitals.BodyTemperature = System.Math.Clamp(bt, Vitals.MinBodyTemperature, Vitals.MaxBodyTemperature);
         if (Drunk is { } d) vitals.Drunk = System.Math.Clamp(d, 0, 1);
         if (Wetness is { } wet && WetDay is { } day) (vitals.Wetness, vitals.WetDay) = (System.Math.Clamp(wet, 0, 1), day);
+        if (Washed is { } clean) vitals.Washed = System.Math.Clamp(clean, 0, (float)Selfcraft.Core.Content.SoapWorks.FreshHours);
         if (Refreshed is { } cool) vitals.Refreshed = System.Math.Clamp(cool, 0, (float)IceCream.RefreshSeconds);
         if (RegenPool is { } rp && RegenSeconds is { } rs && rp > 0 && rs > 0) { vitals.RegenPool = System.Math.Clamp(rp, 0, Healing.PoolCap); vitals.RegenSeconds = System.Math.Clamp(rs, 0, 600); }
         if (PoisonPool is { } pp && PoisonSeconds is { } ps) vitals.ApplyPoison(pp, System.Math.Min(ps, 60));

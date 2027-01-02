@@ -8,7 +8,7 @@ namespace Selfcraft.Core.World;
 /// seines Tons (rot: <see cref="Earth"/>, Feuerton: <see cref="Fire"/>). Hinter den Farben stehen die Töpfe aus Metall (<see cref="Content.Cookware"/>).
 /// Wird als Zahl gespeichert: nur hinten anfügen.
 /// </summary>
-public enum ClayHue : byte { Plain, Earth, Fire, Black, Brown, Cream, Gray, Orange, Red, Tan, CopperPot, IronPot, PressurePot }
+public enum ClayHue : byte { Plain, Earth, Fire, Black, Brown, Cream, Gray, Orange, Red, Tan, CopperPot, IronPot, PressurePot, TinCup }
 
 /// <summary>
 /// Farbige Keramik. Dinge ohne eigenen Block (Schüssel, Topf, Steintopf, Krug, Tiegel, Gießkanne, Gussformen, leere Öllampe, alles Rohe) tragen ihre Farbe in
@@ -91,15 +91,16 @@ public static class Clays
     // ---------------- Fragen an eine Kennung ----------------
 
     /// <summary>Sorte einer Blockkennung: 0 wie bisher (und alles andere), 1–9 eine Farbe (<see cref="ClayHue"/>), ab <see cref="Hues"/> Glasur oder Muster.</summary>
-    public static int Of(ushort id) => (id = Content.SnuffedLamps.Lit(id)) >= First && id < End ? Table[id - First].Style : 0;
+    public static int Of(ushort id) => Content.KilnIds.IsWare(id) ? Content.KilnIds.WareHue(id) : (id = Content.SnuffedLamps.Lit(id)) >= First && id < End ? Table[id - First].Style : 0;
 
     /// <summary>Derselbe Block in der bisherigen Farbe; andere Kennungen bleiben.</summary>
-    public static ushort Base(ushort id) => Of(id) > 0 ? Table[Content.SnuffedLamps.Lit(id) - First].Base : Content.SnuffedLamps.Lit(id);
+    public static ushort Base(ushort id) => Content.KilnIds.IsWare(id) ? Content.KilnIds.Ware(Content.KilnIds.WareOf(id)) : Of(id) > 0 ? Table[Content.SnuffedLamps.Lit(id) - First].Base : Content.SnuffedLamps.Lit(id);
 
     /// <summary>Der Block in dieser Sorte; was zu keiner Familie gehört (und Sorte 0), bleibt.</summary>
     public static ushort In(ushort id, int style)
     {
         id = Base(id);
+        if (Content.KilnIds.IsWare(id)) return style is > 0 and < Hues ? Content.KilnIds.Ware(Content.KilnIds.WareOf(id), style) : id; // Paket Kiln: eigener Bereich
         if (style > 0)
             foreach (var f in Families)
                 if (id >= f.Base && id < f.Base + f.States && style <= f.Styles) return (ushort)(f.Start + (style - 1) * f.States + id - f.Base);
@@ -113,6 +114,7 @@ public static class Clays
     public static IEnumerable<ushort> Kin(ushort id)
     {
         id = Base(id);
+        if (Content.KilnIds.IsWare(id)) return Enumerable.Range(0, Hues).Select(s => In(id, s));
         foreach (var f in Families)
             if (id >= f.Base && id < f.Base + f.States) return Enumerable.Range(0, f.Styles + 1).Select(s => In(id, s));
         return [];

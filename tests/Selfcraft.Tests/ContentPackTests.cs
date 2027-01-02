@@ -252,11 +252,32 @@ public static class ContentPackTests
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Steel: alles darin");
                 continue;
             }
+            if (p.Id == ContentId.Pantry) // ebenso
+            {
+                Assert.True(p is { FirstItem: 27000, ItemSpan: 150, FirstBlock: 56500, BlockSpan: 250, FirstRecipe: 56100, RecipeSpan: 200, FirstProbe: 12200 }, "Pantry: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Pantry: alles darin");
+                continue;
+            }
             if (p.Id == ContentId.Leisure) // ebenso
             {
-                Assert.True(p is { FirstItem: 27800, ItemSpan: 100, FirstBlock: 56000, BlockSpan: 1000, FirstRecipe: 55200, RecipeSpan: 200, FirstProbe: 11500 }, "Leisure: Bereiche");
+                Assert.True(p is { FirstItem: 27800, ItemSpan: 100, FirstBlock: 56000, BlockSpan: 500, FirstRecipe: 55200, RecipeSpan: 200, FirstProbe: 11500 }, "Leisure: Bereiche");
                 Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Leisure: alles darin");
+                continue;
+            }
+            if (p.Id == ContentId.Dyeing) // ebenso
+            {
+                Assert.True(p is { FirstItem: 25900, ItemSpan: 200, FirstBlock: 55500, BlockSpan: 500, FirstRecipe: 55900, RecipeSpan: 200, FirstProbe: 12150 }, "Dyeing: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Dyeing: alles darin");
+                continue;
+            }
+            if (p.Id == ContentId.Preserves) // ebenso
+            {
+                Assert.True(p is { FirstItem: 27150, ItemSpan: 150, FirstBlock: 56750, BlockSpan: 250, FirstRecipe: 56300, RecipeSpan: 200, FirstProbe: 12250 }, "Preserves: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan), "Preserves: alles darin");
                 continue;
             }
             if (p.Id == ContentId.Animals) // ebenso
@@ -274,9 +295,16 @@ public static class ContentPackTests
             }
             if (p.Id == ContentId.Spans) // ebenso
             {
-                Assert.True(p is { FirstItem: 27500, ItemSpan: 100, FirstBlock: 54000, BlockSpan: 1000, FirstRecipe: 55000, RecipeSpan: 200, FirstProbe: 11450 }, "Spans: Bereiche");
+                Assert.True(p is { FirstItem: 27500, ItemSpan: 100, FirstBlock: 54000, BlockSpan: 500, FirstRecipe: 55000, RecipeSpan: 200, FirstProbe: 11450 }, "Spans: Bereiche");
                 Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
                     && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Spans: alles darin");
+                continue;
+            }
+            if (p.Id == ContentId.Kiln) // ebenso
+            {
+                Assert.True(p is { FirstItem: 25700, ItemSpan: 200, FirstBlock: 54500, BlockSpan: 500, FirstRecipe: 55700, RecipeSpan: 200, FirstProbe: 12100 }, "Kiln: Bereiche");
+                Assert.True(p.Items().All(d => ContentPacks.Owner(d.Id) == p) && p.Blocks().All(b => ContentPacks.Owner(b.Id) == p && b.Id >= p.FirstBlock && b.Id < p.FirstBlock + p.BlockSpan)
+                    && p.Recipes().All(r => r.Id >= p.FirstRecipe && r.Id < p.FirstRecipe + p.RecipeSpan && r.Id <= ushort.MaxValue), "Kiln: alles darin");
                 continue;
             }
             if (p.Id == ContentId.House) // ebenso

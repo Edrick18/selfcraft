@@ -54,6 +54,10 @@ public enum ContentId : byte
     Herdbook,   // Tierrassen: Trophäen, Felle und Eier (eigene Bereiche: Herdbook.HerdbookPack)
     Spans,      // Wege über Schluchten: Hängebrücken, Zugbrücken, Seilbahnen, Wurfhaken (eigene Bereiche: SpanIds)
     Leisure,    // Springbrunnen, Glasbecken, Schneemann, Feuerwerk (eigene Bereiche: LeisureIds)
+    Kiln,       // Töpferscheibe und Glasbläserei (eigene Bereiche: KilnIds)
+    Dyeing,     // Färben mit Pflanzen, Seide, Seife (eigene Bereiche: DyeingIds)
+    Pantry,     // Kaffee, Kakao, Zucker und Essig (eigene Bereiche: PantryIds)
+    Preserves,  // Einmachgläser und Konservendosen (eigene Bereiche: PreserveIds)
 }
 
 /// <summary>

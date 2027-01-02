@@ -41,6 +41,10 @@ public static class ContentPacks
         new Herdbook.HerdbookPack(),
         new SpanPack(),
         new LeisurePack(),
+        new KilnPack(),
+        new DyeingPack(),
+        new PantryPack(),
+        new PreservesPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -91,6 +95,7 @@ public static class ContentPacks
         id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowFrom + ItemPacks * ItemsPerPack ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
         : FurnishIds.Is(id) || id is >= FurnishIds.FirstItem and < FurnishIds.EndItem ? Of(ContentId.Furnish)
+        : DyeingIds.Is(id) || DyeingIds.IsItem(id) ? Of(ContentId.Dyeing) // vor Homeware: Vorhänge und Kissen aus Seide
         : HomeIds.Is(id) || HomeIds.IsItem(id) ? Of(ContentId.Homeware)
         : HandIds.Is(id) || HandIds.IsItem(id) ? Of(ContentId.Handcraft)
         : HouseIds.Is(id) || HouseIds.IsItem(id) ? Of(ContentId.House)
@@ -102,6 +107,9 @@ public static class ContentPacks
         : SteelIds.Is(id) || SteelIds.IsItem(id) ? Of(ContentId.Steel)
         : SpanIds.Is(id) || SpanIds.IsItem(id) ? Of(ContentId.Spans)
         : LeisureIds.Is(id) || LeisureIds.IsItem(id) ? Of(ContentId.Leisure)
+        : KilnIds.Is(id) || KilnIds.IsItem(id) ? Of(ContentId.Kiln)
+        : PantryIds.Is(id) || PantryIds.IsItem(id) ? Of(ContentId.Pantry)
+        : PreserveIds.Is(id) || PreserveIds.IsItem(id) ? Of(ContentId.Preserves)
         : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) || SinkPlants.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)

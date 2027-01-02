@@ -125,6 +125,7 @@ public enum Sound : ushort
     SpanCreak = 1680, SpanRope, SpanChain, SpanFlap, SpanDock, HookWhirl, HookCatch, TrolleyCatch, LoopTrolley, LoopCableway, // Brücken, Seilbahn, Wurfhaken (Content/Spans/Synth.Spans.cs)
     RocketLaunch = 1200, FireworkBang, FireworkCrackle, LoopSparks, LoopFountain, ChimeBamboo, ChimeMetal, ChimeShell, BallRoll, // Paket Leisure: Feuerwerk, Springbrunnen, Windspiele, Schneekugel (Content/Leisure/Synth.Leisure.cs)
     ShutterClick = 1260, PhotoEject, PaperPin, TrayRinse, PressTurn, InkRoll, // Kamera, Dunkelkammer und Presse (Content/Writing/Synth.Studio.cs)
+    JarClip = 1800, JarPop, CanTear, CanSeam, // Paket Preserves: Bügel, Unterdruck, Dosenblech, Falz (Content/Preserves/Synth.Preserves.cs)
 }
 
 /// <summary>Woraus ein Block klingt.</summary>
@@ -219,6 +220,7 @@ public static partial class Sounds
         Sound.ConverterRoar => new(4, 56),
         Sound.SteelPour => new(3, 28),
         >= Sound.RocketLaunch and <= Sound.BallRoll => Synth.LeisureInfo(s),
+        >= Sound.JarClip and <= Sound.CanSeam => Synth.PreservesInfo(s),
         Sound.DiscCut => new(3, 36),
         Sound.DriverWhir => new(3, 16),
         Sound.StunZap => new(3, 24),
@@ -356,7 +358,12 @@ public static partial class Sounds
         if (Content.LateBlocks.GroundOf(id) is { } late) return late;
         if (Content.VariantBlocks.GroundOf(id) is { } variant) return variant;
         if (Content.GardenIds.Is(id) && Content.GardenIds.GroundOf(id) is not SoundGround.None and var garden) return garden; // Paket Garden
+        if (Content.DyeingIds.IsKettle(id)) return SoundGround.Metal; // Paket Dyeing
+        if (Content.DyeingIds.IsLine(id)) return SoundGround.Cloth;
         if (Content.LeisureIds.Is(id) && Content.LeisureIds.GroundOf(id) is not SoundGround.None and var leisure) return leisure; // Paket Leisure
+        if (Content.KilnIds.Is(id)) return Content.KilnPack.GroundOf(id); // Paket Kiln
+        if (Content.PantryIds.IsPlant(id) || Content.PantryIds.IsBeet(id) || Content.PantryIds.IsGear(id)) return Content.PantryIds.GroundOf(id); // Paket Pantry
+        if (Content.PreserveIds.Is(id)) return SoundGround.Metal; // Paket Preserves
         if (Anvils.Is(id) || Doors.IsDoor(id) && Doors.Base(id) is BlockIds.IronDoor or Content.JoineryIds.BarDoor or Content.FurnishIds.WindowDoor || Gates.IsMetal(id) || Fences.IsMetal(id) || Content.HomeIds.IsRailing(id) && Content.HomeIds.RailingStuff(id) == Content.HomeIds.IronRailing || id is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.WireDrawer
             || Lamps.Of(id) is { } lamp && Lamps.MetalOf(lamp) is not null || TorchHolders.Is(id) || Larder.IsPan(id) || Furniture.IsMetal(id)
             || Electrics.PartOf(id) is not (ElectricPart.None or ElectricPart.Cable or ElectricPart.Duct or ElectricPart.Switch or ElectricPart.Battery or ElectricPart.Pole))
@@ -446,6 +453,7 @@ public static partial class Sounds
         if (MachineTools.HasShaft(id)) return Sound.LoopGears; // Drehbank und Hülsenpresse laufen leer mit; Drehen und Pressen klingen einzeln
         if (Hives.IsExtractor(id)) return Sound.LoopExtractor;
         if (Content.Wool.WoolIds.HasShaft(id)) return Content.Wool.WoolIds.Of(id).IsMain ? Sound.LoopGears : Sound.None; // Spinnerei: Räder und Riemen; Schützen und Hämmer klingen einzeln (WoolRenderer)
+        if (Content.KilnIds.HasShaft(id)) return Sound.LoopCreak; // Töpferscheibe am Riemen
         if (Content.StudioIds.HasShaft(id)) return Content.StudioIds.IsMain(id) ? Sound.LoopGears : Sound.None; // Schnellpresse: der Druck klingt einzeln
         if (FieldMachines.IsThresher(id)) return Sound.LoopThresher;
         if (machine == BlockIds.Pump) return Sound.LoopPump;

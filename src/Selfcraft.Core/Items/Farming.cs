@@ -85,8 +85,20 @@ public static class Farming
     public static readonly CropDef Licorice = new("Süßholz", ItemIds.LicoriceSeeds, BlockIds.Licorice0, Nutrient.Phosphorus, 35, 2.67,
         ColdDamageBelow: -8, HeatDamageAbove: 35, StuntMul: 0.75, Produce: ItemIds.Licorice, RipeAvg: 11, RipeVar: 2, AlmostAvg: 3, AlmostVar: 1, StageCount: 9);
 
+    /// <summary>Paket Pantry: Zuckerrübe für gemäßigte Gegenden, 2 Monate (vorläufig).</summary>
+    public static readonly CropDef SugarBeet = new("Zuckerrüben", Content.PantryIds.BeetSeeds, Content.PantryIds.Beet, Nutrient.Potassium, 30, 2.0,
+        ColdDamageBelow: -6, HeatDamageAbove: 30, Produce: Content.PantryIds.SugarBeet, RipeAvg: 5, RipeVar: 1, AlmostAvg: 2, AlmostVar: 1, StageCount: Content.PantryIds.BeetStages);
+
+    // Paket Dyeing: Färbepflanzen; Zahlen von Claude, vorläufig. Krapp wächst lange, seine Wurzel färbt; Waid gibt viele Blätter
+    public static readonly CropDef Madder = new("Krapp", Content.DyeingIds.MadderSeeds, Content.DyeingIds.Madder0, Nutrient.Potassium, 30, 2.2,
+        ColdDamageBelow: -10, HeatDamageAbove: 36, Produce: Content.DyeingIds.Madder, RipeAvg: 7, RipeVar: 1, AlmostAvg: 2, AlmostVar: 1, StageCount: Content.DyeingIds.Stages);
+    public static readonly CropDef Woad = new("Waid", Content.DyeingIds.WoadSeeds, Content.DyeingIds.Woad0, Nutrient.Nitrogen, 34, 1.4,
+        ColdDamageBelow: -12, HeatDamageAbove: 34, Produce: Content.DyeingIds.WoadLeaves, RipeAvg: 10, RipeVar: 2, AlmostAvg: 4, AlmostVar: 1, StageCount: Content.DyeingIds.Stages);
+    public static readonly CropDef Weld = new("Wau", Content.DyeingIds.WeldSeeds, Content.DyeingIds.Weld0, Nutrient.Phosphorus, 26, 1.5,
+        ColdDamageBelow: -8, HeatDamageAbove: 38, Produce: Content.DyeingIds.Weld, RipeAvg: 7, RipeVar: 1, AlmostAvg: 2, AlmostVar: 1, StageCount: Content.DyeingIds.Stages);
+
     public static IReadOnlyList<CropDef> Crops { get; } =
-        [Wheat, Carrot, Flax, Onion, Turnip, Rye, Cabbage, Parsnip, Soybean, Peanut, Amaranth, Sunflower, Rice, Cassava, Pineapple, Pumpkin, Fennel, Licorice];
+        [Wheat, Carrot, Flax, Onion, Turnip, Rye, Cabbage, Parsnip, Soybean, Peanut, Amaranth, Sunflower, Rice, Cassava, Pineapple, Pumpkin, Fennel, Licorice, SugarBeet, Madder, Woad, Weld];
 
     // Je Blocknummer die Feldfrucht: CropOf wird sehr oft gefragt, eine Suche durch die Liste erzeugt jedes Mal Müll. Muss nach Crops stehen.
     private static readonly CropDef?[] CropByBlock = TabulateCrops();
@@ -296,7 +308,7 @@ public static class Farming
     }
 
     /// <summary>Dasselbe für diesen Stapel: Im Wachstuch zählt, was darin ist.</summary>
-    public static double ShelfLifeDays(ItemStack s) => ShelfLifeDays(Wrapping.Is(s.Id) ? Wrapping.Inside(s).Id : s.Id);
+    public static double ShelfLifeDays(ItemStack s) => Content.PreserveIds.IsFilled(s.Id) ? Content.Canning.ShelfLifeDays(s) : ShelfLifeDays(Wrapping.Is(s.Id) ? Wrapping.Inside(s).Id : s.Id);
 
     public static bool IsPerishable(ushort id) => ShelfLifeDays(id) > 0;
 
@@ -321,6 +333,8 @@ public static class Farming
         : Cooking.IsCrockMeal(id) || id == ItemIds.SpawnCrockGrown ? ItemIds.Crock
         : Cooking.IsBowlMeal(id) || IceCream.Is(id) ? ItemIds.Bowl
         : Drinks.ByCup(id) is not null ? ItemIds.Cup
+        : Content.PantryIds.IsCup(id) ? ItemIds.Cup // Paket Pantry
+        : id == Content.PantryIds.Salad ? ItemIds.Bowl
         : Barrels.SpoilsInBucket(id) ? ItemIds.Bucket
         : id == Content.Chemistry.ChemistryItems.OiledHide ? Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: gefettet trocknet sie zum Pelz
         : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
@@ -330,8 +344,9 @@ public static class Farming
 
     /// <summary>Was aus einem Stapel wird, dessen Frist um ist: das Hinterlassene (<see cref="LeftWhenSpoiled"/>), sonst Verdorbenes (<see cref="RotCount"/>).</summary>
     public static ItemStack Spoiled(ItemStack s) =>
+        Content.PreserveIds.IsFilled(s.Id) ? Content.Canning.Spoil(s) : // bleibt im Glas, man sieht es
         Wrapping.Is(s.Id) ? Wrapping.Spoiled(s) :
-        LeftWhenSpoiled(s.Id) is var left and not 0 ? Content.Herdbook.BreedMarks.Like(s, Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count))) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
+        LeftWhenSpoiled(s.Id) is var left and not 0 ? Content.Herdbook.BreedMarks.Like(s, Content.TinCups.Like(s, Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count)))) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
 
     /// <summary>
     /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die

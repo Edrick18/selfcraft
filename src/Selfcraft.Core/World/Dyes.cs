@@ -23,7 +23,7 @@ public static class Dyes
     public static readonly Dye[] All = System.Enum.GetValues<Dye>();
 
     /// <summary>Schlüssel für Kennungen im Text („red“).</summary>
-    public static string Key(Dye d) => d.ToString().ToLowerInvariant();
+    public static string Key(Dye d) => (int)d < Count ? d.ToString().ToLowerInvariant() : Content.Shades.Key(d);
 
     /// <summary>Eigenschaftswort ohne Endung: „Rot“ + „es Leinen“.</summary>
     public static string Adjective(Dye d) => d switch
@@ -37,11 +37,12 @@ public static class Dyes
         Dye.Purple => "Violett",
         Dye.Brown => "Braun",
         Dye.Black => "Schwarz",
-        _ => "Grau",
+        Dye.Gray => "Grau",
+        _ => Content.Shades.Adjective(d),
     };
 
     /// <summary>Hauptwort: „in Rot“, „in Orange“.</summary>
-    public static string Noun(Dye d) => d == Dye.Orange ? "Orange" : Adjective(d);
+    public static string Noun(Dye d) => d == Dye.Orange ? "Orange" : d == Content.Shades.Pink ? "Rosa" : Adjective(d);
 
     // Kacheln der Gruppe: je Farbe Tuch, Saum, angerührte Farbe, Färbebad; dahinter der Ton des Schälchens
     public const int TileCloth0 = 0, TileHem0 = 10, TilePaint0 = 20, TileBath0 = 30, TileBowl = 40;
@@ -60,6 +61,7 @@ public static class Dyes
         Dye.Purple => (114, 78, 114),
         Dye.Brown => (102, 79, 60),
         Dye.Black => (50, 47, 48),
-        _ => (128, 125, 120),
+        Dye.Gray => (128, 125, 120),
+        _ => Content.Shades.Rgb(d),
     };
 }

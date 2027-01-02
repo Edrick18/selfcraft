@@ -192,7 +192,7 @@ public static partial class Lexicon
                 "Kochtopf aus Ton formen und in der Brenngrube brennen.",
                 "Den leeren Topf in das Feld „Garen“ einer Feuerstelle oder eines Herds legen (immer nur einen).",
                 $"Zutaten in die vier Felder „Im Gefäß“: in jedem belegten Feld gleich viele Stück. Diese Zahl ist die Zahl der Portionen (höchstens {Cooking.MaxServings}).",
-                "Wasser kommt im Eimer dazu, je Portion ein Liter. Vom Honig braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.",
+                "Wasser kommt im Eimer dazu, je Portion ein Liter. Von Honig, Zuckersirup oder Melasse braucht Marmelade 0,4 Liter je Portion, auf Brei und Fleischeintopf 0,2 Liter, jeweils aufgerundet. Was übrig ist, bleibt im Eimer.",
                 $"Es muss mindestens {Cooking.PotMinTemperature:0} °C heiß sein; das Kochen dauert mindestens {Cooking.PotMinSeconds:0} Sekunden, je mehr, desto länger.",
                 "Die Mahlzeit erscheint im Feld „Fertig“, das dafür leer sein muss.",
                 $"Im Topf kochst du auch {ItemRegistry.Get(ItemIds.Potash).Name}, einen starken Dünger: ein Sylvin und {Cooking.PotashPerSylvite} Liter Wasser geben {Cooking.PotashPerSylvite}. Der Topf bleibt dabei stehen.",
@@ -204,7 +204,9 @@ public static partial class Lexicon
                 "Brei|2 Felder Getreide|Getreide, Obst, Gemüse; 1 Eimer Honig",
                 "Gemüseeintopf|2 Felder Gemüse|Gemüse",
                 "Suppe|1 Eimer Wasser, 1 Feld Gemüse|Fleisch, Fisch oder Ei; Gemüse beliebig",
-                "Marmelade|1 Eimer Honig, 2 Felder Obst|ein drittes Feld Obst"),
+                "Kompott|1 Eimer Wasser, 1 Feld Obst, 1 Feld Süßes|ein zweites Feld Obst",
+                "Marmelade|1 Feld Süßes, 2 Felder Obst|ein drittes Feld Obst"),
+            P.Text("Süßes ist ein Eimer Honig, Zuckersirup oder Melasse oder je Portion ein Zucker. Es passt überall, wo in der Tabelle Honig steht."),
             P.Text("Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig."),
             P.Table([.. potRows]),
             .. Content.VariantPages.Pots(),
@@ -467,7 +469,7 @@ public static partial class Lexicon
             .. Variants(BlockIds.FruitPress, 12), .. Variants(BlockIds.Still, 8), BlockIds.Barrel, ItemIds.Bucket, ItemIds.BucketWater,
             ItemIds.Cup, ItemIds.Grapes, BlockIds.GrapeVine, BlockIds.GrapeVineRipe, ItemIds.SoakedGrain, ItemIds.Malt,
             .. Drinks.All.Where(d => d.Cup != 0).Select(d => d.Cup),
-            .. Drinks.All.Where(d => d.Liquid is not (ItemIds.HoneyLiquid or ItemIds.LinseedOil or Content.Orchard.OrchardItems.OliveOil)).Select(d => d.Bucket),
+            .. Drinks.All.Where(d => d.Liquid is not (ItemIds.HoneyLiquid or ItemIds.LinseedOil or Content.Orchard.OrchardItems.OliveOil) && !Content.PantryRules.IsLiquid(d.Liquid)).Select(d => d.Bucket),
         ]);
 
         // ---------------- Bienen ----------------

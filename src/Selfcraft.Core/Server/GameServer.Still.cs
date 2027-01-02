@@ -47,7 +47,7 @@ public sealed partial class GameServer
             SwapOneHeld(s, Barrels.Drawn(tank, take));
             EmitSound(Sound.Pour, pos.Center);
         }
-        else if (held.Id == ItemIds.Cup)
+        else if (Content.TinCups.IsEmptyCup(held.Id))
         {
             var spirit = c.Slots[Distilling.SpiritSlot];
             if (spirit.IsEmpty) return Reply(s, "In der Vorlage ist noch nichts.");

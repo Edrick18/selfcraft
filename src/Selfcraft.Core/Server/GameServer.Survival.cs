@@ -331,7 +331,7 @@ public sealed partial class GameServer
         var now = new VitalsInput(0, false, s.Temperature, HungerFactor: HungerFactorOf(s), Recovery: RecoveryOf(s));
         var msg = new PlayerStatsMsg(v.Health, v.MaxHealth, v.Satiety, (float[])v.Nutrients.Clone(), v.Air, v.MaxAir, s.Temperature,
             v.BodyTemperature, (float)s.Felt, v.Drunk, v.RegenPool, v.Refreshed, (float)s.SmokeBottom, s.Outside, s.Inside, s.Place,
-            (float)v.HealingModifier(now), (float)v.HungerModifier(now), v.Wetness, s.Loss, s.LossShare);
+            (float)v.HealingModifier(now), (float)v.HungerModifier(now), v.Wetness, s.Loss, s.LossShare, v.Washed);
         s.Conn.Send(msg);
     }
 
@@ -344,8 +344,10 @@ public sealed partial class GameServer
         if (stack.IsEmpty || !ItemRegistry.Exists(stack.Id)) return;
         if (ItemRegistry.Get(stack.Id).Heal is { } heal) { HandleHeal(s, slot, stack, heal); return; }
         if (Wrapping.Is(stack.Id)) { EatWrapped(s, slot, stack); return; }
+        if (Content.PreserveIds.IsFilled(stack.Id)) { EatPreserved(s, slot, stack); return; } // Paket Preserves
         if (!ItemRegistry.Get(stack.Id).IsFood) return;
         if (Cooking.IsBowlMeal(stack.Id)) { EatFromBowl(s, slot, stack); return; }
+        if (EatPantry(s, slot, stack)) return; // Paket Pantry: Kaffee, Trinkschokolade, Salat
         if (IceCream.Is(stack.Id)) { EatIceCream(s, slot, stack); return; }
         var meal = Faded(stack, Cooking.NourishmentOf(stack)); // eine Mahlzeit bringt, was ihre Zutaten bringen
         var drink = Drinks.ByCup(stack.Id);
@@ -358,7 +360,7 @@ public sealed partial class GameServer
         EmitSound(drink is null ? Sound.Eat : Sound.Drink, s.Position + new Vec3d(0, 1.4, 0));
         if (drink is not null)
         {
-            GiveOrDrop(s, new ItemStack(ItemIds.Cup, 1), s.Position, send: false);
+            GiveOrDrop(s, Content.TinCups.Like(stack, new ItemStack(ItemIds.Cup, 1)), s.Position, send: false);
             s.Vitals.Drunk = System.Math.Min(1, s.Vitals.Drunk + drink.Alcohol);
         }
         SendInventory(s);

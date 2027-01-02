@@ -84,7 +84,10 @@ public static class HomeIds
 
     // ---------------- Fragen ----------------
 
-    public static bool Is(ushort id) => id is >= First and < End;
+    public static bool Is(ushort id) => id is >= First and < End || IsSilk(id);
+
+    /// <summary>Vorhänge und Kissen aus Seide: Kennungen und Kacheln des Pakets Dyeing, Form und Verhalten von hier. Ihr Tuch zählt hinter <see cref="Cloths"/> weiter.</summary>
+    public static bool IsSilk(ushort id) => DyeingIds.IsCurtain(id) || DyeingIds.IsCushion(id);
 
     public static bool IsItem(ushort id) => id is >= FirstItem and < EndItem;
 
@@ -103,15 +106,20 @@ public static class HomeIds
     /// <summary>Liegt der Läufer längs X?</summary>
     public static bool AlongX(ushort id) => (id - Runner & 1) == 1;
 
-    public static bool IsCurtain(ushort id) => id is >= Curtain and < Curtain + Cloths * 8;
+    public static bool IsCurtain(ushort id) => id is >= Curtain and < Curtain + Cloths * 8 || DyeingIds.IsCurtain(id);
 
-    public static int CurtainCloth(ushort id) => (id - Curtain) / 8;
+    public static int CurtainCloth(ushort id) => DyeingIds.IsCurtain(id) ? Cloths + (id - DyeingIds.Curtain) / 8 : (id - Curtain) / 8;
 
-    public static bool IsDrawn(ushort id) => IsCurtain(id) && ((id - Curtain) & 4) != 0;
+    public static bool IsDrawn(ushort id) => IsCurtain(id) && (Hung(id) & 4) != 0;
 
-    public static ushort CurtainId(int cloth, int facing = 0, bool open = false) => (ushort)(Curtain + cloth * 8 + (open ? 4 : 0) + (facing & 3));
+    /// <summary>Richtung und Zustand eines Vorhangs, 0 bis 7.</summary>
+    private static int Hung(ushort id) => (id - (DyeingIds.IsCurtain(id) ? DyeingIds.Curtain : Curtain)) & 7;
 
-    public static bool IsCushion(ushort id) => id is >= Cushion and < Cushion + Cloths;
+    public static ushort CurtainId(int cloth, int facing = 0, bool open = false) => (ushort)((cloth < Cloths ? Curtain + cloth * 8 : DyeingIds.Curtain + (cloth - Cloths) * 8) + (open ? 4 : 0) + (facing & 3));
+
+    public static bool IsCushion(ushort id) => id is >= Cushion and < Cushion + Cloths || DyeingIds.IsCushion(id);
+
+    public static int CushionCloth(ushort id) => DyeingIds.IsCushion(id) ? Cloths + id - DyeingIds.Cushion : id - Cushion;
 
     public static bool IsPouf(ushort id) => id is >= Pouf and < Pouf + Cloths;
 
@@ -157,7 +165,7 @@ public static class HomeIds
     private static bool MoreHanging(ushort id) => id >= Hanging && Hangings.Is(id);
 
     /// <summary>Wo die Wand ist (bei Teppichen: wo oben ist), 0 bis 3.</summary>
-    public static int Facing(ushort id) => MoreHanging(id) ? Hangings.FacingOf(id) : IsCarpet(id) ? id - Carpet & 3 : IsCurtain(id) ? id - Curtain & 3
+    public static int Facing(ushort id) => MoreHanging(id) ? Hangings.FacingOf(id) : IsCarpet(id) ? id - Carpet & 3 : IsCurtain(id) ? Hung(id) & 3
         : IsShutter(id) ? id - Shutter & 3 : IsFlowerBox(id) ? id - FlowerBox & 3 : 0;
 
     /// <summary>Sucht sich beim Setzen selbst Platz und Richtung (GameServer.Homeware.cs).</summary>

@@ -59,7 +59,12 @@ public static class ElectricTests
         Assert.True(Cables.Kinds.Zip(Cables.Kinds.Skip(1)).All(p => p.Second.Loss < p.First.Loss && p.Second.MaxWatts > p.First.MaxWatts), "bessere Kabel: weniger Verlust, mehr Durchsatz");
         Assert.True(Cables.Kinds.Take(Cables.Early).All(k => k.Loss > 0) && Cables.Kinds.Skip(Cables.Early).All(k => k.Loss == 0), "ohne Verlust erst in der Moderne");
         foreach (var id in Electrics.IconItems.Where(i => i != BlockIds.ElectricMotor))
-            Assert.True(ItemCatalog.RecipesFor(id).Count() == 1, $"{ItemRegistry.Get(id).Name}: ein Rezept");
+        {
+            var ways = ItemCatalog.RecipesFor(id).ToArray();
+            int blown = ways.Count(w => w.Id is >= Selfcraft.Core.Content.KilnIds.FirstRecipe and < Selfcraft.Core.Content.KilnIds.FirstRecipe + Selfcraft.Core.Content.KilnIds.Recipes);
+            Assert.Equal(id == ElectricLamps.Kinds[0].First ? 1 : 0, blown, $"{ItemRegistry.Get(id).Name}: Rezept mit geblasener Glaskugel (nur die Glühlampe)");
+            Assert.True(ways.Length - blown == 1, $"{ItemRegistry.Get(id).Name}: ein Rezept");
+        }
         // der Motor hat drei: das alte, den genaueren Weg über die Werkzeugmaschinen (MachiningItems.cs) und den mit Lagerschalen (Content/Late)
         Assert.True(ItemCatalog.RecipesFor(BlockIds.ElectricMotor).Select(r => r.Id).Order().SequenceEqual([1209, 3204, 54720]), "Elektromotor: genau die Rezepte 1209, 3204 und 54720");
         Recipes.CheckDistinct();

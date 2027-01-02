@@ -153,7 +153,7 @@ public static partial class Models
     {
         var l = new List<ModelBox>();
         Place(l, CookwareShape(pot, FillingOf(id)), 8, 8 - CookwareHigh * HandWare / 2, 8, HandWare);
-        if (Cooking.IsPotMeal(id) && pot.Id != VariantIds.PressurePot && Cooking.MealOf(id) != MealKind.Jam) Steam(l, 8 + CookwareHigh * HandWare / 2);
+        if (Cooking.IsPotMeal(id) && pot.Id != VariantIds.PressurePot && Cooking.MealOf(id) is not (MealKind.Jam or MealKind.Compote)) Steam(l, 8 + CookwareHigh * HandWare / 2);
         return l;
     }
 

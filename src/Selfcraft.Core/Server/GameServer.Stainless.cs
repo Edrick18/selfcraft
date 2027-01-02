@@ -89,7 +89,7 @@ public sealed partial class GameServer
             SwapOneHeld(s, bucket);
             EmitSound(Sound.Pour, c.Pos.Center);
         }
-        else if (held.Id == ItemIds.Cup)
+        else if (Content.TinCups.IsEmptyCup(held.Id))
         {
             ushort cup = HealingTinctures.ByLiquid(inside.Id)?.Cup ?? Drinks.ByLiquid(inside.Id)?.Cup ?? 0;
             if (cup == 0)

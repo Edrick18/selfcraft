@@ -231,6 +231,11 @@ public partial class GameSession
         }
         else if (Selfcraft.Core.Content.Wool.WoolWorks.IsHandTool(held) && (_player.Target is not { } near || !BlockRegistry.Get(_client.World.GetBlock(near.Block)).Interactable))
             Say(GameAction.Use, held == Selfcraft.Core.Content.Wool.WoolIds.Cards ? "kardieren (halten)" : "spinnen (halten)"); // Paket Wool
+        else if (KilnHint() is { } kiln) // Paket Kiln
+        {
+            if (kiln.Length > 0) Say(GameAction.Use, kiln);
+            if (held == Selfcraft.Core.Content.KilnIds.Pipe) Say(GameAction.ToolMode, "Stück wählen");
+        }
         else if (_player.AimedRope(_client.Inventory.SelectedStack) is not null) Say(GameAction.Use, "Seil abschneiden"); // Paket Homeware
         else if (Crowbars.Is(held) && _player.AimedBeam() is not null) Say(GameAction.Use, "Balken abnehmen"); // Paket Handcraft
         else if (SpanHint(_client.Inventory.SelectedStack) is { } span) Say(GameAction.Use, span); // Paket Spans
@@ -274,6 +279,10 @@ public partial class GameSession
                 else if (Core.Content.HomeIds.IsFlowerBox(block)) Say(GameAction.Use, held == 0 ? "Pflanze herausnehmen" : "einpflanzen");
                 else if ((Core.Content.GardenRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) ?? Core.Content.GardenRules.Hint(block, held)) is { } garden) Say(GameAction.Use, garden); // Paket Garden
                 else if (Core.Content.LeisureRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) is { } fun) Say(GameAction.Use, fun); // Paket Leisure
+                else if ((Core.Content.PantryRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) ?? (Core.Content.PantryIds.IsGear(block) && !KeyMap.Held(GameAction.Sneak) ? "ansehen" : null)) is { } kitchen) Say(GameAction.Use, kitchen); // Paket Pantry
+                else if (Core.Content.DyeWorks.Job(block, _client.Inventory.SelectedStack, KeyMap.Held(GameAction.Sneak), _client.Displays.GetValueOrDefault(hit.Block)) is { } dye) Say(GameAction.Use, dye); // Paket Dyeing
+                else if (_player.CanWash(_client.Inventory.SelectedStack)) Say(GameAction.Use, "waschen");
+                else if (PreservesHint(hit.Block, block, _client.Inventory.SelectedStack) is { } canned) Say(GameAction.Use, canned); // Paket Preserves
                 else if (Core.Content.HomeIds.IsRope(held)) Say(GameAction.Use, _client.RopeStart is null ? "Seil festmachen" : "Seil spannen");
                 else if (Core.Content.HandIds.IsBeamItem(held)) Say(GameAction.Use, _client.BeamStart is null ? "Balken ansetzen" : "Balken setzen"); // Paket Handcraft
                 else if (Core.Content.Cabinets.Is(block)) Say(GameAction.Use, CabinetHint(block, held));

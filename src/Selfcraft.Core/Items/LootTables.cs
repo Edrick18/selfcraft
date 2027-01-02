@@ -52,6 +52,12 @@ internal static class LootTables
     /// <summary>Glasierte Blumentöpfe und Blumenschalen (Vintage Story: in Ruinen und beim Händler, herstellen kann man sie nicht); zusammen wiegen sie wie ein Fund.</summary>
     private static LootEntry[] Glazed() => [.. World.Clays.Glazed(World.Decor.FlowerPot).Concat(World.Clays.Glazed(World.Decor.FlowerBowl)).Select(id => E(id, 1, 1, 0.12))];
 
+    /// <summary>Paket Kiln: Gefäße von der Töpferscheibe und, aus späterer Zeit, geblasenes Glas.</summary>
+    private static LootEntry[] Potted(double weight) => [.. Enum.GetValues<Content.WareForm>().Select(f => E(Content.KilnIds.Ware(f), 1, 1, weight / 5))];
+
+    private static LootEntry[] Blown(double weight) =>
+        [.. ((ushort[])[Content.KilnIds.Bottle, Content.KilnIds.Tumbler, Content.KilnIds.Jug, Content.KilnIds.Jar]).Select(id => E(id, 1, id == Content.KilnIds.Tumbler ? 3 : 1, weight / 4))];
+
     /// <summary>Steinwerkzeug, das noch ein paar Schläge aushält: der häufigste Werkzeugfund, wie in Vintage Story.</summary>
     private static LootEntry[] OldStoneTools(double weight) =>
     [
@@ -160,7 +166,7 @@ internal static class LootTables
         E(ItemIds.CookingPot, 1, 1, 2), E(BlockIds.Vessel, 1, 1, 3), E(Part(Metal.Copper, MaterialPart.Arrow), 3, 8, 3),
         E(ItemIds.FurCoat, 1, 1, 1.5, Fair), E(ItemIds.FurLeggings, 1, 1, 1.5, Fair), E(Pad(ArmorSpot.Chest), 1, 1, 1.2, Worn), E(WoodShield(ShieldSize.Buckler), 1, 1, 1.5, Worn),
         E(Pad(ArmorSpot.Helm), 1, 1, 0.8, Worn, CopperChain(ArmorSpot.Helm)), .. CopperTools(0.6, Worn), .. BronzeTools(0.3),
-        .. Glazed(),
+        .. Glazed(), .. Potted(1.5),
     ];
 
     /// <summary>Eisenzeit: Kerzen, alte Fackelhalter, Kohle, Holzschilde und Vorräte. Das Eisen selbst ist längst verrostet.</summary>
@@ -182,11 +188,11 @@ internal static class LootTables
         E(ItemIds.LinenBandage, 2, 3, 4), E(ItemIds.HoneyBandage, 1, 2, 3), E(ItemIds.WoundSalve, 1, 1, 1.5),
         E(TorchHolders.Old.First, 1, 3, 6), E(Candle, 2, 6, 5), E(ItemIds.Coal, 3, 8, 5), E(ItemIds.Leather, 2, 4, 5), E(ItemIds.SewingKit, 1, 1, 2, Worn),
         E(ItemIds.Linen, 3, 7, 5), E(ItemIds.Cordage, 3, 7, 5), E(ItemIds.Beeswax, 2, 5, 4), E(Metals.Ingot(Metal.Copper), 1, 2, 3), E(Metals.Ingot(Metal.Tin), 1, 1, 2),
-        E(ItemIds.ParsnipSeeds, 4, 8, 4), E(ItemIds.WheatSeeds, 6, 10, 3), E(ItemIds.Wheat, 8, 18, 4), E(Part(Metal.Copper, MaterialPart.Arrow), 4, 10, 4),
+        E(Content.PantryIds.BeetSeeds, 3, 6, 2), E(ItemIds.ParsnipSeeds, 4, 8, 4), E(ItemIds.WheatSeeds, 6, 10, 3), E(ItemIds.Wheat, 8, 18, 4), E(Part(Metal.Copper, MaterialPart.Arrow), 4, 10, 4),
         E(WoodShield(ShieldSize.Round), 1, 1, 2, Worn), E(WoodShield(ShieldSize.Buckler), 1, 1, 1.5, Worn), E(Pad(ArmorSpot.Thighs), 1, 1, 1.2, Worn),
         E(Pad(ArmorSpot.Helm), 1, 1, 0.8, Worn, CopperChain(ArmorSpot.Helm)), E(Pad(ArmorSpot.Chest), 1, 1, 0.6, Worn, CopperChain(ArmorSpot.Chest)),
         E(ItemIds.FurCoat, 1, 1, 1.5, Fair), .. CopperTools(0.55, Worn), .. BronzeTools(0.4), .. Junk(2), .. Paintings(2.5),
-        .. Glazed(),
+        .. Glazed(), .. Potted(1.5),
     ];
 
     /// <summary>Mechanik: was in einer Mühle liegen bleibt. Korn, Mehl, Säcke, Schmierfett, Kerzen und ein Satz Kupfernägel.</summary>
@@ -197,7 +203,7 @@ internal static class LootTables
         E(Candle, 1, 4, 5), E(ItemIds.Coal, 2, 5, 5), E(ItemIds.Charcoal, 3, 8, 5), E(ItemIds.Firewood, 4, 10, 5), E(ItemIds.StoneChunk, 5, 14, 5),
         E(ItemIds.Lime, 3, 8, 3), E(ItemIds.Leather, 1, 2, 2.5), E(ItemIds.Feather, 3, 9, 3), E(ItemIds.WheatSeeds, 4, 8, 5), E(ItemIds.RyeSeeds, 4, 8, 4),
         E(ItemIds.SunflowerSeeds, 2, 5, 3), E(ItemIds.Bowl, 1, 3, 3), E(ItemIds.Cup, 1, 3, 3), E(BlockIds.Vessel, 1, 1, 3), E(Nails.Of(Metal.Copper), 1, 1, 2),
-        E(ItemIds.CopperNugget, 1, 5, 4), .. OldStoneTools(1.4), .. CopperTools(0.45, Ruined), .. Junk(4),
+        E(ItemIds.CopperNugget, 1, 5, 4), E(Content.PantryIds.BeetSeeds, 2, 5, 3), .. OldStoneTools(1.4), .. CopperTools(0.45, Ruined), .. Junk(4),
     ];
 
     /// <summary>Reiche Mechanik: mehr davon, dazu eine Öllampe, Nähzeug, einzelne Barren aus Kupfer und Zinn, selten ein Werkzeug aus Bronze.</summary>
@@ -207,8 +213,9 @@ internal static class LootTables
         E(ItemIds.Flour, 8, 18, 5), E(ItemIds.Linen, 3, 8, 6), E(ItemIds.Cordage, 4, 8, 5), E(ItemIds.Tallow, 3, 7, 5), E(ItemIds.Beeswax, 2, 5, 4), E(Candle, 3, 8, 4),
         E(ItemIds.OilLampEmpty, 1, 1, 3), E(ItemIds.Coal, 4, 10, 5), E(ItemIds.Leather, 2, 4, 4), E(ItemIds.SewingKit, 1, 1, 2, Worn), E(Nails.Of(Metal.Copper), 1, 2, 3),
         E(Metals.Ingot(Metal.Copper), 1, 2, 3.5), E(Metals.Ingot(Metal.Tin), 1, 1, 2), E(ItemIds.SunflowerSeeds, 4, 8, 4), E(ItemIds.SoybeanSeeds, 4, 8, 4),
-        E(ItemIds.Crucible, 1, 1, 2), E(ItemIds.CookingPot, 1, 1, 2), .. CopperTools(0.75, Worn), .. BronzeTools(0.4), .. Junk(3), .. Paintings(2.5),
-        .. Glazed(),
+        E(ItemIds.Crucible, 1, 1, 2), E(ItemIds.CookingPot, 1, 1, 2), E(Content.PantryIds.GreenCoffee, 4, 9, 2), E(Content.PantryIds.SugarLoaf, 1, 1, 1.5), .. CopperTools(0.75, Worn), .. BronzeTools(0.4), .. Junk(3), .. Paintings(2.5),
+        E(Content.PreserveIds.Jar, 1, 3, 2), E(Content.PreserveIds.Cork, 2, 5, 1.5), // leere Einmachgläser vom Küchenbord
+        .. Glazed(), .. Blown(2),
     ];
 
     /// <summary>Industrie: Kohle, Ziegel, Kalk, Salpeter und Kerzenstummel. Werkzeug und Maschinen sind durchgerostet.</summary>
@@ -218,6 +225,7 @@ internal static class LootTables
         E(ItemIds.Coal, 2, 7, 9), E(ItemIds.Charcoal, 3, 8, 5), E(ItemIds.Brick, 3, 9, 7), E(ItemIds.Lime, 3, 9, 5), E(ItemIds.Saltpeter, 2, 6, 4), E(ItemIds.Sulfur, 1, 2, 1.5),
         E(Candle, 1, 4, 6), E(ItemIds.StoneChunk, 5, 14, 5), E(ItemIds.Stick, 4, 10, 4), E(ItemIds.Linen, 1, 4, 5), E(ItemIds.Cordage, 2, 5, 6), E(ItemIds.Leather, 1, 2, 3),
         E(ItemIds.Tallow, 1, 4, 4), E(ItemIds.Cup, 1, 3, 4), E(ItemIds.Bowl, 1, 2, 3), E(ItemIds.Bone, 1, 5, 3), E(ItemIds.Wheat, 4, 10, 3),
+        E(Content.PreserveIds.CanUsed, 1, 4, 4), E(Content.PreserveIds.Jar, 1, 2, 2), // leere Dosen und Gläser der letzten Mahlzeit
         E(ItemIds.CopperNugget, 2, 5, 5), E(ItemIds.Cassiterite, 1, 3, 3), E(Nails.Of(Metal.Copper), 1, 1, 3), .. OldStoneTools(1.3), .. CopperTools(0.5, Ruined), .. Junk(6),
     ];
 
@@ -228,7 +236,8 @@ internal static class LootTables
         E(ItemIds.Coal, 5, 14, 7), E(ItemIds.Brick, 6, 16, 5), E(ItemIds.Lime, 6, 14, 4), E(ItemIds.Saltpeter, 4, 10, 4), E(ItemIds.Sulfur, 1, 4, 2), E(Candle, 3, 8, 5),
         E(ItemIds.OilLampEmpty, 1, 1, 3), E(Metals.Ingot(Metal.Copper), 1, 3, 4), E(Metals.Ingot(Metal.Tin), 1, 2, 2), E(Nails.Of(Metal.Copper), 1, 2, 4),
         E(ItemIds.Leather, 2, 5, 4), E(ItemIds.Linen, 3, 8, 5), E(ItemIds.Cordage, 4, 8, 4), E(ItemIds.SewingKit, 1, 1, 2, Worn), E(ItemIds.Cup, 2, 4, 2),
-        E(ItemIds.Crucible, 1, 1, 3), .. CopperTools(0.7, Worn), .. BronzeTools(0.4), .. Junk(5), .. Paintings(1.5),
-        .. Glazed(),
+        E(ItemIds.Crucible, 1, 1, 3), E(Content.PantryIds.GreenCoffee, 4, 10, 2), E(Content.PantryIds.CocoaBeans, 4, 9, 1.5), E(Content.PantryIds.SugarLoaf, 1, 2, 2), .. CopperTools(0.7, Worn), .. BronzeTools(0.4), .. Junk(5), .. Paintings(1.5),
+        E(Content.PreserveIds.Jar, 2, 4, 3), E(Content.PreserveIds.Cork, 3, 8, 1.5),
+        .. Glazed(), .. Blown(2),
     ];
 }

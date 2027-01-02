@@ -7,15 +7,15 @@ namespace Selfcraft.Core.World;
 /// </summary>
 public sealed class BlockWatch
 {
-    private readonly ushort[] _wanted = new ushort[ushort.MaxValue + 1]; // je Kennung ein Bit für jeden, der sie sucht
+    private readonly uint[] _wanted = new uint[ushort.MaxValue + 1]; // je Kennung ein Bit für jeden, der sie sucht
     private readonly List<Action<BlockPos>> _found = [];
 
     /// <param name="wanted">Sucht er diesen Block? Darf nur von der Kennung abhängen; wird einmal je Block gefragt.</param>
     /// <param name="found">Bekommt jede Stelle, in der Reihenfolge von unten nach oben.</param>
     public void Add(Func<ushort, bool> wanted, Action<BlockPos> found)
     {
-        if (_found.Count == 16) throw new InvalidOperationException("Höchstens 16 Suchende");
-        ushort bit = (ushort)(1 << _found.Count);
+        if (_found.Count == 32) throw new InvalidOperationException("Höchstens 32 Suchende");
+        uint bit = 1u << _found.Count;
         _found.Add(found);
         foreach (var def in BlockRegistry.All)
             if (wanted(def.Id)) _wanted[def.Id] |= bit;
@@ -28,7 +28,7 @@ public sealed class BlockWatch
         const int s = WorldConstants.ChunkSize;
         for (int i = 0; i < blocks.Length; i++)
         {
-            int who = _wanted[blocks[i]];
+            uint who = _wanted[blocks[i]];
             for (int k = 0; who != 0; k++, who >>= 1)
                 if ((who & 1) != 0) _found[k](new BlockPos(o.X + i % s, o.Y + i / (s * s), o.Z + i / s % s));
         }

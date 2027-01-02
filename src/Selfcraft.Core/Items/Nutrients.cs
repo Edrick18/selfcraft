@@ -124,6 +124,7 @@ public static class Nutrients
         ItemIds.Compost => [(Nutrient.Nitrogen, 40), (Nutrient.Phosphorus, 8), (Nutrient.Potassium, 8)],
         BlockIds.Kelp or BlockIds.Bladderwrack or BlockIds.SugarKelp or BlockIds.ThongWeed or BlockIds.Sargassum => [(Nutrient.Nitrogen, WaterlifeItems.KelpNitrogen), (Nutrient.Potassium, WaterlifeItems.KelpPotassium)],
         BlockIds.Duckweed or BlockIds.WaterSoldier => [(Nutrient.Nitrogen, WaterlifeItems.PondNitrogen)],
+        Content.PantryIds.Grounds => [(Nutrient.Nitrogen, 6), (Nutrient.Potassium, 2)], // Paket Pantry: Kaffeesatz (vorläufig)
         _ => null,
     };
 

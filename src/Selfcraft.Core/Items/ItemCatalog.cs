@@ -62,6 +62,7 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             ItemIds.Mortar => "anrühren",
             Earthen.LimeEarth => "tränken",
             ItemIds.WortLiquid or ItemIds.TanLiquid or ItemIds.WeakTan or ItemIds.LimeWater => "ansetzen",
+            Content.DyeingIds.Lye => "ansetzen",
             _ when Content.Chemistry.ChemistryItems.IsLiquid(Output) || Content.GrainBrews.IsMash(Output) => "ansetzen",
             ItemIds.SoakedHide => "einweichen",
             ItemIds.TannedHide => "angerben",
@@ -74,6 +75,9 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
             ItemIds.CuredMeat or ItemIds.CuredFish or ItemIds.CuredPoultry or ItemIds.CuredBushmeat => "pökeln",
             ItemIds.PickledVegetables or ItemIds.Sauerkraut or ItemIds.PickledSoybeans => "einlegen",
             ItemIds.Compost => "kompostieren",
+            Content.PantryIds.WashedBeans => "waschen",
+            Content.PantryIds.VinegarPickles => "einlegen",
+            Content.PantryIds.CandiedFruit => "kandieren",
             BlockIds.OilLamp => "füllen",
             _ => "vergären",
         },
@@ -129,6 +133,8 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Churn => BlockIds.Churn,
         ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine => Content.Wool.WoolPack.StationOf(this), // Paket Wool
         ContainerKind.Thresher => BlockIds.Thresher,
+        Content.KilnIds.WheelKind => Content.KilnIds.Item(Content.KilnPart.BronzeWheel), // Paket Kiln
+        Content.KilnIds.LehrKind => Content.KilnIds.Item(Content.KilnPart.Lehr),
         ContainerKind.Still => BlockIds.Still, // steht auf einer brennenden Feuerstelle
         ContainerKind.SaltPan => Larder.CopperPan, // ebenso
         ContainerKind.FirewoodPile => BlockIds.FirewoodPile,
@@ -141,13 +147,14 @@ public sealed record ProcessRecipe(ContainerKind Station, ushort Input, ushort O
         ContainerKind.Freezer => BlockIds.Freezer,
         ContainerKind.WeaponBench => BlockIds.WeaponBench,
         _ when MachineTools.ToolOf(Station) is { } tool => MachineTools.Block(tool),
+        Content.PantryIds.Kind => Content.PantryPack.StationOf(this), // Paket Pantry
         _ => BlockIds.Campfire,
     };
 
     /// <summary>Wird mit dem Feuerbohrer angezündet?</summary>
     public bool NeedsFire => Station is not (ContainerKind.Anvil or ContainerKind.Knapping or ContainerKind.ClayForming or ContainerKind.GroundStorage
         or ContainerKind.Barrel or ContainerKind.FruitPress or ContainerKind.Churn or ContainerKind.Thresher or ContainerKind.SolderTable or ContainerKind.SolderRobot or ContainerKind.RollingMill or ContainerKind.Freezer or ContainerKind.WeaponBench) && !ContainerRules.IsMachine(Station)
-        && MachineTools.ToolOf(Station) is null && !Content.Wool.WoolIds.IsKind(Station);
+        && MachineTools.ToolOf(Station) is null && !Content.Wool.WoolIds.IsKind(Station) && Station != Content.KilnIds.WheelKind && Station != Content.PantryIds.Kind;
 }
 
 /// <summary>
@@ -167,6 +174,7 @@ public static partial class ItemCatalog
         if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
         if (Content.Forage.ForageIds.IsMound(id) || Content.Forage.ForageIds.IsRotten(id)) return true; // Termitenhügel und morsche Stämme stehen nur in der Welt
         if (Content.Modes.ModeBlocks.OnlyInWorld(id)) return true; // Lava und Thermalwasser
+        if (id == Content.KilnIds.LoadedPipe) return true; // Paket Kiln: Glas an der Pfeife gibt es nur heiß aus dem Ofen, kalt spränge es sofort
         // Vintage-Treue 2: Pflanzenfaser und Setzling gibt es nur noch in alten Spielständen (jetzt Flachszwirn und Eichensamen);
         // Zwischenstufen und Weltblöcke bekommt man nicht als Gegenstand
         if (id is ItemIds.PlantFiber or BlockIds.Sapling or BlockIds.TreeSeedling or BlockIds.TallGrassCut or BlockIds.BranchyLeaves
@@ -192,7 +200,9 @@ public static partial class ItemCatalog
         if (id is ItemIds.TanLiquid or ItemIds.BucketTan || Tanning.IsLiquid(id)) return true; // Schritt 3: Kalkwasser und Gerbbrühe gibt es nur im Eimer und Fass
         if (Content.Chemistry.ChemistryItems.FluidOf(id) >= 0) return true; // Paket Chemistry: Säure, Sulfat und Lösungen ebenso
         if (DyeItems.KindOf(id) is DyeItemKind.Bath or DyeItemKind.Bucket || Content.GlazeIds.IsPinkFluid(id)) return true; // Färbebad ebenso
+        if (id is Content.DyeingIds.Lye or Content.DyeingIds.SoapMass) return true; // Paket Dyeing: der Eimer steht für beides
         if (id is ItemIds.BucketLinseedOil or Content.Orchard.OrchardItems.BucketOliveOil) return false; // Öle haben keinen Becher: Der Eimer steht für alles
+        if (Content.PantryRules.IsBucket(id)) return false; // Paket Pantry: ebenso Zuckersaft, Sirup, Melasse und Essig
         if (Drinks.ByLiquid(id) is not null || Drinks.ByBucket(id) is not null) return true; // Getränke: Saft gibt es aus der Presse, im Eimer und Fass
         if (HealingTinctures.ByLiquid(id) is not null || HealingTinctures.ByBucket(id) is not null) return true; // Heilmittel: Tinkturen gibt es nur im Eimer und Fass
         if (Pumpkins.IsVine(id) || Pumpkins.IsFruit(id)) return true; // Vintage-Treue 8, Teil 3: Ranken und Kürbisse am Boden gibt es nur in der Welt
@@ -219,6 +229,7 @@ public static partial class ItemCatalog
         if (Content.HomeIds.Is(id)) return id != Content.HomeIds.ItemOf(id); // Paket Homeware ebenso
         if (Content.HandIds.ItemOf(id) is var hand and not 0) return id != hand; // Paket Handcraft ebenso
         if (Content.Wool.WoolIds.Is(id)) return id != Content.Wool.WoolIds.ItemOf(id); // Paket Wool ebenso
+        if (Content.KilnIds.Is(id)) return id != Content.KilnIds.ItemOf(id); // Paket Kiln ebenso
         if (Content.HouseIds.Is(id)) return id != Content.HouseIds.ItemOf(id) || Content.SnuffedLamps.Is(id); // Paket House ebenso
         if (Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id)) return true; // von Hand gelöschte Lampen stehen nur in der Welt
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
@@ -229,6 +240,9 @@ public static partial class ItemCatalog
         if (Content.SteelIds.Is(id)) return id != Content.SteelIds.ItemOf(id); // Paket Steel ebenso
         if (Content.SpanIds.Is(id)) return id != Content.SpanIds.ItemOf(id); // Paket Spans ebenso
         if (Content.LeisureIds.Is(id)) return id != Content.LeisureIds.ItemOf(id) || Content.LeisureIds.IsSnowman(id); // Paket Leisure ebenso; den Schneemann baut man nur in der Welt
+        if (Content.PantryIds.Is(id)) return !Content.PantryIds.IsGear(id) || id != Content.PantryIds.ItemOf(id) || Content.PantryIds.IsFullMold(id); // Paket Pantry: Pflanzen und gefüllte Formen nur in der Welt
+        if (Content.DyeingIds.IsWork(id)) return id != Content.DyeingIds.ItemOf(id); // Paket Dyeing ebenso
+        if (Content.PreserveIds.Is(id)) return id != Content.PreserveIds.ItemOf(id); // Paket Preserves ebenso
         if (Content.StudioIds.WorldOnly(id)) return true; // Paket Writing ebenso
         if (Content.Animals.PetIds.Is(id)) return id != Content.Animals.PetIds.ItemOf(id); // Paket Animals ebenso
         if (Content.SkyIds.IsBlock(id)) return id != Content.SkyIds.ItemOf(id) || Content.SkyIds.IsDrift(id) || Content.SkyIds.IsFlotsam(id); // Paket Weather: Sand und Funde im Watt nur in der Welt
@@ -388,7 +402,8 @@ public static partial class ItemCatalog
                 Note: "Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). " + (k switch
                 {
                     MealKind.Soup => "Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig.",
-                    MealKind.Jam => "Marmelade: ein Eimer Honig (0,4 Liter je Portion) und zwei oder drei Felder Obst.",
+                    MealKind.Jam => "Marmelade: ein Eimer Honig, Zuckersirup oder Melasse (0,4 Liter je Portion) oder ein Zucker je Portion, dazu zwei oder drei Felder Obst.",
+                    MealKind.Compote => "Kompott: ein Eimer mit einem Liter Wasser je Portion, ein Feld Zucker, Sirup oder Honig und ein oder zwei Felder Obst.",
                     _ => "Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Honig aus dem Eimer kommt auf Brei und Fleischeintopf.",
                 }) + " Jede Zutat bringt ihre eigene Nährstoffgruppe mit.");
             yield return new ProcessRecipe(ContainerKind.Campfire, Cooking.PotMeal(k), Cooking.BowlMeal(k), Needs: ItemIds.Bowl,
@@ -743,7 +758,7 @@ public static partial class ItemCatalog
             ItemIds.RawPie => "Aufs Brotbrett 2 Teig, dann 4 Schichten Füllung zu je 2 Stück, Deckel aus 1 Teig wahlweise; mit leerer Hand nehmen",
             ItemIds.Pie => "Eine rohe Pastete im Lehmbackofen backen",
             ItemIds.PieSlice => "Eine gebackene Pastete aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke",
-            ItemIds.RawCake => "Aufs Brotbrett 2 Mehl, dann ein Ei, zweimal Obst und zuletzt Milch aus dem Eimer; mit leerer Hand nehmen",
+            ItemIds.RawCake => "Aufs Brotbrett 2 Mehl, dann ein Ei, zweimal Obst, wer mag, einen Zucker, und zuletzt Milch aus dem Eimer; mit leerer Hand nehmen",
             ItemIds.Cake => "Einen rohen Rührkuchen im Lehmbackofen backen",
             ItemIds.CakeSlice => "Einen Rührkuchen aufs Brotbrett legen und mit dem Messer anschneiden: 4 Stücke",
             ItemIds.OpenBread => "Aufs Brotbrett eine Brotscheibe legen, bis zu drei Beläge dazu und mit leerer Hand nehmen",
@@ -830,6 +845,7 @@ public static partial class ItemCatalog
                                                    or ItemIds.Sphalerite or ItemIds.Bismuthinite or ItemIds.Pyrite or ItemIds.Cerussite
                                                    or ItemIds.FireClay
                                                    or ItemIds.Galena // auch aus silberhaltigem Bleiglanz (Paket Ores)
+                                                   or Content.DyeingIds.WalnutHusk or Content.DyeingIds.OnionSkin // Paket Dyeing
                                                || id == Soil.Dirt(Soil.Tiers - 1) // reiche Erde: selbst gemischt, aber auch als Flecken in der Welt
                                                || FieldItems.Sheaves.Any(s => FieldMachines.ThreshedFrom(FieldItems.CropOf(s)!).Contains(id)) // gedroschen, aber auch von Hand geerntet
                                                || Creatures.All.Any(c => c.Drops.Any(d => d.Item == id));

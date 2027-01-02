@@ -78,12 +78,18 @@ public sealed partial class GameServer
             PutOnBoard(s, c, first.IsEmpty ? Pies.CakeFruitSlot : Pies.CakeFruitSlot + 1, held);
             return true;
         }
+        if (held.Id == Content.PantryIds.Sugar) // Paket Pantry: süßer, wer mag
+        {
+            if (!c.Slots[Pies.CakeSugarSlot].IsEmpty) return Reply(s, "Ein Zucker reicht.");
+            PutOnBoard(s, c, Pies.CakeSugarSlot, held);
+            return true;
+        }
         if (held.Id != ItemIds.BucketMilk) return Reply(s, "Das gehört nicht in den Rührkuchen.");
         // die Milch kommt zuletzt, so läuft nie etwas vom Brett
         if (!Pies.IsCakeFruit(first.Id) || !Pies.IsCakeFruit(second.Id) || egg.Id != ItemIds.Egg)
             return Reply(s, "Erst ein Ei und zweimal Obst.");
         int date = Pies.OldestDate([c.Slots[Pies.BaseSlot], egg, first, second]);
-        var batter = new ItemStack(ItemIds.RawCake, 1, date, Pies.CakeExtra(first.Id, second.Id));
+        var batter = new ItemStack(ItemIds.RawCake, 1, date, Pies.CakeExtra(first.Id, second.Id) | (c.Slots[Pies.CakeSugarSlot].IsEmpty ? 0 : Pies.SugarFlag));
         System.Array.Clear(c.Slots);
         c.Slots[Pies.BaseSlot] = batter;
         s.Inventory.SlotRef(s.Inventory.Selected) = Barrels.Left(held, Barrels.LitersIn(held) - 1);

@@ -61,6 +61,10 @@ public static class BodyIcons
         if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
         if (Content.SteelIds.Is(id) && Content.SteelIds.ItemOf(id) is var works && works != id) return works; // Puddelofen, Konverter, Kokille: heiß wie kalt
         if (Content.LeisureIds.Is(id) && Content.LeisureIds.ItemOf(id) is var fun && fun != id) return fun; // Springbrunnen, Eisfigur, Feuerrad: wie der Gegenstand
+        if (Content.KilnIds.Is(id) && Content.KilnIds.ItemOf(id) is var kiln && kiln != id) return kiln; // Öfen heiß wie kalt, obere Hälfte
+        if (Content.PantryIds.Is(id) && Content.PantryIds.PageOf(id) is var gear && gear != id) return gear; // Paket Pantry
+        if (Content.DyeingIds.Is(id) && Content.DyeingIds.ItemOf(id) is var dyes && dyes != id) return dyes; // Kessel, Haspel, Leine, Seidenvorhang
+        if (Content.PreserveIds.Is(id) && Content.PreserveIds.ItemOf(id) is var kept && kept != id) return kept; // Kessel und Falzmaschine ebenso
         if (Content.StudioIds.IsFiller(id)) return Content.StudioIds.Frame(0, 1); // die übrigen Felder eines großen Bilds
         if (!Is(id)) return 0;
         if (!BlockRegistry.Exists(id) || Models.LookOf(id) == ItemLook.Cube || BlockRegistry.IsLoose(id)) return id;
@@ -160,7 +164,7 @@ public static class BodyIcons
     /// Das Bild eines bestimmten Stücks: eine Schusswaffe mit ihren Teilen, ein Schaft in seinem Holz, ein volles Rähmchen (<see cref="HeldLook"/>). Wird nicht behalten.
     /// </summary>
     public static byte[] Render(ItemStack s, GunBook? book) =>
-        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Models.HerdbookItem(s) is not null || Models.WoodOf(s) > 0 || Content.Wardrobe.DyeOf(s) is not null || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
+        HiveLooks.IdOf(s) is var hive && HiveLooks.Is(hive) ? Render(hive, ViewOf(hive)) : Render(s.Id, ViewOf(s.Id), Models.GunIcon(s, book) ?? (Content.PreserveIds.IsFilled(s.Id) || Content.TinCups.IsFull(s) || Models.HerdbookItem(s) is not null || Models.WoodOf(s) > 0 || Content.Wardrobe.DyeOf(s) is not null || Clays.HueOf(s) != ClayHue.Plain && Clays.Carries(s.Id) ? Models.Item(s, book) : Models.IconBody(s.Id)));
 
     internal static byte[] Render(ushort itemId, View view) => Render(itemId, view, Models.IconBody(itemId));
 
@@ -239,7 +243,7 @@ public static class BodyIcons
         {
             if (pane[at] <= 0) continue;
             // Echtes Glas sähe man auf dem dunklen Fach nicht: hier mit Farbe und einem schrägen Glanz
-            var (r, g, b, _) = TextureAtlas.GlassInIcon(Content.DecoPack.IsGlazeGlassTile(paneTile[at]) || Content.HandcraftPack.IsGlassTile(paneTile[at]) ? paneTile[at] : -1, at % n / Samples / 2, at / n / Samples / 2);
+            var (r, g, b, _) = TextureAtlas.GlassInIcon(Content.DecoPack.IsGlazeGlassTile(paneTile[at]) || Content.HandcraftPack.IsGlassTile(paneTile[at]) || Content.GlassworksTiles.IsGlass(paneTile[at]) ? paneTile[at] : -1, at % n / Samples / 2, at / n / Samples / 2);
             float share = color[at * 4 + 3] > 0 ? 0.35f : 0.75f;
             color[at * 4] = color[at * 4] * (1 - share) + r * share * pane[at];
             color[at * 4 + 1] = color[at * 4 + 1] * (1 - share) + g * share * pane[at];

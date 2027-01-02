@@ -14,6 +14,7 @@ public static partial class Models
     {
         MealKind.Soup => Meals.TileOf(Meals.TileSoup),
         MealKind.Jam => Meals.TileOf(Meals.TileJam),
+        MealKind.Compote => Pn(Content.PantryTiles.Compote),
         _ => VT(VesselForms.MeatStew + (int)k),
     };
 

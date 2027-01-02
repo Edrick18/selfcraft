@@ -21,16 +21,17 @@ public static class WoolRecipes
     public static bool TakesDye(ushort id) => WoolIds.IsColoured(id) && id != WoolIds.RawWool;
 
     /// <summary>So viele Stück färben zwei Liter Bad: von Wolle und Garn so viele, wie ein Tuch braucht.</summary>
-    public static int PerBath(ushort id) => id is WoolIds.Washed or WoolIds.Roving or WoolIds.Yarn ? 4 : 1;
+    public static int PerBath(ushort id) => id is WoolIds.Washed or WoolIds.Roving or WoolIds.Yarn or DyeingIds.RawSilk or DyeingIds.SilkThread ? 4 : 1;
 
     // ---------------- Farbe im Raster ----------------
 
     /// <summary>Farbe, die dieses Garn, Tuch oder dieser Filz einem genähten Stück gibt; null: ungefärbt oder keines davon.</summary>
-    public static Dye? HueIn(ItemStack s) => !s.IsEmpty && s.Id is WoolIds.Yarn or WoolIds.Cloth or WoolIds.Felt && s.Hue is > 0 and <= Dyes.Count and var hue ? (Dye)(hue - 1) : null;
+    public static Dye? HueIn(ItemStack s) => !s.IsEmpty && s.Id is WoolIds.Yarn or WoolIds.Cloth or WoolIds.Felt or DyeingIds.SilkThread or DyeingIds.SilkCloth && s.Hue is > 0 and <= Shades.Count and var hue ? (Dye)(hue - 1) : null;
 
     /// <summary>Teppiche, Behänge und Polster haben je Farbe eine eigene Kennung: aus Wolle genäht bekommen sie die, die am häufigsten im Raster liegt, aus ungefärbter die weiße.</summary>
     public static ItemStack Coloured(ItemStack output, ReadOnlySpan<ItemStack> grid)
     {
+        if (DyeingPack.Tinted(output, grid) is { } silk) return silk; // Vorhang und Kissen aus Seide
         if (output.IsEmpty || Recoloured(output.Id, Dye.White) is null) return output;
         Span<int> count = stackalloc int[Dyes.Count];
         bool wool = false;
@@ -38,7 +39,7 @@ public static class WoolRecipes
         foreach (var s in grid)
         {
             wool |= !s.IsEmpty && s.Id is WoolIds.Yarn or WoolIds.Cloth;
-            if (HueIn(s) is { } d && ++count[(int)d] > count[(int)best]) best = d;
+            if (HueIn(s) is { } shade && Shades.Base(shade) is var d && ++count[(int)d] > count[(int)best]) best = d; // Teppiche gibt es nur in den Grundfarben
         }
         return wool ? output with { Id = Recoloured(output.Id, best)!.Value } : output;
     }

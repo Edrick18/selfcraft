@@ -134,6 +134,7 @@ namespace Selfcraft.Game.Player
         {
             bool done = false;
             if (SpansClick(held, creature, hit)) return true; // Brücken, Seilbahn, Wurfhaken (game/content/Spans.cs)
+            if (KilnClick(held, creature, hit)) return true; // Töpferscheibe, Glasmacherpfeife (game/content/Kiln.cs)
             TradeClick(held, creature, hit, ref done);
             RidingClick(held, creature, hit, ref done);
             WildlifeClick(held, creature, hit, ref done);
@@ -159,6 +160,8 @@ namespace Selfcraft.Game.Player
             GardenClick(held, creature, hit, ref done); // Hecken, Schalung, Rankgitter
             AnimalsClick(held, creature, hit, ref done); // Tiere und Boote
             LeisureClick(held, creature, hit, ref done); // Glasbecken, Schnee, Springbrunnen
+            PantryClick(held, creature, hit, ref done); // Kaffee, Kakao, Zucker, Essig
+            DyeingClick(held, creature, hit, ref done); // Färben, Seide, Seife
             return done;
         }
 
@@ -187,5 +190,7 @@ namespace Selfcraft.Game.Player
         partial void GardenClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void AnimalsClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
         partial void LeisureClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void PantryClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
+        partial void DyeingClick(ItemStack held, int? creature, RayHit? hit, ref bool done);
     }
 }

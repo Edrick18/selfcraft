@@ -109,7 +109,7 @@ namespace Selfcraft.Game.Player
 
         /// <summary>Käme die Auflage auf der angeschauten Seite mit dem ab, was man in der Hand hat?</summary>
         public bool ScrapesHere => TargetCreature is null && _playerAim < 0 && Target is { } hit && SideOf(hit) is >= 0 and var face && _client.World.OverlayAt(hit.Block, face) is > 0 and var entry
-            && (_client.Creative || OverlayItems.Removes(ItemRegistry.Tool(_client.Inventory.SelectedStack)?.Kind, Overlays.LookOf(entry).Group));
+            && (_client.Creative || Core.Content.PantryRules.Dissolves(_client.Inventory.SelectedStack, Overlays.LookOf(entry).Group) || OverlayItems.Removes(ItemRegistry.Tool(_client.Inventory.SelectedStack)?.Kind, Overlays.LookOf(entry).Group));
 
         /// <summary>Linksklick auf eine Auflage nimmt erst sie ab. Der Block dahinter kommt mit dem nächsten Druck.</summary>
         private bool ScrapeWall()

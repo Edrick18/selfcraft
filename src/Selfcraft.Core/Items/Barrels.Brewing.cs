@@ -48,7 +48,7 @@ public static partial class Barrels
     }
 
     /// <summary>Ausgestopfte Fische behalten die Größe des Fischs, Trophäen ihr Tier und Wolle ihre Feinheit; Verschiedenes passt nicht in ein Feld.</summary>
-    private static int Kept(Recipe r, ItemStack input) => Content.TrophyIds.IsStuffed(r.OutItem) || Content.Herdbook.Trophies.Is(r.OutItem) || Content.Wool.Fleece.HasGrade(r.OutItem) ? input.Extra : 0;
+    private static int Kept(Recipe r, ItemStack input) => Content.TrophyIds.IsStuffed(r.OutItem) || Content.Herdbook.Trophies.Is(r.OutItem) || Content.Wool.Fleece.HasGrade(r.OutItem) ? input.Extra & ~Content.DyeGoods.Flags : 0;
 
     private static int RoomFor(Recipe r, ItemStack input, ItemStack output) =>
         !output.IsEmpty && (output.Id != r.OutItem || output.Extra != Kept(r, input) || Content.Wool.WoolIds.IsColoured(input.Id) && output.Hue != Content.Wardrobe.FromBath(r.Liquid, input).Hue) ? 0 : (ItemRegistry.MaxStack(r.OutItem) - output.Count) / r.OutPerLiter;
@@ -110,6 +110,7 @@ public static partial class Barrels
             case BrewStand.NeedsDry:
                 return $"{name} braucht ein trockenes Fass.";
             default:
+                if (Larder.CureOf(input.Id) is not null) return ""; // gehört ebenso in Salz oder Lake: dazu sagt Larder.CureText das Nötige
                 // falsche oder keine Flüssigkeit: sagen, welche es braucht
                 var fits = All.Where(x => x.Item == input.Id && x.Liquid != 0).Select(x => DyeItems.KindOf(x.Liquid) == DyeItemKind.Bath || x.Liquid == Content.GlazeIds.PinkBath ? "ein Färbebad" : LiquidName(x.Liquid)).Distinct().ToList();
                 if (input.Id == ItemIds.Linen && !tank.IsEmpty && (DyeItems.KindOf(tank.Id) == DyeItemKind.Bath || tank.Id == Content.GlazeIds.PinkBath)) return $"Die Farbe hält erst auf gebeiztem Leinen: vorher in {LiquidName(ItemIds.WeakTan)} legen.";

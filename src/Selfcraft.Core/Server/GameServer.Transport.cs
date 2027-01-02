@@ -54,7 +54,9 @@ public sealed partial class GameServer
             if (c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive) return FeedHive(c, stack); // GameServer.Hives.cs
             if (c.Kind == ContainerKind.Extractor) return FeedExtractor(c, stack); // GameServer.Extractor.cs
             if (Content.StudioIds.IsKind(c.Kind)) return FeedStudio(c, stack); // Paket Writing
+            if (Content.PreserveIds.IsKind(c.Kind)) return FeedPreserves(c, stack); // Paket Preserves
             if (Content.Wool.WoolIds.IsKind(c.Kind)) return FeedWool(c, stack); // GameServer.Wool.cs
+            if (Content.KilnIds.IsKind(c.Kind)) return FeedKiln(c, stack); // Paket Kiln
             if (c.Kind == ContainerKind.Thresher) return FeedThresher(c, stack); // GameServer.Threshing.cs
             if (FeedDevice(c, stack) is { } unfit) return unfit; // Presse, Gestelle, Reuse (GameServer.Outlets.cs)
             if (!c.CanInsert(stack)) return stack;

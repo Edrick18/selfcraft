@@ -305,8 +305,6 @@ Gieße unter einem Dach: Kommt Regen oder Wasser an eine Form mit flüssigem Met
 	Pour under a roof: if rain or water reaches a mold with liquid metal in it, the mold shatters. Some of the metal is lost, the rest lies there as metal bits.
 Zerschlägt man eine Form mit fertigem, erstarrtem Guss, fällt das Stück heraus. Halb volle oder noch flüssige Formen verlieren ihren Inhalt.
 	If you break a mold with a finished, solid casting in it, the piece drops out. Half-full molds and molds that are still liquid lose their contents.
-Form
-	Mold
 Metall und Ergebnis
 	Metal and result
 Kupfer, Zinn, Blei, Bronze, Gold: Barren. Gusseisen: Roheisen

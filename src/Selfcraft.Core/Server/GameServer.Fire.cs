@@ -621,6 +621,8 @@ public sealed partial class GameServer
         _ when Content.GardenIds.IsGrill(block) => Content.GardenIds.IsGrillLit(block) ? 0 : FireRules.IgniteSecondsFire, // Paket Garden
         _ when Content.SteelIds.Is(block) => SteelIgnites(block) ? FireRules.IgniteSecondsFire : 0, // Paket Steel
         _ when Content.LeisureIds.IsFirework(block) => LeisureIgnites(block) ? 1 : 0, // Paket Leisure: die Lunte
+        _ when Content.KilnIds.Burns(block) => Content.KilnIds.IsLit(block) ? 0 : FireRules.IgniteSecondsFire, // Paket Kiln
+        _ when Content.PantryIds.Is(block, Content.PantryGear.Drum) => FireRules.IgniteSecondsFire, // Paket Pantry: die Wanne unter der Rösttrommel
         _ => ContainerRules.KindOf(block) is ContainerKind.Smelter or ContainerKind.Bloomery or ContainerKind.Forge or ContainerKind.BlastFurnace
             or ContainerKind.SteamEngine or ContainerKind.SteamBoiler or ContainerKind.Cementation or ContainerKind.CokeOven or ContainerKind.Finery && !IsLitBlock(block) ? FireRules.IgniteSecondsFire : 0,
     };
@@ -709,6 +711,8 @@ public sealed partial class GameServer
         if (Content.Blasting.Bombs.Of(block) is not null) { LightBomb(pos, lighter: s.Name); return; } // Sprengen
         if (Content.SteelIds.Is(block)) { IgniteSteel(s, pos, block); return; } // Paket Steel
         if (Content.LeisureIds.IsFirework(block)) { IgniteFirework(s, pos); return; } // Paket Leisure
+        if (Content.KilnIds.Burns(block)) { IgniteKilnware(s, pos, block); return; } // Paket Kiln
+        if (Content.PantryIds.IsDrum(block)) { IgniteDrum(s, pos, block); return; } // Paket Pantry
         if (ContainerAt(pos) is not { } c) return;
         switch (c.Kind)
         {

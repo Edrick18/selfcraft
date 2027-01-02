@@ -105,6 +105,15 @@ public static class OrchardModels
                 list.Add(new(6.2f, 13.4f, 8.8f, 7.2f, 15, 9.8f, skin));
                 list.Add(new(8.8f, 13.4f, 8.8f, 9.8f, 15, 9.8f, skin));
                 break;
+            case FruitKind.Mulberry: // drei längliche Beeren an einem Zweig
+                foreach (var (x, y, z) in ((float, float, float)[])[(5.2f, 5, 7), (10.6f, 4.6f, 7.6f), (8, 7, 10)])
+                {
+                    Ball(list, x, y, z, 1.9f, 2.9f, skin);
+                    list.Add(new(x - 0.22f, y + 2.7f, z - 0.22f, x + 0.22f, 12, z + 0.22f, stalk, RotZ: (x - 8) * 4, Ox: x, Oy: y + 2.7f, Oz: z));
+                }
+                list.Add(new(3, 11.6f, 7.5f, 13, 12.5f, 8.5f, bark));
+                list.Add(new(9, 11, 5, 14, 15, 10, green, Cross: true));
+                break;
             default:
                 // Äpfel, Orange und Pfirsich: rund, mit Stiel und einem Blatt
                 Ball(list, 8, 7.4f, 8, 4.8f, 4.6f, skin);

@@ -113,7 +113,8 @@ public static partial class Models
     private static IReadOnlyList<ModelBox> ShownRaw(ushort block, IReadOnlyList<ItemStack> items)
     {
         var list = new List<ModelBox>();
-        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand || Content.SteelIds.Is(block) || Content.LeisureIds.Is(block)) return list; // die Teile zeichnet das Spiel in den Formen der Figur, Bad und Barren der SteelRenderer
+        if (ContainerRules.KindOf(block) == ContainerKind.ArmorStand || Content.SteelIds.Is(block) || Content.LeisureIds.Is(block) || Content.DyeingIds.IsWork(block)) return list; // die Teile zeichnet das Spiel in den Formen der Figur, Bad und Barren der SteelRenderer
+        if (Content.PantryIds.Is(block) || Content.PantryIds.IsCupSet(block)) { list.AddRange(PantryShown(block, items)); return list; } // Paket Pantry
         if (Content.DecoShelf.Is(block))
         {
             DecoShelfShown(list, block, items); // Paket Deco (Content/Deco/Models.Shelf.cs)
@@ -153,6 +154,11 @@ public static partial class Models
         if (Cells.IsDrive(block))
         {
             DriveContents(list, block, items); // Models.Cells.cs
+            return list;
+        }
+        if (Content.KilnIds.Is(block))
+        {
+            list.AddRange(KilnShown(block, items)); // Paket Kiln: Glut, Hafen, Glas; den Ton auf der Scheibe zeichnet der KilnRenderer
             return list;
         }
         if (Decor.IsPot(block))
@@ -236,6 +242,12 @@ public static partial class Models
         if (ContainerRules.KindOf(block) == ContainerKind.Still)
         {
             StillContents(list, block, items);
+            return list;
+        }
+        if (Content.PreserveIds.Is(block)) // Paket Preserves (Models.Preserves.cs)
+        {
+            if (Content.PreserveIds.IsKettle(block)) EmitKettle(list, block, items);
+            else if (Content.PreserveIds.IsSeamer(block)) EmitSeamer(list, block, items);
             return list;
         }
         if (ContainerRules.KindOf(block) == ContainerKind.SaltPan)

@@ -377,6 +377,7 @@ public sealed partial class GameServer
     private static void KeepSurvival(PlayerSession s, PlayerData data)
     {
         if (s.Mode.Survival is not { } own) return;
+        data.Washed = own.Washed > 0 ? own.Washed : null;
         (data.Health, data.Satiety, data.Nutrients, data.BodyTemperature, data.Drunk, data.Refreshed) = (own.Health, own.Satiety, own.Nutrients, own.BodyTemperature, own.Drunk, own.Refreshed);
         (data.RegenPool, data.RegenSeconds, data.PoisonPool, data.PoisonSeconds, data.Wetness, data.WetDay) = (own.RegenPool, own.RegenSeconds, own.PoisonPool, own.PoisonSeconds, own.Wetness, own.WetDay);
     }

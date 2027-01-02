@@ -445,8 +445,9 @@ public static class FarmingTests
         string dir = TempDir();
         try
         {
-            // Sehr schnelles Verderben: Dinkelkörner halten im Inventar so nur einige Sekunden.
-            var settings = new WorldSettings { FoodSpoilSpeed = 50000 };
+            // Sehr schnelles Verderben: Dinkelkörner halten im Inventar so nur gut zehn Sekunden. Kürzer darf es nicht sein:
+            // Der Server rechnet nur alle zwei Sekunden, sonst liegen Inventar und Gefäß bloß einen Takt auseinander.
+            var settings = new WorldSettings { FoodSpoilSpeed = 12000 };
             using var server = Start(dir, new ServerOptions
             {
                 WorldDirectory = dir, Port = 0, BindAddress = IPAddress.Loopback, Seed = 4711, ViewDistance = 2,
@@ -491,7 +492,7 @@ public static class FarmingTests
             a.SendChat("/gib wheat 4");
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Wheat) == 4, Pump, "Körner im Inventar");
             Assert.Eventually(() => a.Inventory.CountOf(ItemIds.Rot) >= 1 && a.Inventory.CountOf(ItemIds.Wheat) == 0, Pump, "im Inventar verdorben (4 Körner → 1)",
-                timeoutMs: 30000);
+                timeoutMs: 45000);
             Assert.True(server.ContainerSlotsForTest(vessel)[0].Id == ItemIds.Wheat, "im Keller noch gut");
             Assert.True(server.ContainerSlotsForTest(outside)[0].Id == ItemIds.Wheat, "im Gefäß draußen (Getreide halb so schnell) noch gut");
         }

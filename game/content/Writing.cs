@@ -32,7 +32,7 @@ namespace Selfcraft.Game
             {
                 if (_bookWindow is not null) _bookWindow.Covered = value;
                 if (_signpostWindow is not null) _signpostWindow.Covered = value;
-                _pictureWindow.Covered = _albumWindow.Covered = _woodcutWindow.Covered = _finder.Covered = value;
+                _pictureWindow.Covered = _albumWindow.Covered = _woodcutWindow.Covered = _finder.Covered = _kilnWindow.Covered = value;
                 if (_petName is not null) _petName.Covered = value; // Animals.Pets.cs
             }
         }

@@ -601,6 +601,8 @@ Dazu fehlt {0} {1}.
 	You are missing {0} {1} for that.
 Deckel klappt
 	lid claps
+Deckel ploppt
+	a lid pops
 Dein Bett ist nicht mehr da. Du stehst am Anfang der Welt auf.
 	Your bed is gone. You wake up at the start of the world.
 Dein Bett wurde abgebaut. Nach einem Tod stehst du wieder am Anfang der Welt auf.
@@ -638,6 +640,8 @@ Der Eimer reicht nicht: für die {0} l im Fass braucht es {1} l {2}.
 	The bucket is not enough: the {0} l in the barrel need {1} l of {2}.
 Der Eisschrank braucht zwei freie Blöcke übereinander.
 	The ice cabinet needs two free blocks, one above the other.
+Der Färbekessel gehört auf eine Feuerstelle oder einen Kochherd.
+	The dye kettle belongs on a campfire or a cooking stove.
 Der Himmel ist jetzt klar, und nachts steht überall Polarlicht.
 	The sky is clear now, and the northern lights stand everywhere at night.
 # {0} string.Join(", ", parts)
@@ -649,6 +653,8 @@ Der Karren hat sich losgerissen.
 	The cart has broken loose.
 Der Karren ist nicht leer.
 	The cart is not empty.
+Der Kessel gehört auf eine Feuerstelle oder einen Kochherd.
+	The kettle goes on a campfire or a stove.
 Der Kessel ist voll.
 	The kettle is full.
 # {0} missing
@@ -919,6 +925,10 @@ dort läuft kein Server
 # {0} ItemRegistry.Get(At(part.Layer).Id).Name
 Dort steckt schon: {0}.
 	Already in place: {0}.
+Dose wird geöffnet
+	a can is opened
+Dose wird verschlossen
+	a can is sealed
 Draußen
 	Outdoors
 Dreschmaschine läuft
@@ -994,6 +1004,8 @@ ein Text mit 1 bis {0} Zeichen
 	a text of 1 to {0} characters
 Ein wilder Strauch lebt nicht vom Dünger, nur ein gepflanzter.
 	A wild bush does not live on fertilizer, only a planted one does.
+Ein Zucker reicht.
+	One sugar is enough.
 eine Adresse wie 0.0.0.0 (alle Netze) oder 127.0.0.1 (nur dieser Rechner)
 	an address like 0.0.0.0 (all networks) or 127.0.0.1 (only this computer)
 eine Feile
@@ -1028,6 +1040,8 @@ Einfg
 	Insert
 Eingabe schließt das Fenster.
 	Press Enter to close the window.
+Einmachglas schnappt zu
+	a preserving jar clips shut
 Einmal antippen und du rennst, bis du stehen bleibst oder noch einmal tippst. Aus: du rennst nur, solange du die Taste hältst.
 	Tap once and you run until you stop or tap again. Off: you only run while you hold the key.
 Einmal antippen und du schleichst, bis du noch einmal tippst oder rennst. Im Sitzen, im Wasser, beim Fliegen und in Fahrzeugen gilt weiter das Halten. Aus: du schleichst nur, solange du die Taste hältst.
@@ -1334,6 +1348,8 @@ friert
 	cold
 friert und legt nicht
 	too cold to lay
+frisch gewaschen
+	freshly washed
 Frosch quakt
 	frog croaks
 Frosch springt ins Wasser

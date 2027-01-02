@@ -22,7 +22,7 @@ public static class WallPanelTests
     }
 
     [Test]
-    public static void PanelsFillTheEndOfTheAtlas()
+    public static void PanelsFillTheirPlaceInTheAtlas()
     {
         int next = BlockRegistry.TilePanels0;
         foreach (var p in WallPanels.All)
@@ -33,7 +33,7 @@ public static class WallPanelTests
             Assert.Equal(p, WallPanels.Of(p.Tile), $"Bild zu Kachel {p.Tile}");
             for (int part = p.First; part < next; part++) Assert.Equal(p, WallPanels.Owner(part), $"Teil {part}");
         }
-        Assert.Equal(BlockRegistry.TileCount, next, "die Bilder enden mit dem Atlas");
+        Assert.Equal(BlockRegistry.TileKilnware0, next, "hinter den Bildern beginnen die Kacheln des Pakets Kiln");
         Assert.Equal(WallPanels.All.Count, WallPanels.All.Select(p => p.Tile).Distinct().Count(), "keine Kachel hat zwei Bilder");
         Assert.Equal(null, WallPanels.Of(BlockRegistry.TileGrassTop), "Gras hat keins");
     }

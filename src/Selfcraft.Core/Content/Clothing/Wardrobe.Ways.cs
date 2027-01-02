@@ -5,7 +5,7 @@ namespace Selfcraft.Core.Content;
 
 /// <summary>
 /// Wie man an die Garderobe kommt: Leinen, Leder und Fell näht jeder selbst (die Rezepte folgen Vintage Story, dort sind manche einer Klasse vorbehalten), aus Wolle ebenso
-/// (<see cref="Wool.WoolClothes"/>), Seide verkaufen die Händler, und Feines liegt in Schatzkrügen und morschen Kleiderschränken alter Ruinen.
+/// (<see cref="Wool.WoolClothes"/>), aus Seide (Paket Dyeing) auch das meiste vom Adel, und Feines liegt in Schatzkrügen und morschen Kleiderschränken alter Ruinen.
 /// </summary>
 public static partial class Wardrobe
 {
@@ -101,6 +101,15 @@ public static partial class Wardrobe
             new("feather_pin", "F/N", ToolKind.None, "F2"),
             new("flower_pin", "f/N", ToolKind.None, "", ('f', DyeItems.Cornflower)),
             new("guild_seal", "XR/_N"),
+            // Paket Dyeing: aus selbst gewebter Seide; was eine feste Farbe hat, braucht den Farbstoff dazu
+            new("noble_shirt", "SYS/SSS", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('Y', DyeingIds.SilkThread)),
+            new("silk_gloves", "S_S/Y_Y", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('Y', DyeingIds.SilkThread)),
+            new("noble_beret", "SSS/cF_", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('c', Paint(Dye.Purple))),
+            new("noble_breeches", "ScS/S_S", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('c', Paint(Dye.Purple))),
+            new("noble_gown", "SYS/ScS/SSS", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('Y', DyeingIds.SilkThread), ('c', Paint(Dye.Green))),
+            new("noble_sash", "Sc_/_SS", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('c', Paint(Dye.Red))),
+            new("merchant_robe", "ScS/SHS/SHS", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('c', Paint(Dye.Red))),
+            new("noble_mantle", "HHH/ScS/SSS", ToolKind.None, "", ('S', DyeingIds.SilkCloth), ('c', Paint(Dye.Red))),
         ];
     }
 
@@ -210,6 +219,7 @@ public static partial class Wardrobe
         var parts = new List<string>();
         if (Info(id) is { Durability: 0 } g)
             parts.Add($"Zum Schmuck: Umschalt+Klick oder ins Feld „{ArmorRules.SlotName(g.Slot)}“. Nutzt sich nicht ab.");
+        if (SilkWear.Contains(id)) parts.Add("Aus Seide: leicht und kühl.");
         if (Wool.WoolClothes.IsWoollen(id)) parts.Add("Aus Wolle: hält warm, trocknet aber langsam.");
         if (Carries(id)) parts.Add($"Lässt sich im Fass färben, auch getragen und mehrmals: {DyeItems.LitersPerLinen} l Färbebad, {DyeItems.Hours:0} Spielstunden.");
         return parts.Count == 0 ? null : string.Join(" ", parts);

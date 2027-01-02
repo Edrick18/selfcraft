@@ -20,7 +20,7 @@ public static class CutoutCheck
         if (m.Water > 7 || m.Water >= 0 && !Chiseled.Is(id)) return broken;
         if (m.Inlay != 0 && !Constructs.Keeps(id)) return broken;
         if (m.Overlays is { } six && six.Any(e => e != 0 && !Overlays.IsEntry(e))) return broken;
-        if (m.SignPaint > Dyes.Count || m.PostPigment > Dyes.Count || m.Blanket > Dyes.Count) return broken;
+        if (m.SignPaint > Dyes.Count || m.PostPigment > Dyes.Count || m.Blanket > Shades.Count) return broken;
         if (m.Box is { } box)
         {
             if (box.Slots is null || box.Slots.Count > MaxSlots || m.Goods.Count > MaxSlots) return broken;

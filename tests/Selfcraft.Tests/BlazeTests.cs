@@ -75,7 +75,7 @@ public static class BlazeTests
             "Saguaro", "Blühender Saguaro", "Silberkerzenkaktus",
             "Stirnrad", "Aufzugswinde", "Brückenwinde", "Dreschmaschine", // wie die übrigen Teile der Wellen
             "Regentonne", // voll Wasser
-            "Walkmühle", // wie die übrigen Maschinen an der Welle
+            "Walkmühle", "Töpferscheibe mit Riemen", // wie die übrigen Maschinen an der Welle
             "Massagebett", "Luftmatratze", "Biwakzelt", "Leuchtfarbe", // wie die übrigen Betten ab Strom; die Farbe fällt mit ihrer Wand
             "Beschlagene Truhe", "Thermometer", // Eisen ringsum; eine Handbreit Holz an der Wand
             "Tragekiepe", "Botentasche", "Reisetasche", "Werkzeugtasche", // wie die übrigen Taschen: Was darin liegt, geht nicht verloren

@@ -19,13 +19,13 @@ public static class OrchardItems
 
     public const float SaguaroSatiety = 60, SaguaroInDish = 90;
 
-    public static ushort Fruit(FruitKind kind) => (ushort)(First + (int)kind);
+    public static ushort Fruit(FruitKind kind) => kind == FruitKind.Mulberry ? DyeingIds.MulberryFruit : (ushort)(First + (int)kind);
 
-    public static ushort Cutting(FruitKind kind) => (ushort)(CuttingsFrom + (int)kind);
+    public static ushort Cutting(FruitKind kind) => kind == FruitKind.Mulberry ? DyeingIds.MulberryCutting : (ushort)(CuttingsFrom + (int)kind);
 
-    public static FruitKind? FruitOf(ushort id) => id >= First && id < First + FruitTrees.Count ? (FruitKind)(id - First) : null;
+    public static FruitKind? FruitOf(ushort id) => id >= First && id < First + FruitTrees.Count ? (FruitKind)(id - First) : id == DyeingIds.MulberryFruit ? FruitKind.Mulberry : null;
 
-    public static FruitKind? CuttingKind(ushort id) => id >= CuttingsFrom && id < CuttingsFrom + FruitTrees.Count ? (FruitKind)(id - CuttingsFrom) : null;
+    public static FruitKind? CuttingKind(ushort id) => id >= CuttingsFrom && id < CuttingsFrom + FruitTrees.Count ? (FruitKind)(id - CuttingsFrom) : id == DyeingIds.MulberryCutting ? FruitKind.Mulberry : null;
 
     /// <summary>Alle drei Äpfel pressen sich zu demselben Saft.</summary>
     public static ushort Canonical(ushort id) => FruitOf(id) is FruitKind.PinkApple or FruitKind.YellowApple ? Fruit(FruitKind.RedApple) : id;
@@ -117,7 +117,7 @@ public static class OrchardItems
 
     public static IEnumerable<ItemDef> Defs(int firstTile)
     {
-        foreach (var v in FruitTrees.All)
+        foreach (var v in FruitTrees.Fruits)
         {
             var food = new FoodInfo(v.Satiety, v.Kind == FruitKind.Olive ? FoodGroup.Vegetable : FoodGroup.Fruit);
             yield return new ItemDef(Fruit(v.Kind), v.Key, v.Fruit, firstTile + OrchardArt.Skin(v.Kind), food);

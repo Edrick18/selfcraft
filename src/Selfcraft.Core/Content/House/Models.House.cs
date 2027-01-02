@@ -408,9 +408,9 @@ public static partial class Models
                 l.Add(new(4.2f, 4.2f, 6.1f, 6, 4.8f, 6.7f, white));
                 l.Add(new(4.2f, 1.7f, 6.1f, 6, 2.3f, 6.7f, white));
                 l.Add(new(4, 1.9f, 6.08f, 4.6f, 4.6f, 6.72f, white));
-                Mug(l, 3.6f, 11.8f, 0, white, 130, true);
-                Mug(l, 8.2f, 12.6f, 0, Hs(House.TileRim), 40, true);
-                Mug(l, 12.7f, 11.2f, 0, white, -20, true);
+                Mug(l, 3.6f, 11.8f, 0, white, 130, false); // was eingeschenkt ist, zeigt das Paket Pantry
+                Mug(l, 8.2f, 12.6f, 0, Hs(House.TileRim), 40, false);
+                Mug(l, 12.7f, 11.2f, 0, white, -20, false);
                 break;
             case 3: // Trinkgläser
                 Tumbler(l, 4.6f, 5.6f, 1.5f, 4.2f, 2.8f);

@@ -29,7 +29,16 @@ public sealed class OrchardPack : ContentPack
     public override IEnumerable<BlockDef> Blocks()
     {
         int t = FirstTile;
-        foreach (var v in FruitTrees.All)
+        foreach (var d in TreeBlocks(FruitTrees.Fruits, t)) yield return d;
+        yield return new BlockDef(FruitTrees.DeadCutting, "fruit_dead_cutting", "Abgestorbener Steckling", RenderKind.Model, false, 0.2f, ItemIds.Stick,
+            t + OrchardArt.Dead, t + OrchardArt.Dead, t + OrchardArt.Dead)
+        { Material = BlockMaterial.Wood, NeedsSupport = true, Box = (6, 0, 6, 10, 13, 10) };
+    }
+
+    /// <summary>Holz und Laub dieser Sorten; <paramref name="t"/>: erste Kachel dieses Pakets. Den Maulbeerbaum meldet das Paket Dyeing an.</summary>
+    internal static IEnumerable<BlockDef> TreeBlocks(IEnumerable<FruitVariety> varieties, int t)
+    {
+        foreach (var v in varieties)
         {
             int bark = t + OrchardArt.Bark, end = t + OrchardArt.BarkEnd;
             for (int form = 0; form < FruitTrees.Forms; form++)
@@ -46,7 +55,7 @@ public sealed class OrchardPack : ContentPack
                         // Immergrüne färben sich nicht mit den Jahreszeiten
                         SeasonTinted = !v.Evergreen && f != FruitForm.Bare,
                         Material = BlockMaterial.Leaves,
-                        Interactable = f == FruitForm.Ripe,
+                        Interactable = f == FruitForm.Ripe || v.Kind == FruitKind.Mulberry && f != FruitForm.Bare, // vom Maulbeerbaum pflückt man auch die Blätter
                     };
                     continue;
                 }
@@ -66,13 +75,10 @@ public sealed class OrchardPack : ContentPack
                 };
             }
         }
-        yield return new BlockDef(FruitTrees.DeadCutting, "fruit_dead_cutting", "Abgestorbener Steckling", RenderKind.Model, false, 0.2f, ItemIds.Stick,
-            t + OrchardArt.Dead, t + OrchardArt.Dead, t + OrchardArt.Dead)
-        { Material = BlockMaterial.Wood, NeedsSupport = true, Box = (6, 0, 6, 10, 13, 10) };
     }
 
     public override IEnumerable<ushort> WholeStacks() => // Obst wie in Vintage Story (fruit.json) zu 64
-        [.. FruitTrees.All.Select(v => OrchardItems.Fruit(v.Kind)), .. FruitTrees.All.Select(v => OrchardItems.Cutting(v.Kind)), OrchardItems.SaguaroFruit];
+        [.. FruitTrees.Fruits.Select(v => OrchardItems.Fruit(v.Kind)), .. FruitTrees.Fruits.Select(v => OrchardItems.Cutting(v.Kind)), OrchardItems.SaguaroFruit];
 
     public override (double FreshHours, double TransitionHours, double Rot)? Perish(ushort id) => OrchardItems.Perish(id);
 
@@ -95,6 +101,7 @@ public sealed class OrchardPack : ContentPack
 
     public override string? Uses(ushort id) =>
         OrchardItems.FruitOf(id) is FruitKind.Olive ? "Roh essen, im Kochtopf, in der Obstpresse zu Olivenöl, im Fass mit Lake zu eingelegtem Gemüse"
+        : OrchardItems.FruitOf(id) is FruitKind.Mulberry ? "Roh essen oder wie andere Beeren einen Sud zum Färben kochen"
         : OrchardItems.FruitOf(id) is not null ? "Roh essen, im Kochtopf zu Marmelade, in Pastete und Kuchen, in der Obstpresse zu Saft"
         : id == OrchardItems.SaguaroFruit ? "Roh essen, im Kochtopf und in der Pastete"
         : id == ItemIds.OilLampEmpty ? "Mit Olivenöl aus Fass oder Presse füllen"

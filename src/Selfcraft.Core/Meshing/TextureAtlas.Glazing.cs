@@ -38,6 +38,7 @@ public static partial class TextureAtlas
     internal static Texel GlassInIcon(int tile, int x, int y)
     {
         if (Content.DecoPack.IsGlazeGlassTile(tile)) return Content.DecoPack.GlazeIcon(tile, x, y); // farbiges Quarzglas
+        if (Content.GlassworksTiles.IsGlass(tile)) return BlownIcon(tile, x, y); // geblasenes Glas
         if (tile == Content.HandcraftPack.Tile(Content.HandcraftPack.TileBullseye)) return BullseyeGlass(x * 2, y * 2) with { A = 255 };
         if (tile == Glazing.Tile(Glazing.TileRim)) return Rgb(206, 236, 228);
         int streak = Wrap(x + y, 32);

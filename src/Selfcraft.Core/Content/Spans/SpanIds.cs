@@ -4,12 +4,12 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Kennungen des Pakets Spans (docs/BEREICHE.md: Blöcke 54000–54999, Gegenstände 27500–27599, Rezepte 55000–55199) und die Fragen an sie.
+/// Kennungen des Pakets Spans (docs/BEREICHE.md: Blöcke 54000–54499, Gegenstände 27500–27599, Rezepte 55000–55199) und die Fragen an sie.
 /// Sie stecken in Spielständen: nie umnummerieren.
 /// </summary>
 public static class SpanIds
 {
-    public const ushort First = 54000, End = 55000, FirstItem = 27500, EndItem = 27600;
+    public const ushort First = 54000, End = 54500, FirstItem = 27500, EndItem = 27600;
     public const int FirstRecipe = 55000, Recipes = 200, FirstProbe = 11450;
 
     // ---------------- Blöcke ----------------

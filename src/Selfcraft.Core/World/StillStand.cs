@@ -10,7 +10,7 @@ public static class StillStand
 {
     /// <summary>Trägt der Block <paramref name="below"/> dieses Gerät?</summary>
     public static bool Carries(ushort item, ushort below) =>
-        ContainerRules.KindOf(below) == ContainerKind.Campfire || Facings.Base(item) is BlockIds.Still or BlockIds.StillBoiling && IsRange(below);
+        ContainerRules.KindOf(below) == ContainerKind.Campfire || (Facings.Base(item) is BlockIds.Still or BlockIds.StillBoiling || Content.DyeingIds.IsKettle(item) || Content.PreserveIds.IsKettle(item)) && IsRange(below);
 
     /// <summary>Ist das ein Kochherd mit Platte oder Ring?</summary>
     public static bool IsRange(ushort id) => Stoves.Is(id) && !Content.HouseIds.IsFireplace(id) && !Content.VariantIds.IsBrazier(id);

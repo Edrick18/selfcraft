@@ -304,8 +304,6 @@ Neuer Anspruch: /land claim start an eine Ecke, /land claim end an die andere, d
 	New claim: /land claim start at one corner, /land claim end at the other, then add and save.
 Nicht verschließbar: Der Block ist nicht mit Lot und Winkel verstärkt.
 	Cannot be locked: the block is not reinforced with plumb and square.
-nichts
-	nothing
 Nichts aufzuheben.
 	Nothing to remove.
 Niemand ist für deine verstärkten Blöcke freigegeben.

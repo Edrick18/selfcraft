@@ -77,7 +77,11 @@ namespace Selfcraft.Game
             else _open.Remove(player);
         }
 
-        private bool Worn => _client.Armor[Garments.ShoulderSlot].Id == ExploreIds.Glider;
+        private ushort Shoulder => _client.Armor[Garments.ShoulderSlot].Id;
+        private bool Worn => Shoulder is ExploreIds.Glider or Selfcraft.Core.Content.DyeingIds.Parachute;
+
+        /// <summary>Fallschirm oder Gleitschirm, beim Mitspieler nach dem, was er auf der Schulter trägt.</summary>
+        private bool IsChute(int id) => (id == _client.PlayerId ? Shoulder : _others.WornShown(id) is var worn && worn.Count > Garments.ShoulderSlot ? worn[Garments.ShoulderSlot] : 0) == Selfcraft.Core.Content.DyeingIds.Parachute;
 
         private void Switch(bool on)
         {
@@ -92,6 +96,7 @@ namespace Selfcraft.Game
             bool pressed = jump && !_jumpWas;
             _jumpWas = jump;
 
+            body.Parachute = Shoulder == Selfcraft.Core.Content.DyeingIds.Parachute;
             bool can = Worn && !_client.IsDead && _client.Sleeping is null && !body.OnGround && !body.InWater && !body.OnLadder
                 && body.Fly == FlyMode.Off && !_player.Carried;
             if (body.Gliding && (!can || pressed)) Switch(false);
@@ -114,12 +119,14 @@ namespace Selfcraft.Game
             }
             if (!_shown.TryGetValue(id, out var wing))
             {
-                wing = new MeshInstance3D { Mesh = _mesh, MaterialOverride = _cloth, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                wing = new MeshInstance3D { Mesh = IsChute(id) ? Chute : _mesh, MaterialOverride = _cloth, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
                 AddChild(wing);
                 _shown[id] = wing;
             }
             wing.Position = _renderer.ToLocal(w.At);
-            wing.Rotation = new Vector3(0, w.Yaw, 0);
+            bool chute = wing.Mesh == _chute && _chute is not null;
+            double t = Time.GetTicksMsec() / 1000.0;
+            wing.Rotation = new Vector3(chute ? 0.05f * (float)Math.Sin(t * 1.3 + id) : 0, w.Yaw, chute ? 0.06f * (float)Math.Sin(t * 0.9 + id) : 0); // der Fallschirm pendelt
         }
 
         // ---------------- Form ----------------

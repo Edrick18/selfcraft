@@ -501,7 +501,7 @@ public static class Anvils
 
 public static class Facings
 {
-    public static bool Has(ushort id) => Base(id) != id || Content.Animals.PetIds.FacingBase(id) != 0 || Content.SkyIds.FacingBase(id) != 0 || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.Wool.WoolIds.Is(id) || Content.StudioIds.Is(id) || Content.EpochIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Content.SpanIds.FacingBase(id) != 0 || Content.LeisureIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
+    public static bool Has(ushort id) => Base(id) != id || Content.DyeingIds.FacingBase(id) != 0 || Content.Animals.PetIds.FacingBase(id) != 0 || Content.SkyIds.FacingBase(id) != 0 || Content.FloraIds.FacingBase(id) != 0 || Content.HomeIds.FacingBase(id) != 0 || Content.HandIds.FacingBase(id) != 0 || Content.HouseIds.FacingBase(id) != 0 || Content.GardenIds.FacingBase(id) != 0 || Content.Wool.WoolIds.Is(id) || Content.StudioIds.Is(id) || Content.EpochIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Content.SpanIds.FacingBase(id) != 0 || Content.LeisureIds.FacingBase(id) != 0 || Content.KilnIds.FacingBase(id) != 0 || Content.PantryIds.FacingBase(id) != 0 || Content.PreserveIds.FacingBase(id) != 0 || Nature.IsCarcass(id) || Stowage.Is(id) || Content.DecoShelf.Is(id) || Content.JoineryIds.IsFaced(id) || Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.Thrown.ScrewLift.IsPorted(id) || id is BlockIds.Chute or BlockIds.Conveyor or BlockIds.BeltRoller or BlockIds.ConveyorUp or BlockIds.ConveyorDown or BlockIds.Grabber
         or BlockIds.ClayOven or BlockIds.ClayOvenLit or BlockIds.ClayOvenHot or BlockIds.BreadBoard
         or BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still or BlockIds.StillBoiling
         or BlockIds.WildHive or BlockIds.Skep or BlockIds.SkepBees or BlockIds.SkepFull || Sleeping.Is(id) && Sleeping.Base(id) == id || MachineFacings.IsBase(id) || Ladders.Is(id)
@@ -543,6 +543,10 @@ public static class Facings
         _ when Content.SteelIds.FacingBase(id) is var works and not 0 => works, // Paket Steel
         _ when Content.SpanIds.FacingBase(id) is var span and not 0 => span, // Paket Spans
         _ when Content.LeisureIds.FacingBase(id) is var fun and not 0 => fun, // Paket Leisure
+        _ when Content.KilnIds.FacingBase(id) is var kiln and not 0 => kiln, // Paket Kiln
+        _ when Content.PantryIds.FacingBase(id) is var pantry and not 0 => pantry, // Paket Pantry
+        _ when Content.DyeingIds.FacingBase(id) is var dyer and not 0 => dyer, // Paket Dyeing
+        _ when Content.PreserveIds.FacingBase(id) is var kept and not 0 => kept, // Paket Preserves
         _ when Content.Animals.PetIds.FacingBase(id) is var pet and not 0 => pet, // Paket Animals
         _ when Content.SkyIds.FacingBase(id) is var sky and not 0 => sky, // Paket Weather: Fernrohr, Sternkarte
         _ when Nature.FacingBase(id) is var beast and not 0 => beast, // trockene Kadaver
@@ -1239,7 +1243,8 @@ public static partial class BlockRegistry
     public static readonly int TileVariants0 = TileLeisure0 + LeisureTiles.Count; // weitere Ausführungen (Content/Variants)
     public static readonly int TileTurf0 = TileVariants0 + VariantTiles.Count; // Rand der Wiese (World/TurfEdges.cs)
     public static readonly int TilePanels0 = TileTurf0 + TurfEdges.TileCount; // große Bilder für Wände und Böden (Meshing/WallPanels.cs)
-    public static readonly int TileCount = TilePanels0 + Meshing.WallPanels.Count;
+    public static readonly int TileKilnware0 = TilePanels0 + Meshing.WallPanels.Count; // Glas, Glut und nasser Ton (Content/Kiln)
+    public static readonly int TileCount = TileKilnware0 + GlassworksTiles.Count;
 
     /// <summary>Grafik-Plan, Teil 33: Gesteine mit fleckiger, verwitterter und bemooster Kachel (<see cref="StainTile"/>). Nur hinten anfügen.</summary>
     public static readonly ushort[] StainedRocks = [BlockIds.Stone, BlockIds.Granite, BlockIds.Sandstone, BlockIds.Slate, BlockIds.Basalt, BlockIds.Limestone,
@@ -1413,7 +1418,7 @@ public static partial class BlockRegistry
         if (all.Length != Lamps.OilWall) throw new InvalidOperationException($"Öllampen an Wand und Decke sollen bei {Lamps.OilWall} beginnen, nicht bei {all.Length}");
         all = [.. all, .. OilLampBlocks()]; // Öllampe an Wand und Decke (14912–14916)
         if (all.Length > BlockIds.ContentFrom) throw new InvalidOperationException("Blöcke reichen in den Bereich der Inhaltspakete");
-        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs or ContentId.Wool or ContentId.Steel or ContentId.Spans or ContentId.Leisure or ContentId.Animals)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
+        foreach (var own in ContentPacks.BlocksOf(ContentPacks.All.Where(p => p.Id is not (ContentId.Furnish or ContentId.Homeware or ContentId.Handcraft or ContentId.House or ContentId.Garden or ContentId.Epochs or ContentId.Wool or ContentId.Steel or ContentId.Spans or ContentId.Leisure or ContentId.Kiln or ContentId.Dyeing or ContentId.Preserves or ContentId.Animals or ContentId.Dyeing or ContentId.Pantry)), all.Select(x => x.Key))) // Inhaltspakete (15000–19999, docs/BEREICHE.md)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = WoodVariants.Append(all, gap); // Möbel je Holzsorte (30000–32767, World/WoodVariants.cs)
         all = [.. all, .. Enumerable.Repeat(gap, BigGates.First - all.Length), .. BigGateBlocks()]; // große Holztore (31000–33495, Blocks.BigGates.cs)
@@ -1453,14 +1458,37 @@ public static partial class BlockRegistry
         all = [.. all, .. home];
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Spans)], all.Select(x => x.Key))) // Brücken und Seilbahnen (54000–54999, Content/Spans)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
-        all = Meadow.Append(all, gap); // Kräuter, Waldboden, Butterfass, Aufzug (55000–55999, World/Meadow.cs)
-        var leisure = Enumerable.Repeat(gap, LeisureIds.First - all.Length).ToList(); // Springbrunnen, Glasbecken, Schneemann, Feuerwerk (56000–56999, Content/Leisure)
+        var kiln = Enumerable.Repeat(gap, KilnIds.First - all.Length).ToList(); // Töpferscheiben, Glashütte, Ton- und Glasware (54500–54999, Content/Kiln)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Kiln)], all.Select(x => x.Key)))
+        {
+            kiln.AddRange(Enumerable.Repeat(gap, own.Id - all.Length - kiln.Count));
+            kiln.Add(own);
+        }
+        all = [.. all, .. kiln];
+        all = Meadow.Append(all, gap); // Kräuter, Waldboden, Butterfass, Aufzug (55000–55499, World/Meadow.cs)
+        var dyeing = Enumerable.Repeat(gap, DyeingIds.First - all.Length).ToList(); // Färberei, Seide, Seife (55500–55999, Content/Dyeing)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Dyeing)], all.Select(x => x.Key)))
+        {
+            dyeing.AddRange(Enumerable.Repeat(gap, own.Id - all.Length - dyeing.Count));
+            dyeing.Add(own);
+        }
+        all = [.. all, .. dyeing];
+        var leisure = Enumerable.Repeat(gap, LeisureIds.First - all.Length).ToList(); // Springbrunnen, Glasbecken, Schneemann, Feuerwerk (56000–56499, Content/Leisure)
         foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Leisure)], all.Select(x => x.Key)))
         {
             leisure.AddRange(Enumerable.Repeat(gap, own.Id - all.Length - leisure.Count));
             leisure.Add(own);
         }
         all = [.. all, .. leisure];
+        var pantry = Enumerable.Repeat(gap, PantryIds.First - all.Length).ToList(); // Kaffee, Kakao, Zucker, Essig (56500–56749, Content/Pantry)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Pantry)], all.Select(x => x.Key)))
+        {
+            pantry.AddRange(Enumerable.Repeat(gap, own.Id - all.Length - pantry.Count));
+            pantry.Add(own);
+        }
+        all = [.. all, .. pantry];
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Preserves)], all.Select(x => x.Key))) // Einmachgläser und Konserven (56750–56999, Content/Preserves)
+            all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = HousePack.Append(all, gap); // Küche, Bad, Wohnen, Lampen (57000–58999, Content/House)
         var garden = Enumerable.Repeat(gap, GardenIds.First - all.Length).ToList(); // Beton, Asphalt und Garten (59000–60999, Content/Garden), vorn der dritte Formenbereich
         garden.AddRange(Shapes.ThirdDefs(all, ContentPacks.Of(ContentId.Garden).Blocks(), gap));

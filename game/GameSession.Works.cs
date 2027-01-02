@@ -28,8 +28,11 @@ public partial class GameSession
         ConnectRolling(); // Walzwerk (GameSession.Rolling.cs)
         ConnectSteel(); // Puddelofen, Konverter (GameSession.Steel.cs)
         ConnectLeisure(); // Springbrunnen, Glasbecken, Schnee, Feuerwerk (GameSession.Leisure.cs)
+        ConnectPantry(); // Rösttrommel, Kupferkessel (GameSession.Pantry.cs)
         ConnectHives(); // Bienenhaltung (GameSession.Hives.cs)
         ConnectWool(); // Spinnerei und Weberei (GameSession.Wool.cs)
+        ConnectKiln(); // Töpferscheibe und Glasbläserei (content/Kiln.cs)
+        ConnectDyeing(); // Färberei, Seide, Seife (GameSession.Dyeing.cs)
         _rotors.StampFell += (pos, stamp) =>
         {
             ushort id = _client.World.GetBlock(pos);
@@ -65,6 +68,7 @@ public partial class GameSession
     {
         if (Rolling.IsMill(hitId)) return RollingLine(hit, hitId);
         if (Selfcraft.Core.Content.SteelIds.Is(hitId) && !Selfcraft.Core.Content.SteelIds.IsCable(hitId)) return SteelLine(hit, hitId);
+        if (Selfcraft.Core.Content.KilnIds.Is(hitId)) return KilnLine(hit, hitId);
         if (MachineTools.Is(hitId)) return MachineToolLine(hit, hitId);
         if (Selfcraft.Core.Content.LeisureIds.Is(hitId)) return LeisureLine(hit, hitId);
         if (!Draft.IsScoop(hitId) && !Draft.IsStampMill(hitId)) return "";

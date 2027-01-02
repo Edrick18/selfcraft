@@ -228,6 +228,8 @@ So geht es: /auktion gebuehr <0–100>, /auktion anteil <0–50> oder /auktion a
 	Usage: /auction fee <0–100>, /auction cut <0–50> or /auction on|off
 So viel Geld hat der Händler nicht.
 	The trader doesn't have that much money.
+soda
+	=
 Steht in den Lagern der Händler; herstellen und mitnehmen kann man sie nicht
 	Stands in the traders' camps; cannot be crafted or taken away
 Steht in den Lagern der Händler; Rechtsklick handelt mit ihm; herstellen kann man ihn nicht

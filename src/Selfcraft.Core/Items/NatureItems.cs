@@ -3,12 +3,12 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Items;
 
 /// <summary>
-/// Gegenstände, Rezepte und Funde der Gruppe Natur (<see cref="Nature"/>): Korallenstücke, Dachstroh und was die Blöcke hergeben. Gegenstände 25600–25899,
+/// Gegenstände, Rezepte und Funde der Gruppe Natur (<see cref="Nature"/>): Korallenstücke, Dachstroh und was die Blöcke hergeben. Gegenstände 25600–25699,
 /// Rezepte 42000–42999. Texte und Haltbarkeit hängen am Paket Flora (<c>FloraPack.Nature.cs</c>). Vorbild: Vintage Story.
 /// </summary>
 public static class NatureItems
 {
-    public const ushort First = 25600, End = 25900;
+    public const ushort First = 25600, End = 25700;
 
     /// <summary>Korallenstücke in den Farben des Korallenfelses: altrosa, ocker, violett, braun, grün, blau; zuletzt das tote.</summary>
     public const ushort Piece0 = First, DeadPiece = First + 6;

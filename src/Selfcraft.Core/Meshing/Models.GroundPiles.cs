@@ -60,6 +60,7 @@ public static partial class Models
     {
         var body = GoodsBody(it, guns);
         if (body.IsEmpty) return;
+        if (StandsAsTower(m, it, body, slot, sky, light)) return; // Einmachglas und Dosen (Content/Preserves)
         if (it.Count > 1)
         {
             bool wide = alone || single; // solange sonst nichts im Block liegt, haben sie den ganzen

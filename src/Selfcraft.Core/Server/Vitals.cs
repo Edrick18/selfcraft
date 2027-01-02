@@ -103,6 +103,9 @@ public sealed class Vitals
     /// <summary>So viele Sekunden wirkt ein Eis bei Hitze noch nach (<see cref="IceCream.RefreshSeconds"/>): Man zehrt weniger.</summary>
     public float Refreshed { get; set; }
 
+    /// <summary>Frisch mit Seife gewaschen: noch so viele Spielstunden (<see cref="Content.SoapWorks.FreshHours"/>). Man zehrt etwas weniger, Wunden heilen sauberer.</summary>
+    public float Washed { get; set; }
+
     // ---------------- Körpertemperatur (wie in RimWorld: Unterkühlung und Hitzschlag in Stufen) ----------------
 
     /// <summary>Normale Körpertemperatur.</summary>
@@ -293,11 +296,14 @@ public sealed class Vitals
         double factor = input.HungerFactor; // im Schlaf zehrt man weniger (Schlafsack, Bett)
         if (_settings.HarshWinters) factor *= 1 + System.Math.Clamp(HungryBelow - input.Temperature, 0, 10) / 40;
         if (Refreshed > 0) factor *= IceCream.RefreshedHunger;
+        if (Washed > 0) factor *= Content.SoapWorks.FreshHunger;
         return factor;
     }
 
     /// <summary>So schnell heilen Wunden von selbst, 1 = wie im Stehen; 0 mit leerem Magen oder in einer Welt ohne Heilung.</summary>
-    public double HealingModifier(in VitalsInput input) => Satiety > 0 && _settings.HealthRegenSpeed > 0 ? input.Recovery : 0;
+    public double HealingModifier(in VitalsInput input) => Satiety > 0 && _settings.HealthRegenSpeed > 0 ? input.Recovery * Cleanly : 0;
+
+    private double Cleanly => Washed > 0 ? Content.SoapWorks.FreshHealing : 1;
 
     /// <summary>Ein Takt. Schaden wird in <paramref name="damage"/> gemeldet und gleich abgezogen.</summary>
     public void Tick(double dt, VitalsInput input, List<(float Amount, DamageCause Cause)> damage)
@@ -306,6 +312,7 @@ public sealed class Vitals
         if (Drunk > 0) Drunk = (float)System.Math.Max(0, Drunk - dt / SoberSeconds);
         TickRegen(dt);
         Refreshed = (float)System.Math.Max(0, Refreshed - dt);
+        Washed = (float)System.Math.Max(0, Washed - dt * input.HoursPerSecond);
 
         // Hunger wie in Vintage Story: ein Grundwert, Bewegung kommt dazu; in harten Wintern zehrt auch die kalte Luft.
         double felt = input.Felt ?? input.Temperature;
@@ -332,7 +339,7 @@ public sealed class Vitals
             if (Health < max)
             {
                 // Etwa ein Lebenspunkt je 30 Sekunden, kostet etwas Sättigung.
-                float heal = (float)(dt / 30 * _settings.HealthRegenSpeed * input.Recovery); // ein gutes Bett heilt schneller
+                float heal = (float)(dt / 30 * _settings.HealthRegenSpeed * input.Recovery * Cleanly); // ein gutes Bett heilt schneller
                 heal = System.Math.Min(heal, max - Health);
                 Health += heal;
                 Satiety = System.Math.Max(0, Satiety - heal * 5);
@@ -434,7 +441,7 @@ public sealed class Vitals
         Health = MaxHealth;
         Satiety = System.Math.Max(Satiety, RespawnSatiety);
         Air = MaxAir;
-        Drunk = Refreshed = Wetness = 0;
+        Drunk = Refreshed = Wetness = Washed = 0;
         BodyTemperature = NormalBodyTemperature;
         RegenPool = RegenSeconds = PoisonPool = PoisonSeconds = 0;
         _starveTimer = _drownTimer = 0;

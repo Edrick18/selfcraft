@@ -546,6 +546,7 @@ public partial class GameSession : Node3D
         _sprinklers.Daylight = _sky.Daylight;
         StepHouse(delta);
         StepLeisure();
+        DyeWorksView.Daylight = _sky.Daylight;
         _works.Daylight = _sky.Daylight;
         _rolling.Daylight = _sky.Daylight;
         StepHives(); // GameSession.Hives.cs
@@ -558,7 +559,7 @@ public partial class GameSession : Node3D
             _boardTimer = 0.5;
             UpdateBoard(); // GameSession.Board.cs
         }
-        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(_player.DrawProgress, _player.WoolProgress))));
+        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(Math.Max(_player.DrawProgress, _player.WoolProgress), _player.KilnProgress))));
 
         StepLookAt(delta);
         StepExtras(); // GameSession.Extras.cs
@@ -629,12 +630,15 @@ public partial class GameSession : Node3D
                 _estate.OnChunkUnloaded(u.Pos);
                 _steam.OnChunkUnloaded(u.Pos);
                 _stainless.OnChunkUnloaded(u.Pos);
+                Kilns.OnChunkUnloaded(u.Pos);
                 _iceboxes.OnChunkUnloaded(u.Pos);
                 _machineTools.OnChunkUnloaded(u.Pos);
                 _house.OnChunkUnloaded(u.Pos);
                 _variants.OnChunkUnloaded(u.Pos);
                 _steel.OnChunkUnloaded(u.Pos);
                 UnloadLeisure(u.Pos);
+                Kitchen.OnChunkUnloaded(u.Pos);
+                DyeWorksView.OnChunkUnloaded(u.Pos);
                 _fires.OnChunkUnloaded(u.Pos);
                 break;
             case ClientEvent.BlockChanged b:
@@ -645,12 +649,15 @@ public partial class GameSession : Node3D
                 _estate.Refresh(b.Pos);
                 _steam.Refresh(b.Pos);
                 _stainless.Refresh(b.Pos);
+                Kilns.Refresh(b.Pos);
                 _iceboxes.Refresh(b.Pos);
                 _machineTools.Refresh(b.Pos);
                 _house.Refresh(b.Pos);
                 _variants.Refresh(b.Pos);
                 _steel.Refresh(b.Pos);
                 RefreshLeisure(b.Pos);
+                Kitchen.Refresh(b.Pos);
+                DyeWorksView.Refresh(b.Pos);
                 _fires.Refresh(b.Pos);
                 _displays.Refresh(b.Pos);
                 SignBlockChanged(b.Pos);
@@ -1125,6 +1132,7 @@ public partial class GameSession : Node3D
                 }
                 return;
             }
+            if (LooksAtThrownClay()) return; // Ton auf der Töpferscheibe (content/Kiln.cs)
             // Luft: Der Block ist seit dem letzten Bild verschwunden (zersägt, gegessen), das neue Ziel kommt mit dem nächsten
             if (_player.Target is not { } hit || _client.World.GetBlock(hit.Block) is var id && id == BlockIds.Air)
             {
@@ -1159,7 +1167,7 @@ public partial class GameSession : Node3D
             }
             // Womit man es abbaut und ab welcher Stufe, steht immer da; die Farbe sagt, ob das Werkzeug in der Hand reicht
             var need = Selfcraft.Core.Items.BlockInfo.NeedOf(def, Selfcraft.Core.Items.ItemRegistry.Tool(_client.Inventory.SelectedStack));
-            if (GroundPiles.IsPlace(id) && Selfcraft.Core.Items.BlockInfo.OnGround(_client.Displays.TryGetValue(hit.Block, out var laid) ? laid : null) is { } ground)
+            if (GroundPiles.IsPlace(id) && Selfcraft.Core.Items.BlockInfo.OnGround(_client.Displays.TryGetValue(hit.Block, out var laid) ? laid : null, _client.NowMinutes) is { } ground)
             {
                 _hud.SetLookAt(ground.Name, BlockMaterials.Icon(ground.Item), need, ground.State); // Abgestelltes zeigt sich selbst
                 return;
@@ -1182,6 +1190,7 @@ public partial class GameSession : Node3D
             if (BerryBushes.Is(id)) state = BerryBushes.InfoText(id, _client.Bush is { } bush && bush.Pos == hit.Block ? bush : null);
             if (IsPollinated(hit.Block, id)) state += (state.Length > 0 ? " · " : "") + "bestäubt"; // GameSession.Hives.cs
             if (ShroomLine(hit.Block, id) is { Length: > 0 } shrooms) state = shrooms + (state.Length > 0 ? "\n" + state : ""); // Pilzzucht (GameSession.Shrooms.cs)
+            if (PreservedLine(hit.Block, id) is { Length: > 0 } jar) state = jar + (state.Length > 0 ? "\n" + state : ""); // Eingemachtes im Regal (content/Preserves.cs)
             if (OrchardLine(hit.Block, id) is { Length: > 0 } fruit) state = fruit; // Obstbaum (content/Orchard.cs)
             if (ReinforcementLine(hit.Block) is { Length: > 0 } guard) state = guard + (state.Length > 0 ? "\n" + state : ""); // content/Protection.cs
             if (OverlayLine(hit) is { Length: > 0 } laidOn) state = laidOn + (state.Length > 0 ? "\n" + state : ""); // content/Walls.cs

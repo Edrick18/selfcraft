@@ -311,6 +311,7 @@ public static class Estate
 
     /// <summary>Was eine Ernte dieser Pflanze geben kann.</summary>
     public static ushort[] Yields(CropDef crop) => crop == Farming.Wheat ? [ItemIds.WheatSeeds, ItemIds.Wheat]
+        : crop == Farming.Onion ? [crop.Seed, crop.Produce, Content.DyeingIds.OnionSkin] // Paket Dyeing
         : crop == Farming.Flax ? [ItemIds.FlaxSeeds, ItemIds.FlaxGrain, ItemIds.FlaxFibers]
         : crop.Produce == 0 ? [] : [crop.Seed, crop.Produce];
 

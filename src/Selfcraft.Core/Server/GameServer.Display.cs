@@ -104,8 +104,16 @@ public sealed partial class GameServer
                 return c.IsEmpty ? [] : c.Slots.ToArray();
             case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind: // Paket Steel
                 return SteelDisplay(c);
+            case >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind: // Paket Dyeing
+                return DyeingDisplay(c);
             case Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind: // Paket Leisure
                 return LeisureDisplay(c);
+            case Content.KilnIds.WheelKind or Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind: // Paket Kiln
+                return KilnDisplay(c);
+            case Content.PantryIds.Kind: // Paket Pantry
+                return PantryDisplay(c);
+            case Content.PreserveIds.KettleKind or Content.PreserveIds.SeamerKind: // Paket Preserves
+                return PreservesDisplay(c);
             case ContainerKind.RollingMill: // auch leer: beim Anschauen steht das Programm
                 return MillDisplay(c);
             default:
@@ -119,6 +127,7 @@ public sealed partial class GameServer
         for (int i = 0; i < a.Length; i++)
             if (a[i].IsEmpty != b[i].IsEmpty || !a[i].IsEmpty && (a[i].Id != b[i].Id || a[i].Count != b[i].Count
                     || a[i].Hue != b[i].Hue || a[i].Extra != b[i].Extra && !Hardening.HoldsHeat(a[i].Id) && !GrowBags.IsLive(a[i].Id) // beim Geräucherten: wie dunkel es ist
+                    || Content.PreserveIds.IsFilled(a[i].Id) && Content.Canning.OtherDate(a[i], b[i]) // Eingemachtes: das Infofeld nennt die Restzeit
                     || SpawnItems.Look(a[i]) != SpawnItems.Look(b[i]) // Pilzbrut: wie weit sie ist
                     || Hardening.Look(a[i]) != Hardening.Look(b[i]) // Metall: erst, wenn es sichtbar heller oder dunkler glüht
                     || Pies.IsBake(a[i].Id) && Pies.Content(a[i]) != Pies.Content(b[i]) // andere Füllung, anderes Bild

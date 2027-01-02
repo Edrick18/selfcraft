@@ -162,6 +162,8 @@ Kahle Litschizweige
 	Bare lychee twigs
 Kahle Mangozweige
 	Bare mango twigs
+Kahle Maulbeerzweige
+	Bare mulberry twigs
 Kahle Olivenzweige
 	Bare olive twigs
 Kahle Orangenzweige
@@ -258,8 +260,28 @@ Mangostamm
 	Mango trunk
 Mangowein
 	Mango wine
+Maulbeerast
+	Mulberry branch
+Maulbeerbaum
+	Mulberry tree
+Maulbeerbaum-Steckling
+	Mulberry cutting
+Maulbeerblüten
+	Mulberry blossoms
+Maulbeere
+	Mulberry
+Maulbeerlaub
+	Mulberry foliage
+Maulbeerlaub mit jungen Beeren
+	Mulberry foliage with young berries
+Maulbeerlaub mit reifen Beeren
+	Mulberry foliage with ripe berries
+Maulbeerstamm
+	Mulberry trunk
 Mit Olivenöl aus Fass oder Presse füllen
 	Fill with olive oil from a barrel or press
+mulberry
+	=
 Obstbäume
 	Fruit trees
 Obstbäume wachsen wild und selten in lichtem Wald, jede Sorte nur in ihrem Klima. Sie sind klein: höchstens sechs Blöcke hoch, das Laub kann man durchschreiten.
@@ -354,6 +376,8 @@ Rechtsklick auf reifes Laub vom {0}. Er wächst wild und selten in lichtem Wald 
 	Right-click ripe foliage of a {0}. It grows wild and rare in open woods at a yearly mean of {1} to {2} °C; sheds its leaves in autumn and needs a cold winter to bloom
 Reife Früchte holt man mit Rechtsklick aus dem Laub. Lässt man sie hängen, fallen sie irgendwann ab.
 	Right-click the foliage to pick ripe fruit. Left hanging, it falls off in the end.
+Roh essen oder wie andere Beeren einen Sud zum Färben kochen
+	Eat raw, or boil a dye from them like from other berries
 Roh essen, im Kochtopf und in der Pastete
 	Eat raw, use in the cooking pot and in pies
 Roh essen, im Kochtopf zu Marmelade, in Pastete und Kuchen, in der Obstpresse zu Saft

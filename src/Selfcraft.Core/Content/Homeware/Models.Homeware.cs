@@ -15,7 +15,7 @@ public static partial class Models
         if (!HomeIds.Is(id)) return null;
         var shape = Hangings.Is(id) ? HangingCell(Hangings.Of(id), Hangings.CellOf(id))
             : HomeIds.IsCarpet(id) ? CarpetCell(Carpets.Of(id), Carpets.CellOf(id))
-            : HomeIds.IsCushion(id) ? CushionShape(id - HomeIds.Cushion)
+            : HomeIds.IsCushion(id) ? CushionShape(HomeIds.CushionCloth(id))
             : HomeIds.IsPouf(id) ? PoufShape(id - HomeIds.Pouf)
             : HomeIds.IsFlowerBox(id) ? FlowerBoxShape(HomeIds.BoxWood(id)) : null;
         return shape is null ? null : Hangings.Is(id) || HomeIds.IsCarpet(id) ? PictureTurn(shape, HomeIds.Facing(id)) : WreckQuarter(shape, HomeIds.Facing(id));
@@ -121,7 +121,7 @@ public static partial class Models
     private static List<ModelBox> CurtainShape(int cloth, bool open, int mask)
     {
         bool left = (mask & HomeShapes.Left) == 0, right = (mask & HomeShapes.Right) == 0, top = (mask & HomeShapes.Above) == 0, bottom = (mask & HomeShapes.Below) == 0;
-        int tile = Home.Tile(Home.TileCurtain + cloth), rod = Ck(Clutter.TileDark), brass = Ck(Clutter.TileBrass), cord = Ck(Clutter.TileRope);
+        int tile = cloth < HomeIds.Cloths ? Home.Tile(Home.TileCurtain + cloth) : DyeingTiles.Silk((byte)(cloth - HomeIds.Cloths)), rod = Ck(Clutter.TileDark), brass = Ck(Clutter.TileBrass), cord = Ck(Clutter.TileRope);
         var l = new List<ModelBox>();
         const float mid = 1.55f; // so weit vor der Wand hängt das Tuch
         float high = top ? 14.5f : 16;
@@ -197,7 +197,7 @@ public static partial class Models
 
     private static List<ModelBox> CushionShape(int cloth)
     {
-        int tile = Home.Tile(Home.TileCushion + cloth), cord = Ck(Clutter.TileRope);
+        int tile = cloth < HomeIds.Cloths ? Home.Tile(Home.TileCushion + cloth) : DyeingTiles.Silk((byte)(cloth - HomeIds.Cloths)), cord = Ck(Clutter.TileRope);
         var l = new List<ModelBox>
         {
             Pad(2.6f, 13.4f, 0, 0.9f, tile), Pad(2, 14, 0.9f, 2.5f, tile), Pad(2.8f, 13.2f, 2.5f, 3.2f, tile), Pad(4, 12, 3.2f, 3.6f, tile) with { Zoom = 16 / 12f, Du = -2 / 12f, Dv = -2 / 12f },

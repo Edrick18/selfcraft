@@ -72,8 +72,9 @@ public static class BlockInfo
     /// Was am Boden abgestellt ist, zeigt sich selbst: Name und Bild des Stücks, bei Verschiedenem das erste Bild und darunter alle Namen.
     /// Null: Es steht nichts da.
     /// </summary>
-    public static (string Name, ushort Item, string State)? OnGround(IReadOnlyList<ItemStack>? shown)
+    public static (string Name, ushort Item, string State)? OnGround(IReadOnlyList<ItemStack>? shown, double? nowMinutes = null)
     {
+        if (Content.Canning.OnGround(shown, nowMinutes) is { } canned) return canned; // Paket Preserves: Inhalt und Restzeit je Glas
         if (shown?.Take(ContainerRules.GroundSlots).Where(s => !s.IsEmpty).ToArray() is [var only] && SpawnItems.State(only) is { } inside) // Steintopf mit Pilzbrut: was darin ist
             return (ItemRegistry.Get(only.Id).Name, only.Id, inside);
         var things = shown?.Take(ContainerRules.GroundSlots).Where(s => !s.IsEmpty).GroupBy(s => s.Id).Select(g => (Id: g.Key, Count: g.Sum(s => s.Count))).ToArray() ?? [];
@@ -176,6 +177,7 @@ public static class BlockInfo
         if (Pumpkins.IsFruit(id))
             return id == Pumpkins.FruitRipe ? "Reif" : $"Wächst (Größe {id - BlockIds.PumpkinFruit0 + 1} von 4)";
         if (Modern.Is(id)) return Modern.Info(world, pos, id);
+        if (Content.KilnIds.Is(id)) return Content.KilnIds.HasShaft(id) ? "Welle: links" + LinkNote(world, pos, id) : ""; // Paket Kiln
         if (Electrics.Is(id)) return ElectricText(world, pos, id);
         if (PowerNet.BackDriven(id))
             return $"Antrieb: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" + LinkNote(world, pos, id)
@@ -207,9 +209,10 @@ public static class BlockInfo
                    + (stove.NeedsShaft ? " · Welle: hinten oder seitlich" + LinkNote(world, pos, id)
                        : stove.Steam ? $" · Dampfrohr: {PowerNet.DirName(PowerNet.FacingDir(Facings.Of(id)))}" : "");
         if (Stowage.Is(id)) return Stowage.Info(id); // Paket Chests
+        if (Content.PreserveIds.IsSeamer(id)) return "Welle: hinten" + LinkNote(world, pos, id); // Paket Preserves
         if (Content.Animals.PetIds.Is(id)) return Content.Animals.PetIds.InfoOf(id); // Paket Animals
         if (Content.Animals.PastureIds.IsDevice(id)) return Content.Animals.PastureBlocks.Info(id);
-        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id) || Content.Cabinets.Is(id) || Content.HouseIds.Is(id) || Content.GardenIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Content.SpanIds.FacingBase(id) != 0 && !Content.SpanIds.HasShaft(id) || Content.LeisureIds.FacingBase(id) != 0 || Content.SkyIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
+        if (Content.TrophyIds.IsMount(id) || Content.FurnishIds.FacingBase(id) != 0 || Content.HomeIds.Is(id) || Content.Cabinets.Is(id) || Content.HouseIds.Is(id) || Content.GardenIds.FacingBase(id) != 0 || Content.SteelIds.FacingBase(id) != 0 || Content.SpanIds.FacingBase(id) != 0 && !Content.SpanIds.HasShaft(id) || Content.LeisureIds.FacingBase(id) != 0 || Content.PantryIds.FacingBase(id) != 0 || Content.DyeingIds.FacingBase(id) != 0 || Content.SkyIds.FacingBase(id) != 0) return ""; // Paket Deko und Furnish: die Richtung sieht man
         if (Content.StudioIds.Is(id)) return Content.StudioIds.HasShaft(id) ? "Welle: links oder rechts" + LinkNote(world, pos, id) : ""; // Paket Writing: Schnellpresse
         if (Content.Wool.WoolIds.Is(id)) return Content.Wool.WoolIds.Of(id).Kind.HasShaft ? "Welle: links oder rechts" + LinkNote(world, Content.Wool.WoolIds.Of(id).Row == 0 ? pos : pos.Offset(0, -1, 0), Content.Wool.WoolIds.Of(id).Row == 0 ? id : world.GetBlock(pos.X, pos.Y - 1, pos.Z)) : ""; // Paket Wool
         if (Content.SpanIds.HasShaft(id)) return $"Welle: {PowerNet.DirName(PowerNet.FacingDir(Content.SpanIds.ShaftFacing(id)))}" + LinkNote(world, pos, id); // Paket Spans

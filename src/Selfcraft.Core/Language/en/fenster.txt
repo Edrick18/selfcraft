@@ -1105,6 +1105,8 @@ Stufe {0}: {1} mit {2} Mio.
 	Level {0}: {1} with {2} mil.
 Stärke
 	Strength
+Stück wählen
+	choose the piece
 Suchen
 	Search
 Suchen …
@@ -1220,6 +1222,8 @@ Was du bei dir hattest, liegt am Ort deines Todes.
 	What you were carrying is where you died.
 Was du verloren hast, liegt am Ort deines Todes.
 	What you lost is where you died.
+waschen
+	wash
 Waschpfanne
 	Panning dish
 Wasser trinken

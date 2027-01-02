@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Client;
 public enum BoardSign : byte
 {
     None, Date, Clock, Spring, Summer, Autumn, Winter, Outdoors, Room, Cellar, Greenhouse, Thermometer,
-    Clear, Cloudy, Rain, Snow, Storm, Wind, Felt, Body, Drunk, Refreshed, Hail, Haze, Fog, Sandstorm,
+    Clear, Cloudy, Rain, Snow, Storm, Wind, Felt, Body, Drunk, Refreshed, Hail, Haze, Fog, Sandstorm, Washed,
 }
 
 /// <summary>Ein Zeichen mit kurzem deutschem Text.</summary>
@@ -122,6 +122,7 @@ public static class InfoBoard
         List<BoardItem> state = [];
         if (DrunkWord(st.Drunk) is { Length: > 0 } drunk) state.Add(new(BoardSign.Drunk, drunk));
         if (st.Refreshed > 0) state.Add(new(BoardSign.Refreshed, "erfrischt"));
+        if (st.Washed > 0) state.Add(new(BoardSign.Washed, "frisch gewaschen"));
         if (state.Count > 0) rows.Add([.. state]);
         return rows;
     }

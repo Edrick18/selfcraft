@@ -1,0 +1,596 @@
+abhaspeln
+	reel
+Alaun gehört in Wasser oder in einen Farbsud.
+	Alum goes into water or into a dye bath.
+Alaun hineingeben
+	add alum
+Alaunwasser
+	Alum water
+Alles ist trocken.
+	Everything is dry.
+Als Färbebad hält der Sud nur mit Alaun.
+	As a bucket of dye, the bath only holds with alum.
+Am Spinnrad, an der Spinnmaschine oder mit der Handspindel aus Rohseide gezwirnt
+	Twisted from raw silk on the spinning wheel, the spinning machine or with the hand spindle
+# {0} v.Percent
+An der Luft wird es blau: {0} %
+	Turning blue in the air: {0} %
+An der Seidenhaspel aus Kokons im heißen Wasser
+	On the silk reel from cocoons in hot water
+Auf der Schulter getragen und im Fallen mit der Sprungtaste (~jump~) geöffnet, sinkt man langsam zu Boden. Die Lauftasten lenken ein wenig.
+	Worn on the shoulder and opened with the jump key (~jump~) while falling, it lets you sink slowly to the ground. The movement keys steer a little.
+Auf der Schulter getragen; im Fallen die Sprungtaste drücken
+	Worn on the shoulder; press jump while falling
+Auf diesem Stück Leine ist kein Platz mehr.
+	There is no room left on this piece of line.
+Aus dem Färbekessel, je nachdem, wie lange und wie oft das Leinen im Sud ist
+	From the dye kettle, depending on how long and how often the linen is in the bath
+# {0} SoapWorks.RipeHours / 24:0
+Aus der Seifenform geschnitten. Sie reift noch {0} Tage, in der Form oder am Trockengestell.
+	Cut from the soap mold. It still ripens for {0} days, in the mold or on the drying rack.
+Aus der Waidküpe, je nachdem, wie oft das Leinen eintaucht
+	From the woad vat, depending on how often the linen is dipped
+Aus Seidenfaden gewebt, auf jedem Webstuhl
+	Woven from silk thread, on any loom
+Aus Seidenstoff genäht. Die Farbe kommt vom Stoff, von dem am meisten im Raster liegt.
+	Sewn from silk cloth. The colour comes from the cloth there is most of in the grid.
+Aus Seidenstoff nähst du Hemd, Handschuhe, Festkleid und mehr, dazu Vorhänge, Kissen und den Fallschirm. Seide nimmt jede Pflanzenfarbe an.
+	From silk cloth you sew a shirt, gloves, a gown and more, as well as curtains, cushions and the parachute. Silk takes every plant dye.
+# {0} Of(k.Plant)?.Name
+ausgezogener Sud aus {0}
+	spent {0} bath
+# {0} Of(k.Plant)?.Name
+ausgezogener Sud aus {0} mit Alaun
+	spent {0} bath with alum
+ausleeren
+	empty
+ausschöpfen
+	ladle out
+Blassgelb
+	Pale yellow
+Blau aus der Waidküpe
+	Blue from the woad vat
+Bleiben die Kokons liegen, schlüpfen Falter und legen neue Eier.
+	If the cocoons are left, moths hatch and lay new eggs.
+Bleiben sie liegen, schlüpfen Falter und legen Eier.
+	If they are left, moths hatch and lay eggs.
+# {0} Silkworms.Hours(Silkworms.Stage.Cocoons) / 24:0
+Bleiben sie {0} Tage hängen, schlüpfen die Falter und legen neue Eier, ein Gelege mehr als zuvor.
+	If they are left for {0} days, the moths hatch and lay new eggs, one clutch more than before.
+Dafür reicht der Farbstoff nicht mehr.
+	There is not enough dye left for that.
+Darin ist schon Alaun.
+	There is already alum in it.
+# {0} SoapWorks.Scents[k.Scent].With
+Darin ist schon {0}.
+	There is already {0} in it.
+# {0} Count(v.Matter)
+Darin: {0}
+	Inside: {0}
+Darunter muss Feuer brennen.
+	There must be a fire underneath.
+Das gehört nicht in den Eimer. Mit leerer Hand und Umschalt ausleeren.
+	That does not belong in the bucket. Empty it with an empty hand and Shift.
+Das Laub ist alle. Die Raupen warten.
+	The leaves are gone. The silkworms are waiting.
+Das Rad ist voll.
+	The reel is full.
+# {0} Silkworms.HotEnough:0
+Das Wasser im Kessel muss über {0} °C heiß sein.
+	The water in the kettle must be hotter than {0} °C.
+Der Gang läuft schon. Erst herausnehmen.
+	A bath is already running. Take it out first.
+Der Kessel ist leer.
+	The kettle is empty.
+Der Sud ist ausgezogen. Neue Pflanzen hinein oder ausleeren.
+	The dye bath is spent. Add new plants or empty it.
+Der Sud ist zu kalt: Unter dem Kessel muss Feuer brennen.
+	The dye bath is too cold: there must be a fire under the kettle.
+Der Sud ist zu schwach für ein Färbebad. Er braucht mehr Pflanzen.
+	The dye bath is too weak to fill a bucket. It needs more plants.
+dicke Raupen
+	fat silkworms
+Die Asche von getrocknetem Seetang, in einer Feuerstelle oder einem Ofen gebrannt
+	The ash of dried kelp, burned in a campfire or a furnace
+# {0} SoapWorks.Liters
+Die Form braucht einen vollen Eimer, {0} l.
+	The mold needs a full bucket, {0} l.
+Die Fäden sind angelegt.
+	The threads are attached.
+Die Haspel braucht festen Boden.
+	The reel needs solid ground.
+Die Kokons liegen im heißen Wasser eines Färbekessels daneben. Rechte Taste halten.
+	The cocoons lie in the hot water of a dye kettle next to it. Hold the right button.
+Die Küpe gärt noch.
+	The vat is still fermenting.
+Die Küpe ist noch nicht angesetzt.
+	The vat is not ready yet.
+Die Küpe ist verbraucht. Mit Umschalt ausleeren.
+	The vat is spent. Empty it with Shift.
+Die Küpe ist voll.
+	The vat is full.
+Die Lauge ist stark genug.
+	The lye is strong enough.
+Die Masse ist noch weich.
+	The soap mass is still soft.
+# {0} SoapWorks.SetHours:0, {1} SoapWorks.Bars
+Die Masse mit dem Eimer in die Seifenform gießen. Nach {0} Stunden ist sie fest, dann mit dem Messer in {1} Stücke schneiden.
+	Pour the soap mass into the soap mold with the bucket. After {0} hours it is firm; then cut it into {1} bars with the knife.
+Die Pfosten der Wäscheleine brauchen festen Boden.
+	The posts of the clothesline need solid ground.
+# {0} Silkworms.PerSkein
+Die Seidenhaspel auf gleicher Höhe davor stellen und mit gehaltener rechter Taste kurbeln: Je {0} Kokons geben einen Strang Rohseide.
+	Place the silk reel in front of it at the same height and crank by holding the right button: every {0} cocoons give a skein of raw silk.
+Die Seife muss erst reifen.
+	The soap has to ripen first.
+Die Seifenlauge ist noch frisch.
+	The suds are still fresh.
+# {0} SoapWorks.RipeHours / 24:0
+Die Stücke reifen {0} Tage in der Form oder am Trockengestell.
+	The bars ripen for {0} days in the mold or on the drying rack.
+Diese Küpe ist verbraucht. Mit leerer Hand und Umschalt ausleeren.
+	This vat is spent. Empty it with an empty hand and Shift.
+Dieser Ast ist kahl.
+	This branch is bare.
+Dieser Gang ist fertig: herausnehmen und trocknen. Danach zieht ein zweiter Gang tiefer ein.
+	This bath is done: take it out and dry it. After that, a second bath soaks in deeper.
+Du bist schon sauber.
+	You are already clean.
+Duft hineingeben
+	add scent
+Dunkelblau
+	Dark blue
+Dunkelrot
+	Dark red
+Eier
+	Eggs
+Eier abnehmen
+	take the eggs
+# {0} Silkworms.MostClutches, {1} Silkworms.LeavesInAll
+Eier auf das Raupengestell legen, bis zu {0} Gelege, und Laub streuen. Ein Gelege frisst bis zum Verpuppen {1} Blätter, am meisten zuletzt.
+	Lay eggs on the silkworm tray, up to {0} clutches, and scatter leaves. One clutch eats {1} leaves until it pupates, most of them at the end.
+Eier auslegen
+	lay out eggs
+Eimer mit Lauge
+	Bucket of lye
+Eimer mit Seifenmasse
+	Bucket of soap mass
+Ein Alaun in den Sud beizt: Ohne ihn hält nur der blasse Ton. Gebeiztes Leinen und Leder brauchen keinen, Walnussschalen und Eichenrinde auch nicht.
+	One alum in the bath makes the dye hold: without it only the pale shade lasts. Treated linen and leather need none, nor do walnut husks and oak bark.
+Ein Ast des Maulbeerbaums, mit dem Beil abgeschlagen
+	A branch of the mulberry tree, cut off with the axe
+# {0} Count(v.Goods)
+Eingelegt: {0}
+	In the bath: {0}
+# {0} v.Goods.Count, {1} v.Percent
+Eingetaucht: {0} Stück, {1} %
+	Dipped: {0} pieces, {1} %
+eingießen
+	pour in
+eintauchen
+	dip
+Erst das herausnehmen, was über der Küpe hängt.
+	First take out what hangs above the vat.
+Erst herausnehmen, was noch darin liegt.
+	First take out what is still in it.
+Erst Wasser in den Kessel gießen und einen Sud kochen.
+	First pour water into the kettle and boil a dye bath.
+Erst Wasser in den Kessel gießen.
+	First pour water into the kettle.
+Erst Wasser in die Küpe gießen.
+	First pour water into the vat.
+Erst wenn die Kokons abgenommen sind, ist wieder Platz für Eier.
+	There is room for eggs again only once the cocoons are taken.
+# {0} WoadVat.AshNeeded, {1} ItemRegistry.Describe(held)
+Es braucht {0} {1}.
+	It takes {0} {1}.
+# {0} WoadVat.Liters - s.Liters
+Es fehlen {0} l
+	{0} l missing
+# {0} WoadVat.AshNeeded
+Es fehlt Lauge: {0} Pottasche, Soda oder Holzasche
+	Lye is missing: {0} potash, soda or wood ash
+Es ist noch nass vom letzten Gang. Erst an der Wäscheleine trocknen.
+	It is still wet from the last bath. Dry it on the clothesline first.
+Es liegt genug Laub darauf.
+	There are enough leaves on it.
+Es liegt noch in der Küpe.
+	It is still in the vat.
+Es sind genug Waidkugeln darin.
+	There are enough woad balls in it.
+Es wird gerade erst blau. Lass es noch an der Luft.
+	It is only just turning blue. Leave it in the air.
+Fallschirm
+	Parachute
+Fallschirm aus Seide
+	Silk parachute
+# {0} v.Percent
+Farbe zieht ein: {0} %
+	Dye soaking in: {0} %
+# {0} Count(v.Goods)
+Fertig: {0}. Mit Umschalt noch einmal eintauchen.
+	Done: {0}. Dip it again with Shift.
+fertige Kokons
+	finished cocoons
+Fest. Mit dem Messer schneiden.
+	Firm. Cut it with the knife.
+Fett gehört in Lauge, daraus wird Seife.
+	Fat goes into lye; that makes soap.
+feucht
+	damp
+frisch geschlüpfte Raupen
+	newly hatched silkworms
+Frisch gewaschen.
+	Freshly washed.
+# {0} scent.Name
+Frische {0}
+	Fresh {0}
+Färben mit Pflanzen
+	Dyeing with plants
+Für das Blau aus Waid. Sie braucht kein Feuer, gärt aber unter zehn Grad nur langsam.
+	For the blue from woad. It needs no fire, but ferments only slowly below ten degrees.
+# {0} SoapWorks.HerbsPerKettle, {1} ItemRegistry.Describe(held)
+Für den Duft kommen {0} {1} hinein.
+	The scent takes {0} {1}.
+# {0} SoapWorks.HerbsPerKettle, {1} string.Join(", ", SoapWorks.Scents.Skip(1).Select(s => s.Wit…
+Für den Duft {0} Kräuter dazugeben: {1}.
+	For scent, add {0} herbs: {1}.
+# {0} Of(k.Plant)?.Name
+Für den nächsten Ton ist der Sud zu schwach. Mehr {0} hinein.
+	The bath is too weak for the next shade. Add more {0}.
+# {0} DyeKettle.PerStrength, {1} DyeKettle.Liters
+Für einen Farbsud im Färbekessel: {0} Stück auf {1} l für den blassen Ton, mehr für tiefere.
+	For a dye bath in the dye kettle: {0} pieces to {1} l for the pale shade, more for deeper ones.
+Für Lauge im Fass und für die Waidküpe
+	For lye in the barrel and for the woad vat
+Gereift in der Seifenform oder am Trockengestell
+	Ripened in the soap mold or on the drying rack
+Gestampfte und geballte Waidblätter. Sie gären in der Waidküpe und geben das Blau.
+	Woad leaves, pounded and balled. They ferment in the woad vat and give the blue.
+gewaschen
+	washed
+größere Raupen
+	bigger silkworms
+# {0} v.Percent
+Gärt: {0} %
+	Fermenting: {0} %
+Harzseife
+	Resin soap
+haspeln (halten)
+	reel (hold)
+Hier fressen Seidenraupen Maulbeerlaub und spinnen Kokons.
+	Here silkworms eat mulberry leaves and spin cocoons.
+hineingeben
+	add
+Ihnen ist zu kalt, sie ruhen.
+	They are too cold and rest.
+Im Fass: Holzasche, Pottasche oder Soda in Wasser
+	In the barrel: wood ash, potash or soda in water
+Im Färbekessel
+	In the dye kettle
+Im Färbekessel und in der Waidküpe färbst du Leinen, Wolle, Garn, Seide, Leder und fertige Kleider. Wie tief die Farbe wird, liegt an der Menge der Pflanzen und daran, wie lange und wie oft ein Stück im Sud ist. Die Färbebäder im Fass gibt es weiterhin, sie färben gleichmäßig in einem Zug.
+	In the dye kettle and the woad vat you dye linen, wool, yarn, silk, leather and finished clothes. How deep the color gets depends on the amount of plants and on how long and how often a piece is in the bath. The dye baths in the barrel still exist; they dye evenly in one go.
+Im Färbekessel wird klares Wasser damit zu Seifenlauge. Gewaschener Stoff nimmt Farbe besser an.
+	In the dye kettle it turns clear water into suds. Washed cloth takes dye better.
+# {0} DyeKettle.Liters, {1} DyeKettle.FatPerKettle
+Im Färbekessel: {0} l Lauge mit {1} Talg gesotten
+	In the dye kettle: {0} l of lye boiled with {1} tallow
+# {0} Silkworms.PerSkein
+Im Kessel davor fehlen Kokons, mindestens {0}.
+	The kettle in front of it lacks cocoons, at least {0}.
+Im Kessel davor fehlt Wasser.
+	The kettle in front of it has no water.
+# {0} DyeKettle.BrewName(k)
+Im Kessel ist noch {0}. Mit leerer Hand und Umschalt ausleeren.
+	There is still {0} in the kettle. Empty it with an empty hand and Shift.
+# {0} ItemRegistry.Describe(matter)
+Im Kessel liegt noch {0}.
+	There is still {0} in the kettle.
+Im Sommer vom Maulbeerbaum
+	From the mulberry tree in summer
+In den Färbekessel kommen Wasser oder Lauge.
+	Water or lye goes into the dye kettle.
+In der Form ist noch Seife.
+	There is still soap in the mold.
+In die Waidküpe kommen Wasser oder Lauge.
+	Water or lye goes into the woad vat.
+# {0} DyeKettle.Liters
+In {0} l Lauge sieden, in die Seifenform gießen, schneiden und reifen lassen.
+	Boil in {0} l of lye, pour into the soap mold, cut and let ripen.
+Kernseife
+	Plain soap
+# {0} DyeKettle.Liters
+Kessel auf eine Feuerstelle setzen, Feuer machen und {0} l Wasser eingießen.
+	Put the kettle on a campfire, light the fire and pour in {0} l of water.
+kleine Raupen
+	small silkworms
+Kokons abnehmen
+	take the cocoons
+# {0} Silkworms.HotEnough:0
+Kokons in klares Wasser im Färbekessel legen und auf {0} °C erhitzen.
+	Put cocoons into clear water in the dye kettle and heat it to {0} °C.
+Krappsamen
+	Madder seeds
+Krappwurzel
+	Madder root
+# {0} Of(k.Plant)?.Name
+kräftiger Sud aus {0}
+	strong {0} bath
+# {0} Of(k.Plant)?.Name
+kräftiger Sud aus {0} mit Alaun
+	strong {0} bath with alum
+# {0} s.Left
+Küpe angesetzt, Farbe für {0} Stück Stoff
+	Vat ready, dye for {0} pieces of cloth
+Laub abnehmen
+	take the leaves
+Laub des Walnussbaums. Färbt Braun und Schwarz, ohne Beize.
+	Walnut leaves. Dyes brown and black without a mordant.
+Laub streuen
+	scatter leaves
+Lauge (Liter)
+	Lye (liters)
+Lauge entsteht im Fass aus Holzasche, Pottasche oder Soda und Wasser. Soda ist die Asche von getrocknetem Seetang.
+	Lye is made in the barrel from wood ash, potash or soda and water. Soda is the ash of dried kelp.
+Lavendelseife
+	Lavender soap
+# {0} SoapWorks.Liters
+Leer. Nimmt {0} l Seifenmasse.
+	Empty. Holds {0} l of soap mass.
+Leer. Seidenspinnereier auslegen.
+	Empty. Lay out silk moth eggs.
+Leer. Wasser oder Lauge mit dem Eimer eingießen.
+	Empty. Pour in water or lye with the bucket.
+Manchmal beim Pflücken unter Maulbeerblättern. Lässt du fertige Kokons am Gestell, legen die Falter neue.
+	Sometimes under mulberry leaves when picking. If you leave finished cocoons on the tray, the moths lay new ones.
+Maulbeerblätter
+	Mulberry leaves
+Mehr Gelege trägt das Gestell nicht.
+	The tray holds no more clutches.
+Mehrere in einer Reihe werden eine lange Leine. In Sonne und Wind trocknet Nasses am schnellsten, im Regen gar nicht.
+	Several in a row become one long line. Wet things dry fastest in sun and wind, and not at all in the rain.
+Mit dem leeren Eimer schöpfst du einen kräftigen Sud als Färbebad für Fass, Putz und Farbe.
+	With an empty bucket you ladle a strong bath as dye for barrel, plaster and paint.
+Mit Lauge ansetzen und gären lassen; jedes Eintauchen macht das Blau tiefer.
+	Set it up with lye and let it ferment; each dip makes the blue deeper.
+# {0} SoapWorks.FreshHours:0
+Mit Seife in der Hand an Waschbecken, Wanne, Dusche, Brunnen, Regentonne oder am Ufer waschen: {0} Spielstunden lang wirst du etwas langsamer hungrig, und Wunden heilen schneller.
+	Wash with soap in hand at a washbasin, tub, shower, well, rain barrel or on the shore: for {0} game hours you get hungry a little more slowly and wounds heal faster.
+# {0} Of(k.Plant)?.Name
+mittlerer Sud aus {0}
+	medium {0} bath
+# {0} Of(k.Plant)?.Name
+mittlerer Sud aus {0} mit Alaun
+	medium {0} bath with alum
+# {0} (Silkworms.Hours(Silkworms.Stage.Eggs) + 4 * Silkworms.Hours…, {1} Silkworms.PerClutch
+Nach etwa {0} Tagen hängen {1} Kokons je Gelege im Reisig.
+	After about {0} days, {1} cocoons per clutch hang in the twigs.
+# {0} WoadVat.FermentHours:0
+Nach {0} Stunden ist die Küpe grün und hat einen blauen Schaum. In der Kälte dauert es viermal so lange.
+	After {0} hours the vat is green with a blue foam. In the cold it takes four times as long.
+Nasses lässt sich nähen und tragen. Nur der nächste Gang im Sud wartet, bis es trocken ist.
+	Wet things can be sewn and worn. Only the next bath has to wait until they are dry.
+# {0} SoapWorks.Liters, {1} SoapWorks.Bars
+Nimmt {0} l Seifenmasse und gibt {1} Stücke.
+	Holds {0} l of soap mass and gives {1} bars.
+noch einmal eintauchen
+	dip again
+Ohne Beize hält nur der blasse Ton. Alaun in den Sud, oder gebeizte Ware nehmen.
+	Without alum only the pale shade holds. Put alum in the bath, or use treated goods.
+# {0} DyeKettle.PerStrength, {1} DyeKettle.MostMatter
+Pflanzen hineingeben: {0} reichen für den blassen Ton, {1} für den tiefsten. Sie kochen aus, sobald das Wasser siedet.
+	Add plants: {0} are enough for the pale shade, {1} for the deepest. They boil out once the water boils.
+Pflanze|Töne|Beize
+	Plant|Shades|Alum
+Raupen halten
+	Keeping silkworms
+Raupen spinnen sich ein
+	silkworms spinning cocoons
+# {0} SoapWorks.FreshHours:0, {1} SoapWorks.Washes
+Rechtsklick an Becken, Wanne, Dusche oder Ufer: {0} Spielstunden frisch gewaschen. Im Wasser des Färbekessels wird Seifenlauge daraus. Reicht für {1} Wäschen.
+	Right-click a basin, tub, shower or shore: freshly washed for {0} game hours. In the water of the dye kettle it makes suds. Lasts for {1} washes.
+Rechtsklick auf das Laub eines Maulbeerbaums. Der Ast wächst in einigen Tagen nach.
+	Right-click the foliage of a mulberry tree. The branch grows back in a few days.
+Rechtsklick auf das Laub pflückt Blätter. Manchmal sitzt ein Gelege Seidenspinnereier darunter.
+	Right-clicking the foliage picks leaves. Sometimes a clutch of silk moth eggs sits underneath.
+Reife Seife in klarem Wasser gibt Seifenlauge. Gewaschenes nimmt im nächsten Gang eine Stufe mehr an.
+	Ripe soap in clear water makes suds. Washed goods take one more step in the next bath.
+reifen
+	ripening
+Rohseide
+	Raw silk
+Rohseide abnehmen
+	take the raw silk
+Rohseide am Spinnrad zu Seidenfaden zwirnen und am Webstuhl zu Seidenstoff weben.
+	Twist raw silk into silk thread on the spinning wheel and weave it into silk cloth on the loom.
+Rosafarben
+	Pink
+Schafgarbenseife
+	Yarrow soap
+# {0} Of(k.Plant)?.Name
+schwacher Sud aus {0}
+	weak {0} bath
+# {0} Of(k.Plant)?.Name
+schwacher Sud aus {0} mit Alaun
+	weak {0} bath with alum
+Seide
+	Silk
+Seide spinnen die Raupen des Seidenspinners, und die fressen nur Maulbeerlaub. Der Maulbeerbaum wächst wild in mildem Klima und lässt sich wie jeder Obstbaum mit Stecklingen ziehen.
+	Silk is spun by the caterpillars of the silk moth, and they eat only mulberry leaves. The mulberry tree grows wild in mild climates and can be raised from cuttings like any fruit tree.
+Seidenfaden
+	Silk thread
+Seidenkissen
+	Silk cushion
+Seidenkokon
+	Silk cocoon
+Seidenraupen füttern
+	feed silkworms
+Seidenspinnereier
+	Silk moth eggs
+Seidenstoff
+	Silk cloth
+Seidenvorhang
+	Silk curtain
+Seife
+	Soap
+Seife gehört in klares Wasser.
+	Soap goes into clear water.
+Seife ist Fett, das in Lauge gesotten wurde.
+	Soap is fat that was boiled in lye.
+Seife sieden
+	boil soap
+# {0} v.Percent
+Seife siedet: {0} %
+	Soap boiling: {0} %
+Seifenlauge
+	Suds
+Seifenlauge ansetzen
+	make suds
+Seifenmasse (Liter)
+	Soap mass (liters)
+# {0} SoapWorks.Scents[k.Scent].With
+Seifenmasse mit {0}
+	Soap mass with {0}
+# {0} v.Percent
+Seifenmasse wird fest: {0} %
+	Soap mass setting: {0} %
+Sie braucht vorn einen Färbekessel.
+	It needs a dye kettle in front of it.
+Soda
+	=
+Steht auf einer Feuerstelle oder einem Kochherd. Darin siedet man Farbsud und Seife, wäscht Wolle und Stoff und weicht Kokons ein.
+	Stands on a campfire or a cooking stove. In it you boil dye baths and soap, wash wool and cloth, and soak cocoons.
+Steht auf gleicher Höhe vor einem Färbekessel mit heißem Wasser und Kokons. Rechte Taste halten zum Kurbeln.
+	Stands at the same height in front of a dye kettle with hot water and cocoons. Hold the right button to crank.
+# {0} DyeKettle.StepsPerBath
+Stoff einlegen und warten. Ein Gang färbt höchstens {0} Stufen. Danach trocknen und noch einmal hinein, dann wird es tiefer.
+	Put in cloth and wait. One bath dyes at most {0} steps. Then dry it and put it in again to make it deeper.
+Stoff eintauchen. Er kommt gelbgrün heraus und wird erst an der Luft blau.
+	Dip the cloth. It comes out yellow-green and turns blue only in the air.
+# {0} v.Percent
+Sud kocht: {0} %
+	Bath boiling: {0} %
+Tiefer wird die Farbe in der Küpe nicht.
+	The color does not get any deeper in the vat.
+Tiefer wird die Farbe in diesem Sud nicht.
+	The color does not get any deeper in this bath.
+Umschalt + Rechtsklick taucht ihn noch einmal ein, das Blau wird tiefer.
+	Shift + right-click dips it again, and the blue gets deeper.
+Ungewaschen zu sein schadet nicht.
+	Being unwashed does no harm.
+# {0} Silkworms.Warm:0
+Unter {0} °C oder ohne Laub warten die Raupen. Es stirbt keine.
+	Below {0} °C or without leaves the silkworms wait. None of them die.
+Vom Kokon zum Stoff
+	From cocoon to cloth
+Vom Raupengestell, wenn die Seidenraupen sich eingesponnen haben
+	From the silkworm tray, once the silkworms have spun themselves in
+Von wilden Pflanzen und aus der Ernte, auch beim Landwirtschaftshändler
+	From wild plants and from the harvest, also from the agriculture trader
+Waid gibt im Kochen kein Blau. Er muss in der Waidküpe gären.
+	Boiled woad gives no blue. It has to ferment in the woad vat.
+Waidblätter
+	Woad leaves
+Waidkugel
+	Woad ball
+Waidsamen
+	Woad seeds
+# {0} Steps(DyeKettle.WoadSteps)
+Waid|{0}|keine
+	Woad|{0}|none
+Walnussschalen
+	Walnut husks
+# {0} WashLine.Hours:0, {1} WashLine.WoolHours:0
+Was aus Kessel und Küpe kommt, ist nass. An der Wäscheleine trocknet Stoff in {0} Stunden, Wolle in {1}, unter Dach langsamer und im Regen nicht.
+	What comes out of kettle and vat is wet. On the clothesline cloth dries in {0} hours and wool in {1}, more slowly under a roof and not at all in the rain.
+Waschen und trocknen
+	Washing and drying
+Wausamen
+	Weld seeds
+Wozu sie gut ist
+	What it is good for
+Wächst wild auf Wiesen und aus Samen auf dem Acker
+	Grows wild in meadows and from seeds on farmland
+# {0} v.Percent
+Wäsche: {0} %
+	Washing: {0} %
+Zum Waschen braucht es Wasser: Becken, Wanne, Dusche oder ein Ufer.
+	Washing takes water: a basin, tub, shower or shore.
+Zwei Farben übereinander mischen sich: Gelb und Blau wird Grün, Rot und Blau Violett, Rot und Gelb Orange.
+	Two colors on top of each other mix: yellow and blue make green, red and blue purple, red and yellow orange.
+Zwiebelernte. Färbt Blassgelb, Orange und Braun.
+	Onion harvest. Dyes pale yellow, orange and brown.
+Zwiebelschalen
+	Onion skins
+# {0} v.Cocoons
+{0} fertige Kokons
+	{0} finished cocoons
+# {0} v.Bars, {1} SoapWorks.Scents[v.Scent].Name, {2} v.Percent
+{0} frische {1}, reift: {2} %
+	{0} fresh {1}, ripening: {2} %
+# {0} v.Clutches, {1} Silkworms.StageName(v.Stage), {2} v.Percent
+{0} Gelege: {1}, {2} %
+	{0} clutches: {1}, {2} %
+# {0} DyeKettle.BrewName(k)
+{0} ist nichts für Stoff.
+	{0} is not for cloth.
+# {0} DyeKettle.Liters, {1} DyeKettle.FatPerKettle
+{0} l Lauge und {1} Talg oder ausgelassenes Fett im Färbekessel sieden, bis eine dicke Masse daraus wird.
+	Boil {0} l of lye and {1} tallow or rendered fat in the dye kettle until it becomes a thick mass.
+# {0} s.Liters, {1} s.Balls, {2} WoadVat.BallsNeeded
+{0} l Lauge, {1} von {2} Waidkugeln
+	{0} l of lye, {1} of {2} woad balls
+# {0} s.Liters, {1} s.Balls, {2} WoadVat.BallsNeeded
+{0} l Wasser, {1} von {2} Waidkugeln
+	{0} l of water, {1} of {2} woad balls
+# {0} WoadVat.Liters, {1} WoadVat.BallsNeeded, {2} WoadVat.AshNeeded
+{0} l Wasser, {1} Waidkugeln und dazu {2} Holzasche, Pottasche oder Soda. Mit Lauge statt Wasser geht es ohne Asche.
+	{0} l of water, {1} woad balls and {2} wood ash, potash or soda. With lye instead of water it works without ash.
+# {0} k.Liters, {1} DyeKettle.BrewName(k), {2} v.Temperature
+{0} l {1}, {2} °C
+	=
+# {0} v.Leaves
+{0} Maulbeerblätter
+	{0} mulberry leaves
+# {0} v.Leaves
+{0} Maulbeerblätter. Es fehlen Seidenspinnereier.
+	{0} mulberry leaves. Silk moth eggs are missing.
+# {0} v.Silk.Count
+{0} Rohseide auf dem Rad
+	{0} raw silk on the reel
+# {0} SoapWorks.RipeHours / 24:0
+{0} Tage, in der Form oder am Trockengestell.
+	{0} days, in the mould or on the drying rack.
+# {0} v.Bars, {1} SoapWorks.Scents[v.Scent].Name
+{0} {1}, reif
+	{0} {1}, ripe
+# {0} string.Join(", dann ", p.Steps.Select(d => Dyes.Noun(d)))
+{0}. Ab dem zweiten Ton mit Alaun.
+	{0}. With alum from the second shade on.
+# {0} WildAndField
+{0}. Drei Blätter geben eine Waidkugel.
+	{0}. Three leaves make a woad ball.
+# {0} WildAndField
+{0}. Färbt Gelb.
+	{0}. Dyes yellow.
+# {0} WildAndField
+{0}. Färbt Rosa, Rot und Dunkelrot.
+	{0}. Dyes pink, red and dark red.
+# {0} string.Join(", dann ", p.Steps.Select(d => Dyes.Noun(d)))
+{0}. Ohne Beize.
+	{0}. Without alum.
+# {0} Silkworms.StageName(stage)
+{0}: Lass sie in Ruhe.
+	{0}: leave them alone.
+# {0} Dyes.Adjective((Dye)(h - 1))
+{0}er Seidenvorhang
+	{0} silk curtain
+# {0} Dyes.Adjective((Dye)(h - 1))
+{0}es Seidenkissen
+	{0} silk cushion
+# {0} p.Name, {1} Steps(p.Steps)
+{0}|{1}|Alaun
+	{0}|{1}|alum
+# {0} p.Name, {1} Steps(p.Steps)
+{0}|{1}|keine
+	{0}|{1}|none

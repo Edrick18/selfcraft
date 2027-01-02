@@ -137,6 +137,7 @@ public static class FireRules
             _ when Content.GlazeIds.Fired(id) is var tile and not 0 => tile,
             Content.HouseIds.RawCeramic => Content.HouseIds.Ceramic, // Paket House
             _ when Content.EpochPack.Fired(id) is var pot and not 0 => pot, // Paket Epochs: Graphittiegel
+            _ when Content.KilnIds.Fired(id) is var thrown and not 0 => thrown, // Paket Kiln: Ware von der Töpferscheibe
         _ => Stowage.Fired(id), // Paket Chests
         };
     }

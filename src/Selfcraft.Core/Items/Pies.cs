@@ -25,6 +25,9 @@ public static class Pies
     /// </summary>
     public const int LidFlag = 1 << 24;
 
+    /// <summary>Wahlweise eine Portion Zucker im Rührkuchen (Paket Pantry): ihr Feld auf dem Brett und ihr Merkmal in <see cref="ItemStack.Extra"/>.</summary>
+    public const int CakeSugarSlot = 2, SugarFlag = 1 << 12;
+
     private const int CodeBits = 6, CodeMask = (1 << CodeBits) - 1, StepShift = 25, ContentMask = (1 << StepShift) - 1;
     public const int BakeSteps = 63;
 
@@ -65,6 +68,7 @@ public static class Pies
         new(global::Selfcraft.Core.Content.Forage.ForageIds.BlueCheese, "Blauschimmelkäse", Kind.Dairy, 300, FoodGroup.Dairy),
         new(global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroFruit, "Saguarofrüchte", Kind.Fruit, global::Selfcraft.Core.Content.Orchard.OrchardItems.SaguaroInDish, FoodGroup.Fruit),
         new(MeadowItems.Butter, "Butter", Kind.Butter, MeadowItems.ButterSatiety, FoodGroup.Dairy),
+        new(global::Selfcraft.Core.Content.DyeingIds.MulberryFruit, "Maulbeeren", Kind.Fruit, 60, FoodGroup.Fruit), // Paket Dyeing
     ];
 
     private static int CodeOf(ushort id)
@@ -114,6 +118,8 @@ public static class Pies
 
     public static int CakeExtra(ushort fruit, ushort other) => CodeOf(fruit) | (CodeOf(other) << CodeBits);
 
+    public static bool IsSweetened(ItemStack s) => IsCake(s.Id) && (s.Extra & SugarFlag) != 0;
+
     private static List<Filling> Parts(ItemStack s)
     {
         var parts = new List<Filling>(Layers);
@@ -144,6 +150,7 @@ public static class Pies
                 Add(v.Satiety * count, v.Group);
             }
             foreach (var f in Parts(food)) Add(f.Satiety, f.Food);
+            if (IsSweetened(food)) Add(Selfcraft.Core.Content.PantryRules.SugarSatiety, FoodGroup.Fruit);
         }
         else
         {
@@ -161,7 +168,7 @@ public static class Pies
         bool All(Kind k) => parts.Any(p => p.Kind == k) && parts.All(p => p.Kind == k || p.Kind == Kind.Butter);
         string dish;
         IEnumerable<Filling> named = parts;
-        if (IsCake(food.Id)) dish = "Rührkuchen";
+        if (IsCake(food.Id)) dish = IsSweetened(food) ? "Zuckerkuchen" : "Rührkuchen";
         else if (parts.Count > 0 && parts.All(p => p.Kind == Kind.Butter)) (dish, named) = ("Butterkuchen", []);
         else if (All(Kind.Fruit)) dish = "Obstkuchen";
         else if (All(Kind.Dairy)) (dish, named) = ("Käsekuchen", []);

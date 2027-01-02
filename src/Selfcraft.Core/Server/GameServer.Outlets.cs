@@ -25,6 +25,7 @@ public sealed partial class GameServer
         ContainerKind.WashingMachine => Ready(c, s => !Laundry.IsDyed(s)),
         ContainerKind.SmokeRack or ContainerKind.DryRack => Ready(c, s => !HangsRaw(c, s.Id)),
         ContainerKind.FruitPress => Ready(c, s => Drinks.PressedLiters(s) >= Barrels.BucketLiters),
+        PreserveIds.KettleKind => KettleFinished(c), // Paket Preserves
         _ => null,
     };
 
@@ -47,6 +48,7 @@ public sealed partial class GameServer
             case ContainerKind.FishTrap: ShowTrap(c); break;
             case ContainerKind.Churn: ShowChurn(c); break;
             case ContainerKind.FruitPress: ResetPress(c); break;
+            case PreserveIds.KettleKind or PreserveIds.SeamerKind: ShowNow(c, PreservesDisplay(c)); break;
         }
     }
 
@@ -137,7 +139,7 @@ public sealed partial class GameServer
 
     /// <summary>Steht auf diesem Herd eine Destille, die gerade Hitze braucht? Dann brennt er nicht im Leerlauf, und ein Elektroherd zieht dafür Strom.</summary>
     private bool HeatsStill(BlockPos stove) =>
-        _containers.TryGetValue(stove.Offset(0, 1, 0), out var c) && c.Kind == ContainerKind.Still && StillWants(c);
+        _containers.TryGetValue(stove.Offset(0, 1, 0), out var c) && (c.Kind == ContainerKind.Still && StillWants(c) || PantryWantsHeat(stove.Offset(0, 1, 0)) || c.Kind == PreserveIds.KettleKind && KettleWants(c));
 
     /// <summary>Hat die Destille zu tun, wenn sie Hitze bekommt?</summary>
     private static bool StillWants(BlockContainer c)

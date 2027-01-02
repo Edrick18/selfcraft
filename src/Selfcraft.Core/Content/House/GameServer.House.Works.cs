@@ -64,7 +64,7 @@ public sealed partial class GameServer
         bool tub = HouseIds.PartOf(block) == HousePart.Tub, jug = Stowage.IsJug(held.Id);
         int level = tub ? HouseIds.TubLevel(block) : 0;
         var bucket = jug ? Stowage.AsBucket(held) : held;
-        bool isCup = held.Id == ItemIds.Cup, can = WaterCans.Holds(held.Id);
+        bool isCup = TinCups.IsEmptyCup(held.Id), can = WaterCans.Holds(held.Id);
         if (!Barrels.IsBucket(bucket.Id) && !isCup && !can) return null;
         if (bucket.Id == ItemIds.BucketWater)
         {

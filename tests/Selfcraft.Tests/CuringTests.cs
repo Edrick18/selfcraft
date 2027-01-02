@@ -28,7 +28,7 @@ public static class CuringTests
             Assert.True(c.Salt > 0 != c.Brine > 0, what + ": entweder trocken oder in Lake");
             Assert.True(ContainerRules.Accepts(ContainerKind.Barrel, Barrels.InputSlot, c.Raw), what + ": darf ins Fass");
             Assert.True(ContainerRules.SlotLimit(ContainerKind.Barrel, c.Raw, Barrels.InputSlot) is >= 24 and <= 64, what + ": Menge");
-            Assert.True(!Barrels.IsIngredient(c.Raw), what + ": kommt keinem alten Fassrezept in die Quere");
+            Assert.True(Barrels.All.All(r => r.Item != c.Raw || r.Liquid == Selfcraft.Core.Content.PantryIds.VinegarLiquid), what + ": kommt keinem alten Fassrezept in die Quere");
             double fresh = Farming.ShelfLifeDays(c.Raw), keeps = Farming.ShelfLifeDays(c.Cured);
             Assert.True(keeps >= (c.Salt > 0 ? 108 : 27) && (keeps > fresh || c.Raw == ItemIds.Soybean), $"{what}: hält {keeps:0} statt {fresh:0} Tage");
             Assert.True(cured.Food is { Satiety: > 0 }, what + ": essbar ohne Feuer");
@@ -203,6 +203,27 @@ public static class CuringTests
         Assert.True(In(rig.Server, tub) is [{ Id: ItemIds.Cabbage, Count: 12 }, { IsEmpty: true }, { Id: ItemIds.BrineLiquid, Count: 20 }, { Count: 1 }, ..], "Lake, der Kohl liegt darin");
         Days(rig, 0.15);
         Assert.True(In(rig.Server, tub) is [{ IsEmpty: true }, { Id: ItemIds.Sauerkraut, Count: 12 }, { Id: ItemIds.BrineLiquid, Count: 8 }, { Count: 1 }, ..], "Sauerkraut, ein Liter je Kohl ist weg");
+    }
+
+    [Test]
+    public static void VinegarAndBrineDoNotGetInEachOthersWay()
+    {
+        using var rig = new Rig();
+        ushort vinegar = Selfcraft.Core.Content.PantryIds.VinegarLiquid, pickles = Selfcraft.Core.Content.PantryIds.VinegarPickles;
+        var sour = Tub(rig, 2, S(ItemIds.Cabbage, 8), tank: S(vinegar, 4));
+        var swap = Tub(rig, -2, S(ItemIds.Cabbage, 8), tank: S(vinegar, 4));
+        Days(rig, 1);
+        Assert.True(Progress(rig.Server, sour) is > 0.45 and < 0.55, $"nach einem von zwei Tagen: {Progress(rig.Server, sour):0.00}");
+        var slots = In(rig.Server, sour);
+        Assert.Equal("", Larder.CureText(slots, 0.5), "in Essig fehlt keine Lake");
+        Assert.True(Barrels.BrewText(slots, 0.5).StartsWith("8 ", System.StringComparison.Ordinal), Barrels.BrewText(slots, 0.5));
+        // Essig gegen Lake getauscht: Das Einlegen beginnt von vorn
+        rig.Server.PutInContainerForTest(swap, Barrels.LiquidSlot, S(ItemIds.BrineLiquid, 8));
+        Days(rig, 0.5);
+        Assert.True(Progress(rig.Server, swap) < 0.1, $"in der Lake von vorn: {Progress(rig.Server, swap):0.00}");
+        Assert.True(In(rig.Server, swap)[Barrels.InputSlot] is { Id: ItemIds.Cabbage, Count: 8 }, $"der Kohl ist noch roh: {In(rig.Server, swap)[Barrels.InputSlot]}");
+        Days(rig, 0.6);
+        Assert.True(In(rig.Server, sour) is [{ IsEmpty: true }, { Count: 8 } done, { IsEmpty: true }, ..] && done.Id == pickles, "Essiggemüse, der Essig ist verbraucht");
     }
 
     [Test]

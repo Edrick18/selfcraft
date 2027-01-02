@@ -1035,7 +1035,7 @@ public static class Recipes
         || want == PoorSoil && Soil.IsDirt(have) && Soil.Tier(have) is 1 or 2
         || want == AnyLog && Logs.Contains(have)
         || want == AnyGear && have == ItemIds.CastIronGear
-        || want == AnyLinen && (have == ItemIds.Linen || DyeItems.KindOf(have) == DyeItemKind.Linen)
+        || want == AnyLinen && (have == ItemIds.Linen || DyeItems.KindOf(have) == DyeItemKind.Linen || Content.DyeingIds.IsShadeLinen(have))
         || want == AnyPlanks && Trees.IsPlanks(have)
         || want == AnyBoard && Boards.Is(have)
         || want == AnyNails && Nails.Is(have)
@@ -1059,7 +1059,7 @@ public static class Recipes
         : want == BlockIds.OilLamp ? Clays.Kin(want)
         : want == AnyLog ? Logs
         : want == AnyGear ? [ItemIds.Gear, ItemIds.CastIronGear]
-        : want == AnyLinen ? [ItemIds.Linen, .. Dyes.All.Select(ItemIds.LinenOf), ItemIds.MordantLinen]
+        : want == AnyLinen ? [ItemIds.Linen, .. Dyes.All.Select(ItemIds.LinenOf), ItemIds.MordantLinen, .. Content.Shades.Extra.Skip(1).Select(Content.DyeingIds.LinenOf)]
         : want == AnyPlanks ? Trees.AllPlanks
         : want == AnyBoard ? Boards.All
         : want == AnyNails ? [.. Nails.All, .. Content.ProtectionItems.ExtraNails]

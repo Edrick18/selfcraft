@@ -42,6 +42,11 @@ public static class WoolWorks
         new(WoolPart.PowerLoom, ItemIds.Cordage, 3, ItemIds.Linen, 1, 4),
         new(WoolPart.FullingMill, WoolIds.Cloth, 1, WoolIds.Felt, 1, 8),
         new(WoolPart.FullingMill, WoolIds.Roving, 3, WoolIds.Felt, 1, 12),
+        new(WoolPart.Wheel, DyeingIds.RawSilk, 2, DyeingIds.SilkThread, 2, 5), // Seide (Paket Dyeing): zwirnen und weben wie Flachs
+        new(WoolPart.SpinFrame, DyeingIds.RawSilk, 4, DyeingIds.SilkThread, 4, 4),
+        new(WoolPart.WeightLoom, DyeingIds.SilkThread, 4, DyeingIds.SilkCloth, 1, 24),
+        new(WoolPart.TreadleLoom, DyeingIds.SilkThread, 4, DyeingIds.SilkCloth, 1, 9),
+        new(WoolPart.PowerLoom, DyeingIds.SilkThread, 3, DyeingIds.SilkCloth, 1, 4),
     ];
 
     /// <summary>In der Hand: mit den Handkarden kämmen, mit der Handspindel spinnen.</summary>
@@ -50,6 +55,7 @@ public static class WoolWorks
         new(WoolIds.Cards, WoolIds.Washed, 1, WoolIds.Roving, 1.6),
         new(WoolIds.Spindle, WoolIds.Roving, 1, WoolIds.Yarn, 3),
         new(WoolIds.Spindle, ItemIds.FlaxFibers, 4, ItemIds.Cordage, 3),
+        new(WoolIds.Spindle, DyeingIds.RawSilk, 1, DyeingIds.SilkThread, 3),
     ];
 
     public static WoolStep? StepFor(WoolPart part, ushort item) => item == 0 ? null : Array.Find(Steps, s => s.Part == part && s.In == item);
@@ -102,7 +108,7 @@ public static class WoolWorks
 
     /// <summary>Das fehlt, wenn kein Handgriff geht.</summary>
     public static string MissingText(ushort tool) => tool == WoolIds.Cards ? "Zum Kardieren brauchst du gewaschene Wolle im Inventar."
-        : $"Zum Spinnen brauchst du kardierte Wolle oder {ByHand[^1].Need} Flachsfasern im Inventar.";
+        : $"Zum Spinnen brauchst du kardierte Wolle oder {Array.Find(ByHand, h => h.In == ItemIds.FlaxFibers)!.Need} Flachsfasern im Inventar. Rohseide geht auch.";
 
     // ---------------- Anzeige ----------------
 

@@ -141,6 +141,7 @@ public static partial class Larder
             return tank.Id == ItemIds.WaterLiquid && !salt.IsEmpty && SaltForBrine(tank.Count) > salt.Count
                 ? $"Für Lake fehlen {SaltForBrine(tank.Count) - salt.Count} Salz." : "";
         }
+        if (slots[Barrels.LiquidSlot] is { IsEmpty: false } other && Barrels.For(other.Id, slots[Barrels.InputSlot].Id) is not null) return ""; // liegt in Essig: dazu spricht Barrels.BrewText
         var cure = CureOf(slots[Barrels.InputSlot].Id)!;
         string held = progress > 0 && !IsWorking(slots[Barrels.LiquidSlot]) ? "Angehalten: " : "";
         return stand switch

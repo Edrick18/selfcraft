@@ -118,6 +118,7 @@ public static partial class Models
             : Content.HouseShapes.Joins(id) ? HouseForm(id, mask) // Paket House (Models.House.cs)
             : Content.GardenIds.Joins(id) ? GardenForm(id, mask) // Paket Garden (Models.Garden.cs)
             : Content.LeisureIds.Joins(id) ? LeisureForm(id, mask) // Paket Leisure (Models.Leisure.cs)
+            : Content.PantryIds.Joins(id) ? PantryForm(id, mask) // Paket Pantry (Models.Pantry.cs)
             : StorageParts.Is(id) ? PipeWithPanel(id, mask) : Pipe(id, mask));
         lock (Lock) ConnectedCache[(id, mask)] = built;
         return built;
@@ -132,6 +133,7 @@ public static partial class Models
         if (Content.HouseShapes.Joins(id)) return Content.HouseShapes.Mask(id, neighbor); // Paket House
         if (Content.GardenIds.Joins(id)) return Content.GardenShapes.Mask(id, neighbor); // Paket Garden
         if (Content.LeisureIds.Joins(id)) return Content.LeisureShapes.Mask(id, neighbor); // Paket Leisure
+        if (Content.PantryIds.Joins(id)) return Content.PantryShapes.Mask(neighbor); // Paket Pantry
         if (Glazing.IsGlazed(id)) return Glazing.Mask(id, neighbor); // Glas schaut auch schräg und unterscheidet seine Nachbarn
         if (Shapes.IsStair(id)) return Shapes.Mask(id, neighbor);
         if (Shapes.IsGlassSlab(id)) return Shapes.GlassMask(id, neighbor);

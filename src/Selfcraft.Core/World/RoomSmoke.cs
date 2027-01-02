@@ -38,6 +38,7 @@ public static class RoomSmoke
         if (Stoves.Is(id)) return Stoves.IsLit(id) && Stoves.Of(id)!.HasFire ? HearthRate : 0;
         if (Steam.IsBoiler(id)) return Steam.IsBoilerRear(id) && Modern.IsOn(id) ? BoilerRate : 0; // hinten sitzt sein Rohr
         if (Content.SteelIds.IsFlue(id)) return Content.SteelIds.IsHot(id) ? BoilerRate : 0; // Puddelofen: der Rauch kommt aus dem Fuchs
+        if (Content.KilnIds.Burns(id)) return Content.KilnIds.IsLit(id) && (Content.KilnIds.IsTop(id) || Content.KilnIds.IsLehr(id)) ? KilnRate : 0; // Paket Kiln: oben aus dem Abzug
         return Facings.Base(id) switch
         {
             BlockIds.CampfireLit or BlockIds.PitKilnLit or BlockIds.PitFire or BlockIds.ClayOvenLit or BlockIds.SmokePanLit => HearthRate,

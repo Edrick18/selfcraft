@@ -258,6 +258,13 @@ public partial class DisplayRenderer : Node3D
         s.Node.Position = _renderer.ToLocal(pos);
         bool heap = ground && !GroundPiles.IsLeaning(block) && GroundPiles.IsHeap(items) && System.Linq.Enumerable.Count(items, i => !i.IsEmpty) == 1;
         var same = (items[0].Id, items[0].Count, Selfcraft.Core.Items.Hardening.Look(items[0]), light); // glühende Barren sehen anders aus
+        var alike = heap ? null : LarderKey(block, items, light); // Eingemachtes: gleiche Regale und Ablagen teilen sich ein Netz (content/Preserves.cs)
+        if (alike is not null && _larder.TryGetValue(alike, out var stocked))
+        {
+            s.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+            s.Node.Mesh = stocked;
+            return;
+        }
         if (heap && _heaps.TryGetValue(same, out var known))
         {
             s.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -275,6 +282,11 @@ public partial class DisplayRenderer : Node3D
         var mesh = new ArrayMesh();
         BlockMaterials.AddSurfaces(mesh, m);
         s.Node.Mesh = mesh;
+        if (alike is not null)
+        {
+            if (_larder.Count >= MeshesKept) _larder.Clear();
+            _larder[alike] = mesh;
+        }
         if (!heap) return;
         if (_heaps.Count >= MeshesKept) _heaps.Clear(); // was noch zu sehen ist, behält sein Netz
         _heaps[same] = mesh;
@@ -287,6 +299,7 @@ public partial class DisplayRenderer : Node3D
         _shown.Clear();
         _inChunk.Clear();
         _heaps.Clear();
+        _larder.Clear();
         foreach (var pos in _client.Displays.Keys) Refresh(pos);
     }
 

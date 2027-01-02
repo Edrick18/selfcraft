@@ -57,6 +57,7 @@ public sealed partial class GameServer
             if (TickedIds[id]) _active.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z));
             if (BerryBushes.Is(id)) BushArrived(chunk, new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // GameServer.Berries.cs
             if (Content.Orchard.FruitTrees.IsPart(id)) FruitArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // Content/Orchard
+            if (Content.PantryIds.IsPlant(id)) PantryArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // Content/Pantry
             if (Gates.IsLift(id)) _liftChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // stand es beim Speichern halb offen?
             if (BigGates.Is(id)) _gateChecks.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // ist das Tor noch ganz?
             // Ein Herd, der brennt, aber keinen Zustand hat (Welt von vor dem Neunummerieren), bekommt einen und geht damit aus
@@ -131,6 +132,12 @@ public sealed partial class GameServer
                 case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind when Content.SteelIds.IsMain(id): // Paket Steel
                     if (ContainerAt(p) is { } works) TickSteel(works, dt);
                     break;
+                case Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind when Content.KilnIds.IsMain(id): // Paket Kiln
+                    if (ContainerAt(p) is { } hot) TickKilnware(hot, dt);
+                    break;
+                case Content.PantryIds.Kind: // Paket Pantry
+                    TickPantry(p, id, dt);
+                    break;
                 case ContainerKind.Extractor: // Kurbel oder Welle (GameServer.Extractor.cs)
                     if (ContainerAt(p) is { } spun) TickExtractor(spun, dt * System.Math.Max(WorksRate(p), HandTurned(p) ? 1 : 0));
                     break;
@@ -148,6 +155,9 @@ public sealed partial class GameServer
                     break;
                 case Content.StudioIds.WorksKind when Content.StudioIds.HasShaft(id) && Content.StudioIds.IsMain(id): // Paket Writing: Schnellpresse
                     TickRapidPress(p, dt);
+                    break;
+                case Content.PreserveIds.SeamerKind: // Paket Preserves: Falzmaschine
+                    if (ContainerAt(p) is { } seamer) TickSeamer(seamer, dt * WorksRate(p));
                     break;
                 case ContainerKind.Bellows: // von Hand (GameServer.Bellows.cs)
                     TickBellows(p, id, dt);
@@ -199,13 +209,14 @@ public sealed partial class GameServer
         if (s.Dead || !InReach(s, m.Pos)) return;
         ushort block = _world.GetBlock(m.Pos);
         if (ContainerRules.KindOf(block) == ContainerKind.FruitPress) { CrankPress(m.Pos); return; } // Getränke: Spindel drehen
+        if (Content.KilnIds.IsWheel(block)) { PressWheel(s, m.Pos); return; } // Töpferscheibe: der Blick führt die Hand
         bool stirs = Content.SteelIds.IsHearth(block) && s.Inventory.SelectedStack.Id == Content.SteelIds.Rabble; // Puddelofen: rühren
         if (Content.Wool.WoolIds.Is(block)) // Spinnrad und Webstühle: gearbeitet wird am ganzen Gerät
         {
             if (Content.Wool.WoolIds.Of(block).Kind.HasShaft) return;
             m = m with { Pos = Content.Wool.WoolIds.Main(m.Pos, block) };
         }
-        else if (!stirs && !Content.Querns.Is(block) && !Hives.IsExtractor(block) && !Meadow.IsChurn(block) && !Metalwork.IsHandBellows(block) && !FieldMachines.IsThresher(block)) return;
+        else if (!stirs && !Content.DyeingIds.IsReel(block) && !Content.Querns.Is(block) && !Hives.IsExtractor(block) && !Meadow.IsChurn(block) && !Metalwork.IsHandBellows(block) && !FieldMachines.IsThresher(block) && !Content.PantryIds.Is(block, Content.PantryGear.DrumLit) && !Content.PantryIds.Is(block, Content.PantryGear.Cauldron)) return;
         _handTurned[m.Pos] = _workTick;
         _active.Add(m.Pos);
     }
@@ -348,6 +359,7 @@ public sealed partial class GameServer
         if (kind == ContainerKind.Extractor) return _containers.TryGetValue(p, out var spun) && Extracting.HasWork(spun.Slots);
         if (kind == ContainerKind.TextileMachine) return WoolWorksAt(p, id);
         if (kind == Content.StudioIds.WorksKind) return StudioWantsPower(p); // Paket Writing
+        if (kind == Content.PreserveIds.SeamerKind) return _containers.TryGetValue(p, out var seamer) && Content.CanLine.HasWork(seamer.Slots); // Paket Preserves
         if (kind == ContainerKind.Churn) return _containers.TryGetValue(p, out var churn) && Churning.HasWork(churn.Slots, Creamy(churn));
         if (kind == ContainerKind.FruitPress) return _containers.TryGetValue(p, out var press) && Drinks.ShaftPresses(press.Slots[Drinks.FruitSlot], press.Slots[Drinks.BucketSlot]) > 0;
         if (kind == ContainerKind.Thresher) return _containers.TryGetValue(p, out var drum) && FieldMachines.Threshes(drum.Slots);

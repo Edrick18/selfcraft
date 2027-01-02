@@ -103,7 +103,7 @@ public static class Fleece
     /// <summary>Trägt dieses Ding die Feinheit seiner Wolle noch? Garn, Tuch und Filz nicht mehr.</summary>
     public static bool HasGrade(ushort id) => id is WoolIds.RawWool or WoolIds.Washed or WoolIds.Roving;
 
-    public static byte GradeOf(ItemStack s) => HasGrade(s.Id) && s.Extra is Fine or Coarse ? (byte)s.Extra : Medium;
+    public static byte GradeOf(ItemStack s) => HasGrade(s.Id) && (s.Extra & ~DyeGoods.Flags) is var grade && grade is Fine or Coarse ? (byte)grade : Medium;
 
     /// <summary>Feinheit in einem Wort; leer bei mittlerer.</summary>
     public static string GradeName(byte grade) => grade switch { Fine => "fein", Coarse => "grob", _ => "" };

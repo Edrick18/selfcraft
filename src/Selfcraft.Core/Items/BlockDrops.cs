@@ -304,6 +304,7 @@ public static class BlockDrops
                     if (blockId is not (BlockIds.GreenBambooLeaves or BlockIds.BrownBambooLeaves))
                         Add(list, ItemIds.Stick, Amount(rng, 0.02));
                     if (Trees.DefOf(blockId) is { } tree) Add(list, TreeSeeds.SeedOf(tree.Kind), Amount(rng, TreeSeeds.PerLeaf(tree.Kind)));
+                    if (Trees.DefOf(blockId)?.Kind == TreeKind.Walnut) Add(list, Content.DyeingIds.WalnutHusk, Amount(rng, 0.12)); // Paket Dyeing
                 }
                 else if (Farming.CropOf(blockId) is { } crop)
                 {
@@ -337,6 +338,7 @@ public static class BlockDrops
                         bool late = almost || crop.SeedsFrom > 0 && blockId - crop.FirstStage + 1 >= crop.SeedsFrom;
                         Add(list, crop.Seed, Amount(rng, ripe ? 1.2 : late ? 0.99 : 0.7));
                         if (ripe) Add(list, crop.Produce, Amount(rng, crop.RipeAvg * y, crop.RipeVar * y));
+                        if (ripe && crop == Farming.Onion) Add(list, Content.DyeingIds.OnionSkin, Amount(rng, 3 * y, 1 * y)); // Paket Dyeing
                         else if (almost) Add(list, crop.Produce, Amount(rng, crop.AlmostAvg * y, crop.AlmostVar * y));
                     }
                 }

@@ -4,7 +4,7 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Items;
 
 /// <summary>Welcher Tee aus den Kräutern im Topf wird; steht in <see cref="ItemStack.Extra"/> des Kochtopfs mit Tee, nur hinten anfügen.</summary>
-public enum TeaKind : byte { Healing, Chamomile, Mint, Cough }
+public enum TeaKind : byte { Healing, Chamomile, Mint, Cough, CoffeeMild, Coffee, CoffeeStrong }
 
 /// <summary>
 /// Gegenstände und Rezepte der Gruppe Wiese (<see cref="Meadow"/>): getrocknete Kräuter, Kräutertees, gewürzter Braten, Pemmikan und Butter. Gegenstände
@@ -82,9 +82,9 @@ public static partial class MeadowItems
     /// <summary>Nur eine Sorte im Topf gibt ihren eigenen Tee, alles Gemischte den Heilkräutertee.</summary>
     public static TeaKind TeaFrom(IEnumerable<ushort> herbs) => herbs.Select(h => TeaOf(h) ?? TeaKind.Healing).Distinct().ToList() is [var one] ? one : TeaKind.Healing;
 
-    public static ushort TeaCup(TeaKind kind) => kind switch { TeaKind.Chamomile => ChamomileTea, TeaKind.Mint => MintTea, TeaKind.Cough => CoughTea, _ => ItemIds.HerbTea };
+    public static ushort TeaCup(TeaKind kind) => kind switch { TeaKind.Chamomile => ChamomileTea, TeaKind.Mint => MintTea, TeaKind.Cough => CoughTea, >= TeaKind.CoffeeMild => (ushort)(Content.PantryIds.CupMild + (kind - TeaKind.CoffeeMild)), _ => ItemIds.HerbTea };
 
-    public static string TeaName(TeaKind kind) => ItemRegistry.Get(TeaCup(kind)).Name;
+    public static string TeaName(TeaKind kind) => kind == TeaKind.CoffeeMild ? "mildem Kaffee" : kind == TeaKind.CoffeeStrong ? "kräftigem Kaffee" : ItemRegistry.Get(TeaCup(kind)).Name;
 
     public static bool IsTeaCup(ushort id) => id is ChamomileTea or MintTea or CoughTea;
 

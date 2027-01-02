@@ -36,6 +36,7 @@ public sealed partial class GameServer
                                       || c.Text.Length > 0 // Schild
                                       || c.Kind == Content.StudioIds.WorksKind // auch leer: danach zeichnet das Spiel die Presse
                                       || c is { Kind: Content.SteelIds.ConverterKind, Phase: not 0 } // aufgerichtet, auch leer
+                                      || c.Kind == Content.KilnIds.FurnaceKind && c.Setting > 0 // Glas im Hafen
                                       || c is { Kind: ContainerKind.WeaponBench, Setting: not 0 } // auch ohne Teile: der gewählte Bauplan
                                       || c.Temperature > Heat.Ambient + 1 || c.Timer > 0 // Glut hält auch in einem leeren Herd
                                       || c.Memory[0] is not null || c.Memory[1] is not null || c.Spill is not null)
@@ -65,6 +66,7 @@ public sealed partial class GameServer
         if (Content.StudioIds.IsFiller(block)) return Content.StudioIds.WallMain(_world.GetBlock, pos, block) is { } hung ? ContainerAt(hung) : null;
         if (Content.SteelIds.Is(block) && !Content.SteelIds.IsMain(block)) return SteelMain(pos, block) is { } main ? ContainerAt(main) : null; // Paket Steel: Herd, Birne
         if (Content.LeisureIds.IsSnowmanTop(block)) return Content.LeisureIds.IsSnowman(_world.GetBlock(pos.Offset(0, -1, 0))) && !Content.LeisureIds.IsSnowmanTop(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null; // Paket Leisure
+        if (Content.KilnIds.IsTop(block)) return Content.KilnIds.IsFurnace(_world.GetBlock(pos.Offset(0, -1, 0))) && !Content.KilnIds.IsTop(_world.GetBlock(pos.Offset(0, -1, 0))) ? ContainerAt(pos.Offset(0, -1, 0)) : null; // Paket Kiln: der Ofen brennt unten
         if (RuinChests.Is(block)) return null; // alte Truhe: noch nicht geöffnet, kein Behälter (GameServer.Structures.cs)
         // Steinsarg: Beide Hälften sind ein Behälter, der in der einen liegt (CoffinFurnace.Core)
         if (CoffinFurnace.IsCoffin(block) && CoffinFurnace.Core(_world.GetBlock, pos) is var core && core != pos) return ContainerAt(core);
@@ -91,8 +93,8 @@ public sealed partial class GameServer
     {
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
-        if (c.Kind is ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind or Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind or Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || Content.StudioIds.IsKind(c.Kind) || HandFed.Is(c.Kind) || Content.Wool.WoolIds.IsKind(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+        if (c.Kind is >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind or ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.PreserveIds.KettleKind or Content.PreserveIds.SeamerKind or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind or Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind or Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind or Content.PantryIds.Kind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || Content.StudioIds.IsKind(c.Kind) || HandFed.Is(c.Kind) || Content.Wool.WoolIds.IsKind(c.Kind) || Content.KilnIds.IsKind(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
@@ -128,10 +130,10 @@ public sealed partial class GameServer
             bool barrel = c.Kind == ContainerKind.Barrel;
             bool oven = c.Kind == ContainerKind.Oven && (c.Lit || c.Temperature > Heat.Ambient);
             bool press = c.Kind == ContainerKind.FruitPress;
-            bool still = c.Kind == ContainerKind.Still, saltPan = c.Kind == ContainerKind.SaltPan;
+            bool still = c.Kind == ContainerKind.Still, saltPan = c.Kind == ContainerKind.SaltPan, kettle = c.Kind == Content.PreserveIds.KettleKind;
             bool skep = c.Kind == ContainerKind.Skep && !_catchingUp && _tickCount % (TicksPerSecond * SkepCheckSeconds) == 0;
             bool stove = c.Kind == ContainerKind.Stove; // auch kalt: Automatik, Dampf und alter Inhalt
-            if (!c.Lit && !(crucible && IsWarm(c)) && !cement && !embers && !barrel && !oven && !press && !still && !saltPan && !skep && !stove
+            if (!c.Lit && !(crucible && IsWarm(c)) && !cement && !embers && !barrel && !oven && !press && !still && !saltPan && !kettle && !skep && !stove
                 || !_world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) continue;
             if (ContainerRules.KindOf(_world.GetBlock(c.Pos)) != c.Kind)
             {
@@ -139,7 +141,7 @@ public sealed partial class GameServer
                 continue;
             }
             if (c.Kind == ContainerKind.Stove) c.Station = Stoves.Of(_world.GetBlock(c.Pos));
-            bool changed = skep ? TickSkep(c) : saltPan ? TickSaltPan(c, dt) : still ? TickStill(c, dt) : press ? TickPress(c) : oven ? TickOven(c, dt) : barrel ? TickBarrel(c) : cement ? c.Kind switch
+            bool changed = skep ? TickSkep(c) : saltPan ? TickSaltPan(c, dt) : kettle ? TickCanner(c, dt) : still ? TickStill(c, dt) : press ? TickPress(c) : oven ? TickOven(c, dt) : barrel ? TickBarrel(c) : cement ? c.Kind switch
             {
                 ContainerKind.CokeOven => TickCokeOven(c, dt),
                 ContainerKind.BlastFurnace => TickBlast(c, dt),
@@ -215,6 +217,8 @@ public sealed partial class GameServer
         if (c.Kind == ContainerKind.Coffin) QuenchCoffins(pos); // die andere Hälfte brennt nicht allein weiter
         if (c.Kind == ContainerKind.BeehiveKiln) QuenchKiln(pos); // ohne Tür glühen die Klappen nicht weiter
         if (c.Kind == ContainerKind.CastingMold) DropCast(c); // zuerst: Der Guss fällt heraus, sein Inhalt ist kein Gegenstand
+        if (Content.KilnIds.IsKind(c.Kind)) DropKiln(c); // Paket Kiln: zuerst, denn unfertiges Glas springt
+        if (c.Kind == Content.PantryIds.Kind) DropPantry(c); // Paket Pantry: zuerst, halb Geröstetes ist kein Rohkaffee mehr
         foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, Baking.Taken(stack)); // Flüssigkeit läuft aus
         foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);
         if (c.Kind == ContainerKind.Smelter) DropMelt(c);

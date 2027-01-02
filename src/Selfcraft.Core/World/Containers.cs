@@ -270,11 +270,15 @@ public static class ContainerRules
         _ when Content.FurnishIds.Is(blockId) => Content.FurnishIds.KindOf(blockId), // Paket Furnish
         _ when Content.HomeIds.Is(blockId) => Content.HomeIds.KindOf(blockId), // Paket Homeware
         _ when Content.HandIds.Is(blockId) => Content.Cabinets.Is(blockId) ? ContainerKind.Shelf : Content.Querns.IsNew(blockId) ? ContainerKind.Mill : ContainerKind.None, // Paket Handcraft
+        _ when Content.PantryIds.Is(blockId) || Content.PantryIds.IsCupSet(blockId) => Content.PantryIds.KindOf(blockId), // Paket Pantry, auch das Kaffeegedeck aus dem Paket House
         _ when Content.HouseIds.Is(blockId) => Content.HouseIds.KindOf(blockId), // Paket House
         _ when Content.GardenIds.Is(blockId) => Content.GardenIds.KindOf(blockId), // Paket Garden
         _ when Content.Wool.WoolIds.Is(blockId) => Content.Wool.WoolIds.KindOf(blockId), // Paket Wool
         _ when Content.SteelIds.Is(blockId) => Content.SteelIds.KindOf(blockId), // Paket Steel
         _ when Content.LeisureIds.Is(blockId) => Content.LeisureIds.KindOf(blockId), // Paket Leisure
+        _ when Content.KilnIds.Is(blockId) => Content.KilnIds.KindOf(blockId), // Paket Kiln
+        _ when Content.DyeingIds.KindOf(blockId) is { } dyer => dyer, // Paket Dyeing: Kessel, Küpe, Leine, Gestell, Haspel, Form
+        _ when Content.PreserveIds.Is(blockId) => Content.PreserveIds.KindOf(blockId), // Paket Preserves
         _ when Content.StudioIds.Is(blockId) => Content.StudioIds.KindOf(blockId), // Paket Writing: Kamera, Presse, Rahmen
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
         _ when Meadow.IsChurn(blockId) => ContainerKind.Churn, // Gruppe Wiese
@@ -431,6 +435,11 @@ public static class ContainerRules
         Content.SteelIds.MoldKind => 1,
         Content.LeisureIds.TankKind => Content.LeisureRules.TankSlots,
         Content.LeisureIds.SnowmanKind => Content.Snowmen.Slots,
+        Content.KilnIds.WheelKind or Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind => Content.KilnIds.SlotsOf(kind), // Paket Kiln
+        Content.PantryIds.Kind => 1,
+        _ when Content.DyeingIds.IsKind(kind) => Content.DyeingIds.Slots(kind), // Paket Dyeing
+        Content.PreserveIds.KettleKind => Content.Canning.Places,
+        Content.PreserveIds.SeamerKind => Content.CanLine.Slots,
         Content.StudioIds.WorksKind => Content.StudioWorks.Slots,
         Content.StudioIds.WallKind => 1,
         Content.GardenIds.MailboxKind => Content.GardenRules.MailSlots,
@@ -567,6 +576,19 @@ public static class ContainerRules
         Content.SteelIds.MoldKind => "Kokille",
         Content.LeisureIds.TankKind => "Glasbecken",
         Content.LeisureIds.SnowmanKind => "Schneemann",
+        Content.KilnIds.WheelKind => "Töpferscheibe",
+        Content.KilnIds.FurnaceKind => "Glasmacherofen",
+        Content.KilnIds.LehrKind => "Kühlofen",
+        Content.KilnIds.MarverKind => "Marmorplatte",
+        Content.PantryIds.Kind => "Küchengerät",
+        Content.DyeingIds.KettleKind => "Färbekessel",
+        Content.DyeingIds.VatKind => "Waidküpe",
+        Content.DyeingIds.LineKind => "Wäscheleine",
+        Content.DyeingIds.TrayKind => "Raupengestell",
+        Content.DyeingIds.ReelKind => "Seidenhaspel",
+        Content.DyeingIds.MouldKind => "Seifenform",
+        Content.PreserveIds.KettleKind => "Einkochkessel",
+        Content.PreserveIds.SeamerKind => "Falzmaschine",
         Content.StudioIds.WorksKind => "Kamera und Presse",
         Content.StudioIds.WallKind => "Rahmen",
         Content.GardenIds.MailboxKind => "Briefkasten",
@@ -711,6 +733,13 @@ public static class ContainerRules
         Content.SteelIds.ConverterKind => Content.Converting.Fits(slot, itemId),
         Content.SteelIds.MoldKind => false,
         Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind => false, // nur von außen, mit der Hand
+        Content.KilnIds.FurnaceKind => slot == Content.Glassworks.FuelSlot ? Content.Glassworks.Fuels(itemId) : Content.Glassworks.Melts(itemId), // Paket Kiln
+        Content.KilnIds.LehrKind => slot == Content.Glassworks.FuelSlot && FireRules.FuelSeconds(itemId) > 0, // Glas kommt nur von der Pfeife
+        Content.KilnIds.WheelKind or Content.KilnIds.MarverKind => false,
+        Content.PantryIds.Kind => false, // Paket Pantry ebenso
+        >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind => false, // Paket Dyeing: ebenso
+        Content.PreserveIds.KettleKind => Content.PreserveIds.IsFilled(itemId), // Paket Preserves
+        Content.PreserveIds.SeamerKind => Content.CanLine.Accepts(slot, itemId),
         Content.StudioIds.WorksKind or Content.StudioIds.WallKind => false, // der Server legt ein, was passt
         Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => false, // nur von außen
         ContainerKind.Campfire => slot switch
@@ -828,8 +857,12 @@ public static class ContainerRules
         Content.SteelIds.PuddlingKind => [Content.Puddling.BloomSlot, Content.Puddling.SlagSlot], // Paket Steel
         Content.SteelIds.ConverterKind => [Content.Converting.SlagSlot],
         Content.SteelIds.MoldKind => [0],
+        Content.PreserveIds.KettleKind => [0, 1, 2, 3], // Paket Preserves
+        Content.PreserveIds.SeamerKind => [Content.CanLine.OutSlot, Content.CanLine.OutSlot + 1],
         Content.StudioIds.WorksKind => [Content.StudioWorks.Out],
         Content.StudioIds.WallKind => [],
+        Content.KilnIds.WheelKind => [Content.PotteryWheel.OutSlot], // Paket Kiln
+        Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind => [], // was fertig gekühlt ist, weiß der Server (GameServer.Outlets.cs)
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => Enumerable.Range(0, SlotCount(kind)), // Paket House
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),

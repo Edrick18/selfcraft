@@ -2,13 +2,13 @@ using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Content.Wool;
 
-/// <summary>Die Stoffe aus Wolle, jeder mit einer Kachel ungefärbt und zehn gefärbten.</summary>
+/// <summary>Die Stoffe aus Wolle, jeder mit einer Kachel ungefärbt und einer je Farbton (<see cref="Shades"/>).</summary>
 public enum WoolStuff : byte { Fibre, Yarn, Cloth, Felt, Knit, Rib }
 
-/// <summary>Die Kacheln des Pakets Wool (gemalt in TextureAtlas.Wool.cs): je Stoff elf, dahinter was an den Maschinen neu ist.</summary>
+/// <summary>Die Kacheln des Pakets Wool (gemalt in TextureAtlas.Wool.cs): je Stoff <see cref="PerStuff"/>, dahinter was an den Maschinen neu ist.</summary>
 public static class WoolTiles
 {
-    public const int PerStuff = 1 + Dyes.Count, Stuffs = 6;
+    public const int PerStuff = 1 + Shades.Count, Stuffs = 6;
 
     /// <summary>Kratzenbelag (feine Drahthäkchen in Leder) und der dunkelgrüne Lack der gusseisernen Maschinen.</summary>
     public const int Teeth = Stuffs * PerStuff, Paint = Teeth + 1, Count = Paint + 1;
@@ -16,7 +16,7 @@ public static class WoolTiles
     public static int Tile(int k) => BlockRegistry.TileWool0 + k;
 
     /// <summary>Kachel eines Stoffs in der Farbe <paramref name="hue"/> (<see cref="Items.ItemStack.Hue"/>, 0 ungefärbt).</summary>
-    public static int Of(WoolStuff stuff, byte hue = 0) => Tile((int)stuff * PerStuff + (hue <= Dyes.Count ? hue : 0));
+    public static int Of(WoolStuff stuff, byte hue = 0) => Tile((int)stuff * PerStuff + (hue <= Shades.Count ? hue : 0));
 
     public static bool IsTile(int tile) => tile >= BlockRegistry.TileWool0 && tile < BlockRegistry.TileWool0 + Count;
 

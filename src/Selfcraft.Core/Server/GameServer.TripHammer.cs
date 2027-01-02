@@ -136,6 +136,7 @@ public sealed partial class GameServer
         ContainerKind.Forge when Forging.GlowedThrough(c.Slots[ContainerRules.ForgeHeatSlot], c.Temperature) => [ContainerRules.ForgeHeatSlot],
         ContainerKind.MagazineHive => FullFrames(c),
         ContainerKind.Extractor => SpunFrames(c),
+        Content.KilnIds.LehrKind => CooledIn(c), // Paket Kiln
         ContainerKind.SpinningWheel or ContainerKind.Loom or ContainerKind.TextileMachine => [Content.Wool.WoolWorks.OutSlot],
         _ => FinishedIn(c) ?? ContainerRules.OutputSlots(c.Kind), // GameServer.Outlets.cs
     };
@@ -150,6 +151,7 @@ public sealed partial class GameServer
         else if (c.Kind == ContainerKind.MagazineHive) ShowHive(c);
         else if (c.Kind == ContainerKind.Extractor) ShowExtractor(c);
         else if (Content.Wool.WoolIds.IsKind(c.Kind)) ShowNow(c, WoolDisplay(c));
+        else if (Content.KilnIds.IsKind(c.Kind)) KilnTaken(c);
         else if (Content.StudioIds.IsKind(c.Kind)) ShowStudio(c);
         else if (c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch) ShowNow(c, FieldDisplay(c)); // GameServer.Threshing.cs
         else if (MachineTools.ToolOf(c.Kind) is { } tool) ShowTool(c, tool);

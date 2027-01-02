@@ -58,7 +58,7 @@ public static partial class Cooking
     public static bool IsSealed(ushort id) => IsCrock(id, ItemIds.SealedCrock0);
     public static bool IsCrockMeal(ushort id) => IsCrock(id, ItemIds.CrockMeal0) || IsSealed(id);
 
-    private static bool IsCrock(ushort id, ushort first) => id >= first && id <= first + (int)MealKind.Jam && id != first + (int)MealKind.HerbTea;
+    private static bool IsCrock(ushort id, ushort first) => id >= first && id <= first + (int)MealKind.Compote && id != first + (int)MealKind.HerbTea;
 
     /// <summary>Gefäße, in denen mehrere Portionen stehen: in <see cref="ItemStack.Data"/> unten ihre Zahl, darüber die Frist.</summary>
     public static bool HoldsServings(ushort id) => IsPotMeal(id) || IsCrockMeal(id);
@@ -71,7 +71,7 @@ public static partial class Cooking
     /// Steintopf, mit dem Steintopf aus dem Kochtopf so viel, wie noch hineingeht.
     /// </summary>
     public static bool CanDraw(ItemStack from, ItemStack held) =>
-        HoldsServings(from.Id) && !held.IsEmpty && (held.Id == ServingVessel(from.Id) || CrockRoom(from, held) > 0);
+        HoldsServings(from.Id) && !held.IsEmpty && (held.Id == ServingVessel(from.Id) || held.Id == Content.PreserveIds.TinCup && ServingVessel(from.Id) == ItemIds.Cup || CrockRoom(from, held) > 0);
 
     /// <summary>So viele Portionen aus diesem Kochtopf passen noch in den Steintopf: in den leeren vier, in den offenen nur dasselbe Gericht.</summary>
     private static int CrockRoom(ItemStack pot, ItemStack crock)
@@ -91,7 +91,7 @@ public static partial class Cooking
         if (room <= 0)
         {
             var (rest, portion) = Serve(IsSealed(from.Id) ? Unseal(from, nowMinutes) : from);
-            return (rest, Clays.Like(held, portion)); // die Schüssel bleibt, wie sie ist
+            return (rest, Content.TinCups.Like(held, Clays.Like(held, portion))); // die Schüssel bleibt, wie sie ist
         }
         int had = Servings(held), n = System.Math.Min(room, Servings(from)), a = held.Data & ~7, b = from.Data & ~7;
         // Zusammengeschüttet gilt die Frist nach Portionen gemittelt, wie bei Stapeln
