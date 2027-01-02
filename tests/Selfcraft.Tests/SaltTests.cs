@@ -125,7 +125,8 @@ public static class SaltTests
                             continue;
                         }
                         grass++;
-                        Assert.True(hot && now == BlockIds.Air && BlockRegistry.Get(before).Render == RenderKind.Plant, $"{BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");
+                        Assert.True(now == BlockIds.Air && (hot && BlockRegistry.Get(before).Render == RenderKind.Plant || Minerals.OreOfLoose(before) != 0), // ein Brocken zeigt das Erz darunter an, und dort liegt jetzt Salz
+                             $"{BlockRegistry.Get(before).Name} wurde {BlockRegistry.Get(now).Name}");
                         Assert.True(Enumerable.Range(1, 2).Any(d => y - d >= 0 && with.Get(x, y - d, z) == Larder.RockSalt), "nur über dem Salz");
                     }
                 }

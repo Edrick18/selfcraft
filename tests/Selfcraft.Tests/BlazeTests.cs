@@ -81,6 +81,8 @@ public static class BlazeTests
             "Tragekiepe", "Botentasche", "Reisetasche", "Werkzeugtasche", // wie die übrigen Taschen: Was darin liegt, geht nicht verloren
             // Freizeit: Feuerwerk geht an der Lunte los, nicht im Grasbrand; das Windspiel hängt frei unter seiner Decke
             "Kugelrakete,", "Ringrakete,", "Palmenrakete,", "Trauerweide,", "Doppelkugel,", "Knisterrakete,", "Feuerfontäne,", "Römisches Licht,", "Feuerrad", "Böller", "Feuerwerksbatterie", "Zündschnur", "Windspiel",
+            "Fassanschluss", "Flüssigkeitseinlass", "Flüssigkeitsauslass", // Paket Pipeline: wie die Lagerleitung, an der sie sitzen
+            "Versunkene Kiste", "Leere versunkene Kiste", // Paket Relics: mit Wasser vollgesogen, im Wrack
         ];
         // was im Wasser wächst oder liegt oder darauf schwimmt (Waterlife), brennt nie, Pilze auch nicht
         bool Wet(ushort id) => Waterlife.Is(id) || Waterlife.IsAfloat(id) || Mushrooms.Is(id);

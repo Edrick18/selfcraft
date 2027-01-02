@@ -152,12 +152,12 @@ public static class MapGround
         if (Soil.IsFarmland(id)) return MapKind.Field;
         if (BlockRegistry.IsRock(id) || Ores.Of(id) is not null || Content.GradedOres.BaseOf(id) is Minerals.ZincOre or Minerals.BismuthOre or Minerals.ChromiteOre
             || id is Minerals.SulfurCrust or Minerals.LigniteOre or Minerals.AnthraciteOre || id is BlockIds.Bedrock or BlockIds.FlintVein or BlockIds.Quartz
-            || BlockIds.IsErratic(id) || id == BlockIds.Air) return MapKind.Rock;
+            || BlockIds.IsErratic(id) || id == BlockIds.Air || Content.RelicIds.IsFossil(id)) return MapKind.Rock;
         return def.Material == BlockMaterial.Soil && def.Render == RenderKind.Opaque && !IsEarthenWall(id) ? MapKind.Land : MapKind.Built;
     }
 
     private static bool IsEarthenWall(ushort id) =>
-        id is BlockIds.Cob or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || Charring.IsCoal(id) || Earthen.Is(id) || Content.GardenIds.Is(id) || Content.LeisureIds.Is(id) || Content.KilnIds.Is(id) || Content.PantryIds.IsGear(id) || Content.DyeingIds.IsWork(id) || Content.PreserveIds.Is(id);
+        id is BlockIds.Cob or BlockIds.MudBrickDark or BlockIds.DaubWattleRaw or BlockIds.DaubWattleCracked or BlockIds.CharcoalPile || Charring.IsCoal(id) || Earthen.Is(id) || Content.GardenIds.Is(id) || Content.LeisureIds.Is(id) || Content.KilnIds.Is(id) || Content.HearthIds.IsStove(id) || Content.MusicIds.Is(id) || Content.PantryIds.IsGear(id) || Content.DyeingIds.IsWork(id) || Content.PreserveIds.Is(id) || Content.PipeIds.Is(id) || Content.GameIds.Is(id);
 
     /// <summary>Art einer Säule. Schnee auf offenem Land macht es weiß; ein verschneiter Wald bleibt Wald, ein verschneites Dach ein Dach.</summary>
     public static MapKind KindOf(int block)

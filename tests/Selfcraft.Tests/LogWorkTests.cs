@@ -114,7 +114,8 @@ public static class LogWorkTests
             Assert.True(CraftBook.For(ItemIds.Firewood).Any(r => r.Count == want && r.Recipe.Tool == ToolKind.Axe && r.Needs[0].Variants.Contains(log)), $"{BlockRegistry.Get(log).Name}: der Fertiger spaltet ihn auch");
             Assert.True(ItemCatalog.ProcessesUsing(log).Any(p => p.Output == ItemIds.Firewood && p.OutputCount == want && p.StationName == "Am Stamm" && p.Verb == "spalten"), "steht im Nachschlagewerk");
         }
-        Assert.True(!Recipes.All.Any(r => r.Output.Id == ItemIds.Firewood && !r.Inputs.Contains(MoreWoods.ThinCypress)) && Recipes.Get(91) is null, "nicht mehr im Raster, nur der dünne Zypressenstamm");
+        Assert.True(!Recipes.All.Any(r => r.Output.Id == ItemIds.Firewood && !r.Inputs.Contains(MoreWoods.ThinCypress) && !r.Inputs.Any(Selfcraft.Core.Content.RelicIds.IsStuff)) && Recipes.Get(91) is null,
+            "nicht mehr im Raster, nur der dünne Zypressenstamm und altes Holz aus Wracks");
         Assert.True(LogWork.Of(new ItemStack(ItemIds.StoneKnife, 1), BlockIds.Log) is null && LogWork.Of(ItemStack.Empty, BlockIds.Log) is null, "nur mit dem Beil");
 
         double Log(ushort id) => LogWork.Pause(ItemRegistry.Tool(id)!) * LogWork.Firewood(BlockIds.Log);

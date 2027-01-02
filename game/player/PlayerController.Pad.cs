@@ -12,7 +12,7 @@ public partial class PlayerController
     private const double PadTurn = 3.3, PadNod = 2.3;
 
     /// <summary>Steht man selbst (auch im Wasser)? Im Boot, im Wagen und im Sattel heißt Schleichen aussteigen, beim Fliegen sinken: Dort bleibt es nicht an.</summary>
-    public bool OnFoot => _client.Aboard is null && _client.Riding is null && _client.MountId == 0 && _body.Fly == FlyMode.Off;
+    public bool OnFoot => _client.Aboard is null && _client.Riding is null && _client.MountId == 0 && !InBalloon && _body.Fly == FlyMode.Off;
 
     private void PadLook(double delta)
     {

@@ -134,6 +134,7 @@ public partial class PlayerController
         _drawBlend = Mathf.MoveToward((float)_drawBlend, _drawing != 0 ? 0.35f + 0.65f * (float)DrawProgress : 0f, (float)delta * 5);
         float k = (float)_drawBlend;
         if (HoldsRod) return RodPose();
+        if (_client.Inventory.SelectedStack.Id == Selfcraft.Core.Content.GameIds.Ball) return BowlPose(delta); // content/Games.cs
         if (Hunting.IsSpear(_client.Inventory.SelectedStack.Id))
             return (new Vector3(0, 0.16f, 0.08f) * k, new Vector3(0.12f, -0.05f, 0) * k, -0.1f * k);
         return (Vector3.Zero, Vector3.Zero, 0);

@@ -29,7 +29,7 @@ internal static partial class PlayerShapes
     private static float TorsoThick(ushort id) => id switch { ItemIds.LinenShirt => 0.01f, ItemIds.BeeJacket => 0.013f, ItemIds.FurVest => 0.018f, ItemIds.FurCoat => 0.024f, ItemIds.Parka => 0.026f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbTorso(g, false) : 0 };
     private static float SleeveThick(ushort id) => id switch { ItemIds.LinenShirt => 0.004f, ItemIds.BeeJacket => 0.007f, ItemIds.FurCoat => 0.016f, ItemIds.Parka => 0.017f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbTorso(g, true) : 0 };
     private static float LegThick(ushort id) => id switch { ItemIds.LinenTrousers => 0.008f, ItemIds.BeeTrousers => 0.009f, ItemIds.FurLeggings => 0.015f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbLeg(g) : 0 };
-    private static float FootThick(ushort id) => id switch { ItemIds.FurBoots => 0.031f, ItemIds.LinenShoes => 0.014f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbFoot(g) : 0 };
+    private static float FootThick(ushort id) => id switch { ItemIds.FurBoots => 0.031f, ItemIds.LinenShoes => 0.014f, _ when Core.Content.TravelIds.IsGear(id) => 0.02f, _ => Core.Content.Wardrobe.Info(id) is { } g ? GarbFoot(g) : 0 };
 
     /// <summary>Wie weit Kleidung und Rüstung zusammen vor der Brust auftragen (Bart, Kapuzenkragen).</summary>
     private static float TorsoOver(Outfit o)
@@ -469,6 +469,14 @@ internal static partial class PlayerShapes
                     Limb(b, f, side, half + 0.016f, 0.006f, 0.118f, -(front + 0.05f), sd + 0.023f, Fur.Darkened(0.06f), 0.8f, FigurePattern.Fur);
                     Limb(b, f, side, half + 0.022f, -0.004f, 0.022f, -(front + 0.058f), sd + 0.029f, Leather.Darkened(0.2f), 0.5f);
                     Limb(b, f, side, sw + 0.026f, 0.128f, 0.152f, -(sd + 0.026f), sd + 0.026f, Leather, 0.6f);
+                    break;
+
+                case var gear when Core.Content.TravelIds.IsGear(gear): // geschnürte Lederstiefel, darunter sitzen Ski oder Kufen (PlayerModel.Travel.cs)
+                    Limb(b, f, side, sw + 0.013f, 0.098f, 0.222f, -(sd + 0.014f), sd + 0.013f, Leather, 0.55f);
+                    Limb(b, f, side, sw + 0.02f, 0.198f, 0.228f, -(sd + 0.021f), sd + 0.02f, ShoeLinen.Darkened(0.1f), 0.9f);
+                    Limb(b, f, side, half + 0.012f, 0.012f, 0.102f, -(front + 0.03f), sd + 0.016f, Leather.Darkened(0.05f), 0.55f);
+                    Limb(b, f, side, half + 0.018f, 0, 0.02f, -(front + 0.036f), sd + 0.021f, Leather.Darkened(0.35f), 0.5f);
+                    for (int lace = 0; lace < 3; lace++) Limb(b, f, side, half - 0.03f, 0.108f + lace * 0.032f, 0.116f + lace * 0.032f, -(sd + 0.019f), -(sd + 0.004f), ShoeLinen, 0.6f);
                     break;
 
                 case ItemIds.LinenShoes:

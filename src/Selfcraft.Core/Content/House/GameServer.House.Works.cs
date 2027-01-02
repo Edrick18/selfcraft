@@ -61,17 +61,17 @@ public sealed partial class GameServer
     /// </summary>
     private bool? FillAtTap(PlayerSession s, BlockPos pos, BlockPos foot, ushort block, ItemStack held)
     {
-        bool tub = HouseIds.PartOf(block) == HousePart.Tub, jug = Stowage.IsJug(held.Id);
+        bool tub = HouseIds.PartOf(block) == HousePart.Tub, jug = Stowage.IsJug(held.Id), bottle = Bottles.Is(held.Id) && Scoops.Is(held);
         int level = tub ? HouseIds.TubLevel(block) : 0;
-        var bucket = jug ? Stowage.AsBucket(held) : held;
+        var bucket = jug || bottle ? Scoops.AsBucket(held) : held;
         bool isCup = TinCups.IsEmptyCup(held.Id), can = WaterCans.Holds(held.Id);
         if (!Barrels.IsBucket(bucket.Id) && !isCup && !can) return null;
         if (bucket.Id == ItemIds.BucketWater)
         {
             if (tub && level == HouseIds.TubFull) return Reply(s, "Die Wanne ist voll.");
-            if (tub) SetHousePhase(pos, block, (HouseIds.Runs(block) ? HouseIds.TubLevels : 0) + level + 1);
+            if (tub && !bottle) SetHousePhase(pos, block, (HouseIds.Runs(block) ? HouseIds.TubLevels : 0) + level + 1);
             var empty = Barrels.Bucket(0, 0);
-            SwapOneHeld(s, jug ? Clays.Like(held, Stowage.FromBucket(empty)) : empty);
+            SwapOneHeld(s, jug || bottle ? Scoops.Back(held, empty) : empty);
             EmitSound(Sound.Pour, pos.Center, 0.8f);
             SendInventory(s);
             return true;
@@ -80,7 +80,7 @@ public sealed partial class GameServer
         if (!HasTapWater(foot))
         {
             if (level == 0) return Reply(s, NoWater);
-            if (!isCup && !can) SetHousePhase(pos, block, level - 1); // aus der Wanne geschöpft
+            if (!isCup && !can && !bottle) SetHousePhase(pos, block, level - 1); // aus der Wanne geschöpft
         }
         if (isCup)
         {
@@ -92,8 +92,8 @@ public sealed partial class GameServer
         if (can) s.Inventory.SetSlot(s.Inventory.Selected, WaterCans.Filled(held));
         else
         {
-            var full = Barrels.Bucket(ItemIds.WaterLiquid, s.UseMany ? 1 : jug ? Stowage.JugLiters : Barrels.BucketLiters);
-            SwapOneHeld(s, jug ? Clays.Like(held, Stowage.FromBucket(full)) : full);
+            var full = Barrels.Bucket(ItemIds.WaterLiquid, bottle || s.UseMany ? 1 : jug ? Stowage.JugLiters : Barrels.BucketLiters);
+            SwapOneHeld(s, jug || bottle ? Scoops.Back(held, full) : full);
         }
         EmitSound(Sound.BucketFill, pos.Center);
         SendInventory(s);

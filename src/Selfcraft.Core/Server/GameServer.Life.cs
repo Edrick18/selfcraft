@@ -89,9 +89,11 @@ public sealed partial class GameServer
             var at = new BlockPos(feet.X + dx, feet.Y + dy, feet.Z + dz);
             ushort id = _world.GetBlock(at);
             near = IsHeatSource(id) || Stoves.Is(id) && EmbersAt(at) // Glut wärmt auch im Herd
+                || WarmTiles(at) // Kachelofen, Stunden nach dem Feuer
                 || Content.Modes.ModeBlocks.IsGeothermalHeat(id); // Lava und heiße Quellen (Content/Modes)
         }
         s.NearHeat = near;
+        if (s.SleepPos is { } bank && Content.HearthIds.IsBench(_world.GetBlock(bank))) s.SleepSpot = BankSpot(bank); // kühlt der Ofen nachts aus, merkt man es
         // Im Raum wärmt das Feuer die Luft selbst (GameServer.Thermal.cs); nur im Freien zählt die Nähe extra. Das Bett wärmt wie Kleidung.
         double bedding = s.SleepPos is { } bed && Outfit.Heats(_world.GetBlock(bed)) ? Outfit.HeatedWarmth : s.SleepSpot?.Warmth ?? 0;
         s.Felt = Vitals.FeltTemperature(air, ArmorRules.Warmth(s.Armor, _armorBook) + bedding + BlanketOver(s), ArmorRules.Shade(s.Armor), WetRules.Chill(s.Vitals.Wetness), near && !s.InRoom);

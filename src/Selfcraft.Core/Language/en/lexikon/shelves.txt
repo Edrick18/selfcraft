@@ -10,14 +10,18 @@ Fällt die Wand weg, fällt ein hängendes Regal herunter, mit allem, was darauf
 	If the wall goes away, a hanging shelf falls down, along with everything on it.
 Einräumen
 	Filling a shelf
-# {0} Shelves.PlacesPerBoard
-Ein Regal hat zwei Böden mit je {0} Plätzen. Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust.
-	A shelf has two boards with {0} spots each. Right-click puts an item exactly where you are looking.
+Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust; der helle Umriss zeigt es vorher, der kleine Pfeil daran ist vorn. Ist die Stelle belegt, kommt es an die nächste freie.
+	Right-click puts an item exactly where you are looking. The pale outline shows you beforehand, and the small arrow on it marks the front. If the spot is taken, the item goes to the nearest free one.
+~toolmode~ dreht das Stück in der Hand, ehe es steht, mit Umschalt andersherum. Mit leerer Hand dreht die Taste das Stück, auf das du schaust.
+	~toolmode~ turns the item in your hand before you put it down, with Shift the other way round. With an empty hand, the key turns the item you are looking at.
 # {0} Shelves.SmallGoods
-Töpfe, Geschirr, Werkzeug und Blöcke stehen einzeln. Kleines wie Brot, Käse oder Barren passt bis zu {0}-mal auf einen Platz; mit Umschalt und Rechtsklick stellst du gleich so viele hin, wie passen.
-	Pots, dishes, tools and blocks stand on their own. Small things such as bread, cheese or ingots fit up to {0} to a spot. With Shift and right-click you put down as many as will fit at once.
-Mit leerer Hand nimmst du, was auf dem Platz steht.
-	With an empty hand you take what is on the spot.
+Töpfe, Geschirr, Werkzeug und Blöcke stehen einzeln. Kleines wie Brot, Käse oder Barren stapelt bis zu {0}-mal; mit Umschalt und Rechtsklick stellst du gleich so viele hin, wie passen.
+	Pots, dishes, tools and blocks stand on their own. Small things such as bread, cheese or ingots pile up, {0} to a pile at most. With Shift and right-click you put down as many as will fit at once.
+# {0} Shelves.ShelfMost
+Ein Regal nimmt so viel, wie auf seine zwei Böden passt, höchstens {0} Stücke oder Stapel. Klickst du einfach weiter, rückt alles zusammen, bis nichts mehr hineingeht.
+	A shelf takes whatever fits on its two boards, {0} items or stacks at most. Just keep clicking and everything moves closer together until nothing more will go in.
+Mit leerer Hand nimmst du genau das Stück, auf das du schaust.
+	With an empty hand you take exactly the item you are looking at.
 Essen verdirbt im Regal wie in einer Truhe. In einem kühlen Keller hält es länger.
 	Food spoils on a shelf as it does in a chest. In a cool cellar it keeps longer.
 # {0} Shelves.ToolPlaces

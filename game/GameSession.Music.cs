@@ -16,6 +16,6 @@ public partial class GameSession
     private void ConnectMusic() => AddChild(_tunes = new MusicPlayer(_client)
     {
         Arrived = () => _loaded, Listener = () => _player.WorldPosition, Underwater = () => _sky.Underwater, Cover = () => _forestCover, Outside = () => _hearing.Outside,
-        Quiet = () => _radio.Audible, // GameSession.House.cs
+        Quiet = () => _radio.Audible || Decks.Audible(_player.WorldPosition) || Stage.Audible(_player.WorldPosition), // GameSession.House.cs, content/Music.cs
     });
 }

@@ -1,0 +1,206 @@
+1 Sandsack
+	1 sandbag
+am Boden
+	on the ground
+am Korb befestigen
+	attach to the basket
+An die Füße: auf Eis bist du schnell, auf allem anderen stakst du. Der Knochen greift nur schwach.
+	Worn on the feet: fast on ice, a clumsy walk on anything else. Bone has little grip.
+An die Füße: auf Eis schneller als jeder Läufer, mit engen Bögen und festem Halt beim Bremsen.
+	Worn on the feet: faster on ice than any runner, with tight turns and firm braking.
+An die Füße: Die Stahlkanten halten auch auf hartem Firn und Eis, du fährst schneller, lenkst enger und bremst besser.
+	Worn on the feet: the steel edges hold even on hard firn and ice. You go faster, turn tighter and brake better.
+An die Füße: Im Schnee sinkst du nicht ein, und bergab trägt dich der Hang.
+	Worn on the feet: you do not sink into snow, and downhill the slope carries you.
+An diesem Korb hängt kein Anker.
+	This basket has no anchor.
+Angerührte Farbe färbt die Hülle, mit Umschalt das Muster. Stehst du davor, wählt ~toolmode~ ein anderes Muster.
+	Mixed paint colours the envelope, with Shift the pattern. While you stand in front of it, ~toolmode~ picks another pattern.
+Anker auswerfen
+	throw the anchor
+Anker einholen
+	haul in the anchor
+Anker hält
+	anchor holds
+Auf Wasser schwimmt der Korb, auf Baumkronen setzt er auf. An einem Hang rutscht er hinauf, solange die Hülle ihn fast trägt.
+	The basket floats on water and settles on treetops. On a slope it slides upward as long as the envelope nearly carries it.
+Aus Seidenstoff näht man die beste Hülle für einen Heißluftballon.
+	Silk cloth makes the best envelope for a hot-air balloon.
+Aus viel Leinen näht man die Hülle eines Heißluftballons.
+	A lot of linen is sewn into the envelope of a hot-air balloon.
+aussteigen
+	climb out
+Ballonanker
+	Balloon anchor
+Ballonbrenner
+	Balloon burner
+Ballonhülle aus Leinen
+	Linen balloon envelope
+Ballonhülle aus Seide
+	Silk balloon envelope
+Ballonkorb
+	Balloon basket
+Bergab trägt dich der Hang, der Blick lenkt den Bogen, und jeder Bogen kostet Tempo. ~back~ oder ~sneak~ stellt den Schneepflug und bremst.
+	Downhill the slope carries you, your gaze steers the turn, and every turn costs speed. ~back~ or ~sneak~ sets the snowplough and brakes.
+Brenner fehlt
+	Burner missing
+Brenner füllen
+	fuel the burner
+# {0} (int)(b.Fuel / 60), {1} (int)b.Fuel % 60:00
+Brennstoff für {0}:{1} Minuten
+	Fuel for {0}:{1} minutes
+Dafür brauchst du Steigfelle im Gepäck.
+	You need climbing skins in your pack for that.
+Dafür muss der Korb am Boden stehen.
+	The basket has to stand on the ground for that.
+Der Anker hängt schon.
+	The anchor is already attached.
+Der Blick lenkt: Du fährst einen Bogen, bis die Fahrt wieder dorthin zeigt. Eisen greift enger als Knochen.
+	Your gaze steers: you curve until you are heading that way again. Iron turns tighter than bone.
+# {0} Balloon.AnchorRope:0
+Der Boden ist zu weit unten: Das Ankerseil ist {0} Blöcke lang.
+	The ground is too far below: the anchor rope is {0} blocks long.
+Der Brenner ist voll.
+	The burner is full.
+Der Brenner sitzt schon.
+	The burner is already in place.
+Die Anzeige oben nennt Höhe, Wärme, Brennstoff und wohin der Wind dich trägt.
+	The display at the top shows height, heat, fuel and where the wind is taking you.
+Die Felle greifen bergauf und nehmen ganze Stufen. Zum Abfahren nimmst du sie ab.
+	The skins grip uphill and climb whole steps. Take them off for the run down.
+Die Hülle hängt schon.
+	The envelope is already attached.
+Die Hülle ist noch nicht schlaff. Warte, bis sie abgekühlt am Boden liegt.
+	The envelope is not limp yet. Wait until it has cooled and lies on the ground.
+ein Teil abnehmen
+	take off a part
+Eine Wand oder ein Baum bei hohem Tempo heißt Sturz. Bis zu einem schnellen Lauf tut er nicht weh.
+	A wall or a tree at high speed means a fall. Up to the pace of a fast run it does not hurt.
+Eisenkufen
+	Iron skates
+Erst muss der Brenner auf den Korb.
+	The burner has to go on the basket first.
+Für den Aufstieg ziehst du Steigfelle auf: ~toolmode~ mit leerer Hand oder den Stöcken. Sie nehmen ganze Stufen und rutschen nicht zurück, bremsen aber die Abfahrt. Noch einmal nimmt sie ab.
+	For the climb, put on skins: ~toolmode~ with an empty hand or the poles. They take whole steps and do not slide back, but they slow the run down. Press again to take them off.
+Geschliffene Knochen unter den Sohlen, später Kufen aus Eisen. Auf einem zugefrorenen See kommst du damit weiter als zu Fuß.
+	Ground bones under the soles, later runners of iron. On a frozen lake they take you further than your feet.
+heizen
+	heat
+Heizen lässt ihn steigen. Ohne Feuer kühlt er langsam aus und sinkt, ~back~ öffnet das Ventil und er sinkt rascher. Er antwortet träge, also heize früh und kurz.
+	Heating makes it rise. Without fire it slowly cools and sinks; ~back~ opens the vent and it sinks faster. It answers slowly, so heat early and briefly.
+Heißluftballon
+	Hot-air balloon
+Hier geht es hinunter. Lande erst, oder trag einen Fallschirm.
+	It is a long way down. Land first, or wear a parachute.
+Hier ist kein Platz für den Korb. Er braucht festen Boden, zwei Blöcke breit.
+	There is no room for the basket here. It needs firm ground two blocks wide.
+Holzski
+	Wooden skis
+Holzski mit Fellen
+	Wooden skis with skins
+# {0} (int)Math.Round(b.Position.Y - WorldConstants.SeaLevel), {1} trend
+Höhe {0}, {1}
+	Height {0}, {1}
+Hülle fehlt
+	Envelope missing
+Hülle färben
+	dye the envelope
+Hülle schlaff
+	Envelope limp
+# {0} (int)(b.Fill * 100)
+Hülle zu {0} % gefüllt
+	Envelope {0} % full
+# {0} (int)Math.Round(b.Heat), {1} (int)Math.Round(b.FloatHeat)
+Hülle {0} °C, schwebt bei {1} °C
+	Envelope {0} °C, hovers at {1} °C
+Im Korb steht noch jemand.
+	Someone is still standing in the basket.
+In der Ebene schiebst du dich mit ~forward~ an, mit Skistöcken in der Hand kräftiger.
+	On the flat you push yourself along with ~forward~, harder with ski poles in hand.
+In die Hand nehmen: Auf Ski schiebst du dich damit in der Ebene kräftiger an.
+	Held in the hand: on skis you push yourself along the flat harder with them.
+Kein Brennstoff
+	No fuel
+Knochenkufen
+	Bone skates
+Korb aufstellen
+	set up the basket
+Mehr Sandsäcke trägt der Korb nicht.
+	The basket cannot carry more sandbags.
+Mit ihnen im Gepäck ziehst du sie im Fahren auf die Ski und nimmst sie wieder ab.
+	With these in your pack you can put them on your skis and take them off again on the way.
+Mit Rechtsklick an den Ballonkorb hängen. Abgeworfen macht er den Ballon leichter, der dann rasch steigt.
+	Right-click the balloon basket to hang it on. Dropped, it makes the balloon lighter, and it rises quickly.
+Mit Rechtsklick an den Ballonkorb hängen. Ausgeworfen hält er den Ballon an seinem Seil fest.
+	Right-click the balloon basket to hang it on. Thrown out, it holds the balloon by its rope.
+Mit Rechtsklick an den Korb hängen, sobald der Brenner sitzt. Der Brenner richtet sie auf.
+	Right-click the basket to attach it once the burner is in place. The burner raises it.
+Mit Rechtsklick an den Korb hängen, sobald der Brenner sitzt. Seide hält die Wärme länger als Leinen.
+	Right-click the basket to attach it once the burner is in place. Silk holds the heat longer than linen.
+Mit Rechtsklick auf den Ballonkorb setzen und mit Kohle, Brennholz, Stämmen oder Torf füllen.
+	Right-click the balloon basket to mount it, then fill it with coal, firewood, logs or peat.
+# {0} Balloon.Seats
+Mit Rechtsklick auf ebenen Boden stellen, dann Brenner und Hülle anbringen. {0} Leute haben darin Platz.
+	Right-click level ground to set it up, then attach burner and envelope. It holds {0} people.
+Mit ~sprint~ gehst du in die Hocke und wirst schneller.
+	With ~sprint~ you go into a tuck and get faster.
+Muster färben
+	dye the pattern
+Ohne Felle trägt dich nur der Schwung über eine Stufe. Stahlkanten halten enger und bremsen besser.
+	Without skins only momentum carries you over a step. Steel edges turn tighter and brake better.
+Rechtsklick mit leerer Hand steigt ein. Mit ~jump~ oder ~forward~ pumpst du den Blasebalg: Die Hülle füllt sich in knapp einer halben Minute und richtet sich auf, dann hebt der Ballon ab.
+	Right-click with an empty hand to climb in. With ~jump~ or ~forward~ you pump the bellows: the envelope fills in just under half a minute and stands up, then the balloon lifts off.
+Sandsack
+	Sandbag
+Sandsack abwerfen
+	drop a sandbag
+Schlittschuhe
+	Ice skates
+Schlittschuhe liegen im Feld für die Schuhe. Auf Eis stößt du dich mit ~forward~ ab und gleitest lange weiter.
+	Skates go in the slot for shoes. On ice you push off with ~forward~ and glide on for a long way.
+schwebt
+	hovering
+sinkt
+	sinking
+Ski
+	Skis
+Ski liegen im Feld für die Schuhe. Sie laufen auf Schnee, Firn und verschneitem Eis.
+	Skis go in the slot for shoes. They run on snow, firn and snowy ice.
+Skistöcke
+	Ski poles
+Stahlkantenski
+	Steel-edged skis
+Stahlkantenski mit Fellen
+	Steel-edged skis with skins
+Steigfelle
+	Climbing skins
+steigt
+	rising
+Steigt der Letzte aus, öffnet sich das Ventil von selbst, und der Ballon bleibt liegen.
+	When the last one climbs out, the vent opens by itself and the balloon stays where it is.
+Stell den Korb auf ebenen Boden, wo ringsum Platz ist. Rechtsklick bringt erst den Brenner an, dann die Hülle, dazu Sandsäcke, den Anker und Brennstoff.
+	Set the basket on level ground with room all around. Right-click attaches first the burner, then the envelope, then sandbags, the anchor and fuel.
+Umschalt und Rechtsklick mit leerer Hand nimmt ein Teil nach dem anderen ab, die Hülle erst, wenn sie schlaff ist. Farbe und Muster behält sie.
+	Shift and right-click with an empty hand takes off one part after another, the envelope only once it is limp. It keeps its colour and pattern.
+Unten weht der Wind, den du auch am Boden spürst. Mit der Höhe dreht er nach rechts und wird stärker, bis er einmal ganz herum ist. Steig oder sinke, bis die Richtung passt.
+	Low down blows the wind you feel on the ground. With height it veers to the right and grows stronger until it has gone full circle. Rise or sink until the direction suits you.
+Ventil öffnen
+	open the vent
+Warme Luft trägt ihn, und der Wind nimmt ihn mit. Lenken kannst du nur über die Höhe, denn in jeder Höhe weht es anders.
+	Warm air carries it and the wind takes it along. You can only steer by height, because the wind blows differently at every height.
+Wer schnell gegen ein Hindernis fährt, stürzt und liegt einen Augenblick.
+	Hit an obstacle at speed and you fall and lie there for a moment.
+# {0} WayName(wind.Yaw), {1} HighWind.Speed(wind):0.0
+Wind nach {0}, {1} Blöcke je Sekunde
+	Wind towards the {0}, {1} blocks per second
+Zwei Bretter mit aufgebogenen Spitzen. Sie tragen dich über tiefen Schnee, und jeder Hang wird zur Abfahrt.
+	Two boards with upturned tips. They carry you over deep snow, and every slope becomes a run.
+# {0} b.Bags
+{0} Sandsäcke
+	{0} sandbags
+~back~ oder ~sneak~ bremst. Auf Gras, Stein und tiefem Schnee stakst du nur.
+	~back~ or ~sneak~ brakes. On grass, stone and deep snow you only hobble along.
+~hold~ wirft einen Sandsack ab, das hebt den Ballon ohne Feuer. ~net~ wirft den Anker aus oder holt ihn ein.
+	~hold~ drops a sandbag, which lifts the balloon without fire. ~net~ throws the anchor or hauls it in.
+~sneak~ steigt aus, aber nur über festem Boden. Mit Fallschirm oder Gleitschirm auf der Schulter springst du auch in der Luft ab.
+	~sneak~ climbs out, but only over firm ground. With a parachute or glider on your shoulder you can also jump in mid-air.

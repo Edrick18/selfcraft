@@ -156,8 +156,8 @@ gewähltes Feld der Schnellleiste mit der Nebenhand tauschen
 	swap the selected hotbar slot with the off hand
 ~toolmode~
 	=
-am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen
-	at a workpiece (clay, stone, bow wood) and with the hammer at the anvil: choose how you work; with a chisel: cube width; with a firearm: change its parts
+am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen; vor dem Regal: das Stück drehen
+	at a workpiece (clay, stone, bow wood) and with the hammer at the anvil: choose how you work; with a chisel: cube width; with a firearm: change its parts; at a shelf: turn the item
 ~headlamp~
 	=
 Stirnlampe an oder aus

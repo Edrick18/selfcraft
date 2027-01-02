@@ -190,6 +190,7 @@ public partial class GameSession
         _hud.CrossAway = pointing;
         _hud.ShowTaken(pointing ? _client.Cursor : ItemStack.Empty, _player.Pointer);
         _hud.PlaceCross(_player.CrossAt);
+        StepMusicPack(); // content/Music.cs
 
         bool bare = (_bare || _photo.IsOpen || _finder.IsOpen || _telescope.IsOpen) && _loaded && !_hud.ChatOpen && !_hud.DeathVisible; // Chat und Tod sieht man auch dann
         if (bare != _wasBare) _hud.Visible = !bare; // nur beim Wechsel: Der Probelauf blendet die Anzeige auch selbst aus
@@ -220,6 +221,7 @@ public partial class GameSession
         var lines = new List<string>(3);
         void Say(GameAction action, string what) => lines.Add($"{KeyTexts.Of(action)}: {KeyTexts.OnPad(Lang.Say(what))}");
         if (_player.PoleHints(Say)) return string.Join('\n', lines); // content/Modes.BuildTool.cs
+        if (BalloonKeys(Say)) return string.Join('\n', lines); // content/Travel.cs
         ushort held = _client.Inventory.SelectedStack.Id;
         if (_player.TargetCreature is { } id && _client.Entities.TryGetValue(id, out var creature))
         {
@@ -236,9 +238,21 @@ public partial class GameSession
             if (kiln.Length > 0) Say(GameAction.Use, kiln);
             if (held == Selfcraft.Core.Content.KilnIds.Pipe) Say(GameAction.ToolMode, "Stück wählen");
         }
+        else if (BottleHint() is { } bottle) Say(GameAction.Use, bottle); // Paket Pipeline
+        else if (MusicHint() is { } music) Say(GameAction.Use, music); // Paket Music
+        else if (GamesHint() is { } game) // Paket Games
+        {
+            if (game.Length > 0) Say(GameAction.Use, game);
+            if (_player.Target is { } stand && BlockRegistry.Get(_client.World.GetBlock(stand.Block)).Breakable) Say(GameAction.Attack, "abbauen (halten)");
+        }
         else if (_player.AimedRope(_client.Inventory.SelectedStack) is not null) Say(GameAction.Use, "Seil abschneiden"); // Paket Homeware
         else if (Crowbars.Is(held) && _player.AimedBeam() is not null) Say(GameAction.Use, "Balken abnehmen"); // Paket Handcraft
         else if (SpanHint(_client.Inventory.SelectedStack) is { } span) Say(GameAction.Use, span); // Paket Spans
+        else if (BalloonHint(_client.Inventory.SelectedStack) is { } balloon) // Paket Travel
+        {
+            Say(GameAction.Use, balloon);
+            if (_player.AimedBalloon is { Cloth: not 0 } && (held == 0 || Selfcraft.Core.Items.DyeItems.IsPaint(held))) Say(GameAction.ToolMode, "Muster wählen");
+        }
         else if (_player.Target is { } hit)
         {
             ushort block = _client.World.GetBlock(hit.Block);
@@ -258,6 +272,7 @@ public partial class GameSession
                 Say(GameAction.Attack, "schmieden");
                 Say(GameAction.ToolMode, "Art des Schlags wählen");
             }
+            else if (_player.AimingAtFossil(out _)) Say(GameAction.Attack, "freilegen"); // Paket Relics
             else if (_player.AimingAtChisel(out _))
             {
                 Say(GameAction.Attack, "meißeln");
@@ -272,6 +287,7 @@ public partial class GameSession
                 else if (WoolHint(hit.Block, block, held) is { } wool) Say(GameAction.Use, wool); // Paket Wool
                 else if (StudioHint(hit.Block, block, _client.Inventory.SelectedStack) is { } studio) { if (studio.Length > 0) Say(GameAction.Use, studio); } // Kamera und Druck
                 else if (!def.Interactable && StudioHeldHint(_client.Inventory.SelectedStack, hit.NormalY == 0) is { } sheet) Say(GameAction.Use, sheet);
+                else if (HearthHint(hit.Block, block, _client.Inventory.SelectedStack) is { } hearth) Say(GameAction.Use, hearth); // Paket Hearth
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
                 else if (Core.Content.Animals.PastureRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) is { } pasture) Say(GameAction.Use, pasture); // Weidezaun
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
@@ -285,6 +301,7 @@ public partial class GameSession
                 else if (PreservesHint(hit.Block, block, _client.Inventory.SelectedStack) is { } canned) Say(GameAction.Use, canned); // Paket Preserves
                 else if (Core.Content.HomeIds.IsRope(held)) Say(GameAction.Use, _client.RopeStart is null ? "Seil festmachen" : "Seil spannen");
                 else if (Core.Content.HandIds.IsBeamItem(held)) Say(GameAction.Use, _client.BeamStart is null ? "Balken ansetzen" : "Balken setzen"); // Paket Handcraft
+                else if (ShelfHints(Say, block)) { } // GameSession.ShelfSpace.cs
                 else if (Core.Content.Cabinets.Is(block)) Say(GameAction.Use, CabinetHint(block, held));
                 else if (Signs.IsWritable(block) && Core.Content.WritingIds.IsPigment(held)) Say(GameAction.Use, "in dieser Farbe beschriften");
                 else if (Core.Content.FurnishIds.IsPlaque(block)) Say(GameAction.Use, "gravieren");

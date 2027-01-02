@@ -105,9 +105,13 @@ public static partial class Models
                     : Content.SpanIds.Is(itemId) && SpanBlockItem(itemId) is { } spans ? spans // Paket Spans
                     : Content.LeisureIds.Is(itemId) && LeisureItem(itemId) is { } fun ? fun // Paket Leisure
                     : Content.KilnIds.Is(itemId) && KilnBlockItem(itemId) is { } kiln ? kiln // Paket Kiln
+                    : Content.HearthIds.Is(itemId) && HearthForm(itemId) is { } hearth ? hearth // Paket Hearth
+                    : Content.MusicIds.Is(itemId) && MusicItem(itemId) is { } music ? music // Paket Music
                     : Content.PantryIds.Is(itemId) && PantryItem(itemId) is { } pantry ? pantry // Paket Pantry
                     : Content.DyeingIds.IsWork(itemId) && DyeingItem(itemId) is { } dyer ? dyer // Paket Dyeing
                     : Content.PreserveIds.Is(itemId) && PreserveItem(itemId) is { } kept ? kept // Paket Preserves
+                    : Content.PipeIds.IsPost(itemId) && PipelineBlockItem(itemId) is { } post ? post // Paket Pipeline
+                    : Content.GameIds.Is(itemId) && GameItem(itemId) is { } game ? game // Paket Games
                     : StudioBlockItem(itemId) is { } studio ? studio // Paket Writing: Kamera, Presse, Rahmen
                     : LootBlockItem(itemId) is { } loot ? loot // Paket Wildlife: Dornenstreu
                     : Gates.Is(itemId) ? GateItem(itemId)
@@ -126,7 +130,7 @@ public static partial class Models
                 if (Content.TrophyIds.IsFigurehead(itemId) || World.BigGates.Is(itemId)) FitInBlock(m); // die Figuren sind größer als ein Block, die Tore auch
                 // Paket Flora: Pflanzen und Funde unter 0,8 Block, so stehen sie in der Hand ganz auf der Faust
                 if (Content.FloraIds.Is(itemId) || Nature.Is(itemId) || itemId == Content.MonsterLoot.LureUrn || itemId == Content.Animals.PetIds.Basket) FitInBlock(m, 0.78f);
-                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.StudioIds.Is(itemId) || Content.LeisureIds.Is(itemId) || Content.PreserveIds.Is(itemId) || Content.KilnIds.Is(itemId) || Content.PantryIds.Is(itemId) || Content.DyeingIds.IsWork(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId) || Content.SpanIds.Is(itemId) || Content.Animals.PetIds.IsKennel(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
+                if (Content.FurnishIds.Is(itemId) || Content.HomeIds.Is(itemId) || Content.HouseIds.Is(itemId) || Content.GardenIds.Is(itemId) || Content.Wool.WoolIds.Is(itemId) || Content.StudioIds.Is(itemId) || Content.LeisureIds.Is(itemId) || Content.PreserveIds.Is(itemId) || Content.RelicIds.Is(itemId) || Content.KilnIds.Is(itemId) || Content.GameIds.Is(itemId) || Content.MusicIds.Is(itemId) || Content.PantryIds.Is(itemId) || Content.DyeingIds.IsWork(itemId) || Content.HearthIds.IsStove(itemId) || Content.PipeIds.IsPost(itemId) || Content.SteelIds.Is(itemId) && !Content.SteelIds.IsCable(itemId) || Content.SpanIds.Is(itemId) || Content.Animals.PetIds.IsKennel(itemId)) FitInBlock(m, 0.9f); // der Trog und die ganze Puppe sind zwei Blöcke groß, die Bilder bis vier
                 if (Content.Querns.Is(itemId)) Emit(m, QuernTiles(ProcMillRunner, itemId), 0, 0, 0, 1, 0, 2); // sonst läge nur der Bodenstein da
                 if (itemId is BlockIds.Sawmill or BlockIds.WireDrawer or BlockIds.TripHammer) // sonst fehlten Sägeblatt, Trommel und Hammer
                     foreach (var part in Driven(itemId)) Emit(m, part.Boxes, 0, 0, 0, 1, 0, part.Dir);
@@ -162,6 +166,7 @@ public static partial class Models
                 var def = BlockRegistry.Get(itemId);
                 var (x0, y0, z0, x1, y1, z1) = def.Render == RenderKind.Box ? def.Box : (0, 0, 0, 16, 16, 16);
                 Emit(m, [new ModelBox(x0, y0, z0, x1, y1, z1, def.TileSide, TopTile: def.TileTop)], -0.5f, -0.5f, -0.5f, 1, 0);
+                if (Content.HearthIds.IsParquet(itemId)) ParquetCovers(m, itemId); // Muster und Holzfarbe wie in der Welt
                 if (CarvedLogs.Is(itemId)) // geschnitzter Stamm: das Muster auf den vier Seiten, wie in der Welt
                     for (int i = 0; i < m.VertexCount; i++) m.Covers.Add(m.Normals[i * 3 + 1] == 0 ? CarvedLogs.PatternTile(CarvedLogs.PatternOf(itemId)) : 0);
                 break;
@@ -244,7 +249,7 @@ public static partial class Models
             Emit(fire, [.. IconFlames(itemId)], -0.5f, -0.5f, -0.5f, 1, 0);
             return fire;
         }
-        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct && !Content.HouseIds.Is(itemId) && !Content.KilnIds.Is(itemId) && !Content.PantryIds.Is(itemId)
+        bool electric = World.Electrics.Is(itemId) && !Modern.Is(itemId) && itemId != BlockIds.Construct && !Content.HouseIds.Is(itemId) && !Content.KilnIds.Is(itemId) && !Content.MusicIds.Is(itemId) && !Content.GameIds.Is(itemId) && !Content.PantryIds.Is(itemId) && !Content.PipeIds.Is(itemId)
             && !Content.Explore.ExploreIds.IsVersetzer(itemId); // hat ein eigenes Modell (Paket Erkunden); das Strom-Symbol wäre nur eine glatte Platte
         bool turning = LookOf(itemId) == ItemLook.Flat && !HasForm(itemId); // in der Hand nur ein ausgestanztes Bild
         if (!electric && !turning) return Item(itemId);

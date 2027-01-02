@@ -1,0 +1,183 @@
+Am Lager
+	As part of the storage
+Am Rohr fehlt ein Gebläse
+	The tube has no blower
+Am Ziel ist kein Platz
+	No room at the destination
+An diesem Lager fehlt ein Gefäß mit Fassanschluss
+	This storage has no vessel with a barrel connection
+An dieses Lager ist kein Gefäß angeschlossen.
+	No vessel is connected to this storage.
+Arbeitet erst an einem Lager mit Lagerkontor
+	Only works on a storage with a storage office
+aus Glas
+	glass
+Aus Kohle, Branntkalk, Salz und Säure gekochtes Harz in Körnern. Daraus werden leichte Rohre für die Rohrpost.
+	Resin in grains, cooked from coal, quicklime, salt and acid. It makes light tubes for the tube mail.
+aus Kunststoff
+	plastic
+aus Messing
+	brass
+# {0} GameServer.TapLiters, {1} GameServer.TapFlow:0
+Beide brauchen ein Lagerkontor. Zwischen Gefäßen laufen bis {0} Liter in der Sekunde, an einem Wasserrohr {1} Liter in der Minute.
+	Both need a storage office. Up to {0} litres a second flow between vessels, and {1} litres a minute at a water pipe.
+Beide Stationen schließen an die Lagerleitung an. Mit Lagerkontor holt die Sendestation die eingestellte Sorte aus dem Lager nach, und die Empfangsstation räumt ins Lager ein. So verbindest du zwei Lager, zwischen denen keine Leitung liegt.
+	Both stations connect to the storage line. With a storage office, the sending station refills itself from storage with the item you set, and the receiving station puts everything into storage. This links two storages that have no line between them.
+Brichst du ein Rohr ab, in dem gerade eine Büchse steckt, fällt ihr Inhalt dort heraus.
+	If you break a tube with a canister inside, its contents drop out there.
+Dafür fehlt ein leeres Gefäß, im Gepäck wie im Lager.
+	There is no empty vessel for this, neither in your bags nor in storage.
+Dafür ist kein Platz im Gepäck.
+	There is no room for this in your bags.
+Das Gefäß davor gehört selbst zum Lager
+	The vessel in front is part of the storage itself
+Das passt hier nicht hinein.
+	That does not fit in here.
+# {0} box.Text
+Das Ziel „{0}“ ist von hier nicht zu erreichen
+	The destination “{0}” cannot be reached from here
+Davor steht kein Gefäß und kein Wasserrohr
+	There is no vessel and no water pipe in front
+Davor: leer
+	In front: empty
+# {0} t.Count, {1} Honey.LiquidName(t)
+Davor: {0} l {1}
+	In front: {0} l {1}
+Der Auslass füllt das Gefäß davor bis zur eingestellten Menge, etwa das Fass für die Gerberei.
+	The outlet fills the vessel in front up to the amount you set, such as the barrel for tanning.
+Der Einlass holt alles oder nur die gewählte Flüssigkeit. Was im Fass noch gären soll, lässt er stehen, außer du wählst genau das.
+	The intake takes everything or only the liquid you choose. It leaves alone what is still meant to ferment in the barrel, unless you choose exactly that.
+Die Empfangsstation trägt einen Namen, den du im Fenster ändern kannst. Die Sendestation schickt an den Namen, den du dort wählst. Tragen mehrere denselben, nimmt sie die nächste mit Platz.
+	The receiving station has a name you can change in its window. The sending station sends to the name you choose there. If several share a name, it uses the nearest one with room.
+Die Flasche ist noch heiß.
+	The bottle is still hot.
+# {0} Tubes.Watts:0
+Drückt doppelt so viel Luft ins Rohr wie das Gebläse an der Welle. Braucht {0} Watt.
+	Pushes twice as much air into the tube as the shaft blower. Needs {0} watts.
+# {0} Tubes.ShaftDemand
+Drückt Luft ins Rohr. Die Welle kommt von hinten, sie gibt {0} Kraft ab.
+	Pushes air into the tube. The shaft connects at the back and gives up {0} power.
+Ein Fass mit Zutat, Salz oder Eis ist angesetzt. Das Lager rührt es nicht an.
+	A barrel with an ingredient, salt or ice is in use. The storage does not touch it.
+# {0} Tubes.Reach, {1} Tubes.LeastPressure * 100:0, {2} Tubes.Speed:0
+Ein Gebläse an der Welle versorgt {0} Rohre und Weichen mit vollem Druck, ein elektrisches doppelt so viele. Bei mehr Rohren oder weniger Kraft fliegen die Büchsen langsamer, unter {1} % Druck bleiben sie stehen. Mehrere Gebläse helfen sich. Bei vollem Druck schafft eine Büchse {2} Blöcke in der Sekunde.
+	A shaft blower supplies {0} tubes and switches with full pressure, an electric one twice as many. With more tubes or less power the canisters fly slower, and below {1} % pressure they stop. Several blowers help each other. At full pressure a canister covers {2} blocks a second.
+Eine Büchse trägt ein Viertel eines Stapels, höchstens sechzehn Stück, oder ein Schriftstück.
+	A canister carries a quarter of a stack, at most sixteen items, or one written piece.
+Einlass und Auslass
+	Intake and outlet
+Elektrisches Gebläse
+	Electric Blower
+# {0} k
+Empfang {0}
+	Receiver {0}
+Fassanschluss
+	Barrel Connection
+Fasst einen Liter Wasser, Milch, Saft oder Gegorenes, aus Fass, Tank, Hahn und Lager.
+	Holds one litre of water, milk, juice or anything fermented, from barrel, tank, tap and storage.
+Flasche ausgießen
+	Pour out the bottle
+Flasche füllen
+	Fill the bottle
+Flüssigkeiten im Lager
+	Liquids in storage
+Flüssigkeitsauslass
+	Liquid Outlet
+Flüssigkeitseinlass
+	Liquid Intake
+Für das volle Gefäß ist kein Platz im Gepäck.
+	There is no room in your bags for the full vessel.
+Gebläse an der Welle
+	Shaft Blower
+Gemischt wird nie. Jede Flüssigkeit sucht erst ihresgleichen, dann ein leeres Gefäß.
+	Nothing is ever mixed. Each liquid first looks for its own kind, then for an empty vessel.
+Glasflasche mit Gegorenem
+	Glass Bottle of Brew
+Glasflasche mit Milch
+	Glass Bottle of Milk
+Glasflasche mit Saft
+	Glass Bottle of Juice
+Hier ist nichts zu holen.
+	There is nothing to take here.
+Hier kommen die Büchsen an. An einer Lagerleitung mit Lagerkontor wandert der Inhalt gleich ins Lager.
+	The canisters arrive here. On a storage line with a storage office, the contents go straight into storage.
+Im Fass davor ist etwas angesetzt
+	The barrel in front is in use
+Ist das Ziel voll, bleibt alles in der Sendestation. Kommt eine Büchse entgegen, wartet die nächste.
+	If the destination is full, everything stays in the sending station. If a canister is coming the other way, the next one waits.
+# {0} Barrels.LiquidName(carried)
+Kein Gefäß am Lager hat Platz für {0}.
+	No vessel in storage has room for {0}.
+Kein Rohr angeschlossen
+	No tube connected
+Kein Rohr führt von hier zu einer Empfangsstation
+	No tube leads from here to a receiving station
+Kunststoffgranulat
+	Plastic Granulate
+Leichtes Rohr der Rohrpost. Es biegt sich beim Setzen von selbst zum nächsten Stück.
+	Light tube for the tube mail. When placed, it bends to the next piece by itself.
+Luft schiebt kleine Büchsen durch Rohre. Du brauchst eine Sendestation, eine Empfangsstation, Rohre dazwischen und irgendwo am Rohr ein Gebläse.
+	Air pushes small canisters through tubes. You need a sending station, a receiving station, tubes between them and a blower somewhere on the tube.
+Milch und Saft verderben im Fass wie bisher, und was gären will, gärt weiter.
+	Milk and juice still spoil in the barrel as before, and whatever ferments keeps fermenting.
+Mit der Glasflasche Rechtsklick auf ein Fass oder einen Tank mit Milch; sie nimmt die Frist mit
+	Right-click a barrel or tank of milk with the glass bottle; it keeps its remaining time
+Mit der Glasflasche Rechtsklick auf ein Fass oder einen Tank mit Saft, Bier, Met oder Wein; sie nimmt die Frist mit
+	Right-click a barrel or tank of juice, beer, mead or wine with the glass bottle; it keeps its remaining time
+Mit der Glasflasche Rechtsklick auf Wasser, ein Fass, einen Tank oder einen Wasserhahn, oder am Lager auf eine Flüssigkeit klicken
+	Right-click water, a barrel, a tank or a water tap with the glass bottle, or click a liquid in storage
+Mit Eimer, Krug oder Flasche am Mauszeiger auf eine Flüssigkeit klicken: links füllt oder leert das Gefäß ganz, rechts einen Liter.
+	Click a liquid with a bucket, jug or bottle on the cursor: left click fills or empties the whole vessel, right click one litre.
+Mit freiem Mauszeiger klicken: Ein leeres Gefäß kommt aus deinem Gepäck, sonst ein Eimer aus dem Lager. Mit Umschalt landet es gleich im Gepäck.
+	Click with an empty cursor: an empty vessel comes from your bags, otherwise a bucket from storage. With Shift it goes straight into your bags.
+Rohr der Rohrpost. Durch das Glas siehst du die Büchsen fliegen.
+	Tube for the tube mail. You can see the canisters fly through the glass.
+Rohr der Rohrpost. Es biegt sich beim Setzen von selbst zum nächsten Stück.
+	Tube for the tube mail. When placed, it bends to the next piece by itself.
+Rohre schließen an Stationen überall an, nur nicht vorn. Ein Rohr hat zwei Enden. Wo sich Wege teilen, gehört eine Weiche hin.
+	Tubes connect to stations on every side except the front. A tube has two ends. Where routes split, place a switch.
+Rohrpost
+	Tube mail
+# {0} TubeNames[stuff].Name
+Rohrpostrohr {0}
+	Mail Tube ({0})
+Rohrpostweiche aus Kunststoff
+	Plastic Mail Switch
+Rohrpostweiche aus Messing
+	Brass Mail Switch
+# {0} PipeIds.SenderSlots
+Schickt, was in ihren {0} Fächern liegt, in Büchsen durch das Rohr zu einer Empfangsstation. Im Fenster wählst du das Ziel.
+	Sends what lies in its {0} slots through the tube in canisters to a receiving station. Choose the destination in its window.
+Sitzt an der Lagerleitung wie ein Lagerbrett. Das Fass, der Tank oder die Regentonne davor gehört dann zum Lager, und das Brett zählt den Inhalt in Litern.
+	Sits on the storage line like a storage board. The barrel, tank or rain barrel in front then belongs to the storage, and the board counts its contents in litres.
+Sitzt an der Leitung eines Lagerkontors und füllt das Gefäß davor bis zu einer Menge oder speist Wasser in ein Wasserrohr.
+	Sits on the line of a storage office and fills the vessel in front up to an amount, or feeds water into a water pipe.
+Sitzt an der Leitung eines Lagerkontors und holt Flüssigkeit aus dem Gefäß davor oder Wasser aus einem Wasserrohr ins Lager.
+	Sits on the line of a storage office and brings liquid from the vessel in front, or water from a water pipe, into storage.
+Stell ein Fass, einen Tank oder eine Regentonne neben die Lagerleitung und setz einen Fassanschluss dazwischen. Das Lager zählt den Inhalt dann in Litern. Die Flüssigkeit bleibt im Gefäß: Brichst du den Anschluss ab, ist sie noch da.
+	Put a barrel, a tank or a rain barrel next to the storage line and place a barrel connection between them. The storage then counts its contents in litres. The liquid stays in the vessel: if you break the connection, it is still there.
+Verbindet bis zu sechs Rohre. Jede Büchse nimmt von selbst den kürzesten Weg zu ihrem Ziel.
+	Joins up to six tubes. Every canister takes the shortest route to its destination by itself.
+Volle Glasflasche
+	Full Glass Bottle
+Wartet, bis das Rohr frei ist
+	Waiting for the tube to clear
+# {0} TapFlow:0
+Wasserrohr: gibt bis {0} l in der Minute
+	Water pipe: gives up to {0} l a minute
+# {0} TapFlow:0
+Wasserrohr: nimmt bis {0} l in der Minute
+	Water pipe: takes up to {0} l a minute
+Will ein Rezept einen vollen Eimer, zapft das Lager ihn selbst, wenn ein leerer Eimer und zehn Liter da sind. Das gilt für das Raster am Brett und für die Aufträge der Fertiger.
+	If a recipe wants a full bucket, the storage draws it by itself when an empty bucket and ten litres are there. This works for the grid at the board and for the crafters' orders.
+Zu wenig Druck im Rohr
+	Too little pressure in the tube
+# {0} ItemRegistry.Get(KilnIds.Bottle).Name, {1} color, {2} what, {3} Liters
+{0} ({1}, {2}, {3} l)
+	=
+# {0} ItemRegistry.Get(KilnIds.Bottle).Name, {1} color, {2} what, {3} Liters, {4} fresh
+{0} ({1}, {2}, {3} l, {4})
+	=
+# {0} n
+{0} unterwegs hierher
+	{0} on the way here

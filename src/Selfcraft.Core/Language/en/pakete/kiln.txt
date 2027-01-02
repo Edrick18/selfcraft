@@ -135,8 +135,6 @@ Eiserne Töpferscheibe
 	Iron Potter's Wheel
 Eisernes Rohr mit Mundstück. Am heißen Glasmacherofen die rechte Taste halten: Sie nimmt einen Posten Glas auf. Welches Stück entsteht, wählst du mit F.
 	An iron tube with a mouthpiece. Hold the right button at the hot glass furnace to gather glass. Choose the piece to make with F.
-Erst Brennstoff hineinlegen.
-	Put in fuel first.
 Erst das fertige Stück abnehmen, mit leerer Hand.
 	Take off the finished piece first, with an empty hand.
 Erst Glas aus dem Glasmacherofen aufnehmen.
@@ -145,10 +143,6 @@ Erst muss Glas im Hafen geschmolzen sein.
 	There has to be molten glass in the pot first.
 Farbe|Farbstoff|Erz
 	Color|Dye|Ore
-fertig
-	done
-Feuer aus
-	Fire out
 Flasche
 	Bottle
 Form wählen

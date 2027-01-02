@@ -114,7 +114,7 @@ public static partial class Lexicon
                 "~character~|Charakterfenster; ~character~ oder Esc schließt",
                 "~drop~|einen Gegenstand wegwerfen; ~dropstack~ den ganzen Stapel",
                 "~swaphands~|gewähltes Feld der Schnellleiste mit der Nebenhand tauschen",
-                "~toolmode~|am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen",
+                "~toolmode~|am Werkstück (Ton, Stein, Bogenholz) und mit dem Hammer am Amboss: wählen, wie du arbeitest; mit Meißel: Würfelbreite; mit einer Schusswaffe: umbauen; vor dem Regal: das Stück drehen",
                 "~headlamp~|Stirnlampe an oder aus",
                 "~reload~ halten|Schusswaffe laden",
                 "~unload~|Schusswaffe entladen",

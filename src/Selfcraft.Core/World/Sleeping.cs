@@ -158,6 +158,9 @@ public static class Sleeping
     /// <summary>Erste Kennung der Vierergruppe (bei Betten Fußteil oder Kopfteil).</summary>
     public static ushort Base(ushort id) => IsStateBed(id) ? Modern.FacingBase(id) : (ushort)(BlockIds.StrawBag + (id - BlockIds.StrawBag) / 4 * 4);
 
+    /// <summary>Der Schlafplatz, auf dem man hier liegen kann: ein Bett oder Sack, auch die Ofenbank, die sonst kein Schlafplatz ist.</summary>
+    public static SleepSpot? Here(ushort id) => Of(id) ?? (Content.HearthIds.IsBench(id) ? Content.TileStove.ColdBank : null);
+
     public static SleepSpot? Of(ushort id)
     {
         if (!Is(id)) return null;

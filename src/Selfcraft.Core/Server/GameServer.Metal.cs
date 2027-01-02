@@ -384,12 +384,12 @@ public sealed partial class GameServer
                 }
                 c.Setting = (int)rule;
                 break;
-            case SettingKey.OutputItem when c.Kind is ContainerKind.OutputChest or ContainerKind.Grabber or ContainerKind.StoragePort or ContainerKind.StorageAlarm:
+            case SettingKey.OutputItem when c.Kind is ContainerKind.OutputChest or ContainerKind.Grabber or ContainerKind.StoragePort or ContainerKind.StorageAlarm or Content.PipeIds.SenderBox:
                 c.Setting = s.Cursor.IsEmpty ? 0 : s.Cursor.Id;
                 if (c.Setting != 0 && c.Setting2 == 0 && c.Kind != ContainerKind.Grabber) c.Setting2 = ItemRegistry.MaxStack(s.Cursor.Id);
                 break;
-            case SettingKey.OutputAmount when c.Kind is ContainerKind.OutputChest or ContainerKind.StoragePort or ContainerKind.StorageAlarm:
-                c.Setting2 = System.Math.Clamp(c.Setting2 + m.Value, 0, c.Kind == ContainerKind.OutputChest ? ContainerRules.ChestSlots * ItemRegistry.MaxStack((ushort)c.Setting) : 99_999);
+            case SettingKey.OutputAmount when c.Kind is ContainerKind.OutputChest or ContainerKind.StoragePort or ContainerKind.StorageAlarm or Content.PipeIds.SenderBox:
+                c.Setting2 = System.Math.Clamp(c.Setting2 + m.Value, 0, c.Kind == Content.PipeIds.SenderBox ? Content.PipeIds.SenderSlots * ItemRegistry.MaxStack((ushort)c.Setting) : c.Kind == ContainerKind.OutputChest ? ContainerRules.ChestSlots * ItemRegistry.MaxStack((ushort)c.Setting) : 99_999);
                 break;
             case SettingKey.ClimateTarget when c.Kind == ContainerKind.Climate:
                 SetClimateTarget(c, m.Value);

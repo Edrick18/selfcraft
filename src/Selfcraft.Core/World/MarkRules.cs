@@ -114,6 +114,7 @@ public static class MarkRules
         if (MoreCrystals.Is(id)) return Own(MoreCrystals.ItemOf(id), MarkIcon.Ore, MoreCrystals.TypeOf(id) switch { MoreCrystals.Rose => "Rosa", MoreCrystals.Smoky => "Grau", MoreCrystals.Quartz => "Weiß", MoreCrystals.Olivine => "Grün", _ => "Violett" });
         if (BlockIds.IsCrystal(id)) return Own(id, MarkIcon.Ore, Content.GlazeIds.IsRoseCrystal(id) ? "Rosa" : Content.GlazeIds.IsCrystal(id) ? "Grau"
             : id is BlockIds.Quartz or BlockIds.QuartzHanging ? "Weiß" : "Violett");
+        if (Content.RelicIds.IsFossil(id)) return new MarkLook("Fossilien", MarkIcon.Ore, Colors.First(c => c.Name == "Weiß").Rgb); // Paket Relics
         if (id == BlockIds.FlintVein) return Own(id, MarkIcon.Ore, "Grau");
         if (Sleeping.Is(id)) return Look(HomeName, MarkIcon.Home);
         if (ContainerRules.IsVariant(ContainerRules.KindOf(id)) || ContainerRules.KindOf(id) is ContainerKind.Chest or ContainerKind.Vessel or ContainerKind.ReedBasket or ContainerKind.Barrel or ContainerKind.InputChest or ContainerKind.OutputChest or ContainerKind.Fridge or ContainerKind.Cupboard

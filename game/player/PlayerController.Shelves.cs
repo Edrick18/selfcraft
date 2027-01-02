@@ -8,8 +8,8 @@ namespace Selfcraft.Game.Player;
 // Ablagen in der Hand
 public partial class PlayerController
 {
-    /// <summary>Der Platz im Regal, auf den der Blick zeigt (<see cref="Shelves.PlaceAt"/>), sonst null.</summary>
-    public int? AimedPlace => Target is { } hit && _client.World.GetBlock(hit.Block) is var id && Shelves.IsShelf(id) ? Shelves.PlaceAt(id, AimSpot(hit, id)) : null;
+    /// <summary>Das Feld des Stücks im Regal, auf das der Blick trifft (<see cref="ShelfAim"/>), sonst null.</summary>
+    public int? AimedPlace => ShelfAim is { Slot: >= 0 and var slot } ? slot : null;
 
     /// <summary>
     /// Regale, Werkzeugwand, Schrank, Vitrine und Schild stehen über der Faust, die Vorderseite schräg zum Auge. Die Größe kommt aus der Hülle

@@ -24,10 +24,11 @@ public sealed partial class PlayerModel
     /// <summary>Kopf und Arme beweglich machen und am Ende wieder in einem Stück bauen.</summary>
     private void Loosen(bool waves, bool nods)
     {
+        nods |= _plays; // PlayerModel.Music.cs
         if (waves == _waves && nods == _nods) return;
         (_waves, _nods) = (waves, nods);
         if (waves) _bent = true;
-        else if (!_seated) _bent = false; // wer sitzt oder etwas mit beiden Händen hält, stellt es im nächsten Bild selbst wieder ein
+        else if (!_seated && !_plays) _bent = false; // wer sitzt oder etwas mit beiden Händen hält, stellt es im nächsten Bild selbst wieder ein
         Apply(Look);
     }
 

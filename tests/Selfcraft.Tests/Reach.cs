@@ -290,13 +290,22 @@ internal sealed class Reach
             [.. ItemRegistry.All.Where(d => Core.Content.ToolItems.IsShears(d.Id)).Select(d => d.Id)])),
         .. Enumerable.Range(0, Core.Content.GardenIds.Hues).Select(k => new Deed("Beton gießen und fest werden lassen", // glatt, wie er liegt, und aus der Schalung
             [(ushort)(Core.Content.GardenIds.Smooth + k), (ushort)(Core.Content.GardenIds.Boarded + k)], [(ushort)(Core.Content.GardenIds.Fresh + k)], [Core.Content.GardenIds.Formwork])),
+        new("eine Wachsplatte auf dem Plattenspieler bespielen", [Core.Content.MusicIds.OwnDisc], [Core.Content.MusicIds.BlankDisc], [Core.Content.MusicIds.Block(Core.Content.MusicPart.Gramophone)], [Core.Content.MusicIds.Ocarina]), // Paket Music
         // Paket Pantry: Presse, zu lange geröstet, in der Hitze geschmolzen
         new("Zuckerrohr oder Zuckerrübe in der Obstpresse pressen", [Core.Content.PantryIds.BucketSap], [Core.Content.PantryIds.CaneStalk, Core.Content.PantryIds.SugarBeet], [ItemIds.Bucket], [BlockIds.FruitPress]),
         new("Kaffee zu lange rösten", [Core.Content.PantryIds.Burnt], [Core.Content.PantryIds.GreenCoffee], [Core.Content.PantryIds.RoastPan], [ItemIds.Firewood], Kind(ToolKind.FireStarter)),
         new("Zartbitterschokolade in der Hitze schmelzen lassen", [Core.Content.PantryIds.MoltenDark], [Core.Content.PantryIds.BarDark]),
         new("Vollmilchschokolade in der Hitze schmelzen lassen", [Core.Content.PantryIds.MoltenMilk], [Core.Content.PantryIds.BarMilk]),
         new("eine Schneekugel rollen und hochheben", [.. Enumerable.Range(0, Core.Content.LeisureIds.BallSizes).Select(k => (ushort)(Core.Content.LeisureIds.Ball + k))], [Core.Content.Thrown.ThrownItems.Snowball]),
+        new("Glasflasche am Wasser füllen", [Core.Content.PipeIds.BottleFull], [Core.Content.KilnIds.Bottle]),
+        new("Glasflasche am Fass mit Milch füllen", [Core.Content.PipeIds.BottleMilk], [Core.Content.KilnIds.Bottle], [BlockIds.Barrel], [ItemIds.BucketMilk]),
+        new("Glasflasche am Fass mit Saft füllen", [Core.Content.PipeIds.BottleJuice], [Core.Content.KilnIds.Bottle], [BlockIds.Barrel], [ItemIds.BucketGrapeJuice]),
+        new("Glasflasche am Fass mit Gegorenem füllen", [Core.Content.PipeIds.BottleWine], [Core.Content.KilnIds.Bottle], [BlockIds.Barrel], [ItemIds.BucketGrapeJuice]),
         new("Kleintiere mit dem Kescher fangen", [Core.Content.LeisureIds.LiveFrog, Core.Content.LeisureIds.LiveCrayfish, Core.Content.LeisureIds.LiveCrab], [ItemIds.ButterflyNet]),
+        // Paket Relics
+        new("ein Fossil mit Meißel und Pinsel freilegen", [.. Enumerable.Range(0, Core.Content.RelicIds.WallKinds).Select(Core.Content.RelicIds.WallOf), .. Enumerable.Range(0, Core.Content.RelicIds.Parts).Select(k => Core.Content.RelicIds.PartId(k))],
+            Kind(ToolKind.Chisel), Kind(ToolKind.Hammer), [Core.Content.RelicIds.Brush]),
+        new("ein Fossil zerschlagen", [Core.Content.RelicIds.Shard], Kind(ToolKind.Pickaxe)),
         // Paket Dyeing
         new("Laub vom wilden Maulbeerbaum pflücken, manchmal mit einem Gelege", [Core.Content.DyeingIds.MulberryLeaves, Core.Content.DyeingIds.SilkEggs]),
         new("Lauge aus dem Fass schöpfen", [Core.Content.DyeingIds.BucketLye], [Core.Content.DyeingIds.Lye], [ItemIds.Bucket], [BlockIds.Barrel]),

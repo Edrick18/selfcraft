@@ -35,9 +35,9 @@ namespace Selfcraft.Game.Player
 {
     public partial class PlayerController
     {
-        /// <summary>Der Platz in Regal, Vitrine oder Schrank, auf den der Blick zeigt; sonst null.</summary>
+        /// <summary>Das Stück in Regal oder Schrank, der Platz in der Vitrine, worauf der Blick zeigt; sonst null.</summary>
         public int? PreservePlace(ushort id) => Target is not { } hit ? null
-            : Shelves.IsShelf(id) || Shelves.IsGlassCase(id) ? Shelves.PlaceAt(id, AimSpot(hit, id)) : Cabinets.Is(id) ? Cabinets.PlaceAt(id, AimSpot(hit, id)) : null;
+            : Shelves.IsGlassCase(id) ? Shelves.PlaceAt(id, AimSpot(hit, id)) : Shelves.IsShelf(id) || Cabinets.Is(id) ? AimedPlace : null;
     }
 }
 
@@ -54,14 +54,14 @@ namespace Selfcraft.Game.World
         public (int Sky, int Block) LightOf(BlockPos pos) => _shown.TryGetValue(pos, out var s) ? s.Light : (-1, -1);
 
         /// <summary>
-        /// Woran man erkennt, dass zwei Ablagen mit Eingemachtem gleich aussehen: Block, Licht und je Platz Stück, Anzahl und Aussehen. Null, wenn nichts Eingemachtes dabei ist
+        /// Woran man erkennt, dass zwei Ablagen mit Eingemachtem gleich aussehen: Block, Licht und je Platz Stück, Anzahl, Aussehen und Lage. Null, wenn nichts Eingemachtes dabei ist
         /// oder etwas, das sich so nicht beschreiben lässt (Waffen, Lebendiges).
         /// </summary>
-        private static string? LarderKey(ushort block, ItemStack[] items, (int Sky, int Block) light)
+        private static string? LarderKey(ushort block, ItemStack[] items, int[]? spots, (int Sky, int Block) light)
         {
             if (!items.Any(x => PreserveIds.IsJar(x.Id) || PreserveIds.IsCan(x.Id)) || ContainerRules.KindOf(block) is var kind && PreserveIds.IsKind(kind)) return null;
             if (items.Any(x => !x.IsEmpty && (GunState.Has(x.Id) || GrowBags.Is(x.Id)))) return null;
-            return $"{block};{light.Sky};{light.Block};{string.Join(';', items.Select(x => x.IsEmpty ? "" : $"{x.Id}:{x.Count}:{(PreserveIds.IsFilled(x.Id) ? Core.Meshing.Models.PreserveKey(x) : x.Data ^ x.Extra)}:{x.Hue}"))}";
+            return $"{block};{light.Sky};{light.Block};{string.Join(';', items.Select(x => x.IsEmpty ? "" : $"{x.Id}:{x.Count}:{(PreserveIds.IsFilled(x.Id) ? Core.Meshing.Models.PreserveKey(x) : x.Data ^ x.Extra)}:{x.Hue}"))}{(spots is null ? "" : "|" + string.Join(',', spots))}";
         }
     }
 }

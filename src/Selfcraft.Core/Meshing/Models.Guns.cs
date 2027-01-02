@@ -831,6 +831,7 @@ public static partial class Models
         }
         if (HerdbookItem(s) is { } marked) return marked; // Ei, Fell und Trophäe einer Rasse (Content/Herdbook)
         if (KilnMesh(s) is { } glass) return glass; // Glasmacherpfeife und gefärbtes Glas (Content/Kiln)
+        if (BottleMesh(s) is { } bottle) return bottle; // volle Flasche (Content/Pipeline)
         if (Content.Wardrobe.DyeOf(s) is { } dye) return ClothCache.GetOrAdd((s.Id, dye), _ => Relayered(Item(s.Id), l => Content.Wardrobe.Dyed(l, dye))); // gefärbtes Leinen
         if (GrowBags.IsLive(s.Id)) return GrowBagMesh(s); // Zuchtsack (Models.ShroomFarm.cs)
         if (GunState.Has(s.Id)) return GunMesh(GunLook.Of(s, book), inHand: true);

@@ -89,6 +89,8 @@ public static class TraderLists
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_pottery", 1, 1, 6), W("clutter_ware_crafts", 1, 1, 6), W("clutter_clay_figures", 1, 2, 4), W("clutter_clay_horse", 1, 1, 5), W("clutter_clay_kettle", 1, 2, 3), W("clutter_wooden_toys", 1, 1, 4),
             W("belly_vase", 1, 4, 5), W("slim_vase", 1, 4, 5), W("handled_amphora", 1, 3, 7), W("wine_jug", 1, 4, 5), W("clay_plate", 4, 6, 3), // Paket Kiln: von der Töpferscheibe
+            W("stove_tile", 8, 4, 4), W("stove_tile_cream", 8, 3, 5), W("stove_tile_glaze_sea_salt", 8, 2, 7), W("stove_tile_glaze_moss", 8, 2, 7), W("stove_tile_glaze_copper", 8, 2, 8), // Paket Hearth
+            W("mosaic_glass_blue", 8, 4, 3), W("mosaic_glass_yellow", 8, 4, 3), W("mosaic_clay_red", 8, 4, 2), W("mosaic_rock_marble", 8, 4, 2),
         ],
         [
             W("clay_ball", 64, 3, 1), W("fire_clay", 32, 1, 1), W("tallow", 8, 2, 1), W("beeswax", 6, 2, 1), W("peat_piece", 12, 2, 1), W("charcoal", 12, 4, 1),
@@ -102,6 +104,7 @@ public static class TraderLists
             W("brick", 8, 8, 2), W("wood_shingle", 9, 6, 2), W("roof_tile", 9, 6, 2), W("polished_granite", 16, 4, 6), W("polished_limestone", 16, 4, 6),
             W("polished_sandstone", 16, 4, 6), W("polished_slate", 16, 4, 6), W("polished_basalt", 16, 4, 6), W("polished_stone", 16, 4, 6), W("daub", 32, 4, 3),
             W("glass_block", 8, 4, 2), W("glass_pane", 8, 4, 2), W("reed_mat", 16, 4, 6),
+            W("oak_staves", 16, 4, 2), W("walnut_staves", 16, 3, 3), W("maple_staves", 16, 3, 3), W("stove_pipe", 4, 4, 4), // Paket Hearth
             W("planks_scorched_narrow", 16, 3, 7), W("planks_blackened", 16, 3, 7), W("planks_charred_narrow", 16, 3, 7), W("planks_charred", 16, 3, 7), // verbrannt (Paket Joinery)
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_timber", 1, 1, 5), W("clutter_ware_bricks", 1, 1, 5), W("clutter_copper_pipe", 1, 2, 4), W("clutter_metal_shelf", 1, 1, 6), W("clutter_porthole", 1, 1, 7),
@@ -175,6 +178,7 @@ public static class TraderLists
             W("clutter_awning_red", 1, 4, 3), W("clutter_awning_blue", 1, 4, 3), W("clutter_barrel_big", 1, 2, 4), W("clutter_crate_stack", 1, 2, 3),
             // Paket Homeware: Bildteppiche (Vintage Story: smallcarpet beim Möbel- und beim Luxushändler), ein Hocker
             W("carpet_small_black", 1, 2, 5), W("carpet_small_blue", 1, 2, 5), W("carpet_small_brown", 1, 2, 4), W("carpet_small_turquoise", 1, 2, 5), W("pouf_red", 1, 2, 3),
+            W("morris_board", 1, 1, 5), W("draughts_board", 1, 1, 6), W("score_board", 1, 1, 4), // Paket Games
             W("clutter_ware_furniture", 1, 1, 7), W("clutter_ware_lamps", 1, 1, 8), W("clutter_crib", 1, 1, 5), W("clutter_rocking_horse", 1, 1, 6), W("clutter_wall_hooks", 1, 2, 3), W("clutter_storage_rack", 1, 1, 6),
         ],
         [
@@ -193,6 +197,7 @@ public static class TraderLists
             W("brown_glass", 4, 16, 1),
             // Paket Furnish: Gomoku mit zwei Farben Steinen, große und kleine Gemälde, ein großer Teppich
             W("gomoku", 1, 1, 10), W("gomoku_stone_copper", 32, 2, 4), W("gomoku_stone_lead", 32, 2, 4), W("gomoku_stone_gold", 32, 1, 14),
+            W("chess_board", 1, 1, 14), W("backgammon_board", 1, 1, 12), // Paket Games
             W("painting_lighthouse", 1, 1, 9), W("painting_pears", 1, 1, 9), W("painting_harbour", 1, 1, 10), W("painting_horse", 1, 1, 10),
             W("painting_sunflowers", 1, 1, 9), W("painting_valley", 1, 1, 16), W("painting_whales", 1, 1, 16), W("painting_waterfall", 1, 1, 16),
             W("tapestry_ship", 1, 1, 26), W("tapestry_stag", 1, 1, 20),
@@ -215,6 +220,9 @@ public static class TraderLists
             W("peridot_necklace", 1, 1, 11), W("leaded_bronze_candlestick", 1, 1, 12), // aus seltenen Metallen (Content/Late)
             W("cocoa_pod", 2, 2, 7), W("dark_chocolate", 3, 2, 9), // Paket Pantry
             W("silk_cloth", 2, 3, 20), W("silk_parachute", 1, 1, 34), W("soap_lavender", 1, 3, 4), // Paket Dyeing
+            // Paket Music: Schallplatten mit der Musik des Spiels
+            W("disc_morning", 1, 1, 9), W("disc_noon", 1, 1, 9), W("disc_evening", 1, 1, 9), W("disc_night", 1, 1, 9), W("disc_rain", 1, 1, 9), W("disc_journey", 1, 1, 9),
+            W("disc_cave", 1, 1, 12), W("disc_halls", 1, 1, 12), W("disc_deep", 1, 1, 12), W("gramophone", 1, 1, 30),
         ],
         [
             W("silk_cloth", 2, 3, 11), W("soap_lavender", 1, 3, 2), W("soap_resin", 1, 3, 2), // Paket Dyeing
@@ -232,6 +240,7 @@ public static class TraderLists
             W("bronze_sword", 1, 2, 10), W("bronze_pickaxe", 1, 4, 11), W("bronze_axe", 1, 2, 10), W("bronze_spear", 1, 2, 10), W("fur_coat", 1, 2, 8),
             W("armor_forearms_leather_leather", 1, 2, 4), W("fur_boots", 1, 2, 6), W("straw_bed", 1, 1, 1), W("salt_lump", 16, 12, 3), W("lime", 16, 12, 2),
             W("bronze_round_shield", 1, 1, 10), W("bronze_tower_shield", 1, 1, 13), W("shield_leather_brown_iron", 1, 1, 9), W("shield_oak_bronze", 1, 1, 6), W("sewing_kit", 1, 2, 3.5), W("leather_bracers", 1, 1, 2), W("bronze_armlet", 1, 1, 3),
+            W("bone_skates", 1, 2, 3), W("wooden_skis", 1, 1, 9), W("ski_poles", 1, 2, 2), W("climbing_skins", 1, 2, 4), W("balloon_sandbag", 4, 2, 2), // Paket Travel
             // Zierat: die eigenen Auslagen und was dazu passt
             W("clutter_ware_weapons", 1, 1, 8), W("clutter_ware_travel", 1, 1, 5), W("clutter_rope_heap", 1, 2, 2), W("clutter_oars", 1, 1, 3), W("clutter_rowboat", 1, 1, 10), W("clutter_pit_lamp", 1, 2, 5),
         ],

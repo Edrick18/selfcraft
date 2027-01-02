@@ -1,6 +1,7 @@
 using System.Linq;
 using Godot;
 using Godot.Collections;
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Meshing;
 using Selfcraft.Core.World;
 
@@ -459,6 +460,16 @@ public static partial class BlockMaterials
         return $"const vec3 OVERLAY_HUES[{Overlays.HueCount}] = {{ {string.Join(", ", hues)} }};\n";
     }
 
+    /// <summary>Kennungen von Mosaik und Parkett, dazu die Farben der Hölzer, als Konstanten für den Shader.</summary>
+    private static string LaidWork()
+    {
+        static double Linear(double v) => v <= 0.04045 ? v / 12.92 : System.Math.Pow((v + 0.055) / 1.055, 2.4);
+        double grey = Linear(HearthTiles.Neutral / 255.0);
+        var woods = Parquet.WoodRgb.Select(c => System.FormattableString.Invariant($"vec3({Linear(c.R / 255.0) / grey:0.00000}, {Linear(c.G / 255.0) / grey:0.00000}, {Linear(c.B / 255.0) / grey:0.00000})"));
+        return System.FormattableString.Invariant($"const float MOSAIC_FROM = {ChunkMesher.MosaicFrom}.0, PARQUET_FROM = {ChunkMesher.ParquetFrom}.0, PARQUET_TILE = {HearthTiles.Tile(0)}.0, WOODS = {HearthIds.Woods}.0;\n")
+            + $"const vec3 PARQUET_WOODS[{HearthIds.Woods}] = {{ {string.Join(", ", woods)} }};\n";
+    }
+
     /// <summary>Was Chunks und Fernland beim Festen gemeinsam haben, damit man ihre Grenze nicht sieht: gemaltes Gras, Nässe und das Licht der Sonne.</summary>
     private static readonly string Ground = OverlayHues() + System.FormattableString.Invariant($"const float GROWTH_FROM = {ChunkMesher.GrowthFrom}.0, GROWTH_STEPS = {ChunkMesher.GrowthSteps}.0, GROWTH_HIDES = {ChunkMesher.GrowthHides:0.000}, OVERLAY_FROM = {ChunkMesher.OverlayFrom}.0, OVERLAY_TILE = {BlockRegistry.TileOverlay0}.0, TUFT_GREENEST = {TextureAtlas.TuftGreenest}.0, TUFT_RIPENS = {TextureAtlas.TuftRipens:0.000};\n") + """
         uniform vec4 growth_look; // hohes Gras: mittlere Farbe der Halme und welchen Teil eines Blocks eine Fläche des Büschels füllt (GrowthLook)
@@ -490,16 +501,20 @@ public static partial class BlockMaterials
             return mix(albedo, strawy(tinted_as(growth_look.rgb, tint, TUFT_VIVID * 0.5, coarse), growth_ripe * ripening(tint) / TUFT_RIPENS), grown);
         }
 
+        vec2 posed(vec2 uv, float pose) {
+            if (pose > 3.5) uv.x = 1.0 - uv.x;
+            float turn = mod(pose, 4.0);
+            uv = turn < 0.5 ? uv : turn < 1.5 ? vec2(uv.y, 1.0 - uv.x) : turn < 2.5 ? 1.0 - uv : vec2(1.0 - uv.y, uv.x);
+            return clamp(uv, 0.001, 0.999);
+        }
+
         // Auflage auf einer Blockfläche (ChunkMesher.Overlays.cs): Bild, Farbton und Lage stecken in einer Zahl
         vec4 overlay_on(vec2 uv, float code) {
             float k = floor(code - OVERLAY_FROM + 0.5);
             float pose = mod(k, 8.0);
             k = floor(k / 8.0);
             int hue = int(mod(k, 16.0) + 0.5);
-            if (pose > 3.5) uv.x = 1.0 - uv.x;
-            float turn = mod(pose, 4.0);
-            uv = turn < 0.5 ? uv : turn < 1.5 ? vec2(uv.y, 1.0 - uv.x) : turn < 2.5 ? 1.0 - uv : vec2(1.0 - uv.y, uv.x);
-            vec4 over = tile_color(clamp(uv, 0.001, 0.999), OVERLAY_TILE + floor(k / 16.0));
+            vec4 over = tile_color(posed(uv, pose), OVERLAY_TILE + floor(k / 16.0));
             return vec4(over.rgb * OVERLAY_HUES[hue], over.a);
         }
 
@@ -550,7 +565,46 @@ public static partial class BlockMaterials
     private static readonly string OpaqueShader = "shader_type spatial;\nrender_mode cull_back, diffuse_lambert, specular_disabled, ambient_light_disabled;\n" + Common + HullCut + CartCut
         + $"\nconst float GLOW_TILE = {Models.GlowTile(1)}.0; // glühendes Metall: fünf Kacheln von Dunkelrot bis Weißgelb\n"
         + $"const float TURF_FROM = {BlockRegistry.TileTurf0}.0;\nconst float TURF_END = {BlockRegistry.TileTurf0 + TurfEdges.TileCount}.0;\n"
-        + $"const float TUFT_FROM = {BlockRegistry.TileTuft0}.0, TUFT_END = {BlockRegistry.TileTuft0 + GrassTufts.TileCount}.0;\n" + Ground + """
+        + $"const float TUFT_FROM = {BlockRegistry.TileTuft0}.0, TUFT_END = {BlockRegistry.TileTuft0 + GrassTufts.TileCount}.0;\n" + LaidWork() + Ground + """
+        // Parkett (Content/Hearth/Parquet.cs): graue Zeichnung mal Farbe des Holzes
+        vec3 parquet_on(vec2 uv, float code) {
+            float k = floor(code - PARQUET_FROM + 0.5);
+            float pose = mod(k, 8.0);
+            k = floor(k / 8.0);
+            return tile_color(posed(uv, pose), PARQUET_TILE + floor(k / WOODS)).rgb * PARQUET_WOODS[int(mod(k, WOODS) + 0.5)];
+        }
+
+        // Mosaik (MosaicSheets.cs): Farbe und Glanz (a) eines Steins. Von nahem ist jeder etwas anders zugehauen, heller oder dunkler, mit Fugen und gebrochenen
+        // Kanten; wo ein Stein kaum größer als ein Bildpunkt ist, zählt das Mittel, sonst flimmerte es
+        uniform sampler2DArray mosaics : source_color, filter_nearest_mipmap, repeat_disable;
+        const vec3 GROUT = vec3(0.31, 0.275, 0.23);
+        vec3 mosaic_on(vec3 under, vec2 uv, float code, out float gloss, out vec2 lean) {
+            float place = floor(code - MOSAIC_FROM + 0.5), here = mod(place, 256.0);
+            vec2 wide = fwidth(uv) * 16.0; // so viele Steine deckt ein Bildpunkt
+            float across = max(max(wide.x, wide.y), 0.001);
+            vec2 at = clamp(uv, 0.001, 0.999) * 16.0, stone = floor(at), in_stone = at - stone - 0.5;
+            vec3 sheet = vec3((vec2(mod(here, 16.0), floor(here / 16.0)) * 16.0 + at) / 256.0, floor(place / 256.0));
+            float far = smoothstep(0.3, 0.8, across);
+            vec4 mean = textureLod(mosaics, sheet, clamp(log2(across) + 1.0, 1.0, 4.0));
+            vec4 near = textureLod(mosaics, sheet, 0.0);
+            vec3 seed = vec3(stone, here + 3.0);
+            vec2 off = vec2(block_hash(seed), block_hash(seed.yxz + 5.0)) - 0.5;
+            float turn = (block_hash(seed + 11.0) - 0.5) * 0.16;
+            vec2 edge = 0.43 + off * 0.05 - abs(mat2(vec2(1.0, turn), vec2(-turn, 1.0)) * in_stone - off * 0.05);
+            float gap = min(edge.x, edge.y), soft = max(across, 0.04);
+            float cover = smoothstep(-soft * 0.5, soft * 0.5, gap) * step(0.1, near.a);
+            gloss = clamp((near.a - 0.4) / 0.6, 0.0, 1.0);
+            float rim = (1.0 - smoothstep(0.0, 0.11, gap)) * (in_stone.x + in_stone.y < 0.0 ? 0.16 : -0.2); // gebrochene Kante, oben links heller
+            vec3 tone = near.rgb * (0.86 + 0.28 * block_hash(seed + 19.0)) * (1.0 + rim);
+            tone = mix(tone, tone * (1.1 - 0.35 * dot(in_stone, in_stone)), gloss); // Glas ist in der Mitte heller
+            vec3 grout = GROUT * (0.9 + 0.2 * block_hash(vec3(floor(uv * 64.0), 23.0)));
+            lean = off * gloss * (1.0 - far);
+            gloss *= cover * (1.0 - far);
+            // Zwischen den Steinen steht Fugenmasse; wo gar keiner liegt, bleibt der Block zu sehen
+            vec3 shown = mix(near.a > 0.1 ? grout : under, tone, cover);
+            return mix(shown, mix(under, mean.rgb * 0.9 + GROUT * 0.1, mean.a), far);
+        }
+
         // Teil 7: Gegenstände (am Boden, in der Hand) tragen ihr Licht nicht im Netz, sondern je Stück in item_light (Himmel, Fackel)
         // Die Nummern stehen fest: Glas, Boot und Angel zeichnen dasselbe Stück mit und müssen dieselben Werte an derselben Stelle finden
         instance uniform vec2 item_light : instance_index(0) = vec2(-1.0);
@@ -596,8 +650,17 @@ public static partial class BlockMaterials
             vec3 albedo = tinted_as(c.rgb, UV2.y, tuft ? TUFT_VIVID * plant_v : plant_v, coarse);
             if (tuft && autumn > 0.0) albedo = strawy(albedo, step(1.0 - ripening(UV2.y), (c.a * 255.0 - TUFT_GREENEST) / (255.0 - TUFT_GREENEST)));
             // Erz liegt durchsichtig auf dem Gestein, in dem es steckt (ChunkMesher.Minerals.cs)
-            float laid = 0.0;
-            if (block_tone.z > 0.5 && block_tone.z < OVERLAY_FROM - 0.5) {
+            float laid = 0.0, gloss = 0.0;
+            vec2 lean = vec2(0.0);
+            if (block_tone.z > PARQUET_FROM - 0.5 && block_tone.z < OVERLAY_FROM - 0.5) {
+                albedo = parquet_on(UV, block_tone.z);
+                laid = 1.0;
+            }
+            else if (block_tone.z > MOSAIC_FROM - 0.5 && block_tone.z < PARQUET_FROM - 0.5) {
+                albedo = mosaic_on(albedo, UV, block_tone.z, gloss, lean);
+                laid = 1.0;
+            }
+            else if (block_tone.z > 0.5 && block_tone.z < OVERLAY_FROM - 0.5) {
                 vec4 ore = tile_color(UV, block_tone.z);
                 if (block_tone.z > TURF_FROM - 0.5 && block_tone.z < TURF_END - 0.5) ore.rgb = tinted_as(ore.rgb, UV2.y, 0.0, coarse); // Saum der Wiese (TurfEdges): Farbe des Rasens daneben
                 albedo = mix(albedo, ore.rgb, ore.a);
@@ -617,6 +680,16 @@ public static partial class BlockMaterials
             // Umgebung: Himmel ohne den Sonnenanteil, Fackel; beides mit Seiten- und Eckenschatten wie bisher
             vec3 sky = shade_sky(col.g) * (block_tone.w < 0.0 ? mix(vec3(1.0), vec3(0.88, 1.06, 0.86), -block_tone.w) : mix(vec3(1.0), vec3(1.14, 0.93, 0.6), block_tone.w));
             EMISSION = albedo * col.r * max(sky, block_light(col.b));
+            // Glas und Glasur im Mosaik: Jeder Stein liegt etwas anders und fängt Himmel und Sonne für sich
+            if (gloss > 0.01) {
+                vec3 look = normalize(world_pos - CAMERA_POSITION_WORLD);
+                vec3 n = normalize(world_normal + (abs(world_normal.y) > 0.5 ? vec3(lean.x, 0.0, lean.y) : vec3(lean.x * world_normal.z, lean.y, lean.x * world_normal.x)) * 0.5);
+                vec3 back = reflect(look, n);
+                float flat_view = pow(1.0 - clamp(dot(-look, n), 0.0, 1.0), 4.0);
+                EMISSION += fog_color * sky * gloss * (0.02 + 0.3 * flat_view) * smoothstep(-0.2, 0.5, back.y);
+                EMISSION += sun_color * sun_share * gloss * 1.6 * pow(max(dot(back, sun_dir), 0.0), 90.0) * smoothstep(0.6, 0.95, water_sky(col.g));
+                EMISSION += block_light(col.b) * gloss * 0.12 * flat_view;
+            }
             // Blätter im Wasser sind dünn: Das Licht von oben geht hindurch. Schräg nach oben und gegen die Sonne gesehen leuchten sie olivgelb,
             // auf der Schattenseite bleibt so viel, dass man Adern und Ränder erkennt
             if (weed_v > 0.5 && item_light.x < 0.0) {
@@ -1283,6 +1356,7 @@ public static partial class BlockMaterials
     {
         var m = new ShaderMaterial { Shader = new Shader { Code = code } };
         for (int s = 0; s < Tiles.Length; s++) m.SetShaderParameter(TileStacks.Uniform(s), Tiles[s]);
+        if (code.Contains("mosaic_on(")) MosaicSheets.Give(m);
         return m;
     }
 

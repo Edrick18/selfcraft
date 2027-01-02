@@ -191,6 +191,8 @@ public sealed partial class GameServer
             var wall = VoxelRaycast.Cast(_world, pos, dir, length, Content.Animals.PastureRules.StopsShots);
 
             double best = wall?.Distance ?? length;
+            var disc = DiscInWay(pos, dir, best); // Paket Games: Zielscheibe
+            if (disc is { } face) best = face.Distance;
             var player = shot.Foe ? StruckPlayer(pos, dir, ref best) : null;
             var struck = shot.Foe ? null : StruckCreature(pos, dir, ref best);
             bool snowball = Content.Thrown.ThrownItems.IsSnowball(e.Item.Id);
@@ -201,6 +203,7 @@ public sealed partial class GameServer
             else if (player is not null && snowball) SnowballHits(e, player, pos + dir * best, dir); // Content/Thrown
             else if (player is not null) ShotHitsPlayer(e, player, pos + dir * best, dir); // Content/Protection
             else if (struck is not null) HitCreature(e, struck, pos + dir * best, dir);
+            else if (disc is { } ring) HitDisc(e, ring, dir, pitch); // Content/Games
             else if (wall is { } h) HitBlock(e, h.Block, pos + dir * h.Distance, dir, pitch);
             else
             {

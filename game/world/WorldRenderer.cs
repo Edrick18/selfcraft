@@ -184,6 +184,7 @@ public partial class WorldRenderer : Node3D
         LookAround(playerPos);
         ShowFinished();
         StartNext(playerPos);
+        MosaicSheets.Step(); // die Bilder zu den eben gezeigten Netzen
         UpdateForTest = (Time.GetTicksUsec() - began) / 1000.0;
     }
 

@@ -481,8 +481,9 @@ public partial class InventoryScreen : CanvasLayer
             string title = _shownStation?.Name ?? (Electrics.IsGenerator(generator) ? BlockRegistry.Get(generator).Name : ContainerRules.Title(c.Kind));
             ushort block = _shownStation?.First ?? (generator != 0 ? generator : TitleBlock(c.Kind));
             block = Core.World.Clays.Like(_client.World.GetBlock(c.Pos), Core.World.WoodVariants.Like(_client.World.GetBlock(c.Pos), block)); // Kiste und Schrank im Bild ihres Holzes
+            if (c.Kind == Core.Content.PipeIds.TapBox && Core.Content.PipeIds.ItemOf(_client.World.GetBlock(c.Pos)) is var tap && BlockRegistry.Exists(tap)) (title, block) = (BlockRegistry.Get(tap).Name, tap); // Einlass oder Auslass
             if (Bags.Is(c.Kind) && Bags.Of((ushort)c.Setting) is { } bag) (title, block) = (bag.Name, bag.Id);
-            SetTitle(c.Label.Length > 0 ? $"{title}: {c.Label}" : title, block, "");
+            SetTitle(c.Label.Length > 0 && c.Kind != Core.Content.PipeIds.SenderBox ? $"{title}: {c.Label}" : title, block, ""); // bei der Sendestation ist es das Ziel
             SetHelpItem(c.Kind switch
             {
                 ContainerKind.Cart => ItemIds.Cart,

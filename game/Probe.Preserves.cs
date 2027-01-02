@@ -163,8 +163,14 @@ public partial class Probe
         await MeasureFps("leere Regale, Welt lädt noch", 4, _ => { });
         ItemStack[] kinds = [PvJar(PreserveIds.JarClosed, CanState.Good, PvBerries), PvJar(PreserveIds.JarClosed, CanState.Good, PvCarrots), PvJar(PreserveIds.JarClosed, CanState.Good, PvMixed), PvJar(PreserveIds.JarWaxed, CanState.Good, PvGrapes),
             Canning.Labeled(Canning.OfMeal(PreserveIds.JarClosed, MealKind.Jam, Cooking.Mix(PvBerries), 2, CanState.Good)), Canning.Labeled(PvJar(PreserveIds.CanSealed, CanState.Good, PvBerries)), Canning.Labeled(PvJar(PreserveIds.CanSealed, CanState.Good, PvCarrots)), PvJar(PreserveIds.CanSealed, CanState.Good, PvMeat)];
+        async Task Clear()
+        {
+            foreach (var p in wall) for (int place = 0; place < Shelves.ShelfPlaces; place++) server.PutInContainerForTest(p, place, default);
+            await Until(() => wall.All(p => !s.Client.Displays.TryGetValue(p, out var shown) || shown.All(x => x.IsEmpty)), 20, "alles ausgeräumt");
+        }
         async Task Stock(string what, Func<BlockPos, int, int> choose)
         {
+            await Clear(); // jedes Stück steht frei: Wer nur die Ware tauscht, lässt die alten Lagen stehen, und gleiche Regale sähen verschieden aus
             int placed = 0;
             var want = new Dictionary<(BlockPos, int), ushort>();
             foreach (var p in wall)
@@ -176,7 +182,7 @@ public partial class Probe
                     want[(p, place)] = kind.Id;
                     placed += many;
                 }
-            await Until(() => wall.All(p => s.Client.Displays.TryGetValue(p, out var shown) && shown.Select((x, i) => x.Id == want[(p, i)]).All(x => x)), 20, "alles eingeräumt");
+            await Until(() => wall.All(p => s.Client.Displays.TryGetValue(p, out var shown) && shown.Take(Shelves.ShelfPlaces).Select((x, i) => x.Id == want[(p, i)]).All(x => x)), 20, "alles eingeräumt");
             await Seconds(3);
             // ein Netz je Inhalt und Licht: So viele verschiedene muss es geben, mehr nicht
             int expected = wall.Select(p => (string.Join(',', Enumerable.Range(0, Shelves.ShelfPlaces).Select(i => choose(p, i))), s.DisplayView.LightOf(p))).Distinct().Count();
@@ -186,8 +192,7 @@ public partial class Probe
         await Stock("volle Regale, jedes anders", (p, place) => (int)(Selfcraft.Core.Gen.Hashing.Unit(77, p.X, p.Y, place) * kinds.Length) % kinds.Length);
         await Stock("volle Regale, gleiche Reihen", (p, place) => (p.X - cx + 8 + place + (p.Y - y) * 3) % kinds.Length);
         // zum Vergleich noch einmal leer und noch einmal voll, jetzt mit fertig geladener Welt
-        foreach (var p in wall) for (int place = 0; place < Shelves.ShelfPlaces; place++) server.PutInContainerForTest(p, place, default);
-        await Until(() => wall.All(p => !s.Client.Displays.TryGetValue(p, out var shown) || shown.All(x => x.IsEmpty)), 20, "alles ausgeräumt");
+        await Clear();
         await Seconds(3);
         await MeasureFps("leere Regale zum Vergleich", 6, _ => { });
         await Stock("volle Regale, gleiche Reihen, zweite Messung", (p, place) => (p.X - cx + 8 + place + (p.Y - y) * 3) % kinds.Length);

@@ -533,11 +533,13 @@ public partial class GameSession : Node3D
         _entities.HandLights.Clear();
         if (_player.HandLightLevel() is > 0 and var held) _entities.HandLights.Add((_player.WorldPosition, held));
         _others.AddHandLights(_entities.HandLights);
+        AddBalloonFires(_entities.HandLights); // content/Travel.cs
         _entities.ShowMountLanterns(_player.WorldPosition); // Content/Riding
         _others.Daylight = _sky.Daylight;
         _workpieces.Daylight = _sky.Daylight;
         _anvils.Daylight = _sky.Daylight;
         _displays.Daylight = _sky.Daylight;
+        Games.Daylight = _sky.Daylight; // Paket Games
         _signs.Daylight = _sky.Daylight;
         _anvils.ShowAim(_player.Bare ? null : _player.StrikeAim);
         _solder.Aim = _player.SolderAim;
@@ -559,7 +561,7 @@ public partial class GameSession : Node3D
             _boardTimer = 0.5;
             UpdateBoard(); // GameSession.Board.cs
         }
-        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(Math.Max(_player.DrawProgress, _player.WoolProgress), _player.KilnProgress))));
+        _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(Math.Max(_player.DrawProgress, _player.WoolProgress), Math.Max(_player.KilnProgress, _player.BowlProgress)))));
 
         StepLookAt(delta);
         StepExtras(); // GameSession.Extras.cs
@@ -631,6 +633,8 @@ public partial class GameSession : Node3D
                 _steam.OnChunkUnloaded(u.Pos);
                 _stainless.OnChunkUnloaded(u.Pos);
                 Kilns.OnChunkUnloaded(u.Pos);
+                MusicThings.OnChunkUnloaded(u.Pos);
+                Games.OnChunkUnloaded(u.Pos);
                 _iceboxes.OnChunkUnloaded(u.Pos);
                 _machineTools.OnChunkUnloaded(u.Pos);
                 _house.OnChunkUnloaded(u.Pos);
@@ -650,6 +654,8 @@ public partial class GameSession : Node3D
                 _steam.Refresh(b.Pos);
                 _stainless.Refresh(b.Pos);
                 Kilns.Refresh(b.Pos);
+                MusicThings.Refresh(b.Pos);
+                Games.Refresh(b.Pos);
                 _iceboxes.Refresh(b.Pos);
                 _machineTools.Refresh(b.Pos);
                 _house.Refresh(b.Pos);
@@ -925,6 +931,7 @@ public partial class GameSession : Node3D
         {
             if (_player.AimedElevator is not null) item = Selfcraft.Core.Items.MeadowItems.ElevatorPlatform;
             else if (_player.AimedSpan is { } span) item = SpanLine(span).Item;
+            else if (_player.AimedBalloon is { } balloon) item = BalloonLine(balloon).Item;
             else if (_player.TargetCreature is { } cid && _client.Entities.TryGetValue(cid, out var e) && e.Kind != Selfcraft.Core.Entities.EntityKind.Item)
             {
                 if (e.Kind == Selfcraft.Core.Entities.EntityKind.Cart) item = ItemIds.Cart;
@@ -1086,6 +1093,12 @@ public partial class GameSession : Node3D
             {
                 var (spanItem, spanName, spanState) = SpanLine(span); // content/Spans.cs
                 _hud.SetLookAt(spanName, BlockMaterials.Icon(spanItem), state: spanState);
+                return;
+            }
+            if (_player.AimedBalloon is { } balloon)
+            {
+                var (balloonItem, balloonName, balloonState) = BalloonLine(balloon); // content/Travel.cs
+                _hud.SetLookAt(balloonName, BlockMaterials.Icon(balloonItem), state: balloonState);
                 return;
             }
             if (_player.AimedFitting() is var (fitting, fitState))

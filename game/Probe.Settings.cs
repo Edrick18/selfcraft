@@ -377,6 +377,7 @@ public partial class Probe
             [ComfortOptions.BeastVolume] = v => Now(Loud("Tiere", v)),
             [ComfortOptions.MachineVolume] = v => Now(Loud("Maschinen", v)),
             [ComfortOptions.WeaponVolume] = v => Now(Loud("Waffen", v)),
+            [ComfortOptions.InstrumentVolume] = v => Now(Loud("Instrumente", v)),
             [ComfortOptions.StepVolume] = v => Now(Loud("Schritte", v)),
             [ComfortOptions.SoundTexts] = async v =>
             {

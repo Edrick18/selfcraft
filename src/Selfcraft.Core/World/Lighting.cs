@@ -54,6 +54,12 @@ public sealed partial class LightRegion
     /// </summary>
     private Dictionary<int, int>? _open;
 
+    /// <summary>Gemeißelte Blöcke mit Wasser in den Hohlräumen: Index → Wasserstufe; null: keine. Sonst stünde um ein Wrack im Meer eine Wand aus Wasserflächen.</summary>
+    private Dictionary<int, byte>? _soaked;
+
+    /// <summary>Steht an dieser Stelle Wasser in einem gemeißelten Block? Mit <paramref name="brim"/> nur, wenn es so hoch steht wie in einem Wasserblock.</summary>
+    public bool Soaked(int i, bool brim) => _soaked is not null && _soaked.TryGetValue(i, out byte level) && (level == 0 || !brim);
+
     private const int PassShift = 24;
 
     /// <summary>Kennungen, die in <see cref="_open"/> stehen können: spart das Nachschlagen für alle übrigen.</summary>
@@ -235,6 +241,14 @@ public sealed partial class LightRegion
                 }
                 data.Slice(Chunk.Index(ax & M, y & M, z & M), bx - ax).CopyTo(Blocks.AsSpan(row));
             }
+
+            if (chunk?.Wet is { Count: > 0 } wet)
+                foreach (var (index, level) in wet)
+                {
+                    int x = cx * S + index % S, z = cz * S + index / S % S, y = cy * S + index / (S * S);
+                    if (x < ax || x >= bx || y < ay || y >= by || z < az || z >= bz) continue;
+                    (_soaked ??= new Dictionary<int, byte>())[Index(x - X0, y - Y0, z - Z0)] = level;
+                }
 
             // Teil 3: gemeißelte Blöcke mit offenen Seiten
             if (chunk?.Shapes is { Count: > 0 } shapes)

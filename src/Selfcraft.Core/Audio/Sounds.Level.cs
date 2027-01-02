@@ -77,6 +77,11 @@ public static partial class Sounds
         (-29, [ChurnStroke, SeedRun]),
         (-27, [ReaperCut, WinchRattle]),
         (-29, [LoopThresher]),
+        (-24, [ToneOcarina, ToneRecorder, ToneLute, ToneHarp, ToneFrameDrum, HandBell]), // Paket Music
+        (-22, [TonePiano]),
+        (-21, [ToneBassDrum]),
+        (-15, [TowerBell]),
+        (-38, [LoopRecord]),
         (-27, [ElevatorStop]),
         (-28, [ToiletFlush, ClockChime]),
         (-34, [LoopTap, LoopShower]),
@@ -145,6 +150,9 @@ public static partial class Sounds
         (-32, [SpanCreak, HookWhirl]),
         (-28, [LoopTrolley]),
         (-31, [LoopCableway]),
+        (-28, [LoopBurner]), // Ballon, Ski, Schlittschuhe
+        (-32, [LoopVent]),
+        (-31, [LoopSkis, LoopSkates]),
         (-16, [FireworkBang]), // Feuerwerk
         (-24, [FireworkCrackle]),
         (-25, [RocketLaunch]),
@@ -265,6 +273,9 @@ public static partial class Sounds
         Sound.CallWolf or Sound.CallBear or Sound.CallMud or Sound.CallCrawler or Sound.CallSpitter or Sound.CallScurrier or Sound.CallHulk or Sound.CallWhale
             or Sound.WhaleBlow or Sound.HyenaLaugh or Sound.WapitiBugle or >= Sound.BlackBearGrunt and <= Sound.SunBearHum or >= Sound.CallBogmaw and <= Sound.CallUrnback => 8, // Gefahr hört man, ehe sie da ist
         Sound.DogBark => 9, // er meldet, was man noch nicht sieht
+        Sound.TowerBell => 28, // trägt über das ganze Dorf
+        Sound.TonePiano or Sound.ToneBassDrum => 7,
+        Sound.ToneOcarina or Sound.ToneRecorder or Sound.ToneFrameDrum or Sound.ToneLute or Sound.ToneHarp or Sound.HandBell => 5,
         Sound.AnvilHit or Sound.HammerStrike or Sound.SteamStrike or Sound.IceCrack => 7,
         Sound.WolfGrowl or Sound.DogGrowl or Sound.BearGrowl or >= Sound.BlackBearHuff and <= Sound.SunBearRoar => 6, // auf 15 Blöcke knapp unter den eigenen Schritten: so weit weg fängt eine Verfolgung an
         _ => 4,

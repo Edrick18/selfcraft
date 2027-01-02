@@ -66,6 +66,7 @@ public static class OverlayItems
     /// <summary>Die Muster, die man mit diesem Gegenstand anbringen kann; leer, wenn er dafür nicht taugt. Der Meißel hat die Reliefs.</summary>
     public static IReadOnlyList<OverlayLook> LooksOf(ushort item)
     {
+        if (Content.HearthIds.IsStaves(item)) return Content.Parquet.Looks;
         if (PigmentHue(item) > 0) return Offered.GetOrAdd(-1, _ => [.. Overlays.Looks.Where(l => Overlays.IsDrawn(l.Group))]);
         if (ItemRegistry.Tool(item)?.Kind == ToolKind.Chisel) return Offered.GetOrAdd(-2, _ => [.. Overlays.Looks.Where(l => l.Group == OverlayGroup.Relief)]);
         return !Is(item) && item != Content.HandIds.LeatherCover && !Content.GardenIds.IsRoadPaint(item) ? []
@@ -88,10 +89,13 @@ public static class OverlayItems
 
     /// <summary>Farbton der Auflage, die dieser Gegenstand mit diesem Muster hinterlässt.</summary>
     public static int HueFor(ushort item, OverlayLook look) =>
-        Overlays.IsDrawn(look.Group) ? PigmentHue(item) : look.Group == OverlayGroup.Plaster ? Overlays.PlasterHue((Dye)(item - Plaster0)) : look.Group == OverlayGroup.Road ? item == Content.GardenIds.YellowRoadPaint ? Overlays.PlasterHue(Dye.Yellow) : Overlays.Chalk : look.Key == "pebbles_wet" ? Overlays.Damp : Overlays.NoHue;
+        look.Group == OverlayGroup.Parquet ? item - Content.HearthIds.Staves : Overlays.IsDrawn(look.Group) ? PigmentHue(item) : look.Group == OverlayGroup.Plaster ? Overlays.PlasterHue((Dye)(item - Plaster0)) : look.Group == OverlayGroup.Road ? item == Content.GardenIds.YellowRoadPaint ? Overlays.PlasterHue(Dye.Yellow) : Overlays.Chalk : look.Key == "pebbles_wet" ? Overlays.Damp : Overlays.NoHue;
 
     /// <summary>Wie viele Stück das Anbringen kostet; Malfarbe nur manchmal eines (<see cref="PigmentUse"/>), Stempel und Meißel keines.</summary>
-    public static int Cost(OverlayLook look) => Overlays.IsDrawn(look.Group) || look.Group is OverlayGroup.Tracks or OverlayGroup.Relief ? 0 : look.Cells;
+    public static int Cost(OverlayLook look) => Overlays.IsDrawn(look.Group) || look.Group is OverlayGroup.Tracks or OverlayGroup.Relief ? 0 : look.Group == OverlayGroup.Parquet ? StavesPerSide : look.Cells;
+
+    /// <summary>So viele Parkettstäbe deckt eine Blockseite; ebenso viele bekommt man zurück.</summary>
+    public const int StavesPerSide = 2;
 
     // ---------------- Abwischen und abkratzen ----------------
 
@@ -107,6 +111,7 @@ public static class OverlayItems
     public static ushort Scraped(ushort entry)
     {
         var look = Overlays.LookOf(entry);
+        if (look.Group == OverlayGroup.Parquet) return (ushort)(Content.HearthIds.Staves + Overlays.HueOf(entry));
         return look.Group is OverlayGroup.Growth or OverlayGroup.Paper or OverlayGroup.Leather ? ItemFor(look) : (ushort)0;
     }
 

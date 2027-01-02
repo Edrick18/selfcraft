@@ -89,6 +89,14 @@ public partial class SoundPlayer : Node3D
     /// <summary>Ein Klang aus der Welt kommt gerade an, und woher (null: von überall); nicht, was man selbst tut (<see cref="Core.Client.SoundCaptions"/>).</summary>
     public event Action<Sound, Vec3d?>? Heard;
 
+    /// <summary>Ein Klang mit eigener Stimme (Instrument, Schallplatte) beginnt hier.</summary>
+    public void Announce(Sound sound, Vec3d at)
+    {
+        Heard?.Invoke(sound, at);
+        Played[sound] = PlayedCount(sound) + 1;
+        PlayedAt[sound] = at;
+    }
+
     /// <summary>Für den Probelauf: was zuletzt einmal abgespielt wurde.</summary>
     public Clip? Latest { get; private set; }
 
@@ -113,9 +121,9 @@ public partial class SoundPlayer : Node3D
     /// Eine Stimme mit Ort. Lauter als nahe am Klang wird es nicht, dahinter halbiert es sich mit jeder Verdopplung (<see cref="Sounds.Carry"/>).
     /// Den Höhenverlust stellt <see cref="Loud"/>.
     /// </summary>
-    private static AudioStreamPlayer3D Placed() => new() { AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance, AttenuationFilterDb = 0, VolumeDb = -80, AreaMask = 0 }; // ohne Maske fragt Godot je Stimme und Takt die Physik nach Hallräumen
+    internal static AudioStreamPlayer3D Placed() => new() { AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance, AttenuationFilterDb = 0, VolumeDb = -80, AreaMask = 0 }; // ohne Maske fragt Godot je Stimme und Takt die Physik nach Hallräumen
 
-    private static void Tune(AudioStreamPlayer3D voice, Sound sound)
+    internal static void Tune(AudioStreamPlayer3D voice, Sound sound)
     {
         voice.Bus = AudioBuses.Of(sound, placed: true);
         voice.UnitSize = Sounds.Near(sound);
@@ -127,7 +135,7 @@ public partial class SoundPlayer : Node3D
     /// rechnet Godot aus seiner eigenen Lautstärke; der Wert wird so gewählt, dass <see cref="Acoustics.Dampen"/> herauskommt.
     /// <paramref name="dull"/>: so viele dB fehlen den Höhen über 3 kHz schon an der Quelle.
     /// </summary>
-    private static void Loud(AudioStreamPlayer3D voice, Sound sound, Clip clip, float gain, double walls, double blocks, float dull = 0)
+    internal static void Loud(AudioStreamPlayer3D voice, Sound sound, Clip clip, float gain, double walls, double blocks, float dull = 0)
     {
         var (db, highs, hz) = Acoustics.Dampen(walls, blocks, Sounds.Near(sound));
         if (dull > 0) (highs, hz) = (highs - dull, Math.Min(hz, 3000));

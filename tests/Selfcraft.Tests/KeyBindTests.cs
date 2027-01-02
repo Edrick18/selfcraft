@@ -273,8 +273,9 @@ public static class KeyBindTests
         {
             string file = Path.GetRelativePath(root, path).Replace('\\', '/');
             if (file == "game/KeyMap.cs" || Path.GetFileName(path).StartsWith("Probe", StringComparison.Ordinal)) continue;
+            if (file == "game/ui/NoteBar.cs") continue; // Klaviatur: Die Tasten liegen wie die eines Klaviers, nur solange jemand spielt
             bool window = file.StartsWith("game/ui/", StringComparison.Ordinal)
-                || file is "game/content/Writing.Finder.cs" or "game/content/Writing.StudioWindows.cs"; // Sucher und Druckwerkstatt: Fenster ihres Pakets
+                || file is "game/content/Writing.Finder.cs" or "game/content/Writing.StudioWindows.cs" or "game/content/Hearth.Mosaic.cs" or "game/content/Games.Window.cs"; // Sucher, Druckwerkstatt, Mosaik und Spielbrett: Fenster ihres Pakets
             foreach (var (line, number) in File.ReadLines(path).Select((l, i) => (l, i + 1)))
             {
                 string rest = Regex.Replace(line, @"(\.PhysicalKeycode == |PhysicalKeycode: )?\bKey\.Escape\b", "");

@@ -348,6 +348,8 @@ Angoraziege
 	Angora goat
 Annahmetruhe
 	Input chest
+Anschluss für Flüssigkeiten
+	Liquid connection
 Anthrazit (im Gestein)
 	Anthracite (in rock)
 April
@@ -875,6 +877,8 @@ Bücherregal mit vier Fächern aus {0}
 	{0} bookshelf with four compartments
 Bücherstapel
 	Stack of books
+Büchse
+	Canister
 # {0} b.Name
 Bündel {0}
 	Bundle of {0}
@@ -1082,8 +1086,6 @@ Drahtzieherei
 	Wire-drawing bench
 Drehbank
 	Lathe
-drehen
-	turn
 Drehstuhl
 	Swivel chair
 Drei Trockengras über drei Erde geben 4. Für Ställe und Hütten
@@ -1177,20 +1179,36 @@ Eichenstamm
 	Oak log
 Eichenstamm (gesetzt)
 	Oak log (placed)
+Ein bauchiges Handelsschiff mit Achterkastell. Man geht durch die aufgerissene Bordwand in den Laderaum und über die Treppe hinauf in die Kajüte.
+	A round-bellied merchant ship with a sterncastle. You walk through the torn side into the hold and up the stairs into the cabin.
+Ein eiserner Dampfer aus genieteten Platten: Kesselraum, Laderaum, Brücke und ein umgestürzter Schornstein.
+	An iron steamer of riveted plates: boiler room, hold, bridge and a toppled funnel.
 Ein Erdhügel mit steinernem Eingang: durch den Gang erreicht man eine Kammer mit Grabbeigaben in mehreren Truhen.
 	An earth mound with a stone entrance: the passage leads to a chamber with grave goods in several chests.
+Ein gestufter Bau mit Freitreppe und Säulenhof, in Wüste und Savanne. Oben steht ein Schrein; an der Seite führt ein verschütteter Gang in eine Kammer.
+	A stepped building with a grand staircase and a columned court, in desert and savanna. A shrine stands on top; at the side a buried passage leads to a chamber.
 Ein Grabhügel mit Ring aus Menhiren: ein niedriger Gang aus Granit führt in die Kammer, in der die Toten und ihre Beigaben liegen.
 	A burial mound with a ring of standing stones: a low granite passage leads into the chamber where the dead and their grave goods lie.
 Ein großer Drückerfisch, der Muscheln und Seeigel knackt.
 	A large triggerfish that cracks shellfish and sea urchins.
+Ein großes Segelschiff mit drei Masten, hohem Heck und breitem Laderaum. In der Kapitänskajüte steht die bessere Kiste.
+	A large sailing ship with three masts, a high stern and a wide hold. The better chest stands in the captain's cabin.
 Ein Kalksteinfelsen mit Feuersteinadern, die man mit der Hand abbauen kann, und viel Abschlag am Boden; in der Felshöhle liegt eine Truhe mit Steinwerkzeug.
 	A limestone rock with flint veins that you can mine by hand, and lots of flakes on the ground; in the rock shelter there is a chest with stone tools.
+Ein kleines offenes Boot mit Ruderbänken, zerschlagen am Ufer oder auf dem Grund. Unter der Heckbank liegt manchmal noch etwas.
+	A small open boat with rowing benches, smashed on the shore or on the bottom. Sometimes there is still something under the stern bench.
 Ein kleines, gleichmäßiges Viereck mit einem hellen Licht darin, mitten in der Milchstraße.
 	A small, even square with a bright light inside, in the middle of the Milky Way.
 Ein Kreis aufrechter Steine um einen Dolmen mit Altarstein; unter dem Deckstein steht eine reiche Truhe mit Opfergaben.
 	A circle of upright stones around a dolmen with an altar stone; under the capstone stands a rich chest with offerings.
+Ein Kreis aus Monolithen in einer Senke und dahinter eine Halle unter einem Hügel, in Tundra und Firn. Hinter dem Steinschlag liegt noch eine Kammer.
+	A ring of monoliths in a hollow with a hall under a mound behind it, in tundra and firn. Behind the rockfall there is another chamber.
 Ein kräftiger Fisch mit breitem Kopf, der fast alles frisst.
 	A sturdy, broad-headed fish that eats almost anything.
+Ein Lastensegler aus der Bronzezeit. In seinem Bauch liegen noch die Krüge der letzten Ladung.
+	A cargo sailer from the Bronze Age. The jars of its last load still lie in its belly.
+Ein Mosaik bricht ab
+	A mosaic is cut short
 Ein riesiger Raubfisch der heißesten Gewässer, hinten rot gesäumt.
 	A giant predator of the hottest waters, edged red toward the tail.
 Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die morsche Nabe sitzt noch oben; die alte Welle reicht durch drei Böden hinab bis zum zersprungenen Mahlstein im Erdgeschoss.
@@ -1317,6 +1335,8 @@ Elektrumlaterne
 	Electrum lantern
 Elritze
 	Minnow
+Empfangsstation
+	Receiving station
 Ente
 	Duck
 Epochen
@@ -1340,6 +1360,8 @@ erdorange
 	earthy orange
 erdorangen Fliesen
 	Earthy orange tile
+Ergebnistafel
+	Scoreboard
 Ergiebig
 	Bountiful
 ergiebig
@@ -1582,6 +1604,8 @@ Forellenbarsch
 	Largemouth bass
 Formenständer
 	Mold rack
+Fossilien
+	Fossils
 Frauenhaarfarn
 	Maidenhair fern
 # {0} of
@@ -2445,6 +2469,8 @@ Kabeljau
 # {0} Level, {1} X, {2} Z
 Kachel {0}/{1}/{2}
 	Tile {0}/{1}/{2}
+Kachelofen
+	Tile Stove
 # {0} animal, {1} NutritionName(nutrition)
 Kadaver ({0}, {1})
 	Carcass ({0}, {1})
@@ -2788,6 +2814,8 @@ Kräftiger Frischling
 	Sturdy piglet
 Kugelkaktus
 	Barrel cactus
+Kugelkasten
+	Ball Rack
 Kuh
 	Cow
 Kupferamboss
@@ -3506,6 +3534,8 @@ Planken
 	Planks
 Platine
 	Circuit board
+Plattenspieler
+	Record player
 Pochwerk
 	Stamp mill
 Polarfuchs
@@ -4374,6 +4404,8 @@ Seitenscheitel
 	Side part
 Seladon
 	Celadon
+Sendestation
+	Sending station
 September
 	=
 Shiitake
@@ -4453,6 +4485,8 @@ Sperrfläche
 	Hatched area
 Spiegellampe
 	Mirror lamp
+Spielbrett
+	Game Board
 Spielfeld
 	Game board
 Spieltage
@@ -4563,6 +4597,8 @@ Steinerne Statue
 	Stone statue
 Steingeiß
 	Alpine ibex doe
+Steinhalle
+	Stone hall
 steinig
 	stony
 Steiniger Sand
@@ -4690,6 +4726,8 @@ Stromschalter (an)
 	Power switch (on)
 strubbelig
 	tousled
+Stufentempel
+	Step temple
 Stuhl
 	Chair
 Stählerner Fackelhalter
@@ -4726,6 +4764,8 @@ Supraleiterkabel
 	Superconducting cable
 Sägewerk
 	Sawmill
+Säulen, umgestürzte Trommeln und ein Giebel, in gemäßigtem Land und auf der Heide. Unter dem Heiligtum liegt eine Krypta, ihre Treppe ist voll Schutt.
+	Columns, toppled drums and a gable, in temperate country and on the heath. Under the sanctuary lies a crypt, its stairs full of rubble.
 Säulenfuß
 	column base
 Säulengang
@@ -4738,6 +4778,8 @@ Säulenkopf
 	column capital
 Säulenschaft
 	column shaft
+Säulentempel
+	Columned temple
 Südandenhirsch
 	Guemal
 Südandenhirschkuh
@@ -5419,6 +5461,16 @@ Wolfs-Galionsfigur aus {0}
 	{0} wolf figurehead
 Wollgras
 	Cotton grass
+Wrack einer Galeone
+	Wreck of a galleon
+Wrack einer Kogge
+	Wreck of a cog
+Wrack eines Fischerboots
+	Wreck of a fishing boat
+Wrack eines Frachtdampfers
+	Wreck of a cargo steamer
+Wrack eines Küstenseglers
+	Wreck of a coaster
 Wrackbarsch
 	Wreckfish
 Wrackteile
@@ -5534,6 +5586,8 @@ Ziegelschutt
 	Brick rubble
 Ziegelverband mit liegenden Ziegeln: aus vier Ziegelmauern derselben Farbe, oder aus zwei nebeneinandergelegten Kopf- oder Grenadierschichten
 	Brickwork with lying bricks: from four brick walls of the same color, or from two header or soldier courses laid side by side
+Zielscheibe
+	Target
 Zierat: Gelehrtenkram
 	Decor: scholar's things
 Zierat: Gerippe und Knochen
@@ -5590,6 +5644,8 @@ Zu nass zum Trocknen{0}
 	Too wet for drying{0}
 zu trocken
 	too dry
+Zu viele Mosaike
+	Too many mosaics
 zu warm
 	too warm
 Zu wenig Wasser

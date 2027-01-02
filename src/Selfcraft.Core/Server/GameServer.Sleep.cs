@@ -83,10 +83,13 @@ public sealed partial class GameServer
 
     private void SleepHint(PlayerSession s, string text) => s.Conn.Send(new ChatMsg(ChatKind.Reply, text));
 
-    /// <summary>Rechtsklick auf einen Schlafplatz: hinlegen, wenn es geht, sonst sagen, warum nicht.</summary>
-    private bool UseBedroll(PlayerSession s, BlockPos pos, ushort id)
+    /// <summary>
+    /// Rechtsklick auf einen Schlafplatz: hinlegen, wenn es geht, sonst sagen, warum nicht. Was nicht nur zum Schlafen da ist (Ofenbank), bringt mit, was es bietet
+    /// (<paramref name="own"/>) und wohin der Kopf zeigt (<paramref name="way"/>).
+    /// </summary>
+    private bool UseBedroll(PlayerSession s, BlockPos pos, ushort id, SleepSpot? own = null, int way = -1)
     {
-        if (Sleeping.Of(id) is not { } spot) return false;
+        if ((own ?? Sleeping.Of(id)) is not { } spot) return false;
         if (spot.Storage > 0 && Sleeping.IsFoot(id)) return false; // die Truhe am Fußende des Truhenbetts
         if (s.SleepPos is not null) return true;
         Tire(s);
@@ -105,7 +108,7 @@ public sealed partial class GameServer
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { SleepHint(s, "Mit leerem Magen kommst du nicht zur Ruhe."); return true; }
         if (!WarmBed(id) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin) { SleepHint(s, "Dir ist zu kalt zum Einschlafen."); return true; }
 
-        int facing = Sleeping.Facing(id);
+        int facing = way >= 0 ? way : Sleeping.Facing(id);
         QuitSeat(s);
         s.SleepPos = pos;
         s.SleepSpot = spot;
@@ -187,14 +190,14 @@ public sealed partial class GameServer
     private void WakeSleepersAt(BlockPos pos)
     {
         foreach (var p in _players.Values.ToList())
-            if (p.SleepPos == pos && Sleeping.Of(_world.GetBlock(pos)) is null) WakePlayer(p, "Dein Schlafplatz ist weg.");
+            if (p.SleepPos == pos && Sleeping.Here(_world.GetBlock(pos)) is null) WakePlayer(p, "Dein Schlafplatz ist weg.");
     }
 
     /// <summary>Einmal je Takt für jeden Schlafenden: was ihn weckt.</summary>
     private void CheckSleeper(PlayerSession s)
     {
         if (s.SleepPos is not { } pos) return;
-        if (Sleeping.Of(_world.GetBlock(pos)) is null) { WakePlayer(s, "Dein Schlafplatz ist weg."); return; }
+        if (Sleeping.Here(_world.GetBlock(pos)) is null) { WakePlayer(s, "Dein Schlafplatz ist weg."); return; }
         if (s.Tiredness <= 0) { WakePlayer(s, null, rested: true); return; }
         if (s.Vitals.Satiety < Sleeping.WakeHungry) { WakePlayer(s, "Dein Magen knurrt, du wachst hungrig auf."); return; }
         if (!WarmBed(_world.GetBlock(pos)) && s.Vitals.BodyTemperature < Vitals.FreezingBodyTemperature + Sleeping.WakeColdMargin / 2) { WakePlayer(s, "Du frierst und wachst auf."); return; }

@@ -6,8 +6,8 @@ namespace Selfcraft.Core.World;
 
 public static partial class BlockIds
 {
-    /// <summary>Gruppe Metall (<see cref="Metalwork"/>): 61500–61999.</summary>
-    public const ushort MetalworkFrom = 61500, MetalworkTo = 62000;
+    /// <summary>Gruppe Metall (<see cref="Metalwork"/>): 61500–61507; dahinter liegt das Paket Pipeline.</summary>
+    public const ushort MetalworkFrom = 61500, MetalworkTo = 61508;
 
     /// <summary>Kleiner und großer Blasebalg, je vier Richtungen (<see cref="Facings"/>: wohin die Düse zeigt). Der einfache steht bei den alten Blöcken (<see cref="Bellows"/>).</summary>
     public const ushort SmallBellows = MetalworkFrom, LargeBellows = MetalworkFrom + 4;

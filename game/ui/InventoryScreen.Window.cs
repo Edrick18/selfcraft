@@ -130,6 +130,8 @@ public partial class InventoryScreen
         ContainerKind.SolarPanel => BlockIds.SolarPanel,
         ContainerKind.Gantry => BlockIds.FieldGantry,
         ContainerKind.Climate => BlockIds.ClimateUnit,
+        Core.Content.PipeIds.SenderBox => Core.Content.PipeIds.Sender, // Paket Pipeline
+        Core.Content.PipeIds.ReceiverBox => Core.Content.PipeIds.Receiver,
         _ => 0, // Dynamo und Dampfgenerator teilen sich ein Fenster: RefreshHeader fragt den Block
     };
 }

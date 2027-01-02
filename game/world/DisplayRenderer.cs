@@ -258,7 +258,7 @@ public partial class DisplayRenderer : Node3D
         s.Node.Position = _renderer.ToLocal(pos);
         bool heap = ground && !GroundPiles.IsLeaning(block) && GroundPiles.IsHeap(items) && System.Linq.Enumerable.Count(items, i => !i.IsEmpty) == 1;
         var same = (items[0].Id, items[0].Count, Selfcraft.Core.Items.Hardening.Look(items[0]), light); // glühende Barren sehen anders aus
-        var alike = heap ? null : LarderKey(block, items, light); // Eingemachtes: gleiche Regale und Ablagen teilen sich ein Netz (content/Preserves.cs)
+        var alike = heap ? null : LarderKey(block, items, _client.ShelfSpots.GetValueOrDefault(pos), light); // Eingemachtes: gleiche Regale und Ablagen teilen sich ein Netz (content/Preserves.cs)
         if (alike is not null && _larder.TryGetValue(alike, out var stocked))
         {
             s.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -275,7 +275,7 @@ public partial class DisplayRenderer : Node3D
         bool outside = Larder.IsDryRack(block); // steht in der Sonne: Was daran hängt, wirft Schatten wie das Gestell
         s.Node.CastShadow = outside || Hives.Is(block) ? // ebenso der Bienenstock, dessen Holz hier gezeichnet wird
             GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
-        if (shelved) Models.EmitShelved(m, block, items, light.Sky / 15f, light.Block / 15f, _client.Guns);
+        if (shelved) Models.EmitShelved(m, block, items, light.Sky / 15f, light.Block / 15f, _client.Guns, _client.ShelfSpots.GetValueOrDefault(pos));
         else if (outside) Models.EmitDrying(m, block, items, light.Sky / 15f, light.Block / 15f, wind);
         else Models.Emit(m, parts, 0, 0, 0, light.Sky / 15f, light.Block / 15f);
         if (goods > 0) Models.EmitGoods(m, items, light.Sky / 15f, light.Block / 15f, _client.Guns, block);

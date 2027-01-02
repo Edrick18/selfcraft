@@ -38,7 +38,7 @@ public static class LateTests
         if (Workpieces.KindFor(id) != WorkKind.None) return "Werkstück";
         if (TraderLists.All.Any(t => t.Buying.Any(w => w.Item == id))) return "Handel";
         if (ItemCatalog.OtherUses(id).Length > 0) return "eigene Regel";
-        if (Barrels.IsLiquid(id) || Barrels.IsBucket(id) || Stowage.IsJug(id) || WaterCans.Is(id)) return "Flüssigkeit";
+        if (Barrels.IsLiquid(id) || Barrels.IsBucket(id) || Stowage.IsJug(id) || Scoops.Liters(id) > 0 || WaterCans.Is(id)) return "Flüssigkeit";
         if (OverlayItems.LooksOf(id).Count > 0) return "Auflage";
         if (id == ForageIds.WaxedRawCheese) return "reift";
         // Teile für Schusswaffen, Magazine, Bücher, Schlösser …: Die Regel steht in einem Artikel, der das Ding führt oder beim Namen nennt

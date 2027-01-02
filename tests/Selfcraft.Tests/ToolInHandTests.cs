@@ -12,7 +12,7 @@ public static class ToolInHandTests
     /// Nutzt sich ab wie ein Werkzeug, hat aber keinen Stiel mit Kopf, sondern einen eigenen Körper bei den Dingen seiner Gruppe: Angelruten
     /// (stehen schräg in der Hand und wechseln beim Werfen ihre Lage), die Bohrköpfe des Handbohrers, der Hakenpflug, Rauchgerät und Wachstuch der Imker, die Stricknadeln, der Dosenöffner.
     /// </summary>
-    internal static bool HasOwnBody(ItemDef item) => Angling.RodOf(item.Id) is not null || Prospecting.BitOf(item.Id) is not null || Core.Content.DyeingIds.IsSoap(item.Id) || item.Id is ItemIds.Plow or FieldItems.Drill or FieldItems.Reaper or ItemIds.Smoker or ItemIds.WaxCloth or Core.Content.Wool.WoolIds.Needles or Core.Content.PreserveIds.Opener;
+    internal static bool HasOwnBody(ItemDef item) => Angling.RodOf(item.Id) is not null || Prospecting.BitOf(item.Id) is not null || Core.Content.DyeingIds.IsSoap(item.Id) || item.Id is Core.Content.RelicIds.Brush or ItemIds.Plow or FieldItems.Drill or FieldItems.Reaper or ItemIds.Smoker or ItemIds.WaxCloth or Core.Content.Wool.WoolIds.Needles or Core.Content.PreserveIds.Opener;
 
     [Test]
     public static void ToolsHaveHandleAndHead()

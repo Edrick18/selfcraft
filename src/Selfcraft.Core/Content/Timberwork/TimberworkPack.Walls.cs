@@ -79,6 +79,7 @@ public sealed record OverlayMsg(BlockPos Pos, ushort[]? Sides) : ContentMsg
         w.Write(used);
         for (int f = 0; Sides is not null && f < Overlays.Faces; f++)
             if (Sides[f] != 0) w.Write(Sides[f]);
+        for (int i = Overlays.Faces; i < (Sides?.Length ?? 0); i++) w.Write(Sides![i]); // die Steine der Mosaike (Content/Hearth/Mosaics.cs)
     }
 
     public static OverlayMsg Read(BinaryReader r)
@@ -92,6 +93,12 @@ public sealed record OverlayMsg(BlockPos Pos, ushort[]? Sides) : ContentMsg
             if ((used >> f & 1) == 0) continue;
             six[f] = r.ReadUInt16();
             if (!Overlays.IsEntry(six[f])) throw new InvalidDataException($"Auflage {six[f]} gibt es nicht");
+        }
+        if (Mosaics.LengthOf(six) is var length && length > six.Length)
+        {
+            Array.Resize(ref six, length);
+            for (int i = Overlays.Faces; i < length; i++) six[i] = r.ReadUInt16();
+            if (!Mosaics.Sound(six)) throw new InvalidDataException("Dieses Mosaik gibt es nicht");
         }
         return new OverlayMsg(pos, six);
     }

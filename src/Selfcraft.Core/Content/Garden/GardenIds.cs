@@ -4,12 +4,12 @@ using Selfcraft.Core.World;
 namespace Selfcraft.Core.Content;
 
 /// <summary>
-/// Kennungen des Pakets Garden (docs/BEREICHE.md: Blöcke 59000–60999, Gegenstände 28200–28399, Rezepte 49000–49999, Behälter 205–210) und die Fragen an sie.
+/// Kennungen des Pakets Garden (docs/BEREICHE.md: Blöcke 59000–60699, Gegenstände 28200–28399, Rezepte 49000–49999, Behälter 205–210) und die Fragen an sie.
 /// Sie stecken in Spielständen: nie umnummerieren.
 /// </summary>
 public static class GardenIds
 {
-    public const ushort First = 59000, End = 61000, FirstItem = 28200, EndItem = 28400;
+    public const ushort First = 59000, End = 60700, FirstItem = 28200, EndItem = 28400;
     public const int FirstRecipe = 49000, Recipes = 1000, FirstProbe = 9700;
 
     // ---------------- Baustoffe ----------------
@@ -114,7 +114,7 @@ public static class GardenIds
 
     public static bool Is(ushort id) => id is >= First and < End;
 
-    public static bool IsItem(ushort id) => id is >= FirstItem and < EndItem;
+    public static bool IsItem(ushort id) => id is >= FirstItem and < MusicIds.FirstItem; // dahinter stehen die Gegenstände des Pakets Music
 
     public static bool IsSmooth(ushort id) => id is >= Smooth and < Smooth + Hues;
     public static bool IsBoarded(ushort id) => id is >= Boarded and < Boarded + Hues;

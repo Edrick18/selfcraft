@@ -91,6 +91,8 @@ public sealed partial class GameServer
         _entities.TickItems(Dt, _world, double.PositiveInfinity, ages: false);
         TickContainers();
         TickStorage();
+        TickTaps(); // Content/Pipeline
+        TickPost();
         TickMechanics();
         TickControls();
         TickGantries();

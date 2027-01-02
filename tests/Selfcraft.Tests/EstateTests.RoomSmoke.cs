@@ -66,7 +66,8 @@ public static partial class EstateTests
                 continue;
             }
             if (Selfcraft.Core.Content.Modes.ModeBlocks.IsGeothermalHeat(id)) continue; // Lava und heiße Quellen heizen ohne Rauch
-            Assert.True(RoomSmoke.IsSmoky(id) == !(Stoves.Of(id) is { HasFire: false } || Selfcraft.Core.Content.VariantIds.IsFanHeater(id)), $"{BlockRegistry.Get(id).Name} ({id}) heizt: raucht es?");
+            bool warmTile = Selfcraft.Core.Content.HearthIds.IsMass(id) && !Selfcraft.Core.Content.HearthIds.IsFirebox(id); // Ofenbank und Aufsatz geben nur Wärme ab, es raucht der Feuerraum
+            Assert.True(RoomSmoke.IsSmoky(id) == !(Stoves.Of(id) is { HasFire: false } || Selfcraft.Core.Content.VariantIds.IsFanHeater(id) || warmTile), $"{BlockRegistry.Get(id).Name} ({id}) heizt: raucht es?");
         }
     }
 

@@ -43,8 +43,6 @@ breit
 # {0} MachineTools.Demand(MachineTools.Block(t.Tool))
 {0} Kraft an der Welle
 	{0} shaft power
-Maschine
-	Machine
 zwei Blöcke
 	Two blocks
 Genau arbeiten

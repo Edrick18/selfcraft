@@ -138,6 +138,9 @@ public static class FireRules
             Content.HouseIds.RawCeramic => Content.HouseIds.Ceramic, // Paket House
             _ when Content.EpochPack.Fired(id) is var pot and not 0 => pot, // Paket Epochs: Graphittiegel
             _ when Content.KilnIds.Fired(id) is var thrown and not 0 => thrown, // Paket Kiln: Ware von der Töpferscheibe
+            Content.HearthIds.RawTile => Content.HearthIds.Tile, // Paket Hearth: Ofenkachel
+            Content.MusicIds.RawOcarina => Content.MusicIds.Ocarina,
+            Content.MusicIds.RawBellMold => Content.MusicIds.BellMold,
         _ => Stowage.Fired(id), // Paket Chests
         };
     }
@@ -206,6 +209,7 @@ public static class FireRules
         ItemIds.RawBrick or ItemIds.RawFireBrick or Content.OreIds.RawRedBrick => 12,
         >= Content.OreIds.RawRefractory0 and <= Content.OreIds.RawRefractory0 + 2 => 12,
         Content.HouseIds.RawCeramic => 12, // Paket House
+        Content.HearthIds.RawTile => Content.HearthPack.TilesPerPit, // Paket Hearth
         ItemIds.RawRoofTile or Content.DecoRoofIds.RawRed or Content.DecoRoofIds.RawFire => RoofingItems.TilesPerPit,
         Content.GlazeIds.RawTileBlue or Content.GlazeIds.RawTileRed or Content.GlazeIds.RawTileFire => Content.GlazeIds.TilesPerPit,
         _ => 0,

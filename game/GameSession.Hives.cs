@@ -33,6 +33,7 @@ public partial class GameSession
         AddChild(Elevators = new ElevatorRenderer(_client, _renderer));
         _ambient.Sources.Add(() => Elevators.Running);
         ConnectSpans(); // content/Spans.cs
+        ConnectTravel(); // content/Travel.cs
         Churns.Struck += pos => _audio.Play(Selfcraft.Core.Audio.Sound.ChurnStroke, pos.Center);
         _ambient.Sources.Add(() => _hives.Humming);
         _ambient.Sources.Add(() => _entities.BeeHum); // Bienenvolk aus der Bienengranate (Content/Thrown)

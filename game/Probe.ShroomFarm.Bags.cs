@@ -44,6 +44,7 @@ public partial class Probe
         int Slot(ushort id) => Array.FindIndex(s.Client.Inventory.Snapshot(), x => x.Id == id);
         async Task Take(ushort id)
         {
+            if (Slot(id) >= Inventory.HotbarSize) s.Client.ClickSlot(SlotArea.Inventory, Slot(id), 2); // Umschalt-Klick legt zuerst in die Taschen
             await Until(() => Slot(id) is >= 0 and < Inventory.HotbarSize, 4, $"{ItemRegistry.Get(id).Name} in der Schnellleiste");
             s.Client.SelectSlot(Slot(id));
             await Seconds(0.4);

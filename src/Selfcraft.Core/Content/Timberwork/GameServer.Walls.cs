@@ -45,7 +45,7 @@ public sealed partial class GameServer
             return;
         }
         foreach (var (pos, entry) in cells) SetOverlay(pos, m.Face, entry);
-        EmitSound(relief ? Sound.Chisel : look.Group is OverlayGroup.Growth ? Sound.StepLeaves : look.Group is OverlayGroup.Plaster ? Sound.ClayPat : look.Group == OverlayGroup.Tracks ? Sound.StepDirt : Sound.SaltScrape,
+        EmitSound(relief ? Sound.Chisel : look.Group is OverlayGroup.Growth ? Sound.StepLeaves : look.Group is OverlayGroup.Plaster ? Sound.ClayPat : look.Group == OverlayGroup.Tracks ? Sound.StepDirt : look.Group == OverlayGroup.Parquet ? Sound.PlaceWood : Sound.SaltScrape,
             m.Pos.Center, 0.6f, relief ? 1 : 1.3f);
         if (free) return;
         if (relief) WearChiselTools(s);
@@ -86,15 +86,18 @@ public sealed partial class GameServer
         bool sour = !Creative(s) && Content.PantryRules.Dissolves(s.Inventory.SelectedStack, look.Group); // Paket Pantry: Essig löst Rost
         if (!Creative(s) && !sour && !OverlayItems.Removes(tool?.Kind, look.Group)) return;
         if (look.Group == OverlayGroup.Relief && !ChiselReady(s, pos)) return;
+        var stones = Mosaics.PictureAt(_world.OverlaysAt(pos), face);
         SetOverlay(pos, face, 0);
         EmitSound(look.Group == OverlayGroup.Relief ? Sound.Chisel : Sound.SaltScrape, pos.Center, 0.6f, 1.1f);
         if (Creative(s)) return;
         if (sour) SpendVinegar(s);
         if (look.Group == OverlayGroup.Relief) WearChiselTools(s);
         else if (tool is not null && OverlayItems.Removes(tool.Kind, look.Group)) WearSelected(s);
-        if (OverlayItems.Scraped(entry) is not (> 0 and var item)) return;
         var (x, y, z) = Overlays.Out(face);
-        DropFromBlock(pos.Offset(x, y, z), new ItemStack(item, 1));
+        if (stones is not null)
+            foreach (var (color, count) in Mosaics.Bill(stones)) DropFromBlock(pos.Offset(x, y, z), new ItemStack(HearthIds.StoneItem(color), count));
+        if (OverlayItems.Scraped(entry) is not (> 0 and var item)) return;
+        DropFromBlock(pos.Offset(x, y, z), new ItemStack(item, look.Group == OverlayGroup.Parquet ? OverlayItems.Cost(look) : 1));
     }
 
     private void CarveLog(PlayerSession s, BlockPos pos, int pattern)
@@ -111,10 +114,9 @@ public sealed partial class GameServer
     }
 
     /// <summary>Setzt eine Auflage (0 entfernt sie) und sagt es allen, die den Chunk haben. Fällt der Block, braucht es keine Nachricht: Das Spiel räumt sie mit ihm weg.</summary>
-    private void SetOverlay(BlockPos pos, int face, ushort entry)
+    private void SetOverlay(BlockPos pos, int face, ushort entry, byte[]? mosaic = null)
     {
-        var six = _world.OverlaysAt(pos) is { } old ? (ushort[])old.Clone() : new ushort[Overlays.Faces];
-        six[face] = entry;
+        var six = Mosaics.With(_world.OverlaysAt(pos), face, entry, mosaic);
         if (!_world.SetOverlaysByPlayer(pos, six)) return;
         var msg = new OverlayMsg(pos, _world.OverlaysAt(pos));
         var cp = pos.Chunk;
@@ -126,7 +128,7 @@ public sealed partial class GameServer
     private void DressForTest(IReadOnlyDictionary<BlockPos, ushort[]> walls) => RunOnTick(() =>
     {
         foreach (var (at, six) in walls)
-            for (int face = 0; face < six.Length; face++) if (six[face] != 0) SetOverlay(at, face, six[face]);
+            for (int face = 0; face < Overlays.Faces; face++) if (six[face] != 0) SetOverlay(at, face, six[face], Mosaics.PictureAt(six, face));
     });
 
     /// <summary>Für Tests und Probeläufe: ein Muster ohne Prüfung anbringen; <paramref name="turn"/> gilt nur, wenn es sich nicht ohnehin je Stelle dreht.</summary>

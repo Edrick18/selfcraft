@@ -176,7 +176,10 @@ public sealed partial class GameServer
         _ when Content.Explore.ExploreIds.IsVersetzer(id) => VersetzerDraw(p, id), // Content/Explore
         _ when Content.HouseIds.IsPowered(id) => HouseWatts(p, id), // Paket House
         _ when Content.KilnIds.IsPowered(id) => WheelWatts(p), // Paket Kiln
+        _ when Content.MusicIds.IsPowered(id) => DeckDraw(p), // Paket Music
+        _ when Content.GameIds.IsPowered(id) => SetterUse(p), // Paket Games
         _ when Content.PantryIds.IsBrewer(id) => BrewerWatts(p, id), // Paket Pantry: Kaffeemaschine
+        _ when Content.PipeIds.IsPowered(id) => Content.Tubes.Watts, // Paket Pipeline
         ElectricPart.Lamp => ElectricLamps.Placement(id).Top || ElectricLamps.IsSwitchedOff(id) ? 0 : ElectricLamps.Of(id)!.Watts,
         ElectricPart.Motor => System.Math.Max(Electrics.MotorIdleWatts, _motorWants.GetValueOrDefault(p) * Electrics.MotorWattsPerForce),
         ElectricPart.DoorDrive => Electrics.DoorDriveWatts,
@@ -212,7 +215,10 @@ public sealed partial class GameServer
             case ElectricPart.Device when Content.Explore.ExploreIds.IsVersetzer(id): ServeVersetzer(p, id, share, dt); break;
             case ElectricPart.Device when Content.HouseIds.IsPowered(id): ServeHouse(p, id, share, dt); break;
             case ElectricPart.Device when Content.KilnIds.IsPowered(id): ServeWheel(p, share); break;
+            case ElectricPart.Device when Content.MusicIds.IsPowered(id): ServeDeck(p, share); break;
+            case ElectricPart.Device when Content.GameIds.IsPowered(id): ServeSetter(p, share); break;
             case ElectricPart.Device when Content.PantryIds.IsBrewer(id): ServeBrewer(p, id, share, dt); break;
+            case ElectricPart.Device when Content.PipeIds.IsPowered(id): ServeBlower(p, id, share); break;
             case ElectricPart.Device: ServeModern(p, id, share, dt); break;
             default: SetElectric(p, id, share.Enough); break; // Funkbrett
         }

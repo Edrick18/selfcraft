@@ -215,7 +215,7 @@ public static class GrowBagTests
         rig.Build([.. roof, .. racks.Select(p => (p, Rack)), (far, Rack), (wall, BlockIds.Stone)]);
         foreach (var p in racks.Append(far))
             for (int i = 0; i < Shelves.ShelfPlaces; i++) rig.Server.PutInContainerForTest(p, i, GrowBags.Plant(Wood, Oyster));
-        double Wet(BlockPos p) => rig.Server.ContainerSlotsForTest(p).Min(GrowBags.Moisture);
+        double Wet(BlockPos p) => rig.Server.ContainerSlotsForTest(p).Take(Shelves.ShelfPlaces).Min(GrowBags.Moisture); // die Felder dahinter sind leer
         rig.Server.SetBatteryForTest(battery, 1);
         Assert.Eventually(() => Controls.IsRaining(rig.Block(sprinkler)), rig.Pump, "läuft");
         Assert.Eventually(() => racks.All(p => Wet(p) > 0.15), rig.Pump, "alle vier Regale mit beiden Böden werden nass", 40000);

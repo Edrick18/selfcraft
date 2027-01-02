@@ -88,7 +88,7 @@ public partial class InventoryScreen
         _terminalTabs = new HBoxContainer();
         _terminalTabs.AddThemeConstantOverride("separation", 4);
         _terminalSection.AddChild(_terminalTabs);
-        foreach (var cat in ItemCategories.Tabs)
+        foreach (var cat in ItemCategories.StorageTabs)
         {
             var c = cat;
             var b = Speech.Sense(SmallButton(ItemCategories.ShortName(cat), () => { _terminalTab = c; RefreshTerminal(); }), "Regel");
@@ -124,7 +124,7 @@ public partial class InventoryScreen
         {
             if (e is not InputEventMouseButton { Pressed: true } mb || _client.Cursor.IsEmpty) return;
             if (mb.ButtonIndex is not (MouseButton.Left or MouseButton.Right)) return;
-            _client.TerminalClick(0, 0, mb.ButtonIndex == MouseButton.Right ? 1 : 0);
+            _client.TerminalClick(0, 0, StoreButton(mb.ButtonIndex == MouseButton.Right));
             bg.AcceptEvent();
         };
     }
@@ -147,6 +147,7 @@ public partial class InventoryScreen
         ItemCategory.Building => BlockIds.Planks,
         ItemCategory.Gear => ItemIds.FlintAxe,
         ItemCategory.Farming => ItemIds.FlaxSeeds,
+        ItemCategory.Liquid => ItemIds.BucketWater,
         _ => BlockIds.Chest,
     };
 
@@ -192,7 +193,7 @@ public partial class InventoryScreen
             _terminalRows = 0;
         }
         for (int i = 0; i < _sortButtons.Count; i++) _sortButtons[i].SetPressedNoSignal(i == _terminalSort);
-        for (int i = 0; i < _tabButtons.Count; i++) _tabButtons[i].SetPressedNoSignal(ItemCategories.Tabs[i] == _terminalTab);
+        for (int i = 0; i < _tabButtons.Count; i++) _tabButtons[i].SetPressedNoSignal(ItemCategories.StorageTabs[i] == _terminalTab);
         int rows = TerminalRows();
         // rechts Platz für den Rollbalken
         _terminalScroll.CustomMinimumSize = new Vector2(TermColumns * (TermCell + TermGap) + 12, rows * (TermCell + TermGap) - TermGap);
@@ -252,7 +253,7 @@ public partial class InventoryScreen
         icon.Modulate = ArmorUi.Tint(shown);
         cell.AddChild(icon);
         var n = OutlinedLabel();
-        n.Text = FormatCount(e.Count);
+        n.Text = Barrels.IsLiquid(e.ItemId) ? $"{FormatCount(e.Count)} l" : FormatCount(e.Count);
         n.HorizontalAlignment = HorizontalAlignment.Right;
         n.Position = new Vector2(0, TermCell - 23);
         n.Size = new Vector2(TermCell - 4, 22);
@@ -277,6 +278,7 @@ public partial class InventoryScreen
                 _client.TerminalPin(e.ItemId);
                 return;
             }
+            if (ClickLiquid(e, mb)) return; // InventoryScreen.Pipeline.cs
             if (!_client.Cursor.IsEmpty) _client.TerminalClick(0, 0, mb.ButtonIndex == MouseButton.Right ? 1 : 0);
             else _client.TerminalClick(e.ItemId, e.Data, mb.ButtonIndex == MouseButton.Right ? 1 : mb.ShiftPressed ? 2 : 0, e.Extra, e.Hue);
         };
@@ -296,8 +298,10 @@ public partial class InventoryScreen
     private void AddTerminalStock(Inventory have)
     {
         if (_client.Terminal is not { } t) return;
+        int empties = have.CountOf(ItemIds.Bucket) + (int)t.Entries.Where(e => e.ItemId == ItemIds.Bucket).Sum(e => e.Count);
         foreach (var e in t.Entries)
-            have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, ItemRegistry.MaxStack(e.ItemId) * 4), e.Data, e.Extra) { Hue = e.Hue });
+            if (Barrels.IsLiquid(e.ItemId)) have.Add(AsBuckets(e, empties)); // InventoryScreen.Pipeline.cs
+            else have.Add(new ItemStack(e.ItemId, (int)Math.Min(e.Count, ItemRegistry.MaxStack(e.ItemId) * 4), e.Data, e.Extra) { Hue = e.Hue });
     }
 
     // ---------------- Einstellungen in Blöcken ----------------
@@ -318,7 +322,7 @@ public partial class InventoryScreen
     {
         _containerInfo.Visible = c is { Info.Length: > 0 };
         _containerInfo.Text = c?.Info ?? "";
-        string key = c is null ? "" : $"{c.Kind}:{c.Setting}:{c.Setting2}";
+        string key = c is null ? "" : $"{c.Kind}:{c.Pos}:{c.Setting}:{c.Setting2}:{c.Label}";
         if (key == _settingsKey) return;
         _settingsKey = key;
         foreach (var child in _settingsBox.GetChildren()) { _settingsBox.RemoveChild(child); child.QueueFree(); }
@@ -395,6 +399,7 @@ public partial class InventoryScreen
                 break;
             }
         }
+        PipelineSettings(c); // InventoryScreen.Pipeline.cs
         _settingsBox.Visible = _settingsBox.GetChildCount() > 0;
     }
 

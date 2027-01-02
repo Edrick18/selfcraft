@@ -98,8 +98,6 @@ Dazu Druckfarbe; auch von einer Landkarte, in der Schnellpresse auch von einem F
 	With printing ink; also from a map, and in the rapid press from a photo too
 Dazu ein signierter Text und Druckfarbe
 	With a signed text and printing ink
-Den letzten Schritt zurücknehmen
-	Take back the last step
 # {0} shape.Wide, {1} shape.High
 Der Rahmen braucht eine feste Wand, {0} breit und {1} hoch frei.
 	The frame needs a solid wall, free for {0} across and {1} up.

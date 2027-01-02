@@ -1683,6 +1683,10 @@ Flutet in langen Strängen mit der Strömung, blüht weiß an der Fläche.
 	Trails in long strands with the current and has white flowers at the surface.
 Flüssen
 	rivers
+Flüssiges
+	Liquids
+Flüssigkeiten in Fässern und Tanks
+	Liquids in barrels and tanks
 formen
 	shape
 Freileitung
@@ -2040,6 +2044,8 @@ glass
 	=
 Gleis mit Haltetafel: Hier halten Züge zum Laden und Entladen.
 	Track with a stop sign: trains halt here to load and unload.
+Glocke
+	Bell
 # {0} Forging.VoxelsPerIngot
 Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Der schwere Schlag treibt das Metall auseinander, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {0} Würfel.
 	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: the heavy hit drives the metal apart, upsetting pushes it, cutting off removes it. One ingot is {0} cubes.
@@ -5289,7 +5295,10 @@ Welle: links oder rechts{0}
 # {0} LinkNote(world, pos, id)
 Welle: links{0}
 	Shaft: left{0}
-# {0} PowerNet.DirName(PowerNet.FacingDir(Content.SpanIds.ShaftFac…
+# {0} LinkNote(world, pos, id)
+Welle: rechts{0}
+	Shaft: right{0}
+# {0} PowerNet.DirName(PowerNet.FacingDir(Content.PipeIds.FacingOf…
 Welle: {0}
 	Shaft: {0}
 Wer beim Zielen schleicht, stützt die Waffe auf und trifft viel genauer. Macht sie schwerer
@@ -5641,12 +5650,10 @@ Zwei Blöcke hoch, die Welle läuft quer hindurch. Zerstößt Erzklumpen, Erzkri
 # {0} Steam.BoilerSteam:0
 Zwei Blöcke lang; macht aus Brennstoff und Wasser {0} Dampf und gibt ihn über Dampfleitungen ab. Rechtsklick öffnet die Feuerung, das Manometer zeigt den Druck
 	Two blocks long; turns fuel and water into {0} steam and passes it on through steam pipes. Right-click opens the firebox, and the pressure gauge shows the pressure
-# {0} Shelves.ShelfPlaces
-Zwei Böden mit {0} Plätzen zwischen gestemmten Wangen. Gleiche Regale nebeneinander und übereinander werden zu einem großen
-	Two shelves with {0} places between mortised side panels. Identical shelves side by side and on top of each other become one large one
-# {0} Shelves.ShelfPlaces
-Zwei Böden mit {0} Plätzen, aus Ästen und Schnur gebunden. Was darauf steht, sieht man im Raum. Hängt an der Wand oder steht am Boden
-	Two shelves with {0} places, made of branches and cord. What stands on them can be seen in the room. Hangs on the wall or stands on the floor
+Zwei Böden aus Ästen und Schnur, frei einzuräumen. Was darauf steht, sieht man im Raum. Hängt an der Wand oder steht am Boden
+	Two shelves made of branches and cord, yours to arrange freely. What stands on them can be seen in the room. Hangs on the wall or stands on the floor
+Zwei Böden zwischen gestemmten Wangen, frei einzuräumen. Gleiche Regale nebeneinander und übereinander werden zu einem großen
+	Two shelves between mortised side panels, yours to arrange freely. Identical shelves side by side and on top of each other become one large one
 Zwei davon gibt eine Bogensehne, zwei liegen auf dem Rücken der Kompositarme
 	Two of them make a bowstring; two go on the back of the composite limbs
 Zwei Farbstoffe und ein Klumpen Ton für die Schälchen, oder zwei Farben gemischt. Färbt im Fass Leinen, im Raster weißen Kalkputz und streicht mit Rechtsklick Putz und Fachwerk

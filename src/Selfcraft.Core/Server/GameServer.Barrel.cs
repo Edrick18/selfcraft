@@ -30,6 +30,7 @@ public sealed partial class GameServer
                 int need = Barrels.BlendNeed(tank, carried); // Honig in Kräutertinktur: es muss für das ganze Fass reichen
                 s.Conn.Send(new ChatMsg(ChatKind.Reply, held.Id == ItemIds.Bucket
                     ? "Das Fass ist leer."
+                    : need > 0 && capacity == Content.Bottles.Liters ? $"Die Flasche reicht nicht: für die {tank.Count} l im Fass braucht es {need} l {Barrels.LiquidName(carried)}."
                     : need > 0 && back is not null ? $"Der Krug reicht nicht: für die {tank.Count} l im Fass braucht es {need} l {Barrels.LiquidName(carried)}."
                     : need > 0 ? $"Der Eimer reicht nicht: für die {tank.Count} l im Fass braucht es {need} l {Barrels.LiquidName(carried)}."
                     : carried != ItemIds.WaterLiquid && IceVessels.HasIce(c.Slots, IceVessels.Barrel) ? "Im Fass liegt Eis."

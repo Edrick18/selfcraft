@@ -79,8 +79,8 @@ public static partial class Models
                 l.Add(Timber(a, 0, 6.95f, b, high, 8.1f, dark, end, 1, piece + 1));
                 if (!up) // Kappen
                 {
-                    l.Add(Timber(a - 0.12f, high, -0.05f, b + 0.12f, high + 0.45f, 1.25f, dark, end, 1));
-                    l.Add(Timber(a - 0.12f, high, 6.8f, b + 0.12f, high + 0.45f, 8.25f, dark, end, 1));
+                    l.Add(Timber(a - 0.08f, high, -0.05f, b + 0.08f, high + 0.45f, 1.25f, dark, end, 1));
+                    l.Add(Timber(a - 0.08f, high, 6.8f, b + 0.08f, high + 0.45f, 8.25f, dark, end, 1));
                 }
                 float mid = (a + b) / 2;
                 foreach (float y in (float[])[0.05f, 8.05f]) l.Add(Timber(mid - 0.35f, y, 1.1f, mid + 0.35f, y + 0.95f, 6.95f, dark, end, 2, piece));
@@ -120,12 +120,12 @@ public static partial class Models
         l.Add(Timber(x0, 0, 0, x1, 1, 0.7f, dark, end, 0, 8));
         foreach (float x in (float[])[3, 13]) l.Add(Timber(x - 0.25f, 13.35f, 0.7f, x + 0.25f, 13.85f, 0.92f, Shelves.TileIron, -1, 0));
 
-        // Konsolen zwischen den Plätzen
+        // Konsolen, hinten und kurz: Davor ist auf dem unteren Boden Platz für Hohes
         foreach (float x in (float[])[5.5f, 10.5f])
         {
             l.Add(Timber(x - 0.35f, 6.1f, 0, x + 0.35f, 7.9f, 1.25f, dark, end, 1, 9));
             l.Add(Timber(x - 0.34f, 7.9f, 0.7f, x + 0.34f, 9, 5.8f, dark, end, 2, 9));
-            l.Add(Timber(x - 0.33f, 7.1f, 1.25f, x + 0.33f, 7.9f, 3, dark, -1, 2, 9));
+            l.Add(Timber(x - 0.33f, 7.1f, 1.25f, x + 0.33f, 7.9f, 1.95f, dark, -1, 2, 9));
             l.Add(Timber(x - 0.34f, 0.05f, 0.7f, x + 0.34f, 1, 5.8f, dark, end, 2, 10));
         }
         return l;
@@ -165,14 +165,14 @@ public static partial class Models
                 foreach (bool front in (bool[])[false, true])
                 {
                     float z = front ? 7.1f : 1.1f, high = up ? 16 : 14.4f + 1.1f * ((piece + (front ? 1 : 0)) % 2);
-                    float lean = (piece % 2 == 0 ? 1.1f : -0.9f) * (front ? 1 : -0.7f);
-                    l.Add(Timber(x - 0.6f, 0, z - 0.6f, x + 0.6f, high, z + 0.6f, bark, cut, 1, piece + (front ? 1 : 0)) with { RotZ = lean, Ox = x, Oy = 1, Oz = z });
-                    foreach (float y in (float[])[0.6f, 8.6f]) Wrap(x, y, z - 0.8f, z + 0.8f, 0.8f);
+                    float lean = (piece % 2 == 0 ? 0.7f : -0.6f) * (front ? 1 : -0.7f);
+                    l.Add(Timber(x - 0.5f, 0, z - 0.6f, x + 0.5f, high, z + 0.6f, bark, cut, 1, piece + (front ? 1 : 0)) with { RotZ = lean, Ox = x, Oy = 1, Oz = z });
+                    foreach (float y in (float[])[0.6f, 8.6f]) Wrap(x, y, z - 0.8f, z + 0.8f, 0.7f);
                 }
                 foreach (float y in (float[])[0.15f, 8.15f]) l.Add(Timber(x - 0.42f, y, 0, x + 0.42f, y + 0.9f, 8.2f, bark, cut, 2, piece));
             }
-            Pair(left ? 0 : 1.15f, 1);
-            if (!right) Pair(14.85f, 2);
+            Pair(left ? 0 : 0.5f, 1); // ganz außen: Dazwischen passen vier große Stücke nebeneinander
+            if (!right) Pair(15.5f, 2);
             return l;
         }
 
@@ -185,8 +185,8 @@ public static partial class Models
                 l.Add(Timber(x - 0.42f, y, 0.6f, x + 0.42f, y + 0.9f, 7.3f, bark, cut, 2, x < 8 ? 6 : 7));
                 Wrap(x, y + 0.45f, 0.02f, 1.3f, 0.75f);
             }
-            // Strebe von der Wand schräg unter den Arm
-            l.Add(Timber(x - 0.33f, 4.4f, 0.3f, x + 0.33f, 10.2f, 0.95f, bark, cut, 1, 8) with { RotX = 52, Ox = x, Oy = 4.8f, Oz = 0.6f });
+            // Strebe von der Wand schräg unter den Arm, kurz wie die Konsolen am Regal aus Brettern
+            l.Add(Timber(x - 0.33f, 5.9f, 0.35f, x + 0.33f, 8.5f, 0.85f, bark, cut, 1, 8) with { RotX = 31, Ox = x, Oy = 6.2f, Oz = 0.6f });
         }
         return l;
     }
@@ -481,17 +481,14 @@ public static partial class Models
 
     // ---------------- Waren ----------------
 
-    /// <summary>Größte Ware auf einem Platz im Regal (Pixel) und wie weit ein Gegenstand höchstens verkleinert ist, damit Kleines klein bleibt.</summary>
-    private const float GoodsWide = 3.5f, GoodsHigh = 5.75f, GoodsDeep = 5.6f, GoodsScale = 0.5f, BagFit = 0.75f;
-
-    /// <summary>Mitten der vier Plätze auf einem Boden, von links nach rechts.</summary>
-    private static readonly float[] GoodsAt = [2.3f, 6.1f, 9.9f, 13.7f];
+    /// <summary>Wie groß ein Gegenstand auf einer Ablage höchstens ist, damit Kleines klein bleibt. Wie viel Raum im Regal ist, steht in Models.ShelfSpace.cs.</summary>
+    private const float GoodsScale = 0.5f;
 
     /// <summary>
     /// Was auf einer Ablage steht, jedes Ding als sein Körper (<see cref="Item"/>), verkleinert, damit es auf den Platz passt. <paramref name="items"/>
-    /// hat je Platz ein Feld (<see cref="Shelves.PlaceAt"/>).
+    /// hat je Platz ein Feld (<see cref="Shelves.PlaceAt"/>), <paramref name="spots"/> in Regal und Schrank aus Teilen die Lage dazu (<see cref="ShelfSpot"/>).
     /// </summary>
-    public static void EmitShelved(MeshData m, ushort block, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null)
+    public static void EmitShelved(MeshData m, ushort block, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns = null, IReadOnlyList<int>? spots = null)
     {
         if (Content.HouseIds.IsDisplay(block))
         {
@@ -501,23 +498,20 @@ public static partial class Models
         int facing = Shelves.Facing(block);
         if (Shelves.IsToolWall(block)) HangTools(m, facing, items, sky, light, guns);
         else if (Shelves.IsGlassCase(block)) ShowPieces(m, facing, items, sky, light, guns, tall: !Shelves.IsShowcase(block));
-        else if (Content.Cabinets.Is(block)) CabinetGoods(m, block, items, sky, light, guns); // Paket Handcraft
-        else if (Shelves.IsShelf(block) || Shelves.IsCupboard(block) && Modern.IsOn(block))
+        else if (Content.Cabinets.Is(block)) CabinetGoods(m, block, items, spots, sky, light, guns); // Paket Handcraft
+        else if (Shelves.IsShelf(block)) EmitStock(m, facing, false, items, spots, sky, light, guns);
+        else if (Shelves.IsCupboard(block) && Modern.IsOn(block))
         {
-            bool shelf = Shelves.IsShelf(block);
-            int places = shelf ? Shelves.ShelfPlaces : Shelves.CupboardShown, row = places / 2;
+            const int places = Shelves.CupboardShown, row = places / 2;
             for (int i = 0; i < items.Count && i < places; i++)
             {
                 if (items[i].IsEmpty) continue;
                 bool top = i < row;
-                var at = shelf ? (X: GoodsAt[i % row], Y: top ? Shelves.HighBoard : Shelves.LowBoard, Z: Shelves.GoodsDepth)
-                    : (X: 3.6f + 4.4f * (i % row), Y: top ? CupboardHigh : CupboardLow, Z: 6);
+                var at = (X: 3.6f + 4.4f * (i % row), Y: top ? CupboardHigh : CupboardLow, Z: 6);
                 int per = Shelves.PerPlace(ContainerKind.Shelf, items[i].Id);
                 var body = GoodsBody(items[i], guns);
-                // ein Sack steht kleiner: Seine Pilze wachsen zur Seite über ihn hinaus und dürfen den Nachbarn nicht berühren
-                float fit = shelf && GrowBags.IsLive(items[i].Id) ? BagFit : 1;
                 Pile(m, per > 1 ? Laid(body, GoodsBody(SizedLike(items[i].Id))) : body, System.Math.Clamp(items[i].Count, 1, per), per, i * 7 + items[i].Id, facing, at,
-                    shelf ? (GoodsWide * fit, GoodsHigh * fit, GoodsDeep * fit) : (4, 4.9f, 6.4f), GoodsScale * fit, sky, light, SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
+                    (4, 4.9f, 6.4f), GoodsScale, sky, light, SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
             }
         }
     }

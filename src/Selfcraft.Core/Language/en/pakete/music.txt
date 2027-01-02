@@ -1,0 +1,360 @@
+Abend
+	Evening
+abspielen
+	play
+Alle Instrumente sind echte Aufnahmen. Mitspieler hören dich dort, wo du spielst, und mit der Entfernung leiser.
+	All instruments are real recordings. Other players hear you where you play, and more quietly the farther away they are.
+Am Feuer
+	By the Fire
+An diesem Seil hängt keine Glocke.
+	There is no bell on this rope.
+An Klavier und Harfe sitzt du auf einem Hocker. Er rückt von selbst heran, wenn er davor steht.
+	At the piano and the harp you sit on a stool. It moves up by itself when it stands in front of them.
+anhalten
+	stop
+Auf den Plattenspieler legen, anlassen und in der Nähe spielen. Danach ist darauf, was zu hören war.
+	Put it on a record player, start it and play nearby. Afterwards it holds what could be heard.
+aufhören zu spielen
+	stop playing
+Aufhören|Esc oder Rechtsklick|Start
+	Stop|Esc or right-click|Start
+# {0} n
+Aufnahme mit {0} Bytes
+	Recording of {0} bytes
+aufziehen und abspielen
+	wind up and play
+Auld Lang Syne
+	=
+Aus Bronze gegossen. Mit einem Glockenstuhl aus Holz wird daraus die Turmglocke.
+	Cast in bronze. With a wooden bell frame it becomes the tower bell.
+Aus Sehnen gedreht, für Laute und Harfe.
+	Twisted from sinew, for the lute and the harp.
+Aus Ton geformt. Muss noch gebrannt werden, in der Brenngrube oder im Bienenkorbofen.
+	Shaped from clay. It still has to be fired, in the pit kiln or the beehive kiln.
+Aus Ton geformt. Muss noch gebrannt werden.
+	Shaped from clay. It still has to be fired.
+Basstrommel
+	Bass drum
+Blockflöte
+	Recorder
+# {0} MusicRules.DeckWatts:0
+Braucht beim Laufen {0} Watt. Spielt und bespielt Platten.
+	Needs {0} watts while it runs. Plays and cuts records.
+Bruder Jakob
+	Brother John
+Christian Petzold (1677–1733), aus dem Notenbüchlein für Anna Magdalena Bach, 1725
+	Christian Petzold (1677–1733), from the Notebook for Anna Magdalena Bach, 1725
+# {0} MusicRules.ClockReach
+Dafür braucht es eine Uhr im Umkreis von {0} Blöcken um die Glocke.
+	This needs a clock within {0} blocks of the bell.
+Darauf ist, was jemand gespielt hat. Läuft auf jedem Plattenspieler.
+	It holds what someone played. Runs on any record player.
+Darmsaiten
+	Gut strings
+Darunter ist kein Platz mehr für das Seil.
+	There is no room left for the rope below.
+# {0} MusicRules.SpringPull:0, {1} MusicRules.SpringFull / 60:0
+Das Grammophon ziehst du mit Rechtsklick auf. Jeder Zug reicht {0} Sekunden, mehr als {1} Minuten fasst die Feder nicht. Läuft sie ab, wird die Musik langsamer und verstummt.
+	Right-click winds up the gramophone. Each turn lasts {0} seconds, and the spring holds no more than {1} minutes. As it runs down, the music slows and falls silent.
+# {0} MusicRules.RopeMost
+Das Seil hängst du darunter. Mit Seil in der Hand auf das Ende klicken verlängert es, bis zu {0} Blöcke.
+	Hang the rope below it. Clicking the end with rope in hand makes it longer, up to {0} blocks.
+Das Seil hängt an der Turmglocke oder an einem Stück Seil darüber.
+	The rope hangs from the tower bell or from a piece of rope above it.
+Den Glockenkörper mit Holz und Eisen zur Turmglocke bauen. Sie braucht zwei Blöcke Höhe.
+	Build the bell body into a tower bell with wood and iron. It needs two blocks of height.
+den Takt
+	the beat
+# {0} MusicRules.DeckWatts:0
+Der elektrische läuft und hält mit Rechtsklick. Er braucht {0} Watt.
+	The electric one starts and stops with a right-click. It needs {0} watts.
+Die Glocke schlägt die Stunden nicht mehr.
+	The bell no longer strikes the hours.
+Die Glocke schlägt jetzt die Stunden, nach der Uhr in der Nähe.
+	The bell now strikes the hours, following the clock nearby.
+Die Gussform aus Ton formen und brennen.
+	Shape the mold from clay and fire it.
+Die kleine Glocke läutet mit Rechtsklick und trägt so weit wie eine Stimme.
+	The small bell rings with a right-click and carries as far as a voice.
+Die Kurbel zieht die Feder auf, Strom braucht es nicht. Spielt und bespielt Platten.
+	The crank winds the spring, no power needed. Plays and cuts records.
+die Melodie
+	the melody
+Die Musik des Spiels gibt es auf Schallplatten. Händler führen sie, und manche liegt in alten Truhen.
+	The music of the game comes on records. Traders carry them, and some lie in old chests.
+Die Okarina formst du aus Ton und brennst sie. Alles andere entsteht an der Werkbank.
+	You shape the ocarina from clay and fire it. Everything else is made at the workbench.
+# {0} (int)made.Seconds / 60, {1} (int)made.Seconds % 60:00
+Die Platte ist bespielt: {0}:{1} Minuten.
+	The record is cut: {0}:{1} minutes.
+Die Platte ist zerkratzt, es ist nichts mehr zu hören.
+	The record is scratched, nothing can be heard anymore.
+# {0} Recording.MostSeconds / 60:0
+Die Platte nimmt auf, was in der Nähe gespielt wird, höchstens {0} Minuten. Noch ein Griff beendet die Aufnahme.
+	The record takes down what is played nearby, {0} minutes at most. Use it again to end the recording.
+Die Stücke
+	The pieces
+# {0} MusicRules.BellHearing:0
+Die Turmglocke hängt in ihrem eigenen Glockenstuhl und ist {0} Blöcke weit zu hören.
+	The tower bell hangs in its own frame and can be heard {0} blocks away.
+Dorftanz
+	Village Dance
+Drahtsaiten
+	Wire strings
+Dreht die Platte auf dem Grammophon.
+	Turns the record on the gramophone.
+Drunken Sailor
+	=
+Eigene Platten
+	Your own records
+Eine Platte läuft an ihrem Ort, und alle in der Nähe hören sie. Die Hintergrundmusik des Spiels schweigt so lange.
+	A record plays in its place, and everyone nearby hears it. The background music of the game stays silent meanwhile.
+Eingabe|Maus und Tasten|Gamepad
+	Input|Mouse and keys|Gamepad
+Elektrischer Plattenspieler
+	Electric record player
+Es liegt keine Platte auf.
+	There is no record on it.
+Federwerk
+	Spring motor
+Fell auf einem Holzreifen. Sie gibt anderen den Takt. Rechtsklick öffnet die Stücke oder lässt dich frei schlagen.
+	Hide on a wooden hoop. It keeps the beat for others. Right-click opens the pieces or lets you drum freely.
+Fertige Platten
+	Finished records
+Franz Xaver Gruber (1787–1863), 1818
+	=
+Frei spielen
+	Play freely
+für dieses Spiel geschrieben
+	written for this game
+Für Elise
+	Fur Elise
+# {0} Casting.CastUnits(MoldShape.Bell)
+Gebrannte Form für eine Turmglocke. Sie braucht {0} Einheiten Bronze.
+	Fired mold for a tower bell. It takes {0} units of bronze.
+Gedämpft
+	Muted
+Gehört vor Klavier und Harfe und rückt von selbst heran. Du kannst dich auch so daraufsetzen.
+	Belongs in front of the piano and the harp and moves up by itself. You can also just sit on it.
+Gibt es bei Händlern und in alten Truhen. Läuft auf jedem Plattenspieler.
+	Found with traders and in old chests. Runs on any record player.
+Glocken
+	Bells
+Glockenkörper
+	Bell body
+Glockenseil
+	Bell rope
+Grammophon
+	Gramophone
+Greensleeves
+	=
+Große stehende Trommel, weit zu hören. Du spielst sie mit dem Schlägel im Stehen.
+	Large standing drum, heard from afar. You play it standing, with a mallet.
+Großes Zupfinstrument mit weichem Klang. Du spielst sie im Sitzen, der Hocker gehört davor.
+	Large plucked instrument with a soft sound. You play it sitting, the stool belongs in front of it.
+Gussform (Glocke)
+	Mold (bell)
+Guten Abend, gut Nacht
+	Lullaby (Brahms)
+Halbton höher|Zifferreihe und mittlere Reihe|RB halten
+	Semitone up|number row and middle row|hold RB
+Hallen
+	Halls
+Harfe
+	Harp
+Heller als die Okarina und mit größerem Umfang. Rechtsklick öffnet die Stücke oder lässt dich frei spielen.
+	Brighter than the ocarina and with a wider range. Right-click opens the pieces or lets you play freely.
+Hier spielt schon jemand.
+	Someone is already playing here.
+Hängt im eigenen Glockenstuhl und ist sehr weit zu hören. Rechtsklick läutet, besser noch mit einem Seil.
+	Hangs in its own frame and is heard from very far away. Right-click rings it, better still with a rope.
+# {0} MusicRules.RopeMost
+Hängt unter der Turmglocke, bis zu {0} Blöcke lang. Rechtsklick läutet von unten.
+	Hangs below the tower bell, up to {0} blocks long. Right-click rings it from below.
+Instrument|Umfang|spielt|Haltung
+	Instrument|Range|plays|Posture
+Ist die Feder voll, hebt der nächste Rechtsklick die Nadel ab.
+	Once the spring is full, the next right-click lifts the needle.
+Johann Pachelbel (1653–1706), gekürzt
+	Johann Pachelbel (1653–1706), shortened
+Johannes Brahms (1833–1897), Wiegenlied, 1868
+	Johannes Brahms (1833–1897), cradle song, 1868
+Kanon in D
+	Canon in D
+Keine Platte
+	No record
+Klaviatur
+	Keyboard
+Klavier
+	Piano
+Klavierhocker
+	Piano stool
+Kleine Flöte aus gebranntem Ton. Rechtsklick öffnet die Stücke oder lässt dich frei spielen.
+	Small flute of fired clay. Right-click opens the pieces or lets you play freely.
+Kräftig
+	Strong
+Laute
+	Lute
+Leere Wachsplatte
+	Blank wax record
+# {0} MusicRules.RecordReach:0, {1} Recording.MostSeconds / 60:0
+Leg eine leere Wachsplatte auf und lass sie laufen. Sie nimmt auf, was im Umkreis von {0} Blöcken gespielt wird, auch mehrere zusammen, höchstens {1} Minuten lang. Hältst du an, ist sie bespielt.
+	Put on a blank wax record and let it run. It takes down what is played within {0} blocks, several players together too, for {1} minutes at most. When you stop it, the record is cut.
+Leise
+	Soft
+Ludwig van Beethoven (1770–1827), Klavierstück in a-Moll, 1810: der erste Teil
+	Ludwig van Beethoven (1770–1827), piano piece in A minor, 1810: the first part
+Ludwig van Beethoven (1770–1827), neunte Sinfonie, 1824
+	Ludwig van Beethoven (1770–1827), Ninth Symphony, 1824
+Länger darf das Seil nicht werden.
+	The rope must not get any longer.
+läuten
+	ring
+Macht das Grammophon laut.
+	Makes the gramophone loud.
+Mehr bespielte Platten merkt sich diese Welt nicht.
+	This world cannot remember any more cut records.
+Melodie mit Begleitung
+	melody with accompaniment
+Menuett in G
+	Minuet in G
+Mit der Maus geht es auch: auf die Tasten klicken oder darüberziehen. Die Trommeln haben statt der Klaviatur zwei oder drei Felder. Wie laut Instrumente bei dir klingen, stellst du in den Einstellungen unter Ton ein.
+	The mouse works too: click the keys or drag across them. Instead of keys, the drums have two or three fields. How loud instruments sound for you is set in the settings under Sound.
+Mit einer Platte in der Hand auf den Plattenspieler klicken: Sie liegt auf. Liegt schon eine da, tauschst du sie.
+	Click the record player with a record in hand to put it on. If one is already there, you swap them.
+Mit Umschalt und leerer Hand nimmst du die Platte herunter.
+	With Shift and an empty hand you take the record off.
+# {0} Lang.Say(Scores.Of(piece)!.Title)
+Mitspielen: {0}
+	Play along: {0}
+Mittag
+	Noon
+Mitte
+	Center
+Morgen
+	Morning
+Morgen kommt der Weihnachtsmann
+	Twinkle, Twinkle, Little Star
+Nacht
+	Night
+Niemand hat gespielt, die Platte ist leer geblieben.
+	Nobody played, the record stayed blank.
+# {0} Clock(deck.Seconds)
+Nimmt auf: {0}
+	Recording: {0}
+Noch ein Rechtsklick hört auf. Auch wer das Instrument weglegt oder aufsteht, hört auf.
+	Another right-click stops. Putting the instrument away or standing up stops as well.
+O du lieber Augustin
+	Oh, You Dear Augustin
+Ode an die Freude
+	Ode to Joy
+Okarina
+	Ocarina
+Oktave wechseln|Pfeil links und rechts|LT und RT
+	Change octave|left and right arrow|LT and RT
+Platte auflegen
+	put on the record
+Platte herunternehmen
+	take off the record
+Rahmentrommel
+	Frame drum
+Rechtsklick auf Glocke oder Seil läutet.
+	Right-clicking the bell or the rope rings it.
+Rechtsklick läutet sie.
+	Right-click rings it.
+Rechtsklick mit dem Instrument in der Hand oder auf ein stehendes Instrument öffnet die Stücke. Ein Klick, und deine Figur spielt.
+	Right-click with the instrument in hand, or on a standing instrument, opens the pieces. One click, and your character plays.
+Sakura
+	=
+# {0} MusicRules.TuneName((Tune)i)
+Schallplatte ({0})
+	Record ({0})
+Schalltrichter
+	Horn
+Seemannslied, Volksweise, gedruckt 1839
+	sea shanty, folk tune, printed in 1839
+Seil verlängern
+	make the rope longer
+Selbst bespielte Platte
+	Home-cut record
+spielen
+	play
+# {0} Instruments.Together:0
+Spielt jemand höchstens {0} Blöcke weit weg, steht sein Stück in der Liste oben. Wähl es, und du setzt im Takt mit ein. Wer schon Melodie spielt, bekommt von dir Begleitung, die Trommeln schlagen den Takt.
+	When someone plays no more than {0} blocks away, their piece is at the top of the list. Pick it and you join in on the beat. If they already play the melody, you accompany them, and the drums keep the beat.
+Spielt Melodie und Begleitung zugleich. Rechtsklick öffnet die Stücke oder lässt dich frei spielen.
+	Plays melody and accompaniment at once. Right-click opens the pieces or lets you play freely.
+Stahlsaiten, die tiefen mit Kupfer umwickelt, für das Klavier.
+	Steel strings, the low ones wound with copper, for the piano.
+# {0} MusicRules.ClockReach
+Steht im Umkreis von {0} Blöcken um die Glocke eine Wand- oder Standuhr, kann sie die Stunden schlagen: ein Schlag um eins, zwölf um zwölf. Umschalt und leere Hand schalten das ein und wieder aus.
+	If there is a wall clock or grandfather clock within {0} blocks of the bell, it can strike the hours: one stroke at one, twelve at twelve. Shift and an empty hand switch this on and off.
+Stell einen Hocker davor.
+	Put a stool in front of it.
+Stille Nacht
+	Silent Night
+Stundenschlag
+	Striking the hours
+Stundenschlag ein und aus
+	strike the hours on and off
+Stück|Herkunft
+	Piece|Origin
+Tasten und Hämmer für das Klavier.
+	Keys and hammers for the piano.
+Tiefe
+	Deep
+Turmglocke
+	Tower bell
+Töne|untere und obere Buchstabenreihe, wie auf der Klaviatur beschriftet|Steuerkreuz, dann A, X, B, Y
+	Notes|lower and upper row of letters, as labelled on the keyboard|D-pad, then A, X, B, Y
+Ungebrannte Gussform (Glocke)
+	Unfired mold (bell)
+Ungebrannte Okarina
+	Unfired ocarina
+Unterwegs
+	On the Road
+Volksweise aus England, 16. Jahrhundert
+	English folk tune, 16th century
+Volksweise aus Frankreich, 18. Jahrhundert
+	French folk tune, 18th century
+Volksweise aus Frankreich, gedruckt 1761
+	French folk tune, printed in 1761
+Volksweise aus Japan, Edo-Zeit
+	Japanese folk tune, Edo period
+Volksweise aus Schottland, 18. Jahrhundert
+	Scottish folk tune, 18th century
+Volksweise aus Wien, um 1800
+	Viennese folk tune, around 1800
+Vor der Trommel ist kein Platz.
+	There is no room in front of the drum.
+Zwei Blöcke breit. Hat den größten Umfang von allen. Du spielst es im Sitzen, der Hocker gehört davor.
+	Two blocks wide. Has the widest range of all. You play it sitting, the stool belongs in front of it.
+# {0} Casting.CastUnits(MoldShape.Bell)
+{0} Einheiten Bronze hineingießen, in so vielen Güssen, wie der Tiegel fasst.
+	Pour in {0} units of bronze, in as many pours as the crucible holds.
+# {0} (d.Highest - d.Lowest) / 12.0:0.#
+{0} Oktaven
+	{0} octaves
+# {0} n
+{0} Töne auf einmal
+	{0} notes at once
+# {0} def.Name
+{0}: Dafür reicht der Umfang nicht.
+	{0}: its range is too small for this.
+# {0} MusicIds.Of(block).Kind.Name
+{0}: kein Strom.
+	{0}: no power.
+# {0} kind.Name
+{0}: Rechts daneben muss ein Block frei sein.
+	{0}: the block to its right must be free.
+# {0} d.Name, {1} Range(d), {2} Plays(d)
+{0}|{1}|{2}|auf dem Hocker
+	{0}|{1}|{2}|on the stool
+# {0} d.Name, {1} Range(d), {2} Plays(d)
+{0}|{1}|{2}|im Stehen davor
+	{0}|{1}|{2}|standing in front
+# {0} d.Name, {1} Range(d), {2} Plays(d)
+{0}|{1}|{2}|in der Hand
+	{0}|{1}|{2}|in the hand
+„Frei spielen“ steht ganz oben in der Liste. Unten erscheint dann eine kleine Klaviatur, bis du aufhörst.
+	“Play freely” is at the very top of the list. A small keyboard then appears at the bottom until you stop.

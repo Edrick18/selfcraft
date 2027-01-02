@@ -339,6 +339,7 @@ public static class Farming
         : id == Content.Chemistry.ChemistryItems.OiledHide ? Content.Chemistry.ChemistryItems.Pelt // Paket Chemistry: gefettet trocknet sie zum Pelz
         : BerryItems.CuttingKind(id) is not null ? ItemIds.Stick
         : Stowage.LeftWhenSpoiled(id) is var jug and not 0 ? jug // Paket Chests: der Krug bleibt
+        : Content.Bottles.LeftWhenSpoiled(id) is var bottle and not 0 ? bottle // Paket Pipeline: die Flasche bleibt
         : Nature.DeadOf(id) is var bleached and not 0 ? bleached // Korallen und Schwämme bleichen aus
         : Healing.Of(id)?.Leftover ?? (ushort)0;
 
@@ -346,13 +347,13 @@ public static class Farming
     public static ItemStack Spoiled(ItemStack s) =>
         Content.PreserveIds.IsFilled(s.Id) ? Content.Canning.Spoil(s) : // bleibt im Glas, man sieht es
         Wrapping.Is(s.Id) ? Wrapping.Spoiled(s) :
-        LeftWhenSpoiled(s.Id) is var left and not 0 ? Content.Herdbook.BreedMarks.Like(s, Content.TinCups.Like(s, Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count)))) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
+        LeftWhenSpoiled(s.Id) is var left and not 0 ? Content.Herdbook.BreedMarks.Like(s, Content.TinCups.Like(s, Clays.Like(s, new ItemStack(left, Cooking.HoldsServings(s.Id) ? 1 : s.Count) { Hue = Content.Bottles.IsFull(s.Id) ? s.Hue : (byte)0 }))) : new ItemStack(ItemIds.Rot, RotCount(s.Id, s.Count));
 
     /// <summary>
     /// Die unteren Bits von <see cref="ItemStack.Data"/>, in denen neben dem Verfallszeitpunkt noch etwas steht: bei Kochtopf und Steintopf mit Mahlzeit die
     /// Portionen (<see cref="Cooking.PackPot"/>), beim Eimer und Krug mit Verderblichem die Liter (<see cref="Barrels.LitersIn"/>).
     /// </summary>
-    public static int CountBits(ushort id) => Cooking.HoldsServings(id) ? 7 : Barrels.SpoilsInBucket(id) ? Barrels.MilkLiterBits : Stowage.CountBits(id);
+    public static int CountBits(ushort id) => Cooking.HoldsServings(id) ? 7 : Barrels.SpoilsInBucket(id) ? Barrels.MilkLiterBits : Stowage.CountBits(id) | Content.Bottles.CountBits(id);
 
     /// <summary>
     /// Hat der Stapel schon seinen Verfallszeitpunkt? Steht über den <see cref="CountBits"/> nichts, ist er noch nicht gestempelt (so auch ein Topf mit Tee

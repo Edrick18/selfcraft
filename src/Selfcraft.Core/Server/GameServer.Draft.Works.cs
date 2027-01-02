@@ -72,7 +72,7 @@ public sealed partial class GameServer
         foreach (var p in _active)
             if (Shows(_world.GetBlock(p))) Show(p, (ushort)System.Math.Clamp(System.Math.Round(WorksRate(p) * 1000), 0, ushort.MaxValue));
 
-        static bool Shows(ushort id) => Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Content.Wool.WoolIds.HasShaft(id) || Content.StudioIds.HasShaft(id) || Content.KilnIds.HasShaft(id) || Content.PreserveIds.IsSeamer(id);
+        static bool Shows(ushort id) => Draft.HasWorksShaft(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id) || Content.Wool.WoolIds.HasShaft(id) || Content.StudioIds.HasShaft(id) || Content.KilnIds.HasShaft(id) || Content.PreserveIds.IsSeamer(id) || Content.PipeIds.HasShaft(id) || Content.GameIds.HasShaft(id);
 
         void Show(BlockPos p, ushort rate)
         {
@@ -92,10 +92,11 @@ public sealed partial class GameServer
     // ---------------- Wasser ----------------
 
     /// <summary>Speist der Block ein Wassernetz (Pumpe, Schöpfrad)?</summary>
-    private static bool GivesWater(ushort id) => Facings.Base(id) == BlockIds.Pump || Draft.IsScoop(id);
+    private static bool GivesWater(ushort id) => Facings.Base(id) == BlockIds.Pump || Draft.IsScoop(id) || Content.PipeIds.IsTap(id) && Content.PipeIds.TapOf(id) == Content.TapKind.Outlet;
 
     /// <summary>Liter je Minute, die er gerade hineingibt: nach seiner Kraft und nur aus Wasser.</summary>
     private double WaterGiven(BlockPos p, ushort id) =>
+        Content.PipeIds.IsTap(id) ? _tapFlow.GetValueOrDefault(p) : // aus dem Lager (Content/Pipeline)
         Draft.IsScoop(id) ? Draft.ScoopCheck(_world, p, id, out _) == ScoopTrouble.None ? Draft.ScoopFlow * WorksRate(p) : 0
         : NextToLiquid(p) ? WaterNet.PumpFlow * RatioAt(p) : 0;
 

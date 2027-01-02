@@ -53,7 +53,7 @@ public partial class GameSession
         if (!HouseIds.Is(block)) return held != 0 ? null : SnuffedLamps.Is(block) ? "anzünden" : SnuffedLamps.Switches(block) ? "auslöschen" : ElectricLamps.Is(block) ? "aus und an" : null;
         var part = HouseIds.PartOf(block);
         if (HouseIds.IsDisplay(block)) return held == 0 ? "herunternehmen" : part == HousePart.CoatRack ? "aufhängen" : "hinlegen";
-        bool vessel = Barrels.IsBucket(held) || Stowage.IsJug(held) || WaterCans.Holds(held);
+        bool vessel = Scoops.Liters(held) > 0 || WaterCans.Holds(held);
         return part switch
         {
             _ when HouseIds.Kind(part).Phases == 3 => "aus und an",

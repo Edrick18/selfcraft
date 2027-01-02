@@ -278,7 +278,7 @@ public static class GameOptions
         Brightness, Gamma, Contrast, Saturation, Sepia,
         ComfortOptions.ColorAid, ComfortOptions.ColorAidStrength,
         MasterVolume, NatureVolume, HandlingVolume, MusicVolume,
-        ComfortOptions.WeatherVolume, ComfortOptions.BeastVolume, ComfortOptions.MachineVolume, ComfortOptions.WeaponVolume, ComfortOptions.StepVolume,
+        ComfortOptions.WeatherVolume, ComfortOptions.BeastVolume, ComfortOptions.MachineVolume, ComfortOptions.WeaponVolume, ComfortOptions.InstrumentVolume, ComfortOptions.StepVolume,
         ComfortOptions.SoundTexts,
         MouseSpeed, ComfortOptions.InvertMouse, SprintToggle, ComfortOptions.SneakToggle, AutoKnap, AutoClay, AutoSmith, AutoRefill,
         PadLook, PadCurve, PadDead, PadInvert, PadSneakTap, PadPointer, PadSnap, PadRumble, PadGlyphs,

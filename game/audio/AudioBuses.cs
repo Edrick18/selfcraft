@@ -13,7 +13,10 @@ namespace Selfcraft.Game.Audio;
 public static class AudioBuses
 {
     private static readonly StringName Master = "Master", Room = "Raum", Nature = "Natur", Outdoors = "Draußen", Handling = "Bedienung",
-        Weather = "Wetter", Beasts = "Tiere", Machines = "Maschinen", Weapons = "Waffen", Steps = "Schritte";
+        Weather = "Wetter", Beasts = "Tiere", Machines = "Maschinen", Weapons = "Waffen", Steps = "Schritte", Instruments = "Instrumente";
+
+    /// <summary>Was aus dem Trichter eines Grammophons kommt, und aus dem Lautsprecher des elektrischen Plattenspielers.</summary>
+    public static readonly StringName Horn = "Trichter", Speaker = "Lautsprecher";
 
     /// <summary>Der Weg der Musik (<see cref="MusicPlayer"/>): ohne Raum und ohne Wände.</summary>
     public static readonly StringName Music = "Musik";
@@ -34,6 +37,7 @@ public static class AudioBuses
         SoundGroup.Beasts => Beasts,
         SoundGroup.Machines => Machines,
         SoundGroup.Weapons => Weapons,
+        SoundGroup.Instruments => Instruments,
         _ => Steps,
     };
 
@@ -86,7 +90,14 @@ public static class AudioBuses
         AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = Ceiling });
         // ein Bus darf nur in einen gehen, der vor ihm steht
         Effect(Add(Room, Master), new AudioEffectReverb { Dry = 1, Wet = 0, Spread = 1, Hipass = 0.05f, PredelayMsec = 20, PredelayFeedback = 0 });
-        foreach (var group in new[] { Nature, Weather, Beasts, Machines, Weapons, Steps }) Add(group, Room);
+        foreach (var group in new[] { Nature, Weather, Beasts, Machines, Weapons, Steps, Instruments }) Add(group, Room);
+        // die Platten: eng und mittig aus dem Trichter, breiter aus dem Lautsprecher
+        foreach (var (name, from, to) in new[] { (Horn, 260f, 4300f), (Speaker, 70f, 10500f) })
+        {
+            int bus = Add(name, Instruments);
+            AudioServer.AddBusEffect(bus, new AudioEffectHighPassFilter { CutoffHz = from, Resonance = 0.5f });
+            AudioServer.AddBusEffect(bus, new AudioEffectLowPassFilter { CutoffHz = to, Resonance = 0.5f });
+        }
         Effect(Add(Outdoors, Master), new AudioEffectLowPassFilter { CutoffHz = 16000, Resonance = 0.5f });
         Add(Music, Master);
         Add(Handling, Master);

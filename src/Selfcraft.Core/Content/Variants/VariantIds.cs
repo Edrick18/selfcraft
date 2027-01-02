@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Content;
 /// </summary>
 public static class VariantIds
 {
-    public const ushort First = 61100, End = 61500, FirstItem = 28650, EndItem = 28800;
+    public const ushort First = 61100, End = 61196, FirstItem = 28650, EndItem = 28800;
     public const int FirstRecipe = 55500, Recipes = 200;
 
     // ---------------- Gegenstände ----------------
@@ -53,7 +53,7 @@ public static class VariantIds
 
     // ---------------- Fragen ----------------
 
-    public static bool Is(ushort id) => id is >= First and < End;
+    public static bool Is(ushort id) => id is >= First and < End; // dahinter stehen die Blöcke der Pakete Games und Music
 
     public static bool IsItem(ushort id) => id is >= FirstItem and < EndItem;
 

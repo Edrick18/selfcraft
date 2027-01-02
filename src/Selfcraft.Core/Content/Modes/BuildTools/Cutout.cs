@@ -338,7 +338,7 @@ public sealed class Cutout
                 Shape = (has & 1) != 0 ? Exactly(r, Chiseled.Bytes) : null,
                 Water = (has & 2) != 0 ? r.ReadByte() : -1,
                 Inlay = (has & 4) != 0 ? r.ReadByte() : (byte)0,
-                Overlays = (has & 8) != 0 ? [.. Enumerable.Range(0, Overlays.Faces).Select(_ => r.ReadUInt16())] : null,
+                Overlays = (has & 8) != 0 ? ReadSides(r) : null,
                 Box = (has & 16) != 0 ? JsonSerializer.Deserialize<SavedContainer>(Part(r), Json) : null,
                 Goods = (has & 16) != 0 ? JsonSerializer.Deserialize<List<CarriedGoods>>(Part(r), Json) ?? [] : [],
                 SignPaint = (has & 32) != 0 ? r.ReadByte() : (byte)0,
@@ -358,6 +358,16 @@ public sealed class Cutout
             return n is < 0 or > 1 << 20 ? throw new InvalidDataException("Die Vorlage ist beschädigt.") : Exactly(r, n);
         }
 
+        // die sechs Auflagen und, wo ein Mosaik liegt, seine Steine dahinter
+        static ushort[] ReadSides(BinaryReader r)
+        {
+            var six = new ushort[Overlays.Faces];
+            for (int f = 0; f < six.Length; f++) six[f] = r.ReadUInt16();
+            int length = Mosaics.LengthOf(six);
+            Array.Resize(ref six, length);
+            for (int i = Overlays.Faces; i < length; i++) six[i] = r.ReadUInt16();
+            return six;
+        }
         static byte[] Exactly(BinaryReader r, int n) => r.ReadBytes(n) is var b && b.Length == n ? b : throw new EndOfStreamException();
     }
 }

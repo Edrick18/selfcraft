@@ -173,8 +173,9 @@ public static class SeasonIceTests
             var chunk = server.ChunkForTest(pos).Chunk;
             foreach (var p in chunk.Season?.Spots.Where(p => p.Kind == SeasonKind.Ice) ?? [])
             {
+                if (Chiseled.Is(At(chunk, p))) continue; // ein Wrack steckt im Eis: das Holz bleibt stehen
                 bool frozen = frost.Ice(p.Mean, p.Y) < p.Cold;
-                Assert.Equal(frozen, BlockIds.IsIce(At(chunk, p)), $"weit weg gilt dieselbe Regel, Säule für Säule ({pos}, {p.X}, {p.Z})");
+                Assert.Equal(frozen, BlockIds.IsIce(At(chunk, p)), $"weit weg gilt dieselbe Regel, Säule für Säule ({pos}, {p.X}, {p.Z}: {BlockRegistry.Get(At(chunk, p)).Name})");
                 if (frozen) ice++;
             }
         }

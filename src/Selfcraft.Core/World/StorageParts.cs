@@ -27,10 +27,11 @@ public static class StorageParts
     /// <summary>Die Gegenstände der vier Stufen des Lagerbretts.</summary>
     public static readonly ushort[] Terminals = [BlockIds.Terminal1, BlockIds.Terminal2, BlockIds.Terminal3, BlockIds.Terminal4];
 
-    public static bool Is(ushort id) => id >= First && id <= Last;
+    /// <summary>Auch die Anschlüsse für Flüssigkeiten (<see cref="Content.PipeIds.IsTap"/>): Sie haben eigene Kennungen und ihre eigenen Regeln, der Gegenstand ist die erste davon.</summary>
+    public static bool Is(ushort id) => id >= First && id <= Last || Content.PipeIds.IsTap(id);
 
     /// <summary>Der Block, dessen Regeln das Teil hat (Lagerbrett … leuchtender Lagermelder).</summary>
-    public static ushort Attached(ushort id) => Parts[(id - First) / 6];
+    public static ushort Attached(ushort id) => Content.PipeIds.IsTap(id) ? Content.PipeIds.ItemOf(id) : Parts[(id - First) / 6];
 
     /// <summary>Bei einem Teil an der Leitung der Block, dessen Regeln es hat, sonst der Block selbst.</summary>
     public static ushort Base(ushort id) => Is(id) ? Attached(id) : id;
@@ -39,10 +40,10 @@ public static class StorageParts
     public static int Tier(ushort id) => Is(id) ? TierOfItem(Attached(id)) : 0;
 
     /// <summary>Seite des Teils als PowerNet-Richtung.</summary>
-    public static int Face(ushort id) => (id - First) % 6;
+    public static int Face(ushort id) => Content.PipeIds.IsTap(id) ? (id - Content.PipeIds.Taps) % 6 : (id - First) % 6;
 
     /// <summary>Leitung mit dem Teil <paramref name="part"/> (einer der <see cref="Parts"/>) an der Seite <paramref name="face"/>.</summary>
-    public static ushort MakeFor(ushort part, int face) => (ushort)(First + System.Array.IndexOf(Parts, part) * 6 + face);
+    public static ushort MakeFor(ushort part, int face) => Content.PipeIds.IsTap(part) ? (ushort)(Content.PipeIds.ItemOf(part) + face) : (ushort)(First + System.Array.IndexOf(Parts, part) * 6 + face);
 
     /// <summary>Leitung mit Lagerbrett der Stufe <paramref name="tier"/> an der Seite <paramref name="face"/>.</summary>
     public static ushort Make(int tier, int face) => MakeFor(Terminals[tier - 1], face);
@@ -54,7 +55,7 @@ public static class StorageParts
     public static ushort ItemOf(ushort id) => Attached(id) == BlockIds.StorageAlarmOn ? BlockIds.StorageAlarm : Attached(id);
 
     /// <summary>Lässt sich der Gegenstand an eine Leitung stecken?</summary>
-    public static bool Attachable(ushort item) => item != BlockIds.StorageAlarmOn && System.Array.IndexOf(Parts, item) >= 0;
+    public static bool Attachable(ushort item) => Content.PipeIds.IsTap(item) && item == Content.PipeIds.ItemOf(item) || item != BlockIds.StorageAlarmOn && System.Array.IndexOf(Parts, item) >= 0;
 
     /// <summary>Stufe eines Lagerbrett-Gegenstands (1–4), 0 für andere.</summary>
     public static int TierOfItem(ushort item) => System.Array.IndexOf(Terminals, item) + 1;

@@ -28,7 +28,7 @@ public static class Mechanics
         || id is BlockIds.LargeGear or BlockIds.Distributor || Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit or BlockIds.Millstone
         or BlockIds.Sawmill or BlockIds.TripHammer or BlockIds.BlastFurnace or BlockIds.BlastFurnaceLit or BlockIds.WireDrawer or BlockIds.Pump
         or BlockIds.BeltRoller or Content.EpochIds.RubberRoller or BlockIds.Grabber || Stoves.Of(id) is { NeedsShaft: true } || Electrics.HasShaft(id) || Draft.IsGin(id) || Rolling.HasShaft(id) || MachineTools.HasShaft(id) || Hives.IsExtractor(id)
-        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id) || Content.Wool.WoolIds.HasShaft(id) || Content.KilnIds.HasShaft(id) || Content.StudioIds.HasShaft(id) || PowerNet.HandGear(id) || FieldMachines.HasShaft(id) || Content.SpanIds.HasShaft(id);
+        || Content.ToolItems.IsWheel(id) || Content.Thrown.ScrewLift.Is(id) || Meadow.IsElevatorWinch(id) || Metalwork.IsLargeBellows(id) || Content.Wool.WoolIds.HasShaft(id) || Content.KilnIds.HasShaft(id) || Content.PipeIds.HasShaft(id) || Content.StudioIds.HasShaft(id) || PowerNet.HandGear(id) || FieldMachines.HasShaft(id) || Content.SpanIds.HasShaft(id) || Content.GameIds.HasShaft(id);
 
     /// <summary>Erzeugt der Block Kraft?</summary>
     public static bool IsSource(ushort id) => Rotors.Is(id) || Facings.Base(id) is BlockIds.SteamEngine or BlockIds.SteamEngineLit
@@ -57,18 +57,20 @@ public static class Mechanics
         _ when Metalwork.IsLargeBellows(id) => Blowing.Demand,
         _ when Content.Wool.WoolIds.HasShaft(id) => Content.Wool.WoolIds.Demand(id), // Paket Wool: Spinnerei und Weberei
         _ when Content.KilnIds.HasShaft(id) => Content.KilnIds.Demand(id), // Paket Kiln
+        _ when Content.PipeIds.HasShaft(id) => Content.Tubes.ShaftDemand, // Paket Pipeline: Gebläse
         _ when Content.StudioIds.HasShaft(id) => Content.StudioIds.Demand(id), // Paket Writing: Schnellpresse
         _ when PowerNet.HandGear(id) => PowerNet.HandGearDemand, // Obstpresse, Butterfass
         _ when FieldMachines.HasShaft(id) => FieldMachines.Demand(id),
         _ when Content.SpanIds.HasShaft(id) => Content.SpanIds.Demand(id), // Paket Spans: Brückenwinde, Seilbahnantrieb
         _ when Content.PreserveIds.IsSeamer(id) => Content.CanLine.Demand, // Paket Preserves: Falzmaschine
+        _ when Content.GameIds.HasShaft(id) => Content.GameIds.Demand(id), // Paket Games: Kegelaufsteller
         _ => 0,
     };
 
     /// <summary>Gehört der Block zu einem Wassernetz (Pumpe, Schöpfrad, Rohr, Dampfmaschine, Rieselrohr, Holzrinne)?</summary>
     public static bool IsWaterNode(ushort id) => Draft.IsScoop(id) || Draft.IsFlume(id) || Facings.Base(id) is BlockIds.WaterPipe or BlockIds.Pump or BlockIds.SteamEngine or BlockIds.SteamEngineLit
         or BlockIds.Irrigator or BlockIds.IrrigatorWet || Stoves.Of(id) is { Steam: true }
-        || Controls.IsSprinkler(id) || Steam.IsBoilerRear(id) || Content.HouseIds.HasWater(id) || Content.LeisureShapes.Ports(id) != 0;
+        || Controls.IsSprinkler(id) || Steam.IsBoilerRear(id) || Content.HouseIds.HasWater(id) || Content.LeisureShapes.Ports(id) != 0 || Content.PipeIds.IsTap(id) && Content.PipeIds.TapOf(id) != Content.TapKind.Link;
 
     /// <summary>Blöcke, die der Server von sich aus laufen lässt (Kraft, Wasser, Fördern, Lager Stufe 4).</summary>
     public static bool IsTicked(ushort id) => !PowerNet.IsAxle(id) && !PowerNet.IsSpur(id) && !PowerNet.IsGear(id) && !PowerNet.IsBrake(id) && !PowerNet.IsTransmission(id)
@@ -79,8 +81,10 @@ public static class Mechanics
         || Content.Animals.PastureIds.IsSolar(id) // Solar-Weidezaungerät (das andere ist ein Gerät am Netz)
         || Content.LeisureIds.IsTicked(id) // Springbrunnen, Vogelbad, Schneemann, Glasbecken
         || Content.KilnIds.Burns(id) && Content.KilnIds.IsMain(id) // Glasmacherofen, Kühlofen
+        || Content.HearthIds.IsFirebox(id) // Kachelofen
         || Content.PantryIds.IsGear(id) // Paket Pantry: Röster, Kessel, Formen, Essigtopf
         || Content.DyeingIds.IsWork(id) // Färbekessel, Küpe, Leine, Raupengestell, Haspel, Seifenform
+        || Content.PipeIds.IsStation(id) || Content.PipeIds.IsTap(id) // Rohrpost, Ein- und Auslass am Lager
         || Electrics.PartOf(id) == ElectricPart.Relay); // Steuerkasten: prüft auch, wenn nichts an ihm hängt
 
     // ---------------- Maschinen ----------------

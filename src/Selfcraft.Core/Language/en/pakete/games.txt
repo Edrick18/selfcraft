@@ -1,0 +1,376 @@
+1 Geschoss steckt darin
+	1 projectile in it
+1 Kegel steht
+	1 pin standing
+1 Kugel darin
+	1 ball in it
+Abwischen
+	Wipe
+Acht mal acht Felder mit allen zweiunddreißig Figuren. Steht auf dem Tisch oder am Boden.
+	Eight by eight squares with all thirty-two pieces. Stands on a table or on the ground.
+Acht mal acht Felder mit je zwölf Steinen. Steht auf dem Tisch oder am Boden.
+	Eight by eight squares with twelve pieces each. Stands on a table or on the ground.
+Allein lässt sich ein Zug zurücknehmen. Gewürfeltes bleibt liegen.
+	Alone you can take back a move. Rolled dice stay as they are.
+Am Ende der Bahn fehlt der Kegelstand.
+	The pin deck is missing at the end of the lane.
+Auf der Bahn rollt noch eine Kugel.
+	A ball is still rolling on the lane.
+Auf der letzten Reihe wird ein Stein zur Dame. Sie zieht und schlägt beliebig weit in alle vier Richtungen und darf hinter dem geschlagenen Stein auf jedem freien Feld halten.
+	On the last row a man becomes a king. It moves and captures any distance in all four directions and may stop on any free square behind the captured piece.
+Auf eine Spitze mit zwei oder mehr fremden Steinen darf man nicht. Ein einzelner wird geschlagen und kommt auf die Bar in der Mitte.
+	You may not land on a point with two or more enemy checkers. A single one is hit and goes to the bar in the middle.
+Aufgeben
+	Resign
+# {0} won
+Aufgegeben, {0} gewinnt
+	Resigned, {0} wins
+Aufstehen, ohne die Partie zu beenden
+	Get up without ending the game
+Aus hartem Holz gedrechselt und mit Harz überzogen. Vor einer Kegelbahn die rechte Taste halten: Je länger, desto kräftiger der Wurf.
+	Turned from hard wood and coated with resin. Hold the right button in front of a bowling lane: the longer, the harder the throw.
+Auswürfeln, wer beginnt
+	Rolling for who starts
+Backgammon
+	=
+Backgammonbrett
+	Backgammon Board
+Bauer|ein Feld vor, vom Anfang aus auch zwei, schlägt schräg nach vorn
+	Pawn|one square forward, two from its starting square, captures diagonally forward
+Brettspiele
+	Board Games
+Damebrett
+	Draughts Board
+Damespiel
+	Draughts
+Dame|beliebig weit gerade und schräg
+	Queen|any distance straight and diagonally
+Den letzten Zug zurücknehmen, nur allein am Brett
+	Take back the last move, only when alone at the board
+Der Bauer wird
+	The pawn becomes
+Der Kugelkasten ist leer.
+	The ball rack is empty.
+Der Kugelkasten ist voll.
+	The ball rack is full.
+Der Platz gehört dem, der für eine Farbe den ersten Zug macht. Solange niemand gegenüber sitzt, ziehst du beide Farben.
+	A seat belongs to whoever makes the first move for that color. As long as nobody sits opposite, you move both colors.
+Die Aufstellmaschine ist bereit.
+	The pin setter is ready.
+Die Aufstellmaschine steht: Ihr fehlt die Kraft.
+	The pin setter has stopped: it has no power.
+# {0} Shortest
+Die Bahn ist zu kurz, es braucht mindestens {0} Blöcke.
+	The lane is too short, it needs at least {0} blocks.
+# {0} Longest
+Die Bahn ist zu lang, mehr als {0} Blöcke rollt keine Kugel.
+	The lane is too long, no ball rolls farther than {0} blocks.
+Die Kegel werden gerade aufgestellt.
+	The pins are being set up right now.
+Die Partie bleibt auf dem Brett, auch über Tage. Wer das Brett abbaut, räumt sie weg.
+	The game stays on the board, even for days. Breaking the board clears it away.
+# {0} GameServer.ScoreRange, {1} GameServer.ScoreHeight
+Die Tafel hängt an der Wand und schreibt von selbst an, was auf Kegelbahnen und Zielscheiben bis {0} Blöcke weit und {1} Blöcke höher oder tiefer getroffen wird. Es zählt die nächste Tafel.
+	The board hangs on the wall and keeps score by itself for bowling lanes and targets up to {0} blocks away and {1} blocks higher or lower. The nearest board counts.
+Drei eigene Steine in einer Linie sind eine Mühle. Wer eine schließt, nimmt dem Gegner einen Stein weg.
+	Three of your own pieces in a line form a mill. Whoever closes one takes a piece from the opponent.
+Dreimal dasselbe Bild, unentschieden
+	Threefold repetition, draw
+Du bietest Unentschieden an
+	You are offering a draw
+Dunkel
+	Dark
+# {0} GameServer.SetterSeconds:0
+Ein Kegelaufsteller gehört über den Kegelstand. Er hebt die Kegel nach jedem Wurf an ihren Schnüren hoch und setzt sie in {0} Sekunden wieder hin. Die Kugel rollt unter der Bahn zurück in den Kugelkasten, wenn einer neben dem Anfang der Bahn steht.
+	A pin setter goes above the pin deck. After each throw it lifts the pins by their strings and puts them down again within {0} seconds. The ball rolls back under the lane into the ball rack if one stands beside the start of the lane.
+Ein kräftiger Wurf räumt besser ab, wird aber ungenauer. Neben der Bahn läuft die Kugel in die Rinne.
+	A hard throw knocks over more but is less accurate. Off the lane the ball runs into the gutter.
+Ein Stein aus einer Mühle ist geschützt, solange der Gegner noch andere hat.
+	A piece in a mill is protected as long as its owner has others.
+# {0} Lanes.Shortest, {1} Lanes.Longest
+Ein Stück Bahn mit Rinnen. {0} bis {1} davon hintereinander führen zum Kegelstand.
+	A piece of lane with gutters. {0} to {1} of them in a row lead to the pin deck.
+Eine Ladung Schrot zählt als ein Schuss, mit dem besten Ring.
+	A load of shot counts as one shot, with the best ring.
+En passant: Zieht ein Bauer zwei Felder vor und landet neben einem feindlichen, darf der ihn im nächsten Zug schlagen, als wäre er nur ein Feld gezogen.
+	En passant: if a pawn moves two squares and lands beside an enemy pawn, that pawn may capture it on the next move as if it had moved only one.
+Es steht kein Kegel mehr. Ein Rechtsklick auf den Kegelstand stellt alle auf.
+	No pin is standing. Right-click the pin deck to set them all up.
+Figur|Zug
+	Piece|Move
+Gefallene wegräumen, mit Umschalt alle aufstellen
+	clear the fallen ones, with Shift set up all
+Geschlagen wird nach vorn, über einen Stein des Gegners auf das freie Feld dahinter. Geht es von dort weiter, schlägt derselbe Stein weiter.
+	Men capture forward, jumping over an enemy piece onto the free square behind it. If another capture follows from there, the same man goes on.
+Gespielt wird auf den dunklen Feldern. Wer alle Steine des Gegners schlägt oder einsperrt, gewinnt.
+	Played on the dark squares. Whoever captures or blocks all enemy pieces wins.
+Gewickeltes Stroh mit zehn Ringen. Pfeile, Bolzen und Speere bleiben heil darin stecken, Rechtsklick zieht sie heraus.
+	Coiled straw with ten rings. Arrows, bolts and spears stick in it undamaged, right-click pulls them out.
+groß ansehen
+	view large
+Hat der Verlierer noch keinen Stein heraus, zählt der Sieg doppelt, steht dann noch einer auf der Bar oder im Heimfeld des Siegers, dreifach.
+	If the loser has not borne off a single checker, the win counts double, and triple if one is still on the bar or in the winner's home board.
+Hell
+	Light
+Hell zieht von der oberen rechten Ecke links herum nach unten rechts, Rot entgegen.
+	Light moves from the upper right corner around the left to the lower right, Red the opposite way.
+herausziehen, mit Umschalt alle
+	pull out, with Shift all
+Hier stehen die neun Kegel, am Ende der Bahn. Rechtsklick räumt gefallene Kegel weg, der nächste stellt alle auf.
+	The nine pins stand here, at the end of the lane. Right-click clears the fallen pins, the next one sets up all.
+hierher setzen
+	place here
+Hinter dem Kegelstand fehlt der Kugelfang, offen zur Bahn.
+	The ball catcher is missing behind the pin deck, open toward the lane.
+# {0} GameIds.BallSlots
+Hält {0} Kugeln bereit. Neben dem Anfang der Bahn kommen die Kugeln von selbst dorthin zurück, wenn eine Maschine aufstellt.
+	Holds {0} balls ready. Beside the start of the lane, balls come back to it by themselves when a machine sets the pins.
+# {0} GameServer.SetterWatts:0, {1} GameServer.SetterIdleWatts:0
+Hängt über dem Kegelstand und stellt die Kegel an Schnüren auf. Braucht dabei {0} Watt, wartend {1}.
+	Hangs above the pin deck and sets the pins up on strings. Uses {0} watts while doing so, {1} while waiting.
+Hängt über dem Kegelstand und stellt die Kegel an Schnüren auf. Braucht Kraft von einer Welle an der rechten Seite.
+	Hangs above the pin deck and sets the pins up on strings. Needs power from a shaft on the right side.
+Im Kugelfang liegen schon vier Kugeln. Ein Rechtsklick nimmt sie heraus.
+	There are already four balls in the ball catcher. Right-click takes them out.
+In die Vollen: vor jedem Wurf alle neun. Abräumen: Was steht, bleibt stehen.
+	Full rack: all nine before every throw. Clearing: whatever stands stays standing.
+In die Vollen: Vor jedem Wurf stehen wieder alle neun Kegel. Abräumen: Die Maschine lässt stehen, was steht, bis alle liegen.
+	Full rack: all nine pins stand again before every throw. Clearing: the machine leaves standing pins until all are down.
+Jede Zahl zieht einen Stein, auch zweimal denselben. Ein Pasch zählt vierfach.
+	Each number moves one checker, or the same one twice. Doubles count four times.
+K8
+	=
+K8 ist ein Kranz: Alle bis auf den König in der Mitte sind gefallen. Ein Strich ist ein Wurf in die Rinne.
+	K8 is a wreath: all but the king in the middle have fallen. A dash is a throw into the gutter.
+Kann man beide Zahlen ziehen, muss man es. Geht nur eine, dann die höhere.
+	If both numbers can be played, you must play both. If only one can, it has to be the higher one.
+Kasten mit Filz, Lederspitzen, dreißig Steinen und zwei Würfeln. Steht auf dem Tisch oder am Boden.
+	Case with felt, leather points, thirty checkers and two dice. Stands on a table or on the ground.
+Kegel
+	Pin
+Kegel aufstellen
+	set up pins
+Kegelaufsteller
+	Pin Setter
+Kegelaufsteller mit Motor
+	Motorized Pin Setter
+Kegelbahn
+	Bowling Lane
+Kegelkugel
+	Bowling Ball
+Kegeln
+	Bowling
+Kegelstand
+	Pin Deck
+Keine Kugel darin
+	No ball in it
+Keiner kann mehr matt setzen, unentschieden
+	Nobody can checkmate anymore, draw
+Kugel ablegen
+	put the ball down
+Kugel nehmen
+	take a ball
+Kugelfang
+	Ball Catcher
+Kugeln und Steine hinterlassen Löcher. Steckt nichts mehr, macht ein Rechtsklick sie zu.
+	Bullets and stones leave holes. Once nothing is stuck in the target, a right-click fills them.
+König|ein Feld in jede Richtung
+	King|one square in any direction
+Läufer|beliebig weit schräg
+	Bishop|any distance diagonally
+Löcher zumachen
+	fill the holes
+Maschine
+	Machine
+# {0} won
+Matt, {0} gewinnt
+	Checkmate, {0} wins
+Mit der Kugel vor den Anfang der Bahn stellen und auf die Kegel blicken. Die rechte Taste halten lädt den Wurf, Loslassen wirft. Wer weiter links oder rechts steht, wirft von dort.
+	Stand in front of the start of the lane with the ball and look at the pins. Holding the right button charges the throw, letting go throws. Standing farther left or right throws from there.
+Mit neun hellen und neun dunklen Steinen. Steht auf dem Tisch oder am Boden.
+	With nine light and nine dark pieces. Stands on a table or on the ground.
+mit Umschalt groß ansehen
+	with Shift view large
+Mühle, Dame, Schach und Backgammon spielt man zu zweit an einem Brett, oder allein gegen sich selbst. Wer danebensteht, sieht jeden Zug mit.
+	Nine men's morris, draughts, chess and backgammon are played by two at one board, or alone against yourself. Bystanders see every move.
+Mühlebrett
+	Nine Men's Morris Board
+NBRQK
+	=
+Neue Partie
+	New game
+Neun davon gehören auf einen Kegelstand.
+	Nine of them belong on a pin deck.
+Neun Kegel, eine Kugel und eine Bahn so lang, wie Platz ist.
+	Nine pins, one ball and a lane as long as there is room.
+Noch kein Wurf und kein Schuss.
+	No throw and no shot yet.
+Nur die bemalte Seite zählt.
+	Only the painted side counts.
+Patt, unentschieden
+	Stalemate, draw
+Patt: Wer nicht im Schach steht und keinen Zug hat, rettet ein Unentschieden. Unentschieden ist es auch beim dritten gleichen Bild, nach fünfzig Zügen ohne Schlag und Bauernzug, und wenn keiner mehr matt setzen kann.
+	Stalemate: a player who is not in check and has no move gets a draw. It is also a draw on the third repetition of a position, after fifty moves without a capture or pawn move, and when nobody can checkmate anymore.
+# {0} GameIds.TargetSlots
+Pfeile, Bolzen und Speere bleiben stecken, bis zu {0} Stück. Rechtsklick zieht den letzten heraus, mit Umschalt alle.
+	Arrows, bolts and spears stay stuck, up to {0} of them. Right-click pulls out the last one, with Shift all.
+Platz frei
+	Leave seat
+Rechtsklick auf den Kegelstand räumt die gefallenen Kegel weg, der nächste stellt alle neun auf. Mit Umschalt stehen gleich alle.
+	Right-clicking the pin deck clears the fallen pins, the next click sets up all nine. With Shift all of them stand right away.
+Rechtsklick auf den Kugelfang gibt die Kugel zurück.
+	Right-clicking the ball catcher gives the ball back.
+Rechtsklick auf einen Stein hebt ihn an, die erlaubten Felder leuchten. Ein Klick auf eines davon zieht.
+	Right-clicking a piece lifts it, the allowed squares light up. A click on one of them moves.
+Rechtsklick zeigt jeden Wurf. Dort wischt man sie ab und stellt ein, nach wie vielen Würfen Schluss ist: 5, 10, 20 oder 30.
+	Right-click shows every throw. There you wipe the board and set after how many throws the game ends: 5, 10, 20 or 30.
+Remis
+	Draw
+Rochade: Haben König und Turm noch nicht gezogen und ist der Weg frei, rückt der König zwei Felder auf den Turm zu, und der springt auf die andere Seite. Nicht aus dem Schach heraus und nicht über ein bedrohtes Feld.
+	Castling: if neither king nor rook has moved and the way is clear, the king moves two squares toward the rook, which jumps to the other side. Not out of check and not across an attacked square.
+Schach
+	Chess
+Schachbrett
+	Chessboard
+Scheibe vom Stamm mit zehn Ringen. Hält auch Kugeln stand, im Holz bricht aber manchmal ein Schaft.
+	Slice of a trunk with ten rings. Withstands bullets too, but a shaft sometimes breaks in the wood.
+Schiefertafel für die Wand. Schreibt an, was auf Kegelbahnen und Zielscheiben in der Nähe getroffen wird.
+	Slate board for the wall. Keeps score for bowling lanes and targets nearby.
+Schießen
+	Shooting
+Schlagen ist Pflicht. Unter mehreren Möglichkeiten darf man wählen.
+	Capturing is mandatory. Among several options you may choose.
+# {0} MorrisGame.Stones
+Setzen: Abwechselnd kommen je {0} Steine auf freie Punkte. Hell beginnt.
+	Placing: in turn, each side puts {0} pieces on free points. Light starts.
+# {0} ScoreSheet.MaxLines
+Sie hat Platz für {0} Namen. Kegeln und Schießen stehen getrennt.
+	It has room for {0} names. Bowling and shooting are listed separately.
+SLTDK
+	NBRQK
+So viele Würfe oder Schüsse hat jeder
+	That many throws or shots for everyone
+Springen: Wer nur noch drei Steine hat, darf auf jeden freien Punkt.
+	Flying: whoever has only three pieces left may move to any free point.
+Springer|zwei Felder gerade und eines zur Seite, auch über andere hinweg
+	Knight|two squares straight and one sideways, also jumping over others
+Stehen alle fünfzehn im eigenen Heimfeld, nimmt man sie heraus. Eine höhere Zahl nimmt den hintersten Stein.
+	Once all fifteen are in your own home board, you bear them off. A higher number takes the rearmost checker.
+# {0} DraughtsGame.QuietMoves / 2
+Steht dreimal dasselbe Bild da oder geschieht {0} Züge lang nichts außer Damenzügen, ist es unentschieden.
+	If the same position appears three times or nothing but king moves happen for {0} moves, it is a draw.
+Steht hinter dem Kegelstand und hält Kugel und Kegel auf. Rechtsklick nimmt eine Kugel heraus.
+	Stands behind the pin deck and stops ball and pins. Right-click takes out a ball.
+Stein nehmen, mit Umschalt groß ansehen
+	pick up piece, with Shift view large
+Stein wegnehmen
+	take the piece
+Steine ziehen ein Feld schräg nach vorn. Hell beginnt.
+	Men move one square diagonally forward. Light starts.
+Stroh schont die Geschosse. Im Holz bricht manchmal ein Schaft, halb so oft wie an Stein.
+	Straw is gentle on projectiles. In wood a shaft sometimes breaks, half as often as on stone.
+Turm|beliebig weit gerade
+	Rook|any distance straight
+Umschalt und Rechtsklick öffnet die Partie groß im Fenster. Dort stehen die Züge, und dort gibt man auf, bietet Unentschieden an oder fängt neu an.
+	Shift and right-click opens the game large in a window. It lists the moves, and there you resign, offer a draw or start over.
+Umwandlung: Ein Bauer auf der letzten Reihe wird zu Dame, Turm, Läufer oder Springer. Du wählst.
+	Promotion: a pawn on the last row becomes a queen, rook, bishop or knight. You choose.
+Unentschieden
+	Draw
+Unentschieden anbieten oder annehmen
+	Offer or accept a draw
+Unentschieden vereinbart
+	Draw agreed
+# {0} MorrisGame.QuietMoves / 2
+Verloren hat, wer nur noch zwei Steine hat oder nicht mehr ziehen kann. Steht dreimal dasselbe Bild da oder fällt {0} Züge lang kein Stein, ist es unentschieden.
+	Whoever has only two pieces left or cannot move has lost. If the same position appears three times or no piece is taken for {0} moves, it is a draw.
+Wer Steine auf der Bar hat, muss sie erst ins gegnerische Heimfeld zurückbringen.
+	Checkers on the bar must first re-enter through the opponent's home board.
+werfen (halten)
+	throw (hold)
+Wirklich neu?
+	Really restart?
+würfeln
+	roll the dice
+# {0} Square(m.To)
+x{0}
+	=
+Ziehen: Sind alle gesetzt, rückt man je Zug einen Stein auf einen freien Nachbarpunkt.
+	Moving: once all are placed, each turn slides one piece to a free neighboring point.
+Ziel ist, den König des Gegners matt zu setzen: Er wird angegriffen und kann nicht mehr entkommen. Weiß beginnt.
+	The goal is to checkmate the opponent's king: it is attacked and can no longer escape. White starts.
+Zielscheibe aus Holz
+	Wooden Target
+Zielscheibe aus Stroh
+	Straw Target
+Zu Anfang wirft jeder einen Würfel. Der höhere beginnt und zieht beide Zahlen.
+	At the start each side rolls one die. The higher one begins and plays both numbers.
+Zug zurück
+	Undo move
+Zum Kegeln stellt man sich an den Anfang der Bahn.
+	To bowl, stand at the start of the lane.
+Zum Kegeln stellt man sich vor eine Kegelbahn und blickt auf die Kegel.
+	To bowl, stand in front of a bowling lane and look at the pins.
+zum Läufer
+	a bishop
+zum Springer
+	a knight
+zum Turm
+	a rook
+Zum Üben mit Bogen, Armbrust, Speer, Schleuder, Wurfwaffen und Schusswaffen. Der äußerste Ring zählt einen Punkt, die Mitte zehn.
+	For practice with bow, crossbow, spear, sling, thrown weapons and firearms. The outermost ring counts one point, the center ten.
+zur Dame
+	a queen
+Zwei Würfel bestimmen, wie weit man zieht. Wer zuerst alle fünfzehn Steine aus dem Brett hat, gewinnt.
+	Two dice decide how far you move. Whoever gets all fifteen checkers off the board first wins.
+# {0} GameLines.SideName(game.Kind, match.DrawBy)
+{0} bietet Unentschieden an
+	{0} offers a draw
+# {0} Lanes.Shortest, {1} Lanes.Longest
+{0} bis {1} Stücke Bahn hintereinander legen, ans Ende den Kegelstand, dahinter den Kugelfang, offen zur Bahn.
+	Lay {0} to {1} pieces of lane in a row, put the pin deck at the end and the ball catcher behind it, open toward the lane.
+# {0} turn
+{0} darf springen
+	{0} may fly
+# {0} s
+{0} Geschosse stecken darin
+	{0} projectiles in it
+# {0} won
+{0} gewinnt
+	{0} wins
+# {0} won
+{0} gewinnt doppelt
+	{0} wins double
+# {0} won
+{0} gewinnt dreifach
+	{0} wins triple
+# {0} turn
+{0} ist am Zug
+	{0} to move
+# {0} n
+{0} Kegel stehen
+	{0} pins standing
+# {0} SideName(game.Kind, 1 - b.Turn), {1} turn
+{0} konnte nicht ziehen, {1} würfelt
+	{0} could not move, {1} rolls
+# {0} b
+{0} Kugeln darin
+	{0} balls in it
+# {0} turn
+{0} nimmt einen Stein weg
+	{0} takes a piece
+# {0} turn, {1} m.InHand(m.Turn)
+{0} setzt, noch {1}
+	{0} places, {1} left
+# {0} turn
+{0} steht im Schach
+	{0} is in check
+# {0} sheet.PerGame
+{0} Würfe
+	{0} throws
+# {0} turn
+{0} würfelt
+	{0} rolls
+# {0} letters[type - Knight].ToString() + Square(m.From), {1} Square(m.To) + letters[m.Extra - Knight].ToString()
+{0}x{1}
+	=

@@ -4,7 +4,7 @@ namespace Selfcraft.Core.Items
 {
     public static partial class ItemIds
     {
-        /// <summary>Gegenstände der weiteren Baustoffe (25000–25299): 0–6 Fliesen (<see cref="World.MoreTiles"/>), 7 die Waschpfanne mit Knochenerde, 8 und 9 altes und uraltes Brett (<see cref="OldBoard0"/>).</summary>
+        /// <summary>Gegenstände der weiteren Baustoffe (25000–25009): 0–6 Fliesen (<see cref="World.MoreTiles"/>), 7 die Waschpfanne mit Knochenerde, 8 und 9 altes und uraltes Brett (<see cref="OldBoard0"/>).</summary>
         public const ushort MoreFrom = 25000, WashPanBones = MoreFrom + 7;
     }
 }

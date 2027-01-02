@@ -51,8 +51,6 @@ Damasttapete
 	Damask wallpaper
 Das Banner braucht eine Wand oder festen Boden.
 	The banner needs a wall or solid ground.
-Das gehört jemand anderem.
-	That belongs to someone else.
 Die Tapete braucht eine feste Wand.
 	Wallpaper needs a solid wall.
 # {0} cost

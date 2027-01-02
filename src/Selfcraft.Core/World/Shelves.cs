@@ -99,7 +99,7 @@ public static class Shelves
     }
 
     /// <summary>Ein Punkt im Block (Pixel) zurück in den Bauplan, dessen Rücken nach Norden zeigt.</summary>
-    private static (double X, double Z) In(int facing, double x, double z)
+    internal static (double X, double Z) In(int facing, double x, double z)
     {
         for (int i = 0; i < (facing & 3); i++) (x, z) = (z, 16 - x);
         return (x, z);
@@ -137,8 +137,14 @@ public static class Shelves
 
     // ---------------- Plätze ----------------
 
-    /// <summary>Regal: zwei Böden mit je vier Plätzen, oben links beginnend (Vintage Story: acht).</summary>
+    /// <summary>Die acht alten Plätze im Regal: zwei Böden mit je vieren, oben links beginnend. Heute stellt man frei hinein (<see cref="ShelfRules"/>); danach stehen Dinge ohne eigene Lage.</summary>
     public const int ShelfPlaces = 8, PlacesPerBoard = 4;
+
+    /// <summary>
+    /// So viele Stücke oder Stapel nimmt ein Regal höchstens, auch wenn auf den Böden noch Platz wäre: mehr als die alten acht, aber weniger als die Fächer der Truhe. Zeigen und
+    /// Verschicken kostet je Stück: Mit zwölf war eine Wand aus hundert vollen Regalen über 3 % teurer als früher. Vorläufig.
+    /// </summary>
+    public const int ShelfMost = 10;
 
     /// <summary>So viele Stapel sieht man im offenen Schrank, je drei auf seinen zwei Böden.</summary>
     public const int CupboardShown = 6;
@@ -167,7 +173,7 @@ public static class Shelves
     /// <summary>So viele Plätze hat ein Behälter dieser Gruppe, in den man mit dem Rechtsklick stellt; 0 bei allen anderen.</summary>
     public static int PlacesOf(ContainerKind kind) => kind switch
     {
-        ContainerKind.Shelf => ShelfPlaces,
+        ContainerKind.Shelf => ShelfMost,
         ContainerKind.ToolWall => ToolPlaces,
         ContainerKind.Showcase => ShowPlaces,
         _ => 0,

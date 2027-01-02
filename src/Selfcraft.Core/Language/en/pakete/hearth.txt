@@ -1,0 +1,210 @@
+Alle Steine wegnehmen
+	Remove all stones
+# {0} TilesPerPit
+Aus Ton formen, {0} Stück zusammen brennen und einfärben. Die Farben sind die der farbigen Keramik, die Glasuren brauchen Holzasche dazu.
+	Shape them from clay, fire {0} together and color them. The colors are those of colored ceramic; glazes also need wood ash.
+# {0} TilesPerPit
+Aus Ton geformt. Muss noch gebrannt werden, {0} auf einmal in der Brenngrube oder im Bienenkorbofen.
+	Shaped from clay. Still has to be fired, {0} at a time in the pit kiln or the beehive kiln.
+Bank am Kachelofen. Rechtsklick setzt dich, mit Umschalt und leerer Hand legst du dich auf zwei Bänke nebeneinander.
+	Bench beside a tile stove. Right-click to sit; with Shift and an empty hand you lie down on two benches side by side.
+# {0} TileStove.FullAt:0
+Bei {0} °C ist der Ofen durchgeheizt und legt nicht mehr nach. Was noch darin liegt, bleibt für das nächste Mal.
+	At {0} °C the stove is heated through and takes no more fuel. What is left inside stays for next time.
+Beim Anschauen steht, wie warm die Kacheln sind, wie viel sie abgeben und wie lange sie noch warm bleiben.
+	Looking at it tells you how warm the tiles are, how much heat they give off and how long they will stay warm.
+Brennstoff herausnehmen
+	take out fuel
+Brennstoff hineinlegen
+	put in fuel
+Brennstoff mit der rechten Taste hineinlegen, dann mit Feuerbohrer oder Fackel anzünden.
+	Put in fuel with the right button, then light it with a fire drill or a torch.
+# {0} v.HoursLeft
+danach noch {0} Stunden warm
+	then warm for another {0} hours
+Darin liegt schon anderer Brennstoff.
+	There is already a different fuel in it.
+Das gehört jemand anderem.
+	That belongs to someone else.
+Das Mosaik, das man gerade ansah
+	The mosaic you were just looking at
+Den letzten Schritt zurücknehmen
+	Take back the last step
+Der Feuerraum hat die Tür. Aufsätze und Bänke, die ihn oder einander berühren, gehören zum selben Ofen, in jeder Form und Farbe.
+	The firebox has the door. Stove tops and benches touching it or each other belong to the same stove, in any shape and color.
+Der Ofen ist durchgeheizt. Er wärmt noch viele Stunden.
+	The stove is heated through. It will stay warm for many hours.
+# {0} OverlayItems.StavesPerSide
+Der Parkettblock zeigt sein Muster auf allen Seiten. Parkettstäbe legst du auf Böden, Treppen, Halbblöcke und Wände, die schon stehen: F wählt das Muster, Rechtsklick verlegt es in Blickrichtung. Eine Seite braucht {0} Stäbe.
+	The parquet block shows its pattern on every side. Parquet staves go onto floors, stairs, slabs and walls that are already there: F picks the pattern, right-click lays it in the direction you are facing. One side takes {0} staves.
+Der Rauch steigt durch die Aufsätze. Obendrauf gehört ein Ofenrohr oder ein Schornstein bis ins Freie, das Knie führt das Rohr durch die Wand.
+	The smoke rises through the stove tops. Put a stove pipe or a chimney on top, all the way to the open air; the elbow takes the pipe through the wall.
+Die ganze zusammenhängende Fläche auf einmal
+	The whole connected area at once
+Die Ofenbank
+	The stove bench
+Dielenstern
+	Star
+Dielenstern: ein Stern aus hellen und dunklen Stäben, mit Rand.
+	Star: a star of light and dark staves, with a border.
+Dieses Mosaik gibt es nicht
+	There is no such mosaic
+# {0} OverlayItems.StavesPerSide
+Dünner Belag für Böden, Treppen und Wände. F wählt das Muster, Rechtsklick verlegt es, eine Seite braucht {0} Stück. Mit Messer oder Meißel bekommst du sie zurück.
+	Thin covering for floors, stairs and walls. F picks the pattern, right-click lays it, one side takes {0} pieces. A knife or chisel gets them back.
+Ecke
+	Corner
+# {0} Mosaics.Side, {1} Mosaics.Side
+Ein Mosaik liegt auf einer Blockseite und besteht aus {0} mal {1} kleinen Steinen aus Keramik, Glasur, Glas oder Gestein. Es passt an Boden und Wand, auf Treppen und auf den Grund eines Beckens, auch unter Wasser.
+	A mosaic lies on one side of a block and is made of {0} by {1} small stones of ceramic, glaze, glass or rock. It fits floors and walls, stairs and the bottom of a basin, even under water.
+# {0} watts:0, {1} hours:0
+Ein Ofen aus Feuerraum, drei Aufsätzen und zwei Bänken gibt durchgeheizt etwa {0} Watt ab und bleibt rund {1} Stunden warm.
+	A stove made of a firebox, three stove tops and two benches gives off about {0} watts when heated through and stays warm for around {1} hours.
+Ein offener Kamin wärmt, solange er brennt. Der Kachelofen heizt erst seine Kacheln auf und gibt die Wärme danach langsam an die Stube ab, auch wenn das Feuer längst aus ist. Er ist träge, holt dafür rund die Hälfte mehr Wärme aus demselben Holz.
+	An open fireplace warms as long as it burns. The tile stove first heats its tiles and then slowly gives the warmth to the room, even long after the fire is out. It is slow to react, but gets about half as much heat again out of the same wood.
+Eine Vierteldrehung
+	A quarter turn
+Entwerfen und legen
+	Designing and laying
+Erst Brennstoff hineinlegen.
+	Put in fuel first.
+# {0} more - have, {1} ItemRegistry.Get(HearthIds.StoneItem(color)).Name
+Es fehlen {0} × {1}.
+	{0} × {1} missing.
+Feuer aus
+	Fire out
+Feuer brennt
+	Fire burning
+Feuerraum mit Ofentür. Brennstoff hineinlegen und anzünden; danach wärmen die Kacheln viele Stunden weiter. Braucht ein Ofenrohr oder einen Schornstein.
+	Firebox with a stove door. Put in fuel and light it; the tiles then stay warm for many hours. Needs a stove pipe or a chimney.
+Fischgrät
+	Herringbone
+Fischgrät: Stäbe im rechten Winkel, in Zickzackbahnen.
+	Herringbone: staves at right angles, in zigzag rows.
+Führt den Rauch vom Kachelofen nach oben, wie ein Schornstein. Steht auf Feuerraum oder Aufsatz.
+	Carries the smoke up from the tile stove, like a chimney. Stands on a firebox or stove top.
+Gebrannte Kachel für den Kachelofen. Eine schlichte Ofenkachel nimmt Farbe an, mit Holzasche auch Glasur. Zerschlagen gibt sie Mosaiksteine.
+	Fired tile for the tile stove. A plain stove tile takes color, and with wood ash a glaze too. Broken up it gives mosaic stones.
+Gemauerter Aufsatz für den Kachelofen. Jeder speichert mehr Wärme und gibt mehr ab.
+	Masonry top for the tile stove. Each one stores more heat and gives off more.
+# {0} v.Watts
+gibt {0} W ab
+	giving off {0} W
+# {0} c.Name
+Glas {0}
+	Glass, {0}
+# {0} c.Name
+Glasur {0}
+	Glaze, {0}
+Heizen
+	Heating
+hinsetzen, mit Umschalt hinlegen
+	sit down, with Shift lie down
+# {0} Mosaics.StonesPerItem
+Je Farbe kosten bis zu {0} Steine im Bild ein Stück. Liegt dort schon ein Mosaik, zahlst du nur den Unterschied. Messer oder Meißel lösen es mit einem Linksklick, die Steine bekommst du zurück.
+	For each color, up to {0} stones in the picture cost one piece. If there is already a mosaic, you only pay the difference. A knife or chisel takes it off with a left-click, and you get the stones back.
+# {0} TileStove.MostParts
+Jeder Aufsatz und jede Bank speichert mehr Wärme. Höchstens {0} Teile zählen.
+	Every stove top and every bench stores more heat. At most {0} parts count.
+Kacheln
+	Tiles
+# {0} v.Temperature:0
+Kacheln {0} °C
+	Tiles {0} °C
+# {0} c.Name
+Keramik {0}
+	Ceramic, {0}
+Knick im Ofenrohr: Der Rauch zieht von unten nach vorn in das nächste Rohr oder den nächsten Schornstein.
+	Bend in the stove pipe: the smoke goes from below to the front, into the next pipe or chimney.
+Links legen, rechts wegnehmen.
+	Left places, right removes.
+Links und rechts vertauschen
+	Swap left and right
+Messer oder Meißel nehmen den Belag mit einem Linksklick wieder ab, die Stäbe bekommst du zurück.
+	A knife or chisel takes the covering off again with a left-click, and you get the staves back.
+Mit dem Hammer: aus zwei Ofenkacheln Steine in deren Farbe, aus Glas und Farbstoff bunte Glassteine, aus einem polierten Stein Steine seines Gesteins.
+	With the hammer: two stove tiles give stones in their color, glass and dye give colored glass stones, a polished stone gives stones of its rock.
+Mit der rechten Taste legst du den Entwurf auf die Blockseite, am Boden in Blickrichtung. Er bleibt in der Hand, so lange du magst.
+	The right button lays the design on the side of a block, on the floor in the direction you are facing. You keep the design for as long as you like.
+Mosaik
+	Mosaic
+Mosaik entwerfen
+	design mosaic
+Mosaik legen
+	lay mosaic
+Mosaik umlegen
+	re-lay mosaic
+# {0} Mosaics.Of(c).Name
+Mosaiksteine ({0})
+	Mosaic Stones ({0})
+Mosaiksteine in die Hand nehmen und F drücken: Links setzt einen Stein, rechts nimmt ihn weg. Füllen färbt eine ganze Fläche.
+	Hold mosaic stones and press F: left places a stone, right removes it. Fill colors a whole area.
+Neben warmen Kacheln trocknet nasse Kleidung schneller. Auf der Bank kann man sitzen, auf zwei Bänken nebeneinander schlafen. Ist der Ofen warm, hält er den Schlafenden warm.
+	Wet clothes dry faster beside warm tiles. You can sit on the bench and sleep on two benches side by side. If the stove is warm, it keeps the sleeper warm.
+nichts nachgelegt
+	no fuel inside
+# {0} v.HoursLeft
+noch {0} Stunden warm
+	warm for another {0} hours
+Ofenaufsatz
+	Stove Top
+Ofenbank
+	Stove Bench
+Ofenkachel
+	Stove Tile
+Ofenrohr
+	Stove Pipe
+Ofenrohrknie
+	Stove Pipe Elbow
+Parkett
+	Parquet
+# {0} wood.Name, {1} Parquet.Patterns[p].Name
+Parkett aus {0} ({1})
+	{0} Parquet ({1})
+Parkett gibt es in fünf Mustern und zwölf Hölzern. Die großen Muster reichen über zwei mal zwei Blöcke und laufen auf dem Boden ohne Naht weiter.
+	Parquet comes in five patterns and twelve woods. The large patterns span two by two blocks and run on across the floor without a seam.
+# {0} TimberworkPack.Woods[w].Name
+Parkettstäbe aus {0}
+	{0} Parquet Staves
+Rand
+	Border
+Schiffsboden
+	Strip
+Schiffsboden: lange Stäbe nebeneinander, die Stöße versetzt.
+	Strip: long staves side by side, with staggered joints.
+Sechs Muster liegen bereit: Rand, Ecke, Stern, Welle, Fisch und Sonne. Man kann sie drehen, spiegeln und ändern.
+	Six patterns are ready to use: border, corner, star, wave, fish and sun. You can turn, mirror and change them.
+Siehst du beim Drücken von F ein Mosaik an, kannst du es als Entwurf übernehmen.
+	If you are looking at a mosaic when you press F, you can take it over as your design.
+Spiegeln
+	Mirror
+Steine schlagen
+	Breaking stones
+Tafeln
+	Panels
+Tafeln: geflochtene Felder, jedes in seinem Rahmen.
+	Panels: woven squares, each in its own frame.
+Ungebrannte Ofenkachel
+	Raw Stove Tile
+Voller Block mit Parkett auf allen Seiten. Das Muster läuft über die Blöcke weiter.
+	Full block with parquet on every side. The pattern runs on across the blocks.
+Voller Block oder dünner Belag
+	Full block or thin covering
+Von der Wand
+	From the wall
+Welle
+	Wave
+Würfel
+	Basket weave
+Würfel: kleine Felder, abwechselnd längs und quer.
+	Basket weave: small squares, alternately lengthwise and crosswise.
+# {0} Mosaics.StonesPerItem
+Zum Legen von Mosaiken. F öffnet den Entwurf, Rechtsklick legt ihn auf eine Blockseite. Ein Stück reicht für {0} Steine im Bild.
+	For laying mosaics. F opens the design, right-click lays it on the side of a block. One piece is enough for {0} stones in the picture.
+Zum Liegen braucht es zwei Ofenbänke nebeneinander.
+	Lying down takes two stove benches side by side.
+Zusammensetzen
+	Putting it together
+# {0} name, {1} HearthIds.ColorName(color)
+{0} (Glasur {1})
+	{0} ({1} glaze)

@@ -39,6 +39,7 @@ public static class MoreCuts
         .. Range(40640, 18),   // Säulen aus Akazie
         8901, 18609, 44225,    // Schlotgestein, Kieselsinter, Korallen-Bruchstein
         .. BrickPatterns.All,  // weitere Ziegelverbände
+        .. Range(RelicIds.ShipPlanks, RelicIds.StuffEnd - RelicIds.ShipPlanks), // Planken, Spanten und Blech der Wracks
     ];
 
     private static IEnumerable<ushort> Range(int first, int count) => Enumerable.Range(first, count).Select(i => (ushort)i);

@@ -66,6 +66,7 @@ namespace Selfcraft.Core.Items
             ItemIds.GrassCape or ItemIds.LinenCape or ItemIds.Poncho or ItemIds.FurWrap => ShoulderSlot,
             Content.Explore.ExploreIds.Glider or Content.DyeingIds.Parachute => ShoulderSlot, // der Gleitschirm wird auf der Schulter getragen
             ItemIds.FaceCloth or ItemIds.SnowMask => FaceSlot,
+            _ when Content.TravelIds.IsGear(id) => Content.TravelIds.FeetSlot, // Schlittschuhe und Ski
             _ when Content.Wardrobe.Info(id) is { } garb => garb.Slot, // die Garderobe, alle Felder
             _ => Content.DecoJewels.Slot(id), // Schmuck (Paket Deco): Hals, Handgelenk, Kopf
         };

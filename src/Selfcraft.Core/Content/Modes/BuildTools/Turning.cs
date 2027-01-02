@@ -45,9 +45,19 @@ public static class Turning
     }
 
     /// <summary>Die Auflagen der sechs Flächen (0 = Osten, 1 = Westen, 2 = oben, 3 = unten, 4 = Süden, 5 = Norden); oben und unten drehen sich mit.</summary>
-    public static ushort[] TurnOverlays(ushort[] six) => [six[5], six[4], Spin(six[2], 1), Spin(six[3], -1), six[0], six[1]];
+    public static ushort[] TurnOverlays(ushort[] six)
+    {
+        ReadOnlySpan<int> from = [5, 4, 2, 3, 0, 1];
+        var turned = new (ushort, byte[]?)[Overlays.Faces];
+        for (int f = 0; f < turned.Length; f++) turned[f] = (Spin(six[from[f]], f == 2 ? 1 : f == 3 ? -1 : 0), Mosaics.PictureAt(six, from[f]));
+        return Mosaics.Join(f => turned[f]);
+    }
 
-    public static ushort[] MirrorOverlays(ushort[] six) => [six[1], six[0], six[2], six[3], six[4], six[5]];
+    public static ushort[] MirrorOverlays(ushort[] six) => Mosaics.Join(f =>
+    {
+        int from = f < 2 ? 1 - f : f;
+        return Mosaics.PictureAt(six, from) is { } picture ? (Overlays.Entry(Mosaics.Image, -Overlays.TurnOf(six[from]) & 3), Mosaics.Mirrored(picture)) : (six[from], null);
+    });
 
     private static ushort Spin(ushort entry, int by) =>
         entry == 0 ? entry : Overlays.Entry(Overlays.ImageOf(entry), Overlays.TurnOf(entry) + by & 3, Overlays.HueOf(entry));
@@ -106,6 +116,7 @@ public static class Turning
             return StudioIds.Make(s.Kind, mirror ? s.Kind.Wide - 1 - s.Col : s.Col, s.Row, Side(s.Facing));
         if (Blazes.Is(id) && id > BlockIds.Blaze) return (ushort)(BlockIds.Blaze + 1 + SixSide(id - BlockIds.Blaze - 1, mirror));
         if (LateIds.IsPaint(id)) return (ushort)(LateIds.GlowPaint + SixSide(id - LateIds.GlowPaint, mirror));
+        if (PipeIds.IsTube(id) && PipeIds.WayOf(id) is var (a, b)) return PipeIds.Tube(PipeIds.StuffOf(id), SixSide(a, mirror), SixSide(b, mirror)); // Rohrpost: beide Enden drehen sich mit
         if (Shapes.IsStair(id)) return (ushort)(id - Shapes.Facing(id) + Side(Shapes.Facing(id)));
         if (Shapes.IsSlab(id)) return Shapes.SideOf(id) is >= 2 and var wall ? (ushort)(id - wall + 2 + Side(wall - 2)) : id;
         if (Signs.OnPost(id) && Modern.StateOf(id) - 4 is var way) return (ushort)(id - way + (mirror ? 8 - way & 7 : way + 2 & 7)); // in acht Richtungen

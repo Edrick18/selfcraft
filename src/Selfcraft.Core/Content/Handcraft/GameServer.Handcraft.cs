@@ -45,13 +45,7 @@ public sealed partial class GameServer
             SwingCabinet(pos, block);
             return true;
         }
-        int place = Cabinets.PlaceAt(block, s.UseSpot);
-        if (held.IsEmpty && c.Slots[place].IsEmpty && doors != CabinetDoors.None)
-        {
-            SwingCabinet(pos, block);
-            return true;
-        }
-        if (!UseGrowBag(s, c, place)) UsePlace(s, c, place, sneak);
+        if (!UseShelf(s, c, block, sneak) && doors != CabinetDoors.None) SwingCabinet(pos, block); // mit leerer Hand neben alle Stücke geklickt
         return true;
     }
 

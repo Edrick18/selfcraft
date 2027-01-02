@@ -586,7 +586,7 @@ public static class WallOverlayServerTests
         Assert.Equal(new OverlayScrapeMsg(p, 2), Round(new OverlayScrapeMsg(p, 2)), "abkratzen");
         Assert.Equal(new CarveLogMsg(p, 9), Round(new CarveLogMsg(p, 9)), "schnitzen");
         bool refused = false;
-        try { Round(new OverlayMsg(p, [1000, 0, 0, 0, 0, 0])); } catch (InvalidDataException) { refused = true; }
+        try { Round(new OverlayMsg(p, [900, 0, 0, 0, 0, 0])); } catch (InvalidDataException) { refused = true; }
         Assert.True(refused, "ein Bild, das es nicht gibt");
         using var rig = Wall(BlockIds.Stone);
         rig.Hold(OverlayItems.Moss, 2);

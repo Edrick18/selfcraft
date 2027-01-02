@@ -86,6 +86,7 @@ public sealed partial class GameServer
 
             // Im Schlaf läuft der Lebenstakt je Schritt der Zeit im Zeitraffer; der Schlafplatz bestimmt, wie wenig man zehrt
             double pace = !s.Carried ? s.Speed / WorldRules.WalkPace(_info.Settings) : s.Speed; // wer in einer flinken Welt geht, zehrt nicht wie im Rennen
+            pace = GearPace(s, pace); // Ski und Kufen (Content/Travel)
             var vitalsInput = new VitalsInput(pace, headInWater, s.Temperature, s.Felt, s.NearHeat, HungerFactorOf(s), RecoveryOf(s), buried, s.InSmoke, _calendar.DaysPerSecond * 24, headInWater ? ArmorParts.BreathUse(s.Armor, _armorBook) : 1);
             bool asleep = s.SleepPos is not null;
             Tire(s);
@@ -302,7 +303,7 @@ public sealed partial class GameServer
         var feet = p.ToBlockPos();
         if (!_world.IsLoaded(feet.X, feet.Y, feet.Z)) return;
         bool inWater = Waters.IsWet(_world, feet) || Waters.IsWet(_world, feet.Offset(0, 1, 0));
-        if (inWater || PlayerBody.TouchesLava(_world, p) || Ladders.At(_world, p, below: true) is not null || OnTrolley(s) || s.Car is not null) // Wasser, Lava, Leitern und Seilbahn fangen den Sturz ab
+        if (inWater || PlayerBody.TouchesLava(_world, p) || Ladders.At(_world, p, below: true) is not null || OnTrolley(s) || s.Car is not null || s.Balloon is not null) // Wasser, Lava, Leitern und Seilbahn fangen den Sturz ab
         {
             s.FallStartY = null;
             return;

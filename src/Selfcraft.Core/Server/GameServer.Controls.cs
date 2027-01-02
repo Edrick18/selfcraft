@@ -325,6 +325,7 @@ public sealed partial class GameServer
 
     /// <summary>So viel Wasser braucht dieser Abnehmer gerade (Liter je Minute); ein Beregner ohne Strom oder im Frost nichts.</summary>
     private double WaterUse(BlockPos p, ushort id) =>
+        Content.PipeIds.IsTap(id) ? _tapFlow.GetValueOrDefault(p) : // ins Lager (Content/Pipeline)
         OnPipedSteam(p) ? 0 : !Controls.IsSprinkler(id) || SprinklerAt(p).Powered ? WaterNet.Use(id) : 0;
 
     private void RunSprinkler(BlockPos p, ushort id, GridShare share, double dt)

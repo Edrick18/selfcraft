@@ -206,6 +206,7 @@ public static partial class Lexicon
                     $"Plättchen|{Casting.UnitsPerMold}|Kupfer, Bronze, Wismutbronze: {Forging.PlateletsPerIngot} Bund Metallplättchen",
                     $"Stielhammerkopf|{Casting.HelveHeadUnits}|die drei Bronzen: der Kopf des Hammerwerks",
                     $"Amboss|{Casting.AnvilUnits}|Kupfer, Bronze: der Amboss",
+                    $"Glocke|{Casting.BellUnits}|die drei Bronzen: der Glockenkörper",
                     $"Topf, Zahnrad, Rohr|{Casting.UnitsPerMold}|nur Gusseisen",
                     $"Scheibe|{Casting.UnitsPerMold}|nur Glas"),
                 LexiconPart.Text("Aus dem Gusseisenrohr macht man im Herstellraster zwei Wasserrohre."),

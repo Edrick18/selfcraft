@@ -31,8 +31,12 @@ public partial class GameSession
         ConnectPantry(); // Rösttrommel, Kupferkessel (GameSession.Pantry.cs)
         ConnectHives(); // Bienenhaltung (GameSession.Hives.cs)
         ConnectWool(); // Spinnerei und Weberei (GameSession.Wool.cs)
+        ConnectHearth(); // Kachelofen, Mosaik (content/Hearth.cs)
         ConnectKiln(); // Töpferscheibe und Glasbläserei (content/Kiln.cs)
         ConnectDyeing(); // Färberei, Seide, Seife (GameSession.Dyeing.cs)
+        ConnectPipeline(); // Rohrpost (content/Pipeline.cs)
+        ConnectMusicPack(); // Instrumente, Plattenspieler, Glocke (content/Music.cs)
+        ConnectGames(); // Bretter, Kegelbahn, Zielscheiben (content/Games.cs)
         _rotors.StampFell += (pos, stamp) =>
         {
             ushort id = _client.World.GetBlock(pos);
@@ -69,7 +73,10 @@ public partial class GameSession
         if (Rolling.IsMill(hitId)) return RollingLine(hit, hitId);
         if (Selfcraft.Core.Content.SteelIds.Is(hitId) && !Selfcraft.Core.Content.SteelIds.IsCable(hitId)) return SteelLine(hit, hitId);
         if (Selfcraft.Core.Content.KilnIds.Is(hitId)) return KilnLine(hit, hitId);
+        if (Selfcraft.Core.Content.MusicIds.Is(hitId)) return MusicLine(hit, hitId);
+        if (Selfcraft.Core.Content.GameIds.Is(hitId)) return GamesLine(hit, hitId);
         if (MachineTools.Is(hitId)) return MachineToolLine(hit, hitId);
+        if (Selfcraft.Core.Content.HearthIds.IsStove(hitId)) return HearthLine(hit, hitId);
         if (Selfcraft.Core.Content.LeisureIds.Is(hitId)) return LeisureLine(hit, hitId);
         if (!Draft.IsScoop(hitId) && !Draft.IsStampMill(hitId)) return "";
         var pos = Draft.StampFoot(hit, hitId);

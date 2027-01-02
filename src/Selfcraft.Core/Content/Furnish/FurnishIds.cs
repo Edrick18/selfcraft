@@ -10,7 +10,7 @@ namespace Selfcraft.Core.Content;
 /// </summary>
 public static class FurnishIds
 {
-    public const ushort First = 42000, End = 44000, FirstItem = 25300, EndItem = 25600;
+    public const ushort First = 42000, End = 44000, FirstItem = 25300, EndItem = 25450;
     public const int FirstRecipe = 41000, Recipes = 1000;
 
     // ---------------- Blöcke ----------------

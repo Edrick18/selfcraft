@@ -81,6 +81,7 @@ public sealed partial class GameServer
         DropGardenFrom(pos);
         DropLeisureAround(pos);
         TrophyRemoved(pos);
+        DropRelicsFrom(pos);
         TimberRemoved(pos, removed);
     }
 

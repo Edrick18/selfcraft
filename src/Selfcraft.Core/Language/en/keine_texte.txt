@@ -1,5 +1,6 @@
 # Kennungen, die wie kleine deutsche Wörter aussehen
 breithoch
+gramophone
 breit und
 und hoch
 blend_mix, depth_draw_never

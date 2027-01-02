@@ -82,6 +82,43 @@ public static class TargetFrame
         }
     }
 
+    /// <summary>
+    /// Zarter Umriss für ein Stück im Regal: derselbe Rahmen um seine Mitte (Fuß bei 0, eine Einheit breit), oder der kleine Pfeil (<paramref name="arrow"/>), der zeigt, wo vorn ist.
+    /// </summary>
+    public static Mesh BuildGhost(Color color, int width, bool arrow)
+    {
+        var material = new ShaderMaterial { Shader = _bands ??= new Shader { Code = Bands } };
+        material.SetShaderParameter("color", color);
+        material.SetShaderParameter("width", (float)width);
+        var mesh = new ImmediateMesh();
+        mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles, material);
+        if (arrow)
+        {
+            Vector3 tip = new(0, 0.05f, 0.55f), left = new(-0.5f, 0.05f, 0), right = new(0.5f, 0.05f, 0);
+            Band(left, tip);
+            Band(right, tip);
+        }
+        else foreach (var line in Lines) Band(Corner(line, 0) - Middle, Corner(line, 3) - Middle);
+        mesh.SurfaceEnd();
+        return mesh;
+
+        void Band(Vector3 a, Vector3 b)
+        {
+            var to = (b - a) / 1.004f; // der Shader verlängert um LENGTH
+            Point(a, to, -1); Point(a, to, 1); Point(b, -to, -1);
+            Point(a, to, -1); Point(b, -to, -1); Point(b, -to, 1);
+        }
+
+        void Point(Vector3 at, Vector3 to, float side)
+        {
+            mesh.SurfaceSetNormal(to);
+            mesh.SurfaceSetUV(new Vector2(side * 0.5f, 0));
+            mesh.SurfaceAddVertex(at);
+        }
+    }
+
+    private static readonly Vector3 Middle = new(0.5f, 0, 0.5f);
+
     private static Vector3 Corner(int[] line, int at) => new(Out(line[at]), Out(line[at + 1]), Out(line[at + 2]));
 
     private static float Out(int side) => side == 0 ? -Edge : 1 + Edge;

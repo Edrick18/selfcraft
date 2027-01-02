@@ -255,8 +255,6 @@ Mit Korken verschlossen. Nach dem Einkochen mit Bienenwachs abdichten.
 	Closed with a cork. Seal it with beeswax after boiling.
 mit Wachs abdichten
 	seal with wax
-nichts
-	nothing
 Noch ist nichts fertig. Umschalt + Rechtsklick nimmt das Eingelegte heraus.
 	Nothing is done yet. Shift + right click takes out what you put in.
 Noch ist nichts fertig. Umschalt + Rechtsklick nimmt es trotzdem heraus.

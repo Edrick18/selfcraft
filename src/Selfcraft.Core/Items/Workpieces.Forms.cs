@@ -173,8 +173,19 @@ public static partial class Workpieces
         MoldShape.GeoHammer => Plate(x, y, 3, 5, 6, 5) || Plate(x, y, 9, 6, 2, 3) || Plate(x, y, 11, 7, 2, 1),
         // ein breiter, tiefer Klotz mit dem Ansatz für den Stiel
         MoldShape.HelveHead => Plate(x, y, 5, 5, 7, 6) || Plate(x, y, 4, 6, 1, 4),
+        // die Glocke von der Seite: Krone, Schulter, Flanke, unten der ausladende Schlagring
+        MoldShape.Bell => y switch { 2 => x is 7 or 8, 3 or 4 => x is >= 6 and <= 9, 5 or 6 or 7 or 8 => x is >= 5 and <= 10, 9 or 10 => x is >= 4 and <= 11, 11 => x is >= 3 and <= 12, 12 => x is >= 2 and <= 13, _ => false },
         _ => ToolCavity(s, x, y),
     };
+
+    /// <summary>Okarina (Paket Music), 9 × 6 Würfel und drei Schichten: eiförmiger Bauch, innen hohl, hinten das flache Mundstück, oben Grifflöcher.</summary>
+    private static bool OcarinaCell(int x, int y, int l)
+    {
+        if (y < 2) return y >= 0 && l == 1 && x is 3 or 4 or 5;
+        double dx = (x - 4) / 4.6, dy = (y - 3.5) / 2.3;
+        if (dx * dx + dy * dy > (l == 1 ? 1 : 0.8)) return false;
+        return l switch { 0 => true, 1 => !(x is >= 2 and <= 6 && y is 3 or 4), _ => !(x is 2 or 4 or 6 && y == 4) };
+    }
 
     /// <summary>Die Platte der Formen aus dem Paket Erze in den Maßen von Vintage Story (Lamellen 13 × 13, Stielhammerkopf 10 × 10).</summary>
     private static bool OreMoldPlate(MoldShape s, int x, int y) => s switch

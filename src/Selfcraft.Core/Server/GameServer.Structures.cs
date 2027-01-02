@@ -36,6 +36,7 @@ public sealed partial class GameServer
     private void DropRuinChestLoot(BlockPos pos, ushort block)
     {
         if (Content.Explore.ExploreIds.IsJar(block)) DropJarLoot(pos, block); // die Beutekrüge (Content/Explore)
+        if (Content.RelicIds.Is(block)) DropSeaChestLoot(pos, block); // Paket Relics
         if (!RuinChests.Is(block)) return;
         foreach (var stack in Loot.Fill(RuinChests.EpochOf(block), RuinChests.RichOf(block), Generator.Seed, pos))
             if (!stack.IsEmpty) DropFromBlock(pos, stack);

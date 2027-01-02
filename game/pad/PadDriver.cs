@@ -289,6 +289,12 @@ public sealed partial class PadDriver : CanvasLayer
         {
             if (press.Phase == PadPhase.Down) TapKey(KeyCodes.Escape); // Pause, in Fenstern zurück
         }
+        else if (!_inWorld && Screens<IPadKeys>().FirstOrDefault(s => s.PadKey(PadButton.None, false, false)) is { } keys)
+        {
+            if (press.Phase != PadPhase.Down) return;
+            keys.PadKey(button, true, _state.IsDown(PadButton.RB));
+            _release[(int)button] = () => keys.PadKey(button, false, false);
+        }
         else if (press.Phase == PadPhase.Long)
         {
             if (_inWorld) Session?.OpenPadActions();

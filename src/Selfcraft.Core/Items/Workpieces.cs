@@ -288,6 +288,10 @@ public static partial class Workpieces
             ushort raw = Metals.RawMold(s);
             yield return Make(WorkKind.Clay, raw, 1, 0, s == MoldShape.HelveHead ? 3 : 2, (x, y, l) => OreMoldPlate(s, x, y) && (l == 0 || !MoldCavity(s, x, y)), raw);
         }
+        // Paket Music: die Okarina, ein hohler Bauch mit Mundstück
+        yield return Make(WorkKind.Clay, Content.MusicIds.RawOcarina, 1, 0, 3, Middle(OcarinaCell, 9, 6), Content.MusicIds.RawOcarina);
+        // Paket Music: die Form der Turmglocke, tief wie eine halbe Glocke
+        yield return Make(WorkKind.Clay, Content.MusicIds.RawBellMold, 1, 0, 4, (x, y, l) => x is >= 1 and <= 14 && y is >= 1 and <= 14 && (l == 0 || !MoldCavity(MoldShape.Bell, x, y)), Content.MusicIds.RawBellMold);
         // Lehmbackofen aus Feuerton. Er trocknet beim ersten Anheizen
         yield return Make(WorkKind.FireClay, BlockIds.ClayOven, 1, 0, MaxLayers, Oven, BlockIds.ClayOven);
         // Bogenbau: drei Stäbe aus Bogenholz; ihre Nummer ist die Kennung des Stabs

@@ -139,6 +139,8 @@ public sealed partial class GameServer
             }
             if (s.Extra == 0) stock[s.Id] = stock.GetValueOrDefault(s.Id) + s.Count;
         }
+        foreach (var (key, liters) in LitersIn(net)) // am Fassanschluss (Content/Pipeline)
+            stock[key.Id] = System.Math.Max(stock.GetValueOrDefault(key.Id), liters); // Honig: nur eine Sorte je Eimer
         return (stock, tools);
     }
 
@@ -301,6 +303,7 @@ public sealed partial class GameServer
     /// <summary>So viele Stück einer Sorte, gleich welche Abnutzung, aber nichts mit eigenem Innenleben.</summary>
     private ItemStack TakePlain(StorageNet net, ushort id, int count)
     {
+        if (Barrels.IsLiquid(id)) return DrawFrom(net, id, count); // Liter aus den Gefäßen am Lager (Content/Pipeline)
         var taken = ItemStack.Empty;
         foreach (var c in net.Chests)
             while (taken.Count < count && c.Take(id, count - taken.Count, null, 0) is { IsEmpty: false } part)
@@ -351,6 +354,7 @@ public sealed partial class GameServer
         var left = box.Slots.Select(IceCream.Remainder).Where(b => !b.IsEmpty).ToList(); // vom Eimer Milch oder Wasser wird nur etwas gebraucht
         if (job.Recipe.Back is > 0 and var cloth) left.Add(new ItemStack(cloth, 1));
         var made = Content.Wardrobe.Crafted(Clays.Crafted(ForageCrafted(job.Recipe.Recipe.Output with { Id = job.Recipe.Output }, box.Slots), box.Slots), box.Slots); // Paket Forage: der Käse behält sein Alter
+        if (Content.LiquidBook.IsDraw(job.Recipe.Recipe)) made = Content.LiquidBook.Made(job.Recipe.Recipe, box.Slots); // Content/Pipeline
         System.Array.Fill(box.Slots, ItemStack.Empty);
         for (int i = 0; i < left.Count; i++) box.Slots[1 + i] = left[i];
         box.Slots[0] = made;

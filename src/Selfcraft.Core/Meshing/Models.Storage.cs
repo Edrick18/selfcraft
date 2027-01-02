@@ -251,6 +251,7 @@ public static partial class Models
     {
         int tier = StorageParts.TierOfItem(part);
         if (tier > 0) return TerminalPanel(tier, dir, shift);
+        if (Content.PipeIds.IsTap(part)) return TapModel(part, dir, shift); // Content/Pipeline
         int iron = BlockRegistry.TileStoreIron;
         var local = new List<ModelBox>
         {

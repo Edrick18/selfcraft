@@ -49,7 +49,7 @@ public static class ShelvesTests
             Assert.Equal(ContainerKind.Shelf, ContainerRules.KindOf(id), "Behälter");
             Assert.Equal(n >= 4, Shelves.IsStanding(id), "erst die hängenden, dann die stehenden");
         }
-        Assert.Equal(Shelves.ShelfPlaces, ContainerRules.SlotCount(ContainerKind.Shelf), "je Platz ein Feld");
+        Assert.Equal(Shelves.ShelfMost, ContainerRules.SlotCount(ContainerKind.Shelf), "je Stück ein Feld");
     }
 
     [Test]
@@ -342,23 +342,23 @@ public static class ShelvesTests
         rig.Client.UseBlock(at, true, Spot(at, id, 0));
         Assert.Eventually(() => On(0).Count == Shelves.SmallGoods, rig.Pump, "mit Umschalt so viele, wie passen");
         Assert.Eventually(() => rig.Client.Inventory[0].Count == 1, rig.Pump, "eins bleibt in der Hand");
-        rig.Client.UseBlock(at, true, Spot(at, id, 0));
-        Assert.Eventually(() => rig.Chats.Any(c => c.Contains("voll")), rig.Pump, "voll ist voll");
-        Assert.Eventually(() => rig.Client.Displays.TryGetValue(at, out var shown) && shown[0].Count == Shelves.SmallGoods && shown[5].Count == 1, rig.Pump, "alle sehen es");
+        rig.Client.UseBlock(at, true, Spot(at, id, 0)); // der Stapel ist voll: Das letzte kommt zu dem angefangenen unten
+        Assert.Eventually(() => rig.Client.Inventory[0].IsEmpty && On(0).Count == Shelves.SmallGoods && rig.Server.ContainerSlotsForTest(at).Sum(x => x.Count) == Shelves.SmallGoods + 2, rig.Pump, "voll ist voll");
+        Assert.Eventually(() => rig.Client.Displays.TryGetValue(at, out var shown) && shown[0].Count == Shelves.SmallGoods && shown[5].Count == 2, rig.Pump, "alle sehen es");
 
         // leere Hand nimmt genau diesen Platz
         rig.Server.ClearInventoryForTest("Anna");
         Assert.Eventually(() => rig.Client.Inventory[0].IsEmpty, rig.Pump, "leere Hand");
         rig.Client.UseBlock(at, false, Spot(at, id, 0));
         Assert.Eventually(() => rig.Client.Inventory.CountOf(ItemIds.Loaf) == Shelves.SmallGoods && On(0).IsEmpty, rig.Pump, "alles vom Platz genommen");
-        Assert.Equal(1, On(5).Count, "das andere bleibt stehen");
+        Assert.Equal(2, On(5).Count, "das andere bleibt stehen");
 
         // fällt die Wand, fällt das Regal mit dem Brot
         rig.Server.ClearInventoryForTest("Anna");
         rig.Client.SendMove(new Vec3d(rig.O.X - 3.5, rig.O.Y, rig.O.Z + 0.5), 0, 0);
         rig.Server.SetBlocks((wall, BlockIds.Air));
         Assert.Eventually(() => rig.Block(at) == BlockIds.Air, rig.Pump, "ohne Wand hält es nicht");
-        Assert.Eventually(() => rig.Total(ItemIds.Loaf) == 1 && rig.Total(Shelves.Board) == 1, rig.Pump, "Brot und Regal liegen am Boden");
+        Assert.Eventually(() => rig.Total(ItemIds.Loaf) == 2 && rig.Total(Shelves.Board) == 1, rig.Pump, "Brot und Regal liegen am Boden");
     }
 
     [Test]

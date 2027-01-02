@@ -62,6 +62,7 @@ public static class Flames
         _ when Content.PantryIds.Is(id, Content.PantryGear.DrumLit) => Content.PantryShapes.DrumFire(id), // Glut und kleine Flammen unter der Rösttrommel
         _ when Lamps.Is(id) => Models.LampFlames(id),
         _ when Content.KilnIds.IsLit(id) => Models.KilnFlames(id), // Glasmacherofen, Kühlofen
+        _ when Content.HearthIds.IsFirebox(id) => Content.HearthIds.IsLit(id) ? Models.StoveFire(id) : None, // Kachelofen
         _ when Lamps.IsOilMounted(id) => [Models.OilFlame(id)],
         _ when TorchHolders.Is(id) => Models.HolderFlames(id),
         _ when Stoves.Is(id) => Models.StoveFlames(id),

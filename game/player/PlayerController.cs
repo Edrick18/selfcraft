@@ -97,7 +97,8 @@ public partial class PlayerController : Node3D
         }
         if (inWater && !_wasInWater && NatureNoise.Plunge(-_fallSpeed) is { Gain: > 0 } plunge) audio.PlayOwn(Sound.Splash, plunge.Gain, plunge.Pitch);
         else if (onGround && !_wasOnGround && !inWater && _fallSpeed < -6) Step(audio, (float)Math.Min(2.2, -_fallSpeed / 6), 0.85f, 0, 0);
-        if (onGround || inWater)
+        if (_body.Skims) _stride = 0; // Ski und Kufen gleiten, sie treten nicht auf (content/Travel.cs)
+        else if (onGround || inWater)
         {
             _stride += moved;
             if (_stride >= (run ? Sounds.RunStride : Sounds.Stride))
@@ -389,6 +390,7 @@ public partial class PlayerController : Node3D
             else if (_playerAim >= 0) TryAttack(); // ein Mitspieler steht davor (content/Protection.cs)
             else if (ScrapeWall()) { } // Auflage abwischen oder abkratzen (content/Walls.cs)
             else if (PlumbStrike()) { } // Lot und Winkel nehmen die Verstärkung ab
+            else if (StrikeFossil()) { } // Paket Relics (content/PlayerController.Relics.cs)
             else if (AimingAtWork(out _) && !KeyMap.Held(GameAction.Sneak))
             {
                 _workTimer = WorkPause(first: true);
@@ -407,8 +409,9 @@ public partial class PlayerController : Node3D
         else if (KeyMap.Slot(e) is var slot and >= 0) _client.SelectSlot(slot);
         else if ((KeyMap.Pressed(GameAction.Drop, e) || KeyMap.Pressed(GameAction.DropStack, e)) && !_client.Inventory.SelectedStack.IsEmpty)
             _client.Drop(wholeStack: KeyMap.Pressed(GameAction.DropStack, e));
-        else if (BoatKey(e) || WagonKey(e) || MountKey(e) || GunKey(e)) { }
+        else if (BoatKey(e) || WagonKey(e) || MountKey(e) || GunKey(e) || TravelKey(e)) { } // TravelKey: content/Travel.cs
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && (AskPipeForm() || AskWorkMode())) { } // Werkstück und Amboss (PlayerController.WorkModes.cs)
+        else if (KeyMap.Pressed(GameAction.ToolMode, e) && TurnInShelf()) { } // drehen (PlayerController.ShelfSpace.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && AskWallLook()) { } // Muster für die Wand (content/Walls.cs)
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldsGun) RefitRequested?.Invoke();
         else if (KeyMap.Pressed(GameAction.ToolMode, e) && HoldingChisel)
@@ -446,7 +449,7 @@ public partial class PlayerController : Node3D
         input = BehindPlow(input); // PlayerController.Plow.cs
         input = OnTheFloor(input); // PlayerController.Sitting.cs
 
-        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | RideGondola() | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
+        bool aboard = SitOnChair(input, delta) | RideWagon(delta) | RideGondola() | RideBalloon() | SitInBoat(delta) | RideMount(input, delta); // im Boot, auf einem Möbel und im Sattel bestimmt der Platz, wo man ist
         _carried = aboard;
         if (aboard || _client.Sleeping is not null) dt = 0; // wer schläft, liegt still: Der Körper hebt sich erst beim Aufstehen auf die Liegefläche
         var before = _body.Position;
@@ -705,7 +708,7 @@ public partial class PlayerController : Node3D
             var over = new Vector3(0.3f * side, bottom - ItemMeshes.Get(id).GetAabb().Position.Y * size, -0.63f);
             return wristRest.AffineInverse() * new Transform3D(facing.Scaled(new Vector3(size, size, size)), over);
         }
-        if (Clutter.Is(id) || Selfcraft.Core.Content.KilnIds.Is(id) || Selfcraft.Core.Content.PantryIds.IsGear(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Selfcraft.Core.Content.VariantIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
+        if (Clutter.Is(id) || Selfcraft.Core.Content.KilnIds.Is(id) || Selfcraft.Core.Content.GameIds.Is(id) || Selfcraft.Core.Content.PantryIds.IsGear(id) || Selfcraft.Core.Content.LateIds.StandsOnHand(id) || Selfcraft.Core.Content.VariantIds.StandsOnHand(id) || Graves.Is(id) || Selfcraft.Core.Content.GardenIds.IsDoor(id) || Selfcraft.Core.Content.GardenIds.IsPergolaPost(id) || Selfcraft.Core.Content.SpanIds.StandsOnHand(id) || Selfcraft.Core.Content.LeisureIds.Is(id))
         {
             // Zierat steht ganz über der Faust, sonst steckten Fell, Gräte und Gerippe in ihr; was flach liegt, kippt mit der Oberseite zum Auge, Kleines ist etwas größer
             var box = ItemMeshes.Get(id).GetAabb();
@@ -1334,7 +1337,7 @@ public partial class PlayerController : Node3D
             // Vintage Story: mit Umschalt abstellen (Töpferware), Feuerstelle (Trockengras) und Feuerholzstapel beginnen, nachlegen, Brenngrube aufbauen
             if (KeyMap.Held(GameAction.Sneak) && (SneakUse(id, held.Id, FaceOf(hit)) || WoolSneakUse(hit.Block, id, held.Id)))
             {
-                _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), FaceOf(hit));
+                _client.UseBlock(hit.Block, sneak: true, AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), FaceOf(hit), ShelfFine(hit));
                 _placeTimer = 0.25;
                 return;
             }
@@ -1418,7 +1421,7 @@ public partial class PlayerController : Node3D
             if (id is BlockIds.BerryBushRipe or BlockIds.GrapeVineRipe || ((BlockRegistry.Get(id).Interactable || BlockRegistry.IsLoose(id) || held.IsEmpty && Selfcraft.Core.Content.SnuffedLamps.HandSwitched(id)) && !KeyMap.Held(GameAction.Sneak)))
             {
                 if (Selfcraft.Core.Content.HouseIds.Is(id, Selfcraft.Core.Content.HousePart.Mirror) && ContainerRules.KindOf(id) == ContainerKind.None) LookedInMirror?.Invoke(); // sich im Spiegel ansehen
-                _client.UseBlock(hit.Block, spot: AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), face: FaceOf(hit));
+                _client.UseBlock(hit.Block, spot: AimSpot(hit, id), many: KeyMap.Held(GameAction.Sprint), face: FaceOf(hit), fine: ShelfFine(hit));
                 // Nicht wiederholen, solange die Taste gehalten wird. Nur Trockengras legt man im Strohbeet weiter nach, und von einem Haufen nimmt man weiter, außer mit einem Block in der Hand, der stünde danach an seiner Stelle
                 bool bedding = ShroomBeds.IsBed(id) && held.Id == ItemIds.DryGrass;
                 _placeTimer = bedding || GroundPiles.IsPlace(id) && !BlockRegistry.Exists(held.Id) && _client.Displays.TryGetValue(hit.Block, out var heaped) && GroundPiles.IsHeap(heaped) ? 0.25 : 1e9;
@@ -1460,6 +1463,7 @@ public partial class PlayerController : Node3D
         if (SneakBag(block, held, top) is { } bag) return bag; // Tasche hinstellen oder aufnehmen
         if (TreeSeeds.IsSeed(held)) return top && Soil.CanPlant(block); // Baumsamen in den Boden stecken
         if (GroundPiles.BuildsOn(block, held)) return false; // Steine auf einen Haufen bauen
+        if (Selfcraft.Core.Content.HearthIds.IsBench(block)) return held == 0; // Paket Hearth: sich auf die Ofenbank legen
         if (Selfcraft.Core.Content.FurnishIds.IsLabelChest(block) || Selfcraft.Core.Content.FurnishIds.IsGomoku(block)) return held == 0; // beschriften, Brett abräumen
         if (Selfcraft.Core.Content.HouseIds.Is(block) && Selfcraft.Core.Content.HouseIds.PartOf(block) is Selfcraft.Core.Content.HousePart.Tub or Selfcraft.Core.Content.HousePart.Toilet) return held == 0; // Stöpsel ziehen, spülen
         if (Selfcraft.Core.Content.PreserveIds.IsKind(ContainerRules.KindOf(block))) return held == 0; // Dampf ablassen, alles herausnehmen
@@ -1748,6 +1752,7 @@ public partial class PlayerController : Node3D
         HandlePan(delta);
         HandleWoolWork(delta); // Handkarden und Handspindel (PlayerController.Wool.cs)
         HandleGlass(delta); // Glasmacherpfeife (content/Kiln.cs)
+        HandleGames(delta); // Brett im Blick, Kegelwurf (content/Games.cs)
         HandleStudioWork(delta); // Dunkelkammertisch und Spindelpresse (content/Writing.Studio.cs)
         HandleTend(delta); // PlayerController.Berries.cs
         HandleIgnite(delta);
@@ -1772,6 +1777,8 @@ public partial class PlayerController : Node3D
             }
         }
         else _eatProgress = 0;
+
+        if (KeyMap.Held(GameAction.Attack) && !_aloneHeld) HoldFossil(delta); // Paket Relics
 
         // Umbau Schritt 7: mit dem Meißel wiederholt Linksklick halten
         if (KeyMap.Held(GameAction.Attack) && !_aloneHeld && AimingAtChisel(out _))
@@ -1805,7 +1812,7 @@ public partial class PlayerController : Node3D
         // Fertig geklopft und die Taste noch gedrückt: erst loslassen, sonst grübe man gleich den Boden darunter weg
         if (!KeyMap.Held(GameAction.Attack)) _aloneHeld = false;
         if (KeyMap.Held(GameAction.Attack) && !_aloneHeld && Target is { } hit && !AimingAtAnvil(out _) && !(AimingAtWork(out _) && !shift)
-            && !AimingAtChisel(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _)
+            && !AimingAtChisel(out _) && !AimingAtFossil(out _) && !_ironDown && SolderAim is null && !_gunHeld && !GunReady && !AimingAtBench(out _)
             && !HoldsPlumb && !HoldsPole && _playerAim < 0)
         {
             var def = BlockRegistry.Get(_client.World.GetBlock(hit.Block));
@@ -2024,6 +2031,7 @@ public partial class PlayerController : Node3D
         }
         else _selection.Visible = false;
         if (StrikeAim is not null || Bare) _selection.Visible = false; // am Amboss zeigt der Rahmen am Stück, was getroffen wird
+        ShowShelfAim(); // im Regal ebenso (PlayerController.ShelfSpace.cs)
         if (!Bare && _client.BandStart is { } bandStart && Belt.IsRoller(_client.World.GetBlock(bandStart)))
         {
             _bandMark.Visible = true;

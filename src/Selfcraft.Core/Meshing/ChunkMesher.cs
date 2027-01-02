@@ -268,7 +268,7 @@ public static partial class ChunkMesher
                     // Oberfläche je nach Stufe tiefer; liegt Wasser darüber (fallendes Wasser), bleibt der Block voll.
                     // Wasser-Ecken: jede Ecke der Oberfläche liegt auf der mittleren Höhe der Säulen um sie herum, damit Nachbarn
                     // nahtlos ineinander übergehen (vorher war jeder Block eben, und zwischen verschieden hohen blieb ein Spalt).
-                    bool covered = BlockRegistry.IsLiquid(blocks[I(x, y + 1, z)]);
+                    bool covered = BlockRegistry.IsLiquid(blocks[I(x, y + 1, z)]) || region.Soaked(I(x, y + 1, z), brim: false);
                     var tops = covered ? (1f, 1f, 1f, 1f) : LiquidCorners(blocks, x, y, z);
                     float flow = FlowCode(blocks, x, y, z, id, covered);
                     bool river = !covered && RiverCorners(blocks, x, y, z, id, stream);
@@ -288,6 +288,7 @@ public static partial class ChunkMesher
                             if (tidal && f == 0 && !BlockRegistry.IsLiquid(n)) AddHiddenTop(liquid, region, x, y, z, pos, tides);
                             continue;
                         }
+                        if (region.Soaked(I(x + face.Nx, y + face.Ny, z + face.Nz), brim: face.Ny == 0)) continue; // dort geht das Wasser weiter
                         if (BlockIds.IsRounded(n)) continue; // Wildnis: das Wasser reicht bis an den gerundeten Wurzelballen (AddRounded)
                         int first = liquid.VertexCount;
                         AddFace(liquid, region, x, y, z, f, Angling.InWater(id) || Waterlife.Is(id) ? BlockRegistry.Get(BlockIds.Water) : def, liquidTop: false, pos: pos, tops: tops);
@@ -410,7 +411,8 @@ public static partial class ChunkMesher
                 case RenderKind.Model when Models.Block(id) is { } model:
                 {
                     // Esse und Kamin richten sich nach den Nachbarn, ebenso die Bandrolle (Ende der Bahn, Schräge, waagerecht)
-                    var shown = Models.HasOvenContext(id) ? Models.OvenContext(id, Near(blocks, x, y, z)) ?? model
+                    var shown = Models.HasStoveContext(id) ? Models.StoveContext(id, Near(blocks, x, y, z)) // Kachelofen: Wand, Sockel und Gesims laufen durch
+                        : Models.HasOvenContext(id) ? Models.OvenContext(id, Near(blocks, x, y, z)) ?? model
                         : Models.HasBandContext(id) ? Models.BandContext(id, Near(blocks, x, y, z))
                         : Models.HasLineContext(id) ? Models.LineContext(id, NearPower(source, pos, blocks, x, y, z)) : model; // Kabel, Schalter, Lampen: Stränge zu den Nachbarn
                     if (sides is not null) shown = Models.AtHorizon(id) ?? shown; // am Horizont runde Möbel als Kasten
@@ -420,7 +422,12 @@ public static partial class ChunkMesher
                 }
             }
             if (overlays is not null && opaque.VertexCount > firstFace && overlays.TryGetValue(Chunk.Index(x, y, z), out var six))
+            {
+                if (Content.HearthIds.IsParquet(id)) six = Content.Parquet.Under(id, six); // wo nichts anderes liegt, ist es Parkett
                 AddOverlays(opaque, firstFace, firstFringe >= 0 ? firstFringe : opaque.VertexCount, region, six, x, y, z, reliefs: !far);
+            }
+            else if (sides is null && Content.HearthIds.IsParquet(id) && opaque.VertexCount > firstFace) // Parkett als voller Block: dieselbe Zeichnung auf allen Seiten
+                AddOverlays(opaque, firstFace, opaque.VertexCount, region, Content.Parquet.Sides(id), x, y, z, reliefs: false);
             // Schmuck: unter einem Möbel läuft der Teppich ringsum im Bild weiter
             if (def.Render is RenderKind.Model or RenderKind.Pipe or RenderKind.Box or RenderKind.Torch && !Decor.IsRug(id) && !Content.HomeIds.IsRug(id) && Near(blocks, x, y, z) is var around)
             {
@@ -638,7 +645,7 @@ public static partial class ChunkMesher
         bool leaves = def.Material == BlockMaterial.Leaves;
         bool plant = !leaves && !Waterlife.Is(def.Id) && (def.Render == RenderKind.Plant || def.Material == BlockMaterial.Plant) && !BlockIds.IsMushroom(def.Id) && def.Id != BlockIds.GlowShroom // Teil 29: Pilze stehen still
             && def.Id != Content.JoineryIds.Cobweb // gespannt, weht nicht
-            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id) && !Content.HandIds.Is(def.Id) && !Content.HouseIds.Is(def.Id) && !Content.GardenIds.Is(def.Id) && !Content.Wool.WoolIds.Is(def.Id) && !Content.StudioIds.Is(def.Id) && !Content.KilnIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
+            && !Built.Is(def.Id) && !Decor.HasBody(def.Id) && !Content.TimberworkPack.IsCover(def.Id) && !Content.FurnishIds.Is(def.Id) && !Content.HomeIds.Is(def.Id) && !Content.HandIds.Is(def.Id) && !Content.HouseIds.Is(def.Id) && !Content.GardenIds.Is(def.Id) && !Content.Wool.WoolIds.Is(def.Id) && !Content.StudioIds.Is(def.Id) && !Content.KilnIds.Is(def.Id) && !Content.HearthIds.Is(def.Id) && !Content.PipeIds.Is(def.Id) && !Content.MusicIds.Is(def.Id); // Strohdach, Teppiche und Behänge auch, Tapeten liegen an der Wand
         var o = pos.Origin;
         float code = climate is null ? 1 : ColumnClimate.Code(climate, x, z, leaves, o.X + x, o.Z + z); // Teil 19: mit Wiesenfläche
         // Pflanzen schwingen nach dem Anteil ihrer Höhe (seit Teil 6 ist Gras verschieden hoch; die Spitze schwingt immer voll)

@@ -519,6 +519,11 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(PreservesLine))) await PreservesLine(s); // nur auf Wunsch (Probe.Preserves.cs)
             if (s.Server is not null && Only is not null && Want(nameof(PreservesShelf))) await PreservesShelf(s); // nur auf Wunsch (Probe.Preserves.cs)
             if (s.Server is not null && Only is not null && Want(nameof(PreservesItems))) await PreservesItems(s); // nur auf Wunsch (Probe.Preserves.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(RelicsWrecks))) await Tried(nameof(RelicsWrecks), () => RelicsWrecks(s)); // nur auf Wunsch (Probe.Relics.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(RelicsIce))) await Tried(nameof(RelicsIce), () => RelicsIce(s)); // nur auf Wunsch (Probe.Relics.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(RelicsTemples))) await Tried(nameof(RelicsTemples), () => RelicsTemples(s)); // nur auf Wunsch (Probe.Relics.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(RelicsFossils))) await Tried(nameof(RelicsFossils), () => RelicsFossils(s)); // nur auf Wunsch (Probe.Relics.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(RelicsItems))) await Tried(nameof(RelicsItems), () => RelicsItems(s)); // nur auf Wunsch (Probe.Relics.cs)
             if (s.Server is not null && Only is not null && Want(nameof(EpochFigures))) await Tried(nameof(EpochFigures), () => EpochFigures(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochThings))) await Tried(nameof(EpochThings), () => EpochThings(s)); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(EpochWork))) await Tried(nameof(EpochWork), () => EpochWork(s)); // nur auf Wunsch
@@ -623,6 +628,8 @@ public partial class Probe : Node
             if (s.Server is not null && Want(nameof(RecipeLook))) await RecipeLook(s);
             if (s.Server is not null && Want(nameof(FurnitureLook))) await FurnitureLook(s);
             if (s.Server is not null && Want(nameof(ShelvesLook))) await ShelvesLook(s);
+            if (s.Server is not null && Only is not null && Want(nameof(PerfShelves))) await PerfShelves(s); // nur auf Wunsch (Probe.ShelfPerf.cs)
+            if (s.Server is not null && Want(nameof(ShelfSpace))) await ShelfSpace(s); // Probe.ShelfSpace.cs
             if (s.Server is not null && Want(nameof(RollingMill))) await RollingMill(s);
             if (s.Server is not null && Want(nameof(MachineToolsLook))) await MachineToolsLook(s);
             if (s.Server is not null && Want(nameof(MachineToolsUse))) await MachineToolsUse(s);
@@ -683,10 +690,27 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(KilnGlass))) await Tried(nameof(KilnGlass), () => KilnGlass(s)); // nur auf Wunsch (content/Probe.Kiln.cs)
             if (s.Server is not null && Only is not null && Want(nameof(KilnThings))) await Tried(nameof(KilnThings), () => KilnThings(s)); // nur auf Wunsch (content/Probe.Kiln.cs)
             if (s.Server is not null && Only is not null && Want(nameof(KilnBook))) await Tried(nameof(KilnBook), () => KilnBook(s)); // nur auf Wunsch (content/Probe.Kiln.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(HearthStove))) await Tried(nameof(HearthStove), () => HearthStove(s)); // nur auf Wunsch (content/Probe.Hearth.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(HearthParquet))) await Tried(nameof(HearthParquet), () => HearthParquet(s)); // nur auf Wunsch (content/Probe.Hearth.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(HearthMosaic))) await Tried(nameof(HearthMosaic), () => HearthMosaic(s)); // nur auf Wunsch (content/Probe.Hearth.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(HearthThings))) await Tried(nameof(HearthThings), () => HearthThings(s)); // nur auf Wunsch (content/Probe.Hearth.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(PipeTubes))) await Tried(nameof(PipeTubes), () => PipeTubes(s)); // nur auf Wunsch (content/Probe.Pipeline.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(PipeStore))) await Tried(nameof(PipeStore), () => PipeStore(s)); // nur auf Wunsch (content/Probe.Pipeline.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(PipeThings))) await Tried(nameof(PipeThings), () => PipeThings(s)); // nur auf Wunsch (content/Probe.Pipeline.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(PipeBook))) await Tried(nameof(PipeBook), () => PipeBook(s)); // nur auf Wunsch (content/Probe.Pipeline.cs)
             if (s.Server is not null && Only is not null && Want(nameof(SpansThings))) await Tried(nameof(SpansThings), () => SpansThings(s)); // nur auf Wunsch (Probe.Spans.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(TravelBalloon))) await Tried(nameof(TravelBalloon), () => TravelBalloon(s)); // nur auf Wunsch (Probe.Travel.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(TravelSkis))) await Tried(nameof(TravelSkis), () => TravelSkis(s)); // nur auf Wunsch (Probe.Travel.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(TravelThings))) await Tried(nameof(TravelThings), () => TravelThings(s)); // nur auf Wunsch (Probe.Travel.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(TravelFar))) await Tried(nameof(TravelFar), () => TravelFar(s)); // nur auf Wunsch (Probe.Travel.cs)
             if (s.Server is not null && Only is not null && Want(nameof(NatureScenes))) await Tried(nameof(NatureScenes), () => NatureScenes(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
             if (s.Server is not null && Only is not null && Want(nameof(SlopeScenes))) s = await SlopeScenes(s); // nur auf Wunsch (Probe.Slopes.cs), wechselt die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfNature))) await Tried(nameof(PerfNature), () => PerfNature(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(GamesBoards))) await Tried(nameof(GamesBoards), () => GamesBoards(s)); // nur auf Wunsch (content/Probe.Games.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(GamesLane))) await Tried(nameof(GamesLane), () => GamesLane(s)); // nur auf Wunsch (content/Probe.Games.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(GamesTargets))) await Tried(nameof(GamesTargets), () => GamesTargets(s)); // nur auf Wunsch (content/Probe.Games.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(GamesThings))) await Tried(nameof(GamesThings), () => GamesThings(s)); // nur auf Wunsch (content/Probe.Games.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(GamesBook))) await Tried(nameof(GamesBook), () => GamesBook(s)); // nur auf Wunsch (content/Probe.Games.cs)
 
             if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt
 

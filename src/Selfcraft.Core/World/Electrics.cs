@@ -114,7 +114,7 @@ public static class Electrics
 
     public static bool Is(ushort id) => id >= BlockIds.ElectricFrom && id < BlockIds.ElectricEnd || Overheads.Is(id) || Constructs.IsInWall(id)
         || Modern.PartOf(id) != ElectricPart.None || Content.Explore.ExploreIds.IsPowered(id)
-        || Content.HouseIds.IsPowered(id) || Content.PantryIds.IsBrewer(id) || ElectricLamps.IsSwitchedOff(id) || Content.EpochIds.IsStove(id) || Content.SteelIds.IsCable(id) || Content.KilnIds.IsPowered(id);
+        || Content.HouseIds.IsPowered(id) || Content.PantryIds.IsBrewer(id) || ElectricLamps.IsSwitchedOff(id) || Content.EpochIds.IsStove(id) || Content.SteelIds.IsCable(id) || Content.KilnIds.IsPowered(id) || Content.PipeIds.IsPowered(id) || Content.MusicIds.IsPowered(id) || Content.GameIds.IsPowered(id);
 
     /// <summary>
     /// Was das Stromnetz an dieser Stelle sieht: den Block, oder das Kabel im Konstruktionsblock, der dort offen oder verkleidet steht
@@ -135,7 +135,10 @@ public static class Electrics
         _ when Content.Explore.ExploreIds.IsPowered(id) => ElectricPart.Device, // der reparierte Versetzer (Content/Explore)
         _ when Content.HouseIds.IsPowered(id) => ElectricPart.Device, // Geräte und Lampen des Pakets House
         _ when Content.KilnIds.IsPowered(id) => ElectricPart.Device, // Töpferscheibe mit Motor (Content/Kiln)
+        _ when Content.MusicIds.IsPowered(id) => ElectricPart.Device, // elektrischer Plattenspieler (Content/Music)
+        _ when Content.GameIds.IsPowered(id) => ElectricPart.Device, // Kegelaufsteller mit Motor (Content/Games)
         _ when Content.PantryIds.IsBrewer(id) => ElectricPart.Device, // Kaffeemaschine (Content/Pantry)
+        _ when Content.PipeIds.IsPowered(id) => ElectricPart.Device, // Gebläse der Rohrpost (Content/Pipeline)
         _ when ElectricLamps.IsSwitchedOff(id) => ElectricPart.Lamp,
         _ when Content.EpochIds.IsStove(id) => ElectricPart.Stove, // Induktionsherd (Content/Epochs)
         _ when Content.SteelIds.IsCable(id) => ElectricPart.Cable, // Supraleiterkabel (Content/Steel)
@@ -173,7 +176,10 @@ public static class Electrics
         _ when Content.Explore.ExploreIds.IsVersetzer(id) => id, // unzerstörbar, fällt nie herunter (Content/Explore)
         _ when Content.HouseIds.Is(id) => Content.HouseIds.ItemOf(id),
         _ when Content.KilnIds.Is(id) => Content.KilnIds.ItemOf(id),
+        _ when Content.MusicIds.Is(id) => Content.MusicIds.ItemOf(id),
+        _ when Content.GameIds.Is(id) => Content.GameIds.ItemOf(id),
         _ when Content.PantryIds.Is(id) => Content.PantryIds.ItemOf(id),
+        _ when Content.PipeIds.Is(id) => Content.PipeIds.ItemOf(id),
         ElectricPart.None => id,
         ElectricPart.Cable => Cables.ItemOf(id),
         ElectricPart.Duct => BlockIds.CableDuct,

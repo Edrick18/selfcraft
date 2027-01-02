@@ -55,6 +55,7 @@ public sealed partial class GameServer
         {
             ushort id = chunk.Get(x, y, z);
             if (TickedIds[id]) _active.Add(new BlockPos(o.X + x, o.Y + y, o.Z + z));
+            if (Content.PipeIds.IsPost(id)) PostArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // Content/Pipeline/GameServer.Tubes.cs
             if (BerryBushes.Is(id)) BushArrived(chunk, new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // GameServer.Berries.cs
             if (Content.Orchard.FruitTrees.IsPart(id)) FruitArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z), id); // Content/Orchard
             if (Content.PantryIds.IsPlant(id)) PantryArrived(new BlockPos(o.X + x, o.Y + y, o.Z + z)); // Content/Pantry
@@ -74,6 +75,7 @@ public sealed partial class GameServer
     {
         if (TickedIds[id]) _active.Add(pos);
         else _active.Remove(pos);
+        PostChanged(pos, id); // Rohrpost (Content/Pipeline/GameServer.Tubes.cs)
         QueueLiftChecks(pos);
         QueueGateChecks(pos);
         if (KeepsWaterMoving(id)) // die Strömung bricht das Eis ringsum gleich auf
@@ -131,6 +133,9 @@ public sealed partial class GameServer
                     break;
                 case Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind when Content.SteelIds.IsMain(id): // Paket Steel
                     if (ContainerAt(p) is { } works) TickSteel(works, dt);
+                    break;
+                case Content.HearthIds.FireKind: // Paket Hearth
+                    if (ContainerAt(p) is { } tiled) TickTileStove(tiled);
                     break;
                 case Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind when Content.KilnIds.IsMain(id): // Paket Kiln
                     if (ContainerAt(p) is { } hot) TickKilnware(hot, dt);
@@ -415,6 +420,7 @@ public sealed partial class GameServer
                 }
                 _water[p] = new WaterShare(supply, demand, gets ? use : 0);
             }
+            ShareTaps(pumps, supply - left); // was aus dem Lager kam (Content/Pipeline)
             foreach (var p in net)
                 _water.TryAdd(p, new WaterShare(supply, demand, 0));
         }
@@ -585,6 +591,10 @@ public sealed partial class GameServer
                 or ContainerKind.SolderRobot or ContainerKind.SolarPanel
                 or ContainerKind.Gantry or ContainerKind.Climate or ContainerKind.CellDrive or ContainerKind.Crafter:
                 return ElectricInfo(c.Pos, id);
+            case Content.PipeIds.TapBox:
+                return TapInfo(c); // Content/Pipeline
+            case Content.PipeIds.SenderBox or Content.PipeIds.ReceiverBox:
+                return PostInfo(c);
             case ContainerKind.Freezer:
                 return FreezerInfo(c);
             case ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter:

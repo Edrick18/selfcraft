@@ -19,7 +19,7 @@ public static class CutoutCheck
         if (m.Shape is not null && !Chiseled.Is(id)) return broken;
         if (m.Water > 7 || m.Water >= 0 && !Chiseled.Is(id)) return broken;
         if (m.Inlay != 0 && !Constructs.Keeps(id)) return broken;
-        if (m.Overlays is { } six && six.Any(e => e != 0 && !Overlays.IsEntry(e))) return broken;
+        if (m.Overlays is { } six && !Mosaics.Sound(six)) return broken;
         if (m.SignPaint > Dyes.Count || m.PostPigment > Dyes.Count || m.Blanket > Shades.Count) return broken;
         if (m.Box is { } box)
         {
@@ -43,7 +43,7 @@ public static class CutoutCheck
     /// </summary>
     public static CellMore Neutral(ushort id, CellMore m) => m with
     {
-        Overlays = m.Overlays is null ? null : Array.ConvertAll(m.Overlays, e => e != 0 && Overlays.Holds(id, e) ? e : (ushort)0),
+        Overlays = m.Overlays is null ? null : Mosaics.Where(m.Overlays, e => Overlays.Holds(id, e)),
         Box = m.Box is null ? null : Neutral(id, m.Box),
         SignPaint = Signs.IsWritable(id) ? m.SignPaint : (byte)0,
         Post = m.Post is not null && WritingIds.IsFoot(id) ? SignpostData.Clean(m.Post) : null,
@@ -58,6 +58,7 @@ public static class CutoutCheck
         var clean = SavedContainer.From(bag is null ? new BlockContainer(default, kind) : new BlockContainer(default, bag));
         clean.Slots = [.. box.Slots.Select(Neutral)];
         clean.Text = Signs.Clean(box.Text) is { Length: > 0 } text ? text : null;
+        if (kind == ContainerKind.Shelf) clean.Spots = box.Spots is { Count: <= Shelves.ShelfMost } ? [.. box.Spots] : null; // der Server prüft jede Lage (GameServer.ShelfSpace.cs)
         if (kind == ContainerKind.ControlBox) (clean.Setting, clean.Setting2) = (box.Setting, box.Setting2); // beim Benutzen geprüft (ControlRule.Of)
         return clean;
     }

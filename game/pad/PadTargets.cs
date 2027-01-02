@@ -36,6 +36,13 @@ public interface IPadCamera
     bool PadPointerHidden { get; }
 }
 
+/// <summary>Ein Fenster, das die Knöpfe selbst nimmt (die Klaviatur beim freien Spielen). Falsch: Sie gelten wie sonst. Der Menüknopf bleibt immer „zurück“.</summary>
+public interface IPadKeys
+{
+    /// <summary><paramref name="higher"/>: RB ist dabei gehalten.</summary>
+    bool PadKey(Selfcraft.Core.Client.PadButton button, bool down, bool higher);
+}
+
 /// <summary>
 /// Sucht in allem, was gerade auf dem Bild steht, was sich bedienen lässt: Knöpfe, Felder, Zeilen, Textfelder. Kein Fenster muss dafür etwas anmelden. Was
 /// unter einem anderen Fenster liegt, zählt nicht.

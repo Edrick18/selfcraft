@@ -70,5 +70,6 @@ public static class ComfortOptions
     public static readonly GameOption BeastVolume = Loudness("beasts", "Tiere und Monster", "Stimmen, Schritte und Angriffe von Tieren und Monstern. Vögel gehören zur Natur.");
     public static readonly GameOption MachineVolume = Loudness("machines", "Maschinen", "Mühlen, Dampf, Strom, Bahn, Motorboote, Werkzeugmaschinen, Hausgeräte, Feuer und Glut.");
     public static readonly GameOption WeaponVolume = Loudness("weapons", "Waffen", "Schüsse, Treffer, Schilde, Laden und Sprengungen.");
+    public static readonly GameOption InstrumentVolume = Loudness("instruments", "Instrumente", "Was du und andere auf Instrumenten spielen, Plattenspieler und die Handglocke. Die Turmglocke gehört zu den Schritten und dem Handwerk.");
     public static readonly GameOption StepVolume = Loudness("steps", "Schritte und Handgriffe", "Gehen, Abbauen, Setzen, Handwerk, Türen, Essen, Angeln und alles, was sonst von Hand geschieht.");
 }

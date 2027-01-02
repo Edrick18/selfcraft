@@ -1,0 +1,162 @@
+Abdruck
+	Imprint
+Alter Ton
+	Old clay
+Ammonit
+	Ammonite
+ammonite
+	=
+Ammoniten, Trilobiten und Abdrücke hängen an der Wand oder liegen in der Vitrine. Skelette stellst du auf Sockel, ein Teil auf jeden: Das nächste Teil dreht sich von selbst passend dazu. Beim Ansehen steht, was noch fehlt.
+	Ammonites, trilobites and imprints hang on the wall or lie in the showcase. You set up skeletons on plinths, one part on each: the next part turns to fit by itself. Looking at it tells you what is still missing.
+Aus einem Schiff, das im Packeis festsitzt.
+	From a ship stuck in the pack ice.
+Aus einem versunkenen Schiff, mit Algen und Seepocken bewachsen.
+	From a sunken ship, overgrown with algae and barnacles.
+Ausstellen
+	Exhibiting
+Beckengürtel
+	Pelvic girdle
+Bewachsene Schiffsplanken
+	Overgrown ship planks
+Bewachsenes Schiffsblech
+	Overgrown ship plating
+Blattabdruck
+	Leaf imprint
+Bleibt von einem zerschlagenen Fossil. Mit dem Hammer wird Knochenmehl daraus.
+	What is left of a smashed fossil. A hammer turns it into bone meal.
+Brustkorb
+	Rib cage
+# {0} Fossils.BrushStrokes
+Dann der Pinsel: nach {0} Strichen ist es sauber.
+	Then the brush: after {0} strokes it is clean.
+Das Fossil braucht eine Wand.
+	The fossil needs a wall.
+Der Block ist verstärkt.
+	The block is reinforced.
+dragonfly
+	=
+Ein Rechtsklick nimmt es heraus.
+	A right click takes it out.
+Farnabdruck
+	Fern imprint
+Fegt den Staub von einem Fossil, das der Meißel schon freigelegt hat.
+	Sweeps the dust off a fossil that the chisel has already laid bare.
+Fischabdruck
+	Fish imprint
+Fischsaurier
+	Ichthyosaur
+Flugsaurier
+	Pterosaur
+Fossilbruchstück
+	Fossil fragment
+Freilegen
+	Uncovering
+Für Skelette und andere Ausstellungsstücke.
+	For skeletons and other exhibits.
+Genietetes Blech vom Rumpf eines Frachtdampfers.
+	Riveted plate from the hull of a cargo steamer.
+halb freigelegt
+	half uncovered
+Heil nur mit dem Pinsel
+	Intact only with the brush
+Heil nur mit Meißel und Hammer
+	Intact only with chisel and hammer
+Hier sitzt noch Stein, den löst der Meißel.
+	There is still stone here; the chisel removes it.
+Hinterbeine
+	Hind legs
+Hinterleib
+	Hindquarters
+Holzsockel
+	Wooden plinth
+In Kalkstein, Sandstein, Schiefer und Schieferton liegen Knochen, Schalen und Abdrücke aus der Urzeit. Schaut ein kleiner Felsbuckel mit einer Versteinerung aus dem Boden, liegt darunter mehr.
+	Limestone, sandstone, slate and shale hold bones, shells and imprints from primeval times. Where a small hump of rock with a fossil sticks out of the ground, there is more below.
+Kisten unter Wasser öffnet ein Rechtsklick, der Inhalt geht gleich in den Rucksack.
+	A right click opens chests under water; the contents go straight into your backpack.
+Krüge aus dem Laderaum versunkener Küstensegler.
+	Jars from the hold of sunken coasters.
+Leere versunkene Kiste
+	Empty sunken chest
+Libellenabdruck
+	Dragonfly imprint
+liegt frei
+	uncovered
+Linker Flügel
+	Left wing
+Marmorsockel
+	Marble plinth
+# {0} 2 * Fossils.ChiselStrokes
+Meißel in die Hand, Hammer in die Nebenhand: {0} Schläge lösen das Fossil aus dem Stein.
+	Chisel in your hand, hammer in your off hand: {0} blows break the fossil free of the stone.
+Mit Meißel und Pinsel aus Kalkstein, Sandstein, Schiefer oder Schieferton geholt. Auf Sockeln nebeneinander gestellt ergeben die Teile ein Skelett.
+	Taken out of limestone, sandstone, slate or shale with chisel and brush. Set side by side on plinths, the parts make a skeleton.
+Mit Meißel und Pinsel aus Kalkstein, Sandstein, Schiefer oder Schieferton geholt. Kommt an die Wand oder in die Vitrine.
+	Taken out of limestone, sandstone, slate or shale with chisel and brush. Goes on the wall or into the showcase.
+Mit Spitzhacke oder Faust zerbricht es, übrig bleibt ein Bruchstück.
+	A pickaxe or bare fists break it, leaving only a fragment.
+noch voll Staub
+	still dusty
+Raubsaurier
+	Predatory dinosaur
+Rechter Flügel
+	Right wing
+Riesenammonit
+	Giant ammonite
+Rostiges Schiffsblech
+	Rusty ship plating
+Ruine|Was dort ist
+	Ruin|What is there
+Schiffe
+	Ships
+Schiffsplanken
+	Ship planks
+Schiff|Epoche|Was dort ist
+	Ship|Epoch|What is there
+Schlangenhalssaurier
+	Plesiosaur
+Schwanz
+	Tail
+Schädel
+	Skull
+Seelilie
+	Sea lily
+Segelreste an den Masten der Wracks.
+	Scraps of sail on the masts of wrecks.
+Skelett vollständig
+	Skeleton complete
+Skelett|Teile
+	Skeleton|Parts
+Spantenholz
+	Ship frame timber
+Steinsockel
+	Stone plinth
+Tempel
+	Temples
+Trilobit
+	Trilobite
+trilobite
+	=
+Vereiste Schiffsplanken
+	Icy ship planks
+Versteinerung
+	Fossil shell
+Versunkene Kiste
+	Sunken chest
+Von einem Schiffswrack am Meeresgrund, am Strand oder im Eis. Baustoff, oder mit dem Beil zu Feuerholz.
+	From a shipwreck on the seabed, on the beach or in the ice. Building material, or firewood with the axe.
+Von Hand herausnehmen
+	Lift out by hand
+Vorderleib
+	Forequarters
+Wracks liegen auf dem Meeresgrund, halb im Strand oder im Packeis. Durch den aufgerissenen Rumpf kommt man in den Laderaum, über die Treppe an Deck und in die Kajüte.
+	Wrecks lie on the seabed, half buried in the beach or in the pack ice. The torn hull lets you into the hold, and the stairs lead up to the deck and the cabin.
+Wracks und Tempel
+	Wrecks and temples
+Zerrissenes Segeltuch
+	Torn sailcloth
+# {0} FamilyNames[family], {1} HostNames[host]
+{0} im {1}
+	{0} in {1}
+# {0} have, {1} beast.Count, {2} beast.Parts[missing]
+{0} von {1} Teilen, es fehlt: {2}
+	{0} of {1} parts, missing: {2}

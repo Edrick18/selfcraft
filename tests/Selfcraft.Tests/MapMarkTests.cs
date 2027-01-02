@@ -140,6 +140,7 @@ public static class MapMarkTests
         ("selbst aufgestellte Fallen, auch beködert, kaputt oder mit Fang", [.. Selfcraft.Core.Content.Riding.Traps.All.Select(t => Selfcraft.Core.Content.Riding.Traps.Block(t.Trap, t.State))]),
         ("liegende Heuballen: man baut den aufrechten und legt ihn beim Setzen um", [Selfcraft.Core.Content.TrophyIds.HayNs, Selfcraft.Core.Content.TrophyIds.HayWe]),
         ("verrostete Metallplatten stecken nur in Ruinenmauern: gefunden ist die Ruine", [.. Run(BlockIds.CorrodedFrom, Corroded.Count)]),
+        ("Schiffsblech und alter Ton stecken nur in Wracks und Tempeln: gefunden ist das Bauwerk", [Selfcraft.Core.Content.RelicIds.RustPlate, Selfcraft.Core.Content.RelicIds.GrownPlate, Selfcraft.Core.Content.RelicIds.Terracotta]),
         ("Lehmputzblöcke in Blau und Rosa entstehen nur im Fass", [Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Blue),
             Selfcraft.Core.Content.DecoDaubIds.Of(Selfcraft.Core.Content.DaubColor.Pink)]),
     ];

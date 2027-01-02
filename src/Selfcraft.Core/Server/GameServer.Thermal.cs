@@ -421,6 +421,7 @@ public sealed partial class GameServer
     private double HeaterWatts(BlockPos p)
     {
         ushort id = _world.GetBlock(p);
+        if (Content.HearthIds.IsMass(id)) return TileStoveWatts(p);
         double watts = RoomHeat.Watts(id);
         return watts <= 0 && Stoves.Of(id) is { } stove && EmbersAt(p) ? RoomHeat.StoveWatts(stove) * RoomHeat.EmberShare : watts;
     }
@@ -463,10 +464,13 @@ public sealed partial class GameServer
     private List<HeatSource> SourcesOf(ClimateRoom room, double outdoor, bool past)
     {
         var list = new List<HeatSource>();
+        if (past) // ein Kachelofen wärmt weiter, wenn niemand da ist
+            foreach (var p in room.Heaters)
+                if (Content.HearthIds.IsMass(_world.GetBlock(p)) && HeaterWatts(p) is > 0 and var kept) list.Add(new(kept * Thermal.PowerPerWatt, Thermal.StoveTarget));
         if (!past)
         {
             foreach (var p in room.Heaters)
-                if (HeaterWatts(p) is > 0 and var watts) list.Add(new(watts * Thermal.PowerPerWatt, Stoves.Of(_world.GetBlock(p)) is { HeatsHouse: true } ? Thermal.StoveTarget : Thermal.FireMax));
+                if (HeaterWatts(p) is > 0 and var watts) list.Add(new(watts * Thermal.PowerPerWatt, Stoves.Of(_world.GetBlock(p)) is { HeatsHouse: true } || Content.HearthIds.IsMass(_world.GetBlock(p)) ? Thermal.StoveTarget : Thermal.FireMax));
             double ice = IceWatts(room);
             if (ice > 0) list.Add(new(-ice * Thermal.PowerPerWatt, RoomHeat.IceTarget));
             int players = _players.Values.Count(s => !s.Dead && !Spectating(s) && room.Cells.Contains(s.Position.ToBlockPos()));

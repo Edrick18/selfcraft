@@ -59,7 +59,7 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Vasen, Trinkgefäße | Blumentopf, Krug und Becher aus Ton | – | **Vasen, Henkelamphore, Weinkrug, Teller** von der Scheibe | **Flasche, Trinkglas, Krug, Vase, Kugel, Einmachglas** aus Glas, auch farbig | – | – | – | – |
 | Kaffee | Kochtopf | Wasserkessel, Filterkanne | – | Röstpfanne | Rösttrommel | Espressokocher | – | Kaffeemaschine |
 | Süßes, Essig | Gärkiste, Essigtopf, Zuckerhutform | Kupferkessel | – | Tafelform, Pralinenform | – | – | – | – |
-| Heizen | Feuerstelle, Rennofen-Kamin | – | **Kohlebecken** | Gemauerter Herd, offene Kamine | – | Heizkörper | **Heizlüfter** | Klimagerät |
+| Heizen | Feuerstelle, Rennofen-Kamin | – | **Kohlebecken** | Gemauerter Herd, offene Kamine, **Kachelofen** | – | Heizkörper | **Heizlüfter** | Klimagerät |
 | Kühlen, Vorrat | Trocknen, Einsalzen, Vorratsgefäß, Eistruhe | **Einmachglas mit Kork und Wachs**, **Einkochkessel** | Räuchergestell, **Amphore** | Eisschrank | – | **Bügelglas mit Gummiring**, **Konservendose**, **Druckkessel**, **Falzmaschine** | Kühlschrank | Gefriertruhe |
 | Lagern | Kiste, Vorratsgefäß, Fass, Handkorb | Truhe, Große Truhe, Beschriftete Truhe | Kleine Schatztruhe, **Amphore** | **Beschlagene Truhe**, Lagerkontor, Annahme- und Ausgabetruhe | **Schubladenschrank** | **Stahlschrank**, Lagerhaus | Funkbrett | Laufwerk, Edelstahltank |
 | Schränke, Regale | Regal, Steckregal, Werkzeugwand, Vitrine, Bücherregal | Schrank, Schränkchen, Schranktüren | Kommode, Nachttisch, Garderobe | Schreibtisch | **Schubladenschrank** | **Stahlschrank** | – | Spülschrank, Spiegelschrank |
@@ -68,7 +68,7 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Fenster | Glasblock, **Leinenfenster**, **Pergamentfenster** | – | **Hornfenster** | Sprossen-, Bleiglas- und Flügelfenster | **Butzenfenster** | Glasscheibe, Jalousien, **Kastenfenster**, **Dachfenster**, **Oberlicht** | – | **Isolierglasfenster** |
 | Türen, Tore | Holztür, Einfache und Hohe Holztür, Falltür, Holztor | – | – | Eisentür, Gittertür, Eiserne Falltür, Fallgatter | Zugbrücke, Aufzug | Rolltor, Glastür, Schiebetür | Türantrieb | – |
 | Zäune | Flechtzaun, grober Zaun, Bambus-, Stein- und Korallenzaun | Bretterzaun | – | Eisenzaun, Friedhofszaun | – | **Drahtzaun**, **Maschendrahtzaun**, **Stacheldrahtzaun** | **Weidezaun** mit Weidezaungerät | Solar-Weidezaungerät |
-| Böden, Wände | Lehmflechtwerk, Lehmziegel, Stampflehm, Trockenmauer, Bohlen, Fachwerk, Dachschindeln, Putz, Fliesen, Beton | Bretter | Ziegel | Quader | – | Stahlblock, Blechdach | – | Edelstahlwand |
+| Böden, Wände | Lehmflechtwerk, Lehmziegel, Stampflehm, Trockenmauer, Bohlen, Fachwerk, Dachschindeln, Putz, Fliesen, Beton, Mosaik | Bretter, Parkett | Ziegel | Quader | – | Stahlblock, Blechdach | – | Edelstahlwand |
 | Wasser und Bad | Eimer, Holzrinne, Brunnen, Waschbecken, Toilette | Wanne, Badewanne | – | Dachrinnen, Regentonne, Rieselrohr | Schöpfrad, Archimedische Schraube, Pumpe mit Welle | Gusseisenrohr, **Schwengelpumpe** | – | Beregner, Dusche, Waschmaschine |
 
 ### Arbeit, Weg und Freizeit
@@ -78,11 +78,12 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Landwirtschaft | Hacke | – | Hakenpflug | – | Sä- und Mähmaschine, Dreschmaschine, Butterfass | Feldwinde | – | Beregner, Ernte-Portal, Feldschiene, Pflanzerde |
 | Gießen | Gießkanne aus Ton | **Kupferkanne** | – | – | – | **Blechkanne** | – | **Drucksprüher**, Beregner |
 | Mühlen, Antrieb | Handmühle | – | – | – | Wasserräder, Windrotoren, Göpel, Pochwerk, Zahnräder | Dampfmaschine | Dynamo, Dampfgenerator, Elektromotor | Solarzelle |
-| Fahren, Ziehen | Floß, Segelboot, Sattel | Ruderboot, Gleitschirm, **Fallschirm** | Karren, Lastkahn | Lore, Fischkutter | Aufzug | Dampfboot, Elektroboot, Grubenlok, Seilbahn | Schlauchboot | Tragflügelboot, Luftkissenboot |
+| Fahren, Ziehen | Floß, Segelboot, Sattel, **Knochenkufen**, **Holzski** | Ruderboot, Gleitschirm, **Fallschirm** | Karren, Lastkahn | Lore, Fischkutter, **Heißluftballon**, **Eisenkufen** | Aufzug | Dampfboot, Elektroboot, Grubenlok, Seilbahn, **Stahlkantenski** | Schlauchboot | Tragflügelboot, Luftkissenboot |
 | Färben | Färbebad aus dem Fass | **Färbekessel** mit sieben Färbepflanzen und Alaun, **Waidküpe**, **Wäscheleine** | – | – | – | – | – | – |
 | Stoffe | Leinen, Fell | **Seide** (Raupengestell, Haspel), Wolle | – | – | Spinn- und Webmaschinen | – | – | Kunststoffe |
 | Waschen | Wasser | **Seife** aus Lauge und Fett, drei Düfte | – | – | – | – | – | Waschmaschine, Dusche |
-| Musik, Spiel | Gomoku, Windspiel, Knochenflöte (ruft Reittiere) | – | – | – | – | – | – | Radio, Kofferradio |
+| Musik, Spiel | Gomoku, Windspiel, Knochenflöte (ruft Reittiere), **Okarina**, **Blockflöte**, **Rahmentrommel**, **Laute**, **Mühle**, **Dame**, **Schach**, **Backgammon** | – | **Harfe**, **Basstrommel**, **Handglocke** | **Turmglocke** | – | **Klavier**, **Grammophon** | **Elektrischer Plattenspieler** | Radio, Kofferradio |
+| Wettkampf | **Zielscheibe** aus Stroh oder Holz, **Ergebnistafel** | – | – | **Kegelbahn** (Kegel von Hand aufstellen) | **Kegelaufsteller** an der Welle | – | **Kegelaufsteller mit Motor** | – |
 
 ## Was die neuen Ausführungen unterscheidet
 
@@ -129,6 +130,9 @@ Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`, die Fens
 | Waidküpe | Kupfer | braucht kein Feuer, gärt einen Tag; das Blau kommt erst an der Luft und wird mit jedem Tauchen tiefer |
 | Wäscheleine | Kupfer | trocknet vier Stücke, bei Wind und Wärme schneller, bei Regen nicht |
 | Fallschirm | Kupfer | sinkt mit 3,2 Blöcken je Sekunde, trägt kaum weiter; der Gleitschirm fliegt weit und braucht Übung |
+| Heißluftballon | Eisen | trägt vier, gelenkt nur über die Höhe: Der Wind weht oben anders als unten; Seide hält die Wärme länger als Leinen |
+| Knochenkufen, Eisenkufen | Stein, Eisen | auf Eis 6,8 und 9,2 Blöcke je Sekunde, sonst langsamer als zu Fuß; Eisen greift in der Kurve besser |
+| Holzski, Stahlkantenski | Stein, Industrie | bergab schnell, sinken im Schnee nicht ein; Stahlkanten bremsen und wenden schärfer; mit Fellen geht es bergauf |
 | Seife | Kupfer | 24 Wäschen; frisch gewaschen zehrt man 12 Stunden lang etwas weniger und heilt schneller |
 | Thermometer | Mechanik | zeigt und nennt die Luft im Raum |
 | Wetterfahne | Eisen | zeigt Windrichtung und Himmelsrichtungen |
@@ -136,12 +140,22 @@ Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`, die Fens
 | Maschendrahtzaun | Industrie | hält alle Tiere und fängt Geschosse, man sieht hindurch |
 | Stacheldrahtzaun | Industrie | kratzt; Raubtiere lassen meist davon ab |
 | Weidezaun mit Weidezaungerät | Strom | ein Schlag schreckt Tiere und Monster ab, Tiere lernen daraus; 2 W am Netz oder Akku, in der Moderne mit eigener Solarzelle |
+| Fassanschluss, Flüssigkeitseinlass und -auslass | Eisen | das Lager zählt Flüssigkeiten in Litern, füllt und leert Gefäße, hängt am Wasserrohr (Paket `Pipeline`) |
+| Rohrpost aus Messing und Glas | Mechanik | trägt Büchsen mit bis zu 16 Stück zur gewählten Station, Gebläse an der Welle |
+| Rohrpost aus Kunststoff, elektrisches Gebläse | Moderne, Strom | mehr Rohr aus weniger Werkstoff; das elektrische Gebläse schafft doppelt so viel Rohr |
+| Okarina, Blockflöte, Laute, Rahmentrommel | Stein | gehen in der Hand mit; die Bläser spielen die Melodie, die Laute auch Akkorde, die Trommel den Takt |
+| Harfe, Basstrommel | Bronze | stehen fest; die Harfe braucht einen Hocker davor und trägt Melodie und Begleitung |
+| Klavier | Industrie | zwei Blöcke breit, größter Umfang, braucht einen Hocker |
+| Handglocke, Turmglocke | Bronze, Eisen | ruft in der Nähe; die Turmglocke aus 600 Einheiten Bronze trägt 220 Blöcke weit und schlägt auf Wunsch die Stunde |
+| Grammophon, Plattenspieler | Industrie, Strom | das eine zieht man auf (ein Zug 60 s, voll 240 s), das andere braucht 6 W und läuft durch |
+| Pinsel | Steinzeit | fegt den Staub von freigemeißelten Fossilien, 200 Striche |
+| Sockel aus Holz, Stein, Marmor | Steinzeit bis Kupfer | tragen Skelette; nur das Aussehen unterscheidet sich |
 
 ## Offene Lücken nach Nutzen
 
 1. **Kühlen in Kupfer, Mechanik und Industrie**: ein Kühler aus feuchtem Ton wäre möglich; die Amphore deckt den größten Teil ab.
 2. **Kochgeschirr in Bronze, Mechanik, Industrie und Strom**: Die drei neuen Töpfe unterscheiden sich schon in Tempo und Haltbarkeit, mehr wären nur Zwischenwerte.
-3. **Musik**: kein Instrument zum Hinstellen vor dem Radio; es fehlen eigene Klänge.
+3. **Musik**: kein eigenes Instrument in Kupfer, Eisen und Mechanik; Saiten- und Blasinstrumente aus Metall brauchten eigene Aufnahmen.
 4. **Türen und Tore in Bronze und Moderne**: nur Aussehen, kein eigener Nutzen in Sicht.
 
 ## Kein Ziel

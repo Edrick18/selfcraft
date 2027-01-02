@@ -229,11 +229,15 @@ public enum ItemCategory : byte
     Gear = 4,      // Werkzeuge, Waffen, Rüstungen, Gussformen
     Farming = 5,   // Samen, Dünger, Pflanzen
     Single = 6,    // nur eine bestimmte Sorte (Truhen-Regel)
+    Liquid = 7,    // in Fässern und Tanks am Lager, in Litern; keine Truhen-Regel (Content/Pipeline)
 }
 
 public static class ItemCategories
 {
     public static readonly ItemCategory[] Tabs = [ItemCategory.All, ItemCategory.Raw, ItemCategory.Food, ItemCategory.Building, ItemCategory.Gear, ItemCategory.Farming];
+
+    /// <summary>Die Reiter am Lager: dazu die Flüssigkeiten.</summary>
+    public static readonly ItemCategory[] StorageTabs = [.. Tabs, ItemCategory.Liquid];
 
     public static string Name(ItemCategory c) => c switch
     {
@@ -243,6 +247,7 @@ public static class ItemCategories
         ItemCategory.Building => "Bauen",
         ItemCategory.Gear => "Werkzeug und Rüstung",
         ItemCategory.Farming => "Acker und Pflanzen",
+        ItemCategory.Liquid => "Flüssigkeiten in Fässern und Tanks",
         _ => "Nur eine Sorte",
     };
 
@@ -254,12 +259,14 @@ public static class ItemCategories
         ItemCategory.Building => "Bauen",
         ItemCategory.Gear => "Werkzeug",
         ItemCategory.Farming => "Acker",
+        ItemCategory.Liquid => "Flüssiges",
         _ => "Sorte",
     };
 
     public static ItemCategory Of(ushort id)
     {
         if (!ItemRegistry.Exists(id)) return ItemCategory.Raw;
+        if (Barrels.IsLiquid(id)) return ItemCategory.Liquid;
         var def = ItemRegistry.Get(id);
         if (def.Food is not null || Wrapping.Is(id)) return ItemCategory.Food;
         if (def.Tool is not null || def.Armor is not null || def.Shield is not null || def.Part is not null || Metals.MoldOf(id) is not null) return ItemCategory.Gear;

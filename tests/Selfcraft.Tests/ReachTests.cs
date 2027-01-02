@@ -18,6 +18,7 @@ public static class ReachTests
         MoreWoods.OldAcacia, MoreWoods.OldEbony, MoreWoods.RottenEbony, .. Enumerable.Range(0, MoreWoods.ColumnCount / 3).Select(k => MoreWoods.Column(k / 2, k % 2 == 1)),
         .. Enumerable.Range(0, MoreEarth.DirtyCount).Select(k => (ushort)(MoreEarth.Dirty(0, 0) + k)), MoreEarth.SludgyGravel, MoreEarth.TrampledEarth, MoreEarth.BonySoil,
         .. Enumerable.Range(0, MoreEarth.SkullRocks.Length).Select(MoreEarth.Skull), // Steine und Böden der Ruinen
+        .. Enumerable.Range(Selfcraft.Core.Content.RelicIds.ShipPlanks, 8).Select(i => (ushort)i), // Paket Relics: Baustoffe der Schiffswracks
         // Paket Explore: Fallen, Krüge und Versetzer stehen nur in verschütteten Anlagen
         Selfcraft.Core.Content.Explore.ExploreIds.BrittleFloor, Selfcraft.Core.Content.Explore.ExploreIds.Spikes,
         // (Vorrats-, Werk-, Erz-, Werkzeug- und Bauernkrug verkauft auch der Schatzsucher)

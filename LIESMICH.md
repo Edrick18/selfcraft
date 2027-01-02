@@ -1870,6 +1870,43 @@ Frisches Fleisch hält 2,5 Tage. Trocknen, Räuchern und Pökeln machen es haltb
 - **Schokolade:** Kakao gärt in der Gärkiste, wird geröstet und gemahlen und kommt in die Tafel- oder Pralinenform.
 - **Zucker:** wird im Kupferkessel eingekocht und in der Zuckerhutform fest.
 
+## Musik und Spiele
+
+- **Instrumente:** Okarina, Blockflöte, Laute und Rahmentrommel spielst du in der Hand, Harfe, Basstrommel und Klavier stehen fest. Rechtsklick öffnet die Stücke, frei spielen geht auch. Wer in der Nähe ein Stück mitwählt, setzt im Takt ein.
+- **Platten:** Das Grammophon ziehst du auf, der elektrische Plattenspieler braucht 6 Watt.
+- **Glocken:** Die Handglocke ruft in der Nähe, die Turmglocke aus 600 Einheiten Bronze trägt 220 Blöcke weit und schlägt auf Wunsch die Stunde.
+- **Brettspiele:** Mühle, Dame, Schach und Backgammon, zu zweit oder allein mit beiden Farben. Rechtsklick auf einen Stein zeigt die erlaubten Felder, Umschalt und Rechtsklick öffnet die Partie groß. Sie bleibt auf dem Brett stehen.
+- **Kegelbahn:** 3 bis 24 Stücke Bahn, Kegelstand und Kugelfang. Aufgestellt wird von Hand, an der Welle oder mit Motor.
+- **Zielscheibe und Ergebnistafel** für Bogen, Armbrust und Speer.
+
+## Ballon, Schlittschuhe und Ski
+
+- **Heißluftballon** (ab Eisen): trägt vier Leute. Gelenkt wird nur über die Höhe, denn oben weht der Wind anders als unten.
+- **Schlittschuhe:** schnell auf Eis, anderswo stakst du nur. Eisenkufen greifen enger als Knochenkufen.
+- **Ski:** bergab trägt dich der Hang, im Schnee sinkst du nicht ein. Mit Steigfellen geht es bergauf.
+
+## Wracks, Tempel und Fossilien
+
+- **Wracks:** fünf begehbare Schiffe vom Fischerboot bis zum Dampfer, am Meeresgrund, am Strand und im Packeis.
+- **Tempelruinen:** Stufentempel in Wüste und Savanne, Säulentempel im gemäßigten Land, Steinhallen in Tundra und Firn.
+- **Fossilien:** stecken in Kalkstein, Sandstein, Schiefer und Schieferton. Erst mit dem Meißel lösen, dann mit dem Pinsel säubern; grobes Werkzeug zerbricht sie. Einzelne Stücke kommen an die Wand oder in die Vitrine, fünf Skelette baust du auf Sockeln auf.
+
+## Kachelofen, Parkett und Mosaik
+
+- **Kachelofen** (ab Eisen): speichert die Wärme und gibt sie noch lange nach dem Feuer ab. Mehr Aufsätze und Bänke speichern mehr.
+- **Parkett:** fünf Muster in zwölf Hölzern.
+- **Mosaik:** Den Entwurf legst du in einem Fenster aus 16 × 16 Steinen, sechs Muster liegen bereit.
+
+## Regale frei einräumen
+
+- In Regal und „Schrank aus Teilen“ steht jedes Stück dort, wo du hinzielst; ein Umriss zeigt die Stelle vorher. F dreht, auch was schon steht.
+- Die leere Hand nimmt genau das Stück, das du ansiehst. Höchstens zehn Stücke oder Stapel passen in einen Block.
+
+## Flüssiges im Lager und Rohrpost
+
+- **Flüssigkeiten:** Ein Fassanschluss bringt Fässer ins Lager, das die Liter zählt und Eimer, Krüge und Flaschen füllt. Einlass und Auslass holen und liefern von selbst.
+- **Rohrpost:** schickt Büchsen mit bis zu 16 Stück an eine benannte Station. Ein Gebläse an der Welle oder am Strom treibt sie.
+
 ## Torf
 
 Dunkle, faserige Erde aus alten Pflanzen, ein früher Brennstoff ohne Axt und Spitzhacke (im Lexikon unter „Torfstück“; Werte nach Vintage Story, das Übrige vorläufig).

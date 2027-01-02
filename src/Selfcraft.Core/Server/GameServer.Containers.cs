@@ -23,6 +23,7 @@ public sealed partial class GameServer
             if (saved.ToContainer() is { } c)
             {
                 if (c.Kind == ContainerKind.CellStore) LoadCell(c); // Inhalt einer Speicherzelle (GameServer.Cells.Book.cs)
+                else if (c.Kind == Content.PipeIds.CapsuleBox) LoadCapsule(c); // Rohrpost (Content/Pipeline)
                 else _containers[c.Pos] = c;
             }
     }
@@ -34,13 +35,15 @@ public sealed partial class GameServer
                                       || c.Kind == ContainerKind.Bucket || c.MeltProgress > 0 && c.Kind == ContainerKind.Barrel // der Eimer auch leer: er ist sein eigener Inhalt; Schneewasser
                                       || Bags.Is(c.Kind) // Tasche: ebenso
                                       || c.Text.Length > 0 // Schild
+                                      || c.Game is not null // Paket Games
                                       || c.Kind == Content.StudioIds.WorksKind // auch leer: danach zeichnet das Spiel die Presse
                                       || c is { Kind: Content.SteelIds.ConverterKind, Phase: not 0 } // aufgerichtet, auch leer
                                       || c.Kind == Content.KilnIds.FurnaceKind && c.Setting > 0 // Glas im Hafen
+                                      || c.Kind is Content.PipeIds.TapBox or Content.PipeIds.SenderBox or Content.PipeIds.ReceiverBox // auch leer: was eingestellt ist
                                       || c is { Kind: ContainerKind.WeaponBench, Setting: not 0 } // auch ohne Teile: der gewählte Bauplan
                                       || c.Temperature > Heat.Ambient + 1 || c.Timer > 0 // Glut hält auch in einem leeren Herd
                                       || c.Memory[0] is not null || c.Memory[1] is not null || c.Spill is not null)
-            .Select(SavedContainer.From).Concat(SaveCells()).ToList();
+            .Select(SavedContainer.From).Concat(SaveCells()).Concat(SaveCapsules()).ToList();
 
     /// <summary>Inhalt des Blocks an dieser Stelle; legt ihn bei Bedarf an. Null, wenn dort kein Block mit Inhalt steht.</summary>
     private BlockContainer? ContainerAt(BlockPos pos)
@@ -94,7 +97,7 @@ public sealed partial class GameServer
         WakeRuinChest(pos); // eine alte Truhe wird beim ersten Öffnen gefüllt und zur gewöhnlichen Truhe
         if (ContainerAt(pos) is not { } c || c.Kind == ContainerKind.CastingMold) return;
         if (c.Kind is >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind or ContainerKind.PitKiln or ContainerKind.GroundStorage or ContainerKind.FirepitBuild or ContainerKind.FirewoodPile
-            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.PreserveIds.KettleKind or Content.PreserveIds.SeamerKind or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind or Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind or Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind or Content.PantryIds.Kind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || Content.StudioIds.IsKind(c.Kind) || HandFed.Is(c.Kind) || Content.Wool.WoolIds.IsKind(c.Kind) || Content.KilnIds.IsKind(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
+            or ContainerKind.CharcoalPile or ContainerKind.MoldRack or ContainerKind.BookShelf or ContainerKind.ScrollRack or ContainerKind.BeehiveKiln or ContainerKind.ScrewLift or ContainerKind.Dummy or ContainerKind.Gomoku or ContainerKind.HouseDisplay or Content.PreserveIds.KettleKind or Content.PreserveIds.SeamerKind or Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind or Content.SteelIds.PuddlingKind or Content.SteelIds.ConverterKind or Content.SteelIds.MoldKind or Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind or Content.PantryIds.Kind || c.Kind == Content.GardenIds.MailboxKind && !OwnsMailbox(s, c) || Content.StudioIds.IsKind(c.Kind) || HandFed.Is(c.Kind) || Content.Wool.WoolIds.IsKind(c.Kind) || Content.KilnIds.IsKind(c.Kind) || c.Kind == Content.MusicIds.PlayerKind || Content.GameIds.IsKind(c.Kind)) return; // ohne Fenster, siehe UseFire und UseHandFed
         if (c.Kind == ContainerKind.Coffin && CoffinCovered(c.Pos))
         {
             Reply(s, CoffinInfo(c)); // unter Deckeln kommt man an nichts heran, auch nicht mit bloßem Benutzungsrecht
@@ -218,6 +221,7 @@ public sealed partial class GameServer
         if (c.Kind == ContainerKind.BeehiveKiln) QuenchKiln(pos); // ohne Tür glühen die Klappen nicht weiter
         if (c.Kind == ContainerKind.CastingMold) DropCast(c); // zuerst: Der Guss fällt heraus, sein Inhalt ist kein Gegenstand
         if (Content.KilnIds.IsKind(c.Kind)) DropKiln(c); // Paket Kiln: zuerst, denn unfertiges Glas springt
+        if (Content.GameIds.IsKind(c.Kind)) DropGames(c); // Paket Games
         if (c.Kind == Content.PantryIds.Kind) DropPantry(c); // Paket Pantry: zuerst, halb Geröstetes ist kein Rohkaffee mehr
         foreach (var stack in c.Slots) if (!stack.IsEmpty && !Barrels.IsLiquid(stack.Id)) DropFromBlock(pos, Baking.Taken(stack)); // Flüssigkeit läuft aus
         foreach (var stack in c.Spill ?? []) DropFromBlock(pos, stack);
@@ -308,7 +312,7 @@ public sealed partial class GameServer
     private ContainerMsg ContainerState(BlockContainer c) => new(
         c.Kind, c.Pos, (ItemStack[])c.Slots.Clone(), c.Lit,
         c.BurnTotal > 0 ? (float)System.Math.Clamp(c.BurnLeft / c.BurnTotal, 0, 1) : 0,
-        (float)System.Math.Clamp(ShownProgress(c), 0, 1), "", ContainerInfo(c), c.Setting, c.Setting2, ContainerGaugesOf(c));
+        (float)System.Math.Clamp(ShownProgress(c), 0, 1), PipeLabel(c), ContainerInfo(c), c.Setting, c.Setting2, ContainerGaugesOf(c));
 
     private void SendContainer(PlayerSession s, BlockContainer c) => s.Conn.Send(ContainerState(c));
 

@@ -24,7 +24,8 @@ internal static class RuinWalls
 
     /// <param name="local">Weltkoordinaten zurück in den Plan: gedreht sieht dieselbe Ruine gleich aus.</param>
     /// <param name="open">Ist diese Stelle, die der Bau nicht belegt, freie Luft?</param>
-    internal static Dictionary<BlockPos, ushort[]> Of(long seed, Epoch epoch, int groundY, IReadOnlyDictionary<BlockPos, ushort> blocks, System.Func<int, int, (int X, int Z)> local, System.Func<BlockPos, bool> open)
+    /// <param name="dry">Ohne Moos (<see cref="StructureDef.Dry"/>).</param>
+    internal static Dictionary<BlockPos, ushort[]> Of(long seed, Epoch epoch, int groundY, IReadOnlyDictionary<BlockPos, ushort> blocks, System.Func<int, int, (int X, int Z)> local, System.Func<BlockPos, bool> open, bool dry = false)
     {
         var walls = new Dictionary<BlockPos, ushort[]>();
         // Dach über einer Stelle: das oberste Deckende je Säule
@@ -81,6 +82,7 @@ internal static class RuinWalls
                         ? kind < 0.5 ? (more < 0.3 ? "mold" : more < 0.7 ? "mold_spotty" : "mold_sparse") : kind < 0.72 ? (foot ? "moss_spotty" : "mold_sparse") : wood ? (side ? "dead_fungi" : null) : foot ? "grime_low" : side ? "grime" : null
                         : kind < 0.62 ? (more < (foot || face == 2 ? 0.45 : 0.14) ? "moss" : "moss_spotty") : wood ? (side ? "dead_fungi" : "moss_spotty")
                         : kind < 0.8 ? "lichen_grey" : kind < 0.9 ? "lichen_yellow" : "lichen_rust";
+                    if (dry && grown is ("moss" or "moss_spotty")) grown = indoors || more > 0.25 ? null : "lichen_yellow";
                     if (grown is not null) Lay(grown, p, face);
                 }
                 else if (indoors && side && stone && epoch >= Epoch.Iron && Hashing.Unit(seed + 1206, FloorDiv(fx, 4), FloorDiv(fy, 3), FloorDiv(fz, 4)) < Plastered && roll < 0.8)

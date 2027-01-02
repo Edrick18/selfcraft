@@ -394,6 +394,7 @@ public sealed partial class GameServer
     {
         if (_bullets.Count == 0) return;
         var hits = new List<(Vec3d, ushort)>();
+        var discs = new List<(int, DiscHit)>(); // Paket Games: Zielscheiben
         var hurt = new Dictionary<ServerEntity, (float Damage, Vec3d Dir, int Shooter)>();
         var shot = new Dictionary<PlayerSession, (float Damage, int Level, Vec3d Dir, int Shooter)>(); // getroffene Mitspieler
         for (int i = _bullets.Count - 1; i >= 0; i--)
@@ -410,6 +411,8 @@ public sealed partial class GameServer
             var dir = step * (1 / length);
             var wall = VoxelRaycast.Cast(_world, b.Position, dir, length, Content.Animals.PastureRules.StopsShots);
             double best = wall?.Distance ?? length;
+            var disc = DiscInWay(b.Position, dir, best);
+            if (disc is { } face) best = face.Distance;
             var struck = StruckCreature(b.Position, dir, ref best);
             // Mitspieler nur bei /pvp an (Vintage Story: Geschosse eines Spielers); wer näher ist, fängt die Kugel
             if (PvpOn && StruckPlayer(b.Position, dir, ref best, b.Shooter) is { } other)
@@ -425,6 +428,11 @@ public sealed partial class GameServer
                 hurt[struck] = (sum.Damage + (struck.Def is { } hide ? Combat.Through(b.Damage, b.Level, GuardNow(struck, hide), DamageType.Pierce) : b.Damage), dir, b.Shooter); // Fische haben keinen Panzer
                 hits.Add((b.Position + dir * best, 0));
             }
+            else if (disc is { } ring)
+            {
+                discs.Add((b.Shooter, ring));
+                hits.Add((b.Position + dir * ring.Distance, _world.GetBlock(ring.Pos)));
+            }
             else if (wall is { } hit) hits.Add((b.Position + dir * hit.Distance, _world.GetBlock(hit.Block)));
             else
             {
@@ -436,6 +444,7 @@ public sealed partial class GameServer
         if (hits.Count == 0) return;
         EmitSound(Sound.BulletHit, hits[0].Item1, hits[0].Item2 == 0 ? 0.8f : 1, hits[0].Item2 == 0 ? 0.85f : 1);
         SendToAll(new BulletHitsMsg([.. hits]));
+        BulletsInDiscs(discs);
         foreach (var (target, h) in shot)
         {
             HurtPlayer(target, h.Damage, DamageCause.Player, target.Position - h.Dir, DamageType.Pierce, h.Level, shot: true, bullet: true, rival: _players.GetValueOrDefault(h.Shooter));

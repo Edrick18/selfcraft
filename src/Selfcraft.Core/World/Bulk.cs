@@ -43,7 +43,17 @@ public static class Bulk
         new("Butterfass", Meadow.IsChurn, id => One(Fit(id))) { Solid = true },
         new("Kamera, Dunkelkammertisch und Druckerpressen", Content.StudioIds.IsWorks, id => One(Fit(id))), // Paket Writing
         new("Spinnrad, Webstühle und Textilmaschinen", Content.Wool.WoolIds.Is, id => One(Fit(id))), // Paket Wool
+        new("Rohrpost: Rohre, Stationen, Gebläse", id => Content.PipeIds.IsTube(id) || Content.PipeIds.IsMachine(id), id => One(Fit(id))), // Paket Pipeline
+        new("Rohrpostweiche", Content.PipeIds.IsSwitch, _ => Pipe(4, Every, new GateBox(2, 2, 2, 14, 14, 14))),
         new("Töpferscheiben, Glashütte, Ton- und Glasware", Content.KilnIds.Is, id => One(Fit(id))), // Paket Kiln
+        new("Kachelöfen", Content.HearthIds.IsStove, id => !Content.HearthIds.IsElbow(id) ? One(Fit(id)) : One(new(4, 0, 4, 12, 12, 12), Content.HearthIds.FacingOf(id) switch // Knie: von unten und zur Seite
+        {
+            0 => new(4, 4, 0, 12, 12, 8),
+            1 => new(8, 4, 4, 16, 12, 12),
+            2 => new(4, 4, 8, 12, 12, 16),
+            _ => new(0, 4, 4, 8, 12, 12),
+        })), // Paket Hearth
+        new("Instrumente, Plattenspieler, Glocke", id => Content.MusicIds.Is(id) && !Content.MusicIds.IsRope(id), id => One(Fit(id))), // Paket Music
         new("Presse, Destille und Brotbrett", id => Facings.Base(id) is BlockIds.FruitPress or BlockIds.FruitPressHalf or BlockIds.FruitPressDown or BlockIds.Still
             or BlockIds.StillBoiling or BlockIds.BreadBoard, id => One(Fit(id))),
         new("Kristalle", BlockIds.IsCrystal, id => One(Fit(id))),
@@ -65,6 +75,8 @@ public static class Bulk
         new("Springbrunnen, Glasbecken, Schneemann, Eisfiguren, Feuerwerk, Sonnenuhr und Vogelbad", Content.LeisureRules.HasBody, id => One(Content.LeisureRules.Body(id))),
         new("Rösttrommel, Kaffeemaschine, Gärkiste, Kupferkessel, Zuckerhutform und Essigtopf", Content.PantryRules.HasBody, id => One(Fit(id))), // Paket Pantry
         new("Einkochkessel, Druckkessel, Falzmaschine und Dosenlaterne", Content.PreserveIds.Is, id => One(Fit(id))), // Paket Preserves
+        new("Spielbretter, Kegelbahn und Zielscheiben", id => Content.GameIds.Is(id) && !Content.GameIds.IsScore(id), id => One(Fit(id))), // Paket Games
+        new("Skelettteile auf dem Sockel", Content.RelicIds.IsPart, id => One(Fit(id))), // Paket Relics
         new("Pergola und Sonnenschirm", id => Content.GardenIds.IsPergola(id) || Content.GardenIds.IsParasol(id), id => One(Content.GardenRules.Body(id))), // nur Pfosten und Balken; Sparren, Laub und Tuch ragen darüber hinaus
         new("Geländer", Content.HomeIds.IsRailing, id => [.. Enumerable.Range(-1, 5).Select(climb => Content.HomeShapes.BoxesOf(id, climb).ToArray())]), // eben, dann über einer Treppe nach N, O, S, W
         new("Isolatoren", Overheads.IsInsulator, id => One(Fit(id))),
@@ -101,6 +113,7 @@ public static class Bulk
         new("Scherenstuhl und Sitzsack", id => Modern.ItemOf(id) is Content.VariantIds.FoldingStool or Content.VariantIds.BeanBag, id => One(BoxOf(id))) { Solid = true }, // Content/Variants
 
         // ---------------- ohne Körper ----------------
+        new("Glockenseil", Content.MusicIds.IsRope, null, "ein Seil, das nachgibt"), // Paket Music
         new("Wedel, Blätter und Ranken (Paket Flora)", id => id is Content.FloraIds.TreeFernCrown or Content.FloraIds.TreeFernCrownYoung or Content.FloraIds.TallFern
             or Content.FloraIds.Rafflesia or Content.FloraIds.RafflesiaBrown or Content.FloraIds.Papyrus or Content.FloraIds.PapyrusInWater or Content.FloraIds.PapyrusCut
             or Content.FloraIds.PapyrusCutInWater || Content.FloraIds.IsCroton(id) || Content.FloraIds.IsWildVine(id), null, Growth),
@@ -132,6 +145,7 @@ public static class Bulk
         new("Abgelegte Einzelstücke", id => id == BlockIds.GroundStorage || GroundPiles.IsPlace(id) && !GroundPiles.Is(id), null, Loose),
         new("Angewehter Sand", Content.SkyIds.IsDrift, null, "eine dünne Lage, man geht darüber"),
         new("Sternkarte an der Wand", Content.SkyIds.IsStarMap, null, OnWall),
+        new("Fossil an der Wand", Content.RelicIds.IsWall, null, OnWall), // Paket Relics
         new("Schneedecke", id => id == BlockIds.SnowLayer, null, "man sinkt ein"),
         new("Grabkranz und Grablicht", id => id is >= Graves.Wreath and <= Graves.CandleLit, null, Loose),
         new("Kleiner Zierat", Clutter.Is, null, "klein oder flach, liegt oder hängt: man geht daran vorbei"),
@@ -153,6 +167,7 @@ public static class Bulk
         new("Thermometer", Content.VariantIds.IsThermometer, null, OnWall), // Content/Variants
         new("Wetterfahne", Content.VariantIds.IsVane, null, "dünne Stange und Blech"),
         new("Wäscheleinen", Content.DyeingIds.IsLine, null, "dünne Pfosten und ein Seil"), // Paket Dyeing
+        new("Ergebnistafel", Content.GameIds.IsScore, null, OnWall), // Paket Games
         new("Feuerrad und Windspiel", id => Content.LeisureIds.IsWheel(id) || Content.LeisureIds.IsChime(id), null, OnWall), // Paket Leisure
         new("Raketen, Böller und Zündschnur", id => Content.LeisureIds.IsRocket(id) || id == Content.LeisureIds.Banger || Content.LeisureIds.IsCord(id), null, Loose),
         new("Wasserkessel, Röstpfanne, Kannen und flache Formen", id => Content.PantryIds.IsGear(id) && !Content.PantryRules.HasBody(id), null, Loose), // Paket Pantry

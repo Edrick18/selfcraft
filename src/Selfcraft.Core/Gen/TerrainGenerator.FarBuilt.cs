@@ -71,7 +71,7 @@ public sealed partial class TerrainGenerator
 
     private readonly RecentCells<(int, int), IReadOnlyList<(int X, int Z, BuiltCell[] Cells)>> _farRocks = new();
 
-    private IReadOnlyList<(int, int, BuiltCell[])> FarWorkOf(StructurePlan plan) => FarCellsOf(plan.RunFully().Blocks);
+    private IReadOnlyList<(int, int, BuiltCell[])> FarWorkOf(StructurePlan plan) => FarCellsOf(FarBlocksOf(plan));
 
     private IReadOnlyList<(int, int, BuiltCell[])> FarCellsOf(IReadOnlyDictionary<BlockPos, ushort> blocks)
     {

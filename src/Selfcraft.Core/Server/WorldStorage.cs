@@ -367,6 +367,9 @@ public sealed class SavedContainer
     public int Z { get; set; }
     public byte Kind { get; set; }
     public List<SavedStack> Slots { get; set; } = new();
+
+    /// <summary>Regal und Schrank aus Teilen: je Feld die Lage (<see cref="ShelfSpot"/>, gepackt); fehlt in Ständen, die noch feste Plätze hatten.</summary>
+    public List<int>? Spots { get; set; }
     public bool Lit { get; set; }
     public double BurnLeft { get; set; }
     public double BurnTotal { get; set; }
@@ -398,6 +401,8 @@ public sealed class SavedContainer
     public List<double>? Smoke { get; set; }
     /// <summary>Schild: sein Text, null = keiner.</summary>
     public string? Text { get; set; }
+    /// <summary>Paket Games: Stand von Brett, Kegelstand, Tafel oder Scheibe, null = keiner.</summary>
+    public byte[]? Game { get; set; }
 
     public sealed class SavedStack
     {
@@ -439,15 +444,17 @@ public sealed class SavedContainer
         Solder = c.Solder is { IsNew: false } job ? [.. job.Pack()] : null,
         Smoke = c.Smoke?.Pack(),
         Text = c.Text.Length > 0 ? c.Text : null,
+        Game = c.Game,
         Lit = c.Lit, BurnLeft = c.BurnLeft, BurnTotal = c.BurnTotal, Progress = c.Progress, Progress2 = c.Progress2,
         MeltCopper = c.MeltCopper, MeltTin = c.MeltTin, MeltBronze = c.MeltBronze, Phase = c.Phase, Setting = c.Setting, Setting2 = c.Setting2,
         Temperature = c.Temperature, ChargeTemperature = c.ChargeTemperature, MeltProgress = c.MeltProgress, BurningFuel = c.BurningFuel, Timer = c.Timer,
+        Spots = c.Spots?.Any(x => x != 0) == true ? [.. c.Spots] : null,
     };
 
     public BlockContainer? ToContainer()
     {
         var kind = (ContainerKind)Kind;
-        if (ContainerRules.SlotCount(kind) == 0) return null;
+        if (ContainerRules.SlotCount(kind) == 0 && kind != Content.PipeIds.TapBox) return null; // der Anschluss hat keine Fächer, aber Einstellungen
         var bag = Bags.Is(kind) ? Bags.Of((ushort)Setting) ?? Bags.All.First(b => b.Container == kind) : null;
         var c = new BlockContainer(new BlockPos(X, Y, Z), kind, bag is null ? null : new ItemStack[bag.Slots])
         {
@@ -460,10 +467,12 @@ public sealed class SavedContainer
         if (Icebox.IceSlot(kind) is > 0 and var ice && Slots.Count is > 0 and var had && had <= ice) (c.Slots[ice], c.Slots[had - 1]) = (c.Slots[had - 1], ItemStack.Empty);
         if (kind == ContainerKind.Shelf && Slots.Count == 6) // alte Regale hatten je Boden drei Plätze, unten begann es bei 3
             (c.Slots[3], c.Slots[4], c.Slots[5], c.Slots[6]) = (ItemStack.Empty, c.Slots[3], c.Slots[4], c.Slots[5]);
+        if (kind == ContainerKind.Shelf && Spots is not null) c.Spots = [.. Spots.Concat(Enumerable.Repeat(0, c.Slots.Length)).Take(c.Slots.Length)];
         if (ContainerRules.KeepsSurplus(kind)) c.Overfill(Slots.Skip(c.Slots.Length).Concat(Spill ?? []).Select(Load));
         if (Solder is not null) c.Solder = SolderJob.Unpack(Solder);
         if (Smoke is not null) c.Smoke = SmokeState.Unpack(Smoke);
         c.Text = Signs.Clean(Text);
+        c.Game = Game;
         if (bag is not null && Slots.Skip(c.Slots.Length).Concat(Spill ?? []).Select(Load).Where(s => !s.IsEmpty).ToList() is { Count: > 0 } more) c.Spill = more; // passt heute nicht mehr hinein
         if (kind == ContainerKind.Stove)
         {

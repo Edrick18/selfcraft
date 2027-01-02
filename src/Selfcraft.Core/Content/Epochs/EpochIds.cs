@@ -9,7 +9,7 @@ namespace Selfcraft.Core.Content;
 /// </summary>
 public static class EpochIds
 {
-    public const ushort First = 61000, End = 61500, FirstItem = 28400, EndItem = 28800;
+    public const ushort First = 61000, End = 61196, FirstItem = 28400, EndItem = 28800;
     public const int FirstRecipe = 50000, Recipes = 1000, FirstProbe = 9800;
 
     // ---------------- Blöcke ----------------

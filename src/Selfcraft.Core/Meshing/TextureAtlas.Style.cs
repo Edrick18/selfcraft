@@ -65,9 +65,11 @@ public static partial class TextureAtlas
         if (GrassTufts.IsTile(tile) || TurfEdges.IsTile(tile) || tile is BlockRegistry.TileGrassBank or BlockRegistry.TileGrassFringe) return true; // färbt der Shader
         if (tile >= BlockRegistry.TileOverlay0 && tile < BlockRegistry.TileOverlay0 + Overlays.TileCount) return true; // Auflagen: von vornherein matt gemalt
         if (Clutter.IsTile(tile) || Clutter.IsFindTile(tile)) return true; // Zierat: Tuch, Bücher, Glasuren in ihren eigenen Farben
-        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile) || Content.PreserveTiles.IsTile(tile) || Content.Wool.WoolTiles.IsTile(tile) || Content.LateTiles.IsTile(tile) || Content.SteelTiles.IsTile(tile) || Content.LeisureTiles.IsTile(tile) || Content.PantryTiles.IsTile(tile) || Content.VariantTiles.IsTile(tile) || Content.DyeingTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
+        if (Content.FurnishPack.KeepsColor(tile) || Content.HomePack.KeepsColor(tile) || Content.HousePack.KeepsColor(tile) || Content.GardenPack.KeepsColor(tile) || Content.EpochTiles.IsTile(tile) || Content.PreserveTiles.IsTile(tile) || Content.RelicTiles.IsTile(tile) || Content.Wool.WoolTiles.IsTile(tile) || Content.LateTiles.IsTile(tile) || Content.SteelTiles.IsTile(tile) || Content.LeisureTiles.IsTile(tile) || Content.PantryTiles.IsTile(tile) || Content.VariantTiles.IsTile(tile) || Content.DyeingTiles.IsTile(tile)) return true; // Paket Furnish: Gemälde, Teppiche, Tafeln; Paket Homeware
         if (Content.HandcraftPack.KeepsColor(tile)) return true; // Paket Handcraft: Leder, Wurzel, Fisch, Getränke
         if (Content.GlassworksTiles.IsTile(tile)) return true; // Paket Kiln: Glas, Marmor, Schlicker
+        if (Content.HearthTiles.IsTile(tile)) return true; // Paket Hearth: grau, färbt der Shader
+        if (Content.GameTiles.IsTile(tile)) return true; // Paket Games: Figuren, Felder, Ringe
         if (tile >= BlockRegistry.TileHeal0 && tile < BlockRegistry.TileFormVessel0 + VesselForms.InsideRaw
             || tile >= BlockRegistry.TileFormPlant0 && tile < BlockRegistry.TileFormPlant0 + BlockRegistry.FormPlantTiles) return true;
         return Models.TileGlows(tile) || OwnColors.Value.Contains(tile) || tile >= BlockRegistry.TileMossSide0 && tile < BlockRegistry.TileToolWood || Rocks.KeepsColor(tile) || World.Earthen.KeepsColor(tile) || MoreBlocks.KeepsColor(tile)

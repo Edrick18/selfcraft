@@ -73,6 +73,7 @@ public enum MoldShape : byte
     ProspectingPick, // Kopf der Prospektierhacke
     GeoHammer,       // Kopf des Geologenhammers
     HelveHead,       // der schwere Kopf des Hammerwerks
+    Bell,            // Paket Music: die Turmglocke, nur aus Bronze
 }
 
 /// <summary>
@@ -143,6 +144,7 @@ public static class Metals
         MoldShape.ProspectingPick => "Prospektierhacke",
         MoldShape.GeoHammer => "Geologenhammer",
         MoldShape.HelveHead => "Stielhammerkopf",
+        MoldShape.Bell => "Glocke",
         _ => "Hammer",
     };
 
@@ -175,6 +177,7 @@ public static class Metals
         (MoldShape.Gear, ItemIds.RawGearMold, ItemIds.GearMold), (MoldShape.Pipe, ItemIds.RawPipeMold, ItemIds.PipeMold),
         (MoldShape.Pane, ItemIds.RawPaneMold, ItemIds.PaneMold), (MoldShape.Ball, ItemIds.RawBallMold, ItemIds.BallMold),
         .. Content.OreIds.MoldShapes.Select((s, i) => (s, (ushort)(Content.OreIds.RawMold0 + i), (ushort)(Content.OreIds.FiredMold0 + i))),
+        (MoldShape.Bell, Content.MusicIds.RawBellMold, Content.MusicIds.BellMold),
     ];
 
     /// <summary>Die Formen nur für Gusseisen (Hochofen-Weg B, Teil 3).</summary>
@@ -367,6 +370,7 @@ public static class Metals
         {
             case MoldShape.Platelets: return m is Metal.Copper or Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? ArmorParts.Platelets(m) : (ushort)0;
             case MoldShape.HelveHead: return m is Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? Content.OreIds.HelveHead(m) : (ushort)0;
+            case MoldShape.Bell: return m is Metal.Bronze or Metal.BismuthBronze or Metal.BlackBronze ? Content.MusicIds.BellBody : (ushort)0;
             case MoldShape.ProspectingPick:
                 return Castable(m) && Content.OreIds.PickMetals.Contains(m) ? Content.ToolHeads.HeadOf(Content.OreIds.Pick(m)) : (ushort)0;
             case MoldShape.GeoHammer:

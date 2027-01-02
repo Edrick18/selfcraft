@@ -75,8 +75,6 @@ R lädt ebenso, auch wenn du dabei auf eine Truhe oder Tür blickst.
 	R loads as well, even if you are looking at a chest or door.
 Jede Waffe nimmt nur ihre Munition:
 	Each weapon only takes its own ammunition:
-Schießen
-	Shooting
 Geladen legt die rechte Taste an, die linke drückt ab. Ohne Anlegen geht es auch, dann streut der Schuss weiter.
 	When loaded, the right mouse button takes aim and the left one fires. You can also fire without aiming, but then the shot spreads more.
 Das Pulver auf der Pfanne braucht einen Augenblick: Halte das Ziel fest, bis es knallt.

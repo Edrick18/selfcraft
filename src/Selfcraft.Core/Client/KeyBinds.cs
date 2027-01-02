@@ -155,9 +155,9 @@ public static class KeyActions
         Add(GameAction.FireMode, Weapons, "Feuerart wechseln", KeyBind.Key('B'), BindWhere.Moving);
         Add(GameAction.GunLamp, Weapons, "Waffenlampe", KeyBind.Key('V'), BindWhere.Moving);
 
-        Add(GameAction.Hold, Vehicles, "Laderaum, Feuerung", KeyBind.Key('R'), BindWhere.Boat | BindWhere.Wagon);
+        Add(GameAction.Hold, Vehicles, "Laderaum, Feuer, Ballast", KeyBind.Key('R'), BindWhere.Boat | BindWhere.Wagon);
         Add(GameAction.Seat, Vehicles, "Platz wechseln", KeyBind.Key('C'), BindWhere.Boat);
-        Add(GameAction.Net, Vehicles, "Netz auswerfen", KeyBind.Key('F'), BindWhere.Boat);
+        Add(GameAction.Net, Vehicles, "Netz, Anker auswerfen", KeyBind.Key('F'), BindWhere.Boat);
         Add(GameAction.BoatLamp, Vehicles, "Bootslampe", KeyBind.Key('L'), BindWhere.Boat);
 
         Add(GameAction.Map, Views, "Karte", KeyBind.Key('M'), BindWhere.Moving);

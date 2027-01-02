@@ -45,6 +45,12 @@ public static class ContentPacks
         new DyeingPack(),
         new PantryPack(),
         new PreservesPack(),
+        new HearthPack(),
+        new PipelinePack(),
+        new TravelPack(),
+        new RelicsPack(),
+        new GamesPack(),
+        new MusicPack(),
     ];
 
     /// <summary>Alle Pakete, in der Reihenfolge von <see cref="ContentId"/>.</summary>
@@ -94,11 +100,13 @@ public static class ContentPacks
     public static ContentPack? Owner(ushort id) =>
         id is >= ItemIds.SecondRowFrom and < ItemIds.SecondRowFrom + ItemPacks * ItemsPerPack ? Of((id - ItemIds.SecondRowFrom) / ItemsPerPack)
         : id is >= BlockIds.ContentFrom and < BlockIds.ContentEnd ? Of((id - BlockIds.ContentFrom) / BlocksPerPack)
+        : RelicIds.Is(id) || RelicIds.IsItem(id) ? Of(ContentId.Relics) // vor Furnish, aus dessen Reihe die Gegenstände abgezwackt sind
         : FurnishIds.Is(id) || id is >= FurnishIds.FirstItem and < FurnishIds.EndItem ? Of(ContentId.Furnish)
         : DyeingIds.Is(id) || DyeingIds.IsItem(id) ? Of(ContentId.Dyeing) // vor Homeware: Vorhänge und Kissen aus Seide
         : HomeIds.Is(id) || HomeIds.IsItem(id) ? Of(ContentId.Homeware)
         : HandIds.Is(id) || HandIds.IsItem(id) ? Of(ContentId.Handcraft)
         : HouseIds.Is(id) || HouseIds.IsItem(id) ? Of(ContentId.House)
+        : MusicIds.Is(id) || MusicIds.IsItem(id) ? Of(ContentId.Music)
         : GardenIds.Is(id) || GardenIds.IsItem(id) ? Of(ContentId.Garden)
         : EpochIds.Is(id) || EpochIds.IsItem(id) ? Of(ContentId.Epochs)
         : Wool.WoolIds.Is(id) || Wool.WoolIds.IsItem(id) ? Of(ContentId.Wool) // vor dem trockenen Holz, dessen Bereich bis 29699 reicht
@@ -108,8 +116,12 @@ public static class ContentPacks
         : SpanIds.Is(id) || SpanIds.IsItem(id) ? Of(ContentId.Spans)
         : LeisureIds.Is(id) || LeisureIds.IsItem(id) ? Of(ContentId.Leisure)
         : KilnIds.Is(id) || KilnIds.IsItem(id) ? Of(ContentId.Kiln)
+        : HearthIds.Is(id) || HearthIds.IsItem(id) ? Of(ContentId.Hearth)
         : PantryIds.Is(id) || PantryIds.IsItem(id) ? Of(ContentId.Pantry)
         : PreserveIds.Is(id) || PreserveIds.IsItem(id) ? Of(ContentId.Preserves)
+        : PipeIds.Is(id) || PipeIds.IsItem(id) ? Of(ContentId.Pipeline)
+        : TravelIds.IsItem(id) ? Of(ContentId.Travel)
+        : GameIds.Is(id) || GameIds.IsItem(id) ? Of(ContentId.Games)
         : Nature.Is(id) || NatureItems.Is(id) || Meadow.Is(id) || MeadowItems.Is(id) || DeadWood.Is(id) || DeadWoodItems.Is(id) || SinkPlants.Is(id) ? Of(ContentId.Flora)
         : Wardrobe.Is(id) ? Of(ContentId.Clothing)
         : CarvedLogs.Is(id) || OverlayItems.Is(id) ? Of(ContentId.Timberwork)

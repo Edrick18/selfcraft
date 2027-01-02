@@ -61,10 +61,15 @@ public static class BodyIcons
         if (BerryBushes.KindOf(id) is { } kind) return BerryBushes.StageOf(id) == BushStage.Cutting ? BerryItems.CuttingOf(kind, BushTraits.None).Id : BerryItems.BerryOf(kind); // am Strauch zählt die Beere
         if (Content.SteelIds.Is(id) && Content.SteelIds.ItemOf(id) is var works && works != id) return works; // Puddelofen, Konverter, Kokille: heiß wie kalt
         if (Content.LeisureIds.Is(id) && Content.LeisureIds.ItemOf(id) is var fun && fun != id) return fun; // Springbrunnen, Eisfigur, Feuerrad: wie der Gegenstand
+        if (Content.MusicIds.Is(id) && Content.MusicIds.ItemOf(id) is var music && music != id) return music; // Paket Music: jedes Feld zeigt das ganze Stück
         if (Content.KilnIds.Is(id) && Content.KilnIds.ItemOf(id) is var kiln && kiln != id) return kiln; // Öfen heiß wie kalt, obere Hälfte
+        if (Content.HearthIds.Is(id) && Content.HearthIds.ItemOf(id) is var hearth && hearth != id) return hearth; // Kachelofen: in jeder Richtung, heiß wie kalt
         if (Content.PantryIds.Is(id) && Content.PantryIds.PageOf(id) is var gear && gear != id) return gear; // Paket Pantry
         if (Content.DyeingIds.Is(id) && Content.DyeingIds.ItemOf(id) is var dyes && dyes != id) return dyes; // Kessel, Haspel, Leine, Seidenvorhang
         if (Content.PreserveIds.Is(id) && Content.PreserveIds.ItemOf(id) is var kept && kept != id) return kept; // Kessel und Falzmaschine ebenso
+        if (Content.PipeIds.Is(id) && Content.PipeIds.ItemOf(id) is var tube && tube != id) return tube; // Paket Pipeline
+        if (Content.GameIds.Is(id) && Content.GameIds.ItemOf(id) is var game && game != id) return game; // Paket Games
+        if (Content.RelicIds.IsShowpiece(id)) return Content.RelicIds.ItemOf(id); // Paket Relics
         if (Content.StudioIds.IsFiller(id)) return Content.StudioIds.Frame(0, 1); // die übrigen Felder eines großen Bilds
         if (!Is(id)) return 0;
         if (!BlockRegistry.Exists(id) || Models.LookOf(id) == ItemLook.Cube || BlockRegistry.IsLoose(id)) return id;
@@ -127,6 +132,7 @@ public static class BodyIcons
         if (Content.Wardrobe.Info(itemId) is { Slot: Content.Wardrobe.WaistSlot }) return new(25, 28);
         if (Entities.Butterflies.SpeciesOf(itemId) is not null) return new(45, 76, Tip: 90); // ein Falter von oben, die Flügel ausgebreitet
         if (BigGates.Is(itemId)) return new(32, 18); // das Blatt fast von vorn, über Eck wäre ein hohes Tor nur ein Strich
+        if (Content.GameIds.IsBoard(itemId)) return new(25, 56); // Spielbretter von oben, sonst sähe man vom Muster nichts
         if (BlockRegistry.Exists(itemId)) return new(0, 30);
         if (ArmorParts.Info(itemId) is { Form: ArmorForm.Crest, Stuff: not ArmorStuff.Bone }) return new(-45, 25); // der Kamm steht längs auf dem Helm
         if (ArmorParts.Info(itemId) is not null || ArmorParts.IsAssembled(itemId) || ItemRegistry.Armor(itemId) is not null) return new(25, 22);
@@ -233,7 +239,7 @@ public static class BodyIcons
                     for (int k = 0; k < 3; k++) color[at * 4 + k] = rgba[s + k] * light;
                     if (a < mesh.Covers.Count && mesh.Covers[a] is > 0 and var over) // geschnitzter Stamm: das Muster liegt darüber
                     {
-                        if (!tiles.TryGetValue((int)over, out var laid)) tiles[(int)over] = laid = TextureAtlas.BuildTileRgba((int)over);
+                        if (!tiles.TryGetValue((int)over, out var laid)) tiles[(int)over] = laid = ChunkMesher.CoverImage((int)over);
                         for (int k = 0; k < 3; k++) color[at * 4 + k] += (laid[s + k] * light - color[at * 4 + k]) * laid[s + 3] / 255;
                     }
                     color[at * 4 + 3] = 1;

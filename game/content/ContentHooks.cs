@@ -44,10 +44,13 @@ namespace Selfcraft.Game
                 case ContentId.Handcraft: HandcraftNews(msg); break;
                 case ContentId.Animals: AnimalsNews(msg); break;
                 case ContentId.Leisure: LeisureNews(msg); break;
+                case ContentId.Music: MusicNews(msg); break;
+                case ContentId.Games: GamesNews(msg); break;
             }
         }
 
         partial void TradeNews(ContentMsg msg);
+        partial void GamesNews(ContentMsg msg);
         partial void HandcraftNews(ContentMsg msg);
         partial void RidingNews(ContentMsg msg);
         partial void WildlifeNews(ContentMsg msg);
@@ -98,6 +101,7 @@ namespace Selfcraft.Game
             ModesSteps(steps);
             ShelfSteps(steps); // Paket Deco: Regale, Decken, Schmuck
             AnimalsSteps(steps); // Tiere und Boote
+            MusicSteps(steps); // Instrumente, Plattenspieler, Glocke
             return steps;
         }
 
@@ -123,6 +127,7 @@ namespace Selfcraft.Game
         partial void ModesSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void ShelfSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
         partial void AnimalsSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
+        partial void MusicSteps(List<(string Step, Func<GameSession, Task> Run)> steps);
     }
 }
 
@@ -134,7 +139,10 @@ namespace Selfcraft.Game.Player
         {
             bool done = false;
             if (SpansClick(held, creature, hit)) return true; // Brücken, Seilbahn, Wurfhaken (game/content/Spans.cs)
+            if (BalloonClick(held, creature, hit)) return true; // Heißluftballon (game/content/Travel.cs)
             if (KilnClick(held, creature, hit)) return true; // Töpferscheibe, Glasmacherpfeife (game/content/Kiln.cs)
+            if (MusicClick(held, creature, hit)) return true; // Instrumente, Plattenspieler, Glocke (game/content/Music.cs)
+            if (GamesClick(held, creature, hit)) return true; // Bretter, Kegelbahn, Tafel (game/content/Games.cs)
             TradeClick(held, creature, hit, ref done);
             RidingClick(held, creature, hit, ref done);
             WildlifeClick(held, creature, hit, ref done);

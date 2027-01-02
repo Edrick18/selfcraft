@@ -22,7 +22,7 @@ public static class StructureRegistry
     /// Die Teile der großen Orte (<see cref="StructureSites"/>) als Muster: Schlüssel, Name und Beschreibung. Maße und Bauplan bekommt jeder Teil erst an seiner Stelle.
     /// </summary>
     public static IReadOnlyList<StructureDef> Parts { get; } =
-        [VillageStructures.Def, VillageStructures.GroundDef, VillageStructures.WellDef, GraveyardStructures.Def, BridgeStructures.Def, AqueductStructures.Def];
+        [VillageStructures.Def, VillageStructures.GroundDef, VillageStructures.WellDef, GraveyardStructures.Def, BridgeStructures.Def, AqueductStructures.Def, .. ShipWrecks.Defs, .. TempleStructures.Defs];
 
     private static readonly HashSet<string> Keys = [.. All.Select(d => d.Key), .. Parts.Select(d => d.Key)];
 

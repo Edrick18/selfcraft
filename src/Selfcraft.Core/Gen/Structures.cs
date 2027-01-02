@@ -50,10 +50,20 @@ public sealed record StructureDef(string Key, string Name, Epoch Epoch, int Radi
 
     /// <summary>Kein zurückgelassener Kram (<see cref="RuinClutter"/>): unter Brückenbögen und zwischen Gräbern hat niemand gewohnt.</summary>
     public bool Bare { get; init; }
+
+    /// <summary>In der Wüste: auf den Mauern wächst kein Moos, nur hier und da eine Flechte.</summary>
+    public bool Dry { get; init; }
 }
 
 /// <summary>Was ein Bauwerk alles gesetzt hat, ohne Beschneiden auf Chunks (für Tests, Vorschau und den Server).</summary>
-public sealed record StructureBuild(IReadOnlyDictionary<BlockPos, ushort> Blocks, IReadOnlyList<StructureChest> Chests, IReadOnlyList<StructureMarker> Markers);
+public sealed record StructureBuild(IReadOnlyDictionary<BlockPos, ushort> Blocks, IReadOnlyList<StructureChest> Chests, IReadOnlyList<StructureMarker> Markers)
+{
+    /// <summary>Formen der gemeißelten Blöcke darunter (<see cref="StructureContext.Shape"/>) und ob Wasser darin steht.</summary>
+    public IReadOnlyDictionary<BlockPos, StructureShape> Shapes { get; init; } = new Dictionary<BlockPos, StructureShape>();
+}
+
+/// <summary>Die Würfel eines gemeißelten Blocks in einem Bauwerk, schon in Weltrichtung gedreht; das Feld ist geteilt und wird nie verändert.</summary>
+public readonly record struct StructureShape(byte[] Bits, bool Wet);
 
 /// <summary>Ein Bauwerk an einer Stelle der Welt: Art, Mitte, Höhe des Bodens, Drehung.</summary>
 public sealed class StructurePlan
@@ -88,8 +98,9 @@ public sealed class StructurePlan
         _heights = new Lazy<int[]>(ComputeHeights);
         _build = new Lazy<StructureBuild>(Compute);
         _slices = new Lazy<Dictionary<ChunkPos, List<(short, ushort)>>>(Slice);
+        _cuts = new Lazy<Dictionary<ChunkPos, List<(short, byte[], bool)>>>(SliceCuts);
         _walls = new Lazy<Dictionary<BlockPos, ushort[]>>(() => IsRuin
-            ? RuinWalls.Of(Seed, Def.Epoch, GroundY, Build().Blocks, Local, p => p.Y > Height(p.X, p.Z)) : []);
+            ? RuinWalls.Of(Seed, Def.Epoch, GroundY, Build().Blocks, Local, p => p.Y > Height(p.X, p.Z), Def.Dry) : []);
     }
 
     public Epoch Epoch => Def.Epoch;
@@ -138,6 +149,7 @@ public sealed class StructurePlan
         {
             if (_slices.Value.TryGetValue(chunk.Pos, out var cells))
                 foreach (var (at, id) in cells) chunk.Set(at & 31, at >> 10, at >> 5 & 31, id);
+            if (_cuts.Value.TryGetValue(chunk.Pos, out var cuts)) chunk.SetShapes(cuts);
             return;
         }
         Def.Build(new StructureContext(this, Sink, [], []));
@@ -154,6 +166,20 @@ public sealed class StructurePlan
             var key = new ChunkPos(p.X >> 5, p.Y >> 5, p.Z >> 5);
             if (!slices.TryGetValue(key, out var cells)) slices[key] = cells = [];
             cells.Add(((short)((p.Y & 31) << 10 | (p.Z & 31) << 5 | p.X & 31), id));
+        }
+        return slices;
+    }
+
+    private readonly Lazy<Dictionary<ChunkPos, List<(short At, byte[] Bits, bool Wet)>>> _cuts;
+
+    private Dictionary<ChunkPos, List<(short At, byte[] Bits, bool Wet)>> SliceCuts()
+    {
+        var slices = new Dictionary<ChunkPos, List<(short, byte[], bool)>>();
+        foreach (var (p, shape) in Build().Shapes)
+        {
+            var key = new ChunkPos(p.X >> 5, p.Y >> 5, p.Z >> 5);
+            if (!slices.TryGetValue(key, out var cells)) slices[key] = cells = [];
+            cells.Add(((short)((p.Y & 31) << 10 | (p.Z & 31) << 5 | p.X & 31), shape.Bits, shape.Wet));
         }
         return slices;
     }
@@ -192,7 +218,8 @@ public sealed class StructurePlan
         var blocks = new Dictionary<BlockPos, ushort>();
         var chests = new List<StructureChest>();
         var markers = new List<StructureMarker>();
-        Def.Build(new StructureContext(this, (x, y, z, id) => blocks[new BlockPos(x, y, z)] = id, chests, markers));
+        var shapes = new Dictionary<BlockPos, StructureShape>();
+        Def.Build(new StructureContext(this, (x, y, z, id) => blocks[new BlockPos(x, y, z)] = id, chests, markers, shapes));
         if (IsRuin)
         {
             foreach (var (p, id) in RuinDecay.Of(this, blocks, chests, markers)) blocks[p] = id;
@@ -202,7 +229,8 @@ public sealed class StructurePlan
         // Ranken an Pfeilern hängen bis an das Wasser, nicht hinein: Sie verdrängten die Quelle, und der Bach daneben liefe aus
         foreach (var p in blocks.Where(b => b.Value == BlockIds.Vine).Select(b => b.Key).ToList())
             if (_gen.GroundAt(p.X, p.Z) is { Flooded: true } wet && p.Y <= wet.Water) blocks.Remove(p);
-        return new StructureBuild(blocks, chests, markers);
+        foreach (var p in shapes.Keys.Where(p => !Chiseled.Is(blocks.GetValueOrDefault(p))).ToList()) shapes.Remove(p); // später überbaut
+        return new StructureBuild(blocks, chests, markers) { Shapes = shapes };
     }
 
     /// <summary>Ein Bauwerk an einer festen Stelle (für Tests, Vorschau und Probelauf): der Boden in der Mitte ist die Mitte der neun Stichproben.</summary>
@@ -233,8 +261,12 @@ public sealed class StructureContext
     private readonly List<StructureChest> _chests;
     private readonly List<StructureMarker> _markers;
 
-    internal StructureContext(StructurePlan plan, Action<int, int, int, ushort> sink, List<StructureChest> chests, List<StructureMarker> markers)
+    private readonly Dictionary<BlockPos, StructureShape>? _shapes;
+
+    internal StructureContext(StructurePlan plan, Action<int, int, int, ushort> sink, List<StructureChest> chests, List<StructureMarker> markers,
+        Dictionary<BlockPos, StructureShape>? shapes = null)
     {
+        _shapes = shapes;
         _plan = plan;
         _sink = sink;
         _chests = chests;
@@ -245,6 +277,9 @@ public sealed class StructureContext
     public Epoch Epoch => _plan.Def.Epoch;
     public int Rotation => _plan.Rotation;
     public long Seed => _plan.Seed;
+
+    /// <summary>Welthöhe der Planungshöhe 0.</summary>
+    internal int GroundY => _plan.GroundY;
     internal TerrainGenerator Gen => _plan.Gen;
 
     /// <summary>Weltkoordinaten zurück in Planungskoordinaten.</summary>
@@ -272,6 +307,17 @@ public sealed class StructureContext
     }
 
     public void Clear(int x, int y, int z) => Set(x, y, z, BlockIds.Air);
+
+    /// <summary>
+    /// Ein gemeißelter Block (<paramref name="cut"/>, <see cref="Chiseled.Of"/>) mit der Form <paramref name="bits"/> in Planungsrichtung; gedreht wird hier. Mit
+    /// <paramref name="wet"/> steht Quellwasser darin. Das Feld gehört danach dem Bauwerk.
+    /// </summary>
+    internal void Shape(int x, int y, int z, ushort cut, byte[] bits, bool wet = false)
+    {
+        Set(x, y, z, cut);
+        var (wx, wz) = World(x, z);
+        if (_shapes is not null) _shapes[new BlockPos(wx, _plan.GroundY + y, wz)] = new StructureShape(Sculpt.Turned(bits, _plan.Rotation), wet);
+    }
 
     /// <summary>Setzt den Block nur mit dieser Wahrscheinlichkeit (zerfallene Mauern, Lücken, Moos).</summary>
     public void SetChance(double p, int x, int y, int z, ushort id)
@@ -418,11 +464,15 @@ public sealed class StructureGrid
     /// <summary>Die großen Orte (Dorfruine, Friedhof, Brücke, Aquädukt); null bei einer eigenen Liste von Bauwerken (Tests).</summary>
     public StructureSites? Sites { get; }
 
+    /// <summary>Wracks und Tempel; sie weichen allem anderen hier aus. Null bei einer eigenen Liste von Bauwerken (Tests).</summary>
+    public RelicSites? Relics { get; }
+
     public StructureGrid(TerrainGenerator gen, IReadOnlyList<StructureDef> defs, StructureSites? sites = null)
     {
         Sites = sites;
         _gen = gen;
         Defs = defs;
+        if (sites is { Only: null } && defs.Count > 0) Relics = new RelicSites(gen, this);
         foreach (var d in defs)
             if (d.Radius > MaxRadius || d.Radius < 2) throw new ArgumentException($"Bauwerk {d.Key}: Halbmesser {d.Radius} außerhalb von 2 bis {MaxRadius}");
     }
@@ -445,6 +495,15 @@ public sealed class StructureGrid
     internal static double EpochPosition(double distance, double roll) => EpochPosition(distance) is var pos && pos < Epochs ? pos : 0.25 + roll * (Epochs - 0.5);
 
     public IReadOnlyList<StructurePlan> PlansIn(int x0, int z0, int x1, int z1)
+    {
+        if (Relics is null) return BuiltIn(x0, z0, x1, z1);
+        var plans = new List<StructurePlan>(BuiltIn(x0, z0, x1, z1));
+        Relics.PlansIn(x0, z0, x1, z1, plans);
+        return plans;
+    }
+
+    /// <summary>Wie <see cref="PlansIn"/> ohne Wracks und Tempel.</summary>
+    public IReadOnlyList<StructurePlan> BuiltIn(int x0, int z0, int x1, int z1)
     {
         if (Defs.Count == 0 && Sites is null) return [];
         var plans = new List<StructurePlan>();

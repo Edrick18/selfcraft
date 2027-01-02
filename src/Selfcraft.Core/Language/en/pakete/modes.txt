@@ -321,8 +321,6 @@ So geht es: /gamemode kreativ|überleben|zuschauen [Spieler]
 	Usage: /gamemode creative|survival|spectator [player]
 spectator
 	=
-Spiegeln
-	Mirror
 Spielmodus unbekannt
 	Unknown game mode
 Spielmodus: Kreativ.

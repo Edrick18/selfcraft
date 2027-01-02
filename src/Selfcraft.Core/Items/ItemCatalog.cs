@@ -174,6 +174,7 @@ public static partial class ItemCatalog
         if (Content.Riding.Traps.Of(id) is { State: not Content.Riding.TrapState.Empty }) return true; // Fallen: beködert, kaputt und voll nur in der Welt und in der Hand
         if (Content.Forage.ForageIds.IsMound(id) || Content.Forage.ForageIds.IsRotten(id)) return true; // Termitenhügel und morsche Stämme stehen nur in der Welt
         if (Content.Modes.ModeBlocks.OnlyInWorld(id)) return true; // Lava und Thermalwasser
+        if (id == Content.MusicIds.OwnDisc) return true; // Paket Music: bespielt wird eine Wachsplatte erst auf dem Plattenspieler
         if (id == Content.KilnIds.LoadedPipe) return true; // Paket Kiln: Glas an der Pfeife gibt es nur heiß aus dem Ofen, kalt spränge es sofort
         // Vintage-Treue 2: Pflanzenfaser und Setzling gibt es nur noch in alten Spielständen (jetzt Flachszwirn und Eichensamen);
         // Zwischenstufen und Weltblöcke bekommt man nicht als Gegenstand
@@ -230,6 +231,9 @@ public static partial class ItemCatalog
         if (Content.HandIds.ItemOf(id) is var hand and not 0) return id != hand; // Paket Handcraft ebenso
         if (Content.Wool.WoolIds.Is(id)) return id != Content.Wool.WoolIds.ItemOf(id); // Paket Wool ebenso
         if (Content.KilnIds.Is(id)) return id != Content.KilnIds.ItemOf(id); // Paket Kiln ebenso
+        if (Content.HearthIds.Is(id)) return id != Content.HearthIds.ItemOf(id); // Paket Hearth ebenso
+        if (Content.PipeIds.Is(id)) return id != Content.PipeIds.ItemOf(id); // Paket Pipeline ebenso
+        if (Content.MusicIds.Is(id)) return id != Content.MusicIds.ItemOf(id); // Paket Music ebenso
         if (Content.HouseIds.Is(id)) return id != Content.HouseIds.ItemOf(id) || Content.SnuffedLamps.Is(id); // Paket House ebenso
         if (Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id)) return true; // von Hand gelöschte Lampen stehen nur in der Welt
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
@@ -243,6 +247,8 @@ public static partial class ItemCatalog
         if (Content.PantryIds.Is(id)) return !Content.PantryIds.IsGear(id) || id != Content.PantryIds.ItemOf(id) || Content.PantryIds.IsFullMold(id); // Paket Pantry: Pflanzen und gefüllte Formen nur in der Welt
         if (Content.DyeingIds.IsWork(id)) return id != Content.DyeingIds.ItemOf(id); // Paket Dyeing ebenso
         if (Content.PreserveIds.Is(id)) return id != Content.PreserveIds.ItemOf(id); // Paket Preserves ebenso
+        if (Content.GameIds.Is(id)) return id != Content.GameIds.ItemOf(id); // Paket Games ebenso
+        if (Content.RelicIds.Is(id)) return id != Content.RelicIds.ItemOf(id); // Paket Relics ebenso
         if (Content.StudioIds.WorldOnly(id)) return true; // Paket Writing ebenso
         if (Content.Animals.PetIds.Is(id)) return id != Content.Animals.PetIds.ItemOf(id); // Paket Animals ebenso
         if (Content.SkyIds.IsBlock(id)) return id != Content.SkyIds.ItemOf(id) || Content.SkyIds.IsDrift(id) || Content.SkyIds.IsFlotsam(id); // Paket Weather: Sand und Funde im Watt nur in der Welt
@@ -277,7 +283,7 @@ public static partial class ItemCatalog
         if (PowerNet.IsGear(id)) return id != BlockIds.AngledGear;
         if (PowerNet.IsBrake(id) || PowerNet.IsTransmission(id)) return id is not (BlockIds.Brake or BlockIds.Transmission); // Richtung und Stellung
         if (id == BlockIds.ClutchEngaged) return true;
-        if (StorageParts.Is(id)) return true; // Leitung mit Lagerbrett gibt es nur in der Welt
+        if (StorageParts.Is(id)) return !StorageParts.Attachable(id); // Leitung mit Lagerbrett gibt es nur in der Welt
         if (Chiseled.Is(id)) return id != BlockIds.Construct; // gemeißelte Blöcke entstehen nur in der Welt
         if (Belt.IsSlope(id)) return true; // Schrägen zieht der Bandverbinder, sie gibt es nicht als Gegenstand (abgebaut: ein Förderband)
         if (Facings.Has(id) && id != Facings.Base(id) || Content.TimberworkPack.IsVariant(id) || BuildBlocks.IsVariant(id)) return true; // Richtungen; die Grundkennung entscheidet unten (brennend: nicht)
@@ -860,7 +866,7 @@ public static partial class ItemCatalog
             or ItemIds.WashPanSand or ItemIds.WashPanGravel or ItemIds.WashPanBones or ItemIds.CrucibleMolten or ItemIds.Slag or ItemIds.WoodAsh or ItemIds.Rot
             or ItemIds.Egg or ItemIds.FertileEgg or ItemIds.Manure or ItemIds.Quark or ItemIds.Cheese or ItemIds.JugJuice or ItemIds.JugWine
             or ItemIds.OpenBread or ItemIds.Sandwich or ItemIds.RawPie or ItemIds.PieSlice or ItemIds.RawCake or ItemIds.CakeSlice
-            or ItemIds.SpawnCrock or ItemIds.SpawnCrockSealed or ItemIds.SpawnCrockGrown;
+            or ItemIds.SpawnCrock or ItemIds.SpawnCrockSealed or ItemIds.SpawnCrockGrown || Content.Bottles.IsFull(id);
 
     /// <summary>
     /// <see cref="Source"/> für das Gepäck, mit Vorwort nur dort, wo der Text einen Ort in der Welt nennt. Sagt er, was das Ding tut oder wie man es

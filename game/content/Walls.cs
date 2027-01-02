@@ -42,7 +42,7 @@ namespace Selfcraft.Game
             if (_player.WallJob is { } job)
             {
                 if (!_player.WallNoRoom) say(GameAction.Use, job);
-                say(GameAction.ToolMode, _player.HoldsReliefChisel ? "mit Umschalt Relief wählen" : "Muster wählen");
+                say(GameAction.ToolMode, _player.HoldsMosaic ? "Mosaik entwerfen" : _player.HoldsReliefChisel ? "mit Umschalt Relief wählen" : "Muster wählen");
             }
             if (_player.ScrapesHere) say(GameAction.Attack, "Auflage abwischen");
         }
@@ -63,7 +63,7 @@ namespace Selfcraft.Game.Player
         private static readonly Dictionary<(int Number, int Hue), Texture2D> WallPictures = new();
 
         /// <summary>Alle Malfarben teilen eine Wahl, alle Putzfarben ebenso.</summary>
-        private static int SortOf(ushort item) => OverlayItems.PigmentHue(item) > 0 ? -1 : ItemRegistry.Tool(item)?.Kind == ToolKind.Chisel ? -2 : item >= OverlayItems.Plaster0 && OverlayItems.Is(item) ? OverlayItems.Plaster0 : item;
+        private static int SortOf(ushort item) => HearthIds.IsStaves(item) ? -4 : OverlayItems.PigmentHue(item) > 0 ? -1 : ItemRegistry.Tool(item)?.Kind == ToolKind.Chisel ? -2 : item >= OverlayItems.Plaster0 && OverlayItems.Is(item) ? OverlayItems.Plaster0 : item;
 
         /// <summary>Welches Muster der Gegenstand in der Hand anbrächte; null, wenn er dafür nicht taugt.</summary>
         public OverlayLook? WallLook
@@ -72,6 +72,7 @@ namespace Selfcraft.Game.Player
             {
                 ushort item = _client.Inventory.SelectedStack.Id;
                 var looks = OverlayItems.LooksOf(item);
+                if (HearthIds.IsStone(item)) return Mosaics.Look;
                 return looks.Count == 0 ? null : Overlays.Look(_wallLooks.GetValueOrDefault(SortOf(item), looks[0].Number));
             }
         }
@@ -101,7 +102,7 @@ namespace Selfcraft.Game.Player
 
         /// <summary>Was die rechte Taste hier mit Farbe, Moos, Meißel oder Messer täte, für die Tastenhilfe.</summary>
         public string? WallJob => TargetCreature is not null || Target is not { } hit ? null
-            : WallLook is { } look && LookFits(hit, look) ? (Overlays.IsDrawn(look.Group) ? "malen" : look.Group == OverlayGroup.Relief ? "Relief meißeln" : "anbringen")
+            : WallLook is { } look && LookFits(hit, look) ? (Overlays.IsDrawn(look.Group) ? "malen" : look.Group == OverlayGroup.Relief ? "Relief meißeln" : look.Group == OverlayGroup.Parquet ? "verlegen" : look.Group == OverlayGroup.Mosaic ? MosaicJob(hit) : "anbringen")
             : AimsAtCarvable ? "schnitzen" : null;
 
         /// <summary>Das gewählte Muster hat hier keinen Platz (die Vorschau ist rot).</summary>
@@ -125,6 +126,7 @@ namespace Selfcraft.Game.Player
             // Mit Umschalt legt man Dinge ab, wie überall
             if (done || creature is not null || hit is not { } at || KeyMap.Held(GameAction.Sneak)) return;
             if (AimsAtCarvable) _client.SendContent(new CarveLogMsg(at.Block, (byte)CarvingPattern));
+            else if (HoldsMosaic && WallLook is { } stones && LookFits(at, stones)) LayMosaic(at);
             else if (WallLook is { } look && LookFits(at, look)) _client.SendContent(new OverlayPutMsg(at.Block, (byte)SideOf(at), (ushort)look.Number));
             else return;
             SwingHand();
@@ -136,6 +138,7 @@ namespace Selfcraft.Game.Player
         private bool AskWallLook()
         {
             ushort item = _client.Inventory.SelectedStack.Id;
+            if (HoldsMosaic) return AskMosaic();
             if (AimsAtCarvable)
             {
                 ushort log = _client.World.GetBlock(Target!.Value.Block);
@@ -150,7 +153,7 @@ namespace Selfcraft.Game.Player
             {
                 int hue = OverlayItems.HueFor(item, l);
                 string name = l.Name.StartsWith("Relief: ") ? l.Name["Relief: ".Length..] : l.Name;
-                return new WallChoice(l.Number, name, PictureOf((l.Number, hue), l.Wide, l.High, () => WallArt.Picture(l, hue, BlockRegistry.TileStone)), WallArt.GroupName(l.Group));
+                return new WallChoice(l.Number, name, PictureOf((l.Number, hue), WallArt.Size(l).Wide, WallArt.Size(l).High, () => WallArt.Picture(l, hue, BlockRegistry.TileStone)), WallArt.GroupName(l.Group));
             })], WallLook!.Number, ChooseLook);
             return true;
         }
@@ -203,7 +206,7 @@ namespace Selfcraft.Game.Player
             _wallGhost.Transform = new Transform3D(new Basis(x * look.Wide, y * look.High, z), middle + z * 0.512f);
             // ohne Platz in heller Kreide, rot eingefärbt: Kohle bliebe schwarz und auf dunklem Fels unsichtbar
             int shown = free || !Overlays.IsDrawn(look.Group) ? hue : Overlays.Chalk;
-            _ghostPaint!.AlbedoTexture = PictureOf((look.Number, -1 - shown), look.Wide, look.High, () => WallArt.Picture(look, shown, -1));
+            _ghostPaint!.AlbedoTexture = look.Group == OverlayGroup.Mosaic ? MosaicPicture : look.Group == OverlayGroup.Parquet ? ParquetPicture(look, hit.Block, face, turn, hue) : PictureOf((look.Number, -1 - shown), look.Wide, look.High, () => WallArt.Picture(look, shown, -1));
             _ghostPaint.AlbedoColor = (free ? new Color(1, 1, 1) : new Color(1, 0.3f, 0.25f)) with { A = 0.72f + 0.2f * MathF.Sin(Time.GetTicksMsec() * 0.005f) }; // atmet, damit man es nicht für fertig hält
         }
     }

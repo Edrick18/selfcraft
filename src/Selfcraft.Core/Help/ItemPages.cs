@@ -213,7 +213,7 @@ public static partial class Lexicon
             if (OreLumps.Is(id)) return OreLumps.InGrade(id, OreGrade.Medium);
             return Liquid(id);
         }
-        id = StorageParts.Base(id);
+        if (!Content.PipeIds.IsTap(id)) id = StorageParts.Base(id);
         if (RuinChests.Is(id)) return RuinChests.PageItem; // alle zwölf alten Truhen: eine Seite
         if (Wrecks.Is(id)) return Wrecks.First(id); // Trümmer: je Art ein Stück, sie stehen alle auf einer Seite (Guides.Wrecks.cs)
         if (Clutter.Is(id)) return Clutter.EntryOf(id); // Ruinen-Zierat: je Sorte eine Seite
@@ -242,9 +242,14 @@ public static partial class Lexicon
         if (Content.SpanIds.Is(id)) return Content.SpanIds.ItemOf(id); // Paket Spans
         if (Content.LeisureIds.Is(id)) return Content.LeisureIds.ItemOf(id); // Paket Leisure
         if (Content.KilnIds.Is(id)) return Content.KilnIds.ItemOf(id); // Paket Kiln
+        if (Content.HearthIds.Is(id)) return Content.HearthIds.ItemOf(id); // Paket Hearth
+        if (Content.MusicIds.Is(id)) return Content.MusicIds.ItemOf(id); // Paket Music
         if (Content.PantryIds.Is(id)) return Content.PantryIds.PageOf(id); // Paket Pantry
         if (Content.DyeingIds.PageOf(id) is var dyer and not 0) return dyer; // Paket Dyeing
         if (Content.PreserveIds.Is(id)) return Content.PreserveIds.ItemOf(id); // Paket Preserves
+        if (Content.PipeIds.Is(id)) return Content.PipeIds.ItemOf(id); // Paket Pipeline
+        if (Content.GameIds.Is(id)) return Content.GameIds.ItemOf(id); // Paket Games
+        if (Content.RelicIds.Is(id)) return Content.RelicIds.ItemOf(id); // Paket Relics
         if (Content.StudioIds.ItemOf(id) is not 0 and var studio) return studio; // Paket Writing: Kamera, Presse, Rahmen
         if (Content.Animals.PetIds.Is(id)) return Content.Animals.PetIds.ItemOf(id); // Paket Animals
         if (Content.SkyIds.IsBlock(id)) return Content.SkyIds.ItemOf(id); // Paket Weather: Himmel

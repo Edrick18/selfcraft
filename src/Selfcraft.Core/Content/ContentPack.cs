@@ -58,6 +58,12 @@ public enum ContentId : byte
     Dyeing,     // Färben mit Pflanzen, Seide, Seife (eigene Bereiche: DyeingIds)
     Pantry,     // Kaffee, Kakao, Zucker und Essig (eigene Bereiche: PantryIds)
     Preserves,  // Einmachgläser und Konservendosen (eigene Bereiche: PreserveIds)
+    Hearth,     // Kachelofen, Parkett, Mosaik (eigene Bereiche: HearthIds)
+    Pipeline,   // Flüssigkeiten im Lager und Rohrpost (eigene Bereiche: PipeIds)
+    Travel,     // Heißluftballon, Schlittschuhe, Ski (eigene Bereiche: TravelIds)
+    Relics,     // Schiffswracks, Tempel, Fossilien (eigene Bereiche: RelicIds)
+    Games,      // Brettspiele, Kegelbahn, Zielscheiben (eigene Bereiche: GameIds)
+    Music,      // Instrumente, Plattenspieler, Glocke (eigene Bereiche: MusicIds)
 }
 
 /// <summary>

@@ -113,21 +113,10 @@ public static partial class Models
         return l;
     }
 
-    /// <summary>Die Waren im Schrank, je Platz ein Ding wie im Regal; hinter geschlossenen Holztüren keine.</summary>
-    private static void CabinetGoods(MeshData m, ushort block, IReadOnlyList<ItemStack> items, float sky, float light, GunBook? guns)
+    /// <summary>Die Waren im Schrank, frei eingeräumt wie im Regal; hinter geschlossenen Holztüren keine.</summary>
+    private static void CabinetGoods(MeshData m, ushort block, IReadOnlyList<ItemStack> items, IReadOnlyList<int>? spots, float sky, float light, GunBook? guns)
     {
-        if (!Cabinets.Shows(block)) return;
-        const int row = Shelves.PlacesPerBoard;
-        for (int i = 0; i < items.Count && i < Shelves.ShelfPlaces; i++)
-        {
-            if (items[i].IsEmpty) continue;
-            int per = Shelves.PerPlace(ContainerKind.Shelf, items[i].Id);
-            var body = GoodsBody(items[i], guns);
-            float fit = GrowBags.IsLive(items[i].Id) ? BagFit : 1;
-            Pile(m, per > 1 ? Laid(body, GoodsBody(SizedLike(items[i].Id))) : body, System.Math.Clamp(items[i].Count, 1, per), per, i * 7 + items[i].Id, Cabinets.FacingOf(block),
-                (Cabinets.GoodsAt[i % row], i < row ? Cabinets.HighBoard : Cabinets.LowBoard, Cabinets.GoodsDepth), (3.2f * fit, 5.4f * fit, 6.4f * fit), GoodsScale * fit, sky, light,
-                SizeOf(items[i].Id, per > 1), stays: GrowBags.IsLive(items[i].Id));
-        }
+        if (Cabinets.Shows(block)) EmitStock(m, Cabinets.FacingOf(block), true, items, spots, sky, light, guns);
     }
 
     /// <summary>

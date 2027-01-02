@@ -587,6 +587,7 @@ public sealed partial class GameClient : IDisposable
                 case DisplayMsg d:
                     if (d.Items.Length == 0) _displays.Remove(d.Pos);
                     else _displays[d.Pos] = d.Items;
+                    HearShelf(d); // GameClient.Shelves.cs
                     onEvent(new ClientEvent.DisplayChanged(d.Pos));
                     break;
                 case SmithStateMsg sm:
@@ -880,10 +881,10 @@ public sealed partial class GameClient : IDisposable
 
     /// <summary>
     /// Rechtsklick auf einen Block (Beeren pflücken); <paramref name="spot"/>: auf welche Stelle, wo es darauf ankommt (Regal), <paramref name="many"/>: mit Strg,
-    /// <paramref name="face"/>: auf welche Seite.
+    /// <paramref name="face"/>: auf welche Seite, <paramref name="fine"/>: was genau im Regal (<see cref="ShelfClick"/>).
     /// </summary>
-    public void UseBlock(BlockPos pos, bool sneak = false, PlaceSpot? spot = null, bool many = false, byte face = UseBlockMsg.NoFace) =>
-        _conn.Send(new UseBlockMsg(pos, sneak, spot ?? PlaceSpot.None, many, face));
+    public void UseBlock(BlockPos pos, bool sneak = false, PlaceSpot? spot = null, bool many = false, byte face = UseBlockMsg.NoFace, int fine = 0) =>
+        _conn.Send(new UseBlockMsg(pos, sneak, spot ?? PlaceSpot.None, many, face, fine));
     public void Ignite(BlockPos pos, bool finish) => _conn.Send(new IgniteMsg(pos, finish));
 
     /// <summary>Handmühle von Hand drehen; solange die Maustaste gehalten wird, wiederholen.</summary>

@@ -34,6 +34,7 @@ public sealed partial class PlayerModel : Node3D
         HangElbows();
         Joint(Bone.KneeRight, Joint(Bone.HipRight, this));
         Joint(Bone.KneeLeft, Joint(Bone.HipLeft, this));
+        HangAnkles(); // PlayerModel.Travel.cs
         Joint(Bone.SkirtRight, this); // Rockbahnen des Kittels
         Joint(Bone.SkirtLeft, this);
         Joint(Bone.CloakRight, this);
@@ -92,6 +93,7 @@ public sealed partial class PlayerModel : Node3D
         _meshes.Clear();
         _materials.Clear();
         _boxes.Clear();
+        _jointed = GearOn != 0; // Ski oder Kufen: PlayerModel.Travel.cs
 
         for (int i = 1; i < _bones.Length; i++) _bones[i].Position = PlayerShapes.JointAt((Bone)i, look.Build);
         float bare = PlayerShapes.ArmHalf(look.Build), bulk = 0;
@@ -103,6 +105,7 @@ public sealed partial class PlayerModel : Node3D
         }
         ArmBulk = bulk;
         HangBags(shape); // PlayerModel.Bags.cs
+        HangGear();
         ShowHalo();
     }
 
@@ -114,6 +117,7 @@ public sealed partial class PlayerModel : Node3D
         Swing(Bone.HipLeft, Bone.KneeLeft, Bone.SkirtLeft, angle);
         Swing(Bone.HipRight, Bone.KneeRight, Bone.SkirtRight, -angle);
         WalkCloak(angle);
+        LevelFeet(); // PlayerModel.Travel.cs
     }
 
     public void SetBrightness(float brightness)
@@ -121,6 +125,7 @@ public sealed partial class PlayerModel : Node3D
         _brightness = brightness;
         foreach (var mat in _materials) FigureMaterial.SetLight(mat, brightness);
         foreach (var bag in _hung) ItemMeshes.SetHeldLight(bag, brightness);
+        LightGear();
     }
 
     private void Swing(Bone hip, Bone knee, Bone skirt, float angle)

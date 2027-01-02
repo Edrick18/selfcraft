@@ -124,8 +124,8 @@ public sealed partial class PlayerBody
     private void FollowEye(double dt)
     {
         if (EyeLag == 0 && _lagSpeed == 0) return;
-        double push = (_lagSpeed + EyeFollow * EyeLag) * dt, fade = System.Math.Exp(-EyeFollow * dt);
-        (EyeLag, _lagSpeed) = ((EyeLag + push) * fade, (_lagSpeed - EyeFollow * push) * fade);
+        double follow = _eyeFollow, push = (_lagSpeed + follow * EyeLag) * dt, fade = System.Math.Exp(-follow * dt);
+        (EyeLag, _lagSpeed) = ((EyeLag + push) * fade, (_lagSpeed - follow * push) * fade);
         if (System.Math.Abs(EyeLag) < 1e-4 && System.Math.Abs(_lagSpeed) < 1e-3) EyeLag = _lagSpeed = 0;
     }
 
@@ -196,6 +196,7 @@ public sealed partial class PlayerBody
         RideDeck(world); // Aufzug (MovingDeck.cs)
         StepOut(world);
 
+        input = Stumbling(input, dt); // gestürzt (Content/Travel)
         InWater = IsInLiquid(world);
         InLava = TouchesLava(world, Position);
         bool wet = InWater || InLava; // in Lava schwimmt man wie im Wasser, nur viel zäher
@@ -206,6 +207,7 @@ public sealed partial class PlayerBody
         else if (InWater) speed *= 0.55;
         speed *= BerryBushes.PaceAt(world, Position); // Brombeeren und Himbeeren halten einen fest
         speed *= Footing.Pace(world, Position); // Schnee bremst, Wege beschleunigen
+        speed *= Content.Skimming.WalkShare(Gear); // mit Kufen oder Ski an den Füßen stakst man
         // Leitern: wer in der Luft ist, hält sich auch noch knapp über der obersten Sprosse
         var ladder = wet ? null : Ladders.At(world, Position, below: !OnGround);
         OnLadder = ladder is not null;
@@ -222,6 +224,7 @@ public sealed partial class PlayerBody
         double vx = Velocity.X + (wx * speed - Velocity.X) * t;
         double vz = Velocity.Z + (wz * speed - Velocity.Z) * t;
         double vy = Velocity.Y;
+        bool skims = Skim(world, input, speed, wet || ladder is not null || Gliding && !OnGround, dt, ref vx, ref vz); // Ski und Schlittschuhe (Content/Travel)
 
         // Am Ufer herausziehen: im oder knapp über dem Wasser, Sprungtaste gedrückt und gegen die Kante gelaufen.
         // Ohne das hängt man an einer Uferkante fest, die einen Block über der Wasserfläche liegt.
@@ -305,18 +308,21 @@ public sealed partial class PlayerBody
             if (dx * fx > 0) dx = System.Math.Min(dx * fx, System.Math.Max(0, LadderStop - (Position.X - toward.Pos.X - 0.5) * fx)) * fx;
             if (dz * fz > 0) dz = System.Math.Min(dz * fz, System.Math.Max(0, LadderStop - (Position.Z - toward.Pos.Z - 0.5) * fz)) * fz;
         }
-        bool sneakGuard = input.Sneak && OnGround && !slides;
+        double level = Position.Y;
+        bool sneakGuard = input.Sneak && OnGround && !slides && !skims;
         MoveAxis(world, 0, dx, out bool hitX, step: OnGround);
         if (sneakGuard && !HasGroundBelow(world) && Ladders.At(world, Position, below: true) is null) { Position = Position with { X = before.X }; hitX = true; }
         MoveAxis(world, 2, dz, out bool hitZ, step: OnGround);
         if (sneakGuard && !HasGroundBelow(world) && Ladders.At(world, Position, below: true) is null) { Position = Position with { Z = before.Z }; hitZ = true; }
+        double stepped = Position.Y - level;
         // Stufe 2: auf einer Förderband-Schräge bergab am Riemen bleiben (sonst schwebte man nach jedem Schritt kurz und fiele nach)
         if (OnGround && !_climbing && (dx != 0 || dz != 0) && Items.Belt.CellUnder(world, new BlockPos((int)System.Math.Floor(Position.X), (int)System.Math.Floor(Position.Y - 0.05), (int)System.Math.Floor(Position.Z))) is { } lane
             && Items.Belt.OnIncline(world, lane))
             Lower(world, FollowReach(world, lane, Position, System.Math.Sqrt(dx * dx + dz * dz)));
         // Treppen und Halbblöcke hinab: die Stufe gehen, statt an jeder Kante kurz zu fallen (Bänder haben ihre eigene Regel)
         else if (OnGround && !_climbing && !InWater && ladder is null && (dx != 0 || dz != 0) && !OnBelt(world, before) && !OnBelt(world, Position))
-            Stepped(-Lower(world, StepHeight + StepSlack));
+            Stepped(-Lower(world, skims ? Content.Skimming.FollowDown : StepHeight + StepSlack));
+        if (skims) Skimmed(stepped, hitX, hitZ, ref vx, ref vz);
         FollowEye(dt);
         BlockedSideways = (hitX || hitZ) && (wx != 0 || wz != 0);
         if (hitX) vx = 0;
@@ -583,8 +589,8 @@ public sealed partial class PlayerBody
     /// </summary>
     private (Vec3d Pos, bool Climbing)? StepUp(IBlockAccess world, Vec3d next, int axis)
     {
-        int whole = (int)(StepHeight * Chiseled.Size);
-        for (int k = 1; k <= (int)System.Math.Round(ClimbReach * Chiseled.Size); k++)
+        int whole = (int)(_stepTop * Chiseled.Size);
+        for (int k = 1; k <= (int)System.Math.Round(System.Math.Max(ClimbReach, _stepTop) * Chiseled.Size); k++)
         {
             double h = (double)k / Chiseled.Size + 1e-6;
             if (Hits(world, Position with { Y = Position.Y + h })) return null; // darüber ist kein Platz

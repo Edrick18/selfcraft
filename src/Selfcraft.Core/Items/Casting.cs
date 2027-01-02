@@ -41,7 +41,10 @@ public static class Casting
     public static bool HasCrucible(ContainerKind kind) => kind is ContainerKind.Campfire or ContainerKind.Forge;
 
     /// <summary>Einheiten flüssiges Metall, die eine Form braucht.</summary>
-    public static int CastUnits(MoldShape s) => s == MoldShape.Anvil ? AnvilUnits : s == MoldShape.HelveHead ? HelveHeadUnits : UnitsPerMold;
+    public static int CastUnits(MoldShape s) => s == MoldShape.Anvil ? AnvilUnits : s == MoldShape.HelveHead ? HelveHeadUnits : s == MoldShape.Bell ? BellUnits : UnitsPerMold;
+
+    /// <summary>Die Turmglocke (Paket Music): sechs Barren Bronze.</summary>
+    public const int BellUnits = 6 * UnitsPerIngot;
 
     /// <summary>Der Kopf des Hammerwerks braucht zwei Barren (Vintage Story).</summary>
     public const int HelveHeadUnits = 2 * UnitsPerIngot;

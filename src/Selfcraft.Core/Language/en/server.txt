@@ -233,6 +233,8 @@ Bach rauscht
 	stream murmurs
 backup = Welt jetzt sichern, backups = Sicherungen anzeigen; zurück geht es bei beendetem Server mit --wiederherstellen <Nummer>
 	backup = back up the world now, backups = list backups; to go back, stop the server and start it with --restore <number>
+Ballonbrenner faucht
+	a balloon burner roars
 # {0} pos.X, {1} pos.Y, {2} pos.Z
 Bandrolle bei {0}, {1}, {2} gemerkt.
 	Belt roller at {0}, {1}, {2} marked.
@@ -522,6 +524,8 @@ Das Passwort ist nicht zu lesen. Ohne ein gültiges Passwort startet der Server 
 # {0} blocked.X, {1} blocked.Y, {2} blocked.Z
 Das Rad braucht 3 × 3 Platz: bei {0} {1} {2} ist etwas im Weg.
 	The wheel needs 3 × 3 of space: something is in the way at {0} {1} {2}.
+Das Regal ist voll.
+	The shelf is full.
 Das Räuchergestell braucht eine Decke, zwei Wände oder Boden, der höchstens einen Block tiefer liegt.
 	The smoking rack needs a ceiling, two walls, or ground at most one block below.
 Das Rührei füllt das Brot allein.
@@ -788,6 +792,9 @@ Die Fackel ist im Wasser ausgegangen.
 # {0} pile.Slots[0].Count, {1} FireRules.PileMax
 Die Feuerstelle braucht einen vollen Stapel: {0} von {1}.
 	The campfire needs a full stack: {0} of {1}.
+# {0} tank.Count, {1} need, {2} Barrels.LiquidName(carried)
+Die Flasche reicht nicht: für die {0} l im Fass braucht es {1} l {2}.
+	The bottle is not enough: the {0} l in the barrel need {1} l of {2}.
 Die Form ist voll.
 	The mold is full.
 Die Gefriertruhe braucht zwei freie Blöcke nebeneinander.
@@ -1521,6 +1528,8 @@ Hammerschlag
 	hammer blow
 Handeln
 	Actions
+Handglocke
+	Hand bell
 Handterminal: kein Funkbrett in Reichweite.
 	Handheld terminal: no radio board in range.
 Handterminal: leer.
@@ -1547,6 +1556,8 @@ Hier geht die Schiene nicht weiter: Sie braucht Platz und alle vier Blöcke eine
 	The rail cannot go on here: it needs room, and a wall behind it every four blocks.
 Hier hat ein Baum keinen Platz.
 	There is no room for a tree here.
+Hier ist kein Platz mehr dafür.
+	There is no room left for that here.
 Hier ist kein Platz mehr.
 	There is no room left here.
 Hier ist kein Platz zum Aufstehen.
@@ -1793,6 +1804,8 @@ Ins Butterfass gehört nur Milch.
 	Only milk goes in the butter churn.
 Ins Walzwerk kommen nur glühende Barren.
 	Only glowing ingots go in the rolling mill.
+Instrumente
+	Instruments
 # {0} why, {1} Port
 Internet: Der Router lehnt die Freigabe ab ({0}). Lege sie selbst an (TCP, Anschluss {1}).
 	Internet: the router refuses the forwarding ({0!}). Set it up yourself (TCP, port {1}).
@@ -1832,6 +1845,8 @@ jemand isst
 	someone is eating
 Jemand ist da
 	Someone is there
+Jemand musiziert
+	Someone makes music
 jemand schläft
 	someone is sleeping
 jemand stirbt
@@ -2060,8 +2075,8 @@ Küken piept
 	chick peeps
 Kürbisse
 	Pumpkins
-Laderaum, Feuerung
-	Cargo hold, firebox
+Laderaum, Feuer, Ballast
+	Cargo hold, firebox, ballast
 # {0} share * 100:0
 Ladung: {0} %
 	Charge: {0}%
@@ -2151,6 +2166,8 @@ Lok fährt
 	locomotive runs
 Lok pfeift
 	locomotive whistles
+Luft strömt aus dem Ballon
+	air rushes from a balloon
 Lädt ab
 	Unloading
 # {0} Watts(flow), {1} Span((Electrics.BatteryCapacity - charge) / flow)
@@ -2346,10 +2363,10 @@ Neben der Ofenklappe ist keine Zementierkiste.
 	There is no cementation chest next to the furnace hatch.
 Nebenhand tauschen
 	Swap off hand
-Netz auswerfen
-	Cast net
 Netz wird eingeholt
 	net is hauled in
+Netz, Anker auswerfen
+	Cast net or anchor
 # {0} Watts(n.Made), {1} Watts(n.Used)
 Netz: {0} erzeugt, {1} verbraucht
 	Grid: {0} produced, {1} used
@@ -2495,6 +2512,8 @@ Pfoten
 	paws
 Pilze
 	Mushrooms
+Plattenspieler läuft
+	Record player playing
 Platz wechseln
 	Change seat
 Pochwerk stampft
@@ -2625,6 +2644,8 @@ Schleichen per Antippen
 	Tap to sneak
 Schleichen, aussteigen
 	Sneak, leave
+Schlittschuhe kratzen
+	skates scrape
 Schmieden von selbst
 	Automatic smithing
 Schmiedestücke
@@ -2765,6 +2786,8 @@ Siedepfanne: {0} l Meerwasser.
 # {0} salt
 Siedepfanne: {0} Salz.
 	Boiling pan: {0} salt.
+Ski gleiten
+	skis glide
 SMAA
 	=
 So fängt an, wer die Welt zum ersten Mal betritt. /gamemode ändert es jederzeit.
@@ -3028,6 +3051,8 @@ true oder false
 # {0} In(b.PregnantUntil - now)
 trächtig (wirft in {0})
 	pregnant (gives birth in {0})
+Turmglocke läutet
+	Tower bell ringing
 Tönt die Welt braun wie ein altes Foto.
 	Tints the world brown like an old photo.
 Tür geht auf
@@ -3236,6 +3261,8 @@ Wartet: {0} von {1} Chips
 # {0} c.InputOf(input.Id), {1} r.InputCount, {2} c.InputOf(input.Id) > input.Count && Ores.IsSharedChunk(inpu…
 Wartet: {0} von {1} {2}
 	Waiting: {0} of {1} {2}
+Was du und andere auf Instrumenten spielen, Plattenspieler und die Handglocke. Die Turmglocke gehört zu den Schritten und dem Handwerk.
+	What you and others play on instruments, record players and the hand bell. The tower bell belongs with footsteps and crafting.
 Was liegen bleibt, wenn du stirbst.
 	What stays behind when you die.
 Was lose ist, rutscht nach, wenn du darunter gräbst.

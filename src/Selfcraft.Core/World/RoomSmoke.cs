@@ -29,7 +29,7 @@ public static class RoomSmoke
     public const double Least = 0.25;
 
     /// <summary>Kann dieser Block je rauchen (Herde auch kalt: ihrer Glut sieht man nichts an)?</summary>
-    public static bool IsSmoky(ushort id) => Rate(id) > 0 || Stoves.Of(id) is { HasFire: true };
+    public static bool IsSmoky(ushort id) => Rate(id) > 0 || Stoves.Of(id) is { HasFire: true } || Content.HearthIds.IsFirebox(id);
 
     /// <summary>Was der Block gerade an Rauch macht, ohne die Glut in Herden. Kerzen, Öllampen, Dampf und Strom rauchen nicht.</summary>
     public static double Rate(ushort id)
@@ -39,6 +39,7 @@ public static class RoomSmoke
         if (Steam.IsBoiler(id)) return Steam.IsBoilerRear(id) && Modern.IsOn(id) ? BoilerRate : 0; // hinten sitzt sein Rohr
         if (Content.SteelIds.IsFlue(id)) return Content.SteelIds.IsHot(id) ? BoilerRate : 0; // Puddelofen: der Rauch kommt aus dem Fuchs
         if (Content.KilnIds.Burns(id)) return Content.KilnIds.IsLit(id) && (Content.KilnIds.IsTop(id) || Content.KilnIds.IsLehr(id)) ? KilnRate : 0; // Paket Kiln: oben aus dem Abzug
+        if (Content.HearthIds.IsFirebox(id)) return Content.HearthIds.IsLit(id) ? HearthRate : 0; // Paket Hearth: Kachelofen
         return Facings.Base(id) switch
         {
             BlockIds.CampfireLit or BlockIds.PitKilnLit or BlockIds.PitFire or BlockIds.ClayOvenLit or BlockIds.SmokePanLit => HearthRate,

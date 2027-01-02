@@ -160,7 +160,7 @@ public enum ContainerKind : byte
     TrophyMount = 139,  // Paket Deko: Geweihhalterung, ein Stück daran; ohne Fenster
     TrophyFigure = 138, // Paket Deko: Galionsfigur am Boden, ohne Inhalt; Setting = Richtung + 1
 
-    LargeTrough = 78,   // Paket Furnish (78–85): großer Futtertrog; das Futter liegt in der linken Hälfte; ohne Fenster
+    LargeTrough = 78,   // Paket Furnish (78–81): großer Futtertrog; das Futter liegt in der linken Hälfte; ohne Fenster
     TreasureChest = 79, // Gold- und Eulentruhe: vier Felder
     Amphora = 211,      // Content/Variants (211–214): Amphore, beschlagene Truhe, Schubladenschrank, Stahlschrank
     BoundChest = 212,
@@ -277,8 +277,12 @@ public static class ContainerRules
         _ when Content.SteelIds.Is(blockId) => Content.SteelIds.KindOf(blockId), // Paket Steel
         _ when Content.LeisureIds.Is(blockId) => Content.LeisureIds.KindOf(blockId), // Paket Leisure
         _ when Content.KilnIds.Is(blockId) => Content.KilnIds.KindOf(blockId), // Paket Kiln
+        _ when Content.HearthIds.IsFirebox(blockId) => Content.HearthIds.FireKind, // Paket Hearth: Kachelofen
+        _ when Content.MusicIds.Is(blockId) => Content.MusicIds.KindOf(blockId), // Paket Music
         _ when Content.DyeingIds.KindOf(blockId) is { } dyer => dyer, // Paket Dyeing: Kessel, Küpe, Leine, Gestell, Haspel, Form
         _ when Content.PreserveIds.Is(blockId) => Content.PreserveIds.KindOf(blockId), // Paket Preserves
+        _ when Content.PipeIds.Is(blockId) => Content.PipeIds.KindOf(blockId), // Paket Pipeline
+        _ when Content.GameIds.Is(blockId) => Content.GameIds.KindOf(blockId), // Paket Games
         _ when Content.StudioIds.Is(blockId) => Content.StudioIds.KindOf(blockId), // Paket Writing: Kamera, Presse, Rahmen
         _ when Content.Thrown.ScrewLift.Is(blockId) => ContainerKind.ScrewLift,
         _ when Meadow.IsChurn(blockId) => ContainerKind.Churn, // Gruppe Wiese
@@ -436,10 +440,16 @@ public static class ContainerRules
         Content.LeisureIds.TankKind => Content.LeisureRules.TankSlots,
         Content.LeisureIds.SnowmanKind => Content.Snowmen.Slots,
         Content.KilnIds.WheelKind or Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind => Content.KilnIds.SlotsOf(kind), // Paket Kiln
+        Content.HearthIds.FireKind => 1, // Kachelofen: der Brennstoff
+        Content.MusicIds.PlayerKind => 1, // Paket Music: die Platte
         Content.PantryIds.Kind => 1,
         _ when Content.DyeingIds.IsKind(kind) => Content.DyeingIds.Slots(kind), // Paket Dyeing
         Content.PreserveIds.KettleKind => Content.Canning.Places,
         Content.PreserveIds.SeamerKind => Content.CanLine.Slots,
+        Content.PipeIds.SenderBox => Content.PipeIds.SenderSlots, // Paket Pipeline
+        Content.PipeIds.ReceiverBox => Content.PipeIds.ReceiverSlots,
+        Content.PipeIds.CapsuleBox => 1,
+        _ when Content.GameIds.IsKind(kind) => Content.GameIds.SlotsOf(kind), // Paket Games
         Content.StudioIds.WorksKind => Content.StudioWorks.Slots,
         Content.StudioIds.WallKind => 1,
         Content.GardenIds.MailboxKind => Content.GardenRules.MailSlots,
@@ -576,10 +586,12 @@ public static class ContainerRules
         Content.SteelIds.MoldKind => "Kokille",
         Content.LeisureIds.TankKind => "Glasbecken",
         Content.LeisureIds.SnowmanKind => "Schneemann",
+        Content.MusicIds.PlayerKind => "Plattenspieler",
         Content.KilnIds.WheelKind => "Töpferscheibe",
         Content.KilnIds.FurnaceKind => "Glasmacherofen",
         Content.KilnIds.LehrKind => "Kühlofen",
         Content.KilnIds.MarverKind => "Marmorplatte",
+        Content.HearthIds.FireKind => "Kachelofen",
         Content.PantryIds.Kind => "Küchengerät",
         Content.DyeingIds.KettleKind => "Färbekessel",
         Content.DyeingIds.VatKind => "Waidküpe",
@@ -589,6 +601,14 @@ public static class ContainerRules
         Content.DyeingIds.MouldKind => "Seifenform",
         Content.PreserveIds.KettleKind => "Einkochkessel",
         Content.PreserveIds.SeamerKind => "Falzmaschine",
+        Content.PipeIds.TapBox => "Anschluss für Flüssigkeiten",
+        Content.PipeIds.SenderBox => "Sendestation",
+        Content.PipeIds.ReceiverBox => "Empfangsstation",
+        Content.PipeIds.CapsuleBox => "Büchse",
+        Content.GameIds.BoardKind => "Spielbrett",
+        Content.GameIds.BowlingKind => "Kugelkasten",
+        Content.GameIds.ScoreKind => "Ergebnistafel",
+        Content.GameIds.TargetKind => "Zielscheibe",
         Content.StudioIds.WorksKind => "Kamera und Presse",
         Content.StudioIds.WallKind => "Rahmen",
         Content.GardenIds.MailboxKind => "Briefkasten",
@@ -736,10 +756,15 @@ public static class ContainerRules
         Content.KilnIds.FurnaceKind => slot == Content.Glassworks.FuelSlot ? Content.Glassworks.Fuels(itemId) : Content.Glassworks.Melts(itemId), // Paket Kiln
         Content.KilnIds.LehrKind => slot == Content.Glassworks.FuelSlot && FireRules.FuelSeconds(itemId) > 0, // Glas kommt nur von der Pfeife
         Content.KilnIds.WheelKind or Content.KilnIds.MarverKind => false,
+        Content.HearthIds.FireKind => FireRules.FuelSeconds(itemId) > 0, // Paket Hearth
+        Content.MusicIds.PlayerKind => false, // Platten legt man von Hand auf
         Content.PantryIds.Kind => false, // Paket Pantry ebenso
         >= Content.DyeingIds.KettleKind and <= Content.DyeingIds.MouldKind => false, // Paket Dyeing: ebenso
         Content.PreserveIds.KettleKind => Content.PreserveIds.IsFilled(itemId), // Paket Preserves
         Content.PreserveIds.SeamerKind => Content.CanLine.Accepts(slot, itemId),
+        Content.PipeIds.SenderBox => true, // Paket Pipeline
+        Content.PipeIds.ReceiverBox or Content.PipeIds.TapBox => false, // was ankommt, legt der Server hinein
+        _ when Content.GameIds.IsKind(kind) => false, // Paket Games: nur von außen
         Content.StudioIds.WorksKind or Content.StudioIds.WallKind => false, // der Server legt ein, was passt
         Content.GardenIds.GrillKind or Content.GardenIds.RainBarrelKind or Content.GardenIds.WellKind => false, // nur von außen
         ContainerKind.Campfire => slot switch
@@ -859,10 +884,15 @@ public static class ContainerRules
         Content.SteelIds.MoldKind => [0],
         Content.PreserveIds.KettleKind => [0, 1, 2, 3], // Paket Preserves
         Content.PreserveIds.SeamerKind => [Content.CanLine.OutSlot, Content.CanLine.OutSlot + 1],
+        _ when Content.GameIds.IsKind(kind) => [], // Paket Games
         Content.StudioIds.WorksKind => [Content.StudioWorks.Out],
         Content.StudioIds.WallKind => [],
         Content.KilnIds.WheelKind => [Content.PotteryWheel.OutSlot], // Paket Kiln
+        Content.PipeIds.ReceiverBox => Enumerable.Range(0, Content.PipeIds.ReceiverSlots), // Paket Pipeline
+        Content.PipeIds.SenderBox or Content.PipeIds.TapBox => [],
+        Content.MusicIds.PlayerKind => [], // Paket Music: auch abnehmen nur von Hand
         Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind => [], // was fertig gekühlt ist, weiß der Server (GameServer.Outlets.cs)
+        Content.HearthIds.FireKind => [], // Paket Hearth
         ContainerKind.HouseCabinet or ContainerKind.HouseSmallCabinet => Enumerable.Range(0, SlotCount(kind)), // Paket House
         ContainerKind.Lathe or ContainerKind.CasePress or ContainerKind.MillingMachine or ContainerKind.MachiningCenter => [MachineTools.OutSlot, MachineTools.SwarfSlot],
         ContainerKind.Gantry => Enumerable.Range(Estate.HarvestFrom, Estate.HarvestSlots),
@@ -962,6 +992,9 @@ public sealed class BlockContainer
     public ContainerKind Kind { get; }
     public ItemStack[] Slots { get; }
 
+    /// <summary>Regal und Schrank aus Teilen: je Feld, wo das Stück steht (<see cref="ShelfSpot"/>, gepackt); 0 = noch nirgends, dann findet der Server ihm einen Platz.</summary>
+    public int[]? Spots { get; set; }
+
     /// <summary>Am Boden: das Stück, an dem gerade jemand arbeitet, und wie weit es ist. Wird nicht gespeichert, dann fängt man von vorn an.</summary>
     public GroundWork.Progress? Work { get; set; }
 
@@ -1007,6 +1040,9 @@ public sealed class BlockContainer
 
     /// <summary>Lötplatz: was auf der Platine schon gelötet ist, null, solange nichts.</summary>
     public SolderJob? Solder { get; set; }
+
+    /// <summary>Paket Games: Stand der Partie, der Kegel, der Tafel oder der Scheibe (<see cref="Content.TableMatch.Pack"/> und Verwandte), null, solange nichts war.</summary>
+    public byte[]? Game { get; set; }
 
     /// <summary>Schild: was darauf steht, Zeilen mit <c>\n</c> getrennt (<see cref="Signs.Clean"/>).</summary>
     public string Text { get; set; } = "";

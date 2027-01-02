@@ -157,6 +157,25 @@ public static class SoundBank
     /// <summary>Bis zu dieser Länge (Sekunden) liegen Dateien nach dem ersten Mal entpackt bereit: Jedes Abspielen einer Ogg-Datei kostet sonst über eine halbe Millisekunde.</summary>
     private const double Unpacked = 5;
 
+    /// <summary>Die Werte einer Aufnahme, einspurig mit der Rate der Ausgabe; die Instrumente mischen daraus ganze Stücke. Läuft nebenher, darum keine Warnung hier.</summary>
+    public static float[] Samples(Sound sound, int variant)
+    {
+        if (!Files.TryGetValue(sound, out var files)) return Synth.Render(sound, variant % Sounds.Info(sound).Variants);
+        var data = FileAccess.GetFileAsBytes($"{Folder}/{files[variant % files.Length]}");
+        if (SoundFiles.Read(data) is not { } info || AudioStreamOggVorbis.LoadFromBuffer(data) is not { } ogg) return [];
+        var into = new float[(int)(info.Seconds * (int)AudioServer.GetMixRate())];
+        var playback = ogg.InstantiatePlayback();
+        playback.Start();
+        for (int done = 0; done < into.Length;)
+        {
+            var part = playback.MixAudio(1, Math.Min(4096, into.Length - done));
+            if (part.Length == 0) break;
+            foreach (var v in part) into[done++] = v.X;
+        }
+        playback.Stop();
+        return into;
+    }
+
     private static AudioStreamWav Unpack(AudioStreamOggVorbis ogg, double seconds)
     {
         int rate = (int)AudioServer.GetMixRate(), frames = (int)(seconds * rate);

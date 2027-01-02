@@ -185,6 +185,7 @@ public sealed partial class GameServer
         DropGardenFrom(pos); // Paket Garden: Jalousien, Rinnen, Balken, Hecken
         DropLeisureAround(pos); // Paket Leisure: Wasserspeier, Feuerrad, Windspiel
         TrophyRemoved(pos); // Paket Deko: Halterungen an dieser Wand
+        DropRelicsFrom(pos); // Paket Relics: Fossilien an dieser Wand
         TimberRemoved(pos, removed); // Paket Timberwork: Banner und Tapeten an dieser Wand
         DropStudioFrom(pos); // Paket Writing: Rahmen und Blätter an dieser Wand
         WritingRemoved(pos, removed); // Paket Writing: Wegweiser

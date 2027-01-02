@@ -215,7 +215,7 @@ namespace Selfcraft.Game.Player
         /// <summary>F mit der leeren Pfeife.</summary>
         private bool AskPipeForm()
         {
-            if (_client.Inventory.SelectedStack.Id != KilnIds.Pipe) return false;
+            if (_client.Inventory.SelectedStack.Id != KilnIds.Pipe || ShelfAim is not null) return false; // vor dem Regal dreht die Taste sie (PlayerController.ShelfSpace.cs)
             PipeFormsWanted?.Invoke();
             return true;
         }

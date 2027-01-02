@@ -49,6 +49,7 @@ public static class TemplateTests
     /// <summary>Eigene Stücke ohne Vorbild: So viel Ton kosteten sie vorher, und dabei bleibt es (ein Zehntel hin oder her, auf ganze Klumpen).</summary>
     private static readonly (ushort Item, int Cells)[] Own =
     [
+        (Selfcraft.Core.Content.MusicIds.RawOcarina, 73), (Selfcraft.Core.Content.MusicIds.RawBellMold, 568), // Paket Music
         (ItemIds.RawCup, 60), (ItemIds.RawFlowerBowl, 228), (Selfcraft.Core.Content.GlazeIds.RawTileBlue, 168), (Selfcraft.Core.Content.GlazeIds.RawTileFire, 168), (Metals.RawMold(MoldShape.Pot), 444), (Metals.RawMold(MoldShape.Gear), 412),
         (Metals.RawMold(MoldShape.Pipe), 324), (Metals.RawMold(MoldShape.Pane), 218), (Metals.RawMold(MoldShape.Ball), 224), (Metals.RawMold(MoldShape.Knife), 273), (ItemIds.RawRoofTile, 128),
         (Selfcraft.Core.Content.DecoRoofIds.RawFire, 128), // dieselbe Vorlage, aus Feuerton geformt

@@ -70,16 +70,20 @@ public static class Blazes
     private static bool Spared(ushort id)
     {
         if (BlockIds.IsCactus(id) || Content.FloraIds.Stings(id) || BlockIds.IsReed(id) || id is BlockIds.WaterLily or BlockIds.WaterLilyBloom or BlockIds.Pondweed || Mushrooms.Is(id)) return true;
-        if (Nature.IsWet(id) || Content.SkyIds.IsFlotsam(id)) return true; // steht im Wasser
+        if (Nature.IsWet(id) || Content.SkyIds.IsFlotsam(id) || Content.RelicIds.IsSeaChest(id)) return true; // steht im Wasser
         if (Content.LeisureIds.Is(id)) return true; // Paket Leisure: Feuerwerk geht nur an der Lunte los
         if (Content.PantryIds.IsGear(id)) return !Content.PantryIds.Is(id, Content.PantryGear.FermentBox); // Paket Pantry: Metall und Ton
         if (Content.DyeingIds.IsWork(id)) return Content.DyeingIds.IsKettle(id); // Paket Dyeing: der Kessel ist aus Kupfer, alles andere aus Holz; was darin liegt, fällt heraus
         if (Content.PreserveIds.Is(id)) return true; // Paket Preserves: alles aus Metall
+        if (Content.GameIds.Is(id)) return Content.GameIds.IsPowered(id); // Paket Games: alles aus Holz und Stroh, nur die Maschine mit Motor ist aus Stahl
         if (id is BlockIds.WattleDaub or BlockIds.Lever or BlockIds.LeverOn or BlockIds.Clutch or BlockIds.ClutchEngaged or BlockIds.Construct || Metalwork.IsBellows(id) || Facings.Base(id) is BlockIds.Chute) return true;
         if (MachineFacings.Base(id) is >= BlockIds.StoragePipe and <= BlockIds.OutputChest || StorageParts.Is(id)) return true;
         if (Sleeping.Of(id) is { Key: "bronze_couch" or "iron_bunk" or "iron_bunk_upper" or "spring_bed" }) return true; // Betten aus Metall
         if (Content.Wool.WoolIds.Is(id)) return Content.Wool.WoolIds.Of(id).Kind.HasShaft; // Paket Wool: Spinnrad und Webstühle sind aus Holz, die Maschinen aus Eisen
+        if (Content.PipeIds.Is(id)) return !Content.PipeIds.IsStation(id); // Paket Pipeline: nur die Stationen sind aus Holz
+        if (Content.MusicIds.Is(id)) return false; // Paket Music: Holz, auch der Plattenspieler mit Motor
         if (Content.KilnIds.IsWorks(id) || Content.KilnIds.IsMold(id)) return !Content.KilnIds.IsPart(id, Content.KilnPart.BronzeWheel) && !(Content.KilnIds.IsMold(id) && !Content.KilnIds.IsIronMold(id)); // Paket Kiln: nur die Fußscheibe und die Holzformen brennen
+        if (Content.HearthIds.IsStove(id)) return true; // Paket Hearth: gemauert; Parkett brennt
         if (Mechanics.IsMechanical(id) && !PowerNet.HandGear(id) || Belt.IsLane(id) || Electrics.Is(id) || Gates.IsMetal(id) || Fences.IsMetal(id)) return true;
         if (Furniture.Is(id)) return false; // Holzmöbel brennen, auch der Schreibtisch mit seinem Inhalt
         if (Masonry.IsTimber(id)) return false; // Fachwerk: die Balken brennen

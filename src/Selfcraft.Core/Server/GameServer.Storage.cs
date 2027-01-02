@@ -29,6 +29,8 @@ public sealed partial class GameServer
         public readonly List<BlockContainer> Outputs = new();
         public readonly HashSet<int> Cells = new(); // Kennungen der Speicherzellen; ihr Inhalt steht mit in Chests
         public readonly List<BlockPos> Crafters = new(); // Fertiger
+        public readonly List<BlockContainer> Vessels = new(); // Fässer und Tanks am Fassanschluss (Content/Pipeline)
+        public readonly List<BlockPos> Taps = new(); // Ein- und Auslässe für Flüssigkeiten
         public readonly HashSet<BlockPos> Nodes = new();
 
         /// <summary>Davon ohne Leitung gefunden, über ein Funkbrett.</summary>
@@ -62,9 +64,10 @@ public sealed partial class GameServer
                 case ContainerKind.Freezer or ContainerKind.IceChest or ContainerKind.IceCabinet or ContainerKind.LargeChest or ContainerKind.Amphora or ContainerKind.BoundChest or ContainerKind.DrawerCabinet or ContainerKind.Locker when ContainerAt(p) is { } c && !net.Chests.Contains(c): net.Chests.Add(c); break; // zwei Hälften sind ein Behälter
                 case ContainerKind.CellDrive when Electrics.IsOn(id) && ContainerAt(p) is { } c: AddCells(net, c); break;
                 case ContainerKind.Crafter: net.Crafters.Add(p); break;
-                case ContainerKind.InputChest when ContainerAt(p) is { } c: net.Inputs.Add(c); break;
-                case ContainerKind.OutputChest when ContainerAt(p) is { } c: net.Outputs.Add(c); break;
+                case ContainerKind.InputChest or Content.PipeIds.ReceiverBox when ContainerAt(p) is { } c: net.Inputs.Add(c); break; // Empfangsstation (Content/Pipeline)
+                case ContainerKind.OutputChest or Content.PipeIds.SenderBox when ContainerAt(p) is { } c: net.Outputs.Add(c); break; // Sendestation
             }
+            if (Content.PipeIds.IsTap(id)) AddTap(net, p, id); // Content/Pipeline
             if (net.ByRadio.Contains(p)) continue; // von dort geht es nicht weiter
             foreach (var d in Faces)
             {
@@ -91,6 +94,8 @@ public sealed partial class GameServer
         seen.Inputs.AddRange(net.Inputs.Where(c => may(c.Pos)));
         seen.Outputs.AddRange(net.Outputs.Where(c => may(c.Pos)));
         seen.Crafters.AddRange(net.Crafters.Where(may));
+        seen.Vessels.AddRange(net.Vessels.Where(c => may(c.Pos)));
+        seen.Taps.AddRange(net.Taps.Where(may));
         seen.Cells.UnionWith(net.Cells.Where(key => may(CellStoreOf(key).Pos)));
         seen.Nodes.UnionWith(net.Nodes);
         seen.ByRadio.UnionWith(net.ByRadio);
@@ -112,6 +117,7 @@ public sealed partial class GameServer
     private ItemStack StoreInto(StorageNet net, ItemStack stack)
     {
         if (stack.IsEmpty) return stack;
+        if (Barrels.IsLiquid(stack.Id)) return PourInto(net, stack); // Content/Pipeline
         int before = stack.Count;
         ushort id = stack.Id; // ist alles eingelagert, ist der Stapel leer und hat keine Sorte mehr
         const int LastPass = 3;
@@ -209,6 +215,8 @@ public sealed partial class GameServer
         }
         var entries = totals.Select(kv => new TerminalEntry(kv.Key.Item1, kv.Key.Item2, kv.Value, _lastStored.GetValueOrDefault(kv.Key.Item1), kv.Key.Item3, kv.Key.Item4))
             .OrderBy(e => e.ItemId).ThenBy(e => e.Data).ThenBy(e => e.Extra).ThenBy(e => e.Hue).ToArray();
+        if (net.Vessels.Count > 0) // Flüssigkeiten in Litern (Content/Pipeline)
+            entries = [.. entries, .. LitersIn(net).OrderBy(x => x.Key).Select(x => new TerminalEntry(x.Key.Id, 0, x.Value, _lastStored.GetValueOrDefault(x.Key.Id), x.Key.Sort, 0))];
         ushort[] pins = _pins.TryGetValue(pos, out var list) ? list.ToArray() : [];
         return new TerminalMsg(pos, (byte)System.Math.Max(1, BlockRegistry.TerminalTier(_world.GetBlock(pos))), entries, pins, net.Chests.Count - net.Cells.Count);
     }
@@ -220,7 +228,8 @@ public sealed partial class GameServer
     private void HandleTerminalClick(PlayerSession s, TerminalClickMsg m)
     {
         if (s.Dead || OpenNet(s) is not { } net) return;
-        if (!s.Cursor.IsEmpty)
+        if (TapAtTerminal(s, net, m)) { } // Flüssigkeiten (Content/Pipeline)
+        else if (!s.Cursor.IsEmpty)
         {
             // Einlagern: alles oder (rechts) eines
             var put = m.Button == 1 ? s.Cursor.WithCount(1) : s.Cursor;
@@ -289,7 +298,7 @@ public sealed partial class GameServer
     {
         if (OpenNet(s) is not { } net) return false;
         var need = recipe.Inputs.Select((id, i) => (id, n: recipe.Amount(i))).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Sum(x => x.n));
-        if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Strict(kv.Key)) + Recipes.Variants(kv.Key, recipe.Strict(kv.Key)).Sum(v => CountIn(net, v)) < kv.Value)) return true;
+        if (need.Any(kv => Recipes.CountFor(s.Inventory, kv.Key, recipe.Strict(kv.Key)) + Recipes.Variants(kv.Key, recipe.Strict(kv.Key)).Sum(v => CountIn(net, v) + BucketsFromTaps(net, v, s.Inventory.CountOf(ItemIds.Bucket))) < kv.Value)) return true;
         // Das Werkzeug (z. B. Beil für Feuerholz) kommt aus dem Inventar
         if (Recipes.ToolsIn(recipe, s.Inventory) is not { } tools) return true;
         for (int k = 0; k < tools.Length; k++) s.Grid[recipe.ToolCellOf(k)] = s.Inventory.Take(tools[k], 1);
@@ -301,6 +310,9 @@ public sealed partial class GameServer
             if (taken.IsEmpty)
                 foreach (ushort v in Recipes.Variants(id, recipe.Strict(id)))
                     if (CountIn(net, v) >= n) { taken = TakeAny(net, v, n); break; }
+            if (taken.IsEmpty && n == 1)
+                foreach (ushort v in Recipes.Variants(id, recipe.Strict(id)))
+                    if (!(taken = BucketFromTaps(s, net, v)).IsEmpty) break; // am Fassanschluss gezapft (Content/Pipeline)
             s.Grid[recipe.SlotOf(i)] = taken;
         }
         SendTerminal(s, force: true);
@@ -353,6 +365,7 @@ public sealed partial class GameServer
         {
             if (before[i] == 0 || !s.Grid[i].IsEmpty) continue;
             s.Grid[i] = TakeAny(net, before[i], 1);
+            if (s.Grid[i].IsEmpty) s.Grid[i] = BucketFromTaps(s, net, before[i]);
             any |= !s.Grid[i].IsEmpty;
         }
         if (any) SendTerminal(s, force: true);
@@ -375,7 +388,7 @@ public sealed partial class GameServer
         FindRadioBoards();
         var done = new HashSet<BlockPos>();
         var loose = new HashSet<BlockPos>(); // hängen an keinem Lagerkontor
-        foreach (var c in _containers.Values.Where(c => c.Kind is ContainerKind.InputChest or ContainerKind.OutputChest).ToList())
+        foreach (var c in _containers.Values.Where(c => c.Kind is ContainerKind.InputChest or ContainerKind.OutputChest or Content.PipeIds.SenderBox or Content.PipeIds.ReceiverBox).ToList())
         {
             if (done.Contains(c.Pos) || !_world.IsLoaded(c.Pos.X, c.Pos.Y, c.Pos.Z)) continue;
             var net = NetworkAt(c.Pos);

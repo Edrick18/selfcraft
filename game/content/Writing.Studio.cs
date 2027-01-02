@@ -33,7 +33,7 @@ namespace Selfcraft.Game
         public WoodcutWindow WoodcutWindow => _woodcutWindow;
         public StudioRenderer Studio { get; private set; } = null!;
 
-        private bool StudioOpen => _pictureWindow.IsOpen || _albumWindow.IsOpen || _woodcutWindow.IsOpen || _kilnWindow.IsOpen;
+        private bool StudioOpen => _pictureWindow.IsOpen || _albumWindow.IsOpen || _woodcutWindow.IsOpen || _kilnWindow.IsOpen || _mosaicWindow.IsOpen || _musicWindow.IsOpen || _noteBar.IsOpen || _boardWindow.IsOpen || _scoreWindow.IsOpen;
 
         private void ConnectStudio()
         {
@@ -94,6 +94,11 @@ namespace Selfcraft.Game
             _albumWindow.Close();
             _woodcutWindow.Close();
             _kilnWindow.Close(); // Paket Kiln
+            _mosaicWindow.Close(); // Paket Hearth
+            _musicWindow.Close(); // Paket Music
+            _noteBar.Close();
+            _boardWindow.Close(); // Paket Games
+            _scoreWindow.Close();
         }
 
         // ---------------- Sucher ----------------

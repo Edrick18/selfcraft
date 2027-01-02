@@ -48,6 +48,7 @@ public sealed partial class GameServer
         if (SteelIds.IsTop(b)) return pos.Offset(0, -1, 0); // Paket Steel: Lagerbock, Konverter
         if (LeisureIds.IsSnowmanTop(b)) return pos.Offset(0, -1, 0); // Paket Leisure: Schneemann
         if (KilnIds.IsTop(b)) return pos.Offset(0, -1, 0); // Paket Kiln: Glasmacherofen
+        if (MusicIds.Is(b)) return MusicIds.Main(pos, b); // Paket Music: Harfe, Klavier, Glocke
         if (Stainless.IsFreezerRight(b)) return Stainless.FreezerOther(pos, b);
         if (Decor.IsWidePicture(b) && Decor.OtherHalf(pos, b) is var half && Decor.IsWidePicture(_world.GetBlock(half)))
             return (half.X, half.Z).CompareTo((pos.X, pos.Z)) < 0 ? half : pos;

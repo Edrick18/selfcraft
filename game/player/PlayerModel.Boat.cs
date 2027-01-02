@@ -54,6 +54,7 @@ public sealed partial class PlayerModel
         float dt = _seated ? MathF.Min(0.1f, (now - _seatTicks) / 1000f) : 0;
         (_seated, _seatTicks) = (true, now);
         CarryBags(false);
+        ShowGear(false); // Ski und Kufen schnallt man im Sitzen ab (PlayerModel.Travel.cs)
         _paddleSide = BoatMotion.PaddleSide(_paddleSide, rudder, dt);
         var pose = fixedPose ?? BoatMotion.Pose(drive, driver, stroke, rudder, _paddleSide);
         BendArms(pose.HandRight is not null || pose.HandLeft is not null);
@@ -158,7 +159,7 @@ public sealed partial class PlayerModel
     /// <summary>Die Arme mit oder ohne Ellbogen bauen.</summary>
     private void BendArms(bool bent)
     {
-        bent |= _waves; // PlayerModel.Gestures.cs
+        bent |= _waves || _plays; // PlayerModel.Gestures.cs, PlayerModel.Music.cs
         if (_bent == bent) return;
         _bent = bent;
         Apply(Look);
@@ -172,6 +173,7 @@ public sealed partial class PlayerModel
     {
         if (_headless && part.Bone == Bone.Body && (part.Min.Y + part.Max.Y) / 2 > ChestFrom) return;
         if (OnHead(part)) { Piece(part with { Min = part.Min - _neck.Position, Max = part.Max - _neck.Position }, _neck); return; } // PlayerModel.Gestures.cs
+        if (OnFoot(part)) return; // PlayerModel.Travel.cs
         if (!_bent || part.Bone is not (Bone.ShoulderRight or Bone.ShoulderLeft)) { Piece(part, _bones[(int)part.Bone]); return; }
         var elbow = _elbows[part.Bone == Bone.ShoulderRight ? 0 : 1];
         const float overlap = 0.045f;

@@ -28,7 +28,7 @@ public sealed partial class HandcraftPack
         CabinetPart.Middle => "Schließt oben und unten bündig an, für Schränke in jeder Höhe.",
         CabinetPart.Top => "Schließt den Schrank mit einem Kranz ab.",
         _ => "Sockel und Kranz in einem Block, für sich allein.",
-    } + $" {Shelves.ShelfPlaces} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.";
+    } + " Zwei Böden, frei einzuräumen: Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.";
 
     public override bool Explains(ushort id) => HandIds.IsItem(id) && !Barrels.IsLiquid(id) && !Barrels.IsBucket(id) && Drinks.ByCup(id) is null || HandIds.Is(id) && HandIds.ItemOf(id) == id;
 
@@ -44,10 +44,10 @@ public sealed partial class HandcraftPack
         yield return new LexiconPage("guide:schrankbau", Lexicon.Craft, "Schrank aus Teilen",
             LexiconPart.Text("Aus Unterteil, Mittelteil und Oberteil baust du Schränke in jeder Höhe und Breite, in jedem Holz. Das Schränkchen hat Sockel und Kranz in einem Block."),
             LexiconPart.List(
-                $"Jeder Teil hat {Shelves.ShelfPlaces} Plätze auf zwei Böden. Rechtsklick stellt etwas hinein, leere Hand nimmt es heraus. Was darin steht, sieht man.",
+                "Jeder Teil hat zwei Böden. Du räumst sie frei ein wie ein Regal: Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust, leere Hand nimmt es heraus, ~toolmode~ dreht es.",
                 "An einen anderen Teil gesetzt richtet sich der neue nach ihm.",
                 "Türen gibt es aus Holz und mit Glas, immer als Paar. Rechtsklick mit den Türen hängt sie ein, sie müssen aus demselben Holz sein.",
-                "Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf einen leeren Platz, dann gehen sie wieder zu.",
+                "Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf eine freie Stelle, dann gehen sie wieder zu.",
                 "Umschalt und Rechtsklick mit leerer Hand hängt die Türen aus."),
             LexiconPart.Show(parts),
             LexiconPart.Recipes([.. parts, solid[0], glass[0]]),

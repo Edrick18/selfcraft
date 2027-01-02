@@ -60,6 +60,7 @@ public static class CraftingTests
             .. Enumerable.Range(0, Corroded.Count).Select(Corroded.Block), // verrostete Metallblöcke stecken in Ruinenmauern
             .. Clutter.Items, // Ruinen-Zierat steht in Ruinen
             Selfcraft.Core.Content.SkyIds.Lugworm, // die Ebbe legt seine Häufchen frei
+            .. Enumerable.Range(0, ushort.MaxValue).Select(i => (ushort)i).Where(Selfcraft.Core.Content.RelicIds.IsStuff), // Baustoffe der Schiffswracks und Tempel
             BlockIds.OldHay, .. Enumerable.Range(0, Nature.Carcasses.Length).Select(k => Nature.Carcass(k))]; // ebenso altes Heu und trockene Kadaver
         var wrong = new List<string>();
         int found = 0;

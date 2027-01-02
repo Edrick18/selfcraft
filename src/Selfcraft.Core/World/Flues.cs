@@ -29,8 +29,10 @@ public static class Flues
         var p = lowest;
         int height = 0;
         bool blocks = false;
+        if (Through(world, p) is { } beside) return Turns(world, beside) ? MouthAbove(world, beside) : null;
         for (Part part; WorldConstants.IsInsideHeight(p.Y) && (part = PartAt(world, p)) != Part.None; p = p.Offset(0, 1, 0), height++)
         {
+            if (height > 0 && Through(world, p) is { } wall) return Turns(world, wall) ? MouthAbove(world, wall) : null; // Ofenrohrknie: neben ihm geht es weiter
             if (height > 0 && !Meets(world, p.Offset(0, -1, 0), p)) return null;
             blocks |= part == Part.Block;
         }
@@ -59,9 +61,21 @@ public static class Flues
         return null;
     }
 
+    /// <summary>Die Zelle, in die ein Ofenrohrknie (<see cref="Content.HearthIds.Elbow"/>) hier den Rauch leitet; null, wenn keines dasteht.</summary>
+    private static BlockPos? Through(IBlockAccess world, BlockPos p)
+    {
+        ushort id = world.GetBlock(p.X, p.Y, p.Z);
+        if (!Content.HearthIds.IsElbow(id)) return null;
+        var (dx, dz) = Facings.Dir(Content.HearthIds.FacingOf(id));
+        return p.Offset(dx, 0, dz);
+    }
+
+    /// <summary>Nimmt diese Zelle den Rauch von der Seite auf? Ein zweites Knie nicht.</summary>
+    private static bool Turns(IBlockAccess world, BlockPos p) => !Content.HearthIds.IsElbow(world.GetBlock(p.X, p.Y, p.Z)) && PartAt(world, p) != Part.None;
+
     /// <summary>Schornsteinblock oder gemeißelter Block mit einem Zug darin? Beide sind für einen Raum immer Wand, ob sie ziehen oder nicht.</summary>
     public static bool IsBlock(IBlockAccess world, BlockPos p, ushort id) =>
-        Shapes.IsChimney(id) || Chiseled.Is(id) && id != BlockIds.Construct && world is IShapeAccess shapes && shapes.ShapeAt(p) is { } bits && Chiseled.IsFlue(bits);
+        Shapes.IsChimney(id) || Content.HearthIds.IsTop(id) || Content.HearthIds.IsPipe(id) || Chiseled.Is(id) && id != BlockIds.Construct && world is IShapeAccess shapes && shapes.ShapeAt(p) is { } bits && Chiseled.IsFlue(bits);
 
     /// <summary>Kann eine Zelle mit diesem Block zu einem gemauerten Schacht gehören? Nur Luft, auch die neben einem aufrechten Halbblock.</summary>
     public static bool CanBeShaft(ushort id) => id == BlockIds.Air || Shapes.IsSlab(id) && Shapes.SideOf(id) >= 2;

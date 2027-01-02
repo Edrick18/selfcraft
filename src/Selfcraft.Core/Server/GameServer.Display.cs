@@ -78,7 +78,9 @@ public sealed partial class GameServer
                 return c.Slots.Any(s => !s.IsEmpty) ? c.Slots.ToArray() : [];
             case ContainerKind.Barrel or ContainerKind.Bucket: // oben offen: man sieht hinein; dahinter, was darin entsteht
                 return VesselDisplay(c, IceVessels.Of(c.Kind)!); // GameServer.IceVessels.cs
-            case ContainerKind.Shelf or ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.BookShelf or ContainerKind.ScrollRack: // Ablagen: je Platz ein Feld
+            case ContainerKind.Shelf: // je Stück ein Feld, dazu seine Lage (GameServer.ShelfSpace.cs)
+                return ShelfDisplay(c);
+            case ContainerKind.ToolWall or ContainerKind.Showcase or ContainerKind.BookShelf or ContainerKind.ScrollRack: // Ablagen: je Platz ein Feld
                 return c.IsEmpty ? [] : c.Slots.ToArray();
             case ContainerKind.StrawBed or ContainerKind.ShroomBox or ContainerKind.NotchedLog: // Pilzzucht (GameServer.ShroomFarm.cs)
                 return ShroomDisplay(c);
@@ -108,8 +110,12 @@ public sealed partial class GameServer
                 return DyeingDisplay(c);
             case Content.LeisureIds.TankKind or Content.LeisureIds.SnowmanKind: // Paket Leisure
                 return LeisureDisplay(c);
+            case Content.HearthIds.FireKind: // Paket Hearth
+                return TileStoveDisplay(c);
             case Content.KilnIds.WheelKind or Content.KilnIds.FurnaceKind or Content.KilnIds.LehrKind or Content.KilnIds.MarverKind: // Paket Kiln
                 return KilnDisplay(c);
+            case Content.MusicIds.PlayerKind: // Paket Music: die Platte auf dem Teller
+                return c.IsEmpty ? [] : c.Slots.ToArray();
             case Content.PantryIds.Kind: // Paket Pantry
                 return PantryDisplay(c);
             case Content.PreserveIds.KettleKind or Content.PreserveIds.SeamerKind: // Paket Preserves
@@ -150,16 +156,17 @@ public sealed partial class GameServer
                 : c.Kind is ContainerKind.Crate or ContainerKind.MoldRack ? StowageDisplay(c) : c.Kind == ContainerKind.Cupboard ? CupboardDisplay(c) : c.Kind == ContainerKind.Freezer ? FreezerDisplay(c) : Icebox.Is(c.Kind) ? IceboxDisplay(c) : MachineTools.ToolOf(c.Kind) is { } tool ? ToolDisplay(c, tool)
                 : c.Kind is ContainerKind.LogHive or ContainerKind.MagazineHive or ContainerKind.AutoHive ? HiveDisplay(c) : c.Kind == ContainerKind.Extractor ? ExtractorDisplay(c) : c.Kind == ContainerKind.Churn ? ChurnDisplay(c) : Content.Wool.WoolIds.IsKind(c.Kind) ? WoolDisplay(c) : Content.StudioIds.IsKind(c.Kind) ? StudioDisplay(c) : c.Kind == ContainerKind.Bellows ? BellowsDisplay(c) : c.Kind is ContainerKind.Thresher or ContainerKind.FieldWinch ? FieldDisplay(c) : DisplayOf(c) : [];
             bool had = _shown.TryGetValue(pos, out var old);
-            if (items.Length == 0 && !had || had && SameDisplay(old!, items)) continue;
+            if (items.Length == 0 && !had || had && SameDisplay(old!, items) && SameSpots(c)) continue;
             if (items.Length == 0) _shown.Remove(pos);
             else _shown[pos] = items;
-            SendToAll(new DisplayMsg(pos, items));
+            SendToAll(new DisplayMsg(pos, items, ShownSpots(c, items)));
         }
         TickAnvils();
         if (_shown.Count == 0) return;
         foreach (var pos in _shown.Keys.Where(p => !_containers.ContainsKey(p)).ToList())
         {
             _shown.Remove(pos);
+            _shownSpots.Remove(pos);
             SendToAll(new DisplayMsg(pos, []));
         }
     }
@@ -171,7 +178,7 @@ public sealed partial class GameServer
 
     private void SendDisplays(PlayerSession s)
     {
-        foreach (var (pos, items) in _shown) s.Conn.Send(new DisplayMsg(pos, items));
+        foreach (var (pos, items) in _shown) s.Conn.Send(new DisplayMsg(pos, items, _shownSpots.GetValueOrDefault(pos)));
         foreach (var (pos, v) in _anvilShown) s.Conn.Send(AnvilMessage(pos, v));
         foreach (var (pos, v) in _solderShown) s.Conn.Send(SolderStateMsg.Of(pos, v));
         foreach (var (pos, v) in _benchShown) s.Conn.Send(new BenchStateMsg(pos, v));

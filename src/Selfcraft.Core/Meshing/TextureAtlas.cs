@@ -62,6 +62,7 @@ public static partial class TextureAtlas
         if (VariantCoarse(tile, x, y) is { } variant) return variant; // weitere Ausführungen (Content/Variants)
         if (SteelCoarse(tile, x, y) is { } steel) return steel; // Puddelofen, Konverter (Content/Steel)
         if (GlassworksTexel(tile, x * 2 + 1, y * 2 + 1) is { } glass) return glass; // Glas, Marmor, Schlicker (Content/Kiln)
+        if (HearthTexel(tile, x * 2 + 1, y * 2 + 1) is { } hearth) return hearth; // Parkett (Content/Hearth)
         if (TurfEdges.IsTile(tile)) return TurfEdge(tile - BlockRegistry.TileTurf0, x * 2, y * 2); // Rand der Wiese (TextureAtlas.Turf.cs)
         if (LeisureCoarse(tile, x, y) is { } leisure) return leisure; // Springbrunnen, Feuerwerk, Schnee (Content/Leisure)
         if (NatureCoarse(tile, x, y) is { } natural) return natural; // Natur (TextureAtlas.Nature.cs)

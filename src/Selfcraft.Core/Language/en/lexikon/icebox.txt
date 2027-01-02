@@ -91,8 +91,6 @@ Ein voller Stapel von {0} Eisklumpen hält in einer Truhe im Keller {1}. Viele S
 # {0} IceTime(IceItems.Stack * Icebox.IceHours(ContainerKind.IceCh…, {1} D(Heat.Ambient), {2} IceTime(IceItems.Stack * Icebox.IceHours(ContainerKind.IceCh…
 Auch die Eistruhe steht im Keller am besten: Ein voller Stapel im Eisfach reicht dort {0}, bei {1} nur {2}.
 	The ice chest, too, is best kept in the cellar: a full stack in the ice compartment lasts {0} there, but only {2} at {1}.
-Am Lager
-	As part of the storage
 Eis und Schnee kommen beim Einlagern zuerst in die Eisfächer. Was dort liegt, zählt das Lager nicht mit und nimmt es nicht heraus.
 	Ice and snow put into the storage go to the ice compartments first. The storage does not count what is in there and does not take it out.
 Verderbliches kommt zuerst in Gefriertruhe und Kühlschrank, dann in Eisschrank und Eistruhe, solange Eis darin ist. Anderes legt das Lager dort nicht hinein.

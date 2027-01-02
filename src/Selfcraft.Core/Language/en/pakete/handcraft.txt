@@ -145,8 +145,6 @@ Hier hängen schon Türen.
 	There are doors here already.
 Hier steht schon ein Balken.
 	There is a beam here already.
-hineinstellen
-	put in
 Holzton
 	wood tone
 Holztür mit einem kleinen Fenster aus sechs Scheiben in Augenhöhe. Rechtsklick öffnet und schließt sie.
@@ -181,9 +179,8 @@ Jalousie
 	Blind
 Jede Schicht rückt einen Viertelziegel weiter, die Fugen laufen als Treppe über die Wand.
 	Each course moves on by a quarter brick, the joints run across the wall like stairs.
-# {0} Shelves.ShelfPlaces
-Jeder Teil hat {0} Plätze auf zwei Böden. Rechtsklick stellt etwas hinein, leere Hand nimmt es heraus. Was darin steht, sieht man.
-	Each section has {0} spots on two shelves. Right-click puts something in, an empty hand takes it out. You can see what is inside.
+Jeder Teil hat zwei Böden. Du räumst sie frei ein wie ein Regal: Rechtsklick stellt ein Stück genau dorthin, wo du hinschaust, leere Hand nimmt es heraus, ~toolmode~ dreht es.
+	Each section has two boards. You arrange them freely, just like a shelf: right-click puts an item exactly where you are looking, an empty hand takes it out, ~toolmode~ turns it.
 Jedes Fenster verliert Wärme durch die Scheibe, undichte dazu durch ihre Ritzen. Die Tabelle zeigt, wie viel, verglichen mit einer einfachen Wand gleicher Größe bei mittlerem Wind.
 	Every window loses heat through its pane, leaky ones also through their gaps. The table shows how much, compared with a single wall of the same size in moderate wind.
 Kastenfenster
@@ -260,8 +257,8 @@ Passt in schräge Dächer und steigt an wie das Dach daneben. Rechtsklick schwin
 	Fits into sloped roofs and rises like the roof next to it. Right-click swings it open.
 Pergamentfenster
 	Parchment window
-Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf einen leeren Platz, dann gehen sie wieder zu.
-	Right-click closed doors to open them. When they are open, click an empty spot with an empty hand and they close again.
+Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf eine freie Stelle, dann gehen sie wieder zu.
+	Right-click closed doors to open them. When they are open, click a free spot with an empty hand and they close again.
 # {0} Beam.MaxLength:0
 Rechtsklick auf zwei Stellen setzt ihn dazwischen, in jedem Winkel, höchstens {0} Blöcke lang. Je angefangenem Block kostet er ein Stück. Die Brechstange nimmt ihn wieder ab.
 	Right-click two spots to set it between them, at any angle, {0} blocks long at most. It costs one piece for every block started. The crowbar takes it down again.
@@ -293,12 +290,10 @@ Schau ein Fenster an, dann steht da, wie gut es hält. Die Info-Tafel nennt drin
 	Look at a window to see how well it holds. Indoors, the info board names what costs the most heat.
 schlecht
 	poorly
-# {0} Shelves.ShelfPlaces
-Schließt den Schrank mit einem Kranz ab. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
-	Finishes the cabinet with a cornice. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
-# {0} Shelves.ShelfPlaces
-Schließt oben und unten bündig an, für Schränke in jeder Höhe. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
-	Joins flush above and below, for cabinets of any height. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Schließt den Schrank mit einem Kranz ab. Zwei Böden, frei einzuräumen: Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Finishes the cabinet with a cornice. Two shelves, yours to arrange freely: right-click puts something in. Doors of wood or with glass are available.
+Schließt oben und unten bündig an, für Schränke in jeder Höhe. Zwei Böden, frei einzuräumen: Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Joins flush above and below, for cabinets of any height. Two shelves, yours to arrange freely: right-click puts something in. Doors of wood or with glass are available.
 Schrank aus Teilen
 	Sectional cabinet
 Schrankmittelteil
@@ -320,16 +315,14 @@ sehr gut
 # {0} cost
 So weit braucht es {0} Stützbalken.
 	That far takes {0} support beams.
-# {0} Shelves.ShelfPlaces
-Sockel und Kranz in einem Block, für sich allein. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
-	Plinth and cornice in one block, standing on its own. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Sockel und Kranz in einem Block, für sich allein. Zwei Böden, frei einzuräumen: Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Plinth and cornice in one block, standing on its own. Two shelves, yours to arrange freely: right-click puts something in. Doors of wood or with glass are available.
 Stehende Ziegel nebeneinander, gut für Sockel, Stürze und Ränder.
 	Upright bricks side by side, good for plinths, lintels and edges.
 Stehende Ziegel, die obere Schicht um einen halben Ziegel verschoben.
 	Upright bricks, the upper course shifted by half a brick.
-# {0} Shelves.ShelfPlaces
-Steht auf einem Sockel; darauf passen Mittelteil und Oberteil. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
-	Stands on a plinth; middle and top sections fit on it. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Steht auf einem Sockel; darauf passen Mittelteil und Oberteil. Zwei Böden, frei einzuräumen: Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
+	Stands on a plinth; middle and top sections fit on it. Two shelves, yours to arrange freely: right-click puts something in. Doors of wood or with glass are available.
 Tür
 	Door
 Türen abnehmen

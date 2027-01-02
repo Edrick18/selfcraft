@@ -25,6 +25,8 @@ Ablehnen
 	Decline
 abnehmen, mit Umschalt
 	take off, with Shift
+Abräumen
+	Clearing
 abschlagen
 	chip off
 abschrecken ab
@@ -126,6 +128,8 @@ Aus
 	Off
 aus
 	off
+Aus dem Lager:
+	From storage:
 aus und an
 	off and on
 Aus welchem Lautsprecher oder Kopfhörer das Spiel klingt. „Wie Windows“ geht mit, wenn du in Windows ein anderes Gerät wählst.
@@ -275,6 +279,8 @@ Das ist keine Adresse. So geht es: 192.168.1.20 oder spiel.example.org:42424
 	That is not an address. Like this: 192.168.1.20 or spiel.example.org:42424
 Das war dein letztes Leben.
 	That was your last life.
+dazulegen
+	add it
 de-DE
 	=
 Decke auflegen
@@ -360,6 +366,8 @@ Doppelt so groß
 	Twice the size
 Drehen
 	Turning
+drehen
+	turn
 Drehen ▶
 	Turn ▶
 Drücke eine Taste …
@@ -420,6 +428,8 @@ Fernkampf
 	Ranged combat
 Fertig
 	Done
+fertig
+	done
 # {0} moisture:0
 Feuchte {0} %
 	Moisture {0}%
@@ -436,6 +446,8 @@ Flugmodus an.
 	Flight on.
 Flugmodus aus.
 	Flight off.
+Flüssigkeit:
+	Liquid:
 # {0} g.MeltCost
 Form braucht {0}
 	Mold needs {0}
@@ -443,6 +455,8 @@ Fotomodus
 	Photo mode
 fragt …
 	asking …
+freilegen
+	uncover
 Frischen
 	Refining
 frischt ab
@@ -457,6 +471,8 @@ Füllen
 	Filling
 füllen
 	fill
+Füllen bis
+	Fill up to
 Füllt
 	Fills
 Für alle löschen
@@ -594,6 +610,8 @@ Himmelsrichtung
 	=
 hineinlegen
 	put in
+hineinstellen
+	put in
 hinlegen
 	lie down
 hinsetzen
@@ -633,6 +651,8 @@ Im Raster: {0}
 	In the grid: {0}
 In den Papierkorb
 	To recycle bin
+In die Vollen
+	Full Rack
 # {0} Math.Floor(OptionApply.UiScale * 100)
 In diesem Fenster gehen höchstens {0} %.
 	This window allows at most {0}%.
@@ -647,6 +667,8 @@ Ins Raster legen
 	Fill grid
 Inventar
 	Inventory
+jede Empfangsstation
+	any receiving station
 Jede Regel selbst einstellen.
 	Set every rule yourself.
 Kalt
@@ -660,6 +682,8 @@ Karte
 # {0} _originX, {1} _originZ, {2} _cover[MapSize / 2 * MapSize + MapSize / 2]:0.0, {3} unknown, {4} _lastCam.X:0.0, {5} _lastCam.Y:0.0, {6} _lastCam.Z:0.0, {7} _scanRow
 Karte ab {0} {1}, Mitte {2}, unbekannt {3}, Kamera {4} {5} {6}, Zeile {7}
 	Map from {0} {1}, center {2}, unknown {3}, camera {4} {5} {6}, row {7}
+Kegeln und Schießen
+	Bowling and Shooting
 Kein Dampf
 	No steam
 # {0} rest
@@ -802,6 +826,8 @@ mittel
 # {0} ItemRegistry.Get(ammo.Item).Name
 Munition: {0}
 	Ammo: {0}
+Muster wählen
+	pick pattern
 Nach links drehen
 	Rotate left
 Nach rechts drehen
@@ -810,6 +836,8 @@ Name
 	=
 Name der Welt
 	World name
+Name:
+	=
 Name: 1 bis 16 Zeichen, nur Buchstaben ohne Umlaute, Ziffern, _ und -
 	Name: 1 to 16 characters, only plain letters, digits, _ and -
 Neben dem Gleis
@@ -827,6 +855,8 @@ nicht erreichbar
 	unreachable
 nicht lesbar
 	unreadable
+nichts
+	nothing
 Nichts abgenutzt
 	Nothing is worn
 Nichts ausgewählt
@@ -975,6 +1005,8 @@ Schaden
 	Damage
 Scharf bei
 	Sharp at
+Scheibenschießen
+	Target Shooting
 scheren (halten)
 	shear (hold)
 # {0} w.CurrentLayer() + 1, {1} w.Layers
@@ -1326,6 +1358,8 @@ Ziehen
 # {0} target
 Ziel {0}
 	Target {0}
+Ziel:
+	Destination:
 Ziel: Schmiedeeisen
 	Target: wrought iron
 Ziel: Stahl
@@ -1407,6 +1441,9 @@ Zylinder
 # {0} moved
 {0} Knöpfe geändert.
 	{0} buttons changed.
+# {0} c.Setting2
+{0} l
+	=
 # {0} r.Ping
 {0} ms
 	=

@@ -125,6 +125,26 @@ public sealed partial class Chunk
         if (bits is null && _wet is not null && _wet.ContainsKey(Index(x, y, z))) SetWater(x, y, z, -1);
     }
 
+    /// <summary>
+    /// Viele Formen auf einmal, für die Welterzeugung (ein Wrack hat Hunderte): einzeln kopierte jede das ganze Verzeichnis. Wo <c>Wet</c> steht, ist Quellwasser im Block.
+    /// Die Blöcke müssen schon gemeißelte sein.
+    /// </summary>
+    internal void SetShapes(IReadOnlyList<(short At, byte[] Bits, bool Wet)> cells)
+    {
+        if (cells.Count == 0) return;
+        var shapes = _shapes is null ? new Dictionary<int, byte[]>(cells.Count) : new Dictionary<int, byte[]>(_shapes);
+        var wet = _wet is null ? new Dictionary<int, byte>() : new Dictionary<int, byte>(_wet);
+        foreach (var (at, bits, water) in cells)
+        {
+            shapes[at] = bits;
+            if (water) wet[at] = 0;
+            else wet.Remove(at);
+        }
+        _shapes = shapes;
+        _wet = wet.Count == 0 ? null : wet;
+        Changes++;
+    }
+
     /// <summary>Teil 4: Wasserstufe im gemeißelten Block an der Stelle (0 = Quelle, 1–7 fließend), −1 = trocken.</summary>
     public int WaterAt(int x, int y, int z) => _wet is not null && _wet.TryGetValue(Index(x, y, z), out byte l) ? l : -1;
 
@@ -177,9 +197,7 @@ public sealed partial class Chunk
     /// <summary>Setzt eine Auflage (0 entfernt sie); die Seite zählt wie in <see cref="Overlays"/>.</summary>
     public void SetOverlay(int x, int y, int z, int face, ushort entry)
     {
-        var six = OverlaysAt(x, y, z) is { } old ? (ushort[])old.Clone() : new ushort[Overlays.Faces];
-        six[face] = entry;
-        SetOverlays(x, y, z, six);
+        SetOverlays(x, y, z, Content.Mosaics.With(OverlaysAt(x, y, z), face, entry));
     }
 
     /// <summary>Weltentstehung: alle Auflagen auf einmal, statt je Fläche das Wörterbuch abzuschreiben. Was schon da ist, bleibt.</summary>
@@ -196,8 +214,8 @@ public sealed partial class Chunk
     /// <summary>Hier steht jetzt ein anderer Block: Es bleibt, was er trägt.</summary>
     private void KeepOverlays(int x, int y, int z, ushort[] six, ushort id)
     {
-        if (Array.TrueForAll(six, e => e == 0 || Overlays.Holds(id, e))) return;
-        SetOverlays(x, y, z, Array.ConvertAll(six, e => e != 0 && Overlays.Holds(id, e) ? e : (ushort)0));
+        if (Array.TrueForAll(six[..Overlays.Faces], e => e == 0 || Overlays.Holds(id, e))) return;
+        SetOverlays(x, y, z, Content.Mosaics.Where(six, e => Overlays.Holds(id, e)));
     }
 
     /// <summary>1 + höchste Stelle (0–31) eines Blocks in der Säule, der Licht schluckt; 0, wenn keiner da ist.</summary>
@@ -289,6 +307,7 @@ public sealed partial class Chunk
     private const byte FormatDeflateShapesWater = 4; // Teil 4: danach das Wasser in ihnen
     private const byte FormatDeflateAll = 5; // danach die Konstruktionsblöcke; Formen und Wasser dürfen dann auch leer sein
     private const byte FormatDeflateOverlays = 6; // danach die Auflagen auf den Blockflächen; alles davor darf leer sein
+    private const byte FormatDeflateMosaics = 7; // danach die Bilder der Mosaike, jedes nur einmal
 
     /// <summary>Schreibt den Inhalt kompakt (gleichförmig oder komprimiert).</summary>
     public byte[] Serialize()
@@ -307,7 +326,7 @@ public sealed partial class Chunk
         var wet = _wet;
         var inlays = _inlays;
         var overlays = _overlays;
-        ms.WriteByte(overlays is not null ? FormatDeflateOverlays : inlays is not null ? FormatDeflateAll : shapes is null ? FormatDeflate : wet is null ? FormatDeflateShapes : FormatDeflateShapesWater);
+        ms.WriteByte(HasMosaics(overlays) ? FormatDeflateMosaics : overlays is not null ? FormatDeflateOverlays : inlays is not null ? FormatDeflateAll : shapes is null ? FormatDeflate : wet is null ? FormatDeflateShapes : FormatDeflateShapesWater);
         using (var z = new ZLibStream(ms, CompressionLevel.Fastest, leaveOpen: true))
         {
             z.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(_blocks.AsSpan()));
@@ -345,19 +364,71 @@ public sealed partial class Chunk
         foreach (var (index, six) in overlays)
         {
             byte sides = 0;
-            for (int f = 0; f < six.Length; f++)
+            for (int f = 0; f < Overlays.Faces; f++)
                 if (six[f] != 0) sides |= (byte)(1 << f);
             w.Write((ushort)index);
             w.Write(sides);
-            foreach (ushort entry in six)
+            foreach (ushort entry in six.AsSpan(0, Overlays.Faces))
                 if (entry != 0) w.Write(entry);
         }
+        if (HasMosaics(overlays)) WriteMosaics(w, overlays);
     }
 
-    private static Dictionary<int, ushort[]>? ReadOverlays(BinaryReader r, ushort[] blocks)
+    private static bool HasMosaics(Dictionary<int, ushort[]>? overlays)
+    {
+        foreach (var six in overlays?.Values ?? (IEnumerable<ushort[]>)[])
+            if (six.Length > Overlays.Faces) return true;
+        return false;
+    }
+
+    /// <summary>Alle verschiedenen Bilder, dann je Mosaikseite die Nummer ihres Bilds, in der Reihenfolge der Auflagen. Ein Boden aus lauter gleichen Feldern kostet so fast nichts.</summary>
+    private static void WriteMosaics(BinaryWriter w, Dictionary<int, ushort[]> overlays)
+    {
+        var numbers = new Dictionary<string, int>();
+        var pictures = new List<byte[]>();
+        var used = new List<int>();
+        foreach (var six in overlays.Values)
+            for (int f = 0; f < Overlays.Faces; f++)
+            {
+                if (Content.Mosaics.PictureAt(six, f) is not { } picture) continue;
+                string key = Convert.ToBase64String(picture);
+                if (!numbers.TryGetValue(key, out int number))
+                {
+                    numbers[key] = number = pictures.Count;
+                    pictures.Add(picture);
+                }
+                used.Add(number);
+            }
+        w.Write(pictures.Count);
+        foreach (var picture in pictures) w.Write(picture);
+        w.Write(used.Count);
+        foreach (int number in used) w.Write(number);
+    }
+
+    /// <summary>Liest, was <see cref="WriteMosaics"/> schrieb, zu den Mosaikseiten in derselben Reihenfolge.</summary>
+    private static byte[]?[] ReadMosaics(BinaryReader r)
+    {
+        int count = r.ReadInt32();
+        if (count is < 0 or > WorldConstants.ChunkVolume * Overlays.Faces) throw new InvalidDataException("Zu viele Mosaike");
+        var pictures = new List<byte[]>();
+        for (int i = 0; i < count; i++)
+        {
+            pictures.Add(r.ReadBytes(Content.Mosaics.Cells));
+            if (pictures[^1].Length != Content.Mosaics.Cells) throw new InvalidDataException("Ein Mosaik bricht ab");
+        }
+        int sides = r.ReadInt32();
+        if (sides is < 0 or > WorldConstants.ChunkVolume * Overlays.Faces) throw new InvalidDataException("Zu viele Mosaike");
+        var used = new byte[]?[sides];
+        for (int i = 0; i < sides; i++)
+            used[i] = r.ReadInt32() is var number && number >= 0 && number < pictures.Count && Content.Mosaics.Valid(pictures[number]) ? pictures[number] : null;
+        return used;
+    }
+
+    private static Dictionary<int, ushort[]>? ReadOverlays(BinaryReader r, ushort[] blocks, bool mosaics)
     {
         int count = r.ReadInt32();
         var overlays = new Dictionary<int, ushort[]>();
+        var laid = new List<(int Index, int Face, ushort Entry)>();
         for (int i = 0; i < count; i++)
         {
             int index = r.ReadUInt16(), sides = r.ReadByte();
@@ -367,11 +438,23 @@ public sealed partial class Chunk
             {
                 if ((sides >> f & 1) == 0) continue;
                 ushort entry = r.ReadUInt16();
+                if (Content.Mosaics.Is(entry))
+                {
+                    laid.Add((index, f, entry)); // ihre Bilder folgen am Ende
+                    continue;
+                }
                 if (index >= blocks.Length || !Overlays.IsEntry(entry) || !Overlays.Holds(blocks[index], entry)) continue;
                 six[f] = entry;
                 any = true;
             }
             if (any) overlays[index] = six;
+        }
+        var pictures = mosaics ? ReadMosaics(r) : [];
+        for (int i = 0; i < laid.Count && i < pictures.Length; i++)
+        {
+            var (index, face, entry) = laid[i];
+            if (pictures[i] is { } picture && index < blocks.Length && Overlays.Holds(blocks[index], entry))
+                overlays[index] = Content.Mosaics.With(overlays.GetValueOrDefault(index), face, entry, picture);
         }
         return overlays.Count == 0 ? null : overlays;
     }
@@ -404,6 +487,7 @@ public sealed partial class Chunk
             case FormatDeflateShapesWater:
             case FormatDeflateAll:
             case FormatDeflateOverlays:
+            case FormatDeflateMosaics:
             {
                 var blocks = NewBlocks();
                 var bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(blocks.AsSpan());
@@ -415,7 +499,7 @@ public sealed partial class Chunk
                     if (!BlockRegistry.Exists(blocks[i])) blocks[i] = Stoves.Retired(blocks[i]) ?? BlockIds.Stone; // alte Herde bleiben Herde
                 }
                 var c = new Chunk(pos) { _blocks = blocks, _tops = ComputeTops(blocks) };
-                if (data[0] is FormatDeflateShapes or FormatDeflateShapesWater or FormatDeflateAll or FormatDeflateOverlays)
+                if (data[0] is FormatDeflateShapes or FormatDeflateShapesWater or FormatDeflateAll or FormatDeflateOverlays or FormatDeflateMosaics)
                 {
                     using var r = new BinaryReader(z, System.Text.Encoding.UTF8, leaveOpen: true);
                     int count = r.ReadInt32();
@@ -429,8 +513,8 @@ public sealed partial class Chunk
                     }
                     if (shapes.Count > 0) c._shapes = shapes;
                     if (data[0] != FormatDeflateShapes) c._wet = ReadBytes(r, (index, level) => shapes.ContainsKey(index) && level <= BlockIds.WaterFlowLevels);
-                    if (data[0] is FormatDeflateAll or FormatDeflateOverlays) c._inlays = ReadBytes(r, (index, inlay) => Constructs.IsInlay(inlay) && Constructs.Keeps(blocks[index]));
-                    if (data[0] == FormatDeflateOverlays) c._overlays = ReadOverlays(r, blocks);
+                    if (data[0] is FormatDeflateAll or FormatDeflateOverlays or FormatDeflateMosaics) c._inlays = ReadBytes(r, (index, inlay) => Constructs.IsInlay(inlay) && Constructs.Keeps(blocks[index]));
+                    if (data[0] is FormatDeflateOverlays or FormatDeflateMosaics) c._overlays = ReadOverlays(r, blocks, mosaics: data[0] == FormatDeflateMosaics);
                 }
                 // bis zum Ende: Erst dort vergleicht der Entpacker die Prüfsumme und bemerkt gekippte Bits
                 Span<byte> rest = stackalloc byte[64];

@@ -281,7 +281,7 @@ public static class Angling
     public static bool IsTrap(ushort id) => id is >= BlockIds.FishTrap and < BlockIds.FishTrapEnd;
 
     /// <summary>Eine gesetzte Reuse: Ihr Block ist zugleich stehendes Wasser (<see cref="BlockRegistry.IsLiquid"/>), nur der Gegenstand ist trocken.</summary>
-    public static bool InWater(ushort id) => id is >= BlockIds.FishTrapWet and < BlockIds.FishTrapEnd;
+    public static bool InWater(ushort id) => id is >= BlockIds.FishTrapWet and < BlockIds.FishTrapEnd || Content.RelicIds.IsSeaChest(id); // auch die versunkene Kiste (Paket Relics)
 
     public static TrapFill FillOf(ushort id) => (TrapFill)((id - BlockIds.FishTrap) >> 2);
 

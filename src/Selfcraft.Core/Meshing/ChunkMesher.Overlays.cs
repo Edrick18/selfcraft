@@ -28,6 +28,63 @@ public static partial class ChunkMesher
         return k < 0 || k >= Overlays.ImageCount * Overlays.HueCount * 8 ? null : (k / (Overlays.HueCount * 8) + 1, k / 8 % Overlays.HueCount, k & 7);
     }
 
+    /// <summary>Kennungen der Mosaike und des Parketts, zwischen den Kacheln und den übrigen Auflagen.</summary>
+    public const int MosaicFrom = 21000, MosaicSlots = 8192, ParquetFrom = 30000;
+
+    /// <summary>Kennung eines Felds Parkett: seine Kachel, sein Holz, seine Lage.</summary>
+    public static int ParquetCode(int tile, int wood, int pose) => ParquetFrom + (tile * Content.HearthIds.Woods + wood) * 8 + pose;
+
+    /// <summary>Kachel (ab 0), Holz und Lage aus einer Kennung; null, wenn es kein Parkett ist.</summary>
+    public static (int Tile, int Wood, int Pose)? ParquetOf(int code)
+    {
+        int k = code - ParquetFrom;
+        return k < 0 || k >= Content.Parquet.TileCount * Content.HearthIds.Woods * 8 ? null : (k / (Content.HearthIds.Woods * 8), k / 8 % Content.HearthIds.Woods, k & 7);
+    }
+
+    /// <summary>
+    /// Was unter dieser Kennung auf der Kachel liegt, als Bild in deren Lage: für alles, was die Fläche ohne den Shader zeichnet (Symbole). Bei einer Kachel ist es die Kachel.
+    /// </summary>
+    public static byte[] CoverImage(int code)
+    {
+        if (ParquetOf(code) is not var (tile, wood, pose)) return TextureAtlas.BuildTileRgba(code);
+        const int N = TextureAtlas.TileSize;
+        var grey = TextureAtlas.BuildTileRgba(Content.HearthTiles.Tile(tile));
+        var (r, g, b) = Content.Parquet.WoodRgb[wood];
+        var image = new byte[grey.Length];
+        for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++)
+        {
+            var (u, v) = Posed(pose, (x + 0.5f) / N, (y + 0.5f) / N);
+            int from = ((int)(v * N) * N + (int)(u * N)) * 4, to = (y * N + x) * 4;
+            double share = (double)grey[from] / Content.HearthTiles.Neutral;
+            (image[to], image[to + 1], image[to + 2], image[to + 3]) = (Lit(r), Lit(g), Lit(b), 255);
+            byte Lit(byte c) => (byte)System.Math.Min(255, c * share);
+        }
+        return image;
+    }
+
+    private static int CodeOf(ushort[] six, int side, int pose, int x, int y, int z)
+    {
+        ushort entry = six[side];
+        if (Content.Mosaics.Is(entry)) return Content.Mosaics.PictureAt(six, side) is { } picture ? MosaicFrom + MosaicShelf.Place(Laid(picture, pose)) : 0;
+        return Content.Parquet.Is(entry) ? ParquetCode(Content.Parquet.TileAt(entry, side, x, y, z), Overlays.HueOf(entry), pose) : OverlayCode(Overlays.ImageOf(entry), Overlays.HueOf(entry), pose);
+    }
+
+    /// <summary>Das Mosaik, wie es in der Lage der Kachel darunter liegt: Der Shader liest es dann ohne Drehen.</summary>
+    private static byte[] Laid(byte[] picture, int pose)
+    {
+        const int N = Content.Mosaics.Side;
+        if (pose == 0) return picture;
+        var laid = new byte[picture.Length];
+        for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++)
+        {
+            var (u, v) = Posed(pose, (x + 0.5f) / N, (y + 0.5f) / N);
+            laid[y * N + x] = picture[(int)(v * N) * N + (int)(u * N)];
+        }
+        return laid;
+    }
+
     private static (float U, float V) Posed(int pose, float u, float v)
     {
         if (pose >= 4) u = 1 - u;
@@ -72,7 +129,7 @@ public static partial class ChunkMesher
         codes.Clear();
         for (int side = 0; side < codes.Length; side++)
             if (seen[side] >= 0 && fits[side] != 0)
-                codes[side] = OverlayCode(Overlays.ImageOf(six[side]), Overlays.HueOf(six[side]), System.Numerics.BitOperations.TrailingZeroCount(fits[side]));
+                codes[side] = CodeOf(six, side, System.Numerics.BitOperations.TrailingZeroCount(fits[side]), x, y, z);
 
         while (m.Covers.Count < end) m.Covers.Add(0);
         for (int i = first; i < end; i++)

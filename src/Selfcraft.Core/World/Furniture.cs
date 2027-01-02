@@ -8,9 +8,10 @@ namespace Selfcraft.Core.World;
 /// Ein Sitzplatz. <paramref name="Height"/>: Oberkante der Sitzfläche in Pixeln, <paramref name="Behind"/>: so weit sitzt man hinter der Mitte des
 /// Blocks (Pixel, zur Lehne hin), <paramref name="Recovery"/>: so viel schneller erholt man sich, <paramref name="Arms"/>: Höhe der Armlehnen in
 /// Pixeln (0: keine), <paramref name="Turns"/>: Man sitzt nach allen Seiten (Hocker), der Körper dreht sich mit dem Blick,
-/// <paramref name="Stretched"/>: die Beine liegen ausgestreckt auf der Sitzfläche (Badewanne).
+/// <paramref name="Stretched"/>: die Beine liegen ausgestreckt auf der Sitzfläche (Badewanne), <paramref name="Aside"/>: so weit sitzt man rechts der Mitte
+/// (Pixel; der Hocker vor der Mitte eines Klaviers).
 /// </summary>
-public sealed record SeatDef(float Height, float Behind, double Recovery, float Arms = 0, bool Turns = false, bool Stretched = false);
+public sealed record SeatDef(float Height, float Behind, double Recovery, float Arms = 0, bool Turns = false, bool Stretched = false, float Aside = 0);
 
 /// <summary>
 /// Bauen und Einrichten, Gruppe „Möbel“: Sitzmöbel und Tische, für jede Epoche etwas. Kennungen ab <see cref="BlockIds.FurnitureFrom"/>.
@@ -114,10 +115,11 @@ public static class Furniture
        
         SwivelSeat = new(7.4f, 0, 1.5, Arms: 10.7f),
         GardenBench = new(7.2f, -0.6f, 1.3), GardenChair = new(7.2f, -0.6f, 1.35, Arms: 10.4f), // Paket Garden
-        StoneSeat = new(8, 0, 1.1); // Steinbank (Graves.Bench)
+        StoneSeat = new(8, 0, 1.1), // Steinbank (Graves.Bench)
+        OvenBench = new(8, -1, 1.35); // Ofenbank: der Ofen im Rücken
 
     /// <summary>Der Sitzplatz dieses Blocks, null bei allem, worauf man nicht sitzt.</summary>
-    public static SeatDef? SeatOf(ushort id) => Content.VariantIds.Is(id) ? Content.VariantBlocks.SeatOf(id) : Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : Content.HouseIds.Is(id) ? Content.HousePack.SeatOf(id) : Content.GardenIds.IsBench(id) ? GardenBench : Content.GardenIds.IsChair(id) ? GardenChair : Graves.IsBench(id) ? StoneSeat : !Is(id) ? null : Modern.ItemOf(id) switch
+    public static SeatDef? SeatOf(ushort id) => Content.HearthIds.IsBench(id) ? OvenBench : Content.MusicIds.IsStool(id) ? Content.MusicRules.SeatOn(id) : Content.VariantIds.Is(id) ? Content.VariantBlocks.SeatOf(id) : Content.TimberworkPack.IsChair(id) ? ChairSeat : Content.HomeIds.IsCushion(id) ? CushionSeat : Content.HomeIds.IsPouf(id) ? PoufSeat : Content.HouseIds.Is(id) ? Content.HousePack.SeatOf(id) : Content.GardenIds.IsBench(id) ? GardenBench : Content.GardenIds.IsChair(id) ? GardenChair : Graves.IsBench(id) ? StoneSeat : !Is(id) ? null : Modern.ItemOf(id) switch
     {
         Stump => id == Stump ? StumpSeat : FurSeat,
         Tripod => TripodSeat,
@@ -136,9 +138,11 @@ public static class Furniture
     public static int SitFacing(IBlockAccess world, BlockPos p, ushort id, int look)
     {
         if (Content.TimberworkPack.IsChair(id)) return Content.TimberworkPack.ChairLooks(id);
+        if (Content.HearthIds.IsBench(id)) return Content.HearthIds.FacingOf(id) + 2 & 3;
+        if (Content.MusicIds.IsStool(id) && !Content.MusicIds.IsPart(id, Content.MusicPart.Stool)) return Content.MusicIds.Of(id).Facing; // herangerückt: zum Instrument
         if (Content.HouseIds.Is(id)) return Content.HousePack.SitFacing(world, p, id);
         if (Content.GardenIds.IsSeat(id)) return Content.GardenIds.Facing(id) + 2 & 3; // die Lehne steht an der Wand, man schaut von ihr weg
-        bool turns = Content.VariantIds.Is(id) && SeatOf(id) is { Turns: true }; // Hocker mit Richtung: Sie zählt nur fürs Aussehen
+        bool turns = (Content.VariantIds.Is(id) || Content.MusicIds.Is(id)) && SeatOf(id) is { Turns: true }; // Hocker mit Richtung: Sie zählt nur fürs Aussehen
         if (!turns && !Content.HomeIds.IsSeat(id) && Modern.KindAt(id) is { Faced: true }) return Modern.FacingOf(id);
         if (Graves.IsBench(id)) return BenchWays((id - Graves.First) & 1, look)[0]; // sie hat keine Lehne: zu der Seite, zu der man schaut
         bool bench = !Content.HomeIds.IsSeat(id) && Modern.ItemOf(id) == Bench;
@@ -164,7 +168,8 @@ public static class Furniture
     public static Vec3d SitFeet(BlockPos p, SeatDef seat, int facing)
     {
         var (dx, dz) = Facings.Dir(facing);
-        return new Vec3d(p.X + 0.5 - dx * seat.Behind / 16, p.Y, p.Z + 0.5 - dz * seat.Behind / 16);
+        var (rx, rz) = Facings.Dir(facing + 1 & 3);
+        return new Vec3d(p.X + 0.5 - dx * seat.Behind / 16 + rx * seat.Aside / 16, p.Y, p.Z + 0.5 - dz * seat.Behind / 16 + rz * seat.Aside / 16);
     }
 
     /// <summary>So hoch über dem Boden ist der Scheitel eines Sitzenden (Blöcke).</summary>

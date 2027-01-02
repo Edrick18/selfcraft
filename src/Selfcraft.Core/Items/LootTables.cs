@@ -58,6 +58,16 @@ internal static class LootTables
     private static LootEntry[] Blown(double weight) =>
         [.. ((ushort[])[Content.KilnIds.Bottle, Content.KilnIds.Tumbler, Content.KilnIds.Jug, Content.KilnIds.Jar]).Select(id => E(id, 1, id == Content.KilnIds.Tumbler ? 3 : 1, weight / 4))];
 
+    /// <summary>Paket Hearth: was von Öfen und Böden übrig blieb, Kacheln und Mosaiksteine aus Keramik, Glas und Marmor.</summary>
+    private static LootEntry[] Tiled(double weight) =>
+    [
+        E(Content.HearthIds.Tile, 2, 6, weight / 4), E(Content.HearthIds.StoneItem(9), 2, 6, weight / 4), E(Content.HearthIds.StoneItem(Content.Mosaics.FirstGlass + 2), 2, 6, weight / 4),
+        E(Content.HearthIds.StoneItem(Content.Mosaics.FirstRock), 2, 6, weight / 4),
+    ];
+
+    /// <summary>Paket Music: Schallplatten, zusammen so häufig wie <paramref name="weight"/>.</summary>
+    private static LootEntry[] Discs(double weight) => [.. Enumerable.Range(0, Content.MusicIds.Tunes).Select(i => E((ushort)(Content.MusicIds.DiscFirst + i), 1, 1, weight / Content.MusicIds.Tunes))];
+
     /// <summary>Steinwerkzeug, das noch ein paar Schläge aushält: der häufigste Werkzeugfund, wie in Vintage Story.</summary>
     private static LootEntry[] OldStoneTools(double weight) =>
     [
@@ -192,7 +202,7 @@ internal static class LootTables
         E(WoodShield(ShieldSize.Round), 1, 1, 2, Worn), E(WoodShield(ShieldSize.Buckler), 1, 1, 1.5, Worn), E(Pad(ArmorSpot.Thighs), 1, 1, 1.2, Worn),
         E(Pad(ArmorSpot.Helm), 1, 1, 0.8, Worn, CopperChain(ArmorSpot.Helm)), E(Pad(ArmorSpot.Chest), 1, 1, 0.6, Worn, CopperChain(ArmorSpot.Chest)),
         E(ItemIds.FurCoat, 1, 1, 1.5, Fair), .. CopperTools(0.55, Worn), .. BronzeTools(0.4), .. Junk(2), .. Paintings(2.5),
-        .. Glazed(), .. Potted(1.5),
+        .. Glazed(), .. Potted(1.5), .. Tiled(1.5),
     ];
 
     /// <summary>Mechanik: was in einer Mühle liegen bleibt. Korn, Mehl, Säcke, Schmierfett, Kerzen und ein Satz Kupfernägel.</summary>
@@ -215,7 +225,8 @@ internal static class LootTables
         E(Metals.Ingot(Metal.Copper), 1, 2, 3.5), E(Metals.Ingot(Metal.Tin), 1, 1, 2), E(ItemIds.SunflowerSeeds, 4, 8, 4), E(ItemIds.SoybeanSeeds, 4, 8, 4),
         E(ItemIds.Crucible, 1, 1, 2), E(ItemIds.CookingPot, 1, 1, 2), E(Content.PantryIds.GreenCoffee, 4, 9, 2), E(Content.PantryIds.SugarLoaf, 1, 1, 1.5), .. CopperTools(0.75, Worn), .. BronzeTools(0.4), .. Junk(3), .. Paintings(2.5),
         E(Content.PreserveIds.Jar, 1, 3, 2), E(Content.PreserveIds.Cork, 2, 5, 1.5), // leere Einmachgläser vom Küchenbord
-        .. Glazed(), .. Blown(2),
+        E(Content.GameIds.Make(Content.GameBlock.Morris), 1, 1, 0.8), E(Content.GameIds.Make(Content.GameBlock.Draughts), 1, 1, 0.8), // Paket Games: Spiele der Müllerleute
+        .. Glazed(), .. Blown(2), .. Tiled(2), .. Discs(2),
     ];
 
     /// <summary>Industrie: Kohle, Ziegel, Kalk, Salpeter und Kerzenstummel. Werkzeug und Maschinen sind durchgerostet.</summary>
@@ -238,6 +249,7 @@ internal static class LootTables
         E(ItemIds.Leather, 2, 5, 4), E(ItemIds.Linen, 3, 8, 5), E(ItemIds.Cordage, 4, 8, 4), E(ItemIds.SewingKit, 1, 1, 2, Worn), E(ItemIds.Cup, 2, 4, 2),
         E(ItemIds.Crucible, 1, 1, 3), E(Content.PantryIds.GreenCoffee, 4, 10, 2), E(Content.PantryIds.CocoaBeans, 4, 9, 1.5), E(Content.PantryIds.SugarLoaf, 1, 2, 2), .. CopperTools(0.7, Worn), .. BronzeTools(0.4), .. Junk(5), .. Paintings(1.5),
         E(Content.PreserveIds.Jar, 2, 4, 3), E(Content.PreserveIds.Cork, 3, 8, 1.5),
-        .. Glazed(), .. Blown(2),
+        E(Content.GameIds.Make(Content.GameBlock.Chess), 1, 1, 0.8), E(Content.GameIds.Make(Content.GameBlock.Backgammon), 1, 1, 0.6), E(Content.GameIds.Ball, 1, 1, 0.8), // Paket Games
+        .. Glazed(), .. Blown(2), .. Tiled(2), .. Discs(2),
     ];
 }

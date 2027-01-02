@@ -30,8 +30,8 @@ public static class ShelfItems
     /// <summary>Kurztext im Nachschlagewerk: was es ist und woher es kommt.</summary>
     public static string Help(ushort id) => id switch
     {
-        Shelves.Branch => $"Zwei Böden mit {Shelves.ShelfPlaces} Plätzen, aus Ästen und Schnur gebunden. Was darauf steht, sieht man im Raum. Hängt an der Wand oder steht am Boden",
-        Shelves.Board => $"Zwei Böden mit {Shelves.ShelfPlaces} Plätzen zwischen gestemmten Wangen. Gleiche Regale nebeneinander und übereinander werden zu einem großen",
+        Shelves.Branch => "Zwei Böden aus Ästen und Schnur, frei einzuräumen. Was darauf steht, sieht man im Raum. Hängt an der Wand oder steht am Boden",
+        Shelves.Board => "Zwei Böden zwischen gestemmten Wangen, frei einzuräumen. Gleiche Regale nebeneinander und übereinander werden zu einem großen",
         Shelves.ToolWall => $"Ein Brett mit Holzhaken für {Shelves.ToolPlaces} Werkzeuge, Waffen oder Schilde. Mit einem Werkzeug in der Hand tauschst du",
         Shelves.Cupboard => $"Zwei Türen und {Shelves.CupboardSlots} Fächer. Die Türen stehen offen, solange jemand hineinschaut. Zwei übereinander werden ein hoher Schrank",
         Shelves.Showcase => $"Zeigt bis zu {Shelves.ShowPlaces} Stücke unter Glas auf rotem Stoff. Ein einzelnes steht groß in der Mitte",

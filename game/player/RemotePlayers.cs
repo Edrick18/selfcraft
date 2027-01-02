@@ -271,7 +271,7 @@ public partial class RemotePlayers : Node3D
         foreach (var (id, f) in _figures)
         {
             var before = f.Current;
-            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta) || PlaceOnFloor(id, f, delta) || PlaceInGondola(id, f, delta) || PlaceOnTrolley(f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
+            bool aboard = PlaceInBoat(id, f, delta) || PlaceInWagon(id, f, delta) || PlaceOnMount(id, f, delta) || PlaceOnChair(id, f, delta) || PlaceOnFloor(id, f, delta) || PlaceInGondola(id, f, delta) || PlaceInBalloon(id, f, delta) || PlaceOnTrolley(f, delta) || PlaceOnSkis(id, f, delta); // RemotePlayers.Boat.cs, RemotePlayers.Wagon.cs, content/Riding.Others.cs, RemotePlayers.Chair.cs
             if (!aboard)
             {
                 f.Current = Exact ? f.Target : f.Current + (f.Target - f.Current) * f.Gliding.Step(f.Target, f.Yaw, delta);
@@ -302,6 +302,7 @@ public partial class RemotePlayers : Node3D
                 if (Throws?.Invoke(id) == true) f.Main.Shoulder.Rotation = new Vector3(1.25f, 0, 0); // Paket Spans: der Arm am Seil des Wurfhakens
             }
 
+            PlayInstrument(id, f); // RemotePlayers.Music.cs
             PlayGesture(f, delta); // RemotePlayers.Gestures.cs
 
             // Licht an der Brust, nicht jedes Bild
@@ -322,7 +323,7 @@ public partial class RemotePlayers : Node3D
     private float SurfaceUnder(Figure f, float fallback)
     {
         var at = f.Target.ToBlockPos();
-        return Sleeping.Of(_world.GetBlock(at.X, at.Y, at.Z)) is { } spot ? spot.Surface / 16f : fallback;
+        return Sleeping.Here(_world.GetBlock(at.X, at.Y, at.Z)) is { } spot ? spot.Surface / 16f : fallback;
     }
 
     private void Place(Figure f)
@@ -573,7 +574,7 @@ public partial class RemotePlayers : Node3D
 
         public void ApplyBrightness(float brightness)
         {
-            _model.SetBrightness(brightness);
+            _model.SetBrightness(_brightness = brightness);
             Main.SetBrightness(brightness);
             Off.SetBrightness(brightness);
         }
@@ -610,7 +611,7 @@ public partial class RemotePlayers : Node3D
         {
             var pose = Motion.Creature(_phase += delta * (4 + speed * 2.2), System.Math.Min(1, speed / 3), 0, 0);
             _model.SetLegs(pose.Leg);
-            Node.Position += new Vector3(0, pose.Bob * 0.6f, 0);
+            Node.Position += new Vector3(0, pose.Bob * 0.6f + _model.GearRise, 0);
             return pose.Leg;
         }
     }

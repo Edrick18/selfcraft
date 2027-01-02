@@ -28,6 +28,7 @@ public static partial class Sounds
         Sound.PressCreak or Sound.Grind or Sound.Paddle or >= Sound.StampCrush and <= Sound.GinCreak or >= Sound.RollPass and <= Sound.SteamExhaust or Sound.PressHit or Sound.LocoChuff
             or Sound.GateRattle => (0.04f, 0),
         >= Sound.WoodTap and <= Sound.ItemClay => (0.01f, 0), // Bedienung
+        >= Sound.ToneOcarina and <= Sound.LoopRecord => (0, 0), // gestimmt
         _ => (0.05f, 0),
     };
 

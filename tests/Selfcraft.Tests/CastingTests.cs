@@ -36,8 +36,8 @@ public static class CastingTests
         Assert.Equal(0, Casting.Units(new ItemStack(pick, 1), out _), "Werkzeug nicht in den Tiegel");
         Assert.Equal(0, Casting.Units(new ItemStack(Selfcraft.Core.Content.ToolHeads.HeadOf(pick), 1), out _), "Kopf nicht in den Tiegel");
         Assert.Equal(100, Casting.Units(new ItemStack(Metals.Ingot(Metal.Copper), 1), out _), "ein Barren sind 100 Einheiten");
-        Assert.True(Enum.GetValues<MoldShape>().All(s => Casting.CastUnits(s) == (s == MoldShape.Anvil ? 900 : s == MoldShape.HelveHead ? 200 : 100)),
-            "jede Form braucht 100 (20 Brocken), der Stielhammerkopf 200, der Amboss 900");
+        Assert.True(Enum.GetValues<MoldShape>().All(s => Casting.CastUnits(s) == (s == MoldShape.Anvil ? 900 : s == MoldShape.HelveHead ? 200 : s == MoldShape.Bell ? 600 : 100)),
+            "jede Form braucht 100 (20 Brocken), der Stielhammerkopf 200, die Glocke 600, der Amboss 900");
         Assert.True(Casting.MeltSeconds(100) == 30 && Casting.MeltSeconds(500) == 150 && Casting.MeltSeconds(5) == 5, "30 s je 20 Brocken, mindestens 5 s");
 
         // Tiegel mit Metall: Inhalt und Temperatur in einer Zahl

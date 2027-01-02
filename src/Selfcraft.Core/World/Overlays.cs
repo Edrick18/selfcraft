@@ -17,6 +17,8 @@ public enum OverlayGroup : byte
     Relief,   // aus dem Stein gemeißelt, mit Körper
     Leather,  // Bezug aus genähtem Leder
     Road,     // Straßenmarkierung
+    Parquet,  // Parkett aus Stäben (Content/Hearth)
+    Mosaic,   // selbst gelegtes Mosaik (Content/Hearth)
 }
 
 /// <summary>
@@ -59,7 +61,7 @@ public static partial class Overlays
     public static int HueOf(ushort entry) => entry >> 12;
 
     /// <summary>Gibt es diesen Eintrag (0 ist keiner)?</summary>
-    public static bool IsEntry(ushort entry) => ImageOf(entry) is > 0 and var i && i <= ImageCount;
+    public static bool IsEntry(ushort entry) => ImageOf(entry) is > 0 and var i && i <= ImageCount || Content.Parquet.Is(entry) || Content.Mosaics.Is(entry);
 
     // ---------------- Farbtöne ----------------
 
@@ -248,13 +250,14 @@ public static partial class Overlays
     }
 
     /// <summary>Das Muster zu einem Bild (ab 1).</summary>
-    public static OverlayLook LookOf(int image) => ByImage[image - 1];
+    public static OverlayLook LookOf(int image) => image == Content.Mosaics.Image ? Content.Mosaics.Look : image >= Content.Parquet.FirstImage ? Content.Parquet.Looks[image - Content.Parquet.FirstImage] : ByImage[image - 1];
 
     public static OverlayLook LookOf(ushort entry) => LookOf(ImageOf(entry));
 
-    public static OverlayLook ByKey(string key) => Looks.First(l => l.Key == key);
+    public static OverlayLook ByKey(string key) => Looks.Concat(Content.Parquet.Looks).First(l => l.Key == key);
 
-    public static OverlayLook? Look(int number) => number >= 0 && number < Looks.Length ? Looks[number] : null;
+    public static OverlayLook? Look(int number) => number >= 0 && number < Looks.Length ? Looks[number]
+        : number >= Content.Parquet.FirstImage && number < Content.Parquet.FirstImage + Content.Parquet.Looks.Length ? Content.Parquet.Looks[number - Content.Parquet.FirstImage] : null;
 
     public static bool IsRelief(ushort entry) => LookOf(entry).Group == OverlayGroup.Relief;
 
@@ -265,6 +268,7 @@ public static partial class Overlays
     public static string NameOf(ushort entry)
     {
         var look = LookOf(entry);
+        if (look.Group == OverlayGroup.Parquet) return Content.Parquet.NameOf(entry);
         return !IsDrawn(look.Group) ? look.Name : look.Name + HueOf(entry) switch { Chalk => " (Kreide)", Charcoal => " (Holzkohle)", RedOchre => " (roter Ocker)", YellowOchre => " (gelber Ocker)", _ => "" };
     }
 
@@ -317,10 +321,10 @@ public static partial class Overlays
     public static bool TakesRelief(ushort block) => (Rule(block) & CanRelief) != 0;
 
     /// <summary>Bleibt dieser Eintrag, wenn hier dieser Block steht?</summary>
-    public static bool Holds(ushort block, ushort entry) => IsRelief(entry) ? TakesRelief(block) : Carries(block);
+    public static bool Holds(ushort block, ushort entry) => IsRelief(entry) ? TakesRelief(block) : ImageOf(entry) >= Content.Parquet.FirstImage ? TakesPaint(block) : Carries(block);
 
     /// <summary>Darf man dieses Muster hier anbringen?</summary>
-    public static bool Fits(ushort block, OverlayGroup group) => group == OverlayGroup.Relief ? TakesRelief(block) : IsDrawn(group) || group == OverlayGroup.Road ? TakesPaint(block) : Carries(block);
+    public static bool Fits(ushort block, OverlayGroup group) => group == OverlayGroup.Relief ? TakesRelief(block) : IsDrawn(group) || group is OverlayGroup.Road or OverlayGroup.Parquet or OverlayGroup.Mosaic ? TakesPaint(block) : Carries(block);
 
     // ---------------- Lage ----------------
 

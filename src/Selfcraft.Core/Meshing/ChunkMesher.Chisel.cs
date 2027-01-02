@@ -159,7 +159,7 @@ public static partial class ChunkMesher
         var bits = shapes?.GetValueOrDefault(Chunk.Index(x, y, z));
         if (bits is null) return;
         var water = BlockRegistry.Get(BlockIds.Water);
-        bool covered = BlockRegistry.IsLiquid(blocks[I(x, y + 1, z)]);
+        bool covered = BlockRegistry.IsLiquid(blocks[I(x, y + 1, z)]) || region.Soaked(I(x, y + 1, z), brim: false);
         float height = covered ? 1 : BlockRegistry.LiquidHeight(BlockRegistry.WaterOfLevel(level));
         int layers = System.Math.Clamp((int)MathF.Ceiling(height * C - 1e-4f), 1, C); // Würfelschichten im Wasser
         var light = ModelLight(region, x, y, z);

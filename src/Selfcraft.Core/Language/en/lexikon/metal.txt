@@ -324,6 +324,8 @@ die drei Bronzen: der Kopf des Hammerwerks
 	the three bronzes: the head of the trip hammer
 Kupfer, Bronze: der Amboss
 	Copper, bronze: the anvil
+die drei Bronzen: der Glockenkörper
+	the three bronzes: the bell body
 Topf, Zahnrad, Rohr
 	Pot, gear, pipe
 nur Gusseisen
