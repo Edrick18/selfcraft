@@ -269,14 +269,18 @@ public sealed partial class TerrainGenerator
     /// <summary>Wie oben; <paramref name="water"/>: Höhe des obersten Wasserblocks, Meereshöhe oder am Bach und im Einsturztrichter dessen Spiegel.</summary>
     private double DryHeight(int x, int z, out int water)
     {
-        double height = DryNatural(x, z, out water);
-        return SinkholeAt(x, z) is { } hole ? Sunk(x, z, hole, height, ref water) : height;
+        var near = SlopeTileAt(FloorDiv(x, MarkCell), FloorDiv(z, MarkCell));
+        double height = DryNatural(x, z, out water, near: near);
+        if (SinkholeAt(x, z) is { } hole) return Sunk(x, z, hole, height, ref water);
+        return SlopeMarkAt(x, z, near.Site) is { } mark ? Marked(x, z, mark, height, ref water) : height;
     }
 
-    /// <summary>Wie <see cref="DryHeight(int, int, out int)"/>, aber ohne Einsturztrichter: Danach suchen sie sich ihren Platz.</summary>
-    private double DryNatural(int x, int z, out int water)
+    /// <summary>Wie <see cref="DryHeight(int, int, out int)"/>, aber ohne Einsturztrichter und Merkmale am Hang: Danach suchen sie sich ihren Platz.</summary>
+    /// <param name="banks">Mit Absätzen am Hang (<see cref="Banked"/>) und Frostboden; ohne sie ist es billiger und gut genug für die Steigung und für weite Sicht.</param>
+    /// <param name="dunes">Mit Dünen; ohne sie, um zu fragen, ob sie dort überhaupt liegen können (<see cref="DuneFlat"/>).</param>
+    private double DryNatural(int x, int z, out int water, bool banks = true, bool dunes = true, SlopeTile? near = null)
     {
-        double height = RawHeight(x, z, out double ledges), raw = height, form = 1 - ledges;
+        double height = dunes ? RawHeight(x, z, out double ledges) : BareRelief(x, z, out ledges), raw = height, form = 1 - ledges;
         ledges *= ledges; // zum Rand einer Landform hin: deren Wände haben eigene Absätze, zweierlei Stufen übereinander ergäben Kessel
         var river = RiverAt(x, z);
         water = Sea;
@@ -304,7 +308,13 @@ public sealed partial class TerrainGenerator
                 height += (target - height) * f;
             }
         }
-        if (ledges > 0) height = Ledges(x, z, height, raw, ledges, form);
+        double bold = 0; // so weit prägen die Simse des Hochlands den Hang schon
+        if (ledges > 0) height = Ledges(x, z, height, raw, ledges, form, out bold);
+        if (banks && river.Edge > BankRiver)
+        {
+            height = Banked(x, z, height, (1 - bold) * SmoothStep(BankRiver, BankRiverFull, river.Edge), near, out double mean);
+            height += FrostHeave(x, z, height, mean);
+        }
         if (river.High) RiverBank(x, z, river, ref height, ref water);
         return height;
     }
@@ -324,9 +334,10 @@ public sealed partial class TerrainGenerator
     /// brechen ab (Rauschen auf der Stufenhöhe). Auf flachem Land ändert es kaum etwas, an steilen Hängen entstehen Wände mit Simsen,
     /// auf denen Gras wächst.
     /// </summary>
-    private double Ledges(int x, int z, double height, double raw, double share, double form)
+    /// <param name="strength">So stark gelten sie hier: in ihren Breschen und darunter nicht.</param>
+    private double Ledges(int x, int z, double height, double raw, double share, double form, out double strength)
     {
-        double strength = share * SmoothStep(LedgeFrom, LedgeFull, raw - Sea) * SmoothStep(Sea + 4, Sea + 10, height);
+        strength = share * SmoothStep(LedgeFrom, LedgeFull, raw - Sea) * SmoothStep(Sea + 4, Sea + 10, height);
         if (strength <= 0) return height;
         strength *= Unbroken(x, z);
         double k = (LedgeStep + _relief.Noise(x / 150.0, 12.7, z / 150.0) * 2.5) * (1 + 0.8 * form); // in Tafelland höhere Wände, breitere Absätze

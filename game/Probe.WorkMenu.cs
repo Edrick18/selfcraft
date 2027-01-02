@@ -224,7 +224,7 @@ public partial class Probe
         ushort cu = Metals.Ingot(Metal.Copper);
         server.SetOffHandForTest("Probe", new ItemStack(ItemIds.SteelTongs, 1));
         await HandTo(s, 1, Heat.With(new ItemStack(cu, 1), 1080));
-        LookFrom(s, new Vec3d(anvil.X + 0.5, feet.Y, anvil.Z + 1.9), new Vec3d(anvil.X + 0.5, anvil.Y + 0.9, anvil.Z + 0.5));
+        LookFrom(s, new Vec3d(anvil.X + 0.5, feet.Y, anvil.Z + 1.9), new Vec3d(anvil.X + 0.5, anvil.Y + 0.7, anvil.Z + 0.5)); // aufs Werkstück, darüber sieht man am Amboss vorbei
         s.Client.UseBlock(anvil);
         await Until(() => s.AnvilPicker.IsOpen, 3, "Vorlagen am Amboss");
         s.AnvilPicker.Choose(Forging.For(cu).First().Id);

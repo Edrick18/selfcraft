@@ -17,7 +17,7 @@ namespace Selfcraft.Core.World;
 /// Körper an die Blockgrenze reicht: je Seite zählen vier Viertel, zwischen zwei Blöcken müssen auf beiden Seiten dieselben Viertel offen
 /// sein (<see cref="Built.Gaps"/>).
 /// </summary>
-public sealed class LightRegion
+public sealed partial class LightRegion
 {
     public const int MaxLight = 15;
 
@@ -106,6 +106,7 @@ public sealed class LightRegion
         // Unterwegs sind die laufenden Netzbauten, die vorgezogenen und die fertigen, die noch auf ihr Zeigen warten
         if (spare.Count < 2 * Meshing.MeshData.MostSpare) spare.Add((Blocks, Sky, Block));
         if (Cool is { } cool && SpareTones.Count < Meshing.MeshData.MostSpare) SpareTones.Add(cool);
+        if (_stain is { } stain && SpareTones.Count < Meshing.MeshData.MostSpare) SpareTones.Add(stain);
         if (Steady is { } steady && SpareTones.Count < Meshing.MeshData.MostSpare) SpareTones.Add(steady);
     }
 
@@ -150,6 +151,7 @@ public sealed class LightRegion
     public void ComputeLight(IChunkSource source, bool tones = false)
     {
         ComputeSky(source);
+        if (tones) ComputeStain(source); // gefärbte Fenster (Lighting.Stain.cs)
         ComputeBlockLight(tones);
     }
 

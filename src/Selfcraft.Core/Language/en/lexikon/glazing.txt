@@ -7,7 +7,7 @@ Glas gießen
 Holzasche sammeln: Sie bleibt übrig, wenn Holz verbrennt.
 	Collect wood ash: it is left over when wood burns.
 Im Herstellraster drei Sand und eine Holzasche zu vier Glasgemenge mischen.
-	In the crafting grid, mix three sand and one wood ash into four glass batches.
+	In the crafting grid, mix three sand and one wood ash into four portions of glass mix.
 Aus Ton die Gussform (Scheibe) formen und in der Brenngrube brennen.
 	Shape the pane mold from clay and fire it in the pit kiln.
 # {0} GlazingItems.BatchesPerPane
@@ -51,7 +51,7 @@ Licht und Räume
 Unter Glas ist es so hell wie unter freiem Himmel.
 	Under glass it is as bright as under the open sky.
 Glas schließt einen Raum ab wie eine Wand. Durch ein offenes Flügelfenster zieht es: Wärme und Kälte gehen schnell hindurch.
-	Glass closes off a room like a wall. An open casement window makes a draught: heat and cold pass through quickly.
+	Glass closes off a room like a wall. An open casement window makes a draft: heat and cold pass through quickly.
 Glas kühlt nicht wie Stein oder Erde. Für einen Keller taugt es nicht.
 	Glass does not cool a room the way stone or earth does. It is no good for a cellar.
 Beim Abbauen bekommst du jedes Stück ganz zurück, auch mit der Hand.
@@ -62,7 +62,7 @@ Wo es liegt
 	Where to find it
 # {0} WorldConstants.SeaLevel - TerrainGenerator.SeamHighest, {1} WorldConstants.SeaLevel - TerrainGenerator.SeamLowest
 Im Quarzgang: weiße, steile Platten im Gestein, in der Mitte etwa sechs bis zehn Blöcke dick, zum Rand hin dünner, und bis zu hundert lang. Ihre Mitte liegt {0} bis {1} Blöcke unter dem Meeresspiegel. In jedem stecken ein paar Nester Golderz.
-	In quartz veins: white, steep slabs in the rock, about six to ten blocks thick in the middle, thinner towards the edges, and up to a hundred long. Their center lies {0} to {1} blocks below sea level. Each one holds a few pockets of gold ore.
+	In quartz veins: white, steep slabs in the rock, about six to ten blocks thick in the middle, thinner toward the edges, and up to a hundred long. Their center lies {0} to {1} blocks below sea level. Each one holds a few pockets of gold ore.
 In Höhlen siehst du einen Gang schon von Weitem. Wer keinen findet, gräbt in der Tiefe einen langen Stollen.
 	In caves you can spot a vein from far away. If you cannot find one, dig a long tunnel deep down.
 Hast du Quarz gefunden, folge ihm in beide Richtungen und nach oben und unten: Das Gold steckt mitten im Gang.

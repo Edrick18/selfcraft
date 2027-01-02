@@ -32,6 +32,7 @@ public partial class Probe
         steps.Add(("TierKauf", MountShopLook));
         steps.Add(("TierBoote", BoatFitLooks));
         PetSteps(steps); // Probe.Pets.cs
+        PastureSteps(steps); // Probe.Pasture.cs
     }
 
     private async Task HerdLooks(GameSession s)

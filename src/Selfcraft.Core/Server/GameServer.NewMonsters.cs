@@ -278,7 +278,7 @@ public sealed partial class GameServer
             var way = at - eye;
             double far = way.Length;
             if (far > StareReach || far > 0.1 && Along(way, Hunting.Direction(s.Yaw, s.Pitch)) < StareCone * far) continue;
-            if (far < 0.1 || VoxelRaycast.Cast(_world, eye, way * (1 / far), far, BlockRegistry.IsSolid) is null) return true;
+            if (far < 0.1 || VoxelRaycast.Cast(_world, eye, way * (1 / far), far, Content.Animals.PastureRules.StopsShots) is null) return true;
         }
         return false;
     }

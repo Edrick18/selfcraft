@@ -38,6 +38,8 @@ public static class MoreEarth
 
     public static ushort Skull(int k) => (ushort)(Skull0 + k);
 
+    public static int SkullTile(int k) => Tile(Grounds + k);
+
     public static bool IsSkull(ushort id) => id >= Skull0 && id < Skull0 + SkullRocks.Length;
 
     // ---------------- Kacheln und Blöcke ----------------

@@ -7,7 +7,7 @@ Angespitzte Pfähle
 Auf dem Boden milder, sehr feuchter Wälder; flache Rosette mit Kammwedeln, für Garten und Topf
 	On the floor of mild, very damp forests; a low rosette of comb-like fronds for garden and pot
 Beim Baustoffhändler kaufen (16 Stück)
-	Buy it from the building materials trader (16 pieces)
+	Buy it from the building supplies trader (16 pieces)
 Eisentür aus Stäben: Man sieht und hört hindurch, Wärme und Rauch ziehen durch. Rechtsklick öffnet und schließt sie
 	An iron door of bars: you can see and hear through it, heat and smoke pass. Right-click opens and closes it
 Geschwärzte Bretter
@@ -44,7 +44,7 @@ Spinnennetz
 Stocklage
 	Stick layer
 Uralte Bretter
-	Very aged planks
+	Ancient planks
 Verkohlte Bretter
 	Charred planks
 Verkohlte schmale Bretter

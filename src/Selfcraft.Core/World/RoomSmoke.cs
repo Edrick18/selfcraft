@@ -51,12 +51,12 @@ public static class RoomSmoke
 
     /// <summary>
     /// Rauch im Raum nach so vielen Sekunden: <paramref name="rate"/> kommt je Sekunde dazu, <paramref name="flues"/> Schornsteine ziehen, und mehr als der
-    /// Raum fasst (<paramref name="cells"/>), geht nicht hinein.
+    /// Raum fasst (<paramref name="cells"/>), geht nicht hinein. <paramref name="leak"/> zieht je Sekunde durch undichte Fenster ab.
     /// </summary>
-    public static double After(double smoke, double rate, int flues, int cells, double seconds)
+    public static double After(double smoke, double rate, int flues, int cells, double seconds, double leak = 0)
     {
         if (seconds <= 0) return smoke;
-        double rest = (rate - Cracks - flues * FlueRate) * FadeSeconds; // dorthin strebt er
+        double rest = (rate - Cracks - leak - flues * FlueRate) * FadeSeconds; // dorthin strebt er
         return System.Math.Clamp(rest + (smoke - rest) * System.Math.Exp(-seconds / FadeSeconds), 0, cells);
     }
 

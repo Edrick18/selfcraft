@@ -260,15 +260,17 @@ public partial class GameSession
             }
             else
             {
-                if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
+                if (_player.AimingAtIgnitable(out _)) Say(GameAction.Use, "anzünden (halten)"); // mit Fackel oder Feuerbohrer: nicht „setzen“
+                else if (held == ItemIds.Pitch && Clutter.IsBrittle(block)) Say(GameAction.Use, "wiederherstellen");
                 else if (Lanterns.Lined(block, Lanterns.LiningOf(_client.Inventory.SelectedStack)) is not null) Say(GameAction.Use, "auslegen");
                 else if (HouseHint(block, held) is { } house) Say(GameAction.Use, house); // Paket House
                 else if (WoolHint(hit.Block, block, held) is { } wool) Say(GameAction.Use, wool); // Paket Wool
                 else if (StudioHint(hit.Block, block, _client.Inventory.SelectedStack) is { } studio) { if (studio.Length > 0) Say(GameAction.Use, studio); } // Kamera und Druck
                 else if (!def.Interactable && StudioHeldHint(_client.Inventory.SelectedStack, hit.NormalY == 0) is { } sheet) Say(GameAction.Use, sheet);
                 else if (Furniture.SeatOf(block) is not null) Say(GameAction.Use, "hinsetzen");
+                else if (Core.Content.Animals.PastureRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) is { } pasture) Say(GameAction.Use, pasture); // Weidezaun
                 else if (Doors.IsDoor(block) || Gates.Is(block) || BigGates.Is(block)) Say(GameAction.Use, "auf und zu");
-                else if (Core.Content.HomeIds.IsCurtain(block) || Core.Content.HomeIds.IsShutter(block)) Say(GameAction.Use, "auf und zu"); // Paket Homeware
+                else if (Core.Content.HomeIds.IsCurtain(block) || Core.Content.HomeIds.IsShutter(block) || Core.Content.EpochWindows.Opens(block)) Say(GameAction.Use, "auf und zu"); // Paket Homeware, Fenster
                 else if (Core.Content.HomeIds.IsFlowerBox(block)) Say(GameAction.Use, held == 0 ? "Pflanze herausnehmen" : "einpflanzen");
                 else if ((Core.Content.GardenRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) ?? Core.Content.GardenRules.Hint(block, held)) is { } garden) Say(GameAction.Use, garden); // Paket Garden
                 else if (Core.Content.LeisureRules.Job(block, held, KeyMap.Held(GameAction.Sneak)) is { } fun) Say(GameAction.Use, fun); // Paket Leisure

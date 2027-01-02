@@ -239,7 +239,7 @@ public static class BodyIcons
         {
             if (pane[at] <= 0) continue;
             // Echtes Glas sähe man auf dem dunklen Fach nicht: hier mit Farbe und einem schrägen Glanz
-            var (r, g, b, _) = TextureAtlas.GlassInIcon(Content.DecoPack.IsGlazeGlassTile(paneTile[at]) ? paneTile[at] : -1, at % n / Samples / 2, at / n / Samples / 2);
+            var (r, g, b, _) = TextureAtlas.GlassInIcon(Content.DecoPack.IsGlazeGlassTile(paneTile[at]) || Content.HandcraftPack.IsGlassTile(paneTile[at]) ? paneTile[at] : -1, at % n / Samples / 2, at / n / Samples / 2);
             float share = color[at * 4 + 3] > 0 ? 0.35f : 0.75f;
             color[at * 4] = color[at * 4] * (1 - share) + r * share * pane[at];
             color[at * 4 + 1] = color[at * 4 + 1] * (1 - share) + g * share * pane[at];

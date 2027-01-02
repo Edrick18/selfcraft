@@ -293,7 +293,8 @@ public sealed partial class TerrainGenerator
     private Ground FarGroundAt(int x, int z, int level)
     {
         if (level < FarNoPonds) return GroundAt(x, z);
-        double height = DryHeight(x, z, out int water);
+        double height = DryNatural(x, z, out int water, banks: false); // Absätze und Merkmale am Hang sind hier kleiner als eine Zelle
+        if (SinkholeAt(x, z) is { } hole) height = Sunk(x, z, hole, height, ref water);
         if (level < FarNoLakes) Lakes(x, z, ref height, ref water, ponds: false);
         return MakeGround(height, water);
     }
@@ -373,7 +374,7 @@ public sealed partial class TerrainGenerator
     /// </summary>
     private (ushort Top, ushort Flank, int Deep) FarSurface(int x, int z, in Ground g, int drop, int cell = 1)
     {
-        var (kind, top, under, deep) = SurfaceOf(x, z, g, drop, firn: false);
+        var (kind, top, under, deep) = SurfaceOf(x, z, g, drop, firn: false, marks: cell < 16); // Rutsch und Geröllfeld sind kaum breiter als so eine Zelle, und sie zu suchen ist teuer
         if (g.Flooded && top == BlockIds.Gravel && Muddy(x, z, g.Height, g.Water)) top = under = MoreEarth.MuddyGravel;
         (top, under) = (LocalGround(top, x, z), LocalGround(under, x, z));
         if (IsRedClay(x, z, g, kind, top)) return (BlockIds.RedClay, BlockIds.RedClay, deep);
@@ -473,6 +474,16 @@ public sealed partial class TerrainGenerator
             if (g.Height > lowest) Show(x, z, g, g.Height - DropAt(x, z, g.Height), true, wall, own);
         }
 
+        ushort[]? free = null; // was jede Säule der Zelle von lowest + 1 bis top frei zeigt, 0 = nichts; erst gelesen, wenn eine dünne Schicht danach fragt
+
+        // Ein Band von einem Block wäre in Zellen von vier zu dünn; steht dasselbe in der Zelle auch einen Block tiefer oder höher frei, ist es zwei hoch
+        for (int y = System.Math.Min(top, was); cell == 4 && y > lowest + 1; y--)
+        {
+            if (wall[y - 1] == wall[y] || y < top && wall[y + 1] == wall[y]) continue;
+            if (Shown(y - 1, y - 1, wall[y]) > 0) wall[y - 1] = wall[y];
+            else if (y + 3 <= top && wall[y + 1] == wall[y + 2] && wall[y + 1] == wall[y + 3] && Shown(y + 1, y + 1, wall[y]) > 0) wall[y + 1] = wall[y];
+        }
+
         Span<FarLayer> up = stackalloc FarLayer[top - lowest]; // von unten nach oben
         int n = 0, thinnest = cell / 2; // dünnere Schichten gehen in der darüber auf, in der feinsten Stufe zählt jede
         for (int y = lowest + 1; y <= top; y++)
@@ -486,11 +497,36 @@ public sealed partial class TerrainGenerator
         {
             var layer = up[k];
             bool thin = upper - layer.Low + 1 < thinnest;
+            if (thin && m > 0 && k > 0 && down[m - 1].Block != layer.Block && Shown(layer.Low, upper, up[k - 1].Block) > Shown(layer.Low, upper, down[m - 1].Block)) { upper = layer.Low - 1; continue; }
             upper = layer.Low - 1;
             if (m > 0 && (thin || down[m - 1].Block == layer.Block)) down[m - 1] = down[m - 1] with { Low = layer.Low };
             else if (!thin || k == 0) down[m++] = layer; // eine dünne ganz oben geht in der nächsten auf
         }
         tile.SetLayers(i, down[..m]);
+
+        // Wie oft dieser Block zwischen den beiden Höhen in der Zelle frei steht: Eine zu dünne Schicht geht in der auf, die es dort öfter tut, im Zweifel in der darüber
+        int Shown(int low, int high, ushort block)
+        {
+            int tall = top - lowest, count = 0;
+            if (free is null)
+            {
+                free = new ushort[cell * cell * tall];
+                Span<ushort> here = stackalloc ushort[top + 1];
+                for (int c = 0; c < cell * cell; c++)
+                {
+                    var (cx, cz) = (minX + c % cell, minZ + c / cell);
+                    var ground = GroundAt(cx, cz);
+                    int from = System.Math.Max(lowest, ground.Height - DropAt(cx, cz, ground.Height)), to = System.Math.Min(top, (int)ground.Height);
+                    if (from >= to) continue;
+                    Expose(cx, cz, ground, from, to, here, rocksAt);
+                    here[(from + 1)..(to + 1)].CopyTo(free.AsSpan(c * tall + from - lowest));
+                }
+            }
+            for (int c = 0; c < cell * cell; c++)
+            for (int y = low; y <= high; y++)
+                if (free[c * tall + y - lowest - 1] == block) count++;
+            return count;
+        }
 
         void Show(int x, int z, in Ground g, int beside, bool mine, Span<ushort> wall, Span<bool> own)
         {

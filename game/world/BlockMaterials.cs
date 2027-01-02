@@ -48,6 +48,9 @@ public static partial class BlockMaterials
         uniform float season_strength = 0.0;
         // Anteil des Himmelslichts, der als gerichtete Sonne kommt (0 nachts, ohne Sonnenlicht)
         uniform float sun_share = 0.0;
+        // So viel mehr Himmelslicht haben Zimmer und Höhlen als Stellen im Freien: Der kräftigere Gegensatz von 0.44 und das schwere Wetter gelten draußen, im Haus
+        // soll es so hell sein wie bis 0.43 (SkyController.Indoors)
+        uniform float indoor_gain = 1.0;
         varying vec3 world_normal;
         varying vec3 world_pos;
         // FAR (BlockMaterials.Far.cs): Fernland ruht und trägt weder Fackellicht noch Pflanzen, seine vielen Ecken geben darum nur Lage und Richtung weiter
@@ -55,7 +58,7 @@ public static partial class BlockMaterials
         #define rest_pos world_pos
         #define plant_v 0.0
         #define weed_v 0.0
-        #define block_tone vec3(1.0, 0.0, 0.0)
+        #define block_tone vec4(1.0, 0.0, 0.0, 0.0)
         #else
         varying vec3 rest_pos; // Stelle ohne Wind, für Werte je Block
         #endif
@@ -105,7 +108,8 @@ public static partial class BlockMaterials
         // Ton des Blocklichts: x dieses Flackern, y Anteil kühlen Lichts (flackert nicht); z die Kachel, die über der eigentlichen liegt (Erz auf Gestein,
         // 0 keine); in einem Fach, um keine Übergabe mehr zu brauchen
         #ifndef FAR
-        varying vec3 block_tone;
+        // w Färbung des Himmelslichts durch Fenster: −1 grünlich (Butzen) bis 1 gelblich (Leinen, Pergament, Horn)
+        varying vec4 block_tone;
         // Grafik-Plan, Teil 20: 1 bei Laub (Färbungskennung mit Laub-Stelle), für Farbe und Durchleuchten
         varying float leaf_v;
         varying float plant_v; // Teil 24: Pflanzen (Windanteil ohne Laub), zur Spitze 1
@@ -130,7 +134,9 @@ public static partial class BlockMaterials
             block_tone.y = CUSTOM0.x;
             block_tone.z = floor(CUSTOM0.z * 255.0 + 0.5) + floor(CUSTOM0.w * 255.0 + 0.5) * 256.0;
             block_tone.x = 1.0 + 0.05 * sin(TIME * 7.3 + phase) + 0.035 * sin(TIME * 12.7 + phase * 1.7) + 0.02 * sin(TIME * 21.1 + phase * 2.3);
-            block_tone.x = mix(block_tone.x, 1.0, CUSTOM0.y); // Lampen am Strom brennen ruhig
+            float second = floor(CUSTOM0.y * 255.0 + 0.5), stain = floor(second / 16.0);
+            block_tone.w = stain < 7.5 ? stain / 7.0 : (7.0 - stain) / 7.0;
+            block_tone.x = mix(block_tone.x, 1.0, (second - stain * 16.0) / 15.0); // Lampen am Strom brennen ruhig
             world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
             world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
             rest_pos = world_pos;
@@ -258,7 +264,7 @@ public static partial class BlockMaterials
         vec3 shade_sky(float g) {
             vec3 through = leaf_light * smoothstep(0.55, 0.8, g) * (1.0 - smoothstep(0.93, 1.0, g));
             if (underwater > 0.5) through += vec3(0.3, 0.4, 0.38); // Wasser streut die Sonne auch dorthin, wo sie nicht selbst hinkommt
-            return sky_color * sky_light(g) * (1.0 - sun_share + sun_share * through);
+            return sky_color * sky_light(g) * mix(indoor_gain, 1.0, smoothstep(0.8, 0.97, g)) * (1.0 - sun_share + sun_share * through);
         }
         // Wasser schluckt das Himmelslicht nach wenigen Blöcken ganz, tiefe Riffe stünden als schwarze Klötze vor hellem Wasser und Fische als dunkle
         // Schatten davor. Darunter leuchtet die Trübung selbst Wände, Unterseiten, Grund und Tiere schwach an, halb entfärbt, damit Korallen bunt
@@ -609,7 +615,7 @@ public static partial class BlockMaterials
             if (block_tone.z > GROWTH_FROM - 0.5) albedo = growth_on(albedo, (block_tone.z - GROWTH_FROM) / GROWTH_STEPS, UV2.y, coarse, normalize(world_pos - CAMERA_POSITION_WORLD), grown);
             albedo = wet_on(albedo, col.g);
             // Umgebung: Himmel ohne den Sonnenanteil, Fackel; beides mit Seiten- und Eckenschatten wie bisher
-            vec3 sky = shade_sky(col.g);
+            vec3 sky = shade_sky(col.g) * (block_tone.w < 0.0 ? mix(vec3(1.0), vec3(0.88, 1.06, 0.86), -block_tone.w) : mix(vec3(1.0), vec3(1.14, 0.93, 0.6), block_tone.w));
             EMISSION = albedo * col.r * max(sky, block_light(col.b));
             // Blätter im Wasser sind dünn: Das Licht von oben geht hindurch. Schräg nach oben und gegen die Sonne gesehen leuchten sie olivgelb,
             // auf der Schattenseite bleibt so viel, dass man Adern und Ränder erkennt
@@ -1165,6 +1171,8 @@ public static partial class BlockMaterials
     }
 
     /// <summary>Anteil des Himmelslichts, der als gerichtete Sonne kommt (Grafik-Plan, Teil 1); 0 ohne Sonne.</summary>
+    public static void SetIndoorGain(float gain) => SetAll("indoor_gain", gain);
+
     public static void SetSunShare(float share)
     {
         SetAll("sun_share", share, Sunlit);
@@ -1284,8 +1292,11 @@ public static partial class BlockMaterials
         for (int s = 0; s < stacks.Length; s++)
         {
             var (first, layers) = TileStacks.Range(s, BlockRegistry.TileCount);
+            // Gerechnet wird nebeneinander (jede Kachel für sich, das Ergebnis ist dasselbe), die Bilder von Godot entstehen hier im Hauptfaden
+            var drawn = new byte[layers][];
+            System.Threading.Tasks.Parallel.For(0, layers, i => drawn[i] = TextureAtlas.BuildTileRgba(first + i));
             var images = new Array<Image>();
-            for (int t = first; t < first + layers; t++) images.Add(TileImage(t, mipmaps: true));
+            for (int i = 0; i < layers; i++) images.Add(TileImage(first + i, mipmaps: true, drawn[i]));
             stacks[s] = new Texture2DArray();
             var err = stacks[s].CreateFromImages(images);
             if (err != Error.Ok) GD.PushError($"Block-Texturen, Stapel {s} konnte nicht erzeugt werden: {err}");
@@ -1293,9 +1304,9 @@ public static partial class BlockMaterials
         return stacks;
     }
 
-    private static Image TileImage(int tile, bool mipmaps)
+    private static Image TileImage(int tile, bool mipmaps, byte[]? drawn = null)
     {
-        var rgba = TextureAtlas.BuildTileRgba(tile);
+        var rgba = drawn ?? TextureAtlas.BuildTileRgba(tile);
         bool covers = true;
         for (int i = 3; i < rgba.Length; i += 4) covers &= rgba[i] > 127;
         Covering[tile] = covers;

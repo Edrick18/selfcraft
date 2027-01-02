@@ -249,7 +249,7 @@ Woher der Ton kommt
 Blauer Ton liegt am Ufer und unter dem Meeresspiegel, roter Ton in Flecken unter der Grasnarbe (nicht in Wüste und Kälte). Ein Block gibt 4 bis 5 Klumpen, beide formt man gleich.
 	Blue clay lies along the shore and below sea level, red clay in patches under the turf (not in deserts or cold regions). One block gives 4 to 5 lumps, and both are shaped the same way.
 Feuerton braucht man für Feuerziegel und den Backofen. Er entsteht aus Tonklumpen und Feuersteinmehl; fertig liegt er als Feuertonerde in hellen Nestern in Sand und Kies aus Bauxit. Auch Geschirr und Gussformen lassen sich daraus formen.
-	Fire clay is needed for fire bricks and the oven. It is made from clay lumps and flint powder; ready to use, it lies as fire clay soil in pale pockets in bauxite sand and gravel. Tableware and casting molds can be shaped from it too.
+	Fire clay is needed for firebricks and the oven. It is made from clay lumps and ground flint; ready to use, it lies as fire clay soil in pale pockets in bauxite sand and gravel. Tableware and casting molds can be shaped from it too.
 Der Ton entscheidet über die Farbe der gebrannten Ware, im Bienenkorbofen auch die Klappen (siehe Bienenkorbofen).
 	The clay decides the color of the fired ware, and in the beehive kiln the hatches do too (see beehive kiln).
 Bogenholz schnitzt du auf dieselbe Weise, aber mit einem Messer in der Hand (siehe Bogenbau).
@@ -297,8 +297,8 @@ An Truhen, Türen und Stationen baust du mit gehaltener Umschalt-Taste; sonst ö
 	To build against chests, doors and stations, hold Shift; otherwise the click opens them.
 Zäune und Zauntore
 	Fences and fence gates
-Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter.
-	A fence holds back animals and people: nobody jumps over it, not even you. If you land on it from above, you slide off.
+Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter. Drahtzäune und Weidezäune haben eigene Regeln.
+	A fence holds back animals and people: nobody jumps over it, not even you. If you land on it from above, you slide off. Wire fences and electric fences have their own rules.
 Alle Zäune und Zauntore verbinden sich untereinander, mit Türen und mit Wänden.
 	All fences and fence gates connect to each other, to doors and to walls.
 Den Flechtzaun flichtst du aus Stöcken. Für den groben Zaun genügen Stämme und ein Beil, für den Bretterzaun brauchst du eine Säge, für den Eisenzaun einen Amboss.
@@ -329,7 +329,7 @@ Branntkalk in das Feld „Zutat“ eines Fasses mit Wasser: 1 je Liter gibt 1 Li
 Dann Sand hinein: 1 Sand je Liter Löschkalk gibt 4 Mörtel.
 	Then add sand: 1 sand per liter of slaked lime gives 4 mortar.
 Ziegel und Feuerziegel legst du im Raster: vier Klumpen Ton oder Feuerton im Quadrat geben einen rohen Ziegel; gebrannt werden sie in der Brenngrube.
-	Bricks and fire bricks are laid out in the crafting grid: four lumps of clay or fire clay in a square make one raw brick; they are fired in the pit kiln.
+	Bricks and firebricks are laid out in the crafting grid: four lumps of clay or fire clay in a square make one raw brick; they are fired in the pit kiln.
 Schlackenstein gießt du aus der Schlacke des Hochofens; er mauert sich wie Ziegel und lässt sich meißeln.
 	Slag brick is cast from the slag of the blast furnace; it is laid like brick and can be chiseled.
 Eine Tür braucht zwei freie Blöcke übereinander und festen Boden. Rechtsklick öffnet und schließt sie.
@@ -340,7 +340,7 @@ Die einfache Tür fällt bei jedem Öffnen oder Schließen mit {0} % aus den Ang
 Ein Hebel öffnet und schließt alle Türen und Tore direkt um sich herum.
 	A lever opens and closes all doors and gates directly around it.
 Holztür, Falltür (beide auch mit Fenster), Holzleiter, Kiste, Schrank, Regale, Geweihhalterung und Galionsfigur gibt es in jedem Holz: Bretter oder Stämme einer Sorte geben diese Sorte, gemischte geben Eiche.
-	Wooden doors, trapdoors (both also with a window), wooden ladders, crates, cupboards, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
+	Wooden doors, trapdoors (both also with a window), wooden ladders, crates, cabinets, shelves, antler mounts and figureheads exist in every wood: planks or logs of one kind give that kind, mixed ones give oak.
 Mit Strom öffnet ein Türantrieb sie von allein (siehe Elektrische Lampen und Geräte).
 	With power, a door drive opens them by itself (see Electric lamps and devices).
 Große Holztore
@@ -401,7 +401,7 @@ Schritt 1: Einweichen
 	Step 1: Soaking
 # {0} NameOf(ItemIds.Lime), {1} Barrels.BucketLiters
 Kalkwasser: Leg {0} in das Feld „Zutat“ eines Fasses mit Wasser, 1 je Liter. Oder mische Löschkalk mit gleich viel Wasser: Gieß einen Eimer Löschkalk in ein Fass mit höchstens {1} Litern Wasser, oder umgekehrt. Es muss für alles im Fass reichen. Für ein volles Fass mischst du ein paarmal und gießt um.
-	Limewater: put {0} into the “Ingredient” slot of a barrel with water, 1 per litre. Or mix slaked lime with an equal amount of water: pour a bucket of slaked lime into a barrel with at most {1} litres of water, or the other way round. It must be enough for everything in the barrel. For a full barrel mix a few times and pour over.
+	Limewater: put {0} into the “Ingredient” slot of a barrel with water, 1 per liter. Or mix slaked lime with an equal amount of water: pour a bucket of slaked lime into a barrel with at most {1} liters of water, or the other way round. It must be enough for everything in the barrel. For a full barrel mix a few times and pour over.
 # {0} Tanning.LitersPerHide
 Leg Rohfell hinein, {0} Liter je Stück. Der Kalk löst die Haare.
 	Put in raw hide, {0} liters for each. The lime loosens the hair.

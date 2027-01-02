@@ -12,20 +12,20 @@ Ton, wenn es länger halten soll: Kopf und {0} ins Raster legen. Die Schicht gil
 	Clay, if it should last longer: put head and {0} into the grid. The layer counts for the next quenching.
 # {0} from
 Erhitzen: in der Esse ins Feld „Erhitzen“, bis es orange glüht, also ab {0} °C. Der Name des Stücks nennt Temperatur und Farbe.
-	Heating: in the forge, slot "Heat", until it glows orange, that is from {0} °C. The name of the piece shows temperature and colour.
+	Heating: in the forge, slot “Heat”, until it glows orange, that is from {0} °C. The name of the piece shows temperature and color.
 # {0} N(BlockIds.Barrel)
 Abschrecken: mit der Zange in der anderen Hand Rechtsklick auf Wasser oder auf ein {0} mit Wasser.
-	Quenching: with the tongs in your other hand, right click water or a {0} with water.
+	Quenching: with the tongs in your other hand, right-click water or a {0} with water.
 # {0} Hardening.TemperFrom:0, {1} Hardening.TemperTo:0
 Anlassen, wenn es nicht zerspringen soll: das Stück sanft auf {0} bis {1} °C erwärmen und dann an der Luft auskühlen lassen. Am einfachsten liegt es über einem Holzfeuer: Umschalt und Rechtsklick auf die Feuerstelle. Herd und Backofen gehen auch. Wird es heißer, war es umsonst.
-	Tempering, if it should not shatter: warm the piece gently to {0} to {1} °C and then let it cool in the air. The easiest way is over a wood fire: shift and right click the campfire. Stove and oven work too. If it gets hotter, it was for nothing.
+	Tempering, if it should not shatter: warm the piece gently to {0} to {1} °C and then let it cool in the air. The easiest way is over a wood fire: Shift and right-click the campfire. Stove and oven work too. If it gets hotter, it was for nothing.
 Abschrecken
 	Quenching
 Bruchgefahr beim nächsten
 	Shatter risk next time
 # {0} Hardening.TemperKeeps * 100:0, {1} Hardening.TemperCost * 100:0
 Die Werte gelten je Art: ohne Ton für Schaden und Tempo, mit Feuerton für die Haltbarkeit. Jedes Anlassen lässt von der Bruchgefahr {0} % übrig und nimmt {1} % der gewonnenen Schärfe, die Haltbarkeit bleibt. Man kann höchstens so oft anlassen, wie abgeschreckt wurde.
-	The values are per kind: without clay for damage and speed, with fire clay for durability. Each tempering leaves {0} % of the shatter risk and takes {1} % of the gained sharpness, durability stays. You can temper at most as often as you have quenched.
+	The values are per kind: without clay for damage and speed, with fire clay for durability. Each tempering leaves {0}% of the shatter risk and takes {1}% of the gained sharpness, durability stays. You can temper at most as often as you have quenched.
 Beispiel
 	Example
 ungehärtet
@@ -43,4 +43,4 @@ Zerspringt es, sind Stück und Metall verloren. Wer das nicht will, härtet nur 
 Wie weit es abgenutzt ist, bleibt beim Härten im Verhältnis gleich.
 	How worn it is stays proportionally the same when hardening.
 Nicht härten lassen sich Kupfer und Bronze, Bleche, Kettenringe, Pfeilspitzen und Rüstung.
-	Copper and bronze, plates, chain rings, arrowheads and armour cannot be hardened.
+	Copper and bronze, plates, chain rings, arrowheads and armor cannot be hardened.

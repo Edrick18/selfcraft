@@ -83,6 +83,7 @@ public sealed partial class TerrainGenerator
                 if (r < mainland && !StartsOnMainland(sx, sz)) continue; // zuerst: auf offener See ist sonst jede Stelle umsonst gerechnet
                 var g = GroundAt(sx, sz);
                 if (g.Height < Sea + 3 || g.Flooded || HasTree(sx, sz, g.Height) || IsCaveMouth(sx, sz) || MayCarryCactus(sx, sz, g.Height) || SpringWithin(sx, sz, StartClear + 8)) continue;
+                if (!EvenAround(sx, sz, g.Height)) continue;
                 if (NeedlesAt(sx, sz) || OverhangNear(sx, sz, StartClear) || SinkholeNear(sx, sz, StartClear)) continue; // nicht zwischen Felsnadeln, nicht unter einem Überhang, nicht am Rand eines Trichters
                 var pos = new BlockPos(sx, g.Height + 1, sz);
                 if (bestValue < 0) (best, bestValue) = (pos, 0); // zur Not die erste Säule an Land
@@ -101,6 +102,17 @@ public sealed partial class TerrainGenerator
             if (value > bestValue) (best, bestValue) = (pos, value);
         }
         return best;
+    }
+
+    /// <summary>Ebener Boden für die ersten Handgriffe: So weit ringsum liegt er auf gleicher Höhe oder einen Block daneben.</summary>
+    public const int StartEven = 3;
+
+    private bool EvenAround(int x, int z, int h)
+    {
+        for (int dz = -StartEven; dz <= StartEven; dz++)
+        for (int dx = -StartEven; dx <= StartEven; dx++)
+            if (System.Math.Abs(SurfaceHeight(x + dx, z + dz) - h) > 1) return false;
+        return true;
     }
 
     /// <summary>Wie gut die Gegend für den Anfang ist (0–3): Bäume, begehbares Land, Gras.</summary>

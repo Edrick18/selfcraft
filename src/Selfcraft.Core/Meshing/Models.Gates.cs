@@ -12,7 +12,7 @@ namespace Selfcraft.Core.Meshing;
 public static partial class Models
 {
     /// <summary>Stoffe; ab <see cref="Split"/> die der Zäune (<see cref="FenceBox"/>), ab <see cref="Weave"/> ohne Maserung.</summary>
-    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber, Pane, Split, Bark, Cane, GreenCane, Cord, Weave, DryStone, Rock, Pale }
+    private enum GateStuff : byte { Board, Beam, Rail, Log, Iron, Plate, Slat, Case, Track, Rubber, Pane, Split, Bark, Cane, GreenCane, Cord, Weave, DryStone, Rock, Pale, Art }
 
     /// <summary>
     /// Ein Quader vor dem Drehen; schräge Teile liegen um (Ox, Oy, Oz) gedreht (<paramref name="RotY"/> nur an stehenden runden Hölzern).
@@ -47,6 +47,7 @@ public static partial class Models
     private static ModelBox Finish(GatePart p)
     {
         var box = new ModelBox(p.X0, p.Y0, p.Z0, p.X1, p.Y1, p.Z1, 0, RotX: p.RotX, RotY: p.RotY, RotZ: p.RotZ, Ox: p.Ox, Oy: p.Oy, Oz: p.Oz);
+        if (p.Stuff == GateStuff.Art) return PastureBox(p, box); // Draht- und Weidezaun (Content/Animals/Pasture)
         if (p.Stuff >= GateStuff.Split) return FenceBox(p, box);
         (int across, int up, int end) = p.Stuff switch
         {

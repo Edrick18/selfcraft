@@ -225,7 +225,7 @@ public static partial class TextureAtlas
 
         // Die unterste Schuppe, die den Punkt deckt, liegt obenauf
         double cx = 0, cy = 0, far = 0;
-        for (int row = 2; row >= -1; row--)
+        for (int row = SpanY / radius; row >= -1; row--)
         {
             double ry = row * radius, shift = (row & 1) * radius, rx = System.Math.Round((x - shift) / (2 * radius)) * 2 * radius + shift;
             double d = System.Math.Sqrt((x - rx) * (x - rx) + (y - ry) * (y - ry));
@@ -257,8 +257,8 @@ public static partial class TextureAtlas
         // Mitte des Steins auf der Kachel: Steine nahe am Rand sind in allen Abwandlungen gleich
         double mt = (piece + 0.5) * step - System.Math.PI - (band & 1) * step / 2;
         int sx = Wrap((int)System.Math.Floor(cx + System.Math.Cos(mt) * mid), TileSize), sy = Wrap((int)System.Math.Floor(cy + System.Math.Sin(mt) * mid), TileSize);
-        int own = sx < 4 || sx > TileSize - 5 || sy < 4 || sy > TileSize - 5 ? 0 : look;
-        int id = Wrap((int)System.Math.Round(cx / 16), 2) * 512 + Wrap((int)System.Math.Round(cy / 16), 2) * 256 + band * 64 + Wrap(piece, 64);
+        int own = _moreX > 0 ? 0 : sx < 4 || sx > TileSize - 5 || sy < 4 || sy > TileSize - 5 ? 0 : look;
+        int id = FanAt((int)System.Math.Round(cx / 16), (int)System.Math.Round(cy / 16)) * 256 + band * 64 + Wrap(piece, 64);
         int at = (int)(Hashing.Unit(seed, id, own, 3) * 1024);
         var (r, g, b) = quarry.At(px + at % 32, py + at / 32);
         double light = (Hashing.Unit(seed, id, own, 4) - 0.5) * 34 + grit * 7 + Fbm(seed + 11, x, y, 8) * 8 + (band == 1 ? -9 : band == 2 ? 8 : 0);
@@ -272,7 +272,10 @@ public static partial class TextureAtlas
 
     /// <summary>Gemischtes Pflaster: je Stein eines der sechs Gesteine aus Vintage Storys Mischung.</summary>
     private static int MixedRock(int seed, int cx, int cy, int band, int piece) =>
-        new[] { 1, 8, 11, 10, 15, StoneWalls.Bauxite }[(int)(Hashing.Unit(seed, Wrap(cx, 2) * 8 + Wrap(cy, 2) * 4 + band, Wrap(piece, 64), 12) * 6)];
+        new[] { 1, 8, 11, 10, 15, StoneWalls.Bauxite }[(int)(Hashing.Unit(seed, FanAt(cx, cy) * 4 + band, Wrap(piece, 64), 12) * 6)];
+
+    /// <summary>Nummer eines Fächers nach seiner Mitte in Schritten von 16 Bildpunkten, über die ganze Fläche gezählt.</summary>
+    private static int FanAt(int cx, int cy) => Wrap(cx, SpanX / 16) * (SpanY / 16) + Wrap(cy, SpanY / 16);
 
     // ---------------- Rautenfliesen ----------------
 
@@ -328,6 +331,7 @@ public static partial class TextureAtlas
         double grime = System.Math.Max(0, Fbm(25900, x, y, 16)) * 0.22 + System.Math.Max(0, Fbm(25901 + look, x, y, 4)) * 0.05;
         (r, g, b) = (r * (1 - grime), g * (1 - grime), b * (1 - grime * 1.05));
 
+        if (_moreX > 0) return WideCracks(rock, px, py, r, g, b);
         // Risse (je Bild der obere, der untere oder beide) und abgeplatzte Stücke; alles bleibt vom Rand weg, damit benachbarte Blöcke zusammenpassen
         double Crack(double u, double v) => System.Math.Min(look == 1 ? 99 : CrackAway(seed, 0, u, v), look == 0 ? 99 : CrackAway(seed, 1, u, v));
         if (Crack(x, y) < 0.55) return Rgb(r * 0.45, g * 0.43, b * 0.42);
@@ -374,15 +378,15 @@ public static partial class TextureAtlas
     private static Texel AgedTexel(int rock, int look, int px, int py)
     {
         var c = Drawn(VariantTile(Masonry.AshlarTile(rock), look), px, py);
-        int seed = 26000 + look * 17;
+        int seed = 26000 + look * 17 + (_moreX > 0 ? rock * 131 : 0);
         double x = px + 0.5, y = py + 0.5;
         var (r, g, b) = Weathered(c.R, c.G, c.B, 0.3, 0.93);
 
         // Wasserflecken: große, weiche Schatten, die über die Blockgrenze weiterlaufen
-        double wet = Fbm(26900, x, y, 16) + Fbm(26901, x, y, 4) * 0.3;
-        if (wet > 0.12)
+        double wet = Fbm(26900, x, y, 16) + Fbm(26901, x, y, 4) * 0.3, dry = _moreX > 0 ? 0.24 : 0.12; // im großen Bild so wenig Flecken, dass es im Mittel so hell ist wie die Kachel
+        if (wet > dry)
         {
-            double t = System.Math.Min(1, (wet - 0.12) * 3);
+            double t = System.Math.Min(1, (wet - dry) * 3);
             (r, g, b) = (r * (1 - 0.3 * t), g * (1 - 0.25 * t), b * (1 - 0.3 * t));
         }
         // Läufer unter den Lagerfugen
@@ -391,12 +395,13 @@ public static partial class TextureAtlas
             (r, g, b) = (r * 0.82, g * 0.82, b * 0.8);
         // Flechten in Polstern: blass ockergrün oder dunkles Moos, mit ausgefranstem Rand
         var spot = Cells(seed + 3, x, y, 8);
-        double pick = Hashing.Unit(seed, spot.Id, 0, 62);
+        double pick = Hashing.Unit(seed, spot.Id, 0, 62) * (_moreX > 0 ? LichenThin(seed, spot.Cx, spot.Cy) : 1);
         double size = 1.6 + Hashing.Unit(seed, spot.Id, 0, 63) * 2.4, edge = spot.D1 + Value(seed + 4, x, y, 2) * 1.3;
-        bool inside = System.Math.Min(spot.Cx, TileSize - spot.Cx) > 3 && System.Math.Min(spot.Cy, TileSize - spot.Cy) > 3; // vom Rand weg
+        double below = spot.Cy - System.Math.Floor(spot.Cy / TileSize) * TileSize; // im großen Bild wechseln nur die Blockreihen, seitlich geht es weiter
+        bool inside = (_moreX > 0 || System.Math.Min(spot.Cx, TileSize - spot.Cx) > 3) && System.Math.Min(below, TileSize - below) > 3; // vom Rand weg
         if (pick < 0.42 && edge < size && inside)
         {
-            var moss = pick < 0.17 ? (R: 92.0, G: 106.0, B: 62.0) : pick < 0.3 ? (R: 164.0, G: 160.0, B: 118.0) : (R: 130.0, G: 128.0, B: 94.0);
+            var moss = pick < (_moreX > 0 ? 0.11 : 0.17) ? (R: 92.0, G: 106.0, B: 62.0) : pick < 0.3 ? (R: 164.0, G: 160.0, B: 118.0) : (R: 130.0, G: 128.0, B: 94.0);
             double mix = edge < size - 1 ? 0.88 : 0.55, grain = (Hashing.Unit(seed, px, py, 64) - 0.5) * 26;
             (r, g, b) = (r + (moss.R + grain - r) * mix, g + (moss.G + grain - g) * mix, b + (moss.B + grain * 0.7 - b) * mix);
         }

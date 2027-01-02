@@ -509,6 +509,7 @@ public partial class GameSession : Node3D
         _roomSmoke.Step(delta, _client.Stats?.Smoke ?? 0, _player.WorldPosition + new Vec3d(0, Selfcraft.Core.Physics.PlayerBody.EyeHeight, 0));
         _sky.ForestCover = ForestCover(delta);
         _sky.OpenAir = _openAir;
+        _sky.Roofed = _roofed;
         _weather.Underwater = _sky.Underwater;
         _weather.Daylight = _sky.Daylight;
         if (GetViewport().GetCamera3D() is { } weatherCam) _weather.Step(delta, weatherCam.GlobalPosition);
@@ -559,7 +560,7 @@ public partial class GameSession : Node3D
         }
         _hud.SetBreakProgress(Math.Max(Math.Max(Math.Max(_player.BreakProgress, _player.EatProgress), Math.Max(_player.ButcherProgress, _player.TendProgress)), Math.Max(Math.Max(_player.PanProgress, _player.IgniteProgress), Math.Max(_player.DrawProgress, _player.WoolProgress))));
 
-        UpdateLookAt();
+        StepLookAt(delta);
         StepExtras(); // GameSession.Extras.cs
         StepTogether(delta); // GameSession.Together.cs
         StepTouch(delta); // GameSession.Touch.cs
@@ -1042,7 +1043,24 @@ public partial class GameSession : Node3D
 
     /// <summary>Oben in der Mitte: angeschauter Block (in Reichweite) mit Name und Zustand, und was fehlt, um ihn abzubauen.</summary>
 
-    private void UpdateLookAt()
+    private void StepLookAt(double delta)
+    {
+        _lookAge += delta;
+        var block = _player.Target?.Block;
+        var now = (block, block is { } at ? _client.World.GetBlock(at) : (ushort)0, _player.TargetCreature, _client.Inventory.SelectedStack, _client.OffHand, _loaded && !_hud.DeathVisible && GameSettings.LookInfoShown);
+        if (_lookAge < LookEvery && now == _lookSeen) return;
+        _lookSeen = now;
+        UpdateLookAt(_lookAge);
+        _lookAge = 0;
+    }
+
+    /// <summary>So oft wird die Tafel neu zusammengestellt, solange man dasselbe ansieht (Sekunden); bei neuem Ziel oder anderem Ding in der Hand sofort. Je Bild kostete es bis zu 2 ms.</summary>
+    private const double LookEvery = 0.1;
+
+    private double _lookAge;
+    private (Selfcraft.Core.Math.BlockPos?, ushort, int?, Selfcraft.Core.Items.ItemStack, Selfcraft.Core.Items.ItemStack, bool) _lookSeen;
+
+    private void UpdateLookAt(double since)
     {
         BlockPos? field = null;
         try
@@ -1177,8 +1195,8 @@ public partial class GameSession : Node3D
         }
         finally
         {
-            _client.WatchSoil(field, GetProcessDeltaTime());
-            WatchShrooms();
+            _client.WatchSoil(field, since);
+            WatchShrooms(since);
             // Beim gepflanzten Beerenstrauch kommt der Boden unter ihm mit
             if (field is { } f && _client.Soil is { } soil && (soil.Pos == f || _client.Bush is { Planted: true } bush && bush.Pos == f && soil.Pos == f.Offset(0, -1, 0)))
                 _hud.SetLookNutrients(new Selfcraft.Core.Items.SoilNutrients(soil.N, soil.P, soil.K), soil.Natural, soil.Pos == f ? soil.Moisture : null); // ein Strauch braucht kein Wasser
@@ -1190,11 +1208,12 @@ public partial class GameSession : Node3D
 
     /// <summary>Gras und Laub färben sich übers Jahr: Herbst gelb-rot, Winter fahl, Frühling und Sommer grün.</summary>
     /// <summary>Grafik-Plan, Teil 3: Liegt das Auge unter der Wasseroberfläche?</summary>
-    private float _forestTarget, _forestCover, _forestTimer, _openTarget, _openAir;
+    private float _forestTarget, _forestCover, _forestTimer, _openTarget, _openAir, _roofTarget, _roofed;
 
     /// <summary>
     /// Grafik-Plan, Teil 29: Anteil von 25 Säulen um die Kamera (alle 5 Blöcke), über denen bis 28 Blöcke höher Laub steht, bevor ein
-    /// fester Block kommt (in Höhlen und unter Dächern also nicht). Dazu der Anteil ohne festen Block darüber (<see cref="_openAir"/>).
+    /// fester Block kommt (in Höhlen und unter Dächern also nicht). Dazu der Anteil ohne festen Block darüber (<see cref="_openAir"/>)
+    /// und ob die Kamera selbst unter einem Dach ist (<see cref="_roofed"/>).
     /// Zweimal je Sekunde gemessen, weich nachgeführt.
     /// </summary>
     private float ForestCover(double delta)
@@ -1216,10 +1235,12 @@ public partial class GameSession : Node3D
                     if (roofed = def.Solid) break;
                 }
                 if (!roofed) open++;
+                if (dx == 0 && dz == 0) _roofTarget = roofed ? 1 : 0;
             }
             (_forestTarget, _openTarget) = (covered / 25f, System.Math.Min(1, open / 15f)); // am Hang steckt ein Teil der Säulen im Berg
         }
         _forestCover += (_forestTarget - _forestCover) * (float)System.Math.Min(1, delta * 0.8);
+        _roofed += (_roofTarget - _roofed) * (float)System.Math.Min(1, delta * 2.5);
         _openAir += (_openTarget - _openAir) * (float)System.Math.Min(1, delta * 1.5);
         return _forestCover;
     }

@@ -18,6 +18,8 @@ Eine Wand aus zwei Blöcken hält die Wärme doppelt so gut wie eine einfache. N
 	A wall two blocks thick holds heat twice as well as a single one. Thicker than that does nothing.
 Eine geschlossene Tür lässt etwas durch. Offene Türen, offene Flügelfenster und vor allem offene Lüftungsklappen lassen Wärme und Kälte schnell durch, auch in den Raum dahinter. Zäune und Gatter halten keine Wärme.
 	A closed door lets a little through. Open doors, open casement windows and above all open vent flaps let heat and cold through quickly, also into the room behind. Fences and gates hold no heat.
+Jede Art Fenster hält verschieden gut, und durch undichte zieht der Wind (Artikel Fenster und Zugluft). Was am meisten Wärme kostet, steht auf der Info-Tafel.
+	Each kind of window holds differently well, and wind comes through leaky ones (article Windows and Drafts). The info board shows what costs the most heat.
 # {0} Rooms.MaxSize
 Löcher im Dach ziehen die Wärme hinaus. Ist ein Viertel der Fläche oder mehr offen, ist es drinnen wie draußen. In jede Richtung darf ein Raum höchstens {0} Blöcke lang sein.
 	Holes in the roof draw the heat out. If a quarter of the area or more is open, inside is like outside. In each direction a room may be at most {0} blocks long.

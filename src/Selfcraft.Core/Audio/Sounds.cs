@@ -120,7 +120,7 @@ public enum Sound : ushort
     SeedRun = 1090, ReaperCut, WinchRattle, LoopThresher, // Feldmaschinen: säen, mähen, die Winde zieht, die Dreschmaschine läuft (Synth.Fields.cs)
     BlackBearHuff = 1660, PolarBearRoar, PandaBark, SunBearRoar, BlackBearGrunt, PolarBearChuff, PandaBleat, SunBearHum, // Paket Herdbook: so drohen und rufen die Bärenarten (Content/Herdbook/BearVoices.cs)
     StunZap = 1180, // Elektroschlagstock (Content/Late)
-    DogBark = 1620, DogGrowl, DogWhine, CatMeow, CatPurr, CatHiss, PetWhistle, // Haustiere und die Hundepfeife (Content/Animals/Pets/Synth.Pets.cs)
+    DogBark = 1620, DogGrowl, DogWhine, CatMeow, CatPurr, CatHiss, PetWhistle, FenceTick, FenceShock, // Haustiere und die Hundepfeife (Content/Animals/Pets/Synth.Pets.cs), Ticken und Schlag am Weidezaun (Synth.Pasture.cs)
     PuddleStir = 1120, PuddleBoil, ConverterRoar, SteelPour, // Puddelofen und Konverter (Content/Steel/Synth.Steel.cs)
     SpanCreak = 1680, SpanRope, SpanChain, SpanFlap, SpanDock, HookWhirl, HookCatch, TrolleyCatch, LoopTrolley, LoopCableway, // Brücken, Seilbahn, Wurfhaken (Content/Spans/Synth.Spans.cs)
     RocketLaunch = 1200, FireworkBang, FireworkCrackle, LoopSparks, LoopFountain, ChimeBamboo, ChimeMetal, ChimeShell, BallRoll, // Paket Leisure: Feuerwerk, Springbrunnen, Windspiele, Schneekugel (Content/Leisure/Synth.Leisure.cs)
@@ -322,6 +322,7 @@ public static partial class Sounds
         >= Sound.SeedRun and <= Sound.LoopThresher => Synth.FieldInfo(s),
         Sound.LoopHail or Sound.LoopSand => new(1, 16, true),
         >= Sound.DogBark and <= Sound.PetWhistle => Synth.PetInfo(s),
+        Sound.FenceTick or Sound.FenceShock => Synth.PastureInfo(s),
         Sound.Sweep => new(3, 16),
         Sound.FluteCall => new(2, 80), // man ruft damit ein Tier von weit her
         _ => new(1, 16),
@@ -338,6 +339,7 @@ public static partial class Sounds
         if (SnowLayers.Is(id) || id is BlockIds.Firn or BlockIds.SnowyIce || id == SnowLayers.SnowBlock) return SoundGround.Snow;
         if (id == Paths.Stone) return SoundGround.Gravel; // Paket Weather: Steinweg knirscht
         if (id == BlockIds.Ice) return SoundGround.Ice;
+        if (Content.EpochWindows.IsMembrane(id)) return SoundGround.Wood; // Rahmen mit Leinen, Pergament oder Horn
         if (Glazing.IsGlazed(id) || Shapes.IsGlassSlab(id)) return SoundGround.Glass; // auch mit Sprossen und Rahmen: Man hört die Scheibe
         if (MoreSands.IsGravel(id) || BlockRegistry.IsLoose(id)) return SoundGround.Gravel;
         if (id == BlockIds.StonySand || MoreSands.IsSand(id)) return SoundGround.Sand;

@@ -1,15 +1,15 @@
 Alles andere kratzt man mit Messer oder Meißel ab. Moos, Flechten, Schimmel, Pilze, Seepocken, Papier und Lederbezüge bekommt man dabei zurück und kann sie woanders ansetzen.
-	Everything else is scraped off with a knife or chisel. Moss, lichen, mould, fungi, barnacles, paper and leather coverings come back to you that way, ready to be put somewhere else.
+	Everything else is scraped off with a knife or chisel. Moss, lichen, mold, fungi, barnacles, paper and leather coverings come back to you that way, ready to be put somewhere else.
 Alte Zeichen
 	Old symbols
 An eine Seite geklickt: ein waagerechter Balken, der von der Fläche wegläuft. Über festem Boden liegt er unten, sonst oben unter der Decke.
 	Clicked on a side: a horizontal beam running away from that face. Above solid ground it lies at the bottom, otherwise at the top under the ceiling.
 Angespitzte Stämme als Wehrzaun. Palisaden schließen von selbst an ihre Nachbarn an, auch um Ecken, und wachsen übereinander zu höheren Wänden.
-	Sharpened trunks as a defensive wall. Palisades connect to their neighbours on their own, around corners too, and stack into higher walls.
+	Sharpened trunks as a defensive wall. Palisades connect to their neighbors on their own, around corners too, and stack into higher walls.
 Auf Boden oder Decke geklickt: ein Pfosten.
 	Clicked on floor or ceiling: a post.
 Auf jede Seite eines Blocks passt eine Auflage: Moos, Schmutz, abgebröckelter Putz, eine Zeichnung. Sie nimmt keinen Platz weg, Möbel stehen einfach davor. Auf Treppen, Halbblöcken und gemeißelten Blöcken folgt sie der Form. Fällt der Block, ist sie weg.
-	Every side of a block can carry one covering: moss, grime, crumbling plaster, a drawing. It takes up no space, furniture simply stands in front of it. On stairs, slabs and chiselled blocks it follows the shape. When the block goes, so does the covering.
+	Every side of a block can carry one covering: moss, grime, crumbling plaster, a drawing. It takes up no space, furniture simply stands in front of it. On stairs, slabs and chiseled blocks it follows the shape. When the block goes, so does the covering.
 # {0} BlockRegistry.Get(block).Name
 Auf {0} hält das nicht.
 	That does not stick to {0}.
@@ -80,11 +80,11 @@ Gestreifte Tapete
 Grünes Baumbanner
 	Green tree banner
 Holztisch mit polierter Marmorplatte, gemeißelt aus dem Block und aufgelegt.
-	Wooden table with a polished marble top, chiselled from the block and laid on.
+	Wooden table with a polished marble top, chiseled from the block and laid on.
 Höhlenmalerei
 	Cave painting
 In alten Ruinen wachsen Moos, Flechten und Schimmel an den Mauern, es hängen Rostfahnen und Papierfetzen daran, und jemand hat Tage gezählt. Selten steht man tief in einer Höhle vor Malereien aus Ocker und Kohle.
-	In old ruins moss, lichen and mould grow on the walls, streaks of rust and scraps of paper hang there, and someone has counted days. Rarely, deep in a cave, you find yourself in front of paintings in ochre and charcoal.
+	In old ruins moss, lichen and mold grow on the walls, streaks of rust and scraps of paper hang there, and someone has counted days. Rarely, deep in a cave, you find yourself in front of paintings in ochre and charcoal.
 In Ruinen zerfallen morsche Kisten, Fässer und Möbel sonst zu nichts. Die Brechstange holt alte Bretter heraus. Wer das Stück ganz haben will, stellt es vorher mit Pechleim wieder her.
 	In ruins, rotten crates, barrels and furniture otherwise crumble to nothing. The crowbar recovers old boards. To keep the piece whole, restore it with pitch glue first.
 # {0} wood.Name
@@ -105,7 +105,7 @@ Malen
 Marmortische und rosa Stuhl
 	Marble tables and pink chair
 Meißel in die Hand, Hammer in die Nebenhand: Umschalt und F öffnet die Reliefs, Rechtsklick schlägt das gewählte in einen vollen Block aus Stein. Es hat die Farbe des Gesteins. Mit der linken Taste meißelst du wie immer Würfel heraus.
-	Chisel in hand, hammer in the off hand: Shift and F opens the reliefs, right-click carves the chosen one into a full block of stone. It has the colour of the rock. The left button still chisels out cubes as always.
+	Chisel in hand, hammer in the off hand: Shift and F opens the reliefs, right-click carves the chosen one into a full block of stone. It has the color of the rock. The left button still chisels out cubes as always.
 Mit dem Messer in einen geschälten Stamm geschnitten: Rechtsklick auf den stehenden oder liegenden Stamm, F wählt das Muster. Ein geschnitzter Stamm lässt sich noch einmal anders schnitzen.
 	Cut into a stripped log with a knife: right-click on the standing or lying log, F picks the pattern. A carved log can be carved again with a different one.
 Mit dem Messer schnitzt du in geschälte Stämme zehn Muster, vom Säulenfuß bis zum Säulenkopf: F wählt, Rechtsklick schnitzt.
@@ -113,7 +113,7 @@ Mit dem Messer schnitzt du in geschälte Stämme zehn Muster, vom Säulenfuß bi
 Mit Umschalt: eine schräge Strebe, die von der angeklickten Seite wegsteigt. Unter einem Balken reicht sie bis zu ihm.
 	With sneak: a slanted brace rising away from the clicked side. Under a beam it reaches up to it.
 Moos, Flechten, Schimmel, tote Pilze und Seepocken, dazu Schmutz, Erde, Kiesel, Staub, Rost, Papier und Putz in zehn Farben: in die Hand nehmen, mit F das Muster wählen, Rechtsklick. Der Spurenstempel drückt Fußspuren in den Boden.
-	Moss, lichen, mould, dead fungi and barnacles, plus grime, soil, pebbles, dust, rust, paper and plaster in ten colours: take it in your hand, pick the pattern with F, right-click. The track stamp presses footprints into the ground.
+	Moss, lichen, mold, dead fungi and barnacles, plus grime, soil, pebbles, dust, rust, paper and plaster in ten colors: take it in your hand, pick the pattern with F, right-click. The track stamp presses footprints into the ground.
 # {0} wood.Name
 Palisade aus {0}
 	{0} palisade
@@ -159,7 +159,7 @@ Tisch mit roter Marmorplatte
 Tisch mit weißer Marmorplatte
 	Table with white marble top
 Tuch in zwei Farben an einer Stange. Auf den Boden gestellt oder an eine Wand gehängt.
-	Cloth in two colours on a pole. Stand it on the floor or hang it on a wall.
+	Cloth in two colors on a pole. Stand it on the floor or hang it on a wall.
 Verstärkte Blöcke lassen sich nicht beschnitzen.
 	Reinforced blocks cannot be carved.
 # {0} wood.Name
@@ -172,4 +172,4 @@ Weißes Rautenbanner
 Wieder abmachen
 	Taking it off again
 Zeichnungen, Schmutz, Staub, Erde, Kiesel und Fußspuren wischt ein Linksklick mit der leeren Hand weg.
-	A left click with an empty hand wipes away drawings, grime, dust, soil, pebbles and footprints.
+	A left-click with an empty hand wipes away drawings, grime, dust, soil, pebbles and footprints.

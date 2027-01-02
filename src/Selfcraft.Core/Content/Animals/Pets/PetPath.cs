@@ -18,7 +18,7 @@ public static class PetPath
         if (!world.IsLoaded(x, y, z)) return null;
         var at = new Vec3d(x + 0.5, y, z + 0.5);
         if (!body.Collides(world, at))
-            return BlockRegistry.IsLiquid(world.GetBlock(x, y, z)) ? y : body.Collides(world, at with { Y = y - 0.02 }) ? y : null;
+            return Waters.IsWet(world, x, y, z) ? y : body.Collides(world, at with { Y = y - 0.02 }) ? y : null;
         // ein niedriges Ding darin: eine Stufe, ein Bett, ein Körbchen
         for (int k = 1; k < 16; k++)
             if (!body.Collides(world, at with { Y = y + k / 16.0 })) return y + k / 16.0;
@@ -73,7 +73,7 @@ public static class PetPath
                     if (rise > leap + 0.01 || rise > 0.3 && body.Collides(world, new Vec3d(at.X + 0.5, stands + 0.05, at.Z + 0.5))) continue; // kein Platz zum Springen
                     if (rise < -0.5 && body.Collides(world, new Vec3d(next.X + 0.5, height + 0.05, next.Z + 0.5))) continue;
                     if (shuns?.Invoke(next) == true) continue;
-                    double way = cost + (slant ? 1.414 : 1) + (rise > 0.6 ? 0.8 * rise : rise < -0.6 ? -0.4 * rise : 0) + (BlockRegistry.IsLiquid(world.GetBlock(next.X, next.Y, next.Z)) ? 3 : 0);
+                    double way = cost + (slant ? 1.414 : 1) + (rise > 0.6 ? 0.8 * rise : rise < -0.6 ? -0.4 * rise : 0) + (Waters.IsWet(world, next.X, next.Y, next.Z) ? 3 : 0);
                     if (came.TryGetValue(next, out var known) && known.Cost <= way) continue;
                     came[next] = (at, way, stands);
                     open.Enqueue(next, way + Far(next, stands));

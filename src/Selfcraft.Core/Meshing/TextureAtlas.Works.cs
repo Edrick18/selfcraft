@@ -37,16 +37,16 @@ public static partial class TextureAtlas
     {
         const int seed = 9711;
         double n = Hashing.Unit(seed, px, py, 1) * 2 - 1, x = px + 0.5, y = py + 0.5;
-        int row = py >= SlagCourses[2].Y ? 2 : py >= SlagCourses[1].Y ? 1 : 0;
+        int down = py / TileSize, ly = py % TileSize, row = ly >= SlagCourses[2].Y ? 2 : ly >= SlagCourses[1].Y ? 1 : 0;
         var (top, h, shift, first) = SlagCourses[row];
-        int along = Wrap(px - shift, TileSize), col = along < first ? 0 : 1;
-        int ix = col == 0 ? along : along - first, w = (col == 0 ? first : TileSize - first) - 1, iy = py - top;
+        int span = Wrap(px - shift, SpanX), block = span / TileSize + down * 3, along = span % TileSize, col = along < first ? 0 : 1; // im großen Bild hat jeder Block eigene Steine
+        int ix = col == 0 ? along : along - first, w = (col == 0 ? first : TileSize - first) - 1, iy = ly - top;
         h--;
         if (iy >= h || ix >= w) return Tone((110, 103, 93), n * 9 + Fbm(seed + 1, x, y, 4) * 10);
         if ((ix == 0 || ix == w - 1) && (iy == 0 || iy == h - 1)) return Tone((92, 88, 82), n * 7); // abgestoßene Ecken
 
-        int stone = row * 2 + col;
-        var c = SlagStones[stone];
+        int stone = row * 2 + col + block * 6;
+        var c = SlagStones[(stone + block) % 6];
         double light = Fbm(seed + 2, x, y, 16) * 7 + Grain(seed, px, py) * 0.55;
         light += iy == 0 ? 18 : ix == 0 ? 10 : iy == h - 1 ? -20 : ix == w - 1 ? -13 : iy == 1 ? 6 : iy == h - 2 ? -7 : 0;
 

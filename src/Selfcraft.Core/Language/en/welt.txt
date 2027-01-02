@@ -164,11 +164,11 @@ Alte Öllampe aus Ton
 Alteisenhaufen
 	Heap of scrap iron
 alten Akazienbrettern
-	aged acacia plank
+	Aged acacia plank
 alten Brettern
-	aged plank
+	Aged plank
 alten Ebenholzbrettern
-	aged ebony plank
+	Aged ebony plank
 Alter Anker
 	Old anchor
 Alter Brunnen
@@ -335,7 +335,7 @@ Angelstock
 Angeschwemmter Stamm
 	Washed-up log
 angesengten schmalen Brettern
-	scorched narrow plank
+	Scorched narrow plank
 Angespülte Kiste
 	Washed-up crate
 Angespültes Fass
@@ -383,7 +383,7 @@ Armleuchteralgen
 arrow
 	=
 Aschewald
-	Ash Forest
+	Ash forest
 Asphalt
 	=
 Astrolabium
@@ -434,7 +434,7 @@ Aus ihm fließt die Milchstraße, sagt man. Ein Bild des Spätsommers.
 	The Milky Way is said to flow out of it. A figure of late summer.
 # {0} 100 * FuelBonus(tier):0
 Aus sechs Schamottesteinen und Mörtel. Gilt überall, wo ein Feuerziegelrost verlangt wird. Haben im Zementationsofen alle Roste mindestens diese Stufe, hält die Kohle {0} % länger, zusätzlich zu dem, was Schamottemauern bringen
-	From six refractory bricks and mortar. Counts wherever a fire brick grating is required. If all gratings of a cementation furnace are at least this tier, the coal lasts {0} % longer, on top of what refractory walls give
+	From six refractory bricks and mortar. Counts wherever a firebrick grating is required. If all gratings of a cementation furnace are at least this tier, the coal lasts {0}% longer, on top of what refractory walls give
 Ausbeute
 	Yield
 Ausgabetruhe
@@ -657,7 +657,7 @@ Blau und gelb längs gestreift weidet er mit den anderen das Riff ab.
 blauem Glas
 	Blue glass
 blauen Fliesen
-	blue tile
+	Blue tile
 Blauender Kahlkopf
 	Wavy cap
 Blauer Düngerling
@@ -753,7 +753,7 @@ Braune Fliesen
 braunem Glas
 	Brown glass
 braunen Fliesen
-	brown tile
+	Brown tile
 braunen Tonschindeln
 	Brown clay shingle
 braunen Ziegeln
@@ -906,7 +906,7 @@ Cremefarbene Fliese
 Cremefarbene Fliesen
 	Cream tiles
 cremefarbenen Fliesen
-	cream tile
+	Cream tile
 cremefarbenen Tonschindeln
 	Cream clay shingle
 cremefarbenen Ziegeln
@@ -986,7 +986,7 @@ Der Angler
 Der Anker
 	The Anchor
 Der blaugraue Wels bleibt am Grund und beißt vor allem nachts.
-	This blue-grey catfish stays on the bottom and bites mostly at night.
+	This blue-gray catfish stays on the bottom and bites mostly at night.
 Der Boden alter Ruinen, über den lange gelaufen wurde; Gras wächst darauf nicht
 	The floor of old ruins, walked on for ages; grass does not grow on it
 Der Bogen
@@ -1124,7 +1124,7 @@ Dynamo
 Döbel
 	Chub
 Dünenpflug
-	Dune plough
+	Dune plow
 Dünger
 	Fertilizer
 Dünner Zypressenstamm
@@ -1192,7 +1192,7 @@ Ein Kreis aufrechter Steine um einen Dolmen mit Altarstein; unter dem Deckstein 
 Ein kräftiger Fisch mit breitem Kopf, der fast alles frisst.
 	A sturdy, broad-headed fish that eats almost anything.
 Ein riesiger Raubfisch der heißesten Gewässer, hinten rot gesäumt.
-	A giant predator of the hottest waters, edged red towards the tail.
+	A giant predator of the hottest waters, edged red toward the tail.
 Ein runder Mühlenturm aus Ziegeln: die Segel sind abgefallen und liegen im Gras, nur die morsche Nabe sitzt noch oben; die alte Welle reicht durch drei Böden hinab bis zum zersprungenen Mahlstein im Erdgeschoss.
 	A round brick mill tower: the sails have fallen off and lie in the grass, only the rotten hub is still up there; the old shaft reaches down through three floors to the cracked millstone on the ground floor.
 Ein Speicher auf Pfählen mit Leiter, Vorratsgefäßen und morschen Fässern unter einem hohen Dach; Truhen mit Vorräten und Werkzeug stehen drinnen und darunter.
@@ -1286,7 +1286,7 @@ Eiserner Fackelhalter
 Eiserner Kronleuchter
 	Iron chandelier
 Eisgrund
-	Icy Depths
+	Icy depths
 Eisschollen
 	Ice floes
 Eisschrank
@@ -1318,7 +1318,7 @@ Elritze
 Ente
 	Duck
 Epochen
-	Epochs
+	Ages
 Erdbeeren
 	Strawberries
 Erdbeerpflanze
@@ -1337,7 +1337,7 @@ Erdnuss
 erdorange
 	earthy orange
 erdorangen Fliesen
-	earthy orange tile
+	Earthy orange tile
 Ergiebig
 	Bountiful
 ergiebig
@@ -1502,7 +1502,7 @@ Feuerton
 Feuertonerde
 	Fire clay soil
 Feuertonfliesen
-	fire clay tile
+	Fire clay tile
 Feuertonschindeln
 	Fire clay shingle
 Feuerziegelmauer
@@ -1537,7 +1537,7 @@ Flechtband
 Flechten, gelb
 	Lichen, yellow
 Flechten, graugrün
-	Lichen, grey-green
+	Lichen, gray-green
 Flechten, orange
 	Lichen, orange
 Flechtenboden
@@ -1577,7 +1577,7 @@ Forelle
 Forellenbarsch
 	Largemouth bass
 Formenständer
-	mold rack
+	Mold rack
 Frauenhaarfarn
 	Maidenhair fern
 # {0} of
@@ -1616,7 +1616,7 @@ Früchte reifen, reif in etwa {0}, wenn das Wetter mitspielt
 Frühling
 	Spring
 Frühlingsblumen
-	Spring Flowers
+	Spring flowers
 Fuchs
 	Fox
 Fuchslamm
@@ -1764,7 +1764,7 @@ Geschriebenes
 Geschwommen
 	Swum
 geschwärzten Brettern
-	blackened plank
+	Blackened plank
 # {0} logName
 Geschälter {0}
 	Stripped {0}
@@ -1785,7 +1785,7 @@ Gestapelte Tontöpfe
 Gestapelter Bambus
 	Stacked bamboo
 Gestrichelte Mittellinie
-	Dashed centre line
+	Dashed center line
 gesund
 	healthy
 # {0} b.Name
@@ -1932,17 +1932,17 @@ Grau
 grau
 	gray
 Grau glitzernd mit rotem Bauch zieht er in Trupps durch heiße Gewässer.
-	Glittering grey with a red belly, it moves in packs through hot waters.
+	Glittering gray with a red belly, it moves in packs through hot waters.
 Grau mit dunklen Streifen und kräftigen Zähnen knackt er Muschelschalen.
-	Grey with dark stripes and strong teeth, it cracks open shells.
+	Gray with dark stripes and strong teeth, it cracks open shells.
 Grau und gedrungen steht er tief im offenen Meer.
-	Grey and stocky, it holds deep in the open sea.
+	Gray and stocky, it holds deep in the open sea.
 Graue Fliese
 	Gray tile
 Graue Fliesen
 	Gray tiles
 grauen Fliesen
-	gray tile
+	Gray tile
 grauen Tonschindeln
 	Gray clay shingle
 grauen Ziegeln
@@ -1950,7 +1950,7 @@ grauen Ziegeln
 Grauer
 	Gray
 Graugrün mit dunklen Bändern schwimmt sie in großen Trupps durch warme Gewässer.
-	Grey-green with dark bars, it swims in large groups through warm waters.
+	Gray-green with dark bars, it swims in large groups through warm waters.
 Grauwolf
 	Gray wolf
 Grauwolfwelpe
@@ -1979,7 +1979,7 @@ Grobes Zauntor aus {0}
 Großblatt
 	Bigleaf
 Große Truhe
-	large chest
+	Large chest
 # {0} Names[type].Name
 Große {0}gruppe
 	Large {0} cluster
@@ -2041,13 +2041,13 @@ Grün und golden mit hoher Stirn rast sie dicht unter der Fläche.
 grünem Glas
 	Green glass
 grünem Marmor
-	green marble
+	Green marble
 Grüner Bambus
 	Green bamboo
 Grüner Knollenblätterpilz
 	Death cap
 Grüner Marmor
-	Green Marble
+	Green marble
 Grünspanblech
 	Verdigris sheet
 Gurtbett
@@ -2164,11 +2164,11 @@ Hellbraune Fliese
 Hellbraune Fliesen
 	Tan tiles
 hellbraunen Fliesen
-	tan tile
+	Tan tile
 hellbraunen Tonschindeln
 	Light brown clay shingle
 hellbraunen Ziegeln
-	Light brown brick
+	Tan brick
 Helle gestampfte Erde
 	Light rammed earth
 Helle verdichtete Erde
@@ -2313,7 +2313,7 @@ Höhle
 Höhlenfisch
 	Cave fish
 Höhlenlicht
-	Cave Aurora
+	Cave aurora
 Hülsenpresse
 	Case press
 Igelfisch
@@ -2598,7 +2598,7 @@ Kiefernstamm mit Harz
 Kiefernstamm, Harz abgesammelt
 	Pine log, resin collected
 Kiefernzweig
-	Pine Branch
+	Pine branch
 Kies
 	Gravel
 Kies, feucht
@@ -2614,7 +2614,7 @@ Kinnbart
 Kissenhaufen
 	Pile of cushions
 Kiste
-	crate
+	Crate
 # {0} wood
 Kiste aus {0}
 	{0} crate
@@ -2679,7 +2679,7 @@ Klüftling
 Knochen ({0})
 	Bones ({0})
 Knochenasche
-	Bone Ash
+	Bone ash
 Knochenerde
 	Bony soil
 Knochenhaufen
@@ -2699,7 +2699,7 @@ Kohle
 Kohlebecken
 	Brazier
 Kokille
-	Ingot Mold
+	Ingot mold
 Koks
 	Coke
 Koksofen
@@ -3141,7 +3141,7 @@ Meeresschildkröte
 Meersaite
 	Sea lace
 Meersalz
-	Sea Salt
+	Sea salt
 mehr als
 	more than
 Merinolamm
@@ -3181,7 +3181,7 @@ Mit orangem Bauch und zwei weißen Binden bleibt er bei seiner Seeanemone.
 Mit spitzer Schnauze und Reihen von Knochenschildern liegt er am Grund.
 	With a pointed snout and rows of bony plates, it lies on the bottom.
 Mittellinie
-	Centre line
+	Center line
 Mittelmeerzypresse
 	Mediterranean cypress
 Mittelmeerzypressen
@@ -3233,7 +3233,7 @@ Morsche Ebenholzbretter
 Morsche Windradnabe
 	Rotten wind rotor hub
 morschen Ebenholzbrettern
-	rotten ebony plank
+	Rotten ebony plank
 Morscher Trog
 	Rotten trough
 # {0} name
@@ -3394,7 +3394,7 @@ Orange Fliesen
 Orangefarben
 	Orange
 orangen Fliesen
-	orange tile
+	Orange tile
 orangen Tonschindeln
 	Orange clay shingle
 orangen Ziegeln
@@ -3534,7 +3534,7 @@ poliertem Tuff
 	Polished tuff
 # {0} MoreRocks.Of(i)
 poliertem {0}
-	polished {0}
+	Polished {0}
 polierter Kreide
 	Polished chalk
 # {0} RockNames[i]
@@ -3548,7 +3548,7 @@ Prellbock
 pressen
 	press
 Puddelofen
-	Puddling Furnace
+	Puddling furnace
 Pudubock
 	Pudu buck
 Pudugeiß
@@ -3877,13 +3877,13 @@ Rote Johannisbeeren
 rotem Glas
 	Red glass
 rotem Marmor
-	red marble
+	Red marble
 roten Fliesen
-	red tile
+	Red tile
 roten Fliesen mit Kreis
-	red tile with circle
+	Red tile with circle
 roten Fliesen mit Mitte
-	red tile with center
+	Red tile with center
 roten Tonschindeln
 	Red clay shingle
 Roter Johannisbeersteckling
@@ -3891,7 +3891,7 @@ Roter Johannisbeersteckling
 Roter Johannisbeerstrauch
 	Red currant bush
 Roter Marmor
-	Red Marble
+	Red marble
 Roter Spießhirsch
 	Red brocket
 Roter Ton
@@ -3919,7 +3919,7 @@ Rumpf
 Rund und voller Stacheln schwimmt er gemächlich am Riff.
 	Round and full of spines, it paddles slowly about the reef.
 Runder Grabstein
-	Round headstone
+	Round gravestone
 Runzeliges Samthäubchen
 	Fool's conecap
 Rutil
@@ -4056,11 +4056,11 @@ Schilf
 Schilfmatte
 	Reed mat
 Schimmel, dicht
-	Mould, dense
+	Mold, dense
 Schimmel, fleckig
-	Mould, patchy
+	Mold, patchy
 Schimmel, spärlich
-	Mould, sparse
+	Mold, sparse
 Schindeldach
 	Shingle roof
 Schlacke
@@ -4082,7 +4082,7 @@ Schlangen
 schlank
 	slim
 Schlank und silbergrau mit großem Maul.
-	Slender and silver-grey with a large mouth.
+	Slender and silver-gray with a large mouth.
 Schlank und violettrot mit gelbem Rücken schwärmt er über dem Riff.
 	Slender and purple-red with a yellow back, it swarms above the reef.
 Schlank wie ein Pfeil, mit dunklen Ketten auf den Flanken, lauert er auf kleine Fische.
@@ -4165,7 +4165,7 @@ Schrank
 	Cabinet
 # {0} wood
 Schrank aus {0}
-	{0} cupboard
+	{0} cabinet
 Schraube
 	Propeller
 Schraubenbock
@@ -4237,7 +4237,7 @@ Schwarze Fliesen
 Schwarze Johannisbeeren
 	Black currants
 schwarzen Fliesen
-	black tile
+	Black tile
 schwarzen Tonschindeln
 	Black clay shingle
 schwarzen Ziegeln
@@ -4305,7 +4305,7 @@ Seegras
 	Seagrass
 # {0} grass[c].Name
 Seegras, {0}
-	Eelgrass, {0}
+	Seagrass, {0}
 Seehecht
 	Hake
 Seeigel
@@ -4562,7 +4562,7 @@ Steinquadern
 Steinsalz
 	Rock salt
 Steinsarg
-	Stone Coffin
+	Stone coffin
 Steinschlagplatz
 	Knapping site
 Steinschutt
@@ -4703,7 +4703,7 @@ Sumpfzypressennadeln
 Sumpfzypressenstamm
 	Bald cypress log
 Supraleiterkabel
-	Superconducting Cable
+	Superconducting cable
 Sägewerk
 	Sawmill
 Säulenfuß
@@ -4872,7 +4872,7 @@ Trockener Stamm
 Trockener Stamm (liegend)
 	Dry log (lying)
 Trockener Stamm (Rest)
-	Dry log (rest)
+	Dry log (remnant)
 Trockenes Holz
 	Dry wood
 Trockengestell
@@ -4880,7 +4880,7 @@ Trockengestell
 Trockenmauer
 	Dry stone wall
 Trockenmauerwerk
-	dry stone
+	Dry stone
 # {0} HoursText(v.Hours) + done
 Trocknet langsam in stehender Luft, noch {0}
 	Drying slowly in still air, time left: {0}
@@ -4972,7 +4972,7 @@ Unterwelt
 Unterwäsche
 	Underwear
 uralten Brettern
-	very aged plank
+	Ancient plank
 Urnenkriecher
 	Urnback
 Ventil offen
@@ -4996,9 +4996,9 @@ Verfallenes Bett
 Verkohlte Reste
 	Charred remains
 verkohlten Brettern
-	charred plank
+	Charred plank
 verkohlten schmalen Brettern
-	charred narrow plank
+	Charred narrow plank
 Verlassene Schmiede
 	Abandoned smithy
 Verlassener Gemüsestand
@@ -5361,7 +5361,7 @@ Winter
 Winterdorf
 	Winter village
 Wintermeer
-	Winter Sea
+	Winter sea
 Winterruhe
 	dormant
 # {0} kind.WakeAbove:0
@@ -5457,7 +5457,7 @@ Zerbrochener Brustkorb
 Zerbrochener Glastank
 	Broken glass tank
 Zerbrochener Grabstein
-	Broken headstone
+	Broken gravestone
 Zerbrochener großer Glastank
 	Broken large glass tank
 Zerbrochener Tisch
@@ -5507,7 +5507,7 @@ Ziegeln
 Ziegelschutt
 	Brick rubble
 Ziegelverband mit liegenden Ziegeln: aus vier Ziegelmauern derselben Farbe, oder aus zwei nebeneinandergelegten Kopf- oder Grenadierschichten
-	Brickwork with lying bricks: from four brick walls of the same colour, or from two header or soldier courses laid side by side
+	Brickwork with lying bricks: from four brick walls of the same color, or from two header or soldier courses laid side by side
 Zierat: Gelehrtenkram
 	Decor: scholar's things
 Zierat: Gerippe und Knochen
@@ -5700,7 +5700,7 @@ Zündhütchen setzen
 	{0} firebrick walls
 # {0} gaps.Gratings
 {0} Feuerziegelroste
-	{0} fire brick gratings
+	{0} firebrick gratings
 # {0} gaps.Inside
 {0} freie Stellen im Inneren
 	{0} free spaces inside
@@ -5916,7 +5916,7 @@ Zündhütchen setzen
 Überblick
 	Overview
 Überlappende Dachziegel als ganzer Block: vier Ziegel derselben Farbe geben zwei. Auch als Treppe und Halbblock
-	Overlapping roof tiles as a full block: four tiles of the same colour give two. Also as stairs and slab
+	Overlapping roof tiles as a full block: four tiles of the same color give two. Also as stairs and slab
 Überlappende Schindeln aus Kupferblech als ganzer Block: drei Bleche und ein Hammer geben vier. Auch als Treppe und Halbblock
 	Overlapping copper sheet shingles as a full block: three plates and a hammer give four. Also as stairs and slab
 # {0} dir

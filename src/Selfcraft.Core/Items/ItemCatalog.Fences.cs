@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Items;
@@ -13,6 +14,8 @@ public static partial class ItemCatalog
         (FenceKind.Rough, true) => BlockIds.RoughGate,
         (FenceKind.Stone, false) => BlockIds.StoneFence, // auch die je Gestein
         (FenceKind.Grave, false) => Graves.Fence(0), // mit den Pfeilern
+        (>= FenceKind.Wire, false) => PastureIds.Fence(PastureIds.WireOf(id), false), // mit Holz- und mit Stahlpfosten
+        (>= FenceKind.Wire, true) => PastureIds.Gate(PastureIds.WireOf(id), false),
         _ => Gates.ItemOf(id),
     };
 
@@ -21,6 +24,7 @@ public static partial class ItemCatalog
         ushort first = FenceEntry(id);
         if (first == BlockIds.StoneFence) return [first, .. Content.StoneWalls.Fences, BlockIds.CoralFence];
         if (first == Graves.Fence(0)) return [first, .. Graves.Fences.Where(f => f != first)];
+        if (PastureIds.IsWired(first)) return [first, PastureIds.IsGate(first) ? PastureIds.Gate(PastureIds.WireOf(first), true) : PastureIds.Fence(PastureIds.WireOf(first), true)];
         int woods = Fences.KindOf(id) switch { FenceKind.Board => Fences.BoardWoods, FenceKind.Rough => Fences.RoughWoods, _ => 0 }, step = Gates.IsFenceGate(id) ? Gates.FenceGateStates : 1;
         var family = Enumerable.Range(0, woods).Select(w => (ushort)(first + w * step));
         return Fences.KindOf(id) == FenceKind.Board ? family.Concat(Enumerable.Range(0, MoreWoods.FenceKinds).Select(age => Gates.IsFenceGate(id) ? MoreWoods.Gate(age) : MoreWoods.Fence(age))) : family; // dahinter die aus alten Brettern
@@ -34,13 +38,14 @@ public static partial class ItemCatalog
         (FenceKind.Rough, true) => "Grobes Zauntor",
         (FenceKind.Stone, false) => "Steinzaun",
         (FenceKind.Grave, false) => "Friedhofszaun",
+        (>= FenceKind.Wire, _) => ItemRegistry.Get(FenceEntry(id)).Name,
         _ => ItemRegistry.Get(id).Name,
     };
 
     /// <summary>Andere Wörter, unter denen man ein Zauntor, einen Steinzaun oder ein Hubtor sucht.</summary>
-    private static string FenceWords(ushort id) => Gates.IsFenceGate(id) ? "Gatter Gartentor" : Gates.IsLift(id) ? "Tor" : Fences.Is(id) && Fences.KindOf(id) == FenceKind.Stone ? "Trockenmauer Steinmauer" : "";
+    private static string FenceWords(ushort id) => PastureIds.HasStrand(id) ? "Elektrozaun Stromzaun Litze" : Gates.IsFenceGate(id) ? "Gatter Gartentor" : Gates.IsLift(id) ? "Tor" : Fences.Is(id) && Fences.KindOf(id) == FenceKind.Stone ? "Trockenmauer Steinmauer" : "";
 
-    private static string FenceHelp(ushort id) => Gates.IsFenceGate(id)
+    private static string FenceHelp(ushort id) => PastureIds.IsWired(id) ? PastureBlocks.WireHelp(id) : Gates.IsFenceGate(id)
         ? (Fences.KindOf(id) switch
         {
             FenceKind.Board => "Gatter zum Bretterzaun, aus jedem Holz",

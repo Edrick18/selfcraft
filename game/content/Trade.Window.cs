@@ -310,8 +310,19 @@ public partial class TradeWindow : CanvasLayer
         var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore, VerticalAlignment = VerticalAlignment.Center, ClipText = clip };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color);
+        if (!clip) return label;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        label.Resized += () => // lange Namen stehen kleiner, erst danach mit drei Punkten
+        {
+            string shown = label.Atr(text);
+            int fits = size;
+            while (fits > SmallestText && label.GetThemeFont("font").GetStringSize(shown, HorizontalAlignment.Left, -1, fits).X > label.Size.X) fits--;
+            if (label.GetThemeFontSize("font_size") != fits) label.AddThemeFontSizeOverride("font_size", fits);
+        };
         return label;
     }
+
+    private const int SmallestText = 11;
 
     public void RequestClose()
     {

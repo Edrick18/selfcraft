@@ -36,8 +36,8 @@ Den Hirsch hörst du weit röhren.
 	You can hear the stag bugle from far away.
 Der Cozumel-Waschbär ist der kleinste, blass mit goldgelbem Schwanz. Er ist neugierig und kommt von selbst heran.
 	The Cozumel raccoon is the smallest, pale with a golden yellow tail. It is curious and comes up to you by itself.
-Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. Wo es im hohen Norden bitterkalt ist und Wald steht, lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs.
-	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day. Where the far north is bitterly cold and forested, the white Arctic fox lives in its place; it behaves like the fox.
+Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. In der bitterkalten Tundra und hoch oben im kalten Bergwald lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs.
+	The fox lives in meadow, heath and tundra, where it is cool to mild. It is out at night and rests by day. In the bitterly cold tundra and high up in cold mountain forests, the white Arctic fox lives in its place; it behaves like the fox.
 Der Krabbenwaschbär ist hochbeinig, kurzhaarig und dunkel. Er geht aus dem Weg, droht aber dem, der ihm folgt.
 	The crab-eating raccoon is long-legged, short-haired and dark. It gets out of your way but threatens anyone who follows it.
 Der Roosevelt-Wapiti ist der schwerste und dunkelste, mit dickem Geweih. Er flieht spät, und der Hirsch stellt sich oft.
@@ -217,7 +217,7 @@ Savanne
 Scharlach-Mormon
 	Scarlet mormon
 Schleiche dich an: Wer aufrecht läuft, scheucht ihn schon von Weitem auf.
-	Sneak up: walking upright scares it off from further away.
+	Sneak up: walking upright scares it off from farther away.
 Schlicktarnung
 	Mire paste
 Schmetterlinge und Kescher
@@ -261,7 +261,7 @@ Trophäe: Borkenwicht
 Trophäe: Dornspucker
 	Trophy: Thorn spitter
 Trophäe: Dünenpflug
-	Trophy: Dune plough
+	Trophy: Dune plow
 Trophäe: Erzrücken
 	Trophy: Oreback
 Trophäe: Firnstelzer
@@ -287,7 +287,7 @@ Vom Blindkiemer. Sie leuchtet schwach und zieht Luft aus dem Wasser.
 Vom Borkenwicht. Legt man es hin, treibt es aus.
 	From the Stumpling. Put it down and it sprouts.
 Vom Dünenpflug. Damit verklebt er den Sand hinter sich.
-	From the Dune plough. It glues the sand together behind it.
+	From the Dune plow. It glues the sand together behind it.
 Vom Erzrücken. Der Stein in seiner Mitte zittert noch.
 	From the Oreback. The stone in its middle still trembles.
 Vom Firnstelzer. Er bleibt eiskalt, auch in der Sonne.

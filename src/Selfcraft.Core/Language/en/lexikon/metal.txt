@@ -450,7 +450,7 @@ Im vollen Tiegel erstarrt das Metall. Es bleibt darin und schmilzt im Feuer wied
 Barren, Luppen und Schmiedestücke kühlen über 200 °C schnell ab (in gut zwei Minuten auf die Hälfte), darunter um ein Grad je Sekunde.
 	Ingots, blooms and smithing pieces cool fast above 200 °C (to half in a good two minutes), below that by one degree per second.
 Orange glühende Köpfe und Klingen aus Eisen und Stahl werden im Wasser hart, siehe „Härten“.
-	Orange glowing heads and blades of iron and steel harden in water, see "Hardening".
+	Orange glowing heads and blades of iron and steel harden in water, see “Hardening”.
 Glühendes Metall in der Hand, Rechtsklick auf den leeren Amboss: Es liegt darauf, und du wählst die Vorlage. Die Liste zeigt, wie viele Würfel und Barren sie braucht.
 	Holding glowing metal, right-click the empty anvil: the metal lies on it and you choose the pattern. The list shows how many cubes and ingots it needs.
 Linksklick mit einem Metallhammer schlägt auf den anvisierten Würfel. Hältst du die Taste, schlägt der Hammer im Takt weiter.
@@ -468,7 +468,7 @@ Die grünen Marken zeigen, wo Metall fehlt, die lila, wo zu viel ist. Stimmt jed
 Zu kaltes Metall nimmt keinen Schlag an: zurück in die Esse.
 	Metal that is too cold does not respond to blows: back into the forge with it.
 Luppen und Blasenstahl haben Schlacke. Sie geht nur durch Trennen ab.
-	Blooms and blister steel contain slag. Only splitting gets rid of it.
+	Blooms and blister steel contain slag. Only cutting off gets rid of it.
 Von Werkzeug und Waffen entsteht am Amboss und in der Gussform nur der Kopf. Im Raster setzt du ihn auf einen Stock. Zange und Meißel sind gleich fertig.
 	Tools and weapons come off the anvil and out of the mold as heads only. In the crafting grid you set the head on a stick. Tongs and chisels are finished right away.
 Jeder Schlag auf einen Würfel kostet den Hammer 1 Haltbarkeit, auch wenn sich nichts bewegt. Schlägst du das letzte Metall weg, ist das Stück verloren.
@@ -484,14 +484,14 @@ schlägt den getroffenen Würfel weg, bei Schlacke auch die Schlacke rundherum (
 linke Taste gedrückt halten, jeder Schlag trifft die richtige Stelle
 	hold the left mouse button, every blow hits the right spot
 Stauchen geht nur, wenn auf dem Würfel nichts liegt. Über der untersten Schicht rutscht er auf gleicher Höhe weiter, wenn darunter etwas liegt, klettert auf den Nachbarn, wenn hinter ihm frei ist, oder fällt ein oder zwei Felder weiter hinunter. In der untersten Schicht kann er nur auf einen Nachbarn hinauf, und nur, wenn hinter ihm nichts liegt.
-	Upsetting only works if nothing lies on the cube. Above the bottom layer it slides on at the same height if something lies underneath, climbs onto its neighbour if the space behind it is free, or drops down one or two squares further. On the bottom layer it can only climb onto a neighbour, and only if nothing lies behind it.
+	Upsetting only works if nothing lies on the cube. Above the bottom layer it slides on at the same height if something lies underneath, climbs onto its neighbor if the space behind it is free, or drops down one or two squares further. On the bottom layer it can only climb onto a neighbor, and only if nothing lies behind it.
 Von selbst geht es ruhig voran, langsamer als im Hammerwerk. Glühende Barren aus dem Gepäck legt der Schmied selbst nach, wenn Metall fehlt. Wird das Stück zu kalt, musst du es wie sonst in die Esse bringen. Das Spiel merkt sich die Wahl.
 	Automatic mode works at a steady pace, slower than the trip hammer. If metal is missing, the smith adds glowing ingots from your inventory without being told. If the piece gets too cold, you have to take it to the forge as usual. The game remembers your choice.
 # {0} Forging.ArrowheadsPerIngot, {1} Forging.IngotsPerChainRings, {2} Forging.PlateletsPerIngot
 Schmieden kann man Spitzhacke, Beil, Schaufel, Hacke, Messer, Schwert, Hammer, Sense, Speerklinge, Pfeilspitzen ({0} aus einem Barren), Blech (2 Barren), Kettenringe (ein Bund aus {1} Barren), Metallplättchen ({2} Bund aus einem Barren), Meißel, Zange, Kriegswaffen und die Sonderformen Handbeil, Keilhaue, Breitschaufel, Karst, Hackmesser, Langschwert, Vorschlaghammer und Sichel. Aus Luppen entsteht so ein Eisenbarren, aus Blasenstahl ein Stahlbarren. Das Hammerwerk übernimmt Barren aus Luppe und Blasenstahl sowie Blech, Kettenringe und Metallplättchen.
 	You can forge a pickaxe, axe, shovel, hoe, knife, sword, hammer, scythe, spear blade, arrowheads ({0} from one ingot), sheet metal (2 ingots), mail rings (one bundle from {1} ingots), metal platelets ({2} bundles from one ingot), chisel, tongs, weapons of war and the special forms hatchet, mattock, broad shovel, pronged hoe, cleaver, longsword, sledgehammer and sickle. In the same way, a bloom becomes an iron ingot and blister steel a steel ingot. The trip hammer can take over ingots from blooms and blister steel as well as sheet metal, mail rings and metal platelets.
 Rennofen, Zementationsofen und Koksofen
-	Bloomery, cementation and coke ovens
+	Bloomery, cementation furnace and coke oven
 Drei gemauerte Öfen: Der Rennofen macht aus Eisenerz Luppen, der Zementationsofen aus Eisen Blasenstahl, der Koksofen aus Kohle Koks. Alle zündet man mit Feuerbohrer oder brennender Fackel an (rechte Maustaste halten).
 	Three brick-built furnaces: the bloomery turns iron ore into blooms, the cementation furnace turns iron into blister steel, and the coke oven turns coal into coke. All of them are lit with a fire drill or a burning torch (hold the right mouse button).
 Feuerziegel und Mörtel
@@ -531,7 +531,7 @@ Die leere Hand nimmt zuerst die Luppen, dann übriges Erz und Kohle. Die Luppen 
 Zementationsofen: Stahl
 	Cementation furnace: steel
 Eine gemauerte Kammer, in der zwei Steinsärge auf Rosten stehen; unter jeder Sarghälfte brennt ein Kohlehaufen. So baut man ihn, Schicht für Schicht, jede Schicht Reihe für Reihe von hinten zur Tür: M Feuerziegelmauer, R Feuerziegelrost, S Steinsarg, D Deckel, T Eisentür, o frei (Luft), – beliebig.
-	A brick chamber in which two stone coffins stand on gratings; a coal pile burns under each coffin half. This is how to build it, layer by layer, each layer row by row from the back to the door: W firebrick wall, G fire brick grating, C stone coffin, L lid, D iron door, o empty (air), – anything.
+	A brick chamber in which two stone coffins stand on gratings; a coal pile burns under each coffin half. This is how to build it, layer by layer, each layer row by row from the back to the door: W firebrick wall, G firebrick grating, C stone coffin, L lid, D iron door, o empty (air), – anything.
 Schicht
 	Layer
 Reihen
@@ -558,7 +558,7 @@ Schornstein (zweimal)
 Das sind {0} Feuerziegelmauern, 6 Roste, 2 Särge, 2 Deckel und eine Eisentür. Gewöhnliche Ziegel halten die Hitze nicht aus.
 	That is {0} firebrick walls, 6 gratings, 2 coffins, 2 lids and an iron door. Ordinary bricks cannot take the heat.
 Steinsarg: 3 Blöcke Andesit, Granit, Basalt oder Peridotit, mit Hammer und Meißel. Deckel: 1 solcher Block und 1 Kalk. Roste: 6 Feuerziegel und 1 Mörtel geben 3.
-	Stone coffin: 3 blocks of andesite, granite, basalt or peridotite, with hammer and chisel. Lid: 1 such block and 1 lime. Gratings: 6 fire bricks and 1 mortar make 3.
+	Stone coffin: 3 blocks of andesite, granite, basalt or peridotite, with hammer and chisel. Lid: 1 such block and 1 lime. Gratings: 6 firebricks and 1 mortar make 3.
 # {0} Smithing.CementCharge
 Füllen: Rechtsklick auf einen Sarg öffnet beide. Holzkohle oder Koks zum Einpacken und bis zu {0} Eisenbarren hineinlegen, dann beide Deckel auflegen.
 	Filling: right-clicking a coffin opens both. Put in charcoal or coke for packing and up to {0} iron ingots, then lay on both lids.
@@ -572,7 +572,7 @@ Anzünden: Feuerbohrer oder Fackel an jeden der beiden Haufen halten, und die T�
 Ab {0} °C zieht das Eisen {1} Spielstunden lang Kohlenstoff. Ein voller Haufen reicht rund einen Tag, dann nachlegen und wieder anzünden; die Deckel bleiben drauf.
 	At {0} °C or more the iron takes up carbon for {1} game hours. A full pile lasts about a day, then refill and light it again; the lids stay on.
 Geht das Feuer aus, bleibt der Fortschritt. Ändert man die Zahl der Barren, beginnt es von vorn. Ganz aus Schamottemauern hält die Kohle 10, 20 oder 30 % länger.
-	If the fire goes out, the progress is kept. If you change the number of ingots, it starts over. Built entirely of refractory walls, the coal lasts 10, 20 or 30 % longer.
+	If the fire goes out, the progress is kept. If you change the number of ingots, it starts over. Built entirely of refractory walls, the coal lasts 10, 20 or 30% longer.
 Heraus kommt Blasenstahl: die Deckel abbauen und den Sarg öffnen. Am Eisenamboss oder im Hammerwerk ausschmieden: Stahlbarren.
 	What comes out is blister steel: break off the lids and open the coffin. Forge it on an iron anvil or in the trip hammer: steel ingots.
 Koksofen: Koks

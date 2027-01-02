@@ -1474,7 +1474,7 @@ public static partial class BlockRegistry
         foreach (var own in late) all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = VariantBlocks.Append(all, gap); // weitere Ausführungen (61100–61499, Content/Variants)
         all = Metalwork.Append(all, gap); // Blasebälge (61500–61999, World/Metalwork.cs)
-        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Animals)], all.Select(x => x.Key))) // Haustiere (62000–62199, Content/Animals/Pets)
+        foreach (var own in ContentPacks.BlocksOf([ContentPacks.Of(ContentId.Animals)], all.Select(x => x.Key))) // Haustiere, Draht- und Weidezäune (62000–62499, Content/Animals)
             all = [.. all, .. Enumerable.Repeat(gap, own.Id - all.Length), own];
         all = MoreCuts.Append(all, gap); // gemeißelte Fassungen weiterer Baustoffe, Bauen und Handwerk (62600–64999, Content/Handcraft)
         for (int i = BlockIds.ExtraFrom; i < all.Length; i++)

@@ -21,7 +21,7 @@ public static partial class TextureAtlas
         if (k < HandcraftPack.TileEarth) return QuernStone(k - HandcraftPack.TileQuern, x, y);
         if (k < HandcraftPack.TileLeather) return MoreRammed(k - HandcraftPack.TileEarth, x, y);
         return k == HandcraftPack.TileLeather ? StitchedLeather(x, y) : k == HandcraftPack.TileRoot ? RootSkin(x, y) : k == HandcraftPack.TileRootCut ? RootCut(x, y)
-            : k == HandcraftPack.TileFish ? CrispFish(x, y) : k == HandcraftPack.TileFishFin ? CrispFin(x, y) : BrewSurface(k - HandcraftPack.TileBrew, x, y);
+            : k == HandcraftPack.TileFish ? CrispFish(x, y) : k == HandcraftPack.TileFishFin ? CrispFin(x, y) : k >= HandcraftPack.TileLinen ? WindowTexel(k, x, y) : BrewSurface(k - HandcraftPack.TileBrew, x, y);
     }
 
     // ---------------- Ziegelverbände ----------------

@@ -7,7 +7,7 @@ Alles ist an der Figur zu sehen, auch für die anderen.
 Am Boden zeigt ihr Gesicht zu dem, der sie aufstellt.
 	On the ground its face turns to whoever sets it down.
 Am fertigen Segelboot mit der Figur in der Hand anklicken.
-	On a finished sailing boat, click it with the figure in hand.
+	On a finished sailboat, click it with the figure in hand.
 Amethystkristalle in Höhlen abschlagen; sie wachsen nur tief unter dem Meeresspiegel
 	Knock off amethyst crystals in caves; they only grow deep below sea level
 An der Halterung hängt schon etwas.
@@ -217,7 +217,7 @@ Ausgestopftes Rotauge
 Azurbestickte Satteldecke
 	Azure embroidered saddle blanket
 Beide brauchen eine Spitzhacke ab Kupfer und zerfallen zu 2 bis 3 Steinbrocken. Wer schleicht, bricht den Block ganz heraus.
-	Both need a pickaxe of copper or better and crumble into 2 to 3 stones. Sneak to break out the whole block.
+	Both need a pickaxe of copper or better and crumble into 2 to 3 stone chunks. Sneak to break out the whole block.
 Beide sind nur einen halben bis drei viertel Block tief, die Vorderseite zeigt zu dir.
 	Both are only half to three quarters of a block deep, the front faces you.
 Beim Handwerkshändler kaufen
@@ -241,7 +241,7 @@ Blauer Fliesenblock
 Blauer Lehmputzblock
 	Blue daub block
 Blauer Ton und Feuerton geben oft dieselbe Farbe. Roter Ton mit Andesit, Kreide, Kalkstein oder Granit gibt Goldbraun.
-	Blue clay and fire clay often give the same colour. Red clay with andesite, chalk, limestone or granite gives golden brown.
+	Blue clay and fire clay often give the same color. Red clay with andesite, chalk, limestone or granite gives golden brown.
 Blaues Glas
 	Blue glass
 Blaues, rotes, gelbes und braunes Glas macht hier niemand selbst: Möbel- und Luxushändler verkaufen es, und grünes und violettes auch.
@@ -263,7 +263,7 @@ Bronzeblock
 Bronzekette mit Stein
 	Bronze gem necklace
 Bär, Zahnrad, Sirene, Schädel oder Wolf, aus Stämmen geschnitzt. Man stellt sie als Schmuck auf den Boden oder bringt sie am Bug eines Segelboots an.
-	Bear, gear, siren, skull or wolf, carved from logs. Stand it on the ground as decoration or fit it to the bow of a sailing boat.
+	Bear, gear, siren, skull or wolf, carved from logs. Stand it on the ground as decoration or fit it to the bow of a sailboat.
 Bären-Galionsfigur
 	Bear figurehead
 Bäuerliche Satteldecke
@@ -304,7 +304,7 @@ Ein Block Travertin gibt unter der Säge {0} Fliesen. Verlegt werden sie wie die
 Ein Brett an der Wand mit Leder darauf, eckig, als Raute oder als Schild. Daran hängt man ein Geweih, eine Axt, ein Schwert, eine Keule, einen Speer, einen Bogen, einen Schild, einen ausgestopften Fisch, die Trophäe eines Tiers oder den Kopf eines Monsters.
 	A board on the wall with leather on it, square, diamond or shield shaped. Antlers, an axe, a sword, a club, a spear, a bow, a shield, a stuffed fish, an animal trophy or a monster's head hang on it.
 Ein Bücherregal zeigt, was darin steht: Jedes Buch hat den Rücken in der Farbe seines Einbands. Das Schriftrollenregal ist ein schräges Gitter für Pergamente, Schatzkarten und Gleiterpläne.
-	A bookshelf shows what is in it: every book has a spine in the colour of its cover. The scroll rack is a slanted lattice for parchment, treasure maps and glider plans.
+	A bookshelf shows what is in it: every book has a spine in the color of its cover. The scroll rack is a slanted lattice for parchment, treasure maps and glider plans.
 Ein genieteter Block desselben Metalls, mit dem Hammer glatt geschlagen
 	A riveted block of the same metal, hammered smooth
 Ein genieteter Block und darüber ein Hammer geben den glatten Block desselben Metalls. Glatt gibt es nicht jedes.
@@ -314,9 +314,9 @@ Ein großer Fang füllt mehr vom Brett als ein kleiner.
 Ein Meißel neben einem Stück aus Gold, Silber oder Kupfer im Raster gibt Metallstücke zurück.
 	A chisel next to a gold, silver or copper piece in the crafting grid gives back metal nuggets.
 Ein roher Fisch mit einem Liter Boraxlösung im Fass.
-	A raw fish with a litre of borax solution in the barrel.
+	A raw fish with a liter of borax solution in the barrel.
 Ein roher Fisch zieht 18 Stunden mit einem Liter Boraxlösung im Fass. Danach hält er für immer und behält seine Größe.
-	A raw fish soaks for 18 hours with a litre of borax solution in the barrel. After that it keeps forever and keeps its size.
+	A raw fish soaks for 18 hours with a liter of borax solution in the barrel. After that it keeps forever and keeps its size.
 Eine andere Figur tauscht man genauso, die alte kommt zurück.
 	Swap in another figure the same way, the old one comes back.
 Eine Satteldecke liegt unter dem Sattel und ist reine Zierde. Die meisten nähst du selbst, die aus Wolle gibt es auch beim Kleiderhändler, die Decken von Prinz, König, Hochadel und Alchemist beim Luxushändler.
@@ -357,7 +357,7 @@ Färbebad in Rosa (Liter)
 	Pink dye bath (liter)
 # {0} DyeItems.Hours:0, {1} DyeItems.LitersPerLinen
 Gebeiztes Leinen {0} Spielstunden ins rosa Färbebad legen, {1} l je Stück
-	Leave mordanted linen in the pink dye bath for {0} game hours, {1} L per piece
+	Leave treated linen in the pink dye bath for {0} game hours, {1} L per piece
 Geflickte Satteldecke
 	Patched saddle blanket
 Gefärbtes Leder
@@ -448,7 +448,7 @@ Händlerarmband
 Im Bienenkorbofen bestimmen die offenen Klappen die Farbe. Blauer Ton: keine offen gibt cremefarbene Fliesen, eine graue, zwei oder drei schwarze. Roter Ton: keine offen gibt hellbraune, eine orange, zwei rote, drei braune.
 	In the beehive kiln the open hatches decide the color. Blue clay: none open gives cream tiles, one gray, two or three black. Red clay: none open gives tan, one orange, two red, three brown.
 Im Charakterfenster liegen unter „Zubehör“ die Felder für Hals und Handgelenk.
-	In the character window, the neck and wrist slots are under "Accessories".
+	In the character window, the neck and wrist slots are under “Accessories”.
 # {0} GlazeIds.LitersPerLeather
 Im Fass bunt färben: {0} l Färbebad je Stück
 	Dye in a barrel: {0} L of dye bath per piece
@@ -465,7 +465,7 @@ Im Fass: Wasser und Moosbeeren, je Liter eine, {0} Spielstunden
 	In a barrel: water and cranberries, one per liter, {0} game hours
 # {0} DaubPerBatch
 Im Herstellraster: Erde, 2 Trockengras, ein Gesteinsblock und ein Tonklumpen geben {0} Blöcke. Welche Farbe daraus wird, bestimmen Gestein und Ton.
-	In the crafting grid: soil, 2 dry grass, a rock block and a clay ball give {0} blocks. Rock and clay decide which color it becomes.
+	In the crafting grid: soil, 2 dry grass, a rock block and a clay lump give {0} blocks. Rock and clay decide which color it becomes.
 # {0} GlazeIds.QuartzPerGlass, {1} GlazeIds.SticksPerGlass
 Im Herstellraster: {0} Quarz in der Mitte, {1} Stöcke über Kreuz; lässt Tageslicht durch und schließt einen Raum ab
 	In the crafting grid: {0} quartz in the middle, {1} sticks crosswise; lets daylight through and seals a room
@@ -547,7 +547,7 @@ Mit leerer Hand anklicken: Man nimmt es wieder herunter.
 	Click with an empty hand: you take it down again.
 # {0} DyeItems.Hours:0
 Moosbeeren färben Wasser im Fass rosa: je Liter eine Beere, {0} Spielstunden. Darin wird gebeiztes Leinen rosa.
-	Cranberries turn water in a barrel pink: one berry per liter, {0} game hours. Mordanted linen turns pink in it.
+	Cranberries turn water in a barrel pink: one berry per liter, {0} game hours. Treated linen turns pink in it.
 Muschelkette
 	Seashell necklace
 Orangefarbener Lehmputzblock
@@ -623,7 +623,7 @@ Rote Fliese mit Mitte
 Rote Fliesen mit Mitte oder Kreis gibt es nur beim Handwerkshändler.
 	Red tiles with a center or a circle are only sold by the artisan trader.
 Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Dachziegel wählen und Schicht für Schicht formen.
-	Hold a red clay ball, right click on solid ground, choose the raw roof tile template and form it layer by layer.
+	Hold a red clay lump, right-click on solid ground, choose the raw roof tile template and form it layer by layer.
 Roten Tonklumpen in die Hand, Rechtsklick auf festen Boden, die Vorlage der rohen Fliese wählen und Schicht für Schicht formen.
 	Hold a lump of red clay, right-click solid ground, pick the raw tile template and shape it layer by layer.
 Roter Fliesenblock
@@ -682,7 +682,7 @@ Stahlblock
 Travertin
 	Travertine
 Travertin abbauen: cremefarben mit Bändern und Poren, in Linsen im Kalkstein, kleinere auch im Schiefer, meist nahe der Oberfläche. Braucht eine Kupferspitzhacke
-	Mine travertine: cream-coloured with bands and pores, in lenses within limestone, smaller ones also in slate, mostly near the surface. Needs a copper pickaxe
+	Mine travertine: cream-colored with bands and pores, in lenses within limestone, smaller ones also in slate, mostly near the surface. Needs a copper pickaxe
 Travertin brennt man nicht zu Kalk.
 	Travertine is not burnt into lime.
 Travertin und Tuff
@@ -690,7 +690,7 @@ Travertin und Tuff
 travertine
 	=
 Travertin|im Kalkstein, kleinere Lagen auch im Schiefer|cremefarben, liegende Bänder mit Poren
-	Travertine|in limestone, smaller layers also in slate|cream-coloured, flat bands with pores
+	Travertine|in limestone, smaller layers also in slate|cream-colored, flat bands with pores
 Trockengras fest zusammengeschnürt, für Scheune, Stall und Lager. An eine Seitenfläche gesetzt, liegt der Ballen. Er brennt leicht, und im Raster wird wieder Trockengras daraus.
 	Dry grass tied up tightly, for barn, stable and storage. Placed against a side face, the bale lies down. It burns easily, and in the grid it turns back into dry grass.
 Trophäen und Schmuck
@@ -700,13 +700,13 @@ Tuff
 tuff
 	=
 Tuff abbauen: graugrüne Asche mit eckigen Brocken, in Linsen im Basalt und Andesit der Vulkanländer. Braucht eine Kupferspitzhacke
-	Mine tuff: grey-green ash with angular chunks, in lenses within the basalt and andesite of volcanic lands. Needs a copper pickaxe
+	Mine tuff: gray-green ash with angular chunks, in lenses within the basalt and andesite of volcanic lands. Needs a copper pickaxe
 Tuff|im Basalt und Andesit der Vulkanländer|graugrün, voller eckiger Brocken
-	Tuff|in the basalt and andesite of volcanic lands|grey-green, full of angular chunks
+	Tuff|in the basalt and andesite of volcanic lands|gray-green, full of angular chunks
 Ungebrannter Dachziegel (Feuerton)
-	Raw roof tile (fire clay)
+	Unfired roof tile (fire clay)
 Ungebrannter Dachziegel (roter Ton)
-	Raw roof tile (red clay)
+	Unfired roof tile (red clay)
 Verwitterter Lehmputzblock
 	Weathered daub block
 Verwittert|Phyllit oder Hornstein mit Ton
@@ -723,9 +723,9 @@ Von Zinn, Blei, Zink, Wismut, Nickel, Elektrum, Kupfernickel und Molybdochalkos 
 Walnussamulett
 	Walnut amulet
 Warme Woll-Satteldecke
-	Warm woollen saddle blanket
+	Warm woolen saddle blanket
 Wie aus jedem Gestein: polierte Blöcke, Quadermauern, Treppen, Halbblöcke, Schornsteine, gemeißelte Formen und Trockenmauern.
-	As with every rock: polished blocks, ashlar, stairs, slabs, chimneys, chiselled shapes and dry stone walls.
+	As with every rock: polished blocks, ashlar, stairs, slabs, chimneys, chiseled shapes and dry stone walls.
 Wird das Regal abgebaut, fällt alles heraus.
 	If the shelf is broken, everything falls out.
 Wolfs-Galionsfigur

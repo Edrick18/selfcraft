@@ -242,7 +242,7 @@ public partial class GunRenderer : Node3D
         double length = step.Length;
         if (length < 1e-4) return false;
         var from = t.At;
-        if (VoxelRaycast.Cast(_client.World, t.At, step * (1 / length), length, BlockRegistry.IsSolid) is not null) return false;
+        if (VoxelRaycast.Cast(_client.World, t.At, step * (1 / length), length, Core.Content.Animals.PastureRules.StopsShots) is not null) return false;
         t.At += step;
         t.Gone += length;
         // kurz hinter der Mündung unsichtbar, sonst füllte sie das Bild

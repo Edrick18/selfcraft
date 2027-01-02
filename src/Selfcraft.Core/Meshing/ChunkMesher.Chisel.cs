@@ -1,3 +1,4 @@
+using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
 
 namespace Selfcraft.Core.Meshing;
@@ -24,7 +25,7 @@ public static partial class ChunkMesher
     ];
 
     private static void AddChiseled(MeshData m, LightRegion region, ushort[] blocks, IReadOnlyDictionary<int, byte[]>? shapes,
-        int x, int y, int z, ushort id)
+        int x, int y, int z, ushort id, ChunkPos pos)
     {
         var def = BlockRegistry.Get(Chiseled.MaterialOf(id));
         bool clear = MoreCuts.IsClear(id), timber = Masonry.IsTimber(def.Id); // durchsichtig; Fachwerk mit Balken und Gefach
@@ -45,6 +46,8 @@ public static partial class ChunkMesher
             var (tile, turn) = MoreCuts.Face(def, f);
             ushort log = ShroomLogs.Is(id) ? ShroomLogs.Whole(id) : id;
             if (LaidLogs.Lies(log)) (tile, turn) = LaidLogs.Face(log, f); // liegender Stamm
+            // Hat der Baustoff ein großes Bild, zeigt auch das gemeißelte Stück den Teil an seiner Stelle: Die Fugen laufen von den vollen Blöcken daneben hinein
+            if (Varied(tile, f, pos, x, y, z, turn) is var part && WallPanels.IsPart(part.Tile)) (tile, turn) = (part.Tile, turn + part.Turn);
             var (split, splitTurn) = LaidLogs.IsWorked(id) ? LaidLogs.Inside(id, f) : log != id ? LaidLogs.Inside(LaidLogs.Worked(log), f) : (tile, turn); // frisches Holz, wo Beil, Säge oder Messer durchging
 
             for (int layer = 0; layer < C; layer++)

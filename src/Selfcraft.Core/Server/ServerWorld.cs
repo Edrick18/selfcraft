@@ -73,10 +73,14 @@ internal sealed partial class ServerWorld : ChunkMap
         return true;
     }
 
+    /// <summary>So lange übernimmt ein Takt höchstens neue Chunks (Millisekunden); einer geht immer.</summary>
+    private const double IntegrateBudget = 12;
+
     /// <summary>Fertige Chunks übernehmen. Nur auf dem Server-Thread aufrufen.</summary>
     public int Integrate()
     {
         int n = 0;
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
         while (_busy.TryDequeue(out var later)) _pending.Remove(later);
         while (_ready.TryDequeue(out var chunk))
         {
@@ -85,6 +89,8 @@ internal sealed partial class ServerWorld : ChunkMap
             PutChunk(chunk);
             ChunkAdded?.Invoke(chunk);
             n++;
+            // Kommt viel auf einmal (ein Beitritt, ein Sprung), wartet der Rest auf den nächsten Takt: Sonst stünde alles bis zu einer Viertelsekunde still
+            if (System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds > IntegrateBudget) break;
         }
         return n;
     }

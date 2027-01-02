@@ -36,8 +36,8 @@ public sealed partial class GameServer
             at = c.Pos.Center + new Vec3d(0, c.Kind == ContainerKind.Barrel ? 0.45 : 1.4, 0);
         }
         else if (Draft.IsWetFlume(id)) at = pos.Center;
-        else if (BlockRegistry.IsLiquid(id)) at = Surface(pos);
-        else if (BlockRegistry.IsLiquid(_world.GetBlock(pos.Offset(0, 1, 0))) && !BlockRegistry.Get(id).Interactable) at = Surface(pos.Offset(0, 1, 0));
+        else if (Waters.IsWet(_world, pos)) at = Surface(pos); // im Watt bei Ebbe löscht nichts
+        else if (Waters.IsWet(_world, pos.Offset(0, 1, 0)) && !BlockRegistry.Get(id).Interactable) at = Surface(pos.Offset(0, 1, 0));
         else return false;
         Douse(ref Gripped(s), at, s);
         SendInventory(s);
@@ -47,7 +47,7 @@ public sealed partial class GameServer
     /// <summary>Die Wasserfläche über dieser Stelle im Wasser.</summary>
     private Vec3d Surface(BlockPos pos)
     {
-        for (int i = 0; i < 6 && BlockRegistry.IsLiquid(_world.GetBlock(pos.Offset(0, 1, 0))); i++) pos = pos.Offset(0, 1, 0);
+        for (int i = 0; i < 6 && Waters.IsWet(_world, pos.Offset(0, 1, 0)); i++) pos = pos.Offset(0, 1, 0);
         return pos.Center + new Vec3d(0, 0.4, 0);
     }
 

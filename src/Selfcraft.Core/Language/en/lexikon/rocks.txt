@@ -35,7 +35,7 @@ Faltengürtel
 Schiefer und Marmor
 	Slate and marble
 schräge, gefaltete Bänder; nach unten mehr Gneis, im Kern Granit
-	Slanted, folded bands; more gneiss further down, granite at the core
+	Slanted, folded bands; more gneiss farther down, granite at the core
 Vulkanland
 	Volcanic land
 # {0} Deep(GeoProvince.Volcanic)

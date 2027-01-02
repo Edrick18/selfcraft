@@ -34,7 +34,7 @@ Zum Aufstehen eine Bewegungstaste, die Leertaste, Umschalt oder eine Maustaste d
 Nicht möglich, solange du nicht müde bist, der Platz besetzt ist, Gefahr in {0} Blöcken Nähe lauert, die Sättigung unter {1} liegt oder dir zu kalt ist.
 	You cannot sleep as long as you are not tired, the place is taken, danger lurks within {0} blocks, your satiety is below {1} or you are too cold.
 Man wacht auf, wenn man ausgeschlafen ist, je besser der Platz, desto länger (Spalte „Schlaf bis“, bei voller Müdigkeit), außerdem mit leerem Magen, bei großer Kälte, bei Gefahr oder wenn der Schlafplatz weg ist.
-	You wake up when you are rested, later the better the place is (column "Sleep up to", when fully tired), and also on an empty stomach, in severe cold, when danger is near or when the sleeping place is gone.
+	You wake up when you are rested, later the better the place is (column “Sleep up to”, when fully tired), and also on an empty stomach, in severe cold, when danger is near or when the sleeping place is gone.
 Im Schlaf zehrt man weniger, heilt je nach Schlafplatz schneller, und der Platz wärmt.
 	While asleep you get hungry more slowly and heal faster, depending on the sleeping place, and the place keeps you warm.
 Wer in einem Bett mit „ja“ in der Tabelle schläft, steht nach dem Tod dort wieder auf. Ist das Bett weg oder zugebaut, beginnt man am Weltanfang.
@@ -79,7 +79,7 @@ Den alten Fackelhalter kann man nicht herstellen. Er hängt in den Ruinen und Ba
 Die leere Öllampe füllst du mit Fett, Bienenwachs oder Leinöl.
 	Fill the empty oil lamp with fat, beeswax or linseed oil.
 Lampen brennen ewig und brauchen nichts nachzulegen. Um eine stehende Lampe gehst du herum, durch hängende und durch die an der Wand hindurch. Außer Gaslaterne und Radleuchter leuchten sie auch in der Hand.
-	Lamps burn forever and need nothing added. You walk around a standing lamp and through hanging ones and those on the wall. Except for the gas lamp and the chandelier they also light up in your hand.
+	Lamps burn forever and need nothing added. You walk around a standing lamp and through hanging ones and those on the wall. Except for the gas lantern and the chandelier they also light up in your hand.
 Auf die Seite eines Blocks setzen: an die Wand. Unten an einen Block: an die Decke. Sonst auf den Boden, sofern die Lampe das kann.
 	Placed on the side of a block, a lamp goes on the wall. Placed on the underside of a block, it goes on the ceiling. Otherwise it goes on the ground, if the lamp can do that.
 Ohne Halt fallen sie als Gegenstand ab. Türen halten nichts.

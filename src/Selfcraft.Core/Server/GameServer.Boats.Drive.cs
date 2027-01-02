@@ -271,6 +271,8 @@ public sealed partial class GameServer
         return id;
     }
 
+    public void AnchorBoatForTest(int id) => RunOnTick(() => { if (_entities.Get(id)?.Boat is { } ride) ride.Flags |= BoatFlags.Anchor; });
+
     public void RemoveBoatForTest(int id) => RunOnTick(() => { if (_entities.Get(id) is { Boat: not null } e) RemoveBoat(e); });
 }
 

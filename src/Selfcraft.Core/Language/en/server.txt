@@ -123,6 +123,8 @@ am Hitzschlag gestorben
 	died of heatstroke
 Am Seil hängt schon eine Mähmaschine.
 	A reaper is already hanging on the rope.
+am Stacheldraht verblutet
+	bled to death on barbed wire
 Am Ständer ist nichts zu flicken.
 	There is nothing on the stand to repair.
 An dem Strauch hing nichts Brauchbares.
@@ -138,6 +140,8 @@ An einem Ende hängen schon {0} Drähte.
 	One end already has {0} wires attached.
 an einem giftigen Pilz gestorben
 	died from a poisonous mushroom
+an einem Weidezaun gestorben
+	died on an electric fence
 an glühendem Metall verbrannt
 	burned to death on glowing metal
 an keiner Seite ein Gebläse mit der Düse zum Herd
@@ -605,6 +609,8 @@ Dein Magen knurrt, du wachst hungrig auf.
 	Your stomach growls and you wake up hungry.
 Dein Schlafplatz ist weg.
 	Your sleeping place is gone.
+Deine Leitung war abgerissen, und du bist neu beigetreten.
+	Your connection had dropped, and you have joined again.
 Dem Rennofen fehlt der Kamin.
 	The bloomery is missing its chimney.
 Den Meiler zündet eine Feuerstelle oben auf einem vollen Stapel an.
@@ -733,6 +739,8 @@ Destille: {0}
 	Still: {0}
 Deutsch
 	=
+die Adresse gibt es nicht
+	there is no such address
 Die Ambossform zerbricht beim Herausnehmen.
 	The anvil mold breaks as you take the piece out.
 Die aufgebrachten Bienen stechen dich.
@@ -778,6 +786,8 @@ Die Form ist voll.
 	The mold is full.
 Die Gefriertruhe braucht zwei freie Blöcke nebeneinander.
 	The freezer needs two free blocks side by side.
+die Gegenseite hat aufgelegt
+	the other side hung up
 # {0} group.Name, {1} SharedMark.MaxPerGroup
 Die Gruppe {0} hat schon {1} Marker.
 	The group {0!} already has {1} markers.
@@ -805,7 +815,7 @@ Die Lore ist nicht leer.
 Die Mähmaschine ist noch auf dem Feld.
 	The reaper is still out in the field.
 Die Ofentür steht offen, die Hitze zieht hinaus.
-	The furnace door is open, the heat escapes.
+	The kiln door is open, the heat escapes.
 Die Pastete ist voll.
 	The pie is full.
 Die Platte antwortet nicht.
@@ -904,6 +914,8 @@ Dorn fliegt
 	thorn flies
 Dort liegt schon etwas anderes.
 	There is already something else there.
+dort läuft kein Server
+	no server is running there
 # {0} ItemRegistry.Get(At(part.Layer).Id).Name
 Dort steckt schon: {0}.
 	Already in place: {0}.
@@ -1027,7 +1039,7 @@ Einstellungen des Servers. Zeilen mit // sind Erklärungen. Nach dem Ändern spe
 Eis bricht
 	ice breaks
 Eisbär faucht drohend
-	Polar bear hisses a threat
+	Polar bear hisses threateningly
 Eisbär schnaubt
 	Polar bear chuffs
 Elektrowerkzeug
@@ -1142,6 +1154,8 @@ Es ist jetzt der {0}. {1}.
 # {0} _calendar.ClockText
 Es ist jetzt {0} Uhr.
 	It is now {0}.
+es kommt keine Antwort
+	there is no answer
 es kracht
 	a crash
 es köchelt
@@ -1218,6 +1232,9 @@ Fass: {0}.
 	Barrel: {0}.
 fast nur Land
 	almost all land
+# {0} msg.Type, {1} s.Name, {2} e
+Fehler bei {0} von {1}: {2}
+	Error in {0} from {1!}: {2!}
 # {0} e
 Fehler im Server-Takt: {0}
 	Server tick error: {0!}
@@ -1232,6 +1249,8 @@ Feldfrüchte wachsen auch ohne Himmel über sich.
 	Crops grow even without the sky above them.
 Feldwinde zieht
 	Field winch pulls
+Fels klingt hohl
+	the rock sounds hollow
 Fenster „Aktionen“
 	“Actions” window
 Fenster, Knöpfe und Gegenstände im Inventar.
@@ -1283,6 +1302,8 @@ Feuerholzstapel: {0} von {1}.
 # {0} c.Slots[1].Count, {1} FireRules.FirepitWood
 Feuerstelle im Bau: {0} von {1} Feuerholz.
 	Unfinished campfire: {0} of {1} firewood.
+Feuerwerk
+	Fireworks
 # {0} LanSearch.Port
 Finden Spiele im selben Heimnetz den Server von selbst (UDP {0})?
 	Do games in the same home network find the server by themselves (UDP {0})?
@@ -1323,6 +1344,8 @@ FSR 2
 	=
 Fuchs bellt
 	fox barks
+Funken sprühen
+	sparks fly
 FXAA
 	=
 Führ ein Tier im Halfter an den Göpel, dann spannst du es hier an.
@@ -1353,7 +1376,7 @@ Für {0} (Stufe {1} von {2}) braucht es {3} Bretter und {4} Harz.
 	{0} (stage {1} of {2}) takes {3} planks and {4} resin.
 # {0} Rotors.StageNames[stage - 1], {1} stage, {2} Rotors.LargeWheelStages, {3} planks
 Für {0} (Stufe {1} von {2}) braucht es {3} Bretter.
-	{0} (stage {1} of {2}): needs {3} planks.
+	{0} (stage {1} of {2}) takes {3} planks.
 # {0} stage.Name, {1} st.Level, {2} Rotors.SmallStages.Length, {3} stage.Count, {4} stage.Resin
 Für {0} (Stufe {1} von {2}) braucht es {3} Nägel und Bänder und {4} Harz.
 	{0} (stage {1} of {2}) takes {3} nails and strips and {4} resin.
@@ -1465,6 +1488,9 @@ Größe der Oberfläche
 	Interface size
 Größe des Fadenkreuzes
 	Crosshair size
+# {0} Content.EpochWindows.LossName(st.Loss), {1} st.LossShare * 100:0
+Größter Verlust: {0} ({1} %)
+	Biggest loss: {0} ({1} %)
 Grünschwäche
 	green-weak
 Hagel
@@ -1573,7 +1599,7 @@ Hund knurrt
 Hund winselt
 	Dog whines
 Hundepfeife
-	Dog Whistle
+	Dog whistle
 Hunger
 	=
 Hungerrate
@@ -1689,7 +1715,7 @@ In der Form ({0}): {1} von {2} Einheiten {3}.
 In der Form ist schon {0}.
 	There is already {0} in the mold.
 in der Lava verbrannt
-	burnt in lava
+	burned to death in lava
 In der Lore sitzt jemand.
 	Someone is sitting in the mine cart.
 # {0} ItemRegistry.Get(fruit.Id).Name
@@ -1727,9 +1753,9 @@ In dieser Welt wird nicht gemeißelt.
 In eine Brenngrube passen höchstens {0} Stück davon.
 	A pit kiln holds at most {0} of these.
 in eine Falle geraten
-	caught in a trap
+	was caught in a trap
 in einer heißen Quelle verbrüht
-	scalded in a hot spring
+	was scalded to death in a hot spring
 In Fahrt lässt sich die Plattform nicht abnehmen.
 	The platform cannot be taken down while it is moving.
 in keiner Sicherung lesbar
@@ -1761,7 +1787,7 @@ Internet: Die Freigabe ist gescheitert ({0}).
 Internet: Freigabe steht, aber der Router hat selbst nur eine private Adresse ({0}). Von außen kommt meist niemand herein.
 	Internet: forwarding is set, but the router itself only has a private address ({0!}). Usually nobody gets in from outside.
 Internet: Freigabe steht, aber der Router nennt seine äußere Adresse nicht. Sie steht in seiner Oberfläche.
-	Internet: forwarding is set, but the router does not give its external address. You find it in the router’s settings.
+	Internet: forwarding is set, but the router does not give its external address. You find it in the router's settings.
 # {0} Port
 Internet: Kein UPnP-Gerät gefunden. Schalte UPnP im Router ein oder lege die Freigabe selbst an (TCP, Anschluss {0}).
 	Internet: no UPnP device found. Switch on UPnP in the router or set up forwarding yourself (TCP, port {0}).
@@ -1866,6 +1892,8 @@ Kein Taschenplatz frei.
 	No free bag slot.
 Kein Wasser daneben
 	No water next to it
+kein Weg durchs Netz dorthin
+	no route through the network
 Kein Würfel im Visier.
 	No cube in your sights.
 Kein Zinn mehr.
@@ -1927,7 +1955,7 @@ Klimagerät: braucht eine feste Wand oder festen Boden.
 	Air conditioner: needs a solid wall or solid ground.
 # {0} x, {1} z, {2} e.Message
 Klimakarte um {0} {1} ging nicht: {2}
-	Climate map around {0} {1} failed: {2!}
+	Climate map around {0} {1} failed: {2}
 Klopfen von selbst
 	Automatic knapping
 Knistern
@@ -1945,6 +1973,8 @@ Konstruktionsblock mit Eintrag {0}
 	Construction block with entry {0}
 Kontrast
 	Contrast
+Konverter faucht
+	the converter roars
 Koordinaten
 	Coordinates
 Koordinaten erlaubt
@@ -2274,7 +2304,7 @@ nach rechts
 nach vorn
 	forward
 Nachricht vor der Antwort des Servers
-	Message before the server’s answer
+	Message before the server's answer
 # {0} type
 Nachricht {0} hat überzählige Bytes
 	Message {0} has extra bytes
@@ -2427,7 +2457,7 @@ Ordner der Welt, von diesem Ordner aus.
 Paket {0}: {1} ist gescheitert: {2}
 	Pack {0}: {1} failed: {2}
 Pandabär bellt drohend
-	Panda barks a threat
+	Panda barks threateningly
 Pandabär blökt
 	Panda bleats
 Papier raschelt
@@ -2469,6 +2499,8 @@ Presse arbeitet
 # {0} basket, {1} below
 Presse: {0}, {1}.
 	Press: {0}, {1}.
+Puddelofen brodelt
+	the puddling furnace bubbles
 Pumpe läuft
 	pump runs
 pumpt nicht
@@ -2479,6 +2511,8 @@ Quark wartet: Platz im Ergebnisfeld nötig.
 	Curd is waiting: the output slot needs room.
 Rahmen am Block
 	Block outline
+Rakete steigt auf
+	a rocket goes up
 Raubtier knurrt
 	predator growls
 Raubtier stirbt
@@ -2567,6 +2601,8 @@ Scheinwerfer
 	Headlights
 Schiebst du die Maus von dir weg, schaust du nach unten, ziehst du sie heran, nach oben.
 	Push the mouse away from you and you look down, pull it toward you and you look up.
+Schlag am Weidezaun
+	Shock at the electric fence
 Schleichen antippen
 	Tap to sneak
 Schleichen per Antippen
@@ -2590,6 +2626,8 @@ Schnee bleibt liegen
 	Snow accumulates
 Schneefall
 	Snowfall
+Schneekugel rollt
+	a snowball rolls
 Schnellleiste bleibt
 	keep hotbar
 Schnur reißt
@@ -2656,9 +2694,13 @@ Seilbahn rastet ein
 	Cableway locks in
 Seilbahn surrt
 	Cableway hums
-# {0} e.Message
+Seile und Bretter knarren
+	ropes and planks creak
+Seilrolle surrt
+	a cable pulley whirs
+# {0} Why(e)
 Senden fehlgeschlagen: {0}
-	Sending failed: {0!}
+	Sending failed: {0}
 Sepia
 	=
 Server beendet
@@ -2762,7 +2804,7 @@ So viele Spieler passen zugleich hinein.
 So viele Tage kommen am Anfang keine Monster.
 	For this many days at the start, no monsters come.
 So weit darf ein losgelassener Stick danebenstehen, ohne dass etwas geschieht. Größer, wenn der Blick von allein wandert.
-	How far off centre a released stick may rest without anything happening. Raise it if the view drifts on its own.
+	How far off center a released stick may rest without anything happening. Raise it if the view drifts on its own.
 So weit darf ein Spieler höchstens sehen (Chunks zu 32 Blöcken), und so oft wird gespeichert (Sekunden).
 	The farthest a player may see (chunks of 32 blocks), and how often the world is saved (seconds).
 So weit siehst du das Land, dahinter verschwindet es im Dunst. Mehr Sicht heißt viel mehr zu zeichnen und mehr zu laden. Auf einem fremden Server gilt höchstens, was er erlaubt.
@@ -2807,10 +2849,14 @@ Sprache / Language
 	=
 Sprengung
 	blast
+Springbrunnen
+	Fountain
 Springen, Segel
 	Jump, sail
 Spülung rauscht
 	toilet flushes
+Stahl wird gegossen
+	steel is poured
 Stapel wegwerfen
 	Throw away stack
 stark unterkühlt
@@ -2857,7 +2903,7 @@ Stein wird geschlagen
 Stellung des Ernte-Portals
 	Position of the harvest gantry
 Stick nach vorn schaut nach unten, wie in einem Flugzeug.
-	Pushing the stick forward looks down, as in an aeroplane.
+	Pushing the stick forward looks down, as in an airplane.
 Stimmen, Schritte und Angriffe von Tieren und Monstern. Vögel gehören zur Natur.
 	Voices, steps and attacks of animals and monsters. Birds belong to nature.
 Strahlen, die um die Sonne aus Wolken, Laub und Bergen brechen, vor allem morgens und abends.
@@ -3043,9 +3089,9 @@ Verbindung beendet
 	Connection closed
 Verbindung getrennt
 	Connection lost
-# {0} host, {1} port, {2} e.InnerException.Message
+# {0} host, {1} port, {2} Why(e.InnerException)
 Verbindung zu {0}:{1} fehlgeschlagen: {2}
-	Connection to {0!}:{1!} failed: {2!}
+	Connection to {0!}:{1!} failed: {2}
 verhungert
 	starved to death
 Verschiebt Farben, die du schlecht unterscheidest, in solche, die du siehst. Wer Rot und Grün verwechselt, hat meist eine Grünschwäche, seltener eine Rotschwäche.
@@ -3077,9 +3123,9 @@ Vollbild
 Voller Klang: massiver Fels.
 	A full ring: solid rock.
 vom Blitz erschlagen
-	killed by lightning
+	was killed by lightning
 vom Hagel erschlagen
-	killed by hail
+	was killed by hail
 Vom Äquator zum Pol
 	Equator to pole
 von Bienen zerstochen
@@ -3088,17 +3134,17 @@ von Bienen zerstochen
 Von diesem Strauch geht der nächste Steckling erst in {0}.
 	You can take the next cutting from this bush in {0}.
 von einem Mitspieler erschlagen
-	slain by another player
+	was slain by another player
 von herabfallendem Sand oder Kies erschlagen
 	was crushed by falling sand or gravel
 von Kakteen zerstochen
 	was pricked to death by cacti
 Von Nord nach Süd. Die Welt liegt um ihre Mitte; dahinter ist nichts.
-	From north to south. The world lies around its centre; beyond it there is nothing.
+	From north to south. The world lies around its center; beyond it there is nothing.
 von selbst
 	automatic
 Von West nach Ost. Die Welt liegt um ihre Mitte; dahinter ist nichts.
-	From west to east. The world lies around its centre; beyond it there is nothing.
+	From west to east. The world lies around its center; beyond it there is nothing.
 vor dem Wiederherstellen
 	before restoring
 Vor der Düse steht kein Ofen.
@@ -3225,6 +3271,8 @@ Wehendes Laub
 	Swaying leaves
 Weiche schaltet
 	switch is thrown
+Weidezaungerät tickt
+	Fence energizer ticking
 weit
 	wide
 Weite der Kontinente
@@ -3338,6 +3386,8 @@ Wind
 	wind
 Windows-Taste
 	Windows key
+Windspiel klingt
+	wind chimes ring
 windstill
 	no wind
 Winkel
@@ -3364,6 +3414,8 @@ Wundheilung
 	Wound healing
 Wurfhaken klirrt
 	Grappling hook clinks
+Wurfhaken schwirrt
+	a grappling hook whirs
 während des Spiels
 	while playing
 Wärme der Räume
@@ -3434,7 +3486,7 @@ Zinn an der Oberfläche
 Zinn ist zu weich für Werkzeuge.
 	Tin is too soft for tools.
 Zu den Ecken hin wird das Bild sanft dunkler, der Blick bleibt in der Mitte.
-	The picture gently darkens towards its corners, which keeps your eyes on the middle.
+	The picture gently darkens toward its corners, which keeps your eyes on the middle.
 Zu diesem Rufschalter gehört keine Plattform. Er wirkt bis drei Blöcke neben ihr, irgendwo an ihrer Schiene.
 	No platform belongs to this call switch. It works up to three blocks beside the platform, anywhere along its rail.
 Zu Eintopf und Suppe gehört eine Scheibe ohne Belag.
@@ -3661,7 +3713,7 @@ Zwischen den Walzen liegt schon etwas.
 	{0} with two cubs.
 # {0} count, {1} blocks, {2} side
 {0} Monster, das nächste {1} Blöcke entfernt, Richtung {2}.
-	{0} monsters, the nearest {1} blocks away, towards {2}.
+	{0} monsters, the nearest {1} blocks away, toward {2}.
 # {0} count, {1} blocks
 {0} Monster, das nächste {1} Blöcke entfernt, unter dir.
 	{0} monsters, the nearest {1} blocks away, below you.

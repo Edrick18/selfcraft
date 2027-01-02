@@ -28,7 +28,16 @@ public sealed partial class HandcraftPack : ContentPack
     // ---------------- Kacheln (TextureAtlas.Handcraft.cs) ----------------
 
     public const int TileCourse = 0, TileHewn = TileCourse + BrickPatterns.Bonds * BrickPatterns.Colours, TileQuern = TileHewn + 1, TileEarth = TileQuern + 6, TileLeather = TileEarth + 18,
-        TileRoot = TileLeather + 1, TileRootCut = TileRoot + 1, TileFish = TileRootCut + 1, TileFishFin = TileFish + 1, TileBrew = TileFishFin + 1, AllTiles = TileBrew + GrainBrews.Surfaces;
+        TileRoot = TileLeather + 1, TileRootCut = TileRoot + 1, TileFish = TileRootCut + 1, TileFishFin = TileFish + 1, TileBrew = TileFishFin + 1,
+        // Fenster: Leinen, Pergament, Horn, Butzenglas, Isolierglas, Blei, Kitt, Dichtung, Profile in drei Farben (TextureAtlas.Windows.cs)
+        TileLinen = TileBrew + GrainBrews.Surfaces, TileParchment = TileLinen + 1, TileHorn = TileLinen + 2, TileBullseye = TileLinen + 3, TileInsulated = TileLinen + 4,
+        TileLead = TileLinen + 5, TilePutty = TileLinen + 6, TileSeal = TileLinen + 7, TileProfile = TileLinen + 8, AllTiles = TileProfile + EpochWindows.Colours;
+
+    /// <summary>Butzen- und Isolierglas gehen in den durchsichtigen Durchgang (<see cref="Glazing.IsClearTile"/>).</summary>
+    public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileWork0 is TileBullseye or TileInsulated;
+
+    /// <summary>Leinen, Pergament und Horn: von der anderen Seite durchleuchtet (ChunkMesher.Windows.cs).</summary>
+    public static bool IsMembraneTile(int tile) => tile - BlockRegistry.TileWork0 is >= TileLinen and <= TileHorn;
 
     public static int Tile(int k) => BlockRegistry.TileWork0 + k;
 
@@ -42,6 +51,9 @@ public sealed partial class HandcraftPack : ContentPack
     {
         yield return new ItemDef(HandIds.LeatherCover, "leather_cover", "Lederbezug", Tile(TileLeather));
         yield return new ItemDef(HandIds.PapyrusRoot, "papyrus_root", "Papyruswurzel", Tile(TileRoot));
+        yield return new ItemDef(HandIds.HornPane, "horn_pane", "Hornscheibe", Tile(TileHorn));
+        yield return new ItemDef(HandIds.BullseyePane, "bullseye_pane", "Butzenscheibe", Tile(TileBullseye));
+        yield return new ItemDef(HandIds.InsulatedPane, "insulated_pane", "Isolierglasscheibe", Tile(TileInsulated));
         foreach (var fish in RoastFishes.Defs()) yield return fish;
         foreach (var brew in GrainBrews.Defs()) yield return brew;
         for (int w = 0; w < HandIds.Woods; w++)
@@ -55,7 +67,7 @@ public sealed partial class HandcraftPack : ContentPack
 
     // ---------------- Blöcke ----------------
 
-    public override IEnumerable<BlockDef> Blocks() => [.. BrickPatterns.Blocks(), .. Querns.Blocks(), .. PaneDoors(), .. PaneHatches(), .. Cabinets.Blocks()];
+    public override IEnumerable<BlockDef> Blocks() => [.. BrickPatterns.Blocks(), .. Querns.Blocks(), .. EpochWindows.Blocks(), .. PaneDoors(), .. PaneHatches(), .. Cabinets.Blocks()];
 
     private static IEnumerable<BlockDef> PaneDoors() => Enumerable.Range(0, HandIds.Woods).SelectMany(w =>
         BlockRegistry.DoorStates((ushort)(HandIds.PaneDoor + w * Doors.States), $"pane_door_{HomeIds.WoodKey(w)}", $"Fenstertür aus {HomeIds.WoodName(w)}", HomeIds.WoodTile(w), HomeIds.WoodTile(w),
@@ -75,11 +87,11 @@ public sealed partial class HandcraftPack : ContentPack
     [
         (1, [.. Kinds(HandIds.SolidDoor, HandIds.Woods, 1), .. Kinds(HandIds.GlassDoor, HandIds.Woods, 1), .. Kinds(HandIds.Quern, Querns.Count, 1)]),
         (16, [.. Enumerable.Range(0, Cabinets.Parts).SelectMany(p => Kinds(HandIds.Cabinet + p * Cabinets.PerPart, HandIds.Woods, Cabinets.PerWood))]),
-        (32, [.. Kinds(HandIds.BeamItem, HandIds.Woods, 1)]),
+        (32, [.. Kinds(HandIds.BeamItem, HandIds.Woods, 1), HandIds.InsulatedPane, .. EpochWindows.Items]),
         .. RoastFishes.All.Select((s, i) => (s.Stack, (ushort[])[RoastFishes.Id(i)])).Where(r => r.Stack < 64),
     ];
 
-    public override IEnumerable<ushort> WholeStacks() => [HandIds.LeatherCover, HandIds.PapyrusRoot, RoastFishes.Id(0), .. BrickPatterns.All, .. Kinds(HandIds.PaneDoor, HandIds.Woods, Doors.States), .. Kinds(HandIds.PaneHatch, HandIds.Woods, Gates.HatchStates)];
+    public override IEnumerable<ushort> WholeStacks() => [HandIds.LeatherCover, HandIds.PapyrusRoot, HandIds.HornPane, HandIds.BullseyePane, RoastFishes.Id(0), .. BrickPatterns.All, .. Kinds(HandIds.PaneDoor, HandIds.Woods, Doors.States), .. Kinds(HandIds.PaneHatch, HandIds.Woods, Gates.HatchStates)];
 
     /// <summary>Die Gegenstände einer Reihe: jede <paramref name="step"/>-te Kennung.</summary>
     private static IEnumerable<ushort> Kinds(int first, int count, int step) => Enumerable.Range(0, count).Select(i => (ushort)(first + i * step));
@@ -101,6 +113,8 @@ public sealed partial class HandcraftPack : ContentPack
         // Kleinkram: Lederbezug eins zu eins (leather-overlay.json), die Wurzel aus der ausgegrabenen Pflanze
         yield return new(FirstRecipe + 400, new ItemStack(HandIds.LeatherCover, 1), [ItemIds.Leather], ToolKind.Knife);
         yield return new(FirstRecipe + 402, new ItemStack(HandIds.PapyrusRoot, 1), [FloraIds.Papyrus], ToolKind.Knife);
+
+        foreach (var r in WindowRecipes(FirstRecipe + 900)) yield return r; // 53400–53499
 
         const ushort nails = Grid.AnyNails, stick = ItemIds.Stick;
         for (int w = 0; w < HandIds.Woods; w++)

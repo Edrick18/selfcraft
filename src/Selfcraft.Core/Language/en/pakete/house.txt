@@ -8,7 +8,7 @@ An die Haken kommen Kleider, Rüstung und Taschen.
 Auch Glühlampe, Hängelampe, Stehlampe und Hoflampe gehen mit einem Rechtsklick aus, dafür muss die Hand leer sein.
 	Light bulb, hanging lamp, floor lamp and yard lamp switch off with a right-click too, but your hand must be empty.
 Aus Feuerton und Glasgemenge geformt, dann in der Brenngrube gebrannt, zwölf Stück auf einmal. Daraus entstehen Waschbecken, Wanne und Toilette in Weiß, Mintgrün und Rosa.
-	Shaped from fire clay and glass batch, then fired in the pit kiln, twelve pieces at a time. It makes washbasins, bathtubs and toilets in white, mint green and pink.
+	Shaped from fire clay and glass mix, then fired in the pit kiln, twelve pieces at a time. It makes washbasins, bathtubs and toilets in white, mint green and pink.
 Aus Leinen in jeder Farbe oder aus Leder. Nebeneinander werden mehrere eine lange Bank, die Armlehnen bleiben nur an den Enden. Quer danebengesetzt entsteht ein Ecksofa.
 	Made of linen in any color or of leather. Side by side, several become one long couch with armrests only at the ends. Placed at a right angle they form a corner sofa.
 Bad und Waschmaschine
@@ -151,7 +151,7 @@ Obstschale
 Offener Kamin
 	Open fireplace
 Offener Kamin aus Bruchstein
-	Rubble stone open fireplace
+	Cobblestone open fireplace
 Offener Kamin aus Ziegel
 	Brick open fireplace
 Ovaler Wandspiegel
@@ -213,9 +213,9 @@ Sechs Felder, ein Waschgang dauert {0} Sekunden. Sie läuft von selbst, solange 
 Setz einen Schornstein darüber, sonst zieht der Rauch ins Zimmer.
 	Put a chimney above it, otherwise the smoke drifts into the room.
 Sie holt den Farbstoff wieder heraus: Gefärbtes Leinen wird zu gebeiztem und nimmt eine neue Farbe an, Kleider bekommen ihre eigene Farbe zurück.
-	It takes the dye out again: dyed linen becomes mordanted linen and takes a new color, clothes get their own color back.
+	It takes the dye out again: dyed linen becomes treated linen and takes a new color, clothes get their own color back.
 Sie stehen mit der Front zu dir. Unterschrank und Schubladenschrank fassen je 16 Felder, der Hängeschrank 8.
-	They stand with the front towards you. Base cabinet and drawer cabinet hold 16 slots each, the wall cabinet 8.
+	They stand with the front toward you. Base cabinet and drawer cabinet hold 16 slots each, the wall cabinet 8.
 Sofa
 	=
 Spiegel mit Fächern dahinter. 8 Felder.

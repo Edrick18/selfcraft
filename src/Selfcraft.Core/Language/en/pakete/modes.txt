@@ -17,9 +17,9 @@
 /bau kopieren, ausschneiden, einfügen, drehen [90|180|270], spiegeln [nord|ost]
 	/we copy, cut, paste, rotate [90|180|270], mirror [north|east]
 /bau kugel 6 Granit hohl|ebenso zylinder mit Radius und Höhe
-	/we ball 6 granite hollow|likewise cylinder with radius and height
+	/we sphere 6 granite hollow|likewise cylinder with radius and height
 /bau kugel <Radius> [Block] [hohl], zylinder <Radius> <Höhe> [Block] [hohl]
-	/we ball <radius> [block] [hollow], cylinder <radius> <height> [block] [hollow]
+	/we sphere <radius> [block] [hollow], cylinder <radius> <height> [block] [hollow]
 /bau speichern Turm|ebenso laden und löschen; vorlagen zählt sie auf
 	/we save Tower|likewise load and delete; list names them
 /bau speichern|laden|löschen <Name>, vorlagen, zurück, vor, abbruch, aufheben
@@ -135,7 +135,7 @@ Die Vorlage ließ sich nicht löschen.
 Die Vorlage ließ sich nicht speichern.
 	The template could not be saved.
 Die Zahl ist der Schaden, der ankam. Dahinter steht, was Rüstung und Schild abgefangen haben.
-	The number is the damage that got through. After it stands what armor and shield stopped.
+	The number is the damage that got through. What armor and shield stopped follows after it.
 Die Zwischenablage ist leer. Kopiere erst etwas oder lade eine Vorlage.
 	The clipboard is empty. Copy something first or load a template.
 Die Zwischenablage ist leer. Kopiere erst etwas.
@@ -264,11 +264,11 @@ Kreativinventar: unbekannt
 Kreativmodus
 	Creative mode
 Kugel bauen
-	build ball
+	build sphere
 Kugel gebaut
-	Ball built
+	Sphere built
 Kugel, Zylinder|–|bauen|Radius
-	Ball, Cylinder|–|build|radius
+	Sphere, cylinder|–|build|radius
 Kälte
 	Cold
 Lava
@@ -314,7 +314,7 @@ Sie fließt zäh und höchstens sieben Blöcke weit. Neue Quellen entstehen nich
 So geht es: /bau ersetzen <Block> durch <Block>
 	Like this: /we replace <block> with <block>
 So geht es: /bau kugel <Radius> [Block] [hohl]
-	Like this: /we ball <radius> [block] [hollow]
+	Like this: /we sphere <radius> [block] [hollow]
 So geht es: /bau zylinder <Radius> <Höhe> [Block] [hohl]
 	Like this: /we cylinder <radius> <height> [block] [hollow]
 So geht es: /gamemode kreativ|überleben|zuschauen [Spieler]
@@ -336,7 +336,7 @@ Sturz
 Thermalwasser
 	Thermal water
 Tief im Fels steht Lava in den Höhlen, in unruhigen Gegenden reicht sie höher. Dort liegen auch heiße Quellen: flache Becken mit dampfendem Wasser, am Rand Kieselsinter und bunte Bakterienmatten.
-	Deep in the rock, lava stands in the caves; in restless regions it reaches higher. Hot springs lie there too: shallow pools of steaming water, rimmed with siliceous sinter and colourful bacterial mats.
+	Deep in the rock, lava stands in the caves; in restless regions it reaches higher. Hot springs lie there too: shallow pools of steaming water, rimmed with siliceous sinter and colorful bacterial mats.
 Tier oder Monster
 	Animal or monster
 Tiere und Monster beachten dich nicht.
@@ -435,7 +435,7 @@ Zylinder gebaut
 	{0} damage, {1} stopped
 # {0} what, {1} job.Changed:N0
 {0}: abgebrochen nach {1} Blöcken.
-	{0}: cancelled after {1} blocks.
+	{0}: canceled after {1} blocks.
 # {0} BlockRegistry.Get(block).Name
 {0}: Damit lässt sich kein Bereich füllen.
 	{0}: An area cannot be filled with that.

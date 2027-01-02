@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Godot;
 using Selfcraft.Core.Client;
@@ -302,8 +303,16 @@ public partial class MainMenu : Control
     private void Cover(bool covered)
     {
         ShowMessage("");
+        if (covered && GetViewport().GuiGetFocusOwner() is { } held && _content.IsAncestorOf(held)) _held = held;
         _content.Visible = Scene.Sign.Visible = !covered;
+        if (covered) return;
+        // Verdecktes verliert den Fokus: Ohne ihn täten Pfeile und Enter nach dem Zurückkommen nichts mehr
+        if (IsInstanceValid(_held) && _held!.IsVisibleInTree()) _held.GrabFocus(true);
+        else _page.FindChildren("*", nameof(Button), true, false).OfType<Button>().FirstOrDefault(b => b.IsVisibleInTree())?.GrabFocus(true);
+        _held = null;
     }
+
+    private Control? _held; // wer den Tastaturfokus hatte, als das Fenster darüberging
 
     /// <summary>Gleiche Zahl für gleichen Text, auf jedem Rechner (string.GetHashCode wechselt je Start).</summary>
     private static long StableHash(string s)

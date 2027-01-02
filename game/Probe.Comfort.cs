@@ -354,7 +354,7 @@ public partial class Probe
         s.LexiconScreen.Open("guide:steuerung");
         await Until(() => s.LexiconScreen.IsOpen && s.LexiconScreen.PageId == "guide:steuerung", 3, "Lexikon: Steuerung");
         await Seconds(0.6);
-        string[] labels = [.. Below(s.LexiconScreen).OfType<Label>().Select(l => l.Atr(l.Text).ToString())];
+        string[] labels = [.. Below(s.LexiconScreen).OfType<Label>().Select(l => Seen(l, l.Text))];
         foreach (string line in new[] { "~sort~ über einem Feld, Knopf „Sortieren“", "~swaphands~ über einem Feld", "~repeatrecipe~", "Wer ~drop~ gedrückt hält, wirft weiter, Stück für Stück." })
         {
             string want = KeyTexts.Fill(Lang.Say(line));

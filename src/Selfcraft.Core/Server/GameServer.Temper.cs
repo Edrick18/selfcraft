@@ -338,9 +338,9 @@ public sealed partial class GameServer
     });
 
     /// <summary>Der Spieler geht dorthin, ohne Umweg über sein Spiel: für Läufe in <see cref="HoldForTest"/>.</summary>
-    public void WalkForTest(string name, Vec3d to, bool sneaking = false) => RunOnTick(() =>
+    public void WalkForTest(string name, Vec3d to, bool sneaking = false, float? yaw = null) => RunOnTick(() =>
     {
-        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s) (s.Position, s.Sneaking) = (to, sneaking);
+        if (_players.Values.FirstOrDefault(p => p.Name == name) is { } s) (s.Position, s.Sneaking, s.Yaw) = (to, sneaking, yaw ?? s.Yaw);
     });
 
     /// <summary>So lange holt das Tier noch aus, bis sein Schlag trifft (Sekunden); 0: Es holt nicht aus.</summary>

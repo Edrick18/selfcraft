@@ -35,7 +35,8 @@ public partial class Probe
             int slot = 0;
             foreach (var part in r.Inputs.Select((id, i) => (Id: Recipes.IsGroup(id) ? Recipes.Variants(id).First() : id, N: r.Amount(i))).GroupBy(x => x.Id))
                 server.SetSlotForTest("Probe", slot++, new ItemStack(part.Key, part.Sum(x => x.N)));
-            if (r.Tool != ToolKind.None) server.SetSlotForTest("Probe", slot++, new ItemStack(Recipes.ExampleTool(r.Tool), 1));
+            ToolKind[] tools = [.. r.More.Prepend(r.Tool).Where(t => t != ToolKind.None)]; // manches braucht zwei, die Handmühle Hammer und Meißel
+            foreach (var tool in tools) server.SetSlotForTest("Probe", slot++, new ItemStack(Recipes.ExampleTool(tool), 1));
             await Until(() => Carried().Length == slot, 4, $"{name}: Zutaten");
             s.SetInventoryOpen(true);
             client.FillRecipe(recipe);
@@ -47,7 +48,7 @@ public partial class Probe
             s.SetInventoryOpen(false);
             await Seconds(0.3);
             int rest = Carried().Where(x => x.Id != r.Output.Id).Sum(x => x.Count);
-            if (rest != (r.Tool != ToolKind.None ? 1 : 0)) Fail($"{name}: Zutaten übrig ({rest})");
+            if (rest != tools.Length) Fail($"{name}: Zutaten übrig ({rest})");
             Note($"{name}: {r.InputText} → {r.Output.Count} × {ItemRegistry.Get(r.Output.Id).Name}");
         }
 
@@ -164,7 +165,7 @@ public partial class Probe
         }
         server.ClearInventoryForTest("Probe");
         await BuildingShot(s, "amboss_vorlagen", V(-1, 0.6, 4.6), V(-1, 0.6, 1.6), 1.2);
-        // von selbst fertig schlagen; ohne Stock bleibt das Beil liegen, mit Stock kommt es herunter
+        // von selbst fertig schlagen: Vom Amboss kommt nur der Kopf, den Stiel setzt man im Raster an
         server.SetSlotForTest("Probe", 0, new ItemStack(Metals.Tool(Metal.Bronze, MetalTool.Hammer), 1));
         server.SetSlotForTest("Probe", Inventory.HotbarSize - 1, ItemStack.Empty);
         s.Player.Teleport(V(-2, 0, 3.6));
@@ -172,17 +173,14 @@ public partial class Probe
         await Seconds(0.4);
         var axe = anvils[1];
         foreach (var m in SmithSolver.Plan(client.PieceOn(axe)!)) client.SmithMove(axe, m);
-        await Until(() => server.ContainerSlotsForTest(axe)[ContainerRules.AnvilInputSlot].Id == picks[1], 15, "Beil fertig, es liegt noch auf dem Amboss");
+        ushort head = Core.Content.ToolHeads.HeadOf(picks[1]);
+        await Until(() => server.ContainerSlotsForTest(axe)[ContainerRules.AnvilInputSlot].Id == head, 15, "Kopf des Beils fertig, er liegt noch auf dem Amboss");
         await BuildingShot(s, "beil_ohne_stiel", V(-2, 0, 3.6), V(-2, 0.8, 2));
-        server.SetSlotForTest("Probe", 1, new ItemStack(ItemIds.Stick, 1));
-        server.PutInContainerForTest(axe, ContainerRules.AnvilInputSlot, new ItemStack(picks[1], 1)); // kalt, damit es ohne Zange geht
-        await Until(() => client.Inventory.CountOf(ItemIds.Stick) == 1, 4, "ein Stock");
+        server.PutInContainerForTest(axe, ContainerRules.AnvilInputSlot, new ItemStack(head, 1)); // kalt, damit es ohne Zange geht
         client.SelectSlot(3);
         await Seconds(0.3);
         client.UseBlock(axe);
-        await Until(() => client.Inventory.CountOf(picks[1]) == 1 && client.Inventory.CountOf(ItemIds.Stick) == 0, 4, "Beil mit Stiel im Gepäck, der Stock ist verbraucht");
-        await Seconds(0.3);
-        Shot("beil_mit_stiel");
+        await Until(() => client.Inventory.CountOf(head) == 1, 4, "Kopf des Beils im Gepäck");
         server.ClearInventoryForTest("Probe");
     }
 }

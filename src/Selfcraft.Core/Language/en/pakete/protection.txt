@@ -59,7 +59,7 @@
 /whitelist on|herein kommt nur, wer auf der Gästeliste steht (off: jeder)
 	/whitelist on|only players on the whitelist get in (off: everyone)
 Abgebrochen.
-	Cancelled.
+	Canceled.
 Abgeschnitten
 	Truncated
 admin|alles, auch in beanspruchtem Land
@@ -390,7 +390,7 @@ Stell dich in dein Land oder lade es mit /land claim load <Nr>.
 Stärke {0}
 	Strength {0}
 Trichter, Greifarme, Lagerleitungen, Elektroherde und Fertiger nehmen aus verschlossenen Behältern nur, wenn sie jemandem gehören, der öffnen darf: Verstärke sie oder stelle sie auf sein beanspruchtes Land.
-	Hoppers, grabbers, storage pipes, electric stoves and crafters only take from locked containers if they belong to someone who may open them: reinforce them or place them on that person's claimed land.
+	Hoppers, grabbers, storage lines, electric stoves and crafters only take from locked containers if they belong to someone who may open them: reinforce them or place them on that person's claimed land.
 # {0} by
 Verschlossen und verstärkt von {0}
 	Locked and reinforced by {0}

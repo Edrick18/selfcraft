@@ -133,6 +133,8 @@ public static partial class Sounds
         (-27, [BladeWhir]),
         (-29, [DriverWhir]),
         (-24, [StunZap]),
+        (-26, [FenceShock]),
+        (-40, [FenceTick]), // leise wie eine Wanduhr
         (-28, [ShutterClick, PressTurn]), // Kamera und Presse
         (-31, [PhotoEject, PaperPin, TrayRinse, InkRoll]),
         (-22, [ConverterRoar]), // Puddelofen und Konverter

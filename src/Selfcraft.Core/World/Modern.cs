@@ -107,6 +107,7 @@ public enum ModernGroup : byte
     Bags = 41, // Taschen und Rucksäcke
     Late = 63, // Zweite Ausführungen: eigene Nummern (Content.LateIds), nur Blöcke, ohne Platz in den Tabellen unten
     Variant = 62, // Weitere Ausführungen: ebenso (Content.VariantIds)
+    Pasture = 61, // Weidezaungeräte: ebenso (Content.Animals.PastureIds)
 }
 
 /// <summary>
@@ -199,6 +200,7 @@ public static class Modern
     public static ModernKind? KindAt(ushort id) =>
         Content.LateIds.Is(id) ? Content.LateBlocks.KindAt(id) :
         Content.VariantIds.Is(id) ? Content.VariantBlocks.KindAt(id) :
+        Content.Animals.PastureIds.IsDevice(id) ? Content.Animals.PastureBlocks.KindAt(id) :
         Clays.Base(WoodVariants.Oak(id)) is var oak && oak >= BlockIds.ModernFrom && oak < BlockIds.ModernEnd ? ByOffset[oak - BlockIds.ModernFrom] : null; // Schrank: jedes Holz, Töpfe: jeder Ton
 
     public static bool Is(ushort id) => KindAt(id) is not null;
@@ -210,6 +212,7 @@ public static class Modern
     {
         if (Content.LateIds.Is(id)) return ModernGroup.Late;
         if (Content.VariantIds.Is(id)) return ModernGroup.Variant;
+        if (Content.Animals.PastureIds.IsDevice(id)) return ModernGroup.Pasture;
         id = Clays.Base(WoodVariants.Oak(id)); // ein anderes Holz und ein anderer Ton gehören in dieselbe Gruppe
         if (StuffItems.Is(id)) return null; // Stoffe aus der Natur, sie belegen nur freie Nummern hier
         if (id >= BlockIds.ModernFrom && id < BlockIds.ModernEnd) return (ModernGroup)((id - BlockIds.ModernFrom) / BlockIds.ModernGroupSize);
@@ -307,6 +310,7 @@ public static class Modern
         ushort item = ItemOf(id);
         var g = GroupOf(item)!.Value;
         if (g == ModernGroup.Late) return Content.LateTiles.Tile(KindAt(item)?.Tile ?? 0);
+        if (g == ModernGroup.Pasture) return Content.Animals.PastureArt.First + Content.Animals.PastureArt.Shell;
         if (g == ModernGroup.Variant) return Content.VariantTiles.Tile(KindAt(item)?.Tile ?? 0);
         if (ShowsBodies(g)) return Tile(g, KindAt(item)?.Tile ?? (item == ItemIds.WoodRammer ? World.Earthen.TileRammer : 0)); // steht als Körper im Fach, Werkzeuge mit gezeichnetem Symbol
         int at = System.Array.IndexOf(Icons[(int)g], item);
@@ -357,6 +361,7 @@ public static class Modern
         ModernGroup.Bags => BagItems.Help(ItemOf(id)),
         ModernGroup.Late => Content.LateItems.Help(ItemOf(id)),
         ModernGroup.Variant => Content.VariantItems.Help(ItemOf(id)),
+        ModernGroup.Pasture => Content.Animals.PastureBlocks.Help(ItemOf(id)),
         _ => "",
     };
 

@@ -273,7 +273,7 @@ public partial class Probe
             if (on != place.HasArea()) Fail($"{what}: kleine Karte {(on ? "fehlt" : "ist noch da")}");
             if (on && (place.Position.Y > 10 || screen.End.X - place.End.X > 10)) Fail($"{what}: Die kleine Karte liegt nicht in der Ecke ({place})");
             if (!on && board.Position.Y != 10) Fail($"{what}: Die Info-Tafel hängt nicht wieder oben ({board})");
-            if (!screen.Encloses(board) || on && board.Position.Y < place.End.Y) Fail($"{what}: Die Info-Tafel ({board}) hängt nicht frei unter der kleinen Karte ({place})");
+            if (!screen.Encloses(board) || on && board.Position.Y < place.End.Y && board.End.X > place.Position.X) Fail($"{what}: Die Info-Tafel ({board}) hängt nicht frei unter oder (im kleinen Fenster) neben der kleinen Karte ({place})");
             if (looked.HasArea() && (looked.Intersects(place) || looked.Intersects(board) || !screen.Encloses(looked))) Fail($"{what}: Das Angeschaute ({looked}) steht nicht frei (kleine Karte {place}, Tafel {board})");
             Note($"{what}: kleine Karte {place}, Tafel {board}, Angeschautes {looked}, Bildschirm {screen.Size}");
         }

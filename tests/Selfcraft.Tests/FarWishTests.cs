@@ -93,7 +93,8 @@ public static class FarWishTests
         System.Threading.Tasks.Task? jump = null;
         server.HoldForTest(() =>
         {
-            jump = System.Threading.Tasks.Task.Run(() => server.RunCommand($"tp {feet.X + 9000} 200 {feet.Z} Anna"));
+            // eigener Thread: Aus dem gemeinsamen Vorrat käme der Sprung erst nach dem Wunsch an die Reihe, wenn dort noch Chunks gerechnet werden
+            jump = System.Threading.Tasks.Task.Factory.StartNew(() => server.RunCommand($"tp {feet.X + 9000} 200 {feet.Z} Anna"), System.Threading.Tasks.TaskCreationOptions.LongRunning);
             Thread.Sleep(200);
             a.WishFarLand(next);
             Thread.Sleep(200);

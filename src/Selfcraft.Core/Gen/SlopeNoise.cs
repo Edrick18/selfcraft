@@ -33,7 +33,26 @@ public sealed class SlopeNoise
     /// Wert an der Weltstelle (x, z) bei Wellenlänge <paramref name="size"/> in Blöcken. <paramref name="salt"/> (0 bis 255) wählt eine
     /// von 256 unabhängigen Lagen.
     /// </summary>
-    public double At(double x, double z, double size, int salt) => At(x, z, size, salt, out _, out _);
+    public double At(double x, double z, double size, int salt)
+    {
+        // dieselben Schritte wie unten ohne die Ableitungen: Die Höhe einer Säule fragt gut zwei Dutzend Mal danach
+        double inv = 1 / size;
+        x *= inv;
+        z *= inv;
+        double fx = System.Math.Floor(x), fz = System.Math.Floor(z);
+        int xi = (int)(long)fx & 255, zi = (int)(long)fz & 255;
+        x -= fx;
+        z -= fz;
+        var p = _p;
+        int a = p[p[xi] + salt], b = p[p[(xi + 1) & 255] + salt];
+        int g00 = p[a + zi] & (Directions - 1), g01 = p[a + ((zi + 1) & 255)] & (Directions - 1);
+        int g10 = p[b + zi] & (Directions - 1), g11 = p[b + ((zi + 1) & 255)] & (Directions - 1);
+        double v00 = DirX[g00] * x + DirZ[g00] * z, v10 = DirX[g10] * (x - 1) + DirZ[g10] * z;
+        double v01 = DirX[g01] * x + DirZ[g01] * (z - 1), v11 = DirX[g11] * (x - 1) + DirZ[g11] * (z - 1);
+        double u = x * x * x * (x * (x * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
+        double top = v00 + (v10 - v00) * u, bottom = v01 + (v11 - v01) * u;
+        return (top + (bottom - top) * w) * Scale;
+    }
 
     /// <summary>Wie oben, dazu die Änderung des Werts je Block nach x und z.</summary>
     public double At(double x, double z, double size, int salt, out double slopeX, out double slopeZ)

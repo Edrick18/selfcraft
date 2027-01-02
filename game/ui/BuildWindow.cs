@@ -160,7 +160,9 @@ public partial class BuildWindow : CanvasLayer
         if (now == _shown && clip == _clipShown) return;
         // nur was sich am Inhalt ändert, baut den Reiter neu; der Fortschritt steht allein in der Zeile darüber
         bool page = _clipShown != clip || now.Box is null != _shown.Box is null || now.Stamp != _shown.Stamp;
-        if (page && _picking is null && !_name.IsInsideTree()) Refresh();
+        // Das Feld für den Namen gibt es erst, wenn der Reiter „Vorlagen“ einmal offen war; wer darin tippt, soll nichts verlieren
+        bool naming = _name is not null && IsInstanceValid(_name) && _name.IsInsideTree();
+        if (page && _picking is null && !naming) Refresh();
         else ShowState();
     }
 

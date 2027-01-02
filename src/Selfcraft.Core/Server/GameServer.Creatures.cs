@@ -256,9 +256,11 @@ public sealed partial class GameServer
     private void Move(ServerEntity e, CreatureBrain b, double wishX, double wishZ, double speed)
     {
         if (b.Swing > 0 && !Creatures.Get(e.Kind).StrikesRunning) speed = 0; // holt gerade aus
+        ShyFromStrand(e, b, ref wishX, ref wishZ); // Weidezaun (Content/Animals/Pasture)
         bool jump = e.Body.Blocked && speed > 0 && (e.Body.InWater || e.Body.AtWater || e.Body.OnGround);
         if (jump && !e.Body.InWater && LeapsOnto(e, wishX, wishZ) is > 1 and var high) (jump, e.Body.Velocity) = (false, e.Body.Velocity with { Y = LeapSpeed(high) }); // GameServer.Grazers.cs
         e.Body.Step(_world, wishX, wishZ, speed * Footing.Pace(_world, e.Body.Position) * CaltropPace(e), jump, Dt, b.Stun > 0 ? 2 : 10);
+        FeelWire(e, b, wishX, wishZ);
     }
 
     /// <summary>

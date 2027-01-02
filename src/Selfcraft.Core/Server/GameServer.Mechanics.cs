@@ -319,10 +319,18 @@ public sealed partial class GameServer
     /// <summary>Hat die Dampfmaschine Wasser: daneben oder über ein Wassernetz mit laufender Pumpe?</summary>
     private bool HasWater(BlockPos p) => _wet.Contains(p) || NextToLiquid(p);
 
+    /// <summary>Für Tests: Zieht eine Pumpe an dieser Stelle Wasser, und hält es Feuer ab?</summary>
+    public (bool Pump, bool Fire) WaterBesideForTest(BlockPos p)
+    {
+        (bool, bool) now = default;
+        RunOnTick(() => now = (NextToLiquid(p), AtWater(p)));
+        return now;
+    }
+
     private bool NextToLiquid(BlockPos p)
     {
         foreach (var d in Faces)
-            if (BlockRegistry.IsLiquid(_world.GetBlock(new BlockPos(p.X + d.X, p.Y + d.Y, p.Z + d.Z)))) return true;
+            if (Waters.IsWet(_world, new BlockPos(p.X + d.X, p.Y + d.Y, p.Z + d.Z))) return true; // bei Ebbe liegt sie trocken
         return false;
     }
 

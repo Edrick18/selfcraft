@@ -161,6 +161,7 @@ namespace Selfcraft.Game
         private bool FinderKey(InputEvent e)
         {
             if (!_finder.IsOpen) return false;
+            if (_finder.JustOpened) return true; // der Druck, der ihn öffnete, schließt ihn nicht gleich wieder
             if (e is InputEventKey { PhysicalKeycode: Key.Escape } || KeyMap.Pressed(GameAction.Use, e)) EndFinder();
             else if (KeyMap.Pressed(GameAction.Attack, e)) Shoot();
             return true;

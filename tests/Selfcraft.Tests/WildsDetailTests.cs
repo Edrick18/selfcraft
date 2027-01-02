@@ -172,6 +172,7 @@ public static class WildsDetailTests
                 // Ton, Torf, Kies unter Wänden, offenes Steinsalz in der Wüste, Höhlen, Erz im Fels, Bauwerke und Holz (ein Baum am Hang ragt in den Boden) kommen erst danach
                 if (real == expected || MoreSands.IsGravel(real) || real is BlockIds.Clay or BlockIds.RedClay or BlockIds.Peat or BlockIds.SparsePeat or MoreEarth.MuddyGravel or MoreEarth.FireClay or Larder.RockSalt or BlockIds.Air || covered.Contains((x, z))) continue;
                 if (BlockRegistry.Get(real).Material is BlockMaterial.Wood or BlockMaterial.Leaves) continue;
+                if (BlockRegistry.IsLiquid(real) && gen.RivuletNear(x, z).Any(p => System.Math.Abs(p.X - x) + System.Math.Abs(p.Z - z) <= 1)) continue; // ein Rinnsal tritt aus dem Hang
                 if (gen.IsCaveMouth(x, z) || BlockRegistry.IsRock(real) && gen.EntrancesNear(x, z, 24).Count > 0) continue; // Höhleneingang und sein Felssaum
                 if (BlockRegistry.IsRock(expected) && BlockRegistry.Get(real).Material == BlockMaterial.Stone || gen.Structures.PlansNear(x, z, 3).Count > 0) continue;
                 Assert.True(false, $"Boden bei ({x}, {h}, {z}), {temperature} °C: erwartet {BlockRegistry.Get(expected).Name}, da ist {BlockRegistry.Get(real).Name}");

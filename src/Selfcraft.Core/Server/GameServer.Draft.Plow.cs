@@ -31,6 +31,9 @@ internal sealed class DraftGear
     /// <summary>Gerade Bahn: Himmelsrichtung (0–3, wie der Blick) und die Linie, auf der das Tier geht; null, wenn es dem Blick frei folgt.</summary>
     public (int Quarter, double Line)? Row { get; set; }
 
+    /// <summary>Wo die Schar auf dieser Bahn zuletzt gepflügt hat (längs der Bahn). Schert das Tier beim Einschwenken kurz aus, wird von dort aus ohne Lücke weitergepflügt.</summary>
+    public ((int Quarter, double Line) Row, double Along)? Last { get; set; }
+
     /// <summary>Wann die Schar wieder zu hören ist (Takte).</summary>
     public long NextSound { get; set; }
 }
@@ -166,6 +169,7 @@ public sealed partial class GameServer
             g.Down = down;
             SendToKnowing(e.Id, GearOf(e));
         }
+        if (p is null || p.Sneaking || turning) g.Last = null; // wer die Schar selbst anhebt, will die Lücke
         if (down && pulling && moved > 0.01) PlowUnder(e, def, g, p!, facing);
     }
 
@@ -219,7 +223,6 @@ public sealed partial class GameServer
     /// <summary>Unter der Schar wird der Boden zu Acker, je Feld einen Punkt Abnutzung. Der Bewuchs kommt mit unter die Erde.</summary>
     private void PlowUnder(ServerEntity e, CreatureDef def, DraftGear g, PlayerSession p, double facing)
     {
-        int rows = FieldMachines.RowsOf(g.Plow.Id, e.Kind);
         var share = e.Body.Position - Draft.Ahead(g.Heading) * Draft.ShareBehind(def.HalfWidth);
         Vec3d dir = Draft.Ahead(facing), right = new(-dir.Z, 0, dir.X);
         if (g.Row is { } row)
@@ -227,7 +230,19 @@ public sealed partial class GameServer
             bool alongX = (row.Quarter & 1) == 1;
             if (System.Math.Abs((alongX ? share.Z : share.X) - row.Line) > 0.75) return; // erst wenn der Pflug auf der Bahn ist
             share = alongX ? share with { Z = row.Line } : share with { X = row.Line };
+            double along = alongX ? share.X : share.Z;
+            if (g.Last is { } last && last.Row == row && System.Math.Abs(along - last.Along) is > 1 and < 4)
+                for (double way = System.Math.Sign(along - last.Along), at = last.Along + way; (along - at) * way > 0 && e.Gear == g; at += way)
+                    PlowAt(e, g, p, alongX ? share with { X = at } : share with { Z = at }, right);
+            g.Last = (row, along);
         }
+        if (e.Gear == g) PlowAt(e, g, p, share, right);
+    }
+
+    /// <summary>Was die Schar an dieser einen Stelle wendet. Zerbricht der Pflug dabei, ist das Tier danach ohne Geschirr.</summary>
+    private void PlowAt(ServerEntity e, DraftGear g, PlayerSession p, Vec3d share, Vec3d right)
+    {
+        int rows = FieldMachines.RowsOf(g.Plow.Id, e.Kind);
         ushort implement = g.Plow.Id;
         bool field = implement != ItemIds.Plow, turned = field && WorkField(e, g, p, share, right); // Sämaschine, Mähmaschine (GameServer.FieldTeams.cs)
         for (int i = 0; i < rows && !field && !g.Plow.IsEmpty; i++)

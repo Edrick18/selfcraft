@@ -92,14 +92,14 @@ Erst sprühen Funken. Dann steht eine lange weiße Flamme über der Mündung. F�
 Fertig, aber es ist kein Platz: Luppen und Schlacke herausholen
 	Done, but there is no room: take out the blooms and the slag
 Feuerung des Puddelofens
-	Puddling Furnace Firebox
+	Puddling furnace firebox
 Feuerung, Herd und Fuchs in einer Reihe, alle mit der Vorderseite zu dir. Der Herd steht in der Mitte; ob die Feuerung links oder rechts davon steht, ist gleich.
 	Firebox, hearth and flue in a row, all with their fronts toward you. The hearth is in the middle; it does not matter whether the firebox is to its left or right.
 # {0} C.MoldCapacity
 Form aus Gusseisen für {0} Stahlbarren. Steht vor dem Konverter, weitere schließen daran an
 	Cast iron mold for {0} steel ingots. Stands in front of the converter, more can be joined on
 Fuchs des Puddelofens
-	Puddling Furnace Flue
+	Puddling furnace flue
 Funken sprühen, das Bad wird heiß
 	Sparks are flying, the bath is heating up
 Für den Puddelofen genügt rohe Steinkohle: Sie berührt das Eisen nicht
@@ -109,11 +109,11 @@ gekippt bei|Stahl|Roheisen bleibt|Schlacke
 Gießpfanne
 	Ladle
 Gießpfanne mit Roheisen
-	Ladle of Pig Iron
+	Ladle of pig iron
 halber Zeit
 	half the time
 Herd des Puddelofens
-	Puddling Furnace Hearth
+	Puddling furnace hearth
 Hier fehlt die Birne: zwischen zwei Lagerböcke hängen, ein Block Abstand
 	The vessel is missing here: hang it between two trunnion stands, one block apart
 # {0} Ladle.Capacity
@@ -128,7 +128,7 @@ Im Puddelofen je Hitze bis zu {0} zu Eisenluppen, im Konverter bis zu {1} zu Sta
 Kocht das Bad, nimm den Rührhaken und halte am Herd die rechte Maustaste, zusammen {0} s lang. Das Eisen gerinnt zu Luppen.
 	When the bath boils, take the rabble and hold the right mouse button on the hearth, for {0} s in all. The iron gathers into blooms.
 Kokille (glüht)
-	Ingot Mold (glowing)
+	Ingot mold (glowing)
 # {0} C.MoldReach
 Kokillen vor die Mündung, auf gleicher Höhe oder eine Stufe tiefer. Schließen weitere daran an, läuft der Stahl weiter, bis zu {0} Kokillen.
 	Put ingot molds in front of the mouth, level with it or one step lower. If more are joined on, the steel runs on, up to {0} molds.
@@ -137,7 +137,7 @@ Konverter (bläst)
 kurz vor dem Ende
 	just before the end
 Lagerbock
-	Trunnion Stand
+	Trunnion stand
 Lange weiße Flamme, der Kohlenstoff verbrennt
 	Long white flame, the carbon is burning
 # {0} MoldCapacity
@@ -173,7 +173,7 @@ Oder festes Roheisen und Koks hineingeben, auch mit Trichter, Greifer oder Förd
 	Or put in solid pig iron and coke, also by hopper, grabber or conveyor belt. Lying down with blast, it melts it, {0} pig iron per coke. If it is cold, you have to light it.
 # {0} P.RestSeconds:0, {1} P.MostWaste * 100:0
 Pausen bis {0} s schaden nicht. Bleibt es länger liegen, verbrennt nach und nach Eisen, höchstens {1} %. Mehr geht nie verloren.
-	Breaks of up to {0} s do no harm. If it is left longer, iron gradually burns away, {1} % at most. You never lose more than that.
+	Breaks of up to {0} s do no harm. If it is left longer, iron gradually burns away, {1}% at most. You never lose more than that.
 Puddeln
 	Puddling
 Rechtsklick mit leerer Hand richtet ihn auf oder legt ihn um. Aufgerichtet bläst er.
@@ -195,7 +195,7 @@ Trägt eine Seite des Konverters, zwei davon mit einem Block Abstand. Hier setze
 	Carries one side of the converter, two of them one block apart. The blower or the steam pipe connects here, and this is where the handwheel is turned. Two blocks high
 # {0} v.Waste * 100:0
 Ungerührt verbrannt: {0} %
-	Burnt while not stirred: {0} %
+	Burnt while not stirred: {0}%
 # {0} Cables.Kinds[3].MaxWatts:0
 Verliert auf keiner Strecke Strom und trägt {0} W, fast doppelt so viel wie das Starkstromkabel.
 	Loses no power over any distance and carries {0} W, almost twice as much as the heavy-duty cable.
@@ -215,7 +215,7 @@ Zum Rühren am Puddelofen: in die Hand nehmen und am Herd die rechte Maustaste h
 	For stirring at the puddling furnace: hold it in your hand and hold the right mouse button on the hearth
 # {0} C.Yield * 100:0
 Zur rechten Zeit gekippt, werden {0} % zu Stahl. Zu früh bleibt ein Teil Roheisen, das du noch einmal blasen kannst. Zu spät verbrennt Eisen, zu erkennen am braunen Rauch. Gefährlich ist beides nicht.
-	Tipped at the right moment, {0} % become steel. Too early, part of it stays pig iron that you can blow again. Too late, iron burns away, which you can tell by the brown smoke. Neither is dangerous.
+	Tipped at the right moment, {0}% become steel. Too early, part of it stays pig iron that you can blow again. Too late, iron burns away, which you can tell by the brown smoke. Neither is dangerous.
 zusammengefallener Flamme
 	dropped flame
 Zwei Lagerböcke mit einem Block Abstand, dazwischen den Konverter. Alles ist zwei Blöcke hoch. Vor der Mündung und dahinter muss Platz zum Kippen sein.
@@ -241,13 +241,13 @@ Zwischen Masten bleibt die Freileitung: Sie trägt mehr und braucht viel weniger
 	{0} ingots of pig iron, set: lay it down and melt it with coke
 # {0} v.Charge, {1} v.Progress * 100:0
 {0} Roheisen kochen: {1} %
-	{0} pig iron boiling: {1} %
+	{0} pig iron boiling: {1}%
 # {0} v.Charge, {1} v.Progress * 100:0
 {0} Roheisen kochen: {1} %, rühren!
-	{0} pig iron boiling: {1} %, stir!
+	{0} pig iron boiling: {1}%, stir!
 # {0} v.Charge, {1} v.Progress * 100:0
 {0} Roheisen schmelzen: {1} %
-	{0} pig iron melting: {1} %
+	{0} pig iron melting: {1}%
 # {0} v.Pig, {1} Capacity
 {0} von {1} Barren erstarrtes Roheisen
 	{0} of {1} ingots of set pig iron

@@ -67,7 +67,7 @@ public partial class Probe
         switch (c)
         {
             case Label l:
-                text = l.Atr(l.Text);
+                text = Seen(l, l.Text);
                 if (string.IsNullOrWhiteSpace(text)) return null;
                 (Font font, int size) = l.LabelSettings is { } own ? (own.Font ?? l.GetThemeDefaultFont(), own.FontSize) : (l.GetThemeFont("font"), l.GetThemeFontSize("font_size"));
                 var box = l.GetThemeStylebox("normal");
@@ -78,7 +78,7 @@ public partial class Probe
                 inside = Aligned(inside, need, l.HorizontalAlignment, l.VerticalAlignment);
                 break;
             case Button b:
-                text = b.Atr(b.Text);
+                text = Seen(b, b.Text);
                 if (string.IsNullOrWhiteSpace(text)) return null;
                 var frame = b.GetThemeStylebox("normal");
                 inside = new Rect2(frame.GetOffset(), b.Size - frame.GetMinimumSize());
@@ -87,7 +87,7 @@ public partial class Probe
                 inside = Aligned(inside, need, b.Alignment, VerticalAlignment.Center);
                 break;
             case LineEdit e when e.Text.Length == 0:
-                text = e.Atr(e.PlaceholderText);
+                text = Seen(e, e.PlaceholderText);
                 if (text.Length == 0) return null;
                 var edge = e.GetThemeStylebox("normal");
                 inside = new Rect2(edge.GetOffset(), e.Size - edge.GetMinimumSize());

@@ -9,9 +9,10 @@ namespace Selfcraft.Core.Content.Animals;
 // Haustiere im Paket Animals: Halsband, Leckerli, Pfeife, Körbchen, Hütte, Napf und Mausefalle.
 public sealed partial class AnimalPack
 {
-    public override int TileCount => PetArt.Count;
+    public override int TileCount => PetArt.Count + PastureArt.Count;
 
-    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) => PetArt.Texel(index, x, y);
+    public override (byte R, byte G, byte B, byte A) Texel(int index, int x, int y) =>
+        index < PetArt.Count ? PetArt.Texel(index, x, y) : PastureArt.Texel(index - PetArt.Count, x, y);
 
     private IEnumerable<ItemDef> PetItems() =>
     [
@@ -39,6 +40,7 @@ public sealed partial class AnimalPack
             yield return new((ushort)(PetIds.Trap + k), key, "Mausefalle", RenderKind.Model, false, 0.2f, PetIds.Trap, t + PetArt.TrapWood, t + PetArt.TrapWood, t + PetArt.TrapWood)
             { Material = BlockMaterial.Wood, NeedsSupport = true, Interactable = true, Box = box, ItemTile = t + PetArt.TrapWood };
         }
+        foreach (var d in PastureBlocks.All(t + PetArt.Count)) yield return d; // Draht- und Weidezäune
     }
 
     public override IReadOnlyList<ModelBox>? BlockModel(ushort id) => PetModels.Block(id, FirstTile);
@@ -65,7 +67,8 @@ public sealed partial class AnimalPack
         (16, [PetIds.Trap]),
     ];
 
-    public override IEnumerable<ushort> WholeStacks() => [PetIds.Treat]; // wie Fleisch und Brot
+    public override IEnumerable<ushort> WholeStacks() => [PetIds.Treat, // wie Fleisch und Brot
+        PastureIds.Wire, PastureIds.MeshRoll, PastureIds.BarbedWire, PastureIds.Tape, PastureIds.Knob, PastureIds.Sign]; // wie Kupferdraht
 
     private static string? PetSource(ushort id) => PetIds.ItemOf(id) switch
     {
@@ -79,7 +82,12 @@ public sealed partial class AnimalPack
         _ => null,
     };
 
-    public override void Tick(GameServer server) => server.TickPets();
+    public override void Tick(GameServer server)
+    {
+        server.TickPets();
+        server.TickPasture();
+    }
 
-    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) => server.UsePetBlock(player, pos, block, sneak);
+    public override bool UseBlock(GameServer server, int player, BlockPos pos, ushort block, bool sneak) =>
+        server.UsePetBlock(player, pos, block, sneak) || server.UsePasture(player, pos, block, sneak);
 }

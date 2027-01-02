@@ -67,6 +67,7 @@ public static partial class Models
         bool above = (mask & 4) != 0;
         var parts = new List<GatePart>();
         var kind = Fences.KindOf(id);
+        if (kind >= FenceKind.Wire) return PastureForm(id, mask); // Content/Animals/Pasture
         if (kind == FenceKind.Grave) return GraveFenceForm(id, mask);
         if (kind == FenceKind.Stone) return id == BlockIds.CoralFence
             ? [.. StoneFenceForm(mask, look, above, -1).Select(b => b with { Tile = Nature.Tile(Nature.TileCobble), EndTile = -1 })]
@@ -248,9 +249,13 @@ public static partial class Models
         var kind = Fences.KindOf(id);
         int wood = Fences.WoodOf(id);
         List<GatePart> posts = [], leaf = [];
-        GatePost(posts, kind, 1.3f, wood);
-        if (!pair) GatePost(posts, kind, 14.7f, wood);
-        GateLeaf(leaf, kind, pair ? 15.85f : 13.1f, wood);
+        if (kind >= FenceKind.Wire) (posts, leaf) = PastureGate(id, pair); // Content/Animals/Pasture
+        else
+        {
+            GatePost(posts, kind, 1.3f, wood);
+            if (!pair) GatePost(posts, kind, 14.7f, wood);
+            GateLeaf(leaf, kind, pair ? 15.85f : 13.1f, wood);
+        }
         IEnumerable<GatePart> all = posts.Concat(Gates.IsOpen(id) ? leaf.Select(p => p with
         {
             X0 = GatePivot + p.Z0 - 8, X1 = GatePivot + p.Z1 - 8, Z0 = 8 - (p.X1 - GatePivot), Z1 = 8 - (p.X0 - GatePivot),

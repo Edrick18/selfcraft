@@ -8,6 +8,8 @@ Amaranthmaische
 	Amaranth mash
 An einen anderen Teil gesetzt richtet sich der neue nach ihm.
 	Placed against another part, the new one lines up with it.
+anthrazit
+	anthracite
 Aus Unterteil, Mittelteil und Oberteil baust du Schränke in jeder Höhe und Breite, in jedem Holz. Das Schränkchen hat Sockel und Kranz in einem Block.
 	From base, middle and top sections you build cabinets of any height and width, in every wood. The small cabinet has plinth and cornice in one block.
 Balken in die Hand und Rechtsklick auf die erste Stelle, dann auf die zweite. Dazwischen siehst du, wo er liegen wird. Dieselbe Stelle noch einmal angeklickt nimmt das erste Ende wieder weg.
@@ -19,13 +21,34 @@ Bezug für Wände, Decken und Möbel aus festen Blöcken: Rechtsklick auf eine S
 	Covering for walls, ceilings and furniture made of solid blocks: right-click a side to put it on, it takes up no space. The knife gets it off again.
 braunen
 	brown
+Butzenfenster
+	Crown glass window
+# {0} HomeIds.WoodName(SortOf(item))
+Butzenfenster aus {0}
+	{0} crown glass window
+Butzenscheibe
+	Crown glass disc
 cremefarbenen
 	cream
 Da steht jemand im Weg.
 	Someone is in the way.
+Dach
+	Roof
+Dachfenster
+	Roof window
+Dachfenster, Oberlicht
+	Roof window, skylight
+Darüber ist kein Platz, es aufzuklappen.
+	There is no room above to open it.
 # {0} Beam.MaxLength:0
 Das ist zu weit: Ein Stützbalken reicht höchstens {0} Blöcke.
 	That is too far: a support beam reaches {0} blocks at most.
+Das Pergament ist mit Schnur in den Rahmen genäht und lässt warmes, gedämpftes Licht herein. Rechtsklick klappt es auf.
+	The parchment is sewn into the frame with cordage and lets in warm, muted light. Right-click flips it open.
+der Laden davor ist zu, es zieht durch die Ritzen
+	the shutter in front is closed, air comes through the gaps
+dicht
+	airtight
 Die Gegenstücke zur Läuferschicht: Die Fugen liegen dort, wo sie sonst nicht sind.
 	The counterparts of the stretcher course: the joints sit where they otherwise are not.
 Die Türen müssen aus demselben Holz sein wie der Schrank.
@@ -36,29 +59,47 @@ Dinkelkorn
 	Spelt spirit
 Dinkelmaische
 	Spelt mash
+Durch ein Loch ohne Scheibe und ohne Laden geht die Luft frei: Dann ist es drinnen wie draußen.
+	Air passes freely through a hole with no pane and no shutter: then it is the same inside as outside.
+Durch Ritzen zieht es mit dem Wind. Bei Sturm kühlt ein Raum mit Leinenfenstern viel schneller aus als bei Windstille.
+	Gaps let in the wind. In a storm a room with linen windows cools down much faster than in calm weather.
 Ein Block allein im Herstellraster wird zu seinem versetzten Gegenstück und wieder zurück.
 	A single block in the crafting grid turns into its offset counterpart and back again.
 Ein Ende darf auch an einem anderen Balken sitzen.
 	One end may also sit on another beam.
+Ein geschlossener Fensterladen, ein zugezogener Vorhang und eine geschlossene Jalousie helfen auch vor der Scheibe.
+	A closed shutter, a drawn curtain and a closed blind also help in front of the pane.
 Ein Kantholz zwischen zwei Punkten, in jedem Winkel: für Dachstühle, Streben unter dem Balkon, Vordächer und Brücken.
 	A squared timber between two points, at any angle: for roof frames, braces under a balcony, porches and bridges.
 Eine ausgegrabene Papyruspflanze mit dem Messer zerteilen; die Pflanze ist dann verbraucht.
 	Cut up a dug-out papyrus plant with a knife; this uses up the plant.
 Einen ganzen Fisch auf Feuerstelle oder Herd garen. Je größer er ist, desto länger dauert es und desto satter macht er.
 	Cook a whole fish on a campfire or stove. The bigger it is, the longer it takes and the more it fills you.
+Einfaches Glas, Bleiglas
+	Plain glass, leaded glass
 # {0} Beam.MaxLength:0
 Er darf {0} Blöcke lang sein und kostet je angefangenem Block ein Stück.
 	It may be {0} blocks long and costs one piece for every block started.
 Er ist fest: Man stößt daran, und flach geneigt kann man auf ihm gehen. Er nimmt keinen Block weg.
 	It is solid: you bump into it, and at a gentle slope you can walk on it. It takes up no block.
+etwas gedämpft, bernsteinfarben
+	slightly muted, amber
 Falltür mit vier Scheiben: Durch sie fällt Licht in den Keller, zu steht man darauf. Rechtsklick öffnet und schließt sie.
 	Trapdoor with four panes: it lets light into the cellar, and closed you can stand on it. Right-click opens and closes it.
+fast dicht
+	nearly airtight
+Fenster und Zugluft
+	Windows and Drafts
 # {0} HomeIds.WoodName(w)
 Fensterfalltür aus {0}
 	{0} window trapdoor
+Fensterladen
+	Shutter
 # {0} HomeIds.WoodName(w)
 Fenstertür aus {0}
 	{0} window door
+Fenster|hält Wärme|Ritzen|Verlust|Licht
+	Window|holds heat|Gaps|Loss|Light
 Fertig zum Essen. Zerlegt man den rohen Fisch, geben die Filets in Eintopf und Pastete mehr her.
 	Ready to eat. If you cut up the raw fish instead, the fillets give more in stews and pies.
 Freie Stützbalken
@@ -66,15 +107,34 @@ Freie Stützbalken
 # {0} HomeIds.WoodName(w)
 Freier Stützbalken aus {0}
 	Free {0} support beam
+ganz hell
+	fully bright
+gedämpft, gelblich
+	muted, yellowish
+gedämpft, warm
+	muted, warm
+Gekippt
+	Tilted
+# {0} Loss(EpochWindows.TiltedWeight)
+Gekipptes Fenster|–|offen|{0}|
+	Tilted window|–|open|{0}|
+Gewachstes Leinen lässt gelbliches Licht herein, aber keinen Blick hinaus. Rechtsklick klappt es auf.
+	Waxed linen lets in yellowish light but no view out. Right-click flips it open.
+Glas am Stab zu runden Scheiben schleudern, die Zange hält den Stab. In der Mitte bleibt ein dicker Butzen stehen.
+	Spin glass on a rod into round discs, the tongs hold the rod. A thick bull's-eye stays in the middle.
 grauen
 	gray
 Grenadierschicht versetzt
 	Soldier course offset
 Großer Bratfisch
 	Large roast fish
+gut
+	well
 # {0} Kinds[k].Of
 Handmühle aus {0}
-	{0} quern
+	{0} hand mill
+hell, leicht grün
+	bright, slightly green
 hellbraunen
 	tan
 herausnehmen; am leeren Platz Türen schließen
@@ -87,16 +147,53 @@ Hier steht schon ein Balken.
 	There is a beam here already.
 hineinstellen
 	put in
+Holzton
+	wood tone
 Holztür mit einem kleinen Fenster aus sechs Scheiben in Augenhöhe. Rechtsklick öffnet und schließt sie.
 	Wooden door with a small window of six panes at eye level. Right-click opens and closes it.
+Hornfenster
+	Horn window
+Hornplatten mit dem Messer zu dünnen Scheiben spalten und glattschaben.
+	Split horn plates into thin panes with the knife and scrape them smooth.
+Hornscheibe
+	Horn pane
+Hält
+	Holds
+hält
+	Holds
+# {0} heat
+Hält die Wärme {0} und ist dicht.
+	Holds heat {0} and is airtight.
+# {0} heat
+Hält die Wärme {0} und ist fast dicht.
+	Holds heat {0} and is nearly airtight.
+# {0} heat
+Hält die Wärme {0}, durch die Ritzen zieht es.
+	Holds heat {0}, but air comes through the gaps.
+Isolierglasfenster
+	Insulated glass window
+# {0} ColourNames[SortOf(item)].Name
+Isolierglasfenster ({0})
+	Insulated glass window ({0})
+Isolierglasscheibe
+	Insulated glass pane
+Jalousie
+	Blind
 Jede Schicht rückt einen Viertelziegel weiter, die Fugen laufen als Treppe über die Wand.
 	Each course moves on by a quarter brick, the joints run across the wall like stairs.
 # {0} Shelves.ShelfPlaces
 Jeder Teil hat {0} Plätze auf zwei Böden. Rechtsklick stellt etwas hinein, leere Hand nimmt es heraus. Was darin steht, sieht man.
 	Each section has {0} spots on two shelves. Right-click puts something in, an empty hand takes it out. You can see what is inside.
+Jedes Fenster verliert Wärme durch die Scheibe, undichte dazu durch ihre Ritzen. Die Tabelle zeigt, wie viel, verglichen mit einer einfachen Wand gleicher Größe bei mittlerem Wind.
+	Every window loses heat through its pane, leaky ones also through their gaps. The table shows how much, compared with a single wall of the same size in moderate wind.
+Kastenfenster
+	Box window
+# {0} HomeIds.WoodName(SortOf(item))
+Kastenfenster aus {0}
+	{0} box window
 # {0} ColourNames[c].Stairs
 kleinen {0} Verblendziegeln
-	small {0} facing bricks
+	Small {0} facing brick
 Kleiner Bratfisch
 	Small roast fish
 Kopfschicht versetzt
@@ -105,16 +202,27 @@ Kurze Stirnseiten der Ziegel in geraden Reihen.
 	The short ends of the bricks in straight rows.
 Kurze Stirnseiten der Ziegel, jede Reihe um einen halben Kopf verschoben.
 	The short ends of the bricks, each row shifted by half an end.
+Leinenfenster
+	Linen window
 Liegende Ziegel, jede Schicht um einen halben Ziegel verschoben.
 	Lying bricks, each course shifted by half a brick.
+Liegt im Flachdach, zu kann man darübergehen. Rechtsklick hebt es an.
+	Lies in a flat roof, closed you can walk on it. Right-click raises it.
+Loch im Dach
+	Hole in the roof
+# {0} Loss(EpochWindows.ShutterHeat + EpochWindows.ShutterLeak)
+Loch mit geschlossenem Laden|schlecht|zieht|{0}|dunkel
+	Hole with closed shutter|poorly|drafty|{0}|dark
 Läuferschicht links getreppt
 	Stretcher course stepped left
 Läuferschicht rechts getreppt
 	Stretcher course stepped right
 Läuferschicht versetzt
 	Stretcher course offset
+lüftet, es zieht etwas
+	airs the room, slight draft
 Mahlt wie die Handmühle aus Granit, nur der Stein ist ein anderer.
-	Grinds like the granite quern, only the stone is different.
+	Grinds like the granite hand mill, only the stone is different.
 Maniokbier
 	Cassava beer
 Maniokbrand
@@ -127,10 +235,31 @@ Mit der Brechstange nimmst du ihn ab und bekommst alles zurück. Verliert er an 
 	The crowbar takes it down and you get everything back. If it loses its hold at one end, it falls.
 Mit Meißel und Mörtel wird aus einem großen Block das Kleinformat.
 	Chisel and mortar turn a large block into the small format.
+mäßig
+	moderately
+Nebeneinander und übereinander gesetzt werden gleiche Fenster zu einem großen, ohne Rahmen dazwischen. Kastenfenster und Isolierglasfenster öffnen übereinander als ein Flügel.
+	Placed side by side and on top of each other, windows of the same kind become one large one without frames in between. Stacked box windows and insulated glass windows open as one sash.
+Oberlicht
+	Skylight
+Offen lüftet jedes Fenster: Der Rauch zieht hinaus, die Wärme auch. Durch undichte zieht immer etwas Rauch ab.
+	Any open window airs the room: smoke leaves, and so does heat. Leaky ones always let some smoke out.
+offene Tür
+	open door
+offenes Fenster
+	open window
+# {0} Loss(Thermal.OpenWindow)
+Offenes Fenster|–|offen|{0}|
+	Open window|–|open|{0}|
 orangen
 	orange
+ordentlich
+	fairly well
 Papyruswurzel
 	Papyrus root
+Passt in schräge Dächer und steigt an wie das Dach daneben. Rechtsklick schwingt es auf.
+	Fits into sloped roofs and rises like the roof next to it. Right-click swings it open.
+Pergamentfenster
+	Parchment window
 Rechtsklick auf geschlossene Türen öffnet sie. Offen klickst du mit leerer Hand auf einen leeren Platz, dann gehen sie wieder zu.
 	Right-click closed doors to open them. When they are open, click an empty spot with an empty hand and they close again.
 # {0} Beam.MaxLength:0
@@ -140,6 +269,8 @@ Rechtsklick hängt das Paar in einen Schrankteil aus demselben Holz. Umschalt un
 	Right-click hangs the pair on a cabinet section of the same wood. Shift and right-click with an empty hand takes it off again.
 Rechtsklick hängt das Paar in einen Schrankteil aus demselben Holz. Umschalt und Rechtsklick mit leerer Hand nimmt es wieder ab. Durch das Glas sieht man, was darin steht.
 	Right-click hangs the pair on a cabinet section of the same wood. Shift and right-click with an empty hand takes it off again. Through the glass you see what is inside.
+Rechtsklick kippt das Fenster, noch einmal öffnet es ganz, dann schließt es wieder.
+	Right-click tilts the window, again opens it fully, then it closes.
 Reisbrand
 	Rice spirit
 Reismaische
@@ -158,6 +289,10 @@ Roh ist sie holzig und nicht zu essen; auf der Feuerstelle gegart macht sie satt
 	Raw it is woody and not edible; cooked on the campfire it fills you like the cattail root.
 roten
 	red
+Schau ein Fenster an, dann steht da, wie gut es hält. Die Info-Tafel nennt drinnen, was am meisten Wärme kostet.
+	Look at a window to see how well it holds. Indoors, the info board names what costs the most heat.
+schlecht
+	poorly
 # {0} Shelves.ShelfPlaces
 Schließt den Schrank mit einem Kranz ab. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
 	Finishes the cabinet with a cornice. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
@@ -180,6 +315,8 @@ Schrankunterteil
 	Cabinet base
 schwarzen
 	black
+sehr gut
+	very well
 # {0} cost
 So weit braucht es {0} Stützbalken.
 	That far takes {0} support beams.
@@ -193,6 +330,8 @@ Stehende Ziegel, die obere Schicht um einen halben Ziegel verschoben.
 # {0} Shelves.ShelfPlaces
 Steht auf einem Sockel; darauf passen Mittelteil und Oberteil. {0} Plätze auf zwei Böden, Rechtsklick stellt etwas hinein. Türen aus Holz oder mit Glas gibt es dazu.
 	Stands on a plinth; middle and top sections fit on it. {0} spots on two shelves, right-click puts something in. Doors of wood or with glass are available.
+Tür
+	Door
 Türen abnehmen
 	take off the doors
 Türen einhängen
@@ -203,15 +342,33 @@ Türen öffnen
 	open the doors
 Umschalt und Rechtsklick mit leerer Hand hängt die Türen aus.
 	Shift and right-click with an empty hand takes the doors off.
+Vier runde Scheiben je Block in Blei gefasst, mit leicht grünem Licht. Es lässt sich nicht öffnen.
+	Four round discs per block set in lead, with slightly green light. It cannot be opened.
+Vorhang
+	Curtain
 Wie die Ziegel liegen, macht das Muster: Läufer zeigen die lange Seite, Binder die kurze, in der Grenadierschicht stehen sie aufrecht. Jeden Verband gibt es im Großformat und im Kleinformat, in allen Ziegelfarben. Klinker gibt es nur im großen Läuferverband.
 	The pattern comes from how the bricks lie: stretchers show the long side, headers the short one, in the soldier course they stand upright. Every bond comes in large and small format, in all brick colors. Clinker only comes in the large stretcher bond.
+Wärme und Rauch ziehen hinaus
+	heat and smoke escape
+Zaun
+	Fence
 # {0} LayOf(id) switch { Lay.Running => "Liegende Ziegel, jede Sch…
 Ziegel im Kleinformat, halb so hoch wie die großen: mit Meißel und Mörtel aus dem großen Verband desselben Musters. {0}
 	Small-format bricks, half as high as the large ones: with chisel and mortar from the large bond of the same pattern. {0}
 Ziegelverbände
 	Brick bonds
+zieht
+	drafty
+zieht etwas
+	slightly drafty
+Zwei Fenster hintereinander halten besser als eines. Bei Zug zählt das dichtere.
+	Two windows one behind the other hold better than one. For drafts the tighter one counts.
+Zwei Fenster hintereinander, dazwischen steht Luft. Rechtsklick öffnet alle vier Flügel nach innen.
+	Two windows one behind the other with still air between them. Right-click opens all four sashes inward.
 Zwei oder vier Blöcke im Herstellraster setzt du in einen anderen Verband um.
 	Two or four blocks in the crafting grid are re-laid into another bond.
+Zwei Scheiben mit Abstandhalter aus Blech und Dichtung aus Gummi. Für Isolierglasfenster.
+	Two panes with a sheet metal spacer and a rubber seal. For insulated glass windows.
 # {0} All[k].Mash, {1} Drinks.AleHours / 24:0, {2} Drinks.AleLiters, {3} All[k].Brew
 {0} (Wasser und Mehl im Fass) {1} Spieltage stehen lassen: je {2} l wird 1 l {3}. Mit dem Tonbecher schöpfen. Es steigt leicht zu Kopf.
 	Leave {0} (water and flour in the barrel) for {1} game days: every {2} l turn into 1 l of {3}. Scoop it out with a clay cup. It goes to your head a little.
@@ -221,3 +378,11 @@ Zwei oder vier Blöcke im Herstellraster setzt du in einen anderen Verband um.
 # {0} ColourNames[c].Stairs
 {0} Verblendziegeln
 	{0} facing bricks
+# {0} state, {1} HeatWord(heat) + with
+{0} Wärme {1}
+	{0} heat {1}
+# {0} weight / Thermal.Wall:0.0
+{0}-mal
+	{0} times
+Überlappende Hornplatten geben bernsteinfarbenes Licht und halten den Regen ab. Rechtsklick klappt es auf.
+	Overlapping horn plates give amber light and keep the rain out. Right-click flips it open.

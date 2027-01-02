@@ -37,7 +37,7 @@ public static partial class TextureAtlas
     private static Texel ShingleBlock(int k, int x, int y)
     {
         bool copper = k == Shingles.Copper;
-        int row = y / 8, dy = y % 8, shifted = (x + (row & 1) * 4) % 32, col = shifted / 8, dx = shifted % 8, seed = 9800 + k;
+        int row = y / 8, dy = y % 8, shifted = (x + (row & 1) * 4) % SpanX, col = shifted / 8, dx = shifted % 8, seed = 9800 + k;
         var c = ShingleColours[k];
         double light = (Hashing.Unit(seed, col, row, 1) - 0.5) * (copper ? 18 : 34) + Fbm(seed + 2, x + 0.5, y + 0.5, 8) * (copper ? 5 : 10)
                        + (Hashing.Unit(seed, x, y, 3) - 0.5) * (copper ? 4 : 15);
@@ -108,7 +108,7 @@ public static partial class TextureAtlas
             return Rgb(r * fc, g * fc, b * fc);
         }
 
-        (r, g, b) = blotch > 0.24 ? (168.0, 92.0, 46.0) : blotch > -0.06 ? (132.0, 72.0, 46.0) : blotch > -0.3 ? (100.0, 62.0, 48.0) : (90.0, 90.0, 96.0);
+        (r, g, b) = blotch > 0.24 ? (168.0, 92.0, 46.0) : blotch > -0.06 ? (132.0, 72.0, 46.0) : blotch > (_moreX > 0 ? -0.52 : -0.3) ? (100.0, 62.0, 48.0) : (90.0, 90.0, 96.0); // im großen Bild nur kleine blanke Stellen, sonst fielen sie an der Wand auf
         if (streak > 0.45) { r += 16; g += 4; b -= 6; }
         else if (streak < -0.45) { r -= 14; g -= 10; b -= 6; }
         if (Hashing.Unit(seed, x, y, 2) < 0.04) light -= 34; // Narben

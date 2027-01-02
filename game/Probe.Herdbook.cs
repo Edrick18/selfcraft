@@ -345,6 +345,7 @@ public partial class Probe
         s.OpenLexicon($"item:{Trophies.Stuffed}");
         await Seconds(0.8);
         Shot("lexikon_trophaee");
+        s.LexiconScreen.Close();
         s.SetInventoryOpen(false);
         Note("HerdBook: fertig");
     }

@@ -342,13 +342,13 @@ public partial class Probe
         await Until(() => s.LexiconScreen.IsOpen, 3, "Y öffnet das Lexikon");
         s.LexiconScreen.ShowPage("guide:steuerung");
         await Seconds(0.8);
-        var shown = string.Join("\n", Below<Label>(s.LexiconScreen).Where(l => l.IsVisibleInTree()).Select(l => l.Atr(l.Text)));
+        var shown = string.Join("\n", Below<Label>(s.LexiconScreen).Where(l => l.IsVisibleInTree()).Select(l => Seen(l, l.Text)));
         if (shown.Contains('~')) Fail("Im Lexikon steht noch ein Name zwischen Tilden");
         if (s.LexiconScreen.Overflow() is { } spill) Fail($"Lexikon Steuerung: {spill}");
         Shot("tasten_22_lexikon");
         GameSettings.Bind(GameAction.Forward, KeyBind.Key((int)Key.O));
         await Seconds(0.8);
-        var again = string.Join("\n", Below<Label>(s.LexiconScreen).Where(l => l.IsVisibleInTree()).Select(l => l.Atr(l.Text)));
+        var again = string.Join("\n", Below<Label>(s.LexiconScreen).Where(l => l.IsVisibleInTree()).Select(l => Seen(l, l.Text)));
         if (again == shown) Fail("Die offene Seite folgt dem Umlegen nicht");
         MapKeyPress(Key.Y);
         await Until(() => !s.LexiconScreen.IsOpen, 3, "Y schließt das Lexikon");

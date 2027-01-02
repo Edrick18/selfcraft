@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
+using Selfcraft.Core.Language;
 using Selfcraft.Core.Client;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
@@ -129,9 +130,9 @@ public partial class Probe
 
         // Name und Werte eines Teils unter der Maus
         window.ProbeMouse = window.ContainerSlotCenterForProbe(chestPlate);
-        await Until(() => window.TooltipForProbe.Contains("Brust · Platte"), 3, "Text zur Brustplatte");
+        await Until(() => window.TooltipForProbe.Contains(Lang.Say("Brust · Platte"), StringComparison.OrdinalIgnoreCase), 3, "Text zur Brustplatte");
         foreach (var word in new[] { "Brustplatte aus Eisen", "Haltbarkeit", "Schutz", "langsamer" })
-            if (!window.TooltipForProbe.Contains(word)) Fail($"Text eines Teils ohne „{word}“: {window.TooltipForProbe}");
+            if (!window.TooltipForProbe.Contains(Lang.Say(word), StringComparison.OrdinalIgnoreCase)) Fail($"Text eines Teils ohne „{word}“: {window.TooltipForProbe}");
         await Seconds(0.5);
         Shot("staender_1_text_teil");
         window.ProbeMouse = null;
@@ -247,7 +248,7 @@ public partial class Probe
         if (ArmorRules.Parts(client.Armor, client.Builds).Length != all.Length) Fail("Angezogen fehlen Teile");
         if (MathF.Abs(shownProtection - protection) > 0.001f) Fail($"Schutz {shownProtection} statt {protection}");
         if (MathF.Abs(load - 0.42f) > 0.001f) Fail($"Langsamer {load} statt 0,42");
-        if (MathF.Abs(warmth - 3.5f) > 0.01f) Fail($"Wärme {warmth} statt 3,5");
+        if (MathF.Abs(warmth - 10.5f) > 0.01f) Fail($"Wärme {warmth} statt 10,5"); // seit Räume und Kleidung in Grad rechnen, dreimal so viel
         foreach (var line in new[] { $"Schutz {shownProtection * 100:0} %", $"wärmt um {warmth:0.#} °C" })
             if (!window.ArmorTextForProbe.Contains(line)) Fail($"Unter der Figur fehlt „{line}“: {window.ArmorTextForProbe}");
         // was die Rüstung kostet, steht in den Körperwerten daneben
@@ -258,9 +259,9 @@ public partial class Probe
         Shot("staender_7_inventar_figur");
 
         window.ProbeMouse = window.SlotCenterForProbe(ItemIds.BodyArmor);
-        await Until(() => window.TooltipForProbe.StartsWith("Körperrüstung (Eisen)"), 3, "Text zur Körperrüstung");
+        await Until(() => window.TooltipForProbe.StartsWith(Lang.Say("Körperrüstung (Eisen)")), 3, "Text zur Körperrüstung");
         foreach (var word in new[] { "Brustplatte aus Eisen", "Wams aus Leinen", "Schutz", "langsamer", "wärmt um" })
-            if (!window.TooltipForProbe.Contains(word)) Fail($"Text eines Stücks ohne „{word}“: {window.TooltipForProbe}");
+            if (!window.TooltipForProbe.Contains(Lang.Say(word), StringComparison.OrdinalIgnoreCase)) Fail($"Text eines Stücks ohne „{word}“: {window.TooltipForProbe}");
         await Seconds(0.5);
         Shot("staender_8_text_stueck");
         window.ProbeMouse = null;

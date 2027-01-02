@@ -96,7 +96,12 @@ public partial class Probe
         int id = s.Server!.SpawnBoatForTest(kind, new Vec3d(start.X + 0.5, surface, start.Z + 0.5 + z), 0);
         await Until(() => s.Client.Boats.ContainsKey(id) && s.Client.Boats[id].Finished, 5, "das Boot schwimmt");
         s.Client.UseEntity(id);
-        await Until(() => s.Client.Aboard?.Boat.Id == id, 5, "sitzt am Steuer");
+        try { await Until(() => s.Client.Aboard?.Boat.Id == id, 5, "sitzt am Steuer"); }
+        catch (Exception) when (s.Client.Boats.GetValueOrDefault(id) is { } lies)
+        {
+            Note($"  Boot {id} bei {lies.Position}, der Spieler bei {s.Player.WorldPosition}, sitzt in {s.Client.Aboard?.Boat.Id}");
+            throw;
+        }
         s.Player.Body.Yaw = 0;
         s.Player.Body.Pitch = -0.2;
         await Seconds(1);
@@ -242,10 +247,13 @@ public partial class Probe
         s.OpenLexicon("guide:boote");
         await Until(() => s.LexiconScreen.IsOpen && s.LexiconScreen.PageId == "guide:boote", 3, "Lexikon: Boote");
         await Seconds(0.4);
-        if (s.LexiconScreen.FindChildren("*", nameof(ScrollContainer), true, false).OfType<ScrollContainer>().MaxBy(c => c.GetVScrollBar().MaxValue - c.Size.Y) is { } scroll)
+        if (s.LexiconScreen.FindChildren("*", nameof(ScrollContainer), true, false).OfType<ScrollContainer>().Where(c => !Below<Ui.LexiconList>(c).Any()).MaxBy(c => c.GetVScrollBar().MaxValue - c.Size.Y) is { } scroll)
         {
             scroll.ScrollVertical = 0;
-            if (scroll.FindChildren("*", nameof(Label), true, false).OfType<Label>().FirstOrDefault(l => l.Text == "Eis brechen") is { } head)
+            // die lange Seite entsteht nach und nach
+            Label? Head() => scroll.FindChildren("*", nameof(Label), true, false).OfType<Label>().FirstOrDefault(l => l.Text == Core.Language.Lang.Say("Eis brechen"));
+            for (int i = 0; i < 300 && Head() is null; i++) await Frame();
+            if (Head() is { } head)
                 scroll.ScrollVertical = (int)(head.GlobalPosition.Y - scroll.GlobalPosition.Y) - 40;
             else Fail("die Überschrift „Eis brechen“ fehlt");
         }

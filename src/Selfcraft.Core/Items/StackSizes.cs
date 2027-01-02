@@ -175,6 +175,7 @@ public static class StackSizes
         : Content.LeisureIds.Is(id) ? Content.LeisureIds.ItemOf(id) // Paket Leisure
         : Content.StudioIds.ItemOf(id) is not 0 and var studio ? studio // Paket Writing
         : Content.Animals.PetIds.Is(id) ? Content.Animals.PetIds.ItemOf(id) // Paket Animals
+        : Content.Animals.PastureIds.IsSigned(id) ? Content.Animals.PastureIds.WithSign(id, false)
         : Content.SkyIds.IsBlock(id) ? Content.SkyIds.ItemOf(id) // Paket Weather: Himmel
         : Anvils.Is(id) ? Anvils.Base(id)
         : TorchHolders.Of(id) is { } holder ? holder.First

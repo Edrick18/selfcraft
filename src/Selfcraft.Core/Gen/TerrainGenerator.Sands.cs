@@ -109,7 +109,13 @@ public sealed partial class TerrainGenerator
                 bool deep = y0 + ly < surface - SandDeep;
                 if (deep)
                     for (int d = 1; d <= 4 && ly - d >= 0; d++)
-                        if (chunk.Get(lx, ly - d, lz) is var rock && BlockRegistry.IsRock(rock)) { own = MoreSands.KindOf(rock); break; }
+                    {
+                        ushort rock = chunk.Get(lx, ly - d, lz);
+                        if (OreScan.KindOf(rock) >= 0) rock = ColumnAt(x0 + lx, z0 + lz, surface).At(y0 + ly - d, out _); // über Erz zählt sein Wirt, sonst verriete der Kies das Lager
+                        if (!BlockRegistry.IsRock(rock)) continue;
+                        own = MoreSands.KindOf(rock);
+                        break;
+                    }
                 ushort sorted = deep ? MoreSands.Localized(id, own) : LocalSand(id, own, x0 + lx, z0 + lz);
                 if (sorted != id) chunk.Set(lx, ly, lz, sorted);
             }

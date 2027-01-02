@@ -41,7 +41,7 @@ public sealed partial class GameServer
             if (own > 0 && _containers.TryGetValue(p, out var fire)) own *= RoomSmoke.FuelTimes(fire.BurningFuel);
             rate += own;
         }
-        room.Smoke = RoomSmoke.After(room.Smoke, rate, room.Flues.Count, room.Cells.Count, seconds);
+        room.Smoke = RoomSmoke.After(room.Smoke, rate, room.Flues.Count, room.Cells.Count, seconds, FacesOf(room).Leaks * DraftAt(room) * Content.EpochWindows.LeakSmoke);
     }
 
     /// <summary>Einmal je Sekunde: Hängt der Rauch bis vor die Augen des Spielers? Wer schläft, liegt tiefer und wacht hustend auf.</summary>

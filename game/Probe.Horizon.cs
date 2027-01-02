@@ -116,6 +116,7 @@ public partial class Probe
         await AllBuilt(s, what);
         Note($"== Horizont, {what}: ({place.At.X:0}, {place.At.Y:0}, {place.At.Z:0}), alles zu sehen nach {load:0.0} s, {s.Renderer.MeshCount} Netze");
         var layers = AllBelow(s).OfType<CanvasLayer>().Where(l => l.Visible).ToList();
+        double day = s.Client.Calendar.TotalDays; // für alle vier Bilder dieselbe Uhrzeit, sonst wandern im Wald die Lichtflecken mit der Sonne
         double sway = GameSettings.Options[GameOptions.Sway];
         GameSettings.Set(GameOptions.Sway, 0); // im Wald wandern sonst die Schatten der Blätter über den Boden vor der Kamera
         try
@@ -150,6 +151,8 @@ public partial class Probe
                 cost = await MeasureLoad(v, 3);
                 Note($"{what + ", " + name,-28} {cost}");
             }
+            s.Server!.SetTotalDaysForTest(day);
+            await Seconds(0.6);
             layers.ForEach(l => l.Visible = false);
             var picture = await Picture();
             if (name is not null) Shot($"{shot}_{name}");

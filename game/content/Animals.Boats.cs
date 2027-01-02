@@ -152,7 +152,7 @@ namespace Selfcraft.Game.Player
         /// <summary>Stellplatz oder Schild am Boot im Fadenkreuz: stellen, öffnen, anbinden, herunternehmen. Vom eigenen Platz im Boot aus geht es genauso.</summary>
         partial void AnimalsClick(ItemStack held, int? creature, RayHit? hit, ref bool done)
         {
-            done = done || PetClick(held, creature); // Animals.Pets.cs
+            done = done || PetClick(held, creature) || PastureClick(held, hit); // Animals.Pets.cs, Animals.Pasture.cs
             if (done || BoatSlotUnder(AimEye, AimLook, creature, hit?.Distance) is not { } aim) return;
             bool sneak = KeyMap.Held(GameAction.Sneak);
             if (!_client.BoatSlotTakes(aim.Boat, aim.Slot, held, sneak)) return;

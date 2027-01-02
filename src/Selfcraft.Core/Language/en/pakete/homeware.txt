@@ -81,11 +81,11 @@ Gewebtes Bild: {0}. Braucht eine Wand hinter jedem Block.
 Gewebtes Bild: {0}. {1} Blöcke breit, {2} hoch. Braucht eine Wand hinter jedem Block.
 	Woven picture: {0}. {1} blocks wide, {2} high. Needs a wall behind every block.
 Großer Teppich „Königsgarten“
-	Large carpet "Royal Garden"
+	Large carpet “Royal Garden”
 Großer Teppich „Medaillon“
-	Large carpet "Medallion"
+	Large carpet “Medallion”
 Großer Teppich „Waldlichtung“
-	Large carpet "Forest Glade"
+	Large carpet “Forest Glade”
 Hier hält ein Seil nicht.
 	A rope does not hold here.
 Hier hängt schon ein Seil.
@@ -99,21 +99,21 @@ Hängt vor Wand oder Fenster. Rechtsklick zieht ihn auf und zu, die ganze Reihe 
 Kleine sind einen Block groß, mittlere zwei breit, große drei mal zwei. Sie liegen in Blickrichtung. Ein großer braucht so viel freien, festen Boden, Tisch und Stuhl darfst du danach daraufstellen.
 	Small ones cover one block, medium ones are two wide, large ones three by two. They lie the way you look. A large one needs that much free, solid ground; table and chair may be put on it afterwards.
 Kleiner Teppich „Brunnen“
-	Small carpet "Well"
+	Small carpet “Well”
 Kleiner Teppich „Bärentatze“
-	Small carpet "Bear Paw"
+	Small carpet “Bear Paw”
 Kleiner Teppich „Distel“
-	Small carpet "Thistle"
+	Small carpet “Thistle”
 Kleiner Teppich „Granatapfel“
-	Small carpet "Pomegranate"
+	Small carpet “Pomegranate”
 Kleiner Teppich „Kleeblatt“
-	Small carpet "Clover"
+	Small carpet “Clover”
 Kleiner Teppich „Nachtgarten“
-	Small carpet "Night Garden"
+	Small carpet “Night Garden”
 Kleiner Teppich „Sonnenrad“
-	Small carpet "Sun Wheel"
+	Small carpet “Sun Wheel”
 Kleiner Teppich „Welle“
-	Small carpet "Wave"
+	Small carpet “Wave”
 Leder fängt noch etwas mehr ab.
 	Leather absorbs a little more.
 Mehrere nebeneinander werden ein großer Teppich mit einer Bordüre ringsum.
@@ -176,13 +176,13 @@ Steht an der Kante eines Blocks: dort, wohin du zielst. Bis zu vier Seiten passe
 Sternschild
 	Star shield
 Teppich „Rautenband“
-	Carpet "Diamond Band"
+	Carpet “Diamond Band”
 Teppich „Schilfufer“
-	Carpet "Reed Shore"
+	Carpet “Reed Shore”
 Teppich „Sternenpaar“
-	Carpet "Pair of Stars"
+	Carpet “Pair of Stars”
 Teppich „Zwei Teiche“
-	Carpet "Two Ponds"
+	Carpet “Two Ponds”
 Trageseil
 	Support rope
 Trageseile

@@ -18,6 +18,7 @@ public static partial class Models
     /// <summary>Form in Hand, Fach und am Boden; null nimmt die des Blocks.</summary>
     internal static IReadOnlyList<ModelBox>? HandItem(ushort id)
     {
+        if (EpochWindows.Is(id)) return Separate(WindowForm(EpochWindows.ItemOf(id), 0));
         if (Cabinets.Is(id) || HandIds.IsPaneDoor(id) || HandIds.IsPaneHatch(id)) id = HandIds.ItemOf(id); // offen, gedreht: nur Zustände in der Welt
         if (Cabinets.Is(id)) return Separate([.. HandBlock(id)!.Select(b => b with { Z0 = b.Z0 + 2.5f, Z1 = b.Z1 + 2.5f, Oz = b.Oz + 2.5f })]);
         var l = new List<ModelBox>();

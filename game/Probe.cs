@@ -280,6 +280,8 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(BuildHouse))) await BuildHouse(s); // Probe.BuildLook.cs: Fachwerkhaus mit Stube, Tafeln, die eigene Hand
             if (s.Server is not null && Only is not null && Want(nameof(BuildPanels))) await BuildPanels(s);
             if (s.Server is not null && Only is not null && Want(nameof(BuildHand))) await BuildHand(s);
+            if (s.Server is not null && Only is not null && Want(nameof(RoomLight))) await RoomLight(s); // Probe.RoomLight.cs: wie hell Zimmer mit Fenstern sind
+            if (s.Server is not null && Only is not null && Want(nameof(WallForms))) await WallForms(s);
             if (s.Server is not null && Only is not null && Want(nameof(GlazeworkLook))) await GlazeworkLook(s);
             if (s.Server is not null && Only is not null && Want(nameof(WinterLook))) await WinterLook(s); // Probe.Winter.cs: Kandare, Vieh im Frost, Hackmesser, Bienen
             if (s.Server is not null && Only is not null && Want(nameof(JoineryLook))) await JoineryLook(s);
@@ -467,6 +469,9 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(HomeItems))) await HomeItems(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandCabinets))) await HandCabinets(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandDoors))) await HandDoors(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WindowShow))) await WindowShow(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WindowRooms))) await WindowRooms(s); // nur auf Wunsch
+            if (s.Server is not null && Only is not null && Want(nameof(WindowInfo))) await WindowInfo(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandWalls))) await HandWalls(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandCuts))) await HandCuts(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want(nameof(HandBeams))) await HandBeams(s); // nur auf Wunsch
@@ -647,6 +652,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(PlayerComfort))) await PlayerComfort(s); // nur auf Wunsch
             if (s.Server is not null && Only is not null && Want("Pad")) await PadPlay(s); // Probe.Pad.cs
             if (s.Server is not null && Only is not null && Want(nameof(PadWindows))) await PadWindows(s); // Probe.PadWindows.cs
+            if (s.Server is not null && Only is not null && Want(nameof(PadNew))) await PadNew(s); // Probe.PadNew.cs
             if (s.Server is not null && Only is not null && Want(nameof(ShroomSecrets))) s = await ShroomSecrets(s); // wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfBaseline))) s = await PerfBaseline(s); // nur auf Wunsch (Probe.PerfBaseline.cs), wechselt zweimal die Welt
             if (s.Server is not null && Only is not null && Want(nameof(FarSight))) s = await FarSight(s); // nur auf Wunsch (Probe.FarSight.cs)
@@ -659,6 +665,7 @@ public partial class Probe : Node
             if (s.Server is not null && Only is not null && Want(nameof(SpansHook))) await Tried(nameof(SpansHook), () => SpansHook(s)); // nur auf Wunsch (Probe.Spans.cs)
             if (s.Server is not null && Only is not null && Want(nameof(SpansThings))) await Tried(nameof(SpansThings), () => SpansThings(s)); // nur auf Wunsch (Probe.Spans.cs)
             if (s.Server is not null && Only is not null && Want(nameof(NatureScenes))) await Tried(nameof(NatureScenes), () => NatureScenes(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
+            if (s.Server is not null && Only is not null && Want(nameof(SlopeScenes))) s = await SlopeScenes(s); // nur auf Wunsch (Probe.Slopes.cs), wechselt die Welt
             if (s.Server is not null && Only is not null && Want(nameof(PerfNature))) await Tried(nameof(PerfNature), () => PerfNature(s)); // nur auf Wunsch (Probe.NatureScenes.cs)
 
             if (s.Server is not null && Only is not null && Want("Safety")) await SafetyPause(s); // öffnet die Welt, deshalb zuletzt

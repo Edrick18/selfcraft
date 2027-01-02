@@ -41,11 +41,13 @@ public static class FarTruthTests
                 int cell = FarLand.CellSize(level), cells = 0, hit = 0, water = 0, wrongLevel = 0, rocks = 0, rightRock = 0;
                 double height = 0, off = 0, crowns = 0, tallest = 0, tall1 = 0;
                 var tops = new Dictionary<ushort, double>();
+                var every = new Dictionary<ushort, double>();
                 var leaves = new Dictionary<ushort, double>();
                 foreach (var (tile, i, x, z) in Cells(far, level, x0, z0))
                 {
                     var mine = from k in Enumerable.Range(0, cell * cell) select real[(z + k / cell) * Wide + x + k % cell];
                     cells++;
+                    Count(every, tile.Top[i]);
                     height += tile.Ground[i];
                     off += System.Math.Abs(tile.Ground[i] - mine.Average(r => r.Ground));
                     if (mine.Any(r => r.Top == tile.Top[i])) hit++;
@@ -67,7 +69,10 @@ public static class FarTruthTests
                 Assert.True(wrongLevel <= 0.03 * water, $"{where}, Stufe {level}: Der Wasserspiegel stimmt, daneben {wrongLevel} von {water} (an Stufen im Bach liegt er um einen Block daneben)");
                 Assert.True(hit >= 0.97 * cells, $"{where}, Stufe {level}: Den obersten Block gibt es in der Zelle wirklich, {hit} von {cells}");
                 Assert.True(rightRock >= 0.9 * rocks, $"{where}, Stufe {level}: An Felsen das wirkliche Gestein, {rightRock} von {rocks}");
-                Same(real.Where(r => r.Crown == 0).Select(r => r.Top), tops, 0.05, $"{where}, Stufe {level}: Böden");
+                Same(real.Select(r => r.Top), every, 0.04, $"{where}, Stufe {level}: Böden, auch unter Kronen");
+                // Die groben Zellen schließen im Wald kleine Lücken; offen bleiben eher die Felskanten, an denen kein Baum steht. Mit den Absätzen an den Hängen (0.45) sind es mehr als vorher
+                // (5,8 statt 4,0 % an der waldigsten Stelle), obwohl der Boden im Ganzen so genau stimmt wie zuvor.
+                Same(real.Where(r => r.Crown == 0).Select(r => r.Top), tops, 0.06, $"{where}, Stufe {level}: Böden");
                 if (wood < 0.02)
                 {
                     Near(wood, leaves.Values.Sum() / cells, 0.01, $"{where}, Stufe {level}: kaum Wald");
@@ -308,6 +313,7 @@ public static class FarTruthTests
                         if (real.Contains(tile.Flank[i])) plain++;
                     }
                 }
+                Console.WriteLine($"    {where}: {walls} Wände, {right / (double)heights:P1} der Höhen richtig");
                 Assert.True(walls > 50, $"{where}: hier gibt es Wände, {walls}");
                 // In der gröbsten dieser Stufen fehlen Schichten unter vier Blöcken, und manche Wand besteht nur aus solchen
                 Assert.True(right >= new[] { 0.95, 0.85, 0.73 }[level] * heights, $"{where}: Die Wand zeigt, was dort wirklich frei steht, auf {right} von {heights} Höhen (mit einem Block je Wand {plain})");

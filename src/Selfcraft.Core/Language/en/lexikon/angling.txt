@@ -46,8 +46,6 @@ Rute
 	Rod
 Schnur
 	Line
-hält
-	Holds
 holt ein
 	Reels in
 besonders

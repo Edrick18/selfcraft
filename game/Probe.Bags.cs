@@ -107,7 +107,7 @@ public partial class Probe
         Shot("taschen_05_fenster_eingeschraenkt");
         s.InventoryScreen.ProbeMouse = s.InventoryScreen.InventorySlotCenterForProbe(Inventory.FirstBag);
         await Seconds(0.4);
-        if (!s.InventoryScreen.TooltipForProbe.Contains("4 von 12")) Fail($"Kurztext der Erztasche: {s.InventoryScreen.TooltipForProbe}");
+        if (!s.InventoryScreen.TooltipForProbe.Contains("4 von 12") && !s.InventoryScreen.TooltipForProbe.Contains("4 of 12")) Fail($"Kurztext der Erztasche: {s.InventoryScreen.TooltipForProbe}");
         Shot("taschen_06_kurztext");
         s.InventoryScreen.ProbeMouse = null;
 

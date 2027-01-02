@@ -38,6 +38,9 @@ public sealed partial class WeatherPack : ContentPack
 
     public const int TilePathTop = 0, TilePathSide = 1, TileShovel = 2;
 
+    /// <summary>Oberseite des Steinwegs.</summary>
+    public static int PathTile => ContentPacks.Of(ContentId.Weather).FirstTile + TilePathTop;
+
     public override int TileCount => TilesAll; // ab TileBroom die Gruppe „Himmel“ (WeatherPack.Himmel.cs)
 
     /// <summary>
@@ -75,7 +78,8 @@ public sealed partial class WeatherPack : ContentPack
         for (int gy = y / 8 - 1; gy <= y / 8 + 1; gy++)
         for (int gx = x / 8 - 1; gx <= x / 8 + 1; gx++)
         {
-            int key = ((gy + 4) % 4) * 4 + (gx + 4) % 4;
+            int wide = Meshing.TextureAtlas.DrawnWide / 8, high = Meshing.TextureAtlas.DrawnHigh / 8; // im großen Bild schließt es erst dort wieder an
+            int key = (gy + high) % high * wide + (gx + wide) % wide;
             double px = gx * 8 + 4 + Noise(key, 3, 11) * 0.35, py = gy * 8 + 4 + Noise(key, 5, 13) * 0.35;
             double d = System.Math.Sqrt((x + 0.5 - px) * (x + 0.5 - px) + (y + 0.5 - py) * (y + 0.5 - py));
             if (d < first) (second, first, stone, cx, cy) = (first, d, key, px, py);

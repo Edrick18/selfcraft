@@ -56,12 +56,13 @@ public partial class WorldRenderer
         {
             int i = vertices[k];
             Corner(b, k, m, i);
-            float cool = i < m.Cool.Count ? m.Cool[i] : 0, steady = i < m.Steady.Count ? m.Steady[i] : 0;
+            float cool = i < m.Cool.Count ? m.Cool[i] : 0;
+            byte second = SteadyAndStain(m, i);
             int cover = i < m.Covers.Count ? (int)m.Covers[i] : 0;
-            if (cool == 0 && steady == 0 && cover == 0) continue;
+            if (cool == 0 && second == 0 && cover == 0) continue;
             if (!toned) b.Tones.AsSpan(0, vertices.Length * 4).Clear();
             toned = true;
-            (b.Tones[k * 4], b.Tones[k * 4 + 1], b.Tones[k * 4 + 2], b.Tones[k * 4 + 3]) = ((byte)MathF.Round(cool * 255), (byte)MathF.Round(steady * 255), (byte)(cover & 255), (byte)(cover >> 8));
+            (b.Tones[k * 4], b.Tones[k * 4 + 1], b.Tones[k * 4 + 2], b.Tones[k * 4 + 3]) = ((byte)MathF.Round(cool * 255), second, (byte)(cover & 255), (byte)(cover >> 8));
         }
         return toned;
     }
@@ -73,11 +74,11 @@ public partial class WorldRenderer
         b.Hold(n, m.Indices.Count);
         CollectionsMarshal.AsSpan(m.Indices).CopyTo(b.Indices);
         for (int i = 0; i < n; i++) Corner(b, i, m, i);
-        if (m.Cool.Count == 0 && m.Steady.Count == 0 && m.Covers.Count == 0) return false;
+        if (m.Cool.Count == 0 && m.Steady.Count == 0 && m.Stain.Count == 0 && m.Covers.Count == 0) return false;
         var tones = b.Tones.AsSpan(0, n * 4);
         tones.Clear();
         for (int i = 0; i < m.Cool.Count; i++) tones[i * 4] = (byte)MathF.Round(m.Cool[i] * 255);
-        for (int i = 0; i < m.Steady.Count; i++) tones[i * 4 + 1] = (byte)MathF.Round(m.Steady[i] * 255);
+        for (int i = 0; i < Math.Max(m.Steady.Count, m.Stain.Count); i++) tones[i * 4 + 1] = SteadyAndStain(m, i);
         for (int i = 0; i < m.Covers.Count; i++) (tones[i * 4 + 2], tones[i * 4 + 3]) = ((byte)((int)m.Covers[i] & 255), (byte)((int)m.Covers[i] >> 8));
         return true;
     }

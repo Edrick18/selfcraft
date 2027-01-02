@@ -28,7 +28,7 @@ Solange du ihn ansiehst, ist er ein Baumstumpf. Drehst du dich um, kommt er näh
 Behalte ihn im Blick und geh rückwärts, oder nimm das Beil: Es wirkt gegen ihn {0}-mal so stark wie sonst.
 	Keep your eyes on it and walk backwards, or take the axe: against it, it is {0} times as strong as usual.
 Er lebt an Höhlenseen in der Tiefe. Augen hat er keine, dafür hört er dich gehen und noch weiter rennen.
-	It lives by cave lakes deep down. It has no eyes, but it hears you walk, and run from even further away.
+	It lives by cave lakes deep down. It has no eyes, but it hears you walk, and run from even farther away.
 Wer schleicht oder stillsteht, ist für ihn nicht da. Hat er dich gehört, sucht er noch kurz dort, wo das Geräusch war.
 	Whoever sneaks or stands still does not exist for it. Once it has heard you, it searches for a while where the noise was.
 In alten Bauwerken steht manche Urne, die keine ist. Kommst du ihr nahe, wachsen ihr Beine und Scheren.

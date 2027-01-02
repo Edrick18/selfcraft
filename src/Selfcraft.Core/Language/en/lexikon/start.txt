@@ -423,11 +423,11 @@ in dieser Luft fühlst du dich mit deiner Kleidung wohl
 von trocken bis durchnässt; Regen und Schwimmen machen nass, und wer nass ist, friert
 	from dry to soaking wet; rain and swimming make you wet, and being wet makes you cold
 100 % ohne Last; schwere Rüstung macht langsamer
-	100 % with no load; heavy armor slows you down
+	100% with no load; heavy armor slows you down
 wie schnell Wunden von selbst heilen: 100 % im Stehen, mehr im Sitzen und im Bett, 0 % mit leerem Magen
-	how fast wounds heal by themselves: 100 % standing, more sitting or in bed, 0 % on an empty stomach
+	how fast wounds heal by themselves: 100% standing, more sitting or in bed, 0% on an empty stomach
 wie lange du beim Verbinden hältst: 100 % ohne Rüstung, mit Rüstung länger
-	how long you hold while bandaging: 100 % without armor, longer in armor
+	how long you hold while bandaging: 100% without armor, longer in armor
 wie stark du gerade zehrst: Rüstung, Sitzen, Schlafen, Eis und harter Winter; Laufen und Rennen kommen dazu
 	how hard you are burning food right now: armor, sitting, sleeping, ice cream and harsh winter; walking and sprinting come on top
 mit Bogen, Armbrust und Wurfspeer; Rüstung nimmt davon

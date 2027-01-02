@@ -15,6 +15,7 @@ public sealed partial class GameServer
     /// </summary>
     internal bool HandcraftUse(int player, BlockPos pos, ushort block, bool sneak)
     {
+        if (EpochWindows.Is(block)) return UseWindow(player, pos, block);
         if (!Cabinets.Is(block) || PlayerById(player) is not { } s) return false;
         if (ContainerAt(pos) is not { } c) return true;
         var held = s.Inventory.SelectedStack;
@@ -52,6 +53,36 @@ public sealed partial class GameServer
         }
         if (!UseGrowBag(s, c, place)) UsePlace(s, c, place, sneak);
         return true;
+    }
+
+    /// <summary>
+    /// Rechtsklick auf ein Fenster: eine Stellung weiter. Was übereinander zu einem Kasten- oder Isolierglasfenster gehört, ist ein Flügel und geht mit.
+    /// </summary>
+    private bool UseWindow(int player, BlockPos pos, ushort id)
+    {
+        if (!EpochWindows.Opens(id)) return false;
+        ushort next = EpochWindows.Next(id);
+        if (EpochWindows.IsFlat(next) && EpochWindows.IsOpen(next) && BlockRegistry.IsOpaque(_world.GetBlock(pos.Offset(0, 1, 0))))
+        {
+            if (PlayerById(player) is { } s) Reply(s, "Darüber ist kein Platz, es aufzuklappen.");
+            return true;
+        }
+        var wing = new List<BlockPos> { pos };
+        if (EpochWindows.IsBox(id) || EpochWindows.IsInsulated(id))
+            foreach (int way in (int[])[1, -1])
+                for (var p = pos.Offset(0, way, 0); wing.Count < 32 && EpochWindows.Joins(id, _world.GetBlock(p)); p = p.Offset(0, way, 0)) wing.Add(p);
+        if (wing.Any(p => InWindow(p, next))) return true; // niemanden einklemmen
+        foreach (var p in wing) SetCabinet(p, next);
+        if (EpochWindows.IsMembrane(id)) EmitSound(Sound.PlaceCloth, pos.Center, 0.8f, EpochWindows.IsOpen(next) ? 1.1f : 0.9f);
+        else EmitSound(EpochWindows.IsOpen(next) ? Sound.DoorOpen : Sound.DoorClose, pos.Center, 0.5f, EpochWindows.IsInsulated(id) ? 1.35f : 1.2f);
+        return true;
+    }
+
+    /// <summary>Kennung beim Setzen eines Fensters.</summary>
+    private ushort? WindowPlaceFor(PlayerSession s, BlockPos pos, ushort item, out string refusal)
+    {
+        refusal = "";
+        return EpochWindows.Place(_world, pos, item, Doors.FacingFromYaw(s.Yaw), s.Position);
     }
 
     private void SwingCabinet(BlockPos pos, ushort block)

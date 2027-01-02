@@ -154,7 +154,7 @@ Ein Lagerbrett ohne Leitung: Es findet alle Truhen, Vorratsgefäße, Kühlschrä
 Es kann alles, was das Lagerhaus kann: suchen, sortieren, einlagern, entnehmen und herstellen. Annahme- und Ausgabetruhen, Lagerzugänge und Lagermelder im Umkreis arbeiten mit.
 	It can do everything the warehouse can: search, sort, store, take out and craft. Input and output chests, storage accesses and storage sensors in range work with it.
 Hängt eine Lagerleitung daran, zählt dazu, was sie erreicht, auch weiter weg.
-	If a storage line is connected to it, everything the line reaches counts too, even further away.
+	If a storage line is connected to it, everything the line reaches counts too, even farther away.
 Ungeöffnete alte Truhen in Ruinen findet es nicht.
 	It does not find unopened old chests in ruins.
 Ohne Strom steht im Fenster „Kein Strom“, und das Lager bleibt leer. Verloren geht nichts.

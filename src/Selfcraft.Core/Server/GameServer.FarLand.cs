@@ -29,7 +29,7 @@ public sealed partial class GameServer
             return;
         }
         _far ??= new FarDesk(FarTileForTest ?? (key => FarGenerator.FarTileAt(key, _farBuilt)), _options.FarDistance, FarJobs, Write);
-        MoveFarSeat(s, s.Far ??= _far.Enter(s.Conn.Send, () => s.Conn.PendingSends)); // auch hier: /tp und der Wunsch danach kommen im selben Takt an
+        MoveFarSeat(s, s.Far ??= _far.Enter(s.Conn.Send, () => s.Conn.Clogged ? int.MaxValue : s.Conn.PendingSends)); // auch hier: /tp und der Wunsch danach kommen im selben Takt an
         _far.Wish(s.Far, wish.Keys, wish.Drop);
     }
 

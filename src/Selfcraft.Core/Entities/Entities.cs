@@ -460,14 +460,15 @@ public sealed partial class EntityBody(double halfWidth, double height)
             for (int y = pos.Y - y0 < FenceHeight - 1 && y0 > 0 ? y0 - 1 : y0; y <= y1; y++)
             for (int z = z0; z <= z1; z++)
             for (int x = x0; x <= x1; x++)
-                if (Gates.HoldsAnimals(world.GetBlock(x, y, z))) return true;
+                if (world.GetBlock(x, y, z) is var id && Gates.HoldsAnimals(id) && !Yielding(x, y, z, id)) return true;
         for (int y = y0; y <= y1; y++)
         for (int z = z0; z <= z1; z++)
         for (int x = x0; x <= x1; x++)
         {
             if (y < 0) return true;
             // Umbau Schritt 7, Teil 2: gemeißelte Blöcke nur mit ihren stehenden Würfeln
-            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, bulk: !Tethered && !_through))
+            if (Chiseled.SolidIn(world, x, y, z, pos.X - HalfWidth, pos.Y, pos.Z - HalfWidth, pos.X + HalfWidth, pos.Y + Height, pos.Z + HalfWidth, bulk: !Tethered && !_through)
+                && !(Yields is not null && Yielding(x, y, z, world.GetBlock(x, y, z)))) // durch diesen Draht kommt es
                 return true;
         }
         // Geländer einer Hängebrücke: halten, was größer ist als ein loses Ding; Tiere springen nicht darüber
@@ -546,13 +547,21 @@ public sealed partial class EntityBody(double halfWidth, double height)
         for (int z = Cell(at.Z - HalfWidth), z1 = Cell(at.Z + HalfWidth - 1e-9); z <= z1; z++)
         for (int x = Cell(at.X - HalfWidth), x1 = Cell(at.X + HalfWidth - 1e-9); x <= x1; x++)
         {
-            if (!Gates.HoldsAnimals(world.GetBlock(x, y, z))) continue;
+            if (world.GetBlock(x, y, z) is var id && (!Gates.HoldsAnimals(id) || Yielding(x, y, z, id))) continue;
             for (int above = y + 1; above < at.Y; above++)
                 if (BlockRegistry.IsSolid(world.GetBlock(x, above, z)) && !Gates.HoldsAnimals(world.GetBlock(x, above, z))) return false;
             open = true;
         }
         return open;
     }
+
+    /// <summary>
+    /// Durch welchen Draht es hindurchkommt, statt daran anzustoßen (Draht- und Weidezaun, GameServer.Pasture.cs): Stelle und Block. Gefragt wird nur bei diesen Zäunen;
+    /// ohne Antwort halten auch sie jedes Tier auf.
+    /// </summary>
+    public Func<int, int, int, ushort, bool>? Yields { get; set; }
+
+    private bool Yielding(int x, int y, int z, ushort id) => Yields is { } yields && Content.Animals.PastureIds.IsWired(id) && yields(x, y, z, id);
 
     private static int Cell(double at) => (int)System.Math.Floor(at);
 

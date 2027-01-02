@@ -7,11 +7,11 @@ namespace Selfcraft.Game;
 public partial class GameSession
 {
     /// <summary>Fragt beim Server nach, solange man auf einen Block blickt, in dem Pilze gezogen werden können.</summary>
-    private void WatchShrooms()
+    private void WatchShrooms(double since)
     {
         bool asks = _player.Target is { } hit && _player.TargetCreature is null && _client.World.GetBlock(hit.Block) is var id
                     && (ShroomFarm.HostOf(id) is not null || Soil.GroundTier(id) >= 0 && !Soil.IsFarmland(id));
-        _client.WatchShrooms(asks ? _player.Target!.Value.Block : null, GetProcessDeltaTime());
+        _client.WatchShrooms(asks ? _player.Target!.Value.Block : null, since);
     }
 
     private string ShroomLine(Selfcraft.Core.Math.BlockPos pos, ushort id)

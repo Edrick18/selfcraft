@@ -31,8 +31,8 @@ Wölfe und Bären sind {0} Tage nach dem Fressen wieder hungrig, im Winter früh
 	Wolves and bears are hungry again {0} days after eating, sooner in winter. From December to March most of them are lean and more dangerous.
 Hungrig jagen sie Hasen, Hühner, Schafe, Ziegen und Hirsche, dazu Frischlinge und Kälber. Danach fressen und ruhen sie.
 	When hungry they hunt hares, chickens, sheep, goats and deer, as well as piglets and calves. After that they eat and rest.
-Auch dein Vieh ist Beute. Durch einen Zaun kommt kein Raubtier, und es beißt auch nicht hindurch.
-	Your livestock is prey too. No predator gets through a fence, and it cannot bite through one either.
+Auch dein Vieh ist Beute. Durch einen Zaun kommt kein Raubtier, und es beißt auch nicht hindurch. Nur zwischen den Drähten eines Drahtzauns schlüpfen Wölfe hindurch.
+	Your livestock is prey too. No predator gets through a fence, and it cannot bite through one either. Only wolves slip between the wires of a wire fence.
 In einer neuen Welt kommen Raubtiere erst nach einem halben Tag.
 	In a new world, predators do not come until half a day has passed.
 Bei einem tiefen Sturz verletzen sich Tiere wie du, Ziegen, Schafe und Hirsche weniger.
@@ -82,7 +82,7 @@ Der Pandabär ist scheu und droht meist nur: Kommst du ihm näher als {0} Blöck
 Der Sonnenbär ist der kleinste Bär. Er flieht früh, und bleibst du näher als {0} Blöcke, wehrt er sich.
 	The sun bear is the smallest bear. It flees early, and if you stay closer than {0} blocks, it fights back.
 Aus ihrem Fell nähst du Pelzrüstung wie aus den anderen Bärenfellen. Sie halten keine Winterruhe.
-	You sew fur armour from their pelts just as from the other bear pelts. They do not hibernate.
+	You sew fur armor from their pelts just as from the other bear pelts. They do not hibernate.
 Stimmen
 	Voices
 Du hörst, welcher Bär vor dir steht: Der Braunbär brummt, der Schwarzbär bläst und klappert mit den Zähnen, der Eisbär faucht tief und lang, der Pandabär bellt, der Sonnenbär brüllt heiser.
@@ -266,7 +266,7 @@ Moschusochsen fliehen, sobald du näher als {0} Blöcke kommst. Triffst du einen
 Der Goldtakin ist groß und schwer, klettert aber wie ein Steinbock und flieht bergauf.
 	The golden takin is big and heavy, but it climbs like an ibex and flees uphill.
 Hausziegen und Tur
-	Domestic Goats and Tur
+	Domestic goats and tur
 Angoraziege, Sirohiziege, Schwarzhalsziege und Nubische Ziege fliehen früh, klettern aber nicht. Sie passen gut in einen Pferch und geben Milch wie alle Ziegen.
 	Angora, Sirohi, Valais Blackneck, and Nubian goats flee early but do not climb. They do well in a pen and give milk like all goats.
 Die Angoraziege trägt lange weiße Locken, die Schwarzhalsziege ist vorn schwarz und hinten weiß, die Sirohiziege rostbraun gefleckt mit Glöckchen an der Kehle, die Nubische Ziege hat eine gewölbte Nase und sehr lange Ohren.

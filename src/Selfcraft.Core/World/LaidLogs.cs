@@ -171,6 +171,9 @@ public static class LaidLogs
     /// <summary>Der Mantel eines geschälten Stamms (Stelle in <see cref="PeeledItems"/>).</summary>
     public static int PeeledSide(int peeled) => PeeledTile(peeled, false);
 
+    /// <summary>Hirnholz eines geschälten Stamms.</summary>
+    public static int PeeledEnd(int peeled) => PeeledTile(peeled, true);
+
     private static int PeeledTile(int peeled, bool end) => BlockRegistry.TileSplit0 + WoodCount + peeled * 2 + (end ? 1 : 0);
 
     // ---------------- Was von einem angefangenen Stamm noch da ist ----------------

@@ -352,6 +352,37 @@ public static class RoofsTests
         return rgba[(At(1) * size + At(0)) * 4 + 3] > 127;
     }
 
+    /// <summary>Die schmalen Seiten der Latten unter der Deckung sind nicht heller als ihre Unterseite, sonst stehen sie von innen als dünne helle Linien da.</summary>
+    [Test]
+    public static void LathsHaveNoBrightEdges()
+    {
+        int seen = 0;
+        foreach (var kind in Kinds)
+        {
+            if (kind is RoofKind.Copper or RoofKind.Slate) continue; // auf Schalung, ohne Latten
+            var m = new MeshData();
+            Models.EmitRoof(m, Roofs.Slope(kind), Roofs.Mask(Roofs.Slope(kind), (_, _, _) => 0), 0, 0, 0, (_, _, _, _, _, _) => (1, 0));
+            // Vierecke als (erste Ecke, Kachel, kurze Seite, lange Seite, Schatten, Richtung nach oben)
+            var quads = new List<(int At, int Tile, double Thin, double Long, double Shade, double Up)>();
+            for (int v = 0; v + 3 < m.VertexCount; v += 4)
+            {
+                double Side(int a, int b) => System.Math.Sqrt(Enumerable.Range(0, 3).Sum(k => System.Math.Pow(m.Positions[a * 3 + k] - m.Positions[b * 3 + k], 2))) * 16;
+                double one = Side(v, v + 1), two = Side(v + 1, v + 2);
+                quads.Add((v, (int)m.Layers[v], System.Math.Min(one, two), System.Math.Max(one, two), m.Shades[v], m.Normals[v * 3 + 1]));
+            }
+            bool Touch(int a, int b) => Enumerable.Range(a, 4).Count(i => Enumerable.Range(b, 4).Any(j => Enumerable.Range(0, 3).All(k => System.Math.Abs(m.Positions[i * 3 + k] - m.Positions[j * 3 + k]) < 1e-4))) >= 2;
+            // Unterseiten der Latten: quer über den Block, ein bis zwei Bildpunkte breit, nach unten
+            var under = quads.Where(q => q.Up < -0.5 && q.Long > 14 && q.Thin is > 1.2 and < 2.2).ToList();
+            foreach (var lath in under)
+                foreach (var side in quads.Where(q => q.Tile == lath.Tile && q.Long > 14 && q.Thin is > 0.1 and < 1.1 && Touch(q.At, lath.At)))
+                {
+                    seen++;
+                    Assert.True(side.Shade <= lath.Shade + 0.05, $"{kind}: eine Lattenseite ist {side.Shade:0.00} hell, die Unterseite {lath.Shade:0.00}");
+                }
+        }
+        Assert.True(seen > 20, $"nur {seen} Lattenseiten geprüft");
+    }
+
     private static readonly Dictionary<int, byte[]> Texels = new();
 
     [Test]

@@ -100,6 +100,9 @@ public partial class SkyController : Node
     /// <summary>Grafik-Plan, Teil 29: wie dicht Laub über der Kamera steht (0 offen, 1 geschlossenes Kronendach), geglättet.</summary>
     public float ForestCover { get; set; }
 
+    /// <summary>Ist ein fester Block über der Kamera (1) oder nicht (0), geglättet: im Haus gibt es keine dunklen Bildecken.</summary>
+    public float Roofed { get; set; }
+
     /// <summary>Wie frei die Kamera steht (0 unter Tage oder im Haus, 1 im Freien, auch unter Bäumen), geglättet.</summary>
     public float OpenAir { get; set; }
 
@@ -363,8 +366,9 @@ public partial class SkyController : Node
         // Sonne für die Blöcke: blendet am Horizont weich aus; ihr Anteil fehlt dafür dem Umgebungslicht
         float share = SunShare * day * Mathf.SmoothStep(-0.02f, 0.12f, toSun.Y) * (1 - Math.Max(0.85f * oc, 0.8f * mist)); // Teil 9: bedeckt fast ohne harte Schatten
         BlockMaterials.SetSunShare(share);
+        BlockMaterials.SetIndoorGain(Indoors(daylight, lit, share, oc, mist));
         _env.TonemapExposure = Exposure * (1 - GlowExposureDim * glow * day); // Teil 35: im Abendrot dunkler, damit die Farben kräftig bleiben
-        _vignette.Share = Mathf.Lerp(0.5f, 1, Mathf.Clamp(OpenAir, 0, 1) * Math.Max(day, 0.4f));
+        _vignette.Share = Mathf.Lerp(0.5f, 1, Math.Max(day, 0.4f)) * Mathf.Clamp(OpenAir, 0, 1) * (1 - Mathf.Clamp(Roofed, 0, 1));
         _env.AdjustmentSaturation = Mathf.Lerp(Saturation + GlowSaturation * glow * day, 0.94f, oc) * _color; // Teil 10: unter der Wolkendecke matter; Teil 35: im Abendrot kräftiger
         // Teil 10: Lichtstrahlen, am kräftigsten bei tief stehender Sonne; nicht unter Wasser, kaum bei Wolkendecke
         float low = 1 - Mathf.SmoothStep(0.15f, 0.6f, e);

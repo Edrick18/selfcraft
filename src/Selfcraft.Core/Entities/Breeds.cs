@@ -151,9 +151,9 @@ public static class Breeds
             Lives = p => IsHotWood(p, 24, 40, 0.6, 0.4) ? 1 : 0,
         },
         // Rotfuchs: gemäßigtes und kühles Land
-        new(EntityKind.Fox, RedFox, "Füchsin", "Fuchs", "Fuchswelpe") { Name = "Fuchs", Lives = p => p.Mean > ArcticBelow ? 1 : 0 },
-        // Polarfuchs (fox-adult.json, arctic: gleiche Werte wie der Rotfuchs): kalter Wald und Tundra, −70 bis −10 °C
-        new(EntityKind.Fox, ArcticFox, "Polarfüchsin", "Polarfuchs", "Polarfuchswelpe") { Name = "Polarfuchs", Lives = p => p.Mean <= ArcticBelow && p.Rain >= 0.25 && p.Wooded(0.5) ? 1 : 0 },
+        new(EntityKind.Fox, RedFox, "Füchsin", "Fuchs", "Fuchswelpe") { Name = "Fuchs", Lives = p => p.Temperature > ArcticBelow ? 1 : 0 },
+        // Polarfuchs (fox-adult.json, arctic: gleiche Werte wie der Rotfuchs): kalter Wald, −70 bis −10 °C an Ort und Stelle; bei uns auch die Tundra, denn in solcher Kälte steht fast nirgends Wald
+        new(EntityKind.Fox, ArcticFox, "Polarfüchsin", "Polarfuchs", "Polarfuchswelpe") { Name = "Polarfuchs", Lives = p => p.Temperature <= ArcticBelow && p.Rain >= 0.25 && (p.Zone == ClimateZone.Tundra || p.Wooded(0.5)) ? 1 : 0 },
         // Grauwolf: überall, wo keiner der beiden anderen lebt
         new(EntityKind.Wolf, Grey, "Grauwölfin", "Grauwolf", "Grauwolfwelpe") { Lives = p => p.Zone is ClimateZone.Heath or ClimateZone.Savanna || IsArctic(p) ? 0 : 1 },
         // Polarwolf: Firn und Tundra im kalten Norden

@@ -10,7 +10,8 @@ public static partial class Models
     private static IReadOnlyList<ModelBox>? HandGoods(ushort id) =>
         RoastFishes.Is(id) ? Separate(MfFit(RoastFishForm(id - HandIds.RoastFish), 10 + 1.8f * (id - HandIds.RoastFish)))
         : id == HandIds.PapyrusRoot ? Separate(MfFit(PapyrusRootForm(), 13.5f))
-        : id == HandIds.LeatherCover ? Separate(LeatherRollForm()) : null;
+        : id == HandIds.LeatherCover ? Separate(LeatherRollForm())
+        : id is HandIds.HornPane or HandIds.BullseyePane or HandIds.InsulatedPane ? Separate(WindowPaneForm(id)) : null; // Models.Windows.cs
 
     private static int HandTile(int k) => HandcraftPack.Tile(k);
 

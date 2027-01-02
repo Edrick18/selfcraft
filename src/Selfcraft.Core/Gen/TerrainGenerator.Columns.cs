@@ -32,7 +32,22 @@ public sealed partial class TerrainGenerator
     public Ground GroundAt(int x, int z)
     {
         var key = (x >> 5, z >> 5);
-        return _young.TryGetValue(key, out var tile) || _old.TryGetValue(key, out tile) ? tile[(z & 31) * S + (x & 31)] : ComputeGround(x, z);
+        return _young.TryGetValue(key, out var tile) || _old.TryGetValue(key, out tile) ? tile[(z & 31) * S + (x & 31)] : Distant ? SingleGround(x, z) : ComputeGround(x, z);
+    }
+
+    /// <summary>
+    /// Zuletzt einzeln gerechnete Säulen, je Thread: Grobes Fernland fragt dieselbe für die Höhe, die Kante daneben und jede Schicht der Wand, ohne dass sich die ganze Chunk-Säule lohnte.
+    /// </summary>
+    [ThreadStatic] private static (int Of, int X, int Z, Ground Ground)[]? _single;
+    private const int SingleSide = 64;
+    private static int _generators;
+    private readonly int _number = Interlocked.Increment(ref _generators); // statt des Erzeugers selbst, sonst hielte der Zettel eine verlassene Welt fest
+
+    private Ground SingleGround(int x, int z)
+    {
+        ref var known = ref (_single ??= new (int, int, int, Ground)[SingleSide * SingleSide])[(z & SingleSide - 1) * SingleSide + (x & SingleSide - 1)];
+        if (known.Of != _number || known.X != x || known.Z != z) known = (_number, x, z, ComputeGround(x, z));
+        return known.Ground;
     }
 
     /// <summary>Höhe des obersten festen Blocks einer Säule (unter Wasser der Grund).</summary>

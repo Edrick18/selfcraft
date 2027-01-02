@@ -31,7 +31,7 @@ public static partial class Sounds
             or >= Sound.SwitchClick and <= Sound.LoopSpray or Sound.ScanPing or Sound.AlarmBell or Sound.SounderPing // Strom und Geräte
             or >= Sound.LoopHull and <= Sound.LoopFoils or >= Sound.StampCrush and <= Sound.GinCreak or Sound.RailSwitch // Boote, Pochwerk und Göpel, Bahn
             or >= Sound.LoopRolls and <= Sound.LoopRail or >= Sound.LoopTurning and <= Sound.ToolLoad or Sound.LoopExtractor or Sound.ElevatorStop
-            or >= Sound.LoopTap and <= Sound.ClockChime or >= Sound.SpadeBuzz and <= Sound.CoreGrind or >= Sound.SeedRun and <= Sound.LoopThresher or Sound.StunZap or >= Sound.PuddleStir and <= Sound.SteelPour
+            or >= Sound.LoopTap and <= Sound.ClockChime or >= Sound.SpadeBuzz and <= Sound.CoreGrind or >= Sound.SeedRun and <= Sound.LoopThresher or Sound.StunZap or Sound.FenceTick or Sound.FenceShock or >= Sound.PuddleStir and <= Sound.SteelPour
             or Sound.SpanChain or Sound.SpanDock or Sound.LoopTrolley or Sound.LoopCableway => SoundGroup.Machines,
         Sound.Hit or >= Sound.BowDraw and <= Sound.CrossbowShot or Sound.AirShot or Sound.ArrowClink or Sound.ArrowThud or >= Sound.PowderPour and <= Sound.BulletHit
             or >= Sound.ShotRevolver and <= Sound.GunEmpty or >= Sound.Swing and <= Sound.ShieldMetal or Sound.DartShot => SoundGroup.Weapons,

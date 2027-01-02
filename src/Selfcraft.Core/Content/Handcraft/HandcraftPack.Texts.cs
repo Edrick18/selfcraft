@@ -14,6 +14,7 @@ public sealed partial class HandcraftPack
         : id == HandIds.LeatherCover ? "Bezug für Wände, Decken und Möbel aus festen Blöcken: Rechtsklick auf eine Seite bringt ihn an, er nimmt keinen Platz weg. Mit dem Messer bekommst du ihn wieder ab."
         : id == HandIds.PapyrusRoot ? "Eine ausgegrabene Papyruspflanze mit dem Messer zerteilen; die Pflanze ist dann verbraucht."
         : RoastFishes.Is(id) ? "Einen ganzen Fisch auf Feuerstelle oder Herd garen. Je größer er ist, desto länger dauert es und desto satter macht er."
+        : WindowSource(id) is { } window ? window
         : !HandIds.Is(id) ? null
         : BrickPatterns.Is(id) ? BrickPatterns.Help(id)
         : Querns.IsNew(id) ? "Mahlt wie die Handmühle aus Granit, nur der Stein ist ein anderer."
@@ -73,5 +74,6 @@ public sealed partial class HandcraftPack
             LexiconPart.Show(red),
             LexiconPart.Recipes(red))
         { About = [.. BrickPatterns.All] };
+        yield return WindowPage();
     }
 }

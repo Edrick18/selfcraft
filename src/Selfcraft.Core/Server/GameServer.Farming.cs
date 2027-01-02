@@ -624,7 +624,7 @@ public sealed partial class GameServer
             BehindAnimal = e.Kind == EntityKind.Cart && AnimalBefore(e) is not null,
             Care = Content.Animals.SavedCare.Of(e.Care),
             Berth = e.Berth is { } berth ? [berth.Boat, berth.Post, e.RopedAboard ? 1 : 0] : null,
-            Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant, e.Breed) ? mind.Beast.Fed : null,
+            Wild = e.Brain is { Tame: false }, Breed = e.Breed, Eaten = e.Eaten, Fed = e.Brain is { } mind && Hunger.Hunts(e.Kind, mind.Variant, e.Breed) ? mind.Beast.Fed : null, Fright = e.Brain is { } wary && Knows(wary.Beast) is > 0 and var knows ? knows : null,
         })
         .ToList();
 
@@ -676,6 +676,7 @@ public sealed partial class GameServer
             e.Health = a.Health > 0 ? System.Math.Min(a.Health, e.Def!.Health) : e.Def!.Health; // Schwein, Schaf und Ziege hatten in alten Welten mehr
             var b = e.Brain!;
             if (a.Fed is { } fed) b.Beast.Fed = System.Math.Clamp(fed, 0, 1);
+            if (a.Fright is { } fright) (b.Beast.Lesson, b.Beast.LessonDay) = (System.Math.Clamp(fright, 0, 1), _calendar.TotalDays); // kennt den Weidezaun
             a.Care?.To(e.Care);
             if (a.Wild) b.Beast.Penned = true; // eingesperrt, bis jemand nachsieht (GameServer.Pens.cs)
             else b.Tame = true;

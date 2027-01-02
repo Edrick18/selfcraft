@@ -131,7 +131,7 @@ public sealed partial class GameServer
     /// <summary>Flammen in nicht geladenem Gebiet stehen still und zählen nicht mit.</summary>
     private bool TooManyBlazes => _blazes.Count >= FireRules.MaxBlazes && _blazes.Keys.Count(p => _world.IsLoaded(p.X, p.Y, p.Z)) >= FireRules.MaxBlazes;
 
-    private bool AtWater(BlockPos pos) => Neighbors6(pos).Any(n => BlockRegistry.IsLiquid(_world.GetBlock(n)));
+    private bool AtWater(BlockPos pos) => Neighbors6(pos).Any(n => Waters.IsWet(_world, n)); // das Watt bei Ebbe hält kein Feuer auf
 
     /// <summary>Im Regen fängt nichts Feuer, was unter freiem Himmel steht; was dort schon brennt, geht nach und nach aus.</summary>
     private bool InRain(BlockPos pos) => WeatherAt(pos.X, pos.Y, pos.Z).Raining && Weather.UnderSky(_world, pos.X, pos.Y, pos.Z);

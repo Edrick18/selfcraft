@@ -4,9 +4,9 @@ Wunsch: In jeder Epoche soll es von allem mehrere Ausführungen geben (Bögen, B
 unterscheiden: Platz, Haltbarkeit, Tempo, Bedienung, nicht nur Farbe. Dieses Blatt zeigt den Bestand, die Lücken in der Reihenfolge
 ihres Nutzens und was bewusst offen bleibt.
 
-Gezählt ist aus dem Code (Rezepte, Werkbänke, Öfen und die Epochen in den Tabellen), Stand 0.44. Eine Epoche heißt hier: ab da lässt
+Gezählt ist aus dem Code (Rezepte, Werkbänke, Öfen und die Epochen in den Tabellen), Stand 0.45. Eine Epoche heißt hier: ab da lässt
 sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt das Metall. Farben, Holz- und Steinsorten zählen nicht als Ausführung.
-**Fett** ist, was mit 0.44 dazukam. „–“ heißt: nichts Eigenes, das Ältere gilt weiter. Ein Werkzeug, das in einer Epoche keinen Sinn hätte, ist keine Lücke.
+**Fett** ist, was mit 0.44 und 0.45 dazukam. „–“ heißt: nichts Eigenes, das Ältere gilt weiter. Ein Werkzeug, das in einer Epoche keinen Sinn hätte, ist keine Lücke.
 
 ## Bestand
 
@@ -60,9 +60,9 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 | Schränke, Regale | Regal, Steckregal, Werkzeugwand, Vitrine, Bücherregal | Schrank, Schränkchen, Schranktüren | Kommode, Nachttisch, Garderobe | Schreibtisch | **Schubladenschrank** | **Stahlschrank** | – | Spülschrank, Spiegelschrank |
 | Sitzen | Baumstumpf- und Dreibeinhocker, Stuhl, Sitzkissen, Steinbank | Gartenbank, Gartenstuhl, Sofa | **Scherenstuhl** | Bank | **Schaukelstuhl** | Ledersessel, Stahlrohrstuhl, Drehstuhl | **Barhocker** | **Sitzsack** |
 | Tische | Holztisch, Steintisch | Gartentisch | **Dreifußtisch** | Beistelltisch, Schreibtisch | – | Stahltisch | – | **Glastisch** |
-| Fenster | Glasblock | – | – | Sprossen-, Bleiglas- und Flügelfenster | – | Glasscheibe, Jalousien | – | – |
+| Fenster | Glasblock, **Leinenfenster**, **Pergamentfenster** | – | **Hornfenster** | Sprossen-, Bleiglas- und Flügelfenster | **Butzenfenster** | Glasscheibe, Jalousien, **Kastenfenster**, **Dachfenster**, **Oberlicht** | – | **Isolierglasfenster** |
 | Türen, Tore | Holztür, Einfache und Hohe Holztür, Falltür, Holztor | – | – | Eisentür, Gittertür, Eiserne Falltür, Fallgatter | Zugbrücke, Aufzug | Rolltor, Glastür, Schiebetür | Türantrieb | – |
-| Zäune | Flechtzaun, grober Zaun, Bambus-, Stein- und Korallenzaun | Bretterzaun | – | Eisenzaun, Friedhofszaun | – | – | – | – |
+| Zäune | Flechtzaun, grober Zaun, Bambus-, Stein- und Korallenzaun | Bretterzaun | – | Eisenzaun, Friedhofszaun | – | **Drahtzaun**, **Maschendrahtzaun**, **Stacheldrahtzaun** | **Weidezaun** mit Weidezaungerät | Solar-Weidezaungerät |
 | Böden, Wände | Lehmflechtwerk, Lehmziegel, Stampflehm, Trockenmauer, Bohlen, Fachwerk, Dachschindeln, Putz, Fliesen, Beton | Bretter | Ziegel | Quader | – | Stahlblock, Blechdach | – | Edelstahlwand |
 | Wasser und Bad | Eimer, Holzrinne, Brunnen, Waschbecken, Toilette | Wanne, Badewanne | – | Dachrinnen, Regentonne, Rieselrohr | Schöpfrad, Archimedische Schraube, Pumpe mit Welle | Gusseisenrohr, **Schwengelpumpe** | – | Beregner, Dusche, Waschmaschine |
 
@@ -79,7 +79,7 @@ sich das Ding nach seinem Rezept bauen. Bei Werkzeug, Waffen und Rüstung zählt
 ## Was die neuen Ausführungen unterscheidet
 
 Alle Werte sind vorläufig. Sie stehen in `Content/Variants` (Töpfe `Cookware.cs`, Lager und Wärme `VariantBlocks.cs`), die Ruten in `World/Angling.cs`, die
-Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`.
+Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`, die Fenster in `Content/Handcraft/EpochWindows.cs`.
 
 | Stück | Epoche | eigener Nutzen |
 |---|---|---|
@@ -105,18 +105,25 @@ Taschen in `Items/Bags.cs`, die Kannen in `Content/Water/WaterCans.cs`.
 | Heizlüfter | Strom | heizt ohne Rauch, regelt sich selbst, zieht 120 W |
 | Scherenstuhl, Schaukelstuhl, Barhocker, Sitzsack | Bronze, Mechanik, Strom, Moderne | frei drehen; wippen; hoch sitzen; am schnellsten erholen |
 | Dreifußtisch, Glastisch | Bronze, Moderne | brennt nicht; lässt Licht durch und brennt nicht |
+| Leinenfenster, Pergamentfenster | Stein | schließen ein Loch ohne Glas, dämpfen das Licht und färben es warm; der Wind geht noch durch |
+| Hornfenster | Bronze | heller und dichter als Pergament |
+| Butzenfenster | Mechanik | fast so dicht wie Glas, grünliches Licht |
+| Kastenfenster, Dachfenster, Oberlicht | Industrie | halten wärmer als einfaches Glas, gehen auf und zu; die beiden letzten sitzen im Dach |
+| Isolierglasfenster | Moderne | hält am wärmsten, lässt sich kippen |
 | Schwengelpumpe | Industrie | 120 l im Rohr, 24 l je Stunde, ein Block groß |
 | Thermometer | Mechanik | zeigt und nennt die Luft im Raum |
 | Wetterfahne | Eisen | zeigt Windrichtung und Himmelsrichtungen |
+| Drahtzaun | Industrie | 2 Eisenbarren je 64 Blöcke an Draht; hält Vieh und Bären, kleine Tiere, Wölfe und Geschosse kommen hindurch |
+| Maschendrahtzaun | Industrie | hält alle Tiere und fängt Geschosse, man sieht hindurch |
+| Stacheldrahtzaun | Industrie | kratzt; Raubtiere lassen meist davon ab |
+| Weidezaun mit Weidezaungerät | Strom | ein Schlag schreckt Tiere und Monster ab, Tiere lernen daraus; 2 W am Netz oder Akku, in der Moderne mit eigener Solarzelle |
 
 ## Offene Lücken nach Nutzen
 
-1. **Fenster**: kein Fenster vor dem Glas (Pergament, Horn) und keines mit Isolierglas. Es bräuchte eine neue Regel für Zugluft und Wärme.
-2. **Zäune**: kein Drahtzaun, kein Weidezaun mit Strom. Auch dafür fehlt eine Regel, was Tiere an ihm tun.
-3. **Kühlen in Kupfer, Mechanik und Industrie**: ein Kühler aus feuchtem Ton wäre möglich; die Amphore deckt den größten Teil ab.
-4. **Kochgeschirr in Bronze, Mechanik, Industrie und Strom**: Die drei neuen Töpfe unterscheiden sich schon in Tempo und Haltbarkeit, mehr wären nur Zwischenwerte.
-5. **Musik**: kein Instrument zum Hinstellen vor dem Radio; es fehlen eigene Klänge.
-6. **Türen und Tore in Bronze und Moderne**: nur Aussehen, kein eigener Nutzen in Sicht.
+1. **Kühlen in Kupfer, Mechanik und Industrie**: ein Kühler aus feuchtem Ton wäre möglich; die Amphore deckt den größten Teil ab.
+2. **Kochgeschirr in Bronze, Mechanik, Industrie und Strom**: Die drei neuen Töpfe unterscheiden sich schon in Tempo und Haltbarkeit, mehr wären nur Zwischenwerte.
+3. **Musik**: kein Instrument zum Hinstellen vor dem Radio; es fehlen eigene Klänge.
+4. **Türen und Tore in Bronze und Moderne**: nur Aussehen, kein eigener Nutzen in Sicht.
 
 ## Kein Ziel
 

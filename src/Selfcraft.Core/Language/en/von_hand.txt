@@ -29,6 +29,10 @@ Acker [Regel]
 	Farming
 Leben [Regel]
 	Lives
+Leben: {0}
+	Lives: {0}
+Leben (leben): {0}
+	Lives (lives): {0}
 Leben [guide:regeln]
 	Lives
 Boden [guide:licht]
@@ -37,6 +41,8 @@ Boden [guide:stromgeraete]
 	Floor
 Ton [Klang]
 	Sound
+Spieler [Spalte]
+	Players
 Feld|{0}
 	Slot|{0}
 kurzer
@@ -460,7 +466,7 @@ Kristallisiertes Zinnerz
 Kristallisiertes Eisenerz
 	Crystallized iron ore
 Eine Gelkompresse, die im Kühlschrank kalt geworden ist. Im Kühlschrank hält sie wochenlang, draußen gut ei …
-	A gel compress that has turned cold in the refrigerator. It keeps for weeks in there, outside for a good …
+	A gel compress that has turned cold in the fridge. It keeps for weeks in there, outside for a good …
 # Befehle, wie sie auf Englisch heißen
 /hilfe
 	/help
@@ -605,3 +611,53 @@ S [Himmelsrichtung]
 	S
 W [Himmelsrichtung]
 	W
+Treppe aus {0} Verblendziegeln
+	{0} facing brick stairs
+Halbblock aus {0} Verblendziegeln
+	{0} facing brick slab
+Treppe aus kleinen {0} Verblendziegeln
+	Small {0} facing brick stairs
+Halbblock aus kleinen {0} Verblendziegeln
+	Small {0} facing brick slab
+Bruchstein aus rotem Marmor (gemeißelt)
+	Red marble cobblestone (chiseled)
+Fächerpflaster aus rotem Marmor (gemeißelt)
+	Red marble fan paving (chiseled)
+Bruchstein aus grünem Marmor (gemeißelt)
+	Green marble cobblestone (chiseled)
+Fächerpflaster aus grünem Marmor (gemeißelt)
+	Green marble fan paving (chiseled)
+Treppe aus rotem Marmorbruchstein
+	Red marble cobblestone stairs
+Halbblock aus rotem Marmorbruchstein
+	Red marble cobblestone slab
+Treppe aus grünem Marmorbruchstein
+	Green marble cobblestone stairs
+Halbblock aus grünem Marmorbruchstein
+	Green marble cobblestone slab
+Treppe aus {0}bruchstein
+	{0} cobblestone stairs
+{0}breitschaufel
+	{0} broad shovel
+Kopf für {0}schaufel
+	{0} shovel head
+Kopf für {0}breitschaufel
+	{0} broad shovel head
+Kopf für {0}beil
+	{0} axe head
+Kopf für {0}hacke
+	{0} hoe head
+Kopf für {0}spitzhacke
+	{0} pickaxe head
+Klinge für {0}messer
+	{0} knife blade
+Klinge für {0}speer
+	{0} spear blade
+Klinge für {0}sichel
+	{0} sickle blade
+Treppe aus Kupferschindeln
+	Copper shingle stairs
+Halbblock aus Kupferschindeln
+	Copper shingle slab
+Halbblock aus Travertinfliesen
+	Travertine tile slab

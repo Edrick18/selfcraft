@@ -73,7 +73,7 @@ Durch Eis fährt nur das Dampfboot. Mit jedem anderen hackst du dir eine Rinne o
 Wieder mitnehmen
 	Taking it with you
 Floß, Schlauchboot und nackter Kiel: Ein Linksklick hebt sie auf.
-	Raft, inflatable boat and bare keel: a left click picks them up.
+	Raft, inflatable boat and bare keel: a left-click picks them up.
 # {0} ItemRegistry.Get(ItemIds.CrankSaw).Name, {1} ItemRegistry.Get(ItemIds.Chainsaw).Name
 Alles, woran schon gebaut ist, zerlegst du mit einer Säge (Handsäge, {0} oder {1}) und einem Linksklick. Du bekommst den Kiel und jedes Teil zurück.
 	Anything that has already been built on you take apart with a saw (handsaw, {0} or {1}) and a left-click. You get back the keel and every part.
@@ -96,7 +96,7 @@ schnell und wendig, für vier. Es ist so leise, dass die Fische nicht vor ihm fl
 das schnellste. In voller Fahrt hebt es sich aus dem Wasser; es braucht viel Platz zum Wenden und eine Ladesäule.
 	the fastest. At full speed it lifts out of the water; it needs a lot of room to turn, and a charging post.
 passt zusammengepackt in ein Feld und ist fertig, sobald es im Wasser liegt. Die Riemen sind dran, ein Linksklick packt es wieder ein.
-	fits into one slot when packed and is ready as soon as it is in the water. The oars are attached, and a left click packs it up again.
+	fits into one slot when packed and is ready as soon as it is in the water. The oars are attached, and a left-click packs it up again.
 schwebt über Wasser, Eis, Sand und Wiese und kommt über Stufen von einem Block. Dafür rutscht es in der Kurve und braucht auch im Stand Strom.
 	floats over water, ice, sand and grass and gets over steps of one block. In return it slides in turns and uses power even when standing still.
 Brett

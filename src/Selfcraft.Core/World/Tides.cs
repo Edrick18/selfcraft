@@ -43,6 +43,9 @@ public static class Tides
         return -Mean + Swing(moon) * System.Math.Cos(4 * System.Math.PI * (totalDays - System.Math.Floor(totalDays) - moon));
     }
 
+    /// <summary>So tief (Blöcke unter dem höchsten Stand, unter 0) fällt das Meer in diesen Stunden.</summary>
+    public static double LowestAround(double totalDays, double daysPerMonth) => -Mean - Swing(Phase(totalDays, daysPerMonth));
+
     private static double Phase(double totalDays, double daysPerMonth) => totalDays / daysPerMonth - System.Math.Floor(totalDays / daysPerMonth);
 
     /// <summary>Ausschlag nach der Mondphase (0 und 1 Neumond, 0,5 Vollmond): dann Springtide, bei Halbmond Nipptide.</summary>
@@ -59,7 +62,10 @@ public static class Tides
     public static Tide Now(GameCalendar calendar, WorldSettings rules) =>
         rules.Tides ? new(DropAt(calendar.TotalDays, calendar.DaysPerMonth), FrostLine(calendar, rules)) : Tide.None;
 
-    /// <summary>Jahresmittel, bei dem die Luft heute im Tagesmittel 0 °C hat; darunter liegt Eis auf dem Meer (<see cref="SeasonFrost"/>).</summary>
+    /// <summary>
+    /// Jahresmittel, bei dem heute noch Eis auf dem Meer liegen kann (<see cref="SeasonFrost"/>). Flache Ufer frieren schon bis 1 °C im Tagesmittel zu
+    /// (<c>TerrainGenerator.FreezesBelow</c>), dazu etwas Spielraum für den Tageswechsel und die Rundung im Chunk.
+    /// </summary>
     private static double FrostLine(GameCalendar calendar, WorldSettings rules)
     {
         double year = rules.Seasons ? calendar.YearFraction : (rules.HeldMonth + 0.5) / GameCalendar.MonthsPerYear;
@@ -68,7 +74,7 @@ public static class Tides
         for (int i = 0; i < 16; i++)
         {
             double middle = (low + high) / 2;
-            if (frost.Air(middle) < 0) low = middle; else high = middle;
+            if (frost.Air(middle) < 1.3) low = middle; else high = middle;
         }
         return high;
     }

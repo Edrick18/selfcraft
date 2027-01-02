@@ -38,7 +38,7 @@ public static class WildlifePages
 
         yield return new LexiconPage("guide:fuechse", Lexicon.Farm, "Füchse",
         [
-            P.Text("Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. Wo es im hohen Norden bitterkalt ist und Wald steht, lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs."),
+            P.Text("Der Fuchs lebt in Wiese, Heide und Tundra, wo es kühl bis mild ist. Er ist nachts unterwegs und ruht am Tag. In der bitterkalten Tundra und hoch oben im kalten Bergwald lebt statt seiner der weiße Polarfuchs; er benimmt sich wie der Fuchs."),
             P.List(
                 "Er flieht vor dir. In die Enge getrieben, getroffen oder bei seinen Welpen beißt er zu.",
                 "Er jagt Hühner und Hasen. Ein Zaun hält ihn ab.",

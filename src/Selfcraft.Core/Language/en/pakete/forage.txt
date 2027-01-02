@@ -5,7 +5,7 @@ Auch für Floß, Angelrute, Bogenrohling, Holzschild und Bambushüte
 Aus Bambusschösslingen, mit dem Messer geschnitten
 	Cut from bamboo shoots with a knife
 Aus Bambusstangen mit dem Messer geflochten; hält den Regen fast ganz ab
-	Woven from bamboo stakes with a knife; keeps off almost all the rain
+	Woven from bamboo poles with a knife; keeps off almost all the rain
 Ausgeräumter Termitenhügel
 	Raided termite mound
 Bambus
@@ -88,7 +88,7 @@ Morscher Baumstumpf
 Morscher Stamm
 	Rotten log
 Neben Bambushainen wachsen Schösslinge; mit dem Messer geschnitten sind es Sprossen. Aus Bambusstangen werden Zäune, Floß, Angelrute, Bogenrohling, Holzschild und Hüte, die den Regen abhalten.
-	Shoots grow next to bamboo groves; cut with a knife they become bamboo shoots to eat. Bamboo stakes make fences, rafts, fishing rods, bow staves, wooden shields and hats that keep off the rain.
+	Shoots grow next to bamboo groves; cut with a knife they become bamboo shoots to eat. Bamboo poles make fences, rafts, fishing rods, bow staves, wooden shields and hats that keep off the rain.
 Reift aus dem rohen gewachsten Laib im Keller; mit dem Messer zu 4 Käse schneiden
 	Ripens from the raw waxed wheel in the cellar; cut into 4 cheeses with a knife
 Steht im warmen, trockenen Land; beim Abbauen kommen Termiten heraus

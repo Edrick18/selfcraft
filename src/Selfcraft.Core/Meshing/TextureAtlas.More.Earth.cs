@@ -225,7 +225,7 @@ public static partial class TextureAtlas
     /// <summary>Bruchstein des Gesteins, in dem Schädel sitzen: im ersten Bild zwei, im zweiten einer, im dritten ein seitlich gedrehter und ein halber.</summary>
     private static Texel SkullCobble(int rock, int v, int px, int py)
     {
-        (double X, double Y, double Size, double Turn)[] skulls = v switch
+        (double X, double Y, double Size, double Turn)[] skulls = _moreX > 0 ? WideSkulls : v switch
         {
             0 => [(9, 10, 1, -0.12), (22.5, 22, 0.94, 0.16)],
             1 => [(16, 15, 1.12, 0.05)],
@@ -234,7 +234,9 @@ public static partial class TextureAtlas
         double shade = 0;
         foreach (var (cx, cy, size, turn) in skulls)
         {
-            double c = System.Math.Cos(turn), s = System.Math.Sin(turn), ax = (px + 0.5 - cx) / size, ay = (py + 0.5 - cy) / size, x = ax * c + ay * s, y = ay * c - ax * s;
+            double c = System.Math.Cos(turn), s = System.Math.Sin(turn), ox = px + 0.5 - cx, oy = py + 0.5 - cy;
+            (ox, oy) = (ox - SpanX * System.Math.Round(ox / SpanX), oy - SpanY * System.Math.Round(oy / SpanY));
+            double ax = ox / size, ay = oy / size, x = ax * c + ay * s, y = ay * c - ax * s;
             double dome = System.Math.Sqrt(x * x / 34 + (y + 1.4) * (y + 1.4) / 27), jaw = System.Math.Max(System.Math.Abs(x) / 3.3, System.Math.Abs(y - 4) / 3.2);
             if (dome >= 1 && jaw >= 1)
             {

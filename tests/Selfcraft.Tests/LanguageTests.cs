@@ -279,6 +279,8 @@ public static class LanguageTests
             ("Lamm, Generation 2, gut genährt, erwachsen in 2,5 Tagen", "Lamb, generation 2, well fed, grown in 2.5 days"),
             ("Mutterschaf, Generation 1, mager, trächtig (wirft in 1 Tag), gibt Milch", "Ewe, generation 1, lean, pregnant (gives birth in 1 day), gives milk"),
             ("Mutterschaf, Generation 1, mager, 3/10 Portionen, Pause noch 1 Tag", "Ewe, generation 1, lean, 3/10 portions, still resting for 1 day"),
+            ("Angoraziege, Generation 2, gut genährt, 0/10 Portionen.", "Angora goat, generation 2, well fed, 0/10 portions."), // so kommt es im Chat an
+            ("Mutterschaf, Generation 1, mager, 3/10 Portionen, Pause noch 2 Tage.", "Ewe, generation 1, lean, 3/10 portions, still resting for 2 days."),
         }) Assert.True(book.Say(german).Equals(english, StringComparison.OrdinalIgnoreCase), $"„{german}“: „{book.Say(german)}“ statt „{english}“");
     }
 
@@ -324,6 +326,25 @@ public static class LanguageTests
         Assert.True(missing.Count == 0, $"{missing.Count} ohne Englisch: {string.Join(" | ", missing.Take(8).Select(t => $"{t.File}:{t.Line} {t.Text}"))}");
         var unused = table.Unused().ToList();
         Assert.True(unused.Count == 0, $"{unused.Count} nicht mehr im Quelltext: {string.Join(" | ", unused.Take(8).Select(p => $"{p.Area}: {p.German}"))}");
+    }
+
+    /// <summary>
+    /// Jeder Name eines Gegenstands liest sich auch zusammengesetzt wie ein Name: vorn groß, kein Wort zweimal hintereinander („Polar bear fur fur hood“), und was zusammengehört,
+    /// steht zusammen („Red facing brick stairs“, nicht „red stairs facing bricks“).
+    /// </summary>
+    [Test]
+    public static void EveryNameReadsLikeOne()
+    {
+        var wrong = new List<string>();
+        foreach (string german in ItemRegistry.All.Select(d => d.Name).Distinct())
+        {
+            string name = Phrasebook.English.Say(german);
+            // „Kopf für Bronzeschaufel“ ist „Bronze shovel head“, nicht „Bronze head shovel“
+            foreach (var (part, english) in new[] { ("Kopf für ", "head"), ("Klinge für ", "blade") })
+                if (german.StartsWith(part, StringComparison.Ordinal) && name != $"{Phrasebook.English.Say(german[part.Length..])} {english}") wrong.Add($"{german}: {name}");
+            if (char.IsLower(name[0]) && char.IsUpper(german[0]) || Regex.IsMatch(name, @"\b(\w{3,}) \1\b", RegexOptions.IgnoreCase) || Regex.IsMatch(name, @"\b(stairs|slab) \w|(shingles|tiles|bricks|planks) (slab|stairs)$")) wrong.Add($"{german}: {name}");
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} Namen: {string.Join(" | ", wrong.Take(12))}");
     }
 
     /// <summary>Jeder Text in den Dateien hat eine Übersetzung, und ihre Lücken passen.</summary>
@@ -461,6 +482,24 @@ public static class LanguageTests
         }
         finally { Lang.Use(GameLanguage.German); }
         Assert.True(Lexicon.Search("spitzhacke").Select(p => p.Id).SequenceEqual(german), "wieder auf Deutsch");
+    }
+
+    /// <summary>Was die Lexikonseite als Namen im Befehl zeigt, nimmt /rule auch an: „leben“ hieß dort „lives“, im Befehl aber „life“.</summary>
+    [Test]
+    public static void TheRulePageNamesWhatTheCommandTakes()
+    {
+        var page = Lexicon.Pages.First(p => p.Id == "guide:regeln");
+        int live = 0;
+        foreach (var rule in WorldRules.All.Where(r => r.Live))
+        {
+            string shown = Phrasebook.English.Say($"{rule.Name}|{rule.Key}|{rule.Hint}", page.Id).Split('|')[1].Trim();
+            Assert.Equal(rule.Key, WorldRules.Find(shown)?.Key, $"/rule {shown}");
+            Assert.True(!shown.Contains(' '), $"„{shown}“ ist für einen Befehl ein Wort zu viel");
+            live++;
+        }
+        Assert.True(live > 10, $"nur {live} Regeln");
+        Assert.Equal("Lives: 2.", Phrasebook.English.Say("Leben: 2."), "Antwort im Chat");
+        Assert.Equal("Lives: unlimited.", Phrasebook.English.Say("Leben: unbegrenzt."), "Antwort im Chat");
     }
 
     [Test]

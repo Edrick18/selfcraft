@@ -62,7 +62,7 @@ public static class Thermal
 
     /// <summary>Steht hier etwas offen, das einen Raum trotzdem abgrenzt: Tür, Tor, Luke, Fenster, Lüftungsklappe?</summary>
     public static bool Shuts(ushort id) =>
-        Doors.IsDoor(id) && Doors.IsOpen(id) || Gates.Is(id) && Gates.IsOpen(id) || BigGates.Is(id) && BigGates.Decode(id) is { Open: true, Ahead: 0 } || Glazing.IsCasement(id) && Glazing.IsOpen(id) || Glazing.IsOpenVent(id);
+        Doors.IsDoor(id) && Doors.IsOpen(id) || Gates.Is(id) && Gates.IsOpen(id) || BigGates.Is(id) && BigGates.Decode(id) is { Open: true, Ahead: 0 } || Glazing.IsOpen(id) || Glazing.IsOpenVent(id);
 
     /// <summary>Gestein oder Erde.</summary>
     public static bool IsGround(ushort id) =>
@@ -75,7 +75,8 @@ public static class Thermal
     public static int RoofTop(IBlockAccess world, int x, int z)
     {
         for (int y = WorldConstants.WorldHeight - 1; y >= 0; y--)
-            if (world.GetBlock(x, y, z) is var id and not BlockIds.Air && Flues.Stops(world, new BlockPos(x, y, z), id)) return y;
+            if (world.GetBlock(x, y, z) is var id and not BlockIds.Air
+                && (Flues.Stops(world, new BlockPos(x, y, z), id) || Content.EpochWindows.Is(id) && Content.EpochWindows.AxisOf(id) < 0)) return y; // ein offenes Dachfenster ist ein Fenster, kein Loch im Dach
         return -1;
     }
 

@@ -65,6 +65,7 @@ public static partial class TextureAtlas
         if (System.Array.IndexOf(VariedTiles, tile) >= 0) return 2;
         if (World.Larder.RockSaltTurns(tile) is { } turns) return turns; // Vorrat: Steinsalz
         if (StoneWalls.Turns(tile) is { } set) return set; // Paket Masonry
+        if (AlsoTurned.Value.TryGetValue(tile, out int also)) return also; // Hirnholz, frischer Beton, einzelne Böden (TextureAtlas.Panels.cs)
         if (MoreBlocks.Turns(tile) is { } more) return more; // weitere Baustoffe
         if (World.Masonry.Turns(tile) is { } laid) return laid; // Baustoffe
         if (World.Rocks.Turns(tile) is { } bedded) return bedded; // Gestein: die neuen

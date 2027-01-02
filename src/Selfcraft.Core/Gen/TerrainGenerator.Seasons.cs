@@ -29,7 +29,7 @@ public sealed partial class TerrainGenerator
         double mean = Zone(o.X + S / 2, o.Z + S / 2).Mean - MeanMargin;
         var spots = new List<SeasonSpot>();
         if (DeepWinter.Ice(mean, o.Y + S - 1) < IceFrom + 1) IceSpots(chunk.Pos, spots);
-        double line = Sea + SnowLine(mean) - SnowFray - SnowPatches;
+        double line = Sea + SnowLine(mean) - SnowFray - SnowPatches - (mean < TundraFrom ? HollowSnow : 0); // in den Mulden der Tundra liegt er tiefer
         if (o.Y + S > line) FirnSpots(chunk, fresh, line, spots);
         return spots.Count == 0 ? null : new SeasonSpots(spots.ToArray());
     }
@@ -102,8 +102,8 @@ public sealed partial class TerrainGenerator
             if (surface.Top == BlockIds.Firn)
             {
                 Thawed(x, z, g, drop, rocks, deposits, ground);
-                double mean = Zone(x, z).Mean, fray = Fray(x, z);
-                double cold = FirnBelow(h, fray, 0), snow = FirnBelow(h, fray, SnowPatches * Patch(x, z, 171.6));
+                double mean = Zone(x, z).Mean, fray = Fray(x, z), hollow = SlopeMarkAt(x, z) is { Kind: SlopeMarkKind.SnowHollow } && !IsFirn(h, mean, fray) ? HollowSnow : 0;
+                double cold = FirnBelow(h, fray, hollow), snow = FirnBelow(h, fray, hollow + SnowPatches * Patch(x, z, 171.6));
                 for (int depth = 0; depth <= surface.Deep; depth++)
                     if (h - depth != plot && Made(h - depth, BlockIds.Firn, ground[depth]))
                         Add(SeasonKind.Firn, h - depth, depth, mean, cold, snow, BlockIds.Firn, ground[depth], ground[0], ground[1]);

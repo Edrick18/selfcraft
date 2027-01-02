@@ -173,8 +173,10 @@ public sealed partial class PlayerBody
         // Ein Restschritt aus der Zeitscheibenrechnung (0,1 s sind nicht genau sechs Sechzigstel) bewegt nichts, nähme aber den Boden unter den Füßen:
         // bei sehr niedriger Bildrate konnte man dann nicht springen
         if (dt < 1e-9) return;
-        // Solange die Welt um den Spieler nicht geladen ist, bleibt er stehen.
-        if (!world.IsLoaded((int)System.Math.Floor(Position.X), (int)System.Math.Floor(Position.Y), (int)System.Math.Floor(Position.Z)))
+        // Solange die Welt um den Spieler nicht geladen ist, bleibt er stehen. Das gilt auch für das Land unter ihm: Auf einer langsamen Leitung kommt es
+        // manchmal nach dem eigenen Chunk, und er fiele durch die Lücke und steckte danach im Gestein.
+        int cellX = (int)System.Math.Floor(Position.X), cellZ = (int)System.Math.Floor(Position.Z);
+        if (!world.IsLoaded(cellX, (int)System.Math.Floor(Position.Y), cellZ) || Fly == FlyMode.Off && !world.IsLoaded(cellX, (int)System.Math.Floor(Position.Y - 1), cellZ))
         {
             Velocity = Vec3d.Zero;
             return;

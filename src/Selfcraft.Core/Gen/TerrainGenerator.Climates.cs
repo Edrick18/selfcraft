@@ -143,10 +143,10 @@ public sealed partial class TerrainGenerator
     private double DuneShape(int x, int z, double mean, double dry)
     {
         if (dry < DuneFrom) return 0;
-        // Sandmeere wechseln mit Fels- und Kieswüste
-        double field = SmoothStep(DuneFrom, DuneFull, dry) * SmoothStep(-0.14, 0.16, _hills.Noise(x / 420.0, 131.7, z / 420.0));
+        double field = DuneField(x, z, dry);
         if (field <= 0) return 0;
         if (LandformAt(x, z) is { Kind: LandformKind.Needles or LandformKind.Marsh } form && (field *= 1 - form.Weight) <= 0) return 0; // nicht zwischen Felsnadeln und Wasserarmen
+        if ((field *= DuneFlat(x, z)) <= 0) return 0; // und nicht am steilen Hang
         double angle = Hashing.Unit(Seed, 7, 131, 7) * System.Math.PI * 2, cos = System.Math.Cos(angle), sin = System.Math.Sin(angle);
         double along = x * cos + z * sin, across = z * cos - x * sin;
         double warp = _hills.Noise(x / 150.0, 133.1, z / 150.0) * 46 + _hills.Noise(x / 48.0, 135.3, z / 48.0) * 7;
@@ -170,6 +170,9 @@ public sealed partial class TerrainGenerator
         double t = 1 - (p - DuneWindward) / (1 - DuneWindward);
         return System.Math.Pow(t, 1.4);
     }
+
+    /// <summary>Wie sehr hier Sand liegt (0 bis 1): Sandmeere wechseln mit Fels- und Kieswüste.</summary>
+    private double DuneField(int x, int z, double dry) => SmoothStep(DuneFrom, DuneFull, dry) * SmoothStep(-0.14, 0.16, _hills.Noise(x / 420.0, 131.7, z / 420.0));
 
     /// <summary>Wo Sand liegen bleibt: über dem Strand und unter den Simsen des Hochlands.</summary>
     private static double DuneLand(double height) =>
@@ -369,19 +372,28 @@ public sealed partial class TerrainGenerator
         if (cold <= 0 || Patch(x, z, 145.6) >= cold) return;
         double patch = Growth(x, z); // kleine Flecken: Kies, Moos, Flechte und Gras liegen durcheinander, nicht in großen Flächen
         double rocky = Slanted(_hills, x, z, 52, 156.3) * 0.75 + Slanted(_hills, x, z, 11, 157.5) * 0.35 - patch * TundraMosaic * 0.5;
-        if (rocky > 0.3)
+        if (rocky > (drop > 0 ? 0.42 : 0.3)) // am Hang hält die Narbe den Kies eher fest
         {
             top = Hashing.Unit(Seed, x, 158, z) < 0.16 ? BlockIds.Stone : BlockIds.Gravel;
             under = BlockIds.Gravel;
             return;
         }
-        if (rocky < -0.16 && drop == 0 && StoneRing(x, z)) { top = BlockIds.Gravel; return; }
+        if (rocky < -0.16 && drop <= 1 && StoneRing(x, z)) { top = BlockIds.Gravel; return; }
+        // am Hang kriecht der nasse Boden über dem Frost talwärts: Seine Zungen schieben Steine vor sich her, die an der Kante liegen bleiben
+        if (drop is > 0 and < BareDrop && Slanted(_hills, x, z, 33, 157.9) > 0.2 && Hashing.Unit(Seed, x, 163, z) < TongueStones)
+        {
+            top = drop > 1 ? BlockIds.Stone : BlockIds.Gravel;
+            return;
+        }
         // in manchen Gegenden herrscht Moos, in anderen Flechte; auf den Kuppen ist es trockener
         double region = Slanted(_hills, x, z, 130, 158.6) * 1.1 + System.Math.Clamp((h - Sea - 12) / 60.0, -0.12, 0.25);
         double cover = Patch(x, z, 159.7) + region - patch * TundraMosaic;
         if (cover > 0.66) top = BlockIds.LichenGround;
         else if (cover < 0.42) top = BlockIds.MossGround;
     }
+
+    /// <summary>Anteil der Kanten an den Bodenzungen der Tundra, auf denen Steine liegen (vorläufig).</summary>
+    private const double TongueStones = 0.45;
 
     /// <summary>Wie stark die Flecken des Bewuchses (<see cref="Growth"/>) den Boden der Tundra mischen.</summary>
     private const double TundraMosaic = 0.3;
@@ -394,12 +406,13 @@ public sealed partial class TerrainGenerator
         for (int j = cz - 1; j <= cz + 1; j++)
         for (int i = cx - 1; i <= cx + 1; i++)
         {
-            double dx = (i + 0.15 + 0.7 * Hashing.Unit(Seed, i, 160, j)) * FrostPolygon - x, dz = (j + 0.15 + 0.7 * Hashing.Unit(Seed, i, 161, j)) * FrostPolygon - z;
-            double d = System.Math.Sqrt(dx * dx + dz * dz);
+            ulong at = Hashing.Hash(Seed, i, 160, j); // ein Wurf für beide Richtungen: Danach fragt jede Säule der Tundra
+            double dx = (i + 0.15 + 0.7 * ((at & 0xFFFF) / 65536.0)) * FrostPolygon - x, dz = (j + 0.15 + 0.7 * ((at >> 16 & 0xFFFF) / 65536.0)) * FrostPolygon - z;
+            double d = dx * dx + dz * dz;
             if (d < d1) { d2 = d1; d1 = d; }
             else if (d < d2) d2 = d;
         }
-        return d2 - d1 < 1.1 && Hashing.Unit(Seed, x, 162, z) < 0.88;
+        return System.Math.Sqrt(d2) - System.Math.Sqrt(d1) < 1.1 && Hashing.Unit(Seed, x, 162, z) < 0.88;
     }
 
     /// <summary>
@@ -591,17 +604,25 @@ public sealed partial class TerrainGenerator
     }
 
     /// <summary>Zwergsträucher und dürre Büschel der Tundra in ihren Beständen, am Hang dichter: Auf gleich tiefen Stufen verteilt sähe jede aus wie die nächste.</summary>
-    private const double TundraShrubs = 0.3, TundraTufts = 0.22;
+    private const double TundraShrubs = 0.36, TundraTufts = 0.3, SlopeScrub = 0.2;
+
+    /// <summary>So viel mehr Sträucher stehen im Windschatten einer Kante (<see cref="Sheltered"/>).</summary>
+    private const double LeeShrubs = 2.5;
+
+    /// <summary>Steht gleich daneben eine Kante von mindestens zwei Blöcken?</summary>
+    private bool Sheltered(int x, int z, int h) =>
+        SurfaceHeight(x + 1, z) > h + 1 || SurfaceHeight(x - 1, z) > h + 1 || SurfaceHeight(x, z + 1) > h + 1 || SurfaceHeight(x, z - 1) > h + 1;
 
     private ushort? TundraPlant(int x, int z, int h, ushort top, double mean, double r)
     {
         double clump = _detail.Noise(x / 16.0, 177.9, z / 16.0), growth = Growth(x, z), steep = Steepness(x, z);
-        double shrubs = TundraShrubs * SmoothStep(0.08, 0.45, growth) * (0.5 + 0.5 * steep), tufts = TundraTufts * SmoothStep(-0.05, -0.4, growth) * (0.5 + 0.5 * steep);
+        bool lee = Sheltered(x, z, h); // im Windschatten einer Kante liegt im Winter Schnee und schützt, was dort wächst
+        double shrubs = TundraShrubs * (lee ? LeeShrubs : 1) * SmoothStep(lee ? -0.1 : 0.08, 0.45, growth + SlopeScrub * steep) * (0.5 + 0.5 * steep), tufts = TundraTufts * SmoothStep(0.05, -0.35, growth) * (0.5 + 0.5 * steep);
         if (top == BlockIds.MossGround)
         {
             // Wollgras steht nass: unten im Land, in Beständen
             double cotton = 0.35 * SmoothStep(0.05, 0.4, clump) * (1 - SmoothStep(Sea + 6, Sea + 20, h));
-            return r < cotton ? BlockIds.CottonGrass : r < cotton + 0.06 + shrubs ? BlockIds.DwarfShrub : r > 0.985 ? BlockIds.Lichen : BlockIds.Air;
+            return r < cotton ? BlockIds.CottonGrass : r < cotton + 0.06 + shrubs ? BlockIds.DwarfShrub : r > 1 - tufts * steep ? BlockIds.DryGrassTuft : r > 0.985 - tufts * steep ? BlockIds.Lichen : BlockIds.Air;
         }
         if (top == BlockIds.LichenGround) return r < 0.16 ? BlockIds.Lichen : r < 0.18 + shrubs ? BlockIds.DwarfShrub : r > 1 - tufts ? BlockIds.DryGrassTuft : r > 0.985 - 0.02 * steep - tufts ? BlockIds.LooseStones : BlockIds.Air;
         if (top is BlockIds.Gravel or BlockIds.Stone) return r < 0.05 ? BlockIds.LooseStones : r < 0.08 ? BlockIds.Lichen : BlockIds.Air;

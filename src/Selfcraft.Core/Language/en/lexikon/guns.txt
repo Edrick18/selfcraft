@@ -127,7 +127,7 @@ Das Rotpunktvisier vergrößert nicht. Es hilft beim schnellen Zielen.
 	The red dot sight does not magnify. It helps you aim quickly.
 # {0} quiet.Effect.Loud * 100:0, {1} quieter.Effect.Loud * 100:0
 Der Schuss ist dann nur noch {0} % so weit zu hören, mit dem guten {1} %. Tiere und Monster weiter weg merken nichts.
-	The shot can then be heard only {0}% as far away, with the good one {1}%. Animals and monsters further away don't notice anything.
+	The shot can then be heard only {0}% as far away, with the good one {1}%. Animals and monsters farther away don't notice anything.
 # {0} quiet.WearShots * quiet.States, {1} quieter.WearShots * quieter.States
 Er nutzt sich ab: Der einfache hält etwa {0} Schuss, der gute {1}. Am abgenommenen steht, wie weit er ist.
 	It wears out: the simple one lasts about {0} shots, the good one {1}. Once taken off, it shows how worn it is.

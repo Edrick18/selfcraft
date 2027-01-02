@@ -99,8 +99,8 @@ public static partial class TextureAtlas
     {
         const int courseHeight = 16;
         int seed = 9800 + rock * 40, course = py / courseHeight;
-        var stone = System.Array.Find(AshlarCourses[variant][course], s => px >= s.Start && px < s.End || px + TileSize < s.End);
-        int ix = px >= stone.Start ? px - stone.Start : px + TileSize - stone.Start, iy = py - course * courseHeight, w = stone.End - stone.Start - 1, h = courseHeight - 1;
+        var stone = _moreX > 0 ? WideAshlar(rock, course, px) : System.Array.Find(AshlarCourses[variant][course], s => px >= s.Start && px < s.End || px + TileSize < s.End);
+        int ix = px >= stone.Start ? px - stone.Start : px + SpanX - stone.Start, iy = py - course * courseHeight, w = stone.End - stone.Start - 1, h = courseHeight - 1;
         double grit = Hashing.Unit(seed, px, py, 1) * 2 - 1;
         int own = seed + 1 + stone.Stone;
         // Die Fuge folgt keiner geraden Linie: hier und da ist die Kante des Steins ein Stück ausgebrochen, an den Ecken weiter
@@ -116,9 +116,9 @@ public static partial class TextureAtlas
         }
 
         // jeder Stein anders hell und warm
-        double tone = (Hashing.Unit(seed, stone.Stone, 0, 2) - 0.5) * (rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Spread : rock is 2 or 3 ? 50 : rock >= 4 ? 26 : 42), warm = (Hashing.Unit(seed, stone.Stone, 0, 3) - 0.5) * (rock is 1 or 2 or 3 or 10 or 11 or 12 ? 9 : 3);
+        double tone = (_moreX > 0 ? WideTone(seed, stone.Stone, course) : Hashing.Unit(seed, stone.Stone, 0, 2) - 0.5) * (rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Spread : rock is 2 or 3 ? 50 : rock >= 4 ? 26 : 42), warm = (Hashing.Unit(seed, stone.Stone, 0, 3) - 0.5) * (rock is 1 or 2 or 3 or 10 or 11 or 12 ? 9 : 3);
         var (r, g, b) = DressedRock(rock, own * 13, ix + 0.5, iy + 0.5 + stone.Stone * 5, 0.8);
-        double light = tone;
+        double light = tone + (_moreX == 0 ? 0 : rock == 5 ? 5 : rock == 16 ? 4 : rock == 17 ? 5 : 0); // bei diesen dreien fielen im großen Bild viele Steine dunkel aus: wieder so hell wie die Kachel
         int edge = System.Math.Min(System.Math.Min(ix, w - 1 - ix), System.Math.Min(iy, h - 1 - iy));
         double keen = rock >= Rocks.Old ? NewRockLook[rock - Rocks.Old].Keen : rock >= 4 ? 0.7 : rock is 2 or 3 ? 0.85 : 1; // dunkles Gestein: weichere Kanten, sonst sieht es aus wie Blech
         light += (iy == 0 ? 24 : iy == h - 1 ? -26 : ix == 0 ? 11 : ix == w - 1 ? -14 : iy == 1 ? 7 : iy == h - 2 ? -9 : 0) * keen;

@@ -259,6 +259,9 @@ public sealed class SavedAnimal
     /// <summary>Rasse (<see cref="Entities.Breeds"/>) und bei Raubtieren der Hunger; fehlen in älteren Spielständen. Kadaver: welcher Teil schon gefressen ist.</summary>
     public byte Breed { get; set; }
     public double? Fed { get; set; }
+
+    /// <summary>So gut kennt es den Schlag des Weidezauns (0 bis 1); fehlt, wenn es ihn nicht kennt.</summary>
+    public double? Fright { get; set; }
     public double Eaten { get; set; }
 
     /// <summary>Geweih, Verbände, Streicheln und Zusammenbruch (Content/Animals); null: nichts davon.</summary>

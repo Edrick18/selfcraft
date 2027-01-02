@@ -102,6 +102,8 @@ anziehen
 	put on
 anzünden
 	light
+anzünden (halten)
+	light (hold)
 Art des Schlags wählen
 	choose the kind of strike
 Auch belegt von:
@@ -720,7 +722,7 @@ Koks ab
 Kopieren
 	Copy
 Kugel
-	Ball
+	Sphere
 Kupfer
 	Copper
 Kupplung
@@ -868,9 +870,9 @@ Norden
 Norden und Süden tauschen
 	Swap north and south
 Nordosten
-	northeast
+	Northeast
 Nordwesten
-	northwest
+	Northwest
 normal
 	=
 nur Blöcke
@@ -1117,9 +1119,9 @@ Sättigung {0} / 1500
 Süden
 	South
 Südosten
-	southeast
+	Southeast
 Südwesten
-	southwest
+	Southwest
 # {0} _sky.Daylight:0.00, {1} Selfcraft.Core.Time.GameCalendar.SeasonName(_client.Calendar…
 Tageslicht {0}, {1}
 	Daylight {0}, {1}
@@ -1312,7 +1314,7 @@ Zeigt das Rezept am Rand des Bildes, mit den Zutaten, die dir noch fehlen.
 Zeile wählen, dann den neuen Knopf drücken. Eine oder beide Schultertasten dabei halten belegt sie mit. Der Menüknopf oder Esc bricht ab.
 	Choose a row, then press the new button. Hold one or both bumpers while pressing to include them. The menu button or Esc cancels.
 Zeile wählen, dann den neuen Knopf drücken. Eine Schultertaste dabei halten belegt sie mit. Allein gehen die Schultertasten und der kleine Knopf links der Mitte hier nicht: Sie wirken erst beim Loslassen. Der Menüknopf oder Esc bricht ab.
-	Choose a row, then press the new button. Hold a bumper while pressing to include it. The bumpers and the small button left of the centre do not work here on their own: they only act when released. The menu button or Esc cancels.
+	Choose a row, then press the new button. Hold a bumper while pressing to include it. The bumpers and the small button left of the center do not work here on their own: they only act when released. The menu button or Esc cancels.
 Zementieren
 	Cementing
 Ziehen
@@ -1501,8 +1503,8 @@ Zylinder
 	~padcross~ selects and adjusts, ~padhideui~ hides this panel, ~padscreenshot~ takes a photo, ~padb~ ends it.
 ~padleftstick~ schiebt die Kamera, ~padrightstick~ dreht sie, ~padlt~ runter, ~padrt~ hoch.
 	~padleftstick~ moves the camera, ~padrightstick~ turns it, ~padlt~ down, ~padrt~ up.
-~padrightstick~ schwenkt, ~padlt~ und ~padrt~ holen heran, ~padb~ beendet.
-	~padrightstick~ pans, ~padlt~ and ~padrt~ zoom, ~padb~ leaves.
+~padrightstick~ schwenkt, ~padrt~ holt heran, ~padlt~ weiter weg, ~pada~ zeigt Linien und Namen, ~padb~ beendet.
+	~padrightstick~ pans, ~padrt~ zooms in, ~padlt~ zooms out, ~pada~ shows lines and names, ~padb~ leaves.
 Ändern
 	Change
 Öffnen

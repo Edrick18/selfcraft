@@ -460,7 +460,7 @@ public static class RiverTests
         var warm = Gen(4711);
         var cold = new TerrainGenerator(4711) { MeanTemperature = (_, _) => -25, Start = (C, C) };
         int ice = 0, open = 0;
-        foreach (var step in Steps(warm, 8))
+        foreach (var step in Steps(warm, 24).Where(s => cold.Structures.PlansNear(s.X, s.Z, 24).Count == 0).Take(8)) // eine Brücke im Bach nimmt dem Fall daneben sein Wasser, das ist kein Eis
         {
             var world = new Patch(cold, step);
             foreach (var p in world.Inner())

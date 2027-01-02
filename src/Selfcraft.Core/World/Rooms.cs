@@ -86,10 +86,11 @@ public static class Rooms
                 if (seen.Contains(n)) continue;
                 ushort id = world.GetBlock(n.X, n.Y, n.Z);
                 int gap = part ? Shapes.GapTo(world, p, own, k) : 15;
-                bool shut = scan is not null && Thermal.Shuts(id);
-                if (gap == 0 || shut || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
+                int shutter = Content.EpochWindows.ShutterBetween(own, id, k); // ein Fensterladen vor einem Loch ohne Scheibe (Content/Handcraft/EpochWindows.cs)
+                bool shut = scan is not null && (Thermal.Shuts(id) || shutter == 1);
+                if (gap == 0 || shut || shutter == 2 || id != BlockIds.Air && (Shapes.Is(id) ? (gap & Shapes.GapTo(world, n, id, k ^ 1)) == 0 : Closes(world, n, id, d)))
                 {
-                    if (shut) scan!.Openings++;
+                    if (shut && shutter != 2 && !Content.EpochWindows.Shuttered(world, n, id, k)) scan!.Openings++;
                     if (IsCooling(gap == 0 ? own : id)) cool++;
                     else warm++;
                     continue;
@@ -221,7 +222,7 @@ public static class Rooms
     public static bool IsWall(ushort id) =>
         Steam.IsMain(id) // ihre Dämmung füllt das Loch in der Wand, durch das sie geht
         || BlockRegistry.IsSolid(id) && (BlockRegistry.IsOpaque(id) || Doors.IsDoor(id) || BigGates.Is(id) || Fences.Is(id)
-            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Content.JoineryIds.IsBarHatch(id) || Glazing.IsGlass(id) || Glazing.IsVent(id) && !Glazing.IsOpenVent(id) || Built.ClosesRoom(id))
+            || BlockRegistry.Get(id).Render == RenderKind.Box || Gates.ClosesRoom(id) || Content.JoineryIds.IsBarHatch(id) || Glazing.IsGlass(id) || Content.EpochWindows.IsMembrane(id) && !Content.EpochWindows.IsOpen(id) || Glazing.IsVent(id) && !Glazing.IsOpenVent(id) || Built.ClosesRoom(id))
         && !BlockRegistry.IsLiquid(id);
 
     /// <summary>

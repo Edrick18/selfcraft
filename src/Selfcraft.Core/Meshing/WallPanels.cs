@@ -51,9 +51,10 @@ public static class WallPanels
     /// Zahl der Kacheln. Steht hier als Rechnung, weil <see cref="BlockRegistry"/> sie braucht, bevor die Kacheln der Baustoffe feststehen; <see cref="All"/> prüft sie nach.
     /// Die Kacheln liegen am Ende des Atlas und stehen in keinem Spielstand.
     /// </summary>
-    public const int Count = Woods * 12 + 9 * 8 + 9 * 8 + 2 * 8 + CourseTiles * 4 + PatternTiles * 2 + 21 * 8 + 17 * 8 + Woods * 8 + Woods * 8 + Barks * 4 + 8 + 3 * 8 + Woods * 4 + DecoDaubIds.Colors * 8;
+    public const int Count = Woods * 12 + 9 * 8 + 9 * 8 + 2 * 8 + CourseTiles * 4 + PatternTiles * 2 + 21 * 8 + 17 * 8 + Woods * 8 + Woods * 8 + Barks * 4 + 8 + 3 * 8 + Woods * 4 + DecoDaubIds.Colors * 8
+        + 3 * StoneWalls.Worked * 8 + 8 + Shingles.Count * 4 + Corroded.Count * 8 + 4 + 2 * 8 + Skulls * 12 + 8 + 2 * 8;
 
-    private const int Woods = 12, Barks = 12, CourseTiles = BrickCourses.Colours * BrickCourses.Bonds, PatternTiles = BrickPatterns.Bonds * BrickPatterns.Colours;
+    private const int Woods = 12, Barks = 12, Skulls = 6, CourseTiles = BrickCourses.Colours * BrickCourses.Bonds, PatternTiles = BrickPatterns.Bonds * BrickPatterns.Colours;
 
     private static readonly Lazy<Panel[]> Panels = new(Lay);
     private static readonly Lazy<Panel?[]> ByTile = new(() =>
@@ -62,12 +63,21 @@ public static class WallPanels
         foreach (var p in Panels.Value) at[p.Tile] = p;
         return at;
     });
+    private static readonly Lazy<Panel?[]> Lying = new(() =>
+    {
+        var at = new Panel?[BlockRegistry.TileCount];
+        for (int w = 0; w < Woods; w++) for (int bare = 0; bare < 2; bare++) at[BuildBlocks.LaidTile(w, bare)] = Of(BuildBlocks.SideTile(w, bare));
+        return at;
+    });
     private static readonly Lazy<Panel[]> ByPart = new(() => [.. Panels.Value.SelectMany(p => Enumerable.Repeat(p, p.Wide * p.High))]);
 
     public static IReadOnlyList<Panel> All => Panels.Value;
 
     /// <summary>Das Bild zu einer einzelnen Kachel; null, wenn sie keins hat.</summary>
     public static Panel? Of(int tile) => (uint)tile < (uint)ByTile.Value.Length ? ByTile.Value[tile] : null;
+
+    /// <summary>Das Bild, das um ein Viertel gedreht an die Stelle der Kachel tritt: Die liegenden Balken der Eckstämme nehmen das der stehenden. Sonst null.</summary>
+    public static Panel? LyingOf(int tile) => (uint)tile < (uint)Lying.Value.Length ? Lying.Value[tile] : null;
 
     /// <summary>Ist das eine Kachel aus einem der Bilder?</summary>
     public static bool IsPart(int tile) => tile >= BlockRegistry.TilePanels0 && tile < BlockRegistry.TilePanels0 + Count;
@@ -107,6 +117,18 @@ public static class WallPanels
         foreach (int daub in (int[])[BlockRegistry.TileWattleDaub, BlockRegistry.TileDaubWattleRaw, BlockRegistry.TileDaubWattleCracked]) Add(daub, 4, 2, Lie.Rows);
         for (int w = 0; w < Woods; w++) Add(BuildBlocks.SideTile(w, 0), 1, 4, Lie.Posts); // Viertelstämme mit Rinde
         for (int c = 0; c < DecoDaubIds.Colors; c++) Add(DecoPack.DaubTile(c), 4, 2, Lie.Whole);
+        // Quader, rissig und verwittert, je Gestein: Lagen gehen nie über die Blockreihe hinaus
+        for (int rock = 0; rock < StoneWalls.Worked; rock++) Add(Masonry.AshlarTile(rock), 4, 2, Lie.Rows);
+        for (int rock = 0; rock < StoneWalls.Worked; rock++) Add(StoneWalls.CrackedTile(rock), 4, 2, Lie.Rows);
+        for (int rock = 0; rock < StoneWalls.Worked; rock++) Add(StoneWalls.AgedTile(rock), 4, 2, Lie.Rows);
+        Add(StoneWalls.FanTile(StoneWalls.Mixed), 4, 2, Lie.Whole); // einfarbige Fächer sind von Natur aus regelmäßig, im bunten wiederholten sich einzelne Steine
+        for (int k = 0; k < Shingles.Count; k++) Add(BuildBlocks.Tile(BuildBlocks.TileShingle + k), 2, 2, Lie.Rows);
+        for (int k = 0; k < Corroded.Count; k++) Add(BuildBlocks.Tile(BuildBlocks.TileCorroded + k), 4, 2, Lie.Rows);
+        Add(BlockRegistry.Get(BlockIds.SlagBrick).TileSide, 2, 2, Lie.Rows);
+        for (int k = 6; k < 8; k++) Add(OreTiles.RockTile(k), 4, 2, Lie.Whole); // roter und grüner Marmor: lange Adern
+        for (int k = 0; k < Skulls; k++) Add(MoreEarth.SkullTile(k), 4, 3, Lie.Whole);
+        Add(WeatherPack.PathTile, 4, 2, Lie.Whole);
+        foreach (ushort ice in (ushort[])[FloraIds.GlacierIce, FloraIds.PackedGlacierIce]) Add(BlockRegistry.Get(ice).TileSide, 4, 2, Lie.Whole); // derselbe Riss in jedem Block
         if (next != BlockRegistry.TilePanels0 + Count) throw new InvalidOperationException($"WallPanels.Count ist {Count}, gebraucht werden {next - BlockRegistry.TilePanels0}");
         return [.. all];
     }

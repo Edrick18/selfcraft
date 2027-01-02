@@ -91,7 +91,7 @@ public static class ProtectionTests
 
 
     /// <summary>Annas Anspruch: ein Würfel von 5 Blöcken ab ihren Füßen nach Osten, Süden und oben.</summary>
-    private static void ClaimBox(HuntTests.Field f)
+    internal static void ClaimBox(HuntTests.Field f)
     {
         foreach (string line in new[] { "/land claim new", "/land claim start", "/land claim end", "/land claim grow east 4", "/land claim grow south 4",
                      "/land claim grow up 4", "/land claim add", "/land claim save Hof" })

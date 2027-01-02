@@ -204,7 +204,8 @@ public partial class Probe
     /// <summary>Eine Welt mit eigenen Regeln erstellen, verlassen und wieder laden: Die Regeln stehen noch da.</summary>
     private async Task RulesSurvive(MainMenu menu)
     {
-        foreach (string old in Directory.GetDirectories(Main.SavesDirectory, "Neue_Welt*")) Directory.Delete(old, true); // im Ordner des Probelaufs
+        string called = Core.Language.Lang.Say("Neue Welt"), folder = called.Replace(' ', '_');
+        foreach (string old in Directory.GetDirectories(Main.SavesDirectory, folder + "*")) Directory.Delete(old, true); // im Ordner des Probelaufs
         var page = menu.ShowNewWorld();
         page.Choose(WorldPresets.All[2]);
         page.ChooseOwn();
@@ -219,7 +220,7 @@ public partial class Probe
             await Seconds(1);
             s.SetProcess(false); // sonst meldet die Sitzung im selben Bild noch „Verbindung verloren“ und öffnet ein zweites Menü
             s.Shutdown();
-            if (round == 1) _main.StartLocal("Neue_Welt", "Neue Welt", null, "Probe");
+            if (round == 1) _main.StartLocal(folder, called, null, "Probe");
             if (round == 1) s.QueueFree();
         }
         _main.ShowMenu(null);

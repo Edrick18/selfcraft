@@ -19,7 +19,7 @@ Auf der Schulter getragen; im Fallen die Sprungtaste drücken
 Bauernkrug
 	Farming jar
 Bauernkrug: Korb, Fasern, Federn und Saat vom Hof.
-	Farming jar: basket, fibres, feathers and seeds from the farm.
+	Farming jar: basket, fibers, feathers and seeds from the farm.
 Bauplan Gleitschirm
 	Glider blueprint
 Bei mäßigem Sinken gibt es keinen Fallschaden; wer im Sturzflug aufschlägt, verletzt sich trotzdem. Den Bauplan gibt es in den Krügen und beim Schatzsucher.
@@ -126,7 +126,7 @@ Werkkrug: Rohstoffe für das Handwerk.
 Werkzeugkrug
 	Tool jar
 Werkzeugkrug: ein Werkzeug aus Feuerstein, weiter draußen selten eins aus Kupfer.
-	Tool jar: a flint tool, further out rarely a copper one.
+	Tool jar: a flint tool, farther out rarely a copper one.
 Zerstörter Versetzer
 	Ruined relocator
 Zum Bauen eines Gleitschirms; der Plan bleibt erhalten

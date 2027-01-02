@@ -87,7 +87,7 @@ public static partial class Draft
             at = block;
             return ScoopTrouble.Blocked;
         }
-        if (!BlockRegistry.IsLiquid(world.GetBlock(hub.X, hub.Y - 1, hub.Z))) return ScoopTrouble.Dry;
+        if (!Waters.IsWet(world, hub.X, hub.Y - 1, hub.Z)) return ScoopTrouble.Dry; // auch am Meer bei Ebbe
         var outlet = ScoopOutlet(hub, id);
         return IsFlume(world.GetBlock(outlet.X, outlet.Y, outlet.Z)) ? ScoopTrouble.None : ScoopTrouble.NoFlume;
     }

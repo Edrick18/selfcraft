@@ -154,6 +154,7 @@ public sealed partial class TerrainGenerator
             for (int depth = 1; depth <= HintDepth; depth++)
             {
                 int y = g.Height - depth;
+                if (y >= o.Y + S) continue; // die Nachbarsäule steht auf einer Kante: Ihr Boden liegt schon im Chunk darüber
                 if (!slice.Holds(y) || IsLate(d.Kind) && depth <= FlintDepth && FlintVeinAt(x, z, depth)) continue; // den Feuerstein verdrängt nur, was vor ihm kam
                 ushort ore = OreAt(d, x, y, z);
                 if (y >= o.Y ? chunk.Get(lx, y - o.Y, lz) == ore : StandsBelow(x, y, z, ore, ground, ref rocks, ref below)) return true;

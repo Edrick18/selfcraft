@@ -27,6 +27,7 @@ public sealed partial class StarChartScreen : CanvasLayer
     public void MarkForTest(int figure) => Mark(figure);
     public int ShownForTest { get; private set; }
     public Control DiscForTest => _disc;
+    public int FigureForTest => _marked;
 
     public StarChartScreen() => Layer = 6;
 

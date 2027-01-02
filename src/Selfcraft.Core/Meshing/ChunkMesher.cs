@@ -16,6 +16,7 @@ public sealed class MeshData
     public readonly List<float> BlockLight = new();  // Licht von Fackeln 0..1
     public readonly List<float> Cool = new();        // Anteil kühlen Lichts daran 0..1 (Leuchtpilze, Glühwürmchen); darf kürzer sein, meist leer
     public readonly List<float> Steady = new();      // Anteil elektrischen Lichts daran 0..1 (brennt ruhig, Feuer flackert); darf kürzer sein, meist leer
+    public readonly List<float> Stain = new();       // Färbung des Himmelslichts durch Fenster: −1 grünlich bis 1 gelblich; darf kürzer sein, meist leer
     public readonly List<float> Wind = new();        // Grafik-Plan, Teil 4: wie stark die Ecke im Wind schwingt (0 fest); darf kürzer sein
     public readonly List<float> Covers = new();      // Erz: Kachel, die durchsichtig über der eigentlichen liegt (Minerals.Cover), 0 keine; darf kürzer sein, meist leer
     public readonly List<int> Indices = new();
@@ -55,14 +56,14 @@ public sealed class MeshData
     {
         var spare = _liquid ? SpareLiquid : Spare;
         if (spare.Count >= MostSpare || Positions.Capacity > TooBig * 4) return;
-        foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Wind, Covers]) list.Clear();
+        foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Stain, Wind, Covers]) list.Clear();
         Indices.Clear();
         spare.Add(this);
     }
     /// <summary>Gibt den Platz frei, den die Listen auf Vorrat haben: für Netze, die für immer bleiben.</summary>
     internal void Trim()
     {
-        foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Wind, Covers]) list.TrimExcess();
+        foreach (var list in (ReadOnlySpan<List<float>>)[Positions, Normals, Uvs, Layers, Tints, Shades, SkyLight, BlockLight, Cool, Steady, Stain, Wind, Covers]) list.TrimExcess();
         Indices.TrimExcess();
     }
 
@@ -98,6 +99,7 @@ public sealed class MeshData
             part.BlockLight.Add(BlockLight[i]);
             Share(Cool, part.Cool, i, n);
             Share(Steady, part.Steady, i, n);
+            Share(Stain, part.Stain, i, n);
             Share(Wind, part.Wind, i, n);
             Share(Covers, part.Covers, i, n);
         }
@@ -349,11 +351,12 @@ public static partial class ChunkMesher
                     }
                     Models.Emit(opaque, Models.Connected(id, mask), x, y, z, ModelLight(region, x, y, z));
                     if (Draft.IsWetFlume(id)) AddFlumeWater(liquid, region, x, y, z, id, mask); // Schöpfrad: Wasser in der Holzrinne
+                    if (Content.EpochWindows.IsMembrane(id)) ShineMembranes(opaque, firstOpaque, region, x, y, z); // ChunkMesher.Windows.cs
                     if (Glazing.IsSlope(id)) Models.EmitGable(opaque, id, mask, x, y, z, ModelLight(region, x, y, z));
                     break;
                 }
                 case RenderKind.Chiseled:
-                    AddChiseled(opaque, region, blocks, shapes, x, y, z, id);
+                    AddChiseled(opaque, region, blocks, shapes, x, y, z, id, pos);
                     if (wet is not null && wet.TryGetValue(Chunk.Index(x, y, z), out byte level))
                         AddChiseledWater(liquid, region, blocks, shapes, x, y, z, level);
                     break;
@@ -434,6 +437,11 @@ public static partial class ChunkMesher
             {
                 AddSteadyShares(opaque, firstOpaque, region, x, y, z);
                 AddSteadyShares(liquid, firstLiquid, region, x, y, z);
+            }
+            if (region.IsStained)
+            {
+                AddStainShares(opaque, firstOpaque, region, x, y, z);
+                AddStainShares(liquid, firstLiquid, region, x, y, z);
             }
             // Teil 15: der freie untere Rand der Halme schwingt im Wind
             if (firstFringe >= 0)
@@ -896,13 +904,15 @@ public static partial class ChunkMesher
     /// passende daraus. <paramref name="laid"/>: um so viele Viertel dreht der Aufrufer die Kachel noch, weil der Block liegt.</summary>
     public static (int Tile, int Turn, bool Mirror) Varied(int tile, int f, ChunkPos pos, int x, int y, int z, int laid = 0)
     {
-        if (WallPanels.Of(tile) is { } panel)
+        int lying = 0;
+        if (WallPanels.Of(tile) is not { } panel && (panel = WallPanels.LyingOf(tile)) is not null) lying = 1;
+        if (panel is not null)
         {
             // die Richtungen der Kachel auf dieser Seite (FaceUv); liegt der Block, sind sie mitgedreht
             int wx = pos.X * S + x, wy = pos.Y * S + y, wz = pos.Z * S + z;
             int across = f is 2 or 3 ? wz : wx, down = f < 2 ? wz : -1 - wy, plane = (f < 2 ? wy : f < 4 ? wx : wz) * 3 + f / 2;
-            for (int r = 0; r < laid; r++) (across, down) = (down, -1 - across);
-            return (panel.TileAt(across, down, plane), 0, false);
+            for (int r = 0; r < laid + lying; r++) (across, down) = (down, -1 - across);
+            return (panel.TileAt(across, down, plane), lying, false);
         }
         int orient = TextureAtlas.Orientation(tile);
         if (orient == 0) return (tile, 0, false);

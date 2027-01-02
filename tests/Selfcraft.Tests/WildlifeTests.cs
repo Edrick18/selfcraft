@@ -255,7 +255,7 @@ public static class WildlifeTests
     {
         using var land = new Land(StartingClimate.Hot);
         var gen = land.Server.Generator;
-        var bank = Find(gen, "grünes Flussufer in der Wüste", (x, z) => Soil.IsGrass(gen.TopAt(x, z)) && Wildlife.IsOasis(gen, x, z));
+        var bank = Find(gen, "grünes Flussufer in der Wüste", (x, z) => Soil.IsGrass(gen.TopAt(x, z)) && Enumerable.Range(0, 8).Count(k => Wildlife.IsOasis(gen, x + (int)(System.Math.Cos(k * System.Math.PI / 4) * 32), z + (int)(System.Math.Sin(k * System.Math.PI / 4) * 32))) >= 4 && Wildlife.IsOasis(gen, x, z)); // so breit, dass dort auch Herden Platz haben
         var open = Find(gen, "offene Wüste", (x, z) => Within(gen, ClimateZone.Desert, x, z));
         Assert.True(!Wildlife.IsOasis(gen, open.X, open.Z), "offene Wüste ist kein Ufer");
         List<(EntityKind Kind, Vec3d At, ushort Ground, byte Breed)[]> Met(BlockPos at)
@@ -268,9 +268,9 @@ public static class WildlifeTests
         Assert.True(many > few * 1.2, $"am Ufer mehr Tiere als in der offenen Wüste ({many:0.0} und {few:0.0})");
 
         // auf dem Streifen selbst (nicht an seinem Rand) stehen nur die Tiere der Wüste, keine Savannenherden
-        bool Inside(Vec3d at) => new[] { -2, 2 }.All(dx => new[] { -2, 2 }.All(dz => Wildlife.IsOasis(gen, (int)System.Math.Floor(at.X) + dx, (int)System.Math.Floor(at.Z) + dz)));
-        var inside = atBank.SelectMany(r => r).Where(a => Inside(a.At)).ToList();
-        Assert.True(inside.Count > 10 && inside.All(a => a.Kind is EntityKind.Hare or EntityKind.Goat), $"am Ufer Hasen und Ziegen ({Text(inside)})");
+        bool Inside(Vec3d at, int edge) => new[] { -edge, 0, edge }.All(dx => new[] { -edge, 0, edge }.All(dz => Wildlife.IsOasis(gen, (int)System.Math.Floor(at.X) + dx, (int)System.Math.Floor(at.Z) + dz)));
+        var inside = atBank.SelectMany(r => r).Where(a => Inside(a.At, 2)).ToList();
+        Assert.True(inside.Count > 10 && inside.All(a => a.Kind is EntityKind.Hare or EntityKind.Goat || !Inside(a.At, 6)), $"am Ufer Hasen und Ziegen, am Rand auch eine Herde von nebenan ({Text(inside)})");
     }
 
     [Test]

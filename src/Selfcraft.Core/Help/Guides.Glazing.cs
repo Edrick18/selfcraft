@@ -44,6 +44,7 @@ public static partial class Lexicon
                     "Glas schließt einen Raum ab wie eine Wand. Durch ein offenes Flügelfenster zieht es: Wärme und Kälte gehen schnell hindurch.",
                     "Glas kühlt nicht wie Stein oder Erde. Für einen Keller taugt es nicht.",
                     "Beim Abbauen bekommst du jedes Stück ganz zurück, auch mit der Hand."),
+                LexiconPart.See("guide:fenster"),
             ],
             [ItemIds.Glass, ItemIds.GlassBatch, ItemIds.RawPaneMold, ItemIds.PaneMold, Glazing.Pane, Glazing.Lattice, Glazing.Casement, Glazing.Block, Glazing.Skylight, Glazing.Slope, Glazing.Vent]);
 

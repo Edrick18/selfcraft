@@ -78,6 +78,14 @@ internal sealed class BeastMind
     public double FoodSince { get; set; }
     public double Chewed { get; set; }            // kaut schon so lange am nächsten Stück
 
+    // Draht- und Weidezäune (Content/Animals/Pasture)
+    public double Lesson { get; set; }            // so gut kennt es den Schlag der Litze (0 bis 1),
+    public double LessonDay { get; set; }         // und an diesem Tag wusste es so viel
+    public double ShockedUntil { get; set; }      // so lange trifft es kein weiterer Schlag
+    public double ProbeUntil { get; set; }        // so lange prüft es, ob die Litze noch beißt
+    public double BarbedUntil { get; set; }       // so lange kratzt der Stacheldraht nicht wieder
+    public double SqueezeUntil { get; set; }      // so lange zwängt es sich hindurch
+
     // Honig am Boden (Content/Wildlife/GameServer.SweetTooth.cs)
     public int Honey { get; set; } = -1;          // zu diesem Stück will der Bär
     public double HoneySince { get; set; }

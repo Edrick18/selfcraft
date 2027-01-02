@@ -74,6 +74,7 @@ public static class Mechanics
         || Steam.IsTicked(id) || Facings.Base(id) == BlockIds.Chute || id is BlockIds.Hopper || Electrics.IsDevice(id)
         || StorageParts.Base(id) is BlockIds.StoragePort or BlockIds.StorageAlarm or BlockIds.StorageAlarmOn
         || Content.SteelIds.IsMain(id) // Puddelofen, Konverter, Kokille
+        || Content.Animals.PastureIds.IsSolar(id) // Solar-Weidezaungerät (das andere ist ein Gerät am Netz)
         || Content.LeisureIds.IsTicked(id) // Springbrunnen, Vogelbad, Schneemann, Glasbecken
         || Electrics.PartOf(id) == ElectricPart.Relay); // Steuerkasten: prüft auch, wenn nichts an ihm hängt
 
@@ -168,6 +169,7 @@ public static class Mechanics
         .. Content.EpochPack.MachineRecipes(), // Paket Epochs: Schleifkorn, Flussmittel, Gummi, Manganstahl, Keramik
         .. Content.LateItems.MachineRecipes(), // Zweite Ausführungen: Titanschwamm, Titanblech, Nickelstahl
         .. Content.Animals.AntlerGrowth.MillRecipes(), // Paket Animals: die Geweihe der größeren Hirsche
+        .. Content.Animals.AnimalPack.WireRecipes(), // Paket Animals: Zaundraht
     ];
 
     /// <summary>Das Pochwerk übernimmt, was die Mühle an Hartem mahlt, auch was später dazukommt (<see cref="DraftItems.StampRecipes"/>).</summary>

@@ -428,17 +428,28 @@ public partial class WorldRenderer : Node3D
 
     /// <summary>
     /// Anteil kühlen Lichts je Ecke im ersten von vier Bytes (im Shader <c>CUSTOM0.x</c>), elektrischen Lichts im zweiten
-    /// (<c>CUSTOM0.y</c>), im dritten und vierten die Nummer der Auflage (Erz auf Gestein, <see cref="MeshData.Covers"/>); null ohne all das. Dann hat das
+    /// (<c>CUSTOM0.y</c>, dort auch die Färbung durch Fenster, <see cref="SteadyAndStain"/>), im dritten und vierten die Nummer der Auflage (Erz auf Gestein, <see cref="MeshData.Covers"/>); null ohne all das. Dann hat das
     /// Netz das Fach gar nicht, und der Shader liest 0.
     /// </summary>
     private static byte[]? ToneBytes(MeshData m)
     {
-        if (m.Cool.Count == 0 && m.Steady.Count == 0 && m.Covers.Count == 0) return null;
+        if (m.Cool.Count == 0 && m.Steady.Count == 0 && m.Stain.Count == 0 && m.Covers.Count == 0) return null;
         var data = new byte[m.VertexCount * 4];
         for (int i = 0; i < m.Cool.Count; i++) data[i * 4] = (byte)MathF.Round(m.Cool[i] * 255);
-        for (int i = 0; i < m.Steady.Count; i++) data[i * 4 + 1] = (byte)MathF.Round(m.Steady[i] * 255);
+        for (int i = 0; i < System.Math.Max(m.Steady.Count, m.Stain.Count); i++) data[i * 4 + 1] = SteadyAndStain(m, i);
         for (int i = 0; i < m.Covers.Count; i++) (data[i * 4 + 2], data[i * 4 + 3]) = ((byte)((int)m.Covers[i] & 255), (byte)((int)m.Covers[i] >> 8));
         return data;
+    }
+
+    /// <summary>
+    /// Zweites Byte von <c>CUSTOM0</c>: in den unteren vier Bits der Anteil elektrischen Lichts, darüber die Färbung des Himmelslichts (0 keine, 1–7 gelblich,
+    /// 8–14 grünlich, <see cref="MeshData.Stain"/>).
+    /// </summary>
+    private static byte SteadyAndStain(MeshData m, int i)
+    {
+        float steady = i < m.Steady.Count ? m.Steady[i] : 0, stain = i < m.Stain.Count ? m.Stain[i] : 0;
+        int strength = (int)MathF.Round(MathF.Min(MathF.Abs(stain), 1) * 7);
+        return (byte)((int)MathF.Round(steady * 15) | (strength == 0 ? 0 : stain > 0 ? strength : strength + 7) << 4);
     }
 
     internal static Arrays ToArrays(MeshData m)

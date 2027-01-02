@@ -38,6 +38,7 @@ public static partial class Models
         if (id == Glazing.Block) return GlassCube(mask, GT(Glazing.TileGlass), GT(Glazing.TileRim));
         if (Content.GlazeIds.IsGlass(id)) return GlazeCube(id, mask); // farbiges Quarzglas (Models.Glaze.cs)
         if (Glazing.IsPane(id)) return PaneForm(mask);
+        if (Content.EpochWindows.Is(id)) return WindowForm(id, mask); // Fenster je Epoche (Models.Windows.cs)
         if (LeadedGlass.Is(id)) return LeadedForm(id, mask);
         if (Glazing.IsLattice(id)) return LatticeForm(Glazing.AxisOf(id), mask);
         return Glazing.IsSkylight(id) ? SkylightForm(Glazing.IsHigh(id), mask) : SlopeForm(Glazing.Facing(id), mask);

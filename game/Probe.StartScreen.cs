@@ -73,9 +73,10 @@ public partial class Probe
         for (int i = 0; i < names.Length; i++) Directory.Delete(Path.Combine(Main.SavesDirectory, $"liste_{i}"), true);
 
         menu.ShowJoin();
-        await page("04_mehrspieler", menu.Board, [usual, full]);
-        menu.ShowMessage("Beitreten fehlgeschlagen: Es konnte keine Verbindung hergestellt werden, da der Zielcomputer die Verbindung verweigerte.");
-        await page("05_meldung", menu.Board, [usual, full, small]);
+        var servers = menu.Servers!.Frame;
+        await page("04_mehrspieler", servers, [usual, full]);
+        menu.ShowMessage("Beitreten fehlgeschlagen: Verbindung zu spielwiese.example.org:42424 fehlgeschlagen: die Gegenseite hat aufgelegt");
+        await page("05_meldung", servers, [usual, full, small]);
 
         // nur mit der Tastatur: Esc zurück, ein Brett tiefer, Enter
         await Keystroke(Key.Escape);

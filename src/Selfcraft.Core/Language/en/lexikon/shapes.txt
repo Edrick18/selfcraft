@@ -10,7 +10,7 @@ Aus {0} Blöcken werden {1} Treppen, aus 1 Block werden {2} Halbblöcke (vorläu
 Zwei gleiche Halbblöcke werden im Herstellraster wieder ein Block. Es geht nichts verloren.
 	In the crafting grid, two identical slabs turn back into one block. Nothing is lost.
 Gleich aus dem Baustoff geht es auch: 3 Bretter geben eine Treppe, 2 übereinander einen Halbblock; 7 Steine und 1 Ton 2 Treppen, 3 Steine und 1 Ton 2 Halbblöcke aus Trockenmauerwerk; 7 Ziegel und 1 Mörtel 4 Ziegeltreppen, 5 Ziegel und 1 Mörtel 4 Halbblöcke (ebenso Feuerziegel).
-	You can also make them straight from the material: 3 planks give a stair, 2 stacked one above the other a slab; 7 stones and 1 clay give 2 stairs, 3 stones and 1 clay 2 slabs of dry stone; 7 bricks and 1 mortar give 4 brick stairs, 5 bricks and 1 mortar 4 slabs (likewise fire bricks).
+	You can also make them straight from the material: 3 planks give a stair, 2 stacked one above the other a slab; 7 stones and 1 clay give 2 stairs, 3 stones and 1 clay 2 slabs of dry stone; 7 bricks and 1 mortar give 4 brick stairs, 5 bricks and 1 mortar 4 slabs (likewise firebricks).
 Nimm überall denselben Baustoff. Gemischt geht es nicht, auch nicht mit zwei Holzarten.
 	Use the same material throughout. Mixing does not work, not even with two kinds of wood.
 Baustoff
@@ -22,7 +22,7 @@ Bruchstein jedes Gesteins
 Ton- und Kupferschindeln
 	Clay and copper shingles
 Beton in allen Farben, Asphalt
-	Concrete in every colour, asphalt
+	Concrete in every color, asphalt
 Glas und Quarzglas (nur Halbblöcke)
 	Glass and quartz glass (slabs only)
 Quadermauern und polierter Stein

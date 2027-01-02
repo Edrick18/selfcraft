@@ -1,11 +1,11 @@
 Alle stehen auf einem Block und verbinden sich mit Lagerleitungen. Beschlagene Truhe, Schubladenschrank und Stahlschrank haben eine Regel wie die Truhe.
-	All of them take up one block and connect to storage pipes. The bound chest, drawer cabinet and steel locker have a rule like the chest.
+	All of them take up one block and connect to storage lines. The bound chest, drawer cabinet and steel locker have a rule like the chest.
 # {0} (1 - VariantBlocks.AmphoraKeeps) * 100:0
 alles Essen verdirbt um {0} % langsamer
 	all food spoils {0}% slower
 # {0} WaterCans.Capacity(id) / 10
 Am Wasser, am Brunnen oder am Hahn mit Rechtsklick füllen. Eine Füllung reicht {0} Sekunden
-	Fill it at water, a well or a tap with a right click. One filling lasts {0} seconds
+	Fill it at water, a well or a tap with a right-click. One filling lasts {0} seconds
 aus Schilf, brennt
 	made of reeds, burns
 Barhocker
@@ -13,7 +13,7 @@ Barhocker
 Becken voller Glut auf drei Füßen: heizt ein Zimmer und trägt einen Topf. Es ist leicht, du stellst es dorthin, wo es kalt ist. Der Rauch muss hinaus können.
 	A pan full of embers on three feet: heats one room and holds one pot. It is light, so you put it wherever it is cold. The smoke needs a way out.
 Behälter|Zeit|Fächer|besonders
-	Container|Epoch|Slots|Special
+	Container|Age|Slots|Special
 Blechkanne
 	Tin watering can
 bleiben trocken
@@ -27,7 +27,7 @@ Der Hahn dreht sich in den Wind. Das Kreuz darunter zeigt die Himmelsrichtungen.
 Die Haspel aus Eisen fasst mehr Schnur, und sie hält mehr aus. Ohne Bremse: Zieht der Fisch zu stark, lass los
 	The iron winch holds more line and takes more strain. No brake: if the fish pulls too hard, let go
 Die rote Säule zeigt die Luft, in der es hängt. Rechtsklick liest die Grade ab.
-	The red column shows the air around it. Right click reads the degrees.
+	The red column shows the air around it. Right-click reads the degrees.
 # {0} Name(VariantIds.HandPump)
 Die {0} (Industrie) steht auf demselben Boden wie ein Brunnen, braucht aber nur einen Block Platz.
 	The {0} (Industry) stands on the same kind of ground as a well but needs only one block of space.
@@ -81,14 +81,14 @@ Hoher Hocker mit Fußring. Du sitzt so hoch, dass du über die Theke siehst.
 	A tall stool with a foot ring. You sit high enough to see over the counter.
 # {0} VariantBlocks.PumpHolds:0, {1} VariantBlocks.PumpRefill:0
 Holt Wasser aus dem Boden wie ein Brunnen, hat aber {0} l im Rohr, und je Stunde laufen {1} l nach. Rechtsklick mit Eimer oder Gießkanne bewegt den Schwengel. Sie braucht gewachsenen Boden, drei Blöcke tief.
-	Draws water from the ground like a well but holds {0} l in its pipe, and {1} l flow back in per hour. Right click with a bucket or watering can works the handle. It needs natural ground, three blocks deep.
+	Draws water from the ground like a well but holds {0} l in its pipe, and {1} l flow back in per hour. Right-click with a bucket or watering can works the handle. It needs natural ground, three blocks deep.
 # {0} VariantBlocks.PumpHolds:0, {1} VariantBlocks.PumpRefill:0
 Im Rohr stehen {0} l, je Stunde laufen {1} l nach. Rechtsklick mit Eimer oder Gießkanne bewegt den Schwengel.
-	The pipe holds {0} l, and {1} l flow back in per hour. Right click with a bucket or watering can works the handle.
+	The pipe holds {0} l, and {1} l flow back in per hour. Right-click with a bucket or watering can works the handle.
 Industrie
 	Industry
 Kanne|Zeit|eine Füllung reicht|die vier Felder daneben|die vier Ecken
-	Can|Epoch|One filling lasts|The four fields beside|The four corners
+	Can|Age|One filling lasts|The four fields beside|The four corners
 # {0} Percent(Cookware.All[0].Speed)
 Kocht {0} schneller als der Topf aus Ton
 	Cooks {0} faster than the clay pot
@@ -113,7 +113,7 @@ Mechanik
 Mit Pech gedichtet und mit Bronzedeckel verschlossen: Darin verdirbt alles um {0} % langsamer, nicht nur Korn. {1} Fächer.
 	Sealed with pitch and closed with a bronze lid: everything inside spoils {0}% slower, not just grain. {1} slots.
 Möbel|Zeit|du erholst dich|besonders
-	Furniture|Epoch|You recover|Special
+	Furniture|Age|You recover|Special
 Rechte Taste halten gießt das Feld unter dem Blick und die Felder daneben. Löscht auch Feuer.
 	Hold the right button to water the field in view and the fields beside it. Also puts out fire.
 Rechte Taste halten gießt. Die breite Brause macht auch die vier Ecken ringsum nass
@@ -142,7 +142,7 @@ sofort mit
 Spind aus Stahlblech mit {0} Fächern, so viel wie eine große Truhe auf einem Block. Er brennt nicht.
 	A sheet steel locker with {0} slots, as much as a large chest on a single block. It does not burn.
 Topf|Zeit|kocht|das Essen hält
-	Pot|Epoch|Cooks|Food keeps
+	Pot|Age|Cooks|Food keeps
 # {0} VariantBlocks.BoundSlots
 Truhe mit Eisenbändern und {0} Fächern. Sie brennt nicht.
 	A chest with iron bands and {0} slots. It does not burn.
@@ -189,4 +189,4 @@ Zwei gekreuzte Rahmen und ein Sitz aus Leder.
 	{0}. {1} blocks of line
 # {0} Name(VariantIds.Thermometer)
 {0}: hängt an der Wand und zeigt die Luft im Raum. Rechtsklick liest die Grade ab.
-	{0}: hangs on the wall and shows the air in the room. Right click reads the degrees.
+	{0}: hangs on the wall and shows the air in the room. Right-click reads the degrees.

@@ -70,11 +70,11 @@ public static class FloraArt
     /// <summary>Weiches Rauschen mit der Zellengröße <paramref name="cell"/>, gekachelt über 32.</summary>
     private static double Soft(int seed, double x, double y, int cell)
     {
-        int n = System.Math.Max(1, 32 / cell);
+        int n = System.Math.Max(1, Meshing.TextureAtlas.DrawnWide / cell), h = System.Math.Max(1, Meshing.TextureAtlas.DrawnHigh / cell); // im großen Bild (WallPanels) schließt es erst dort
         double fx = x / cell, fy = y / cell;
         int x0 = (int)System.Math.Floor(fx), y0 = (int)System.Math.Floor(fy);
         double tx = fx - x0, ty = fy - y0;
-        double V(int a, int b) => Noise(seed, ((a % n) + n) % n, ((b % n) + n) % n);
+        double V(int a, int b) => Noise(seed, ((a % n) + n) % n, ((b % h) + h) % h);
         tx = tx * tx * (3 - 2 * tx);
         ty = ty * ty * (3 - 2 * ty);
         return (V(x0, y0) * (1 - tx) + V(x0 + 1, y0) * tx) * (1 - ty) + (V(x0, y0 + 1) * (1 - tx) + V(x0 + 1, y0 + 1) * tx) * ty;

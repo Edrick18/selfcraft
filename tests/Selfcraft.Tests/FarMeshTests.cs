@@ -374,7 +374,7 @@ public static class FarMeshTests
         for (int y = 0; y < WorldConstants.ChunkColumnHeight; y++) map.PutChunk(gen.Generate(new ChunkPos(home.X + dx, y, home.Z + dz)));
         for (int x = 0; x < 6; x++) map.SetBlock(new BlockPos(start.X + x, start.Y + 2, start.Z), x % 2 == 0 ? Glazing.Pane : BlockIds.Torch);
         var firm = Enumerable.Range(0, BlockRegistry.TileCount).Select(t => TextureAtlas.BuildTileRgba(t).Where((_, i) => i % 4 == 3).All(a => a > 127)).ToArray();
-        List<float>[] Lists(MeshData m) => [m.Positions, m.Normals, m.Uvs, m.Layers, m.Tints, m.Shades, m.SkyLight, m.BlockLight, m.Cool, m.Steady, m.Wind, m.Covers];
+        List<float>[] Lists(MeshData m) => [m.Positions, m.Normals, m.Uvs, m.Layers, m.Tints, m.Shades, m.SkyLight, m.BlockLight, m.Cool, m.Steady, m.Stain, m.Wind, m.Covers];
         var fresh = new List<(ChunkMeshResult Mesh, MeshParts Parts)>();
         for (int i = 0; i < 3 * WorldConstants.ChunkColumnHeight; i++)
         {

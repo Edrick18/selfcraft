@@ -62,6 +62,11 @@ public static class WallPanelTests
                     return sum / (lanes * N);
                 }
                 double most = 0;
+                if (p.Tile == BuildBlocks.Tile(BuildBlocks.TileCorroded)) // ein Blech je Block: Der Stoß sitzt mit Absicht auf dem Rand und darf so stark sein wie in der einzelnen Kachel
+                {
+                    var one = Pixels(p.Tile);
+                    most = Enumerable.Range(0, N).Average(k => System.Math.Abs(At(one, 0, k) - At(one, N - 1, k)));
+                }
                 for (int t = 0; t < tiles; t++) for (int i = 0; i < N - 1; i++) most = System.Math.Max(most, Step(t, i, t, i + 1));
                 for (int t = 0; t < tiles; t++)
                 {
@@ -108,6 +113,131 @@ public static class WallPanelTests
                 }
             Assert.Equal(p.Wide * p.High, seen.Count, $"Kachel {p.Tile}: an einer Wand kommt jeder Teil vor");
             Assert.Equal(0, p.Lie == WallPanels.Lie.Posts ? 0 : same, $"Kachel {p.Tile}: zweimal dasselbe nebeneinander");
+        }
+    }
+
+    /// <summary>
+    /// Wie viel an einer Wand aus 8 × 8 Blöcken sichtbar von Block zu Block wiederkehrt, in Prozent der Helligkeit: der gemeinsame Anteil aller Blockpaare an der leicht
+    /// geglätteten Zeichnung, ohne durchgehende Lager (Zeilen- und Spaltenmittel).
+    /// </summary>
+    private static double Repeats(int tile, int f = 4)
+    {
+        const int blocks = 8, size = blocks * N;
+        var image = new double[size * size];
+        for (int by = 0; by < blocks; by++)
+            for (int bx = 0; bx < blocks; bx++)
+            {
+                var (t, turn, mirror) = ChunkMesher.Varied(tile, f, new ChunkPos(2, 1, 3), bx, f < 2 ? 0 : blocks - 1 - by, f < 2 ? by : 0);
+                var d = Pixels(t);
+                for (int y = 0; y < N; y++)
+                    for (int x = 0; x < N; x++)
+                    {
+                        int u = mirror ? N - 1 - x : x, v = y;
+                        for (int r = 0; r < turn; r++) (u, v) = (v, N - 1 - u);
+                        image[(by * N + y) * size + bx * N + x] = Grey(d, u, v);
+                    }
+            }
+        double Soft(int x, int y)
+        {
+            double sum = 0;
+            for (int a = -1; a < 2; a++) for (int c = -1; c < 2; c++) sum += image[(y + a + size) % size * size + (x + c + size) % size];
+            return sum / 9;
+        }
+        double mean = image.Average();
+        var soft = new double[N * N, blocks * blocks];
+        double[] row = new double[N], col = new double[N];
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                double v = soft[y % N * N + x % N, y / N * blocks + x / N] = Soft(x, y) - mean;
+                row[y % N] += v / (size * blocks);
+                col[x % N] += v / (size * blocks);
+            }
+        double both = 0;
+        for (int i = 0; i < N * N; i++)
+        {
+            double sum = 0, squares = 0;
+            for (int b = 0; b < blocks * blocks; b++)
+            {
+                double v = soft[i, b] - row[i / N] - col[i % N];
+                sum += v;
+                squares += v * v;
+            }
+            both += (sum * sum - squares) / (64 * 63);
+        }
+        return System.Math.Sqrt(System.Math.Max(0, both / (N * N))) / mean * 100;
+    }
+
+    [Test]
+    public static void LittleIsSeenTwiceOnAWall()
+    {
+        // vorher (0.44): Quader bis 11, rissig bis 11,1, verwittert bis 13,3, Schädelbruchstein bis 23,9, Rostbleche bis 7,9, Steinweg 10,3, Eckstämme bis 10, frischer Beton 6
+        void Below(double limit, int tile, string what, int f = 4)
+        {
+            double seen = Repeats(tile, f);
+            Assert.True(seen < limit, $"{what} (Kachel {tile}): {seen:0.0} % der Zeichnung kehren sichtbar in jedem Block wieder, höchstens {limit}");
+        }
+        for (int rock = 0; rock < StoneWalls.Worked; rock++)
+        {
+            Below(5, Masonry.AshlarTile(rock), "Quader");
+            Below(5.5, StoneWalls.CrackedTile(rock), "rissige Quader");
+            Below(8, StoneWalls.AgedTile(rock), "verwitterte Quader");
+        }
+        for (int k = 0; k < 6; k++) Below(10, MoreEarth.SkullTile(k), "Schädelbruchstein");
+        for (int k = 0; k < Corroded.Count; k++) Below(5.5, BuildBlocks.Tile(BuildBlocks.TileCorroded + k), "Rostblech");
+        Below(4.5, WeatherPack.PathTile, "Steinweg", 0);
+        for (int w = 0; w < 12; w++) for (int bare = 0; bare < 2; bare++) Below(6, BuildBlocks.LaidTile(w, bare), "liegender Balken");
+        for (int hue = 0; hue < GardenIds.Hues; hue++) Below(4, BlockRegistry.Get((ushort)(GardenIds.Fresh + hue)).TileSide, "frischer Beton");
+        Assert.True(Repeats(BlockRegistry.TileIronPlate) > 0.2, "Gegenprobe: Was sich überall gleicht, zeigt das Maß");
+    }
+
+    [Test]
+    public static void LyingBeamsTakeThePanelOfTheStandingOnes()
+    {
+        var at = new ChunkPos(0, 2, 0);
+        for (int w = 0; w < 12; w++)
+            for (int bare = 0; bare < 2; bare++)
+            {
+                int tile = BuildBlocks.LaidTile(w, bare);
+                var p = WallPanels.Of(BuildBlocks.SideTile(w, bare))!;
+                Assert.Equal(null, WallPanels.Of(tile), "kein eigenes Bild");
+                for (int x = 0; x + 1 < 8; x++)
+                {
+                    // um ein Viertel gedreht: Von Block zu Block geht es waagerecht weiter, wo der stehende Balken nach oben weitergeht
+                    var (here, turn, mirror) = ChunkMesher.Varied(tile, 4, at, x, 5, 3);
+                    int next = ChunkMesher.Varied(tile, 4, at, x + 1, 5, 3).Tile;
+                    Assert.True(WallPanels.IsPart(here) && WallPanels.Owner(here) == p && turn == 1 && !mirror, $"Kachel {tile} zeigt das Bild der stehenden Seite, gedreht");
+                    Assert.Equal((here - p.First) % p.Wide, (next - p.First) % p.Wide, $"Kachel {tile}: derselbe Balken");
+                    // rechts der Kachel liegt nach einer Vierteldrehung, was im Bild oben liegt (FaceUv: v = 1 − u)
+                    Assert.Equal(((here - p.First) / p.Wide + p.High - 1) % p.High, (next - p.First) / p.Wide, $"Kachel {tile}: der nächste Teil");
+                }
+            }
+    }
+
+    /// <summary>Treppe, Halbblock und gemeißeltes Stück zeigen denselben Teil des Bilds wie der volle Block an ihrer Stelle.</summary>
+    [Test]
+    public static void ShapesAndChiseledBlocksContinueTheWall()
+    {
+        foreach (ushort id in (ushort[])[Masonry.Ashlar(1), BlockIds.Planks, BlockIds.BrickWall])
+        {
+            int m = Array.FindIndex(Shapes.Materials, s => s.Block == id);
+            foreach (ushort placed in (ushort[])[Shapes.Stair(m), Shapes.Slab(m), Chiseled.Of(id)])
+            {
+                var map = LightTests.Floor();
+                for (int x = 4; x < 12; x++) map.SetBlock(new BlockPos(x, 101, 8), placed);
+                var mesh = ChunkMesher.Build(map, new ChunkPos(0, 3, 0)).Opaque;
+                int checkedFaces = 0;
+                for (int v = 0; v < mesh.VertexCount; v += 4)
+                {
+                    var def = BlockRegistry.Get(id);
+                    if (mesh.Normals[v * 3 + 2] < 0.9f || WallPanels.Plain((int)mesh.Layers[v]) != def.TileSide) continue;
+                    double mid = Enumerable.Range(0, 4).Average(k => mesh.Positions[(v + k) * 3]);
+                    int expected = ChunkMesher.Varied(def.TileSide, 4, new ChunkPos(0, 3, 0), (int)mid, 101 - 3 * WorldConstants.ChunkSize, 8).Tile;
+                    Assert.Equal(expected, (int)mesh.Layers[v], $"{BlockRegistry.Get(placed).Name} bei x = {mid:0.0}");
+                    checkedFaces++;
+                }
+                Assert.True(checkedFaces >= 8, $"{BlockRegistry.Get(placed).Name}: nur {checkedFaces} Flächen geprüft");
+            }
         }
     }
 

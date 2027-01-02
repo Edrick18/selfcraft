@@ -217,6 +217,7 @@ public sealed partial class GameServer
             case ModernGroup.Machining: MachineToolRemoved(pos, removed); break;
             case ModernGroup.Late: LateRemoved(pos, removed); break;
             case ModernGroup.Variant: VariantRemoved(pos, removed); break;
+            case ModernGroup.Pasture: PastureRemoved(pos); break;
         }
         WorksRemoved(pos, removed);
     }
@@ -235,6 +236,7 @@ public sealed partial class GameServer
         ModernGroup.Apiary => ApiaryWatts(id),
         ModernGroup.Late => LateWatts(p, id),
         ModernGroup.Variant => VariantWatts(p, id),
+        ModernGroup.Pasture => PastureWatts(p),
         _ => 0,
     };
 
@@ -254,6 +256,7 @@ public sealed partial class GameServer
             case ModernGroup.Apiary: ServeApiary(p, id, share); break;
             case ModernGroup.Late: ServeLate(p, id, share); break;
             case ModernGroup.Variant: ServeVariant(p, id, share); break;
+            case ModernGroup.Pasture: ServePasture(p, id, share); break;
         }
     }
 

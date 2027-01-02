@@ -100,6 +100,7 @@ public static partial class Models
         IReadOnlyList<ModelBox> built = Separate(id == BlockIds.WattleFence ? Fence(mask)
             : id is BlockIds.Irrigator or BlockIds.IrrigatorWet ? Irrigator(id, mask)
             : Fences.Is(id) ? FenceForm(id, mask) // Zäune (Models.Fences.cs)
+            : Content.Animals.PastureIds.IsDevice(id) ? EnergizerForm(id, mask) // Weidezaungerät (Content/Animals/Pasture)
             : Gates.IsFenceGate(id) ? FenceGateForm(id, pair: mask != 0) // Zauntor, mit zweitem Flügel ohne Pfosten in der Mitte
             : Gates.IsLift(id) ? LiftModel(id, mask) // Hubtor (Models.Gates.cs)
             : Glazing.IsGlazed(id) ? GlassForm(id, mask) // Glas (Models.Glazing.cs)
@@ -125,6 +126,7 @@ public static partial class Models
     /// <summary>Welche Nachbarn ein Block nach <see cref="BlockRegistry.PipeConnects"/> verbindet, als Maske für <see cref="Connected"/>.</summary>
     public static int ConnectMask(ushort id, Func<int, int, int, ushort> neighbor)
     {
+        if (Content.Animals.PastureShapes.Joins(id)) return Content.Animals.PastureShapes.Mask(id, neighbor); // Draht- und Weidezaun
         if (Content.TimberworkPack.Joins(id)) return Content.TimberworkPack.Mask(id, neighbor); // Paket Timberwork: Balken, Palisade, Tapete
         if (Content.HomeShapes.Joins(id)) return Content.HomeShapes.Mask(id, neighbor); // Paket Homeware
         if (Content.HouseShapes.Joins(id)) return Content.HouseShapes.Mask(id, neighbor); // Paket House

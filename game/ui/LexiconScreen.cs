@@ -414,7 +414,7 @@ public partial class LexiconScreen : CanvasLayer
     {
         var l = new Label
         {
-            Text = said, AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled,
+            AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled, Text = said, // in dieser Reihenfolge, sonst schlägt Godot den fertigen Text noch einmal nach
             AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
             CustomMinimumSize = new Vector2(width, 0), Size = new Vector2(width, 0),
         };
@@ -454,7 +454,7 @@ public partial class LexiconScreen : CanvasLayer
     {
         const int apart = 12;
         var cells = rows.Select(r => Said(r).Replace(" %", "\u00a0%").Replace(" °", "\u00a0°").Split('|') // Zahl und Einheit bleiben beisammen
-            .Select(c => c.Trim()).ToArray()).ToList();
+            .Select((c, i) => i > 0 && Lang.Current == GameLanguage.English ? Phrasebook.English.Column(c.Trim()) : c.Trim()).ToArray()).ToList();
         int columns = cells.Max(r => r.Length);
         var weight = Enumerable.Range(0, columns)
             .Select(i => (float)Math.Clamp(cells.Max(r => i < r.Length ? r[i].Length : 0) + 3, 8, 24)).ToArray(); // +3: der Abstand zwischen den Spalten frisst schmale Spalten sonst auf (Kopf „Dauer“ brach um); lange Texte dürfen ruhig umbrechen

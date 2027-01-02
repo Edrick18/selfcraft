@@ -150,18 +150,18 @@ public partial class Probe
         s.SetInventoryOpen(true);
         await Seconds(0.8);
         Shot("2220_kreativinventar");
-        screen.SetSearch("treppe");
+        screen.SetSearch(InTongue("treppe", "stair"));
         await Seconds(0.4);
         Note($"Suche „treppe“: {screen.ListedCount} Einträge");
         Shot("2221_kreativsuche");
 
-        screen.SetSearch("brett");
+        screen.SetSearch(InTongue("brett", "plank"));
         await Seconds(0.4);
         await Click(Listed(BlockIds.Planks), shift: true);
         await Until(() => client.Inventory.CountOf(BlockIds.Planks) == ItemRegistry.MaxStack(BlockIds.Planks), 3, "Umschalt und Klick legt einen Stapel ins Inventar");
         await Click(Listed(BlockIds.Planks), MouseButton.Right);
         await Until(() => client.Cursor.Id == BlockIds.Planks && client.Cursor.Count == 1, 3, "Rechtsklick nimmt ein Stück");
-        screen.SetSearch("fackel");
+        screen.SetSearch(InTongue("fackel", "torch"));
         await Seconds(0.4);
         await Click(Listed(BlockIds.Torch));
         await Until(() => client.Cursor.IsEmpty, 3, "etwas anderes in der Hand verschwindet in der Liste");

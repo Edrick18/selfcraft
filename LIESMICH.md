@@ -1462,7 +1462,7 @@ Sechs Zäune, und zu jedem außer dem Steinzaun ein Tor. Rezepte und Mengen wie 
 | Steinzaun | 6 Steinbrocken | – |
 | Eisenzaun | 4 Eisenblech und 2 Satz eiserne Nägel und Bänder geben 8 | 2 Eisenblech und 4 Satz Nägel und Bänder |
 
-- **Hinüber kommt niemand:** Ein Zaun und ein geschlossenes Tor halten Tiere und Menschen auf, auch im Sprung. Wer von oben darauf fällt, rutscht seitlich herunter.
+- **Hinüber kommt niemand:** Ein Zaun und ein geschlossenes Tor (außer Draht und Weidezaun, siehe unten) halten Tiere und Menschen auf, auch im Sprung. Wer von oben darauf fällt, rutscht seitlich herunter.
 - **Ohne Zaun:** Eine Mauer oder ein Graben von nur einem Block hält kein Tier mehr, es steigt darüber. Vieh braucht einen Zaun oder zwei Blöcke Höhe, und neben der Mauer darf kein Block liegen, von dem es hinübersteigt. An einem Zaun schadet ein Block daneben nicht.
 - **Verbinden:** Alle Zäune und Tore verbinden sich untereinander, mit Türen und mit Wänden. Allein steht nur der Pfosten.
 - **Tore:** Rechtsklick, Hebel, Steuerkasten und Türantrieb öffnen und schließen sie. Beim Setzen richten sie sich nach dem Zaun daneben und gehen von dir weg auf.
@@ -1470,6 +1470,25 @@ Sechs Zäune, und zu jedem außer dem Steinzaun ein Tor. Rezepte und Mengen wie 
 - **Steinzaun:** Übereinandergesetzt wird er eine schmale Mauer. Seine Decksteine liegen nur obenauf.
 - **Zielen** trifft den Pfosten und die Felder, nicht den ganzen Block. Zwischen den Stangen des groben Zauns greifst du hindurch. Dicht neben dir kannst du einen Zaun setzen, durch dich hindurch nicht.
 - Lehmputz hält nur auf dem Flechtzaun.
+
+### Draht und Weidezaun
+
+Vier Zäune aus Draht, jeder mit Holz- oder Stahlpfosten und mit passendem Tor. Alle Zahlen sind vorläufig.
+
+| Zaun | Gibt 16 | Was er tut |
+|---|---|---|
+| Drahtzaun | 4 Zaundraht, 2 Pfosten | hält Vieh, Bären und Monster; kleine Tiere, Wölfe, Hyänen und Hunde schlüpfen hindurch, Pfeile und Kugeln auch |
+| Maschendrahtzaun | 4 Maschendraht, 2 Pfosten | hält alle und fängt Geschosse, man sieht hindurch |
+| Stacheldrahtzaun | 4 Stacheldraht, 2 Pfosten | kratzt Tiere, Monster und Menschen; Raubtiere lassen meist 20 bis 40 Sekunden davon ab, jedes sechste Mal zwängt sich eines hindurch |
+| Weidezaun | 4 Weidelitze, 6 Zaunisolatoren, 2 Pfosten | hält Tiere und Monster mit Strom, sonst nur eine Schnur |
+
+- **Draht:** Die Drahtzieherei zieht aus einem Eisenbarren 8 Zaundraht. Mit dem Hammer wird daraus Maschendraht oder Stacheldraht.
+- **Am Hang** läuft der Draht schräg von Stufe zu Stufe. In einer Reihe steht an jedem dritten Block ein Pfosten, an Ecken und Enden steht eine Strebe.
+- **Weidezaungerät:** Setze es neben die Litze. Es versorgt alles, was zusammenhängt, auch über eingehängte Torgriffe, höchstens 640 Felder. Eines braucht 2 W aus Netz oder Akku, das andere hat eine Solarzelle und einen Akku für fast drei Tage. Rechtsklick zeigt Spannung und Länge, mit Umschalt schaltest du es aus und ein.
+- **Spannung:** 8 kV am Gerät, die Hälfte bei 450 Feldern. Gras, Feldfrüchte und Laub an der Litze zehren, bei Regen doppelt. Unter 2,8 kV hält der Zaun nicht mehr.
+- **Tiere lernen:** Ein Schlag kostet höchstens gut einen halben Punkt und nie das letzte Leben. Danach halten sie Abstand, auch wenn der Strom ausfällt. Nach einigen Berührungen ohne Schlag oder nach 12 Tagen ist es vergessen. Monster weichen nur zurück.
+- **Menschen** bekommen höchstens einen halben Punkt Schaden und einen kleinen Stoß. Über die Litze kannst du springen.
+- **Torgriff** aushängen mit Rechtsklick. **Warnschild** mit Rechtsklick an die Litze hängen.
 
 ## Taschen und Rucksäcke
 
@@ -1684,7 +1703,7 @@ Was du bauen kannst, hängt davon ab, wie genau deine Maschine arbeitet (alle Za
 
 Mit Glas, Gold und Quarz beginnt die Moderne: Aus ihnen werden Chips und Steuerplatinen, und mit denen läuft vieles von selbst (alle Zahlen vorläufig; im Lexikon hat jedes Gerät seinen eigenen Artikel, einfach nach dem Namen suchen).
 
-- **Glas und Gold:** Glas macht man aus drei Sand und einer Holzasche: Das Gemenge schmilzt im Tiegel in der Esse und kommt in die Gussform (Scheibe). Daraus werden Glasscheiben, Sprossenfenster, Flügelfenster zum Öffnen (Rechtsklick), Glasblöcke und Glasdächer; sie lassen Tageslicht durch und schließen einen Raum ab. Gold steckt in weißen Quarzgängen tief im Gestein und braucht eine Eisenspitzhacke. Mehr im Lexikon unter „Glas und Fenster“ und „Gold“.
+- **Glas und Gold:** Glas macht man aus drei Sand und einer Holzasche: Das Gemenge schmilzt im Tiegel in der Esse und kommt in die Gussform (Scheibe). Daraus werden Glasscheiben, Sprossenfenster, Flügelfenster zum Öffnen (Rechtsklick), Glasblöcke und Glasdächer; sie lassen Tageslicht durch und schließen einen Raum ab. Vor dem Glas gibt es Fenster aus gewachstem Leinen, Pergament und Horn, danach Butzen-, Kasten- und Isolierglasfenster, dazu Dachfenster und Oberlicht: Jedes hält die Wärme verschieden gut, und durch undichte zieht der Wind (Lexikon „Fenster und Zugluft“). Gold steckt in weißen Quarzgängen tief im Gestein und braucht eine Eisenspitzhacke. Mehr im Lexikon unter „Glas und Fenster“ und „Gold“.
 - **Chips und Sonne:** Aus Quarz und Koks macht der Elektroofen Silizium, das Sägewerk schneidet es in Scheiben, und mit Golddraht wird daraus ein Chip. Am Lötplatz legst du Platine, Chips und Zinn mit Rechtsklick auf und setzt mit Linksklick jede Lötstelle; daneben gibt es einen Klecks, den ein Klick wieder abnimmt. Mit den ersten Steuerplatinen baust du den Lötautomaten, der es von allein macht. Solarzellen geben tagsüber Strom, und mit einem Umspanner an beiden Enden verliert die Freileitung nichts mehr.
 - **Steuerkasten und Beregner:** Der Steuerkasten hängt an der Wand in der Stromleitung und schaltet nach einem einzigen Satz, den man im Fenster zusammenklickt: bei Dunkelheit, trockenem Acker, Kälte, kleinem Vorrat, zu einer Uhrzeit oder wenn jemand kommt. Türen, Tore und Kupplungen direkt daneben bewegt er wie ein Hebel mit. Der Beregner gießt mit Wasser aus dem Rohr und 40 W Strom alle Äcker im Umkreis von 5 Blöcken. Zusammen mit einem Steuerkasten versorgt sich das Feld selbst.
 - **Der Hof von allein:** Leg links und rechts vom Acker je eine Reihe Feldschiene (3 bis 9 Felder dazwischen), setz das Ernte-Portal darauf und schließ Strom an: Es erntet, sät nach, düngt und bringt die Ernte in eine Truhe hinter dem Schienenende. Das Klimagerät hält einen geschlossenen Raum auf −18 bis 28 °C, als Kühlraum, warmes Haus oder Gewächshaus. Ein Raum mit überwiegend gläsernem Dach ist von selbst 5 °C wärmer, mit Klimagerät wächst dort auch im Winter alles. Pflanzerde (150 %, mit Dünger bis 200 %) mischst du aus bester Erde, Dünger, Holzkohle und Knochenmehl.

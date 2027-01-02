@@ -33,13 +33,13 @@ Angeboten.
 	Offered.
 # {0} a.CutPercent
 Anteil am Verkauf: {0} %
-	Cut of the sale: {0} %
+	Cut of the sale: {0}%
 # {0} waiting
 Auktionshaus ({0} abzuholen)
 	Auction house ({0} to collect)
 # {0} _auctions.Fee, {1} _auctions.CutPercent, {2} AuctionHouse.RunDays
 Auktionshaus: Gebühr {0}, Anteil {1} %, Laufzeit {2} Tage.
-	Auction house: fee {0}, cut {1} %, runs {2} days.
+	Auction house: fee {0}, cut {1}%, runs {2} days.
 Ausrüstungshändler
 	Survival goods trader
 Bauernhändler

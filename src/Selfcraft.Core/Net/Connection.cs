@@ -32,6 +32,7 @@ public sealed class Connection : IDisposable
         if (stranger)
         {
             _serverSide = true;
+            _client.SendBufferSize = 128 * 1024; // sonst lägt Windows Megabytes davon auf Vorrat, und auf schmaler Leitung wartet jede Antwort dahinter
             _client.SendTimeout = 60_000; // wer so lange nichts abnimmt, ist weg; sonst wüchse die Warteschlange ohne Ende
             Expect(MessageType.Hello, MessageType.StatusAsk); // anmelden oder nur nach der Auskunft fragen
         }
@@ -52,7 +53,7 @@ public sealed class Connection : IDisposable
         catch (AggregateException e) when (e.InnerException is not null)
         {
             client.Dispose();
-            throw new IOException($"Verbindung zu {host}:{port} fehlgeschlagen: {e.InnerException.Message}", e.InnerException);
+            throw new IOException($"Verbindung zu {host}:{port} fehlgeschlagen: {Why(e.InnerException)}", e.InnerException);
         }
         catch
         {
@@ -61,6 +62,17 @@ public sealed class Connection : IDisposable
         }
         return new Connection(client);
     }
+
+    /// <summary>Was schiefging, in Worten des Spiels: Die Meldung von Windows käme in der Sprache des Rechners, nicht in der des Spiels.</summary>
+    private static string Why(Exception e) => (e as SocketException ?? e.InnerException as SocketException)?.SocketErrorCode switch
+    {
+        SocketError.ConnectionRefused => "dort läuft kein Server",
+        SocketError.HostNotFound or SocketError.NoData or SocketError.TryAgain => "die Adresse gibt es nicht",
+        SocketError.TimedOut => "es kommt keine Antwort",
+        SocketError.HostUnreachable or SocketError.NetworkUnreachable or SocketError.NetworkDown => "kein Weg durchs Netz dorthin",
+        SocketError.ConnectionReset or SocketError.ConnectionAborted or SocketError.Shutdown => "die Gegenseite hat aufgelegt",
+        _ => e.Message,
+    };
 
     public string RemoteAddress { get; }
 
@@ -95,6 +107,41 @@ public sealed class Connection : IDisposable
 
     /// <summary>Anzahl wartender ausgehender Nachrichten (zum Drosseln großer Datenmengen).</summary>
     public int PendingSends => _outgoing.Count;
+
+    private long _written, _paceWritten, _paceAt;
+    private long _room = FirstRoom;
+
+    /// <summary>So viel darf anfangs und immer warten (Bytes).</summary>
+    private const int FirstRoom = 512 * 1024, LeastRoom = 48 * 1024;
+
+    /// <summary>Takt, in dem nachgesehen wird, wie viel die Leitung schafft (Sekunden).</summary>
+    private const double PaceEvery = 0.25;
+
+    private readonly Lock _pace = new(); // das Fernland fragt aus seinen eigenen Threads
+
+    /// <summary>
+    /// Wartet schon mehr, als die Leitung in einer knappen halben Sekunde wegträgt? Dann kein Land, keine Bilder mehr hinterher: Alles geht in einer Reihe hinaus,
+    /// und hinter Megabytes an Chunks käme auf einer schmalen Leitung jede Antwort erst nach vielen Sekunden an. Trägt sie gut, wächst der Platz mit
+    /// jeder Messung.
+    /// </summary>
+    public bool Clogged
+    {
+        get
+        {
+            using var _ = _pace.EnterScope();
+            long now = System.Diagnostics.Stopwatch.GetTimestamp(), written = Interlocked.Read(ref _written);
+            double since = System.Diagnostics.Stopwatch.GetElapsedTime(_paceAt, now).TotalSeconds;
+            if (_paceAt == 0) (_paceAt, _paceWritten) = (now, written);
+            else if (since >= PaceEvery)
+            {
+                long carried = (long)((written - _paceWritten) * (1.5 * PaceEvery / since));
+                // Was nicht gebraucht wurde, sagt nichts über die Leitung: kleiner wird der Platz nur, wenn wirklich etwas warten musste
+                if (SentBytes - written > _room / 2 || carried > _room) _room = System.Math.Clamp(carried, LeastRoom, 64L * 1024 * 1024);
+                (_paceAt, _paceWritten) = (now, written);
+            }
+            return SentBytes - written > _room;
+        }
+    }
 
     public void Send(IMessage msg)
     {
@@ -140,12 +187,15 @@ public sealed class Connection : IDisposable
         try
         {
             foreach (var frame in _outgoing.GetConsumingEnumerable())
+            {
                 _stream.Write(frame);
+                Interlocked.Add(ref _written, frame.Length);
+            }
             _stream.Flush();
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or SocketException)
         {
-            Fail("Senden fehlgeschlagen: " + e.Message);
+            Fail("Senden fehlgeschlagen: " + Why(e));
         }
         finally
         {

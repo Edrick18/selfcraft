@@ -99,16 +99,16 @@ public sealed partial class GameServer
         }
     }
 
-    /// <summary>Käme es geradeaus dorthin, auf Kniehöhe gemessen? Ein Zaun und ein geschlossenes Gatter halten auch den Biss ab.</summary>
-    private bool ClearBetween(Vec3d a, Vec3d b)
+    /// <summary>Käme es geradeaus dorthin, auf Kniehöhe gemessen? Ein Zaun und ein geschlossenes Gatter halten auch den Biss ab. <paramref name="hunter"/>: Es sucht erst Beute, und durch Draht sieht es sie.</summary>
+    private bool ClearBetween(Vec3d a, Vec3d b, ServerEntity? hunter = null)
     {
         var from = a + new Vec3d(0, 0.5, 0);
         var way = b + new Vec3d(0, 0.5, 0) - from;
         double far = way.Length;
         // Der Strahl geht zwischen den Latten eines Gatters hindurch, ein Maul oder eine Pranke nicht
         for (double d = 0; d < far; d += 0.25)
-            if ((from + way * (d / far)).ToBlockPos() is var at && Gates.HoldsAnimals(_world.GetBlock(at.X, at.Y, at.Z))) return false;
-        return far < 0.1 || VoxelRaycast.Cast(_world, from, way * (1 / far), far, Gates.Blocks) is null;
+            if ((from + way * (d / far)).ToBlockPos() is var at && _world.GetBlock(at.X, at.Y, at.Z) is var id && Gates.HoldsAnimals(id) && !(hunter is not null && Tempts(hunter, id))) return false;
+        return far < 0.1 || VoxelRaycast.Cast(_world, from, way * (1 / far), far, id => Gates.Blocks(id) && !(hunter is not null && Tempts(hunter, id))) is null;
     }
 
     // ---------------- Mutter und Junge ----------------
@@ -295,7 +295,7 @@ public sealed partial class GameServer
         {
             if (o.Removed || o.Harnessed || o.Brain is not { } ob || !Hunger.Takes(e.Kind, e.Breed, o.Kind, ob.Variant, o.Breed)) continue;
             double d = HorizontalDistance(o.Body.Position, pos);
-            if (d < near && System.Math.Abs(o.Body.Position.Y - pos.Y) < 6 && !IsGuarded(o) && ClearBetween(pos, o.Body.Position)) (near, best) = (d, o);
+            if (d < near && System.Math.Abs(o.Body.Position.Y - pos.Y) < 6 && !IsGuarded(o) && ClearBetween(pos, o.Body.Position, e)) (near, best) = (d, o);
         }
         return best;
     }

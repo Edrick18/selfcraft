@@ -25,15 +25,13 @@ public static class WaterWheels
         return s.Axis == 0 ? (0, up, across) : (-across, up, 0);
     }
 
-    /// <summary>Liegt dieser Punkt unter Wasser (nach der Höhe des Wassers in seinem Feld)?</summary>
+    /// <summary>Liegt dieser Punkt unter Wasser (nach der Höhe des Wassers in seinem Feld, am Meer samt Ebbe und Flut)?</summary>
     public static bool Wet(IBlockAccess world, double x, double y, double z, out double surface)
     {
         int bx = (int)System.Math.Floor(x), by = (int)System.Math.Floor(y), bz = (int)System.Math.Floor(z);
-        ushort id = world.GetBlock(bx, by, bz);
-        surface = by;
-        if (!BlockRegistry.IsLiquid(id)) return false;
-        surface = by + (BlockRegistry.IsLiquid(world.GetBlock(bx, by + 1, bz)) ? 1.0 : BlockRegistry.LiquidHeight(id));
-        return y <= surface;
+        double fill = Waters.Fill(world, bx, by, bz); // am Meer fällt die Fläche mit der Ebbe
+        surface = by + fill;
+        return fill > 0 && y <= surface;
     }
 
     /// <summary>

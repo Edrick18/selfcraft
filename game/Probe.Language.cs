@@ -23,6 +23,9 @@ public partial class Probe
 {
     private static void UseEnglish() => GameSettings.Set(GameOptions.Language, 1);
 
+    /// <summary>Ein Suchwort in der eingestellten Sprache: Gesucht wird in den Namen, die der Spieler sieht.</summary>
+    private static string InTongue(string german, string english) => GameSettings.Language == GameLanguage.English ? english : german;
+
     /// <summary>Überall die Vorgabe, nur die Sprache bleibt die dieses Laufs.</summary>
     private void Defaults()
     {
@@ -33,10 +36,13 @@ public partial class Probe
     /// <summary>So steht ein Text gerade auf dem Bildschirm; im Knoten selbst bleibt er deutsch.</summary>
     private static string Shown(Control c) => c switch
     {
-        Button b => b.Atr(b.Text),
-        Label l => l.Atr(l.Text),
-        _ => AllBelow(c).OfType<Label>().First(l => l.IsVisibleInTree() && l.Text.Length > 0) is var l ? l.Atr(l.Text) : "",
+        Button b => Seen(b, b.Text),
+        Label l => Seen(l, l.Text),
+        _ => AllBelow(c).OfType<Label>().First(l => l.IsVisibleInTree() && l.Text.Length > 0) is var l ? Seen(l, l.Text) : "",
     };
+
+    /// <summary>Was der Knoten zeigt: Steht schon eine Übersetzung in ihm (Tabellen des Lexikons), wird sie nicht noch einmal übersetzt.</summary>
+    private static string Seen(Node n, string text) => n.CanAutoTranslate() ? n.Atr(text) : text;
 
     private void NoteOpenTexts()
     {

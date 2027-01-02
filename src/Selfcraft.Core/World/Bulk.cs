@@ -116,6 +116,7 @@ public static class Bulk
         new("Leuchtpilz und Glühwürmchen", BlockIds.IsCaveGlow, null, Growth),
         new("Lava und rostige Spitzen", id => Content.Modes.ModeBlocks.IsLava(id) || id == Content.Explore.ExploreIds.Spikes, null, "man gerät hinein und verletzt sich"),
         new("Hundehütte und Körbchen", id => Content.Animals.PetIds.IsBed(id), id => Content.Animals.PetIds.IsKennel(id) ? One(Content.Animals.PetIds.Walls(id)) : One(new GateBox(1, 0, 1, 15, 2, 15))), // Paket Animals
+        new("Weidezaungerät", Content.Animals.PastureIds.IsDevice, id => One(BoxOf(id))),
         new("Futternapf und Mausefalle", id => Content.Animals.PetIds.IsBowl(id) || Content.Animals.PetIds.IsTrap(id), null, Loose),
         new("Dornenstreu", id => id == Content.MonsterLoot.Caltrops, null, "man gerät hinein, wird langsam und verletzt sich"),
         new("Lose Steine und Stöcke", id => BlockRegistry.Get(id).Render == RenderKind.Pebble, null, Loose),

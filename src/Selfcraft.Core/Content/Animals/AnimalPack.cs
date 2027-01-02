@@ -27,6 +27,7 @@ public sealed partial class AnimalPack : ContentPack
     public override IEnumerable<ItemDef> Items() =>
     [
         .. PetItems(), // Pets/AnimalPack.Pets.cs
+        .. PastureItems(), // Pasture/AnimalPack.Pasture.cs
         .. AntlerGrowth.All.Where(a => a.Item != ItemIds.Antler).Select(a => new ItemDef(a.Item, a.Key, a.Name, Modern.IconTile(ItemIds.Antler))),
         new ItemDef(AnimalIds.BoatSeat, "boat_seat", "Bootsbank", BoatTiles.Of(BoatTiles.Floor)),
         new ItemDef(AnimalIds.TiePost, "boat_tie_post", "Anbindepfosten", BoatTiles.Of(BoatTiles.Frame)),
@@ -36,6 +37,7 @@ public sealed partial class AnimalPack : ContentPack
     public override IEnumerable<Recipe> Recipes() =>
     [
         .. PetRecipes(),
+        .. PastureRecipes(),
         new(FirstRecipe, new ItemStack(AnimalIds.BoatSeat, 1), [.. Enumerable.Repeat(Core.Items.Recipes.AnyBoard, BoatFittings.SeatBoards)]) { Shape = "###/#_#" },
         new(FirstRecipe + 1, new ItemStack(AnimalIds.TiePost, 1), [ItemIds.Rope, Core.Items.Recipes.AnyLog, Core.Items.Recipes.AnyBoard]) { Shape = "#/#/#" },
     ];
@@ -45,9 +47,10 @@ public sealed partial class AnimalPack : ContentPack
         (4, [.. AntlerGrowth.Items.Where(i => i != ItemIds.Antler)]),
         (8, [AnimalIds.BoatSeat, AnimalIds.TiePost]), // die Bank wie in Vintage Story
         .. PetStacks,
+        .. PastureStacks,
     ];
 
-    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => AntlerGrowth.Is(id) ? Models.AntlerForm(id) : PetModels.Item(id, FirstTile) ?? Models.BoatFittingItem(id);
+    public override IReadOnlyList<ModelBox>? ItemForm(ushort id) => AntlerGrowth.Is(id) ? Models.AntlerForm(id) : PetModels.Item(id, FirstTile) ?? Models.PastureItem(id) ?? Models.BoatFittingItem(id);
 
     // ---------------- Lexikon ----------------
 
@@ -55,14 +58,14 @@ public sealed partial class AnimalPack : ContentPack
     {
         AnimalIds.BoatSeat => "Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: ein Platz mehr für Mitfahrer",
         AnimalIds.TiePost => "Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: Dahinter fährt ein Tier mit",
-        _ when PetSource(id) is { } text => text,
+        _ when (PetSource(id) ?? PastureSource(id)) is { } text => text,
         _ when AntlerGrowth.Is(id) => "Werfen Hirsche einmal im Jahr ab: Es liegt dann dort, wo sie waren. Auch beim Ausnehmen, wenn es ausgewachsen ist",
         _ => null,
     };
 
-    public override bool Explains(ushort id) => id is AnimalIds.BoatSeat or AnimalIds.TiePost || PetSource(id) is not null;
+    public override bool Explains(ushort id) => id is AnimalIds.BoatSeat or AnimalIds.TiePost || PetSource(id) is not null || PastureSource(id) is not null;
 
-    public override IEnumerable<LexiconPage> Pages() => [.. AnimalPages.All(), .. PetPages.All()];
+    public override IEnumerable<LexiconPage> Pages() => [.. AnimalPages.All(), .. PetPages.All(), .. PasturePages.All()];
 
     // ---------------- Nachrichten ----------------
 

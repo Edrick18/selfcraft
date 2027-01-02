@@ -77,6 +77,9 @@ public sealed partial class GameServer
         if (_groupMarksChanged || _tickCount % TicksPerSecond == 0) SendGroupMarks(); // jede Sekunde nachsehen: Wer kommt, geht oder hinausfliegt, ändert, was er sieht
     }
 
+    /// <summary>Auf die letzte Frage kam seit Sekunden keine Antwort: Die Leitung ist wohl abgerissen.</summary>
+    private static bool GoneSilent(PlayerSession s) => s.Conn.IsClosed || s.Together.AskedAt != 0 && Milliseconds(s.Together.AskedAt) > 3000;
+
     private static int Milliseconds(long since) => (int)System.Math.Min(99_999, System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds);
 
     private void HandleTogether(PlayerSession s, IMessage msg)

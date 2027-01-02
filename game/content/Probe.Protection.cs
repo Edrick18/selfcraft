@@ -70,8 +70,10 @@ namespace Selfcraft.Game
             // die neuen Dinge im Gepäck und in der Hand
             server.ClearInventoryForTest("Probe");
             ushort[] all = [.. ProtectionItems.Padlocks, .. ProtectionItems.ExtraNails];
-            for (int i = 0; i < all.Length; i++) server.SetSlotForTest("Probe", i, new ItemStack(all[i], 1));
-            await Until(() => s.Client.Inventory[all.Length - 1].Id == all[^1], 3, "alles im Gepäck");
+            server.WearBagForTest("Probe", 0, ItemIds.SyntheticPack);
+            int Place(int i) => i < Inventory.HotbarSize ? i : Inventory.FirstContent + i - Inventory.HotbarSize; // dazwischen liegen die Taschen selbst
+            for (int i = 0; i < all.Length; i++) server.SetSlotForTest("Probe", Place(i), new ItemStack(all[i], 1));
+            await Until(() => s.Client.Inventory[Place(all.Length - 1)].Id == all[^1], 3, "alles im Gepäck");
             s.SetInventoryOpen(true);
             await Seconds(0.8);
             Shot($"{first}_02_gepaeck");

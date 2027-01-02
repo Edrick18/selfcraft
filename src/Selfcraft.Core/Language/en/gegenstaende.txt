@@ -317,7 +317,7 @@ Aufs Brotbrett eine Brotscheibe, bis zu drei Beläge oder das Rührei aus der Sc
 	On the breadboard: a slice of bread, up to three toppings or the scrambled eggs from the bowl, a second slice; take it with an empty hand
 # {0} How
 Aus Bart- oder Spitzenflechte gezupft oder mit dem Messer vom Stein gekratzt.{0} Graugrün, gelb oder orange.
-	Plucked from beard or lace lichen, or scraped off stone with a knife.{0} Grey-green, yellow or orange.
+	Plucked from beard or lace lichen, or scraped off stone with a knife.{0} Gray-green, yellow or orange.
 # {0} ItemRegistry.Get((ushort)(id - 2)).Name
 Aus dem Dampfherd: {0}
 	From the steam stove: {0}
@@ -361,7 +361,7 @@ Aus getrockneten Bündeln von Huflattich oder Andorn zerrieben. Verdirbt nicht.
 Aus getrockneten Bündeln von Ringelblume, Arnika, Zistrose, Schafgarbe oder Lavendel zerrieben. Verdirbt nicht.
 	Crumbled from dried bundles of marigold, arnica, rockrose, yarrow or lavender. Does not spoil.
 Aus Glasgemenge (Sand und Holzasche): im Tiegel in der Esse schmelzen und in die Gussform (Scheibe) gießen, später im Elektroofen. Für Fenster, Dächer und Geräte
-	From glass batch (sand and wood ash): melt it in a crucible in the forge and pour it into the pane mold, later in the electric furnace. For windows, roofs and devices
+	From glass mix (sand and wood ash): melt it in a crucible in the forge and pour it into the pane mold, later in the electric furnace. For windows, roofs and devices
 Aus klarem Quarz an der Drehbank rund geschliffen, für Visiere
 	Clear quartz, ground round on the lathe, for sights
 Aus Milch im Butterfass gestampft.
@@ -760,7 +760,7 @@ Brett (beliebig)
 	Plank (any)
 # {0} Chickens.TroughRange:0
 Bretter als Trog (3 × 2); Futter mit Rechtsklick hinein, Tiere bis {0} Blöcke weit fressen daraus: Hühner Körner, Wildschweine Getreide, Obst und Gemüse, Wildschafe, Ziegen und Rinder Getreide, Gemüse und Trockengras (keine Pastinaken, kein Reis). Fleisch nimmt der Trog nicht auf
-	Boards as a trough (3 × 2); put feed in with right click, animals up to {0} blocks away eat from it: chickens grain, wild boar grain, fruit and vegetables, wild sheep, goats and cattle grain, vegetables and dry grass (no parsnips, no rice). The trough does not take meat
+	Boards as a trough (3 × 2); put feed in with right-click, animals up to {0} blocks away eat from it: chickens grain, wild boar grain, fruit and vegetables, wild sheep, goats and cattle grain, vegetables and dry grass (no parsnips, no rice). The trough does not take meat
 Bretter mit Trockengras in der Mitte (3 × 2); Hennen legen bis zu 3 Eier hinein, im Nest verderben sie nicht. Rechtsklick nimmt sie heraus
 	Planks with dry grass in the middle (3 × 2); hens lay up to 3 eggs in it, and in the nest the eggs do not spoil. Right-click takes them out
 Bretterblock (beliebig)
@@ -814,7 +814,7 @@ brustpanzer
 Brustplatte
 	Breastplate
 Buntes Seegras wächst nur zwischen den Korallen warmer Riffe.
-	Colorful eelgrass grows only among the corals of warm reefs.
+	Colorful seagrass grows only among the corals of warm reefs.
 Buschig verzweigt, in ruhigem Süßwasser. Wächst auch im eigenen Teich.
 	Bushy and branched, in calm fresh water. Also grows in your own pond.
 Buschiger als das ährige, ebenfalls in Seen und Teichen bis acht Blöcke tief.
@@ -1392,6 +1392,8 @@ Elektrische Bohrmaschine für Stein und Erz: nimmt bis zu {0} gleiche Blöcke da
 # {0} ElectricItems.SawTrees
 Elektrische Säge für Bäume und Holz: fällt bis zu {0} Nachbarbäume gleich mit (mit Schleichen nicht). Schneller als jedes Werkzeug von Hand. Zerbricht nie; ist die Ladung leer, taugt sie so viel wie die bloße Hand, bis die Ladestation sie füllt
 	Electric saw for trees and wood: also fells up to {0} neighboring trees (not while sneaking). Faster than any hand tool. Never breaks; when the charge runs out, it is no better than your bare hand until the charging station fills it
+Elektrozaun Stromzaun Litze
+	Electrified fence strand
 Enden ansetzen
 	Attach the tips
 Entsteht am abgestellten Steintopf
@@ -1408,7 +1410,7 @@ Entsteht im Regal: Pilzbrut in den keimfreien Zuchtsack
 Entsteht {0}; mit dem leeren Tonbecher in der Hand rechtsklicken schöpft einen Becher
 	Made {0}; right-click with the empty clay cup in your hand to ladle out a cup
 Entsteht, wenn Brot im heißen Ofen liegen bleibt, oder gleich an der Feuerstelle aus Teig oder Brot
-	Forms when bread is left in the hot oven, or straight away at the firepit from dough or bread
+	Forms when bread is left in the hot oven, or straight away at the campfire from dough or bread
 Entsteht, wenn ein Volk in einen leeren Bienenkorb zieht; abgebaut nimmt man ihn mit dem Volk mit
 	Appears when a colony moves into an empty skep; break it to take it along with the colony
 Entweder Fett oder Wachs.
@@ -1845,7 +1847,7 @@ Gebratenes Fischfilet
 Gebratenes Fleisch
 	Roasted meat
 Gebratenes Fleisch, Geflügel oder Fisch mit ausgelassenem Fett und Beeren zu einem Riegel gestampft. Am Trockengestell hält er wochenlang.
-	Cooked meat, poultry or fish pounded into a bar with rendered fat and berries. Dried on the drying rack it keeps for weeks.
+	Roasted meat, poultry or fish pounded into a bar with rendered fat and berries. Dried on the drying rack it keeps for weeks.
 Gebratenes Geflügel
 	Roasted poultry
 Gebratenes Muschelfleisch
@@ -2026,7 +2028,7 @@ Gleis mit Haltetafel: Hier halten Züge zum Laden und Entladen.
 	Track with a stop sign: trains halt here to load and unload.
 # {0} Forging.VoxelsPerIngot
 Glühendes Metall mit Rechtsklick auflegen, Vorlage wählen und mit dem Hammer Würfel für Würfel formen: Der schwere Schlag treibt das Metall auseinander, Stauchen schiebt, Trennen schlägt ab. Ein Barren sind {0} Würfel.
-	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: the heavy hit drives the metal apart, upsetting pushes it, splitting knocks it off. One ingot is {0} cubes.
+	Right-click to put glowing metal on it, choose a pattern and shape it cube by cube with the hammer: the heavy hit drives the metal apart, upsetting pushes it, cutting off removes it. One ingot is {0} cubes.
 Glühlampen
 	Light bulbs
 glüht dunkelrot
@@ -2445,7 +2447,7 @@ Im Elektroofen: {0} Stahlbarren und ein Ferrochrom geben {1} Edelstahlbarren. F�
 im Kochtopf auf Feuerstelle oder Herd: in die vier Felder unter dem Topf je Becher {0} Heilkräuter ({1}) und einen Eimer mit Wasser (1 l je Becher), ab {2} °C zieht der Tee in {3} Sekunden plus {4} je Becher
 	in the cooking pot on the campfire or stove: put {0} healing herbs ({1}) per cup and a bucket of water (1 l per cup) in the four slots below the pot; from {2} °C the tea steeps in {3} seconds plus {4} per cup
 Im Kochtopf je Becher zwei Kräuter und ein Liter Wasser aus dem Eimer, dann mit dem leeren Tonbecher schöpfen.
-	In the cooking pot, two herbs and one litre of water from the bucket per cup, then ladle with the empty clay cup.
+	In the cooking pot, two herbs and one liter of water from the bucket per cup, then ladle with the empty clay cup.
 # {0} Cooking.TeaHerbsPerCup
 Im Kochtopf mit Wasser aus dem Eimer ziehen sie Heilkräutertee (je Becher {0} Kräuter und 1 l Wasser); im Raster geben vier Schafgarben (oder drei und ein Lavendel) mit zwei Schilfhalmen zwei Umschläge (Kräuterumschlag)
 	Steeped in the cooking pot with water from the bucket, they make healing herb tea ({0} herbs and 1 l of water per cup); in the crafting grid, four yarrow (or three and one lavender) with two reed stalks give two poultices (herbal poultice)
@@ -2703,7 +2705,7 @@ Kippkasten auf Schienen mit {0} Fächern. Rechtsklick auf ein Gleis setzt sie da
 Kippverschluss
 	Break action
 Klappe aus Holzlamellen in der Wand: Rechtsklick öffnet und schließt sie. Offen lässt sie Wärme und Kälte schnell durch, auch in den Raum dahinter; geschlossen ist sie wie eine Wand
-	A wooden louvre in the wall: right-click to open and close it. Open, it lets heat and cold through quickly, also into the room behind; closed, it is like a wall
+	A wooden louver in the wall: right-click to open and close it. Open, it lets heat and cold through quickly, also into the room behind; closed, it is like a wall
 Klappschaft
 	Folding stock
 Klappvisier
@@ -2767,9 +2769,9 @@ Kochtopf
 Kochtopf in die Feuerstelle (oder auf den Herd), darunter in den Feldern {0} Heilkräuter ({1}) und ein Eimer mit Wasser je Becher (ein Liter je Becher, höchstens {2}); der Wassereimer bleibt mit dem Rest zurück. Ab {3} °C zieht der Tee in {4} Sekunden plus {5} je Becher.
 	Put the cooking pot in the campfire (or on the stove), and in the slots below it {0} healing herbs ({1}) and a bucket of water per cup (one liter per cup, at most {2}); the water bucket stays behind with what is left. From {3} °C the tea steeps in {4} seconds plus {5} per cup.
 Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Eintopf: 2 Fleisch oder 2 Gemüse; Brei: 2 Getreide; Rührei: 2 Eier; dazu weitere Zutaten. Honig aus dem Eimer kommt auf Brei und Fleischeintopf. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
-	Put the cooking pot into the fireplace, the ingredients into the four slots below (the same number in each slot = servings). Stew: 2 meat or 2 vegetables; porridge: 2 grain; scrambled eggs: 2 eggs; plus further ingredients. Honey from the bucket goes on top of porridge and meat stew. Every ingredient brings its own food group.
+	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Stew: 2 meat or 2 vegetables; porridge: 2 grain; scrambled eggs: 2 eggs; plus further ingredients. Honey from the bucket goes on top of porridge and meat stew. Every ingredient brings its own food group.
 Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Marmelade: ein Eimer Honig (0,4 Liter je Portion) und zwei oder drei Felder Obst. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
-	Put the cooking pot into the fireplace, the ingredients into the four slots below (the same number in each slot = servings). Jam: a bucket of honey (0.4 liters per serving) and two or three slots of fruit. Every ingredient brings its own food group.
+	Put the cooking pot into the campfire, the ingredients into the four slots below (the same number in each slot = servings). Jam: a bucket of honey (0.4 liters per serving) and two or three slots of fruit. Every ingredient brings its own food group.
 Kochtopf in die Feuerstelle, Zutaten in die vier Felder darunter (gleich viele je Feld = Portionen). Suppe: ein Eimer mit einem Liter Wasser je Portion und mindestens ein Feld Gemüse, dazu mehr Gemüse und höchstens ein Feld Fleisch, Fisch oder Ei. Meerwasser ist zu salzig. Jede Zutat bringt ihre eigene Nährstoffgruppe mit.
 	Put the cooking pot in the campfire and ingredients in the four slots below it (the same number in each slot = servings). Soup: a bucket with one liter of water per serving and at least one slot of vegetables, plus more vegetables and at most one slot of meat, fish or egg. Seawater is too salty. Each ingredient brings its own nutrient group.
 # {0} Cooking.PotMinTemperature:0
@@ -3378,7 +3380,7 @@ Met (Liter)
 Metallplättchen aus {0}
 	{0} platelets
 Meteoreisen
-	Meteoric Iron
+	Meteoric iron
 meteoriciron
 	=
 Milch
@@ -3586,7 +3588,7 @@ Nicht abbaubar
 nicht verbunden
 	not connected
 Nickelerz
-	Nickel Ore
+	Nickel ore
 Niedriger, rauer Rasen in klaren, auch tieferen Seen.
 	Low, rough turf in clear lakes, deeper ones too.
 Niedriges, dichtes Kraut am Grund flacher Seen und Teiche.
@@ -3817,7 +3819,7 @@ Programm „{0}“, {1}: {2} s je Stück bei voller Leistung{3}.
 propellant
 	=
 Prospektierhacke
-	Prospecting Pick
+	Prospecting pick
 Präzisionsgewehr
 	Precision rifle
 Präzisionslauf
@@ -3988,7 +3990,7 @@ Revolverpatronen
 Rhodochrosit
 	Rhodochrosite
 Rings um heiße Quellen: innen, wo es am heißesten ist, gelb, nach außen orange, rostbraun und grün. Mit der Schaufel.
-	Around hot springs: yellow on the inside where it is hottest, then orange, rust brown and green further out. Use a shovel.
+	Around hot springs: yellow on the inside where it is hottest, then orange, rust brown and green farther out. Use a shovel.
 Roggenbrot
 	Rye bread
 Roggengarbe
@@ -4196,7 +4198,7 @@ Schilf und Rohrkolben am Ufer abschneiden
 Schilfhalm
 	Reed stalk
 Schimmel
-	Mould
+	Mold
 Schlacke aus dem Hochofen, in der Mühle gemahlen; auf den Acker gestreut füllt es Phosphor auf
 	Slag from the blast furnace, ground in the mill; spread on farmland, it replenishes phosphorus
 Schleppnetz
@@ -4475,9 +4477,9 @@ Sieb
 sieden
 	boil
 Silberbleiglanz
-	Silver Galena
+	Silver galena
 Silberquarz
-	Silver Quartz
+	Silver quartz
 Silizium
 	Silicon
 # {0} WafersPerSilicon
@@ -5051,7 +5053,7 @@ Unterhebelbüchse
 Unterschenkel
 	Lower legs
 Uraltes Brett
-	Very aged board
+	Ancient board
 Ventil einbauen
 	Install the valve
 Verbandskasten
@@ -5233,7 +5235,7 @@ Weiße, steile Gänge tief im Gestein. Gibt Quarz; in jedem stecken ein paar Nes
 	White, steep veins deep in the rock. Give quartz; each one holds a few pockets of gold ore
 # {0} PowerNet.DirName(PowerNet.SpurDir(id)) + LinkNote(world, pos…
 Welle nach {0}
-	Shaft towards {0}
+	Shaft toward {0}
 # {0} PowerNet.DirName(Metalwork.ShaftDir(id)), {1} PowerNet.DirName(Metalwork.ShaftDir(id) + 1) + LinkNote(worl…
 Welle {0}–{1}
 	Shaft {0}–{1}
@@ -5450,7 +5452,7 @@ Zeigt nach {0}
 	Faces {0}
 # {0} CoffinFurnace.WallCount, {1} Smithing.CementMinTemperature:0, {2} Smithing.CementHours:0
 Zementationsofen: zwei Steinsärge nebeneinander auf sechs Feuerziegelrosten, darauf zwei Deckel, in einer Kammer aus {0} Feuerziegelmauern mit Eisentür und Schornstein (den Plan zeigt die Seite „Rennofen, Zementationsofen und Koksofen“). Eisenbarren in Holzkohle oder Koks einpacken (5 je 2 Barren), zwei Blöcke unter jeder Sarghälfte einen Kohlehaufen anzünden und die Tür schließen; ab {1} °C werden die Barren in {2} Spielstunden zu Blasenstahl. Ein voller Haufen reicht rund einen Tag, dann nachlegen und wieder anzünden. Den Blasenstahl am Amboss zu Stahl ausschmieden.
-	Cementation furnace: two stone coffins side by side on six fire brick gratings, with two lids on top, inside a chamber of {0} firebrick walls with an iron door and a chimney (the page “Bloomery, cementation furnace and coke oven” shows the plan). Pack iron ingots in charcoal or coke (5 per 2 ingots), light a coal pile two blocks under each coffin half and close the door; from {1} °C the ingots turn into blister steel in {2} game hours. A full pile lasts about a day, then refill and light it again. Forge the blister steel into steel on the anvil.
+	Cementation furnace: two stone coffins side by side on six firebrick gratings, with two lids on top, inside a chamber of {0} firebrick walls with an iron door and a chimney (the page “Bloomery, cementation furnace and coke oven” shows the plan). Pack iron ingots in charcoal or coke (5 per 2 ingots), light a coal pile two blocks under each coffin half and close the door; from {1} °C the ingots turn into blister steel in {2} game hours. A full pile lasts about a day, then refill and light it again. Forge the blister steel into steel on the anvil.
 zementieren
 	cement
 Zerbrochen
@@ -5566,7 +5568,7 @@ Zusammen mit Kupfer im Tiegel schmelzen ergibt Bronze ({0} bis {1} % Zinn)
 	Melted together with copper in the crucible, it makes bronze ({0} to {1}% tin)
 # {0} Boats.Get(BoatKind.Rubber).Seats.Length
 Zusammengepackt passt es in ein Feld. Im Wasser ist es gleich fertig und trägt {0} Leute, die Riemen sind dran. Ein Linksklick packt es wieder ein.
-	Packed up it fits into one slot. In the water it is ready at once and carries {0} people; the oars are attached. A left click packs it up again.
+	Packed up it fits into one slot. In the water it is ready at once and carries {0} people; the oars are attached. A left-click packs it up again.
 # {0} inPot.Satiety:0, {1} ItemRegistry.FoodGroupNames[(int)inPot.Group]
 Zutat im Kochtopf: je Portion +{0} Sättigung ({1})
 	Ingredient for the cooking pot: +{0} satiety per serving ({1})
@@ -5618,7 +5620,7 @@ Zwei Töpfe nebeneinander mit je bis zu {0} Portionen
 	Two pots side by side with up to {0} servings each
 # {0} Shelves.CupboardSlots
 Zwei Türen und {0} Fächer. Die Türen stehen offen, solange jemand hineinschaut. Zwei übereinander werden ein hoher Schrank
-	Two doors and {0} slots. The doors stay open while someone is looking inside. Two on top of each other become a tall cupboard
+	Two doors and {0} slots. The doors stay open while someone is looking inside. Two on top of each other become a tall cabinet
 Zweibein
 	Bipod
 Zweihandaxt: zweihändig, ohne Schild; der härteste Schlag, aber langsam
@@ -6021,7 +6023,7 @@ Zündhütchen
 	{0}, at {1} to {2} °C. {3}It is caught with the fishing rod; if a fish is stranded on dry land, you can pick it up. With the knife it gives fillets and bones.
 # {0} shown, {1} risk * 100:0
 {0}, Bruchgefahr {1} %
-	{0}, shatter risk {1} %
+	{0}, shatter risk {1}%
 # {0} string.Join(", ", effect.Select(e => $"{Names[(int)e.Nutrien…, {1} PotashNaturalBonus:0
 {0}, einmal je Acker natürliches Kalium +{1}
 	{0}, natural potassium +{1} once per field

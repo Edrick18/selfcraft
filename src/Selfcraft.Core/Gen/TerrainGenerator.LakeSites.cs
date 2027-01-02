@@ -163,7 +163,7 @@ public sealed partial class TerrainGenerator
             // das Billige zuerst: Meer, Fluss, trockenes Land, ein großer See daneben
             int mx = (int)lake.X, mz = (int)lake.Z;
             if (big is not null && Within(big, mx, mz, lake.Reach)) continue;
-            if (RiverValue(mx, mz) < RiverClear || DryHeight(mx, mz) < Sea + LakeLowest || SinkholeNear(mx, mz, (int)lake.Reach + 4)) continue;
+            if (RiverValue(mx, mz) < RiverClear || DryHeight(mx, mz) < Sea + LakeLowest || SinkholeNear(mx, mz, (int)lake.Reach + 4) || PoolNear(mx, mz, (int)lake.Reach + 4)) continue;
             double wet = SmoothStep(-0.55, 0.1, BaseMoisture(mx, mz));
             if (chance >= (pond ? PondChance : LakeChance) * (DryLakes + (1 - DryLakes) * wet)) continue;
             if (Settle(lake) is { } cost && cost + t * LakeHaste < bestCost) (best, bestCost) = (lake, cost + t * LakeHaste);

@@ -177,3 +177,5 @@ cars
 stoffe
 noair
 ohneluft
+cupboard
+Spalte

@@ -125,7 +125,7 @@ Löschen: Rechtsklick mit einem Eimer Wasser löscht alle Flammen ringsum, der E
 Wer in den Flammen steht, verliert Leben. Schlafende weckt ein Brand in der Nähe.
 	Anyone standing in the flames loses health. A fire nearby wakes those who are asleep.
 neun Feuerziegelroste in der Mitte, darunter je ein Haufen Brennstoff
-	nine fire brick gratings in the middle, a pile of fuel under each
+	nine firebrick gratings in the middle, a pile of fuel under each
 vorn die Ofentür, hinten und an den Seiten je eine Ofenklappe
 	the kiln door at the front, a hatch at the back and at each side
 obere Türhälfte; innen frei oder Roste als Regal
@@ -146,17 +146,15 @@ blauer Ton
 	blue clay
 Ein großer Brennofen für viel Tonzeug auf einmal. Wie viele Klappen beim Fertigwerden offen stehen, gibt Ziegeln und Töpferware ihren Farbton.
 	A large kiln for a lot of clayware at once. The number of hatches open when it finishes gives bricks and pottery their color.
-So baust du ihn
-	How to build it
 Innen ist er drei mal drei Felder groß, die Ecken bleiben leer. Die Ofentür setzt du von außen mit Blick in den Ofen.
 	Inside it is three by three blocks, the corners stay empty. Place the kiln door from outside, looking into the kiln.
 # {0} BeehiveKiln.WallCount
 Er braucht {0} Feuerziegelmauern oder Schamottemauern, neun Feuerziegelroste, drei Koksofentüren als Ofenklappen und die Ofentür.
-	It needs {0} fire brick walls or refractory walls, nine fire brick gratings, three coke oven doors as hatches and the kiln door.
+	It needs {0} firebrick walls or refractory walls, nine firebrick gratings, three coke oven doors as hatches and the kiln door.
 So brennst du
 	How to fire it
 Stell die rohe Ware mit Umschalt + Rechtsklick auf die Bodenroste. Mit Rosten in der dritten Lage gibt es eine zweite Etage.
-	Set the raw ware on the floor gratings with Shift + right click. Gratings in the third layer give a second level.
+	Set the raw ware on the floor gratings with Shift + right-click. Gratings in the third layer give a second level.
 # {0} BeehiveKiln.FuelPerSpot
 Unter jeden Bodenrost gehören {0} Stück Feuerholz, Torf oder Kohle, als Haufen oder Holzstapel. So viele verbrennen je Rost.
 	Each floor grating needs {0} pieces of firewood, peat or coal under it, as a heap or a woodpile. That many burn per grating.
@@ -166,13 +164,13 @@ Anzünden: Feuerbohrer oder Fackel an einen Bodenrost oder einen Haufen, rechte 
 Er brennt so lange wie die Brenngrube mit demselben Brennstoff. Steht die Tür offen, ruht der Brand.
 	It burns as long as the pit kiln with the same fuel. While the door is open, the firing pauses.
 Rechtsklick auf eine Ofenklappe öffnet oder schließt sie. Umschalt + Rechtsklick auf die Ofentür sagt, wie es steht.
-	Right click on a hatch opens or closes it. Shift + right click on the kiln door tells you how it is doing.
+	Right-click on a hatch opens or closes it. Shift + right-click on the kiln door tells you how it is doing.
 Rohe Dachziegel färben sich wie die Ziegel; nur Klinker gibt es bei ihnen nicht, aus blauem Ton wird bei drei Klappen schwarz.
 	Raw roof tiles take color like the bricks do; only clinker does not exist for them, and blue clay turns black with three hatches open.
 Farbige Töpferware
 	Colored pottery
 Schüsseln, Töpfe, Krüge, Vorratsgefäße, Blumentöpfe, Öllampen, Gießkannen, Tiegel und Gussformen nehmen im Bienenkorbofen eine von acht Farben an:
-	Bowls, pots, jugs, storage vessels, flower pots, oil lamps, watering cans, crucibles and casting molds take on one of eight colors in the beehive kiln:
+	Bowls, pots, jugs, storage jars, flower pots, oil lamps, watering cans, crucibles and casting molds take on one of eight colors in the beehive kiln:
 aus blauem Ton
 	from blue clay
 aus rotem Ton
@@ -237,7 +235,7 @@ Fleisch, Fisch oder Ei; Gemüse beliebig
 ein drittes Feld Obst
 	a third slot of fruit
 Zwei Felder dürfen dasselbe enthalten. Passt mehreres, gilt die obere Zeile. Suppe streckt wenig Gemüse mit Wasser, macht aber weniger satt als ein Eintopf aus vier Feldern. Meerwasser ist zu salzig. Milch kommt nicht in den Topf, aus ihr wird Käse. Sojabohnen und Erdnüsse zählen beim Kochen als Gemüse, für die Ernährung als Eiweiß. Pilze sind Gemüse; ein giftiger bleibt auch gekocht giftig.
-	Two slots may hold the same thing. If several dishes fit, the upper line counts. Soup stretches a few vegetables with water, but fills less than a stew of four slots. Sea water is too salty. Milk does not go into the pot; it becomes cheese. Soybeans and peanuts count as vegetables in cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous when cooked.
+	Two slots may hold the same thing. If several dishes fit, the upper line counts. Soup stretches a few vegetables with water, but fills less than a stew of four slots. Seawater is too salty. Milk does not go into the pot; it becomes cheese. Soybeans and peanuts count as vegetables in cooking and as protein for nutrition. Mushrooms are vegetables; a poisonous one stays poisonous when cooked.
 Mit einer leeren Schüssel rechts auf den Herd oder die Feuerstelle mit der Mahlzeit klicken: eine Portion in die Schüssel. Am leeren Topf bleibt der Kochtopf zurück.
 	Right-click with an empty bowl on the stove or campfire holding the meal: one serving goes into the bowl. When it is empty, the cooking pot is left behind.
 Zum Essen die volle Schüssel in die Hand und die rechte Taste halten. Du isst nur, bis du satt bist. Der Rest bleibt in der Schüssel, wie viel, steht beim Namen. Ist sie leer, hast du die Schüssel wieder.
@@ -382,9 +380,9 @@ Jedes Scheit gibt {0} Spielstunden Nachhitze, höchstens {1}.
 Schau den Ofen an: Dann stehen Hitze, Restzeit, Backstand und Holz da.
 	Look at the oven to see its heat, the time left, how far the baking is and how much wood is in it.
 Körner, Leinsamen, Sonnenblumenkerne oder geschälten Maniok in der Mühle zu Mehl mahlen: an der Handmühle oben auf dem Läuferstein die rechte Taste halten. Jedes Getreide gibt sein eigenes Mehl.
-	Grind grain, flaxseed, sunflower seeds or peeled cassava into flour in the mill: at the quern, hold the right mouse button on top of the runner stone. Every grain gives its own flour.
+	Grind grain, flaxseed, sunflower kernels or peeled cassava into flour in the mill: at the hand mill, hold the right mouse button on top of the runner stone. Every grain gives its own flour.
 Mehl und einen Eimer Wasser ins Raster: Je Mehl und Liter Wasser gibt es 1 Teig desselben Getreides, der Rest bleibt im Eimer. Meerwasser ist zu salzig.
-	Put flour and a bucket of water into the grid: each flour and litre of water gives 1 dough of the same grain, the rest stays in the bucket. Sea water is too salty.
+	Put flour and a bucket of water into the grid: each flour and liter of water gives 1 dough of the same grain, the rest stays in the bucket. Seawater is too salty.
 # {0} Baking.BakeSeconds:0, {1} Baking.BakeSeconds * Baking.BreadStage:0
 Im Ofen wird der Teig erst halbgebacken, nach {0} Sekunden fertiges Brot, und bleibt es liegen, verkohlt es nach {1} weiteren Sekunden. Sieh also rechtzeitig nach.
 	In the oven the dough is first part-baked, after {0} seconds it is finished bread, and left there it chars after another {1} seconds. So check in time.
@@ -395,7 +393,7 @@ Fertiges Dinkelbrot sättigt {0}, Reisbrot {1}, Leinbrot {2}; halbgebacken und v
 Ein fertiges Brot auf den Boden oder einen Tisch legen und mit dem Messer schneiden: {0} bis {1} Scheiben zu je {2}.
 	Lay a finished bread on the ground or on a table and cut it with a knife: {0} to {1} slices of {2} each.
 Ohne Ofen: Teig im Feld „Garen“ der Feuerstelle wird gleich verkohltes Brot.
-	Without an oven: dough in the firepit's “Cook” slot turns straight into charred bread.
+	Without an oven: dough in the campfire's “Cook” slot turns straight into charred bread.
 Brotbrett: Sandwich
 	Breadboard: sandwich
 Rechtsklick mit einem Ding legt es auf das Brett, mit leerer Hand nimmst du alles herunter.
@@ -541,7 +539,7 @@ Ein voller Eimer Süßwasser wird dabei zu einer Quelle. Sie fließt bis zu {0} 
 Mit dem leeren Eimer nimmst du die Quelle wieder mit. Flüsse bleiben, wie sie sind, und Seen und Meer füllen sich nach.
 	The empty bucket takes the source back. Rivers stay as they are, and lakes and the sea refill.
 Ein angebrochener Eimer und Meerwasser versickern nur. Mit Strg schöpfst du einen Liter, die Quelle bleibt.
-	A part-filled bucket and sea water just soak away. With Ctrl you scoop one liter and the source stays.
+	A part-filled bucket and seawater just soak away. With Ctrl you scoop one liter and the source stays.
 # {0} Barrels.Liters
 Ein Fass fasst {0} Liter einer Flüssigkeit. Eimer rechts darauf: hineingießen, leerer Eimer: herausschöpfen.
 	A barrel holds {0} liters of one liquid. Right-click it with a full bucket to pour in, with an empty bucket to scoop out.

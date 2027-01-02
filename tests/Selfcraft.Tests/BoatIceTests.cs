@@ -362,7 +362,8 @@ public static class BoatIceTests
         {
             start = g.Start;
             Assert.True(BlockIds.IsIce(g.At(start)) && BlockIds.IsIce(g.At(start.Offset(0, 0, -60))), "der See ist zu");
-            // Schnee auf einem Stück, weiter vorn hat jemand etwas aufs Eis gebaut
+            // Schnee auf einem Stück, weiter vorn hat jemand etwas aufs Eis gebaut; erst wenn es dort steht, sonst baute man über offenem Wasser
+            g.Until(() => Enumerable.Range(-6, 13).All(x => BlockIds.IsIce(g.At(start.Offset(x, 0, -64)))), "auch weiter vorn ist er zu");
             g.Server.SetBlocks([.. from x in Enumerable.Range(-4, 9) from z in Enumerable.Range(-22, 8) select (start.Offset(x, 1, z), BlockIds.SnowLayer)]);
             g.Server.SetBlocks([.. from x in Enumerable.Range(-6, 13) select (start.Offset(x, 1, -64), x % 2 == 0 ? BlockIds.Torch : BlockIds.Planks)]);
 
@@ -379,7 +380,7 @@ public static class BoatIceTests
             var at = g.Boat(steamer).Position;
             Assert.True(at.Z - 3.5 > start.Z - 63.1 && at.Z - 3.5 < start.Z - 61, $"der Bug liegt vor den Fackeln ({at.Z - start.Z:0.0})");
             Assert.True(Enumerable.Range(-6, 13).All(x => g.At(start.Offset(x, 1, -64)) == (x % 2 == 0 ? BlockIds.Torch : BlockIds.Planks) && BlockIds.IsIce(g.At(start.Offset(x, 0, -64)))),
-                "was darauf steht, steht noch");
+                "was darauf steht, steht noch: " + string.Join(", ", Enumerable.Range(-6, 13).Select(x => $"{g.At(start.Offset(x, 1, -64))}/{g.At(start.Offset(x, 0, -64))}")));
             // ganz ohne Rücksetzer geht es am Hindernis nicht immer, aber es bleiben Ausnahmen
             Assert.True(g.Pushes <= 1, $"auch am Anstoß nicht ({g.Pushes})");
             g.Wish = default;

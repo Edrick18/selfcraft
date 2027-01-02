@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 using Selfcraft.Game.Pad;
 
@@ -33,6 +34,41 @@ namespace Selfcraft.Game.Ui
         {
             if (!IsOpen || Covered) return false;
             Turn(by);
+            return true;
+        }
+    }
+
+    public partial class BuildWindow : IPadPages
+    {
+        public bool PadPage(int by)
+        {
+            if (!IsOpen) return false;
+            if (Picking) return true; // erst wählen oder mit B zurück
+            ShowTab(((_tab + by) % Tabs.Length + Tabs.Length) % Tabs.Length);
+            _tabRow.GetChild<Button>(_tab).GrabFocus();
+            return true;
+        }
+    }
+
+    public partial class WallPicker : IPadPages
+    {
+        public bool PadPage(int by)
+        {
+            if (!IsOpen) return false;
+            var tabs = _choices.Select(c => c.Tab).Distinct().ToList();
+            if (tabs.Count > 1) ShowTab(tabs[((tabs.IndexOf(_tab) + by) % tabs.Count + tabs.Count) % tabs.Count]);
+            return true;
+        }
+    }
+
+    public partial class BenchPicker : IPadPages
+    {
+        public bool PadPage(int by)
+        {
+            if (!IsOpen) return false;
+            var groups = _tabs.GetChildren().OfType<Button>().ToList();
+            int at = groups.FindIndex(b => b.ButtonPressed);
+            if (groups.Count > 1) groups[((at + by) % groups.Count + groups.Count) % groups.Count].EmitSignal(BaseButton.SignalName.Pressed);
             return true;
         }
     }

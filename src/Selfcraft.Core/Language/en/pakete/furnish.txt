@@ -11,7 +11,7 @@ Beim Abbauen fällt alles heraus.
 Beim Anschauen steht, wie viele Steine liegen und ob schon jemand gewonnen hat.
 	Looking at it shows how many stones are down and whether someone has already won.
 Beschriftete Truhe
-	Labelled chest
+	Labeled chest
 Bilder und Teppiche hängen an der Wand und sind bis zu vier Blöcke breit. Hinter jedem Block muss eine Wand stehen, und alle Blöcke müssen frei sein. Gesetzt wird mit einem Klick auf die Wand: Der Teppich sucht sich darum herum Platz.
 	Pictures and tapestries hang on the wall and are up to four blocks wide. There has to be a wall behind every block, and all blocks must be free. Place them with a click on the wall: the tapestry finds its room around that spot.
 Birken mit gelbem Laub
@@ -23,7 +23,7 @@ bismuth
 Bolzen, Federn und Bleche aus Schrotthaufen in Ruinen. Der Rohstoffhändler und der Schatzsucher kaufen sie.
 	Bolts, springs and sheets from scrap heaps in ruins. The commodities trader and the treasure hunter buy them.
 Boote vor bunten Häusern
-	boats in front of colourful houses
+	boats in front of colorful houses
 Das braucht eine Wand.
 	That needs a wall.
 Das Brett ist leer
@@ -121,33 +121,33 @@ Gemälde und Wandteppiche
 Gemälde verkaufen der Luxushändler und der Schatzsucher, manche liegen in alten Truhen. Wandteppiche webst du aus Leinen und zwei Farben.
 	Paintings are sold by the luxury trader and the treasure hunter, some lie in old chests. You weave tapestries from linen and two dyes.
 Gemälde „Birken im Herbst“
-	Painting "Birches in Autumn"
+	Painting “Birches in Autumn”
 Gemälde „Birnen“
-	Painting "Pears"
+	Painting “Pears”
 Gemälde „Fischerhafen“
-	Painting "Fishing Harbour"
+	Painting “Fishing Harbor”
 Gemälde „Flusstal“
-	Painting "River Valley"
+	Painting “River Valley”
 Gemälde „Karawane“
-	Painting "Caravan"
+	Painting “Caravan”
 Gemälde „Kornfeld“
-	Painting "Grain Field"
+	Painting “Grain Field”
 Gemälde „Leuchtturm“
-	Painting "Lighthouse"
+	Painting “Lighthouse”
 Gemälde „Nachteule“
-	Painting "Night Owl"
+	Painting “Night Owl”
 Gemälde „Reiher“
-	Painting "Heron"
+	Painting “Heron”
 Gemälde „Schimmel“
-	Painting "White Horse"
+	Painting “White Horse”
 Gemälde „Sonnenblumen“
-	Painting "Sunflowers"
+	Painting “Sunflowers”
 Gemälde „Turm im Nebel“
-	Painting "Tower in the Mist"
+	Painting “Tower in the Mist”
 Gemälde „Wale“
-	Painting "Whales"
+	Painting “Whales”
 Gemälde „Wasserfall“
-	Painting "Waterfall"
+	Painting “Waterfall”
 # {0} h.Shows, {1} size
 Gewebtes Bild: {0}. {1}Braucht eine Wand hinter jedem Block.
 	Woven picture: {0}. {1}Needs a wall behind every block.
@@ -192,7 +192,7 @@ Rechtsklick mit leerer Hand: das Stück ausziehen, auf das du zeigst.
 Rechtsklick mit leerer Hand: den Stein dort nehmen.
 	Right-click with an empty hand: take the stone there.
 Reisende mit Lasttieren in den Dünen
-	travellers with pack animals in the dunes
+	travelers with pack animals in the dunes
 Schneiderpuppe (Beine)
 	Tailor's dummy (legs)
 Schneiderpuppe (Kopf)
@@ -233,55 +233,55 @@ Trägt Kleidung und Rüstung. Rechtsklick mit einem Kleidungsstück zieht es ihr
 Umschalt + Rechtsklick mit leerer Hand: das ganze Brett abräumen.
 	Shift + right-click with an empty hand: clear the whole board.
 Wandteppich „Bergdorf“
-	Tapestry "Mountain Village"
+	Tapestry “Mountain Village”
 Wandteppich „Bienenkorb“
-	Tapestry "Bee Skep"
+	Tapestry “Bee Skep”
 Wandteppich „Bär“
-	Tapestry "Bear"
+	Tapestry “Bear”
 Wandteppich „Das Schiff“
-	Tapestry "The Ship"
+	Tapestry “The Ship”
 Wandteppich „Fische“
-	Tapestry "Fishes"
+	Tapestry “Fishes”
 Wandteppich „Flechtband“
-	Tapestry "Braid"
+	Tapestry “Braid”
 Wandteppich „Fuchs“
-	Tapestry "Fox"
+	Tapestry “Fox”
 Wandteppich „Hasen im Blumengarten“
-	Tapestry "Hares in the Flower Garden"
+	Tapestry “Hares in the Flower Garden”
 Wandteppich „Hexenring“
-	Tapestry "Fairy Ring"
+	Tapestry “Fairy Ring”
 Wandteppich „Hirsch“
-	Tapestry "Stag"
+	Tapestry “Stag”
 Wandteppich „Igel“
-	Tapestry "Hedgehog"
+	Tapestry “Hedgehog”
 Wandteppich „Jagdzug“
-	Tapestry "The Hunt"
+	Tapestry “The Hunt”
 Wandteppich „Kranichzug“
-	Tapestry "Flight of Cranes"
+	Tapestry “Flight of Cranes”
 Wandteppich „Lebensbaum“
-	Tapestry "Tree of Life"
+	Tapestry “Tree of Life”
 Wandteppich „Löwenwappen“
-	Tapestry "Lion Crest"
+	Tapestry “Lion Crest”
 Wandteppich „Pfau“
-	Tapestry "Peacock"
+	Tapestry “Peacock”
 Wandteppich „Rosenranke“
-	Tapestry "Climbing Rose"
+	Tapestry “Climbing Rose”
 Wandteppich „Schmetterling“
-	Tapestry "Butterfly"
+	Tapestry “Butterfly”
 Wandteppich „Schwäne“
-	Tapestry "Swans"
+	Tapestry “Swans”
 Wandteppich „Sonne und Mond“
-	Tapestry "Sun and Moon"
+	Tapestry “Sun and Moon”
 Wandteppich „Sternrose“
-	Tapestry "Star Rose"
+	Tapestry “Star Rose”
 Wandteppich „Stufenrauten“
-	Tapestry "Stepped Diamonds"
+	Tapestry “Stepped Diamonds”
 Wandteppich „Vier Jahreszeiten“
-	Tapestry "Four Seasons"
+	Tapestry “Four Seasons”
 Wandteppich „Weinlese“
-	Tapestry "Grape Harvest"
+	Tapestry “Grape Harvest”
 Wandteppich „Ährenkranz“
-	Tapestry "Wreath of Grain"
+	Tapestry “Wreath of Grain”
 Winziger Schrotthaufen
 	Tiny scrap heap
 Zahnrad für Wellen nebeneinander: Es sitzt mit seiner Welle an der Seite, an die du es setzt. Zwei Stirnräder in einer Ebene greifen ineinander und drehen sich gegenläufig.

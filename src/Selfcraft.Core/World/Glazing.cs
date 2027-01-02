@@ -64,7 +64,7 @@ public static class Glazing
 
     /// <summary>Wirkliches Glas; Kristalle (<see cref="MoreCrystals.AllTiles"/>) gehen mit ihm in den durchsichtigen Durchgang, sind aber keins.</summary>
     public static bool IsGlassTile(int tile) => tile - BlockRegistry.TileModern0 is >= TileGlass and <= TileGlassLast || Content.DecoPack.IsGlazeGlassTile(tile)
-        || BuildBlocks.IsGlassTile(tile);
+        || BuildBlocks.IsGlassTile(tile) || Content.HandcraftPack.IsGlassTile(tile);
 
     // ---------------- Tabelle ----------------
 
@@ -99,14 +99,14 @@ public static class Glazing
 
     // ---------------- Arten ----------------
 
-    /// <summary>Glas in irgendeiner Form, auch ein offenes Fenster.</summary>
-    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id) || Content.GlazeIds.IsGlass(id) || LeadedGlass.Is(id);
+    /// <summary>Glas in irgendeiner Form, auch ein offenes Fenster, und die Fenster je Epoche (<see cref="Content.EpochWindows"/>), auch die ohne Glas.</summary>
+    public static bool IsGlazed(ushort id) => id is >= Block and < Slope + 4 && BlockRegistry.Exists(id) || Content.GlazeIds.IsGlass(id) || LeadedGlass.Is(id) || Content.EpochWindows.Is(id);
 
     /// <summary>Ein voller Block Glas: der Glasblock und das farbige Quarzglas von Bauen und Deko.</summary>
     public static bool IsCube(ushort id) => id == Block || Content.GlazeIds.IsGlass(id);
 
-    /// <summary>Scheibe, Fenster, Dach oder Glasblock: schließt einen Raum ab wie eine Wand, lässt aber das Tageslicht durch (Gewächshaus). Ein offener Fensterflügel nicht.</summary>
-    public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id) || Shapes.IsGlassSlab(id);
+    /// <summary>Scheibe, Fenster, Dach oder Glasblock: schließt einen Raum ab wie eine Wand, lässt aber das Tageslicht durch (Gewächshaus). Ein offener Fensterflügel nicht; Leinen, Pergament und Horn schließen ab, sind aber kein Glas.</summary>
+    public static bool IsGlass(ushort id) => IsGlazed(id) && !IsOpen(id) && !Content.EpochWindows.IsMembrane(id) || Shapes.IsGlassSlab(id);
 
     /// <summary>Dünnes Glas und die Klappe: Körper und Blick gehen daran vorbei.</summary>
     public static bool IsThin(ushort id) => !IsCube(id) && IsGlazed(id) || IsVent(id);
@@ -118,20 +118,20 @@ public static class Glazing
     public static bool IsLattice(ushort id) => id is >= Lattice and < Lattice + 2;
     public static bool IsCasement(ushort id) => id is >= Casement and < Casement + 8;
     public static bool IsSkylight(ushort id) => id is >= Skylight and < Skylight + 2;
-    public static bool IsSlope(ushort id) => id is >= Slope and < Slope + 4;
+    public static bool IsSlope(ushort id) => id is >= Slope and < Slope + 4 || Content.EpochWindows.IsRoof(id);
 
-    /// <summary>Offenes Flügelfenster.</summary>
-    public static bool IsOpen(ushort id) => id is >= Casement + 4 and < Casement + 8;
+    /// <summary>Offenes Flügelfenster oder ein anderes offenes oder gekipptes Fenster.</summary>
+    public static bool IsOpen(ushort id) => id is >= Casement + 4 and < Casement + 8 || Content.EpochWindows.IsOpen(id);
 
     /// <summary>Flaches Dach oben im Block?</summary>
     public static bool IsHigh(ushort id) => id == Skylight + 1;
 
     /// <summary>In welcher Ebene ein Fenster steht: 0 längs X, 1 längs Z, −1 für alles andere.</summary>
     public static int AxisOf(ushort id) => IsPane(id) ? id - Pane : IsLattice(id) ? id - Lattice : IsCasement(id) ? id - Casement & 1 : IsVent(id) ? id - Vent & 1
-        : LeadedGlass.Is(id) ? LeadedGlass.AxisOf(id) : -1;
+        : LeadedGlass.Is(id) ? LeadedGlass.AxisOf(id) : Content.EpochWindows.Is(id) ? Content.EpochWindows.AxisOf(id) : -1;
 
     /// <summary>Richtung (0 = Norden, 1 = Osten …), in die ein Flügelfenster aufschlägt und eine Schräge ansteigt.</summary>
-    public static int Facing(ushort id) => IsCasement(id) ? id - Casement & 3 : IsVent(id) ? id - Vent & 3 : IsSlope(id) ? id - Slope : 0;
+    public static int Facing(ushort id) => IsCasement(id) ? id - Casement & 3 : IsVent(id) ? id - Vent & 3 : Content.EpochWindows.Is(id) ? Content.EpochWindows.Facing(id) : IsSlope(id) ? id - Slope : 0;
 
     // ---------------- Nachbarn ----------------
 
@@ -175,6 +175,7 @@ public static class Glazing
             }
             return mask;
         }
+        if (Content.EpochWindows.Is(id) && !IsSlope(id)) return Content.EpochWindows.Mask(id, near);
         if (IsPane(id))
         {
             int arms = 0;
@@ -211,16 +212,18 @@ public static class Glazing
             foreach (int s in (int[])[side, side + 1])
             {
                 ushort n = At(s);
-                if (n == id) mask |= 1 << s | 1 << s + JoinShift;
-                else if (BlockRegistry.IsOpaque(n) || IsCube(n) || Roofs.IsSlope(n) && Roofs.Facing(n) == Facing(id)) mask |= 1 << s; // Fenster im Dach: kein Giebel
+                if (Same(n)) mask |= 1 << s | 1 << s + JoinShift;
+                else if (BlockRegistry.IsOpaque(n) || IsCube(n) || IsSlope(n) && Facing(n) == Facing(id) || Roofs.Is(n) && Roofs.IsSlope(n) && Roofs.Facing(n) == Facing(id)) mask |= 1 << s; // Fenster im Dach: kein Giebel
             }
-            if (near(fx, 1, fz) == id) mask |= SlopeUp;
-            if (near(-fx, -1, -fz) == id) mask |= SlopeDown;
+            if (Same(near(fx, 1, fz))) mask |= SlopeUp;
+            if (Same(near(-fx, -1, -fz))) mask |= SlopeDown;
             // Scheibe darunter oder dahinter, die in der Ebene des Giebels bis hierher reicht
             if (IsPane(near(0, -1, 0)) && (Mask(near(0, -1, 0), (dx, dy, dz) => near(dx, dy - 1, dz)) & GableArms(id)) != 0) mask |= GableBelow;
             if (IsPane(near(fx, 0, fz)) && (Mask(near(fx, 0, fz), (dx, dy, dz) => near(fx + dx, dy, fz + dz)) >> (HighSide(id) ^ 1) & 1) != 0) mask |= GableBehind;
         }
         return mask;
+
+        bool Same(ushort n) => n == id || Content.EpochWindows.IsRoof(id) && Content.EpochWindows.Joins(id, n); // ein Dachfenster neben dem anderen, auch wenn eins offen steht
 
         // Hat die Schräge in Richtung dir eine freie Seite, also einen Giebel?
         bool OpenGable(ushort slope, int dir)
@@ -276,6 +279,7 @@ public static class Glazing
         if (IsVent(id)) return AxisOf(id) == 0 ? WindowX : WindowZ; // die Lamellen drehen sich nur
         if (IsCasement(id)) return IsOpen(id) ? OpenCasement[Facing(id)] : AxisOf(id) == 0 ? WindowX : WindowZ;
         if (IsSkylight(id)) return IsHigh(id) ? RoofHigh : RoofLow;
+        if (Content.EpochWindows.Is(id) && !IsSlope(id)) return Content.EpochWindows.SolidBoxes(id);
         return IsSlope(id) ? Steps[Facing(id)] : [Whole];
     }
 
@@ -350,7 +354,7 @@ public static class Glazing
     }
 
     /// <summary>Achse eines neuen Fensters: wie das Fenster daneben, darüber oder darunter, sonst zwischen zwei Mauern, sonst quer zum Blick.</summary>
-    private static int WindowAxis(Func<int, ushort> at, int look)
+    internal static int WindowAxis(Func<int, ushort> at, int look)
     {
         foreach (int s in (int[])[0, 1, 4, 5, 3, 2])
             if (AxisOf(at(s)) is var axis and >= 0 && !IsPane(at(s)) && (s is 2 or 3 || s / 2 == (axis == 0 ? 0 : 2))) return axis;

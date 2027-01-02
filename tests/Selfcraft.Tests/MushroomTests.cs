@@ -312,7 +312,7 @@ public static class MushroomTests
         var ground = Sites(gen, 12, s => !s.Kind.OnTrunk && s.Fruits.Count > 0);
         var trunk = Sites(gen, 4, s => s.Kind.OnTrunk && s.Fruits.Count > 0);
         Assert.True(ground.Count >= 6 && trunk.Count >= 1, $"Stellen gefunden ({ground.Count} am Boden, {trunk.Count} am Stamm)");
-        ChunkPos[] all = [.. ground.Take(10).Concat(trunk.Take(4)).SelectMany(s => s.Fruits.Select(f => f.Pos).Append(s.Pos)).Select(p => p.Chunk).Distinct()];
+        ChunkPos[] all = [.. ground.Take(30).Concat(trunk.Take(8)).SelectMany(s => s.Fruits.Select(f => f.Pos).Append(s.Pos)).Select(p => p.Chunk).Distinct()];
         var other = Gen();
         var backwards = all.Reverse().ToDictionary(p => p, other.Generate);
         int standing = 0, blocked = 0;
@@ -342,7 +342,7 @@ public static class MushroomTests
                     instead.Add(BlockRegistry.Get(id).Name);
                     bool side = Mushrooms.Of(shroom)!.OnTrunk; // Baumpilze verdrängen auch zu Beginn kein Gras
                     Assert.True(id != BlockIds.Air && (id != BlockIds.TallGrass || side), $"{pos} {x} {y} {z}: wo Platz ist, steht er");
-                    Assert.True(id == BlockIds.TallGrass || BlockRegistry.Get(id) is { Material: BlockMaterial.Plant, Solid: false } || id is >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Fern or BlockIds.Shrub || Trees.IsLog(id) || Trees.IsLeaves(id) || BlockRegistry.IsLoose(id) || BlockIds.IsErratic(id) || BlockIds.IsRubble(id) || id is BlockIds.FallenBranch or BlockIds.GrapeVine or BlockIds.GrapeVineRipe, $"{BlockRegistry.Get(id).Name}: darf im Weg stehen");
+                    Assert.True(id == BlockIds.TallGrass || BlockRegistry.Get(id) is { Material: BlockMaterial.Plant, Solid: false } || id is >= BlockIds.Flower0 and < BlockIds.Flower0 + BlockIds.FlowerKinds || id is BlockIds.Fern or BlockIds.Shrub || Trees.IsLog(id) || Trees.IsLeaves(id) || BlockRegistry.IsLoose(id) || BlockIds.IsErratic(id) || BlockIds.IsRubble(id) || BlockIds.IsFallenLog(id) || id is BlockIds.FallenBranch or BlockIds.GrapeVine or BlockIds.GrapeVineRipe, $"{BlockRegistry.Get(id).Name}: darf im Weg stehen");
                 }
             }
         }
@@ -529,19 +529,23 @@ public static class MushroomTests
             {
                 server.Start();
                 Assert.Equal(seen, List(Standing(server)), "nach dem Laden stehen dieselben da");
-                server.PassDaysForTest(33); // niemand da
+                server.PassDaysForTest(66); // niemand da; nach 108 Tagen ist ein Jahr um und wieder Mai
             }
             using (var server = new GameServer(MechanicsTests.Options(watched)))
             {
                 server.Start();
                 Load(server);
-                seen = List(Standing(server)); // gleich beim Laden, noch hat der Server keine Stelle angesehen
+                var atOnce = Standing(server); // gleich beim Laden, noch hat der Server keine Stelle angesehen
                 using var other = new GameServer(MechanicsTests.Options(lonely));
                 other.Start();
-                other.PassDaysForTest(75);
-                Assert.Equal(List(Standing(other)), seen, "in der Welt, in der nie jemand war, stehen genau dieselben, auch im gespeicherten Chunk");
+                other.PassDaysForTest(108);
+                // Am Boden stehen sie schon beim Laden; die am Stamm setzt erst der Server dazu, wenn er sieht, dass der Stamm noch steht
+                static Dictionary<BlockPos, ushort> Ground(Dictionary<BlockPos, ushort> found) => found.Where(f => !Mushrooms.Of(f.Value)!.OnTrunk).ToDictionary(f => f.Key, f => f.Value);
+                var there = Standing(other);
+                Assert.True(there.Count > 5 && Ground(there).Count is > 0 and var some && some < there.Count, $"genug zum Vergleichen ({there.Count})");
+                Assert.Equal(List(Ground(there)), List(Ground(atOnce)), "in der Welt, in der nie jemand war, stehen am Boden genau dieselben, auch im gespeicherten Chunk");
                 Tend(server);
-                Assert.Equal(seen, List(Standing(server)), "und beim Ansehen ändert sich daran nichts");
+                Assert.Equal(List(there), List(Standing(server)), "und nach dem Ansehen auch am Stamm");
 
                 // jemand pflückt: Nur diese eine Stelle steht jetzt im Spielstand, und nichts wächst gleich nach
                 var picked = Standing(server).Keys.First();

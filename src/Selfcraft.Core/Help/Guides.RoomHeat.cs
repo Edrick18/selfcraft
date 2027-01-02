@@ -33,6 +33,7 @@ public static partial class Lexicon
                 "Je größer der Raum, desto träger ist er und desto mehr Fläche hat er, durch die Wärme geht.",
                 "Eine Wand aus zwei Blöcken hält die Wärme doppelt so gut wie eine einfache. Noch dicker bringt nichts.",
                 "Eine geschlossene Tür lässt etwas durch. Offene Türen, offene Flügelfenster und vor allem offene Lüftungsklappen lassen Wärme und Kälte schnell durch, auch in den Raum dahinter. Zäune und Gatter halten keine Wärme.",
+                "Jede Art Fenster hält verschieden gut, und durch undichte zieht der Wind (Artikel Fenster und Zugluft). Was am meisten Wärme kostet, steht auf der Info-Tafel.",
                 $"Löcher im Dach ziehen die Wärme hinaus. Ist ein Viertel der Fläche oder mehr offen, ist es drinnen wie draußen. In jede Richtung darf ein Raum höchstens {Rooms.MaxSize} Blöcke lang sein.",
                 $"Tief unter Fels zieht es zu etwa {Thermal.RockTemperature:0} °C, im Sommer wie im Winter. Auch in tiefen Höhlen und Gängen frierst du deshalb nicht, Vorräte stehen dort aber in der Luft von draußen.",
                 "Räume nebeneinander und übereinander gleichen sich an. Menschen und Tiere wärmen ein wenig."),
@@ -65,7 +66,7 @@ public static partial class Lexicon
                 "Bei Frost schmilzt nichts. Im Winter lohnt es sich, Eis für den Sommer einzulagern."),
             LexiconPart.Heading("Später"),
             LexiconPart.Text("Mit Dampf heizt der Heizkörper, mit Strom heizt und kühlt das Klimagerät."),
-            LexiconPart.See("guide:rauch", "guide:vorraete", "guide:wetter", "guide:klima", "guide:kesselhaus", "guide:gewaechshaus"),
+            LexiconPart.See("guide:fenster", "guide:rauch", "guide:vorraete", "guide:wetter", "guide:klima", "guide:kesselhaus", "guide:gewaechshaus"),
         ], [Content.VariantIds.Brazier, Content.VariantIds.FanHeater, Content.VariantIds.Thermometer]);
     }
 }

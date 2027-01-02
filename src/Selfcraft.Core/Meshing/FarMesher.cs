@@ -396,7 +396,7 @@ public static class FarMesher
         for (int k = 0; k < s.Walls.Count; k++) CollectionsMarshal.AsSpan(s.Walls)[k].Goes = false;
         // Der Firn von heute liegt auf dem Fels, die Schichten kennen ihn nicht
         bool snowy = any && s.Block[i] == BlockIds.Firn;
-        int top = snowy && SnowyWall(tile, s, i, n, cell) ? ground - FirnOnRock : int.MaxValue;
+        int top = snowy && SnowyWall(tile, s, i, n, cell) ? ground - System.Math.Clamp((ground - s.Ground[n]) * 3 / 8, FirnOnRock, 2 * FirnOnRock) : int.MaxValue; // Absätze in der Wand sind auch weiß
         if (top < ground) Layer(BlockIds.Firn, top, ground, bank: false);
         for (int k = 0; any && k < layers.Length; k++)
         {
@@ -462,13 +462,13 @@ public static class FarMesher
         // flachen Hang selten, in großen Zellen, die Stufen verbergen, öfter. Wände zeigen beides übereinander (Layered). Eine Schneeschicht hat keine Seite
         if (s.Block[i] == BlockIds.Firn && !SnowyWall(tile, s, i, n, cell))
         {
-            double steep = drop / (double)cell, bare = tile.Key.Level * (0.055 + 0.03 * System.Math.Max(0, 1 - steep / 2)) - 0.02 + 0.16 * steep + 0.5 * System.Math.Max(0, steep - 1.25);
+            double steep = drop / (double)cell, bare = tile.Key.Level * (0.055 + 0.03 * System.Math.Max(0, 1 - steep / 2)) - 0.02 + 0.16 * steep + 0.36 * System.Math.Max(0, steep - 1.25);
             return Hashing.Unit(0xf1a7, tile.Key.MinX + i % Row * cell, n - i, tile.Key.MinZ + i / Row * cell) < System.Math.Min(System.Math.Max(0.82, 0.2 * steep), bare) ? SideKind.Rock : SideKind.Firn;
         }
         return BlockIds.IsTurf(tile.Top[i]) && s.Water[i] == 0 && s.Water[n] == 0 && drop <= (BlockIds.IsSward(tile.Top[i]) ? 2 : 1) * cell && BlockIds.IsLandCover(tile.Top[n]) ? SideKind.Bank : SideKind.Rock;
     }
 
-    /// <summary>Verschneite Wand, deren Schichten die Kachel kennt: oben zwei Blöcke Firn, darunter Fels.</summary>
+    /// <summary>Verschneite Wand, deren Schichten die Kachel kennt: oben zwei bis vier Blöcke Firn, darunter Fels.</summary>
     private static bool SnowyWall(FarTile tile, Scratch s, int i, int n, int cell) =>
         cell <= 2 * FirnOnRock && s.Ground[i] - s.Ground[n] >= System.Math.Max(2 * FirnOnRock, 2 * cell) && tile.LayersAt(i).Length > 0;
 

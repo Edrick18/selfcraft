@@ -27,6 +27,8 @@ public enum DamageCause : byte
     Player,    // von einem Mitspieler erschlagen (Content/Protection)
     Hail,      // Hagelkörner (Content/Weather)
     Sand,      // Staub im Sandsturm (Content/Weather)
+    Barbs,     // Stacheldraht (Content/Animals/Pasture)
+    ElectricFence, // Schlag am Weidezaun
 }
 
 /// <summary>
@@ -462,6 +464,8 @@ public sealed class Vitals
         DamageCause.Player => "von einem Mitspieler erschlagen",
         DamageCause.Hail => "vom Hagel erschlagen",
         DamageCause.Sand => "im Sandsturm erstickt",
+        DamageCause.Barbs => "am Stacheldraht verblutet",
+        DamageCause.ElectricFence => "an einem Weidezaun gestorben",
         _ => "gestorben",
     };
 }

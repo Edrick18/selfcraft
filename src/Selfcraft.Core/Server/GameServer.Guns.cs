@@ -362,7 +362,7 @@ public sealed partial class GameServer
         var eye = EyeOf(s);
         var look = Hunting.Direction(s.Yaw, s.Pitch);
         // nicht durch die Wand hindurch: wie beim Pfeil rückt der Start nur vor, soweit nichts Festes davor steht
-        var wall = VoxelRaycast.Cast(_world, eye, look, 0.6, BlockRegistry.IsSolid);
+        var wall = VoxelRaycast.Cast(_world, eye, look, 0.6, Content.Animals.PastureRules.StopsShots);
         var from = eye + look * System.Math.Max(0, (wall?.Distance ?? 0.6) - 0.05);
         var aimed = Scattered(look, stats.SpreadAt(aim, s.Sneaking));
         var paths = new (float, float)[shot.Pellets];
@@ -408,7 +408,7 @@ public sealed partial class GameServer
             double length = step.Length;
             if (length < 0.02) { _bullets.RemoveAt(i); continue; } // im Wasser liegen geblieben
             var dir = step * (1 / length);
-            var wall = VoxelRaycast.Cast(_world, b.Position, dir, length, BlockRegistry.IsSolid);
+            var wall = VoxelRaycast.Cast(_world, b.Position, dir, length, Content.Animals.PastureRules.StopsShots);
             double best = wall?.Distance ?? length;
             var struck = StruckCreature(b.Position, dir, ref best);
             // Mitspieler nur bei /pvp an (Vintage Story: Geschosse eines Spielers); wer näher ist, fängt die Kugel

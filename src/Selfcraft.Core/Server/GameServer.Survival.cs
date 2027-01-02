@@ -331,7 +331,7 @@ public sealed partial class GameServer
         var now = new VitalsInput(0, false, s.Temperature, HungerFactor: HungerFactorOf(s), Recovery: RecoveryOf(s));
         var msg = new PlayerStatsMsg(v.Health, v.MaxHealth, v.Satiety, (float[])v.Nutrients.Clone(), v.Air, v.MaxAir, s.Temperature,
             v.BodyTemperature, (float)s.Felt, v.Drunk, v.RegenPool, v.Refreshed, (float)s.SmokeBottom, s.Outside, s.Inside, s.Place,
-            (float)v.HealingModifier(now), (float)v.HungerModifier(now), v.Wetness);
+            (float)v.HealingModifier(now), (float)v.HungerModifier(now), v.Wetness, s.Loss, s.LossShare);
         s.Conn.Send(msg);
     }
 

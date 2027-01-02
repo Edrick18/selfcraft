@@ -33,7 +33,11 @@ public static partial class Models
     }
 
     /// <summary>Fertige Fläche in Pixeln des Blocks: Ecken gegen den Uhrzeigersinn, von außen gesehen.</summary>
-    private sealed record RoofFace((float X, float Y, float Z, float S, float T)[] Corners, (float X, float Y, float Z) Normal, int Tile);
+    /// <param name="Below">Liegt unter der Deckung und weist zu ihr hinauf: Dort kommt kein Himmelslicht hin, auch wenn die Richtung der Fläche danach aussieht.</param>
+    private sealed record RoofFace((float X, float Y, float Z, float S, float T)[] Corners, (float X, float Y, float Z) Normal, int Tile, bool Below = false);
+
+    /// <summary>Schatten auf Flächen, die unter dem Dach zur Deckung weisen: dunkler als ihre Nachbarn, die nach unten sehen (0,65 bis 0,68).</summary>
+    private const float UnderRoof = 0.58f;
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(ushort Id, int Mask), RoofFace[]> RoofCache = new();
 
@@ -63,6 +67,7 @@ public static partial class Models
             int tile = tiles && spot / 8 % 3 is > 0 and var other ? (kind == World.RoofKind.Tile ? deck + 28 : clay) + (int)other : f.Tile;
             float shift = tiles ? spot % 4 * 0.25f : f.Tile - deck < covers || f.Tile == sod || f.Tile == own ? row : f.Tile == stalks || f.Tile == tufts ? spot % 4 * 0.25f : 0, down = tiles ? spot / 4 % 2 * 0.5f : 0;
             float shade = Shade(n.X, n.Y, n.Z);
+            if (f.Below) (n, shade) = ((n.X, -MathF.Abs(n.Y), n.Z), UnderRoof);
             void Put(int i)
             {
                 float x = c[i].X * Px, y = c[i].Y * Px, z = c[i].Z * Px;
@@ -195,7 +200,9 @@ public static partial class Models
         }
 
         /// <summary>Beschneidet ein Vieleck und legt es in den Block. Eckenfolge gegen den Uhrzeigersinn, von außen gesehen.</summary>
-        private void Add(RoofPlane p, List<RoofCut>? cuts, int tile, params ReadOnlySpan<RoofPoint> corners)
+        private void Add(RoofPlane p, List<RoofCut>? cuts, int tile, params ReadOnlySpan<RoofPoint> corners) => AddFace(p, cuts, tile, false, corners);
+
+        private void AddFace(RoofPlane p, List<RoofCut>? cuts, int tile, bool below, params ReadOnlySpan<RoofPoint> corners)
         {
             var poly = new List<RoofPoint>(corners.ToArray());
             foreach (var cut in cuts ?? [])
@@ -233,7 +240,7 @@ public static partial class Models
             }
             float len = MathF.Sqrt(nx * nx + ny * ny + nz * nz);
             if (len < 0.02f) return; // Splitter unter einem Hundertstel Pixel
-            _faces.Add(new([.. points], (nx / len, ny / len, nz / len), tile));
+            _faces.Add(new([.. points], (nx / len, ny / len, nz / len), tile, below && ny > 0));
         }
 
         private static bool Near((float X, float Y, float Z, float S, float T) a, float x, float y, float z) =>
@@ -285,14 +292,17 @@ public static partial class Models
             if (foot) Add(p, cuts, endTile, new(u0, a0, m0, 0.3f, 0.3f + h), new(u1, a0, m0, 0.3f + s, 0.3f + h), new(u1, a0, m1, 0.3f + s, 0.3f), new(u0, a0, m1, 0.3f, 0.3f));
         }
 
-        /// <summary>Latte quer unter der Deckung.</summary>
+        /// <summary>
+        /// Latte quer unter der Deckung. Die schmalen Seiten nehmen die Bildzeile, mit der die Unterseite an ihrer Kante aufhört: Mit eigenen Zeilen lagen dort zwei
+        /// verschieden helle Fasern als dünne Linien nebeneinander.
+        /// </summary>
         private void Batten(RoofPlane p, List<RoofCut> cuts, int tile, float a0, float a1, float m0, float m1)
         {
-            float t0 = 0.4f + a0 / 16, h = (m1 - m0) * Slant, d = (a1 - a0) * Slant;
+            float t0 = 0.4f + a0 / 16, h = 0.2f / TextureAtlas.TileSize, d = (a1 - a0) * Slant;
             RoofPoint P(float u, float a, float m, float t) => new(u, a, m, u / 16, t);
             Add(p, cuts, tile, P(-4, a1, m0, t0), P(20, a1, m0, t0), P(20, a0, m0, t0 + d), P(-4, a0, m0, t0 + d));
-            Add(p, cuts, tile, P(-4, a0, m0, t0 + h), P(20, a0, m0, t0 + h), P(20, a0, m1, t0), P(-4, a0, m1, t0));
-            Add(p, cuts, tile, P(20, a1, m0, t0 + h), P(-4, a1, m0, t0 + h), P(-4, a1, m1, t0), P(20, a1, m1, t0));
+            Add(p, cuts, tile, P(-4, a0, m0, t0 + d), P(20, a0, m0, t0 + d), P(20, a0, m1, t0 + d + h), P(-4, a0, m1, t0 + d + h));
+            AddFace(p, cuts, tile, true, P(20, a1, m0, t0), P(-4, a1, m0, t0), P(-4, a1, m1, t0 - h), P(20, a1, m1, t0 - h));
         }
 
         /// <summary>

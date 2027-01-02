@@ -47,7 +47,7 @@ public sealed partial class Vignette : MeshInstance3D
 
     private float _full, _set = -1;
 
-    /// <summary>Anteil der eingestellten Stufe: nachts, in Höhlen und Räumen schwächer, dort ist das Bild schon dunkel.</summary>
+    /// <summary>Anteil der eingestellten Stufe: nachts schwächer, in Höhlen und Räumen gar nicht: Sie sollen so hell bleiben wie ohne diese Ecken (0.43).</summary>
     public float Share
     {
         set

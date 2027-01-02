@@ -33,7 +33,7 @@ Der Zaunpfeiler steht an Ecken und neben dem Tor; Zäune aller Art schließen an
 Dunkle Rautenfliesen
 	Dark diamond tiles
 Ein Block oben in der Mitte und fünf Steinbrocken: ein Steinzaun. Steinzäune aller Gesteine verbinden sich, auch übereinander.
-	One block at the top centre and five stone chunks: a stone fence. Stone fences of all rocks connect, also on top of each other.
+	One block at the top center and five stone chunks: a stone fence. Stone fences of all rocks connect, also on top of each other.
 # {0} StoneWalls.Names[rock].Name
 ein Block {0}
 	a block of {0}
@@ -102,7 +102,7 @@ Rissige Quadermauer aus {0}
 Rissige Quadermauer: Hammer über eine Quadermauer.
 	Cracked ashlar: a hammer above an ashlar block.
 Sand, Kies, fünf Steinbrocken, ein Block Andesit und ein Block Granit geben 2. Bunt in Bögen gepflastert
-	Sand, gravel, five stone chunks, a block of andesite and a block of granite give 2. Laid in colourful arcs
+	Sand, gravel, five stone chunks, a block of andesite and a block of granite give 2. Laid in colorful arcs
 # {0} Said(r)
 Sand, Kies, sechs Steinbrocken und {0} geben 2. In Bögen gepflastert, für Höfe und Wege
 	Sand, gravel, six stone chunks and {0} give 2. Laid in arcs, for yards and paths

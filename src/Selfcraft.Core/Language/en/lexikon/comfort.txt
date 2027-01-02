@@ -37,7 +37,7 @@ Durch Wände geht sie nie. Die Bilder liegen in deinem Bilderordner unter „Sel
 Im Pausenmenü (Esc) zeigt „Statistik“, was du in dieser Welt getan hast: Spielzeit, Wege, Blöcke, Handwerk, Ernte, Fische, erlegte Tiere und Monster und woran du gestorben bist. Jeder sieht nur die eigene.
 	In the pause menu (Esc), “Statistics” shows what you have done in this world: time played, distances, blocks, crafting, harvest, fish, animals and monsters killed, and what you died of. Everyone sees only their own.
 Dabei steht, wann du welche Epoche erreicht hast. Das zählt, sobald du zum ersten Mal etwas aus dieser Zeit selbst herstellst oder aufstellst. Ein Fund allein zählt nicht.
-	It also says when you reached which epoch. That counts as soon as you craft or set up something from that time yourself for the first time. A find alone does not count.
+	It also says when you reached which age. That counts as soon as you craft or set up something from that time yourself for the first time. A find alone does not count.
 Beim Abbauen zählt der Block, den du selbst triffst. Eine reife Pflanze gilt als geerntet.
 	When you break blocks, the one you hit yourself counts. A ripe plant counts as harvested.
 In einer Welt von früher wird erst gezählt, seit es die Statistik gibt.

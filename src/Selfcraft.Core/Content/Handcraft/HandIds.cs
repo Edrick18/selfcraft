@@ -12,7 +12,7 @@ public static class HandIds
     public const ushort First = 62500, End = 65000, FirstItem = 29300, EndItem = 29500;
     public const int FirstRecipe = 52500, Recipes = 1000, FirstProbe = 10100;
 
-    // ---------------- Blöcke (62500–62599 und 63280–63503 frei, dahinter Reserve ab 64960) ----------------
+    // ---------------- Blöcke (62500–62599 und 63476–63503 frei, dahinter Reserve ab 64960; 63280–63475 Fenster, siehe EpochWindows) ----------------
 
     /// <summary>Gemeißelte Fassungen (<see cref="MoreCuts"/>), höchstens <see cref="CutLimit"/>.</summary>
     public const ushort Cut = 62600;
@@ -49,6 +49,9 @@ public static class HandIds
     /// <summary>Ganze gebratene Fische in vier Größen (<see cref="RoastFishes"/>).</summary>
     public const ushort RoastFish = FirstItem + 62;
 
+    /// <summary>Scheiben für die Fenster (<see cref="EpochWindows"/>): aus Horn gepresst, als Butzen geblasen, als Isolierglas versiegelt.</summary>
+    public const ushort HornPane = FirstItem + 150, BullseyePane = FirstItem + 151, InsulatedPane = FirstItem + 152;
+
     // ---------------- Hölzer ----------------
 
     /// <summary>Wie bei <see cref="HomeIds"/>: zwölf Hölzer, dahinter die alten Bretter aus Ruinen.</summary>
@@ -78,5 +81,5 @@ public static class HandIds
     /// <summary>Der Gegenstand zu einem Block; 0, wenn es keiner von hier ist. Gemeißelte Blöcke haben keinen.</summary>
     public static ushort ItemOf(ushort id) =>
         BrickPatterns.Is(id) || Querns.IsNew(id) ? id : IsPaneDoor(id) || IsPaneHatch(id) ? (ushort)(id - (id - (IsPaneDoor(id) ? PaneDoor : PaneHatch)) % 16)
-        : Cabinets.Is(id) ? Cabinets.Make(Cabinets.WoodOf(id), Cabinets.PartOf(id)) : (ushort)0;
+        : Cabinets.Is(id) ? Cabinets.Make(Cabinets.WoodOf(id), Cabinets.PartOf(id)) : EpochWindows.Is(id) ? EpochWindows.ItemOf(id) : (ushort)0;
 }

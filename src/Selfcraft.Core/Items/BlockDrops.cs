@@ -134,6 +134,7 @@ public static class BlockDrops
             if (blockId == Content.OreIds.Chert && rng.NextDouble() < 0.35) list.Add(new ItemStack(ItemIds.Flint, 1));
             return list;
         }
+        if (Content.Animals.PastureIds.IsSigned(blockId)) Add(list, Content.Animals.PastureIds.Sign, 1); // das Warnschild; der Zaun folgt unten
         bool knife = tool?.Kind == ToolKind.Knife;
         switch (blockId)
         {

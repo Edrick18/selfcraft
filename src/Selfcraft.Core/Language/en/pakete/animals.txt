@@ -1,3 +1,6 @@
+# {0} R.LessonDays:0
+Ab und zu prüft eines die Litze. Spürt es ein paarmal nichts, geht es hindurch. Nach {0} Tagen ohne Schlag ist alles vergessen.
+	Now and then one of them tests the strand. If it feels nothing a few times, it walks through. After {0} days without a shock, everything is forgotten.
 # {0} Compass((int)System.Math.Round(way.X), (int)System.Math.Roun…
 Abgemacht. Dein Reittier steht im {0} vor dem Lager.
 	Deal. Your mount is waiting outside the camp to the {0}.
@@ -6,6 +9,14 @@ Abgemacht. {0} gehört jetzt zu dir.
 	Deal. {0} belongs to you now.
 Abgeworfene Geweihe liegen am Boden, wo das Tier gerade war. Du brauchst es dafür nicht zu jagen.
 	Shed antlers lie on the ground where the animal happened to be. You do not have to hunt it for them.
+ablesen
+	read
+# {0} _pastureCharge.GetValueOrDefault(pos, NewSolarCharge) * 100:…
+Akku {0} %.
+	Battery {0} %.
+# {0} R.FullVolts:0, {1} R.HoldVolts:0.0
+Am Gerät sind es {0} kV. Unter {1} kV hält die Litze keine Tiere mehr.
+	At the energizer it is {0} kV. Below {1} kV the strand no longer holds animals.
 An Bord ist noch ein Tier angebunden.
 	An animal is still tied up aboard.
 Anbindepfosten
@@ -14,11 +25,28 @@ ansehen
 	look at
 Anweisungen
 	Commands
+Auch du bekommst einen Schlag. Er kostet höchstens einen halben Punkt Leben und tötet niemanden.
+	You get a shock too. It costs half a point of health at most and kills nobody.
+Auch Raubtiere lernen und lassen dein Vieh dann in Ruhe. Monster weichen zurück, kommen aber wieder.
+	Predators learn too and then leave your livestock alone. Monsters back off but come again.
 # {0} BoatFittings.Slots(BoatKind.Raft)
 Auf dem Floß ist Platz für {0} Standkörbe. Steht vorn einer, fährt niemand mehr mit.
 	The raft has room for {0} reed baskets. With one in front, nobody else can ride along.
+Auf nassem Boden trifft ein Schlag stärker.
+	On wet ground a shock hits harder.
+aus und ein
+	off and on
+Aus Zaundraht gedreht, für Stacheldrahtzäune und ihre Tore
+	Twisted from fence wire, for barbed wire fences and their gates
+Aus Zaundraht geflochten, für Maschendrahtzäune und ihre Tore
+	Woven from fence wire, for chain-link fences and their gates
 Ausdauer, hält auch mit Reitern mit
 	Stamina, keeps up even with riders
+# {0} store
+Ausgeschaltet.{0}
+	Switched off.{0}
+aushängen
+	unhook
 Axishirschgeweih
 	Chital antlers
 Bei Rentieren tragen auch die Kühe eines, beim Reh nur der Bock.
@@ -26,9 +54,9 @@ Bei Rentieren tragen auch die Kühe eines, beim Reh nur der Bock.
 Beide Halter sind besetzt.
 	Both holders are taken.
 Beim Schatzsucher
-	At the Treasure Hunter
+	At the treasure hunter
 Bettrolle hinten
-	Bedroll in the Back
+	Bedroll in the back
 bleiben
 	staying
 Bootsbank
@@ -41,17 +69,27 @@ Dafür musst du Sattel und Zaumzeug dabeihaben. Du behältst sie.
 	You need to have a saddle and bridle with you for that. You keep them.
 Damhirschgeweih
 	Fallow deer antlers
+# {0} R.Watts:0, {1} R.SolarHours / 24:0.#
+Das eine braucht {0} W aus dem Netz oder einem Akku. Das andere hat eine Solarzelle und einen eigenen Akku für {1} Tage.
+	One needs {0} W from the grid or a battery. The other has a solar cell and its own battery for {1} days.
 Das Reittier ist zusammengebrochen. Verbinde es, sonst stirbt es binnen eines Tages.
 	Your mount has collapsed. Bandage it, or it will die within a day.
 Das Tier gehört schon jemandem.
 	The animal already belongs to someone.
 Dein eigener Schlag und dein Pfeil gehen an ihm vorbei. Bricht er im Kampf zusammen, hilft ein Verband. Ohne Hilfe kommt er nach einem Tag von selbst wieder auf die Beine.
 	Your own blows and arrows pass it by. If it collapses in a fight, a bandage helps. Without help it gets back on its feet by itself after a day.
+Den Torgriff hängst du mit Rechtsklick aus. So lange hat die Litze dahinter keinen Strom, wenn sie nur über ihn versorgt wird.
+	Right-click the gate handle to unhook it. Until you hook it back in, the strand behind it has no power if it is fed only through the handle.
+Der Akku ist leer, das Gerät wartet auf Sonne.
+	The battery is empty, the energizer is waiting for sun.
 # {0} Pets.Price(EntityKind.Dog)
 Der Händler für Landwirtschaft verkauft Welpen für {0} Münzen.
 	The agriculture trader sells puppies for {0} coins.
 Der Knopf dafür steht in seinem Handelsfenster. Das Tier wartet danach ein paar Schritte vor seinem Lager.
 	The button for this is in his trade window. Afterwards the animal waits a few steps outside his camp.
+# {0} more
+Der Regen verdoppelt den Verlust.{0}
+	The rain doubles the loss.{0}
 Der Schatzsucher gibt sein Tier nur her, wenn du Sattel und Zaumzeug dabeihast.
 	The treasure hunter only parts with his animal if you have a saddle and bridle with you.
 # {0} MountTrade.Price
@@ -72,19 +110,33 @@ Dort sitzt jemand.
 	Somebody is sitting there.
 Dort steht ein Tier.
 	An animal is standing there.
+Drahttor
+	Wire gate
+Drahtzaun
+	Wire fence
+Drahtzaun|Vieh, Bären, Monster|kleine Tiere, Wölfe, Hyänen, Hunde, Geschosse
+	Wire fence|livestock, bears, monsters|small animals, wolves, hyenas, dogs, projectiles
+Drahtzäune
+	Wire fences
 Dreifarbige Katze
-	Calico Cat
+	Calico cat
 Dreifarbiger Kater
-	Calico Tomcat
+	Calico tomcat
 Dreifarbiges Kätzchen
-	Calico Kitten
+	Calico kitten
 Du nimmst die Maus heraus. Die Falle braucht einen neuen Köder.
 	You take the mouse out. The trap needs new bait.
+# {0} AnimalPack.WirePerIngot
+Ein Eisenbarren gibt {0} Zaundraht, und damit ziehst du viele Blöcke Zaun. Am Hang läuft der Draht schräg von Stufe zu Stufe. Man sieht hindurch.
+	One iron ingot gives {0} fence wire, and with that you put up many blocks of fence. On a slope the wire runs at an angle from step to step. You can see through it.
 Ein Hund bewacht, treibt, jagt und warnt. Was er kann, lernt er durch Lob.
 	A dog guards, herds, hunts and warns. It learns its skills through praise.
 # {0} price
 Ein Kätzchen kostet {0} Münzen.
 	A kitten costs {0} coins.
+# {0} R.BarbLeast:0, {1} R.BarbMost:0
+Ein Raubtier lässt nach dem Kratzer meist {0} bis {1} Sekunden davon ab. Etwa jedes sechste Mal zwängt es sich hindurch.
+	After a scratch, a predator usually keeps off for {0} to {1} seconds. About one time in six it squeezes through.
 # {0} MountTrade.Price
 Ein Reittier kostet {0} Münzen.
 	A mount costs {0} coins.
@@ -97,13 +149,17 @@ Ein Tier an Bord bleibt dort, bis du es losbindest, auch wenn du weggehst oder d
 	An animal aboard stays there until you untie it, even if you walk away or quit the game.
 Ein tödlicher Treffer wirft ein Reittier erst um: Es liegt am Boden und lebt noch.
 	A deadly hit only knocks a mount down at first: it lies on the ground and is still alive.
+Ein Warnschild hängst du mit Rechtsklick an die Litze.
+	Right-click with a warning sign to hang it on the strand.
+Ein Weidezaungerät schickt kurze Schläge durch die Litze. Sie tun weh, töten aber nicht.
+	A fence energizer sends short shocks through the strand. They hurt but do not kill.
 # {0} price
 Ein Welpe kostet {0} Münzen.
 	A puppy costs {0} coins.
 Ein wildes Tier lässt sich nicht verbinden.
 	A wild animal cannot be bandaged.
 Ein zahmer Wapitihirsch. Er steht danach vor dem Lager bereit.
-	A tame wapiti bull. It will be waiting outside the camp afterwards.
+	A tame wapiti stag. It will be waiting outside the camp afterwards.
 # {0} Pets.CatRange:0
 Eine Katze vertreibt fast alle Mäuse im Umkreis von {0} Blöcken und fängt die übrigen.
 	A cat drives away almost all mice within {0} blocks and catches the rest.
@@ -122,12 +178,14 @@ Er bellt, wenn Monster oder Räuber kommen, treibt Vieh, steht vor Wild vor, ste
 # {0} Pets.FullDays:0
 Er frisst Fleisch, Fisch und Eier, aus der Hand oder aus dem Napf. Ein voller Bauch reicht {0} Tage. Er verhungert nicht, aber hungrig arbeitet er schlechter.
 	It eats meat, fish and eggs, from your hand or from the bowl. A full belly lasts {0} days. It never starves, but it works less well when hungry.
+Er kratzt Tiere, Monster und Menschen, tötet aber niemanden.
+	It scratches animals, monsters and people but kills nobody.
 Erst muss es dir vertrauen. Füttere es.
 	It has to trust you first. Feed it.
 Es ist zahm, gehört dir und läuft dir gleich nach.
 	It is tame, belongs to you and follows you right away.
 Es steht hinter dem Pfosten, zum Heck hin. Dort muss ein Stellplatz frei sein, für Rinder und Reittiere zwei.
-	It stands behind the post, towards the stern. One spot must be free there, two for cattle and mounts.
+	It stands behind the post, toward the stern. One spot must be free there, two for cattle and mounts.
 fasst Zutrauen
 	gaining trust
 Freier Stellplatz
@@ -135,7 +193,7 @@ Freier Stellplatz
 Futter hinhalten
 	offer food
 Futternapf
-	Food Bowl
+	Food bowl
 Führ ein Tier am Halfter her, oder nimm ein Seil in die Hand und stell dich zu deinem zahmen Tier.
 	Lead an animal here by its halter, or take a rope in hand and stand next to your tame animal.
 Führ ein Tier am Halfter zum Boot und klick auf den Anbindepfosten. Reittiere und andere zahme Tiere holst du mit einem Seil in der Hand an Bord, wenn sie neben dir stehen.
@@ -150,17 +208,25 @@ gehört {0}
 gespannt
 	set
 Getigerte Katze
-	Tabby Cat
+	Tabby cat
 Getigerter Kater
-	Tabby Tomcat
+	Tabby tomcat
 Getigertes Kätzchen
-	Tabby Kitten
+	Tabby kitten
 Geweihe
 	Antlers
 Gibst du als Belohnung, gleich nachdem dein Hund etwas gut gemacht hat: So lernt er es schneller. Streuner locken sie an
 	Give them as a reward right after your dog has done something well, so it learns faster. They also attract strays
+# {0} PastureRules.SolarHours / 24:0.#
+Gibt der Litze eines Weidezauns Strom, ganz ohne Kabel. Sein Akku reicht {0} Tage und lädt unter freiem Himmel. Rechtsklick zeigt Spannung und Ladung
+	Powers the strand of an electric fence without any cable. Its battery lasts {0} days and charges under the open sky. Right-click shows voltage and charge
+# {0} PastureRules.Watts:0
+Gibt der Litze eines Weidezauns Strom, {0} W aus dem Netz oder einem Akku. Setze es neben den Zaun. Rechtsklick zeigt die Spannung, mit Umschalt schaltest du es aus und ein
+	Powers the strand of an electric fence, {0} W from the grid or a battery. Place it next to the fence. Right-click shows the voltage, with Shift you switch it off and on
 groß und robust, jagt gern
 	big and sturdy, likes to hunt
+Günstig für lange Strecken. Hält Vieh und Monster; kleine Tiere, Wölfe und Hunde schlüpfen hindurch, auch Pfeile und Kugeln
+	Cheap for long distances. Holds livestock and monsters; small animals, wolves and dogs slip through, and so do arrows and bullets
 Halsband
 	Collar
 Halsband abnehmen
@@ -168,7 +234,7 @@ Halsband abnehmen
 Halsband anlegen
 	put on collar
 Halter vorn
-	Holders in Front
+	Holders in front
 hat eine Maus gefangen
 	has caught a mouse
 Heilen
@@ -193,25 +259,33 @@ Hirsche tragen ihr Geweih nur einen Teil des Jahres. Erst sind es Kolben, dann w
 Hirsche, Rehe und Wapiti|{0}|{1}|{2}
 	Deer and wapiti|{0}|{1}|{2}
 Hofhund
-	Yard Dog
+	Yard dog
 Hofhundwelpe
-	Yard Dog Puppy
+	Yard dog puppy
 Hofhündin
-	Female Yard Dog
+	Female yard dog
+Hohes Gras, Feldfrüchte und Laub an der Litze leiten Strom ab, bei Regen doppelt so viel. Mähe am Zaun entlang.
+	Tall grass, crops and leaves touching the strand drain power, twice as much in rain. Mow along the fence.
 Hund
 	Dog
 Hunde
 	Dogs
 Hundehütte
 	Kennel
+Hält alle Tiere, auch die kleinen, und fängt Pfeile und Kugeln ab. Man sieht hindurch
+	Holds all animals, even the small ones, and stops arrows and bullets. You can see through it
+Hält die Litze am Pfosten, ohne dass der Strom in den Boden geht
+	Holds the strand on the post without the current going into the ground
+Hängst du mit Rechtsklick an einen Weidezaun
+	Right-click an electric fence to hang it there
 Hündin
-	Female Dog
+	Female dog
 Hütehund
-	Herding Dog
+	Herding dog
 Hütehundwelpe
-	Herding Dog Puppy
+	Herding dog puppy
 Hütehündin
-	Female Herding Dog
+	Female herding dog
 hüten
 	herding
 In den Weltregeln lassen sie sich abschalten.
@@ -221,15 +295,18 @@ In einer Welt ohne Jahreszeiten sind Geweihe immer blank und fallen nicht ab.
 In Gefäßen, Truhen, Fässern und im Lagersystem ist es sicher, ebenso in jedem Keller.
 	It is safe in vessels, chests, barrels and the storage system, and in any cellar.
 Jagdhund
-	Hunting Dog
+	Hunting dog
 Jagdhundwelpe
-	Hunting Dog Puppy
+	Hunting dog puppy
 Jagdhündin
-	Female Hunting Dog
+	Female hunting dog
 jagt nach Laune, fast immer weiblich
 	hunts when in the mood, almost always female
 jagt nachts, schläft am Tag
 	hunts at night, sleeps by day
+# {0} R.HalfLength
+Je länger der Zaun, desto weniger bleibt: bei {0} Feldern die Hälfte.
+	The longer the fence, the less remains: half of it at {0} blocks.
 # {0} Care.HealPerHour:0.0, {1} Care.TameFactor:0.0, {2} Care.FedFactor:0.0
 Je Spielstunde kommt etwa {0} Leben zurück. Zahme Tiere heilen {1}-mal so schnell, wohlgenährte noch einmal {2}-mal; abgemagerte brauchen doppelt so lange.
 	About {0} health returns per game hour. Tame animals heal {1} times as fast, well-fed ones another {2} times; emaciated ones take twice as long.
@@ -249,16 +326,25 @@ Katzen
 Katzen kommen, wenn sie wollen. Mit Umschalt und Rechtsklick sagst du ihnen, ob sie bei dir bleiben oder im Haus.
 	Cats come when they feel like it. With Shift and right-click you tell them whether to stay with you or in the house.
 Katzen und Mäuse
-	Cats and Mice
+	Cats and mice
+Katzen, Hasen und andere ganz kleine Tiere laufen unter der Litze durch.
+	Cats, hares and other very small animals run under the strand.
 Katze|Wesen
 	Cat|Character
+Kein Strom: Die Litze ist nur eine Schnur.
+	No power: the strand is just a string.
+# {0} store
+Keine Litze am Gerät.{0}
+	No strand at the energizer.{0}
+Kratzt jeden, der dagegen drückt. Die meisten Raubtiere lassen davon ab, aber nicht alle
+	Scratches anyone who pushes against it. Most predators keep off, but not all of them
 Kätzchen
 	Kitten
 # {0} price
 Kätzchen kaufen ({0} Münzen)
 	Buy kitten ({0} coins)
 Körbchen
-	Pet Basket
+	Pet basket
 Leckerli
 	Treat
 Legst du deinem Hund oder deiner Katze mit Rechtsklick um; dabei bekommt das Tier seinen Namen. Im Färbebad nimmt es Farbe an, die Schere nimmt es wieder ab
@@ -270,22 +356,37 @@ lernt {0}
 	is learning {0}
 Lässt du ihn neben seiner Hütte oder seinem Körbchen bleiben, bewacht er den Platz.
 	If you tell it to stay next to its kennel or basket, it guards the place.
+Maschendraht
+	Chain link
+Maschendrahttor
+	Chain-link gate
+Maschendrahtzaun
+	Chain-link fence
+Maschendraht|alle|nichts
+	Chain link|all|nothing
 Mausefalle
 	Mousetrap
 melden
 	warning
+Menschen
+	People
 Mischling
 	Mongrel
 Mischlingshündin
-	Female Mongrel
+	Female mongrel
 Mischlingswelpe
-	Mongrel Puppy
+	Mongrel puppy
+# {0} store
+Misst noch.{0}
+	Still measuring.{0}
+Mit einem Weidezaungerät bekommt jedes größere Tier einen Schlag und hält danach Abstand. Ohne Strom ist er nur eine Schnur
+	With a fence energizer every larger animal gets a shock and keeps its distance afterward. Without power it is just a string
 Mit Verband, Wickel oder Verbandkasten in der Hand zielst du auf ein verletztes zahmes Tier und hältst die rechte Maustaste, wie bei einem Mitspieler.
 	With a bandage, poultice, or first aid kit in hand, aim at a wounded tame animal and hold the right mouse button, just as with another player.
 Nachts kommen Mäuse an offenes Getreide, Mehl und Brot: auf dem Boden, in Schilfkorb, Kiste, Regal und Trog.
 	At night mice come for open grain, flour and bread: on the ground, in reed baskets, crates, shelves and troughs.
 Name auf der Marke
-	Name on the Tag
+	Name on the tag
 Niemand angebunden
 	Nothing tied up
 Nimm das Stück in die Hand und klick mit ~sneak~ + Rechtsklick auf die Seite, an die es soll.
@@ -296,14 +397,18 @@ Nur sein Besitzer gibt ihm Anweisungen.
 	Only its owner can give it commands.
 ohne Köder
 	no bait
+Ohne Strom ist der Zaun nur eine Schnur: Tiere, die den Schlag nicht kennen, gehen hindurch.
+	Without power the fence is just a string: animals that do not know the shock walk through.
 Pudugehörn
 	Pudu antlers
 Rassen
 	Breeds
 Rasse|Kann besonders gut
 	Breed|Especially good at
+Rechtsklick auf das Gerät zeigt Spannung und Länge. Mit Umschalt schaltest du es aus und ein.
+	Right-clicking the energizer shows voltage and length. With Shift you switch it off and on.
 Rechtsklick auf einen freien Stellplatz mit Bootsbank, Truhe, Kiste, Standkorb oder Anbindepfosten in der Hand stellt das Stück dorthin.
-	Right-click a free spot with a boat seat, chest, crate, reed basket, or tie post in hand to place it there.
+	Right-click a free spot with a boat seat, chest, crate, standing basket or tie post in hand to place it there.
 Rechtsklick auf Truhe, Kiste oder Korb öffnet sie, auch vom Sitz im Boot aus. Jede hat so viele Felder wie an Land, dazu kommt der Laderaum des Boots.
 	Right-click a chest, crate, or basket to open it, even from your seat in the boat. Each has as many slots as on land, in addition to the boat's hold.
 Rechtsklick mit leerer Hand streichelt ihn. Mit Umschalt bleibt er oder folgt dir wieder.
@@ -312,15 +417,15 @@ Rechtsklick mit leerer Hand streichelt ihn. Mit Umschalt bleibt er oder folgt di
 Reittier kaufen ({0} Münzen)
 	Buy mount ({0} coins)
 Reittier kaufen und beladen
-	Buying and Loading a Mount
+	Buying and loading a mount
 Rentiergeweih
 	Reindeer antlers
 Rote Katze
-	Ginger Cat
+	Ginger cat
 Roter Kater
-	Ginger Tomcat
+	Ginger tomcat
 Rotes Kätzchen
-	Ginger Kitten
+	Ginger kitten
 Rothirschgeweih
 	Red deer antlers
 Ruft deine Hunde zu dir. Mit Umschalt treiben sie das Vieh zusammen
@@ -329,6 +434,8 @@ satt
 	full
 scheu
 	shy
+Schild anhängen
+	hang up the sign
 # {0} BoatFittings.ShieldsPerSide
 Schilde hängst du mit Rechtsklick außen an die Bordwand, {0} auf jeder Seite. Sie sind nur Schmuck.
 	Right-click the outside of the hull to hang up shields, {0} on each side. They are only for show.
@@ -337,36 +444,57 @@ Schlafplatz für den Hund; was er bewacht, liegt rundherum
 Schlafplatz für Katze und Hund
 	A place for cats and dogs to sleep
 Schlittenhund
-	Sled Dog
+	Sled dog
 Schlittenhundwelpe
-	Sled Dog Puppy
+	Sled dog puppy
 Schlittenhündin
-	Female Sled Dog
+	Female sled dog
 schläft viel, jagt selten
 	sleeps a lot, rarely hunts
+Schnur mit Kupferdraht darin: Sie leitet den Strom am Weidezaun
+	Cord with copper wire in it: it carries the current along the electric fence
 Schwarze Katze
-	Black Cat
+	Black cat
 Schwarzer Kater
-	Black Tomcat
+	Black tomcat
 Schwarzes Kätzchen
-	Black Kitten
+	Black kitten
 Segelboot und Floß beladen
-	Loading the Sailboat and Raft
+	Loading the sailboat and raft
 sehr hungrig
 	very hungry
+# {0} R.MostFields
+Setze das Gerät neben ein Feld der Litze. Es versorgt alles, was zusammenhängt, auch über geschlossene Torgriffe, höchstens {0} Felder.
+	Place the energizer next to a block of strand. It powers everything that is connected, also across closed gate handles, up to {0} blocks.
 Sie schlafen gern im Körbchen und auf Möbeln.
 	They like to sleep in the basket and on furniture.
+So baust du ihn
+	How to build it
 So kommst du zu einem Hund
-	How to Get a Dog
+	How to get a dog
+Solar-Weidezaungerät
+	Solar fence energizer
+Solar-Weidezaungerät (tickt)
+	Solar fence energizer (ticking)
 Spannst du mit einem Korn oder etwas Käse in der Hand und stellst sie neben das Getreide
 	Set it with a grain or some cheese in your hand and place it next to the grain store
+Spannung
+	Voltage
 Spießhirschgehörn
 	Brocket antlers
+Stacheldraht
+	Barbed wire
+Stacheldrahttor
+	Barbed wire gate
+Stacheldrahtzaun
+	Barbed wire fence
+Stacheldraht|Vieh, Monster, die meisten Raubtiere|kleine Tiere, Geschosse
+	Barbed wire|livestock, monsters, most predators|small animals, projectiles
 # {0} Pets.TrapRange:0
 Stelle sie höchstens {0} Blöcke neben das Getreide und spanne sie mit Rechtsklick und einem Korn oder Käse in der Hand. Nach jedem Fang leerst du sie mit Rechtsklick und spannst sie neu.
 	Place it no more than {0} blocks from the grain and set it by right-clicking with a grain or cheese in your hand. After each catch, empty it with a right-click and set it again.
 Stellen und Abbauen
-	Placing and Removing
+	Placing and removing
 Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: Dahinter fährt ein Tier mit
 	Right-click a free spot in the sailboat to place it: an animal can travel behind it
 Stellst du mit Rechtsklick auf einen freien Stellplatz im Segelboot: ein Platz mehr für Mitfahrer
@@ -389,12 +517,18 @@ Südandengeweih
 	Guemal antlers
 Tarukageweih
 	Taruca antlers
+tickt
+	ticking
+Tiere
+	Animals
 Tiere mitnehmen
-	Taking Animals Along
+	Taking animals along
 Tiere pflegen
-	Caring for Animals
+	Caring for animals
 Tier|Wächst ab|Blank ab|Fällt ab
 	Animal|Grows from|Bare from|Falls off from
+Torgriff
+	Gate handle
 Treiben und Gehorchen
 	Herding and obeying
 trächtig
@@ -413,24 +547,42 @@ Vorn an den Schultern hat jedes Reittier zwei Halter: für eine Waffe, ein Werkz
 Vorstehen, Stellen und Bringen
 	Pointing, holding at bay and fetching
 Waldkater
-	Forest Tomcat
+	Forest tomcat
 Waldkatze
-	Forest Cat
+	Forest cat
 Waldkätzchen
-	Forest Kitten
+	Forest kitten
 Wapitigeweih
 	Wapiti antlers
 Warnen und Verteidigen
 	Warning and defending
+Warnschild
+	Warning sign
 Wartest du zu lange oder trifft es noch einmal jemand, stirbt es. Was es trug, liegt dann daneben.
 	If you wait too long or somebody hits it again, it dies. Whatever it carried then lies beside it.
+Weidelitze
+	Fence strand
+Weidezaun
+	Electric fence
+Weidezaun mit Strom
+	Electric fences
+Weidezaungerät
+	Fence energizer
+Weidezaungerät (tickt)
+	Fence energizer (ticking)
+Weidezaungerät ausgeschaltet.
+	Fence energizer switched off.
+Weidezaungerät eingeschaltet.
+	Fence energizer switched on.
 Weißwedelgeweih
 	Whitetail antlers
 # {0} price
 Welpe kaufen ({0} Münzen)
 	Buy puppy ({0} coins)
 Wenn dein Reittier zusammenbricht
-	When Your Mount Collapses
+	When your mount collapses
+Wer einen Schlag bekommen hat, hält danach Abstand, auch wenn der Strom einmal ausfällt.
+	An animal that has been shocked keeps its distance afterward, even if the power fails for a while.
 Werfen Hirsche einmal im Jahr ab: Es liegt dann dort, wo sie waren. Auch beim Ausnehmen, wenn es ausgewachsen ist
 	Shed by deer once a year: they lie where the animal was. Also from butchering when fully grown
 Wild stellen
@@ -440,12 +592,23 @@ Wilde Tiere lassen dich nicht heran, außer sie schlafen betäubt.
 # {0} Care.PetGeneration
 Zahme Tiere ab Generation {0} und dein Reittier streichelst du mit Rechtsklick und leerer Hand. Sie halten still, senken den Kopf und geben Laut.
 	Pet tame animals from generation {0} on, and your mount, by right-clicking with an empty hand. They hold still, lower their head, and make a sound.
+Zaundraht
+	Fence wire
+Zaunisolator
+	Fence insulator
+Zaun|Hält|Lässt durch
+	Fence|Holds|Lets through
+Zieht die Drahtzieherei aus Eisenbarren. Aus ihm werden Drahtzäune, Maschendraht und Stacheldraht
+	Drawn from iron ingots at the wire-drawing bench. It makes wire fences, chain link and barbed wire
+# {0} more
+Zu schwach, um Tiere zu halten.{0}
+	Too weak to hold animals.{0}
 zufrieden
 	content
 Zum Losbinden klickst du mit leerer Hand auf den Pfosten. Das geht nur nahe am Ufer.
 	To untie it, click the post with an empty hand. This only works close to the shore.
 Zwei satte Hunde bekommen Welpen. Alte Hunde werden um die Schnauze grau und langsamer, sie sterben nicht daran.
-	Two well-fed dogs have puppies. Old dogs turn grey around the muzzle and get slower, but they do not die of it.
+	Two well-fed dogs have puppies. Old dogs turn gray around the muzzle and get slower, but they do not die of it.
 # {0} ItemRegistry.Get(ride.Fit.Items[i].Id).Name
 {0} an Bord: erst ausräumen.
 	{0} aboard: empty it first.
@@ -473,9 +636,21 @@ Zwei satte Hunde bekommen Welpen. Alte Hunde werden um die Schnauze grau und lan
 # {0} name
 {0} ist verletzt zusammengebrochen. Mit einem Verband kommt das Tier schneller auf die Beine.
 	{0} has collapsed from its wounds. A bandage gets the animal back on its feet faster.
+# {0} kv:0.0
+{0} kV
+	=
+# {0} gate ? door : fence
+{0} mit Stahlpfosten
+	{0} with steel posts
 # {0} Portions(id), {1} BowlPortions
 {0} von {1} Portionen
 	{0} of {1} portions
+# {0} name
+{0}, Warnschild
+	{0}, warning sign
+# {0} Volts(kv), {1} fields, {2} grown, {3} more
+{0}. Länge der Litze: {1}, davon zugewachsen: {2}.{3}
+	{0}. Strand length: {1}, overgrown: {2}.{3}
 # {0} name
 {0}: erst abspannen.
 	{0}: unhitch it first.
@@ -499,3 +674,5 @@ Zwei satte Hunde bekommen Welpen. Alte Hunde werden um die Schnauze grau und lan
 	{0}: too far away.
 ~sneak~ + Rechtsklick mit leerer Hand nimmt ein Stück wieder heraus. Truhe, Kiste und Korb müssen dafür leer sein, auf der Bank darf niemand sitzen.
 	~sneak~ + right-click with an empty hand takes a piece out again. Chests, crates, and baskets must be empty, and nobody may be sitting on the seat.
+Über die Litze kannst du springen.
+	You can jump over the strand.

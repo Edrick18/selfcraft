@@ -118,7 +118,7 @@ Ein flaches Polster aus dünnen Zweigen, winzigen Blättern und rosa Köpfchen.
 Ein holziger Busch aus aufrechten Zweigen voller Nadelblätter, dazwischen blassblaue Blütchen.
 	A woody bush of upright twigs full of needle leaves, with pale blue little flowers between them.
 Ein kleiner Strauch mit schmalen dunklen Blättern und großen, knittrigen rosa Schalenblüten mit gelber Mitte.
-	A small shrub with narrow dark leaves and large, crumpled pink cup flowers with a yellow centre.
+	A small shrub with narrow dark leaves and large, crumpled pink cup flowers with a yellow center.
 # {0} Elevators.SwitchReach
 Ein Rufschalter, höchstens {0} Blöcke neben der Plattform, holt sie zu sich: bündig mit dem Boden darunter. Ohne Schalter hält sie nur an den Enden der Schiene.
 	A call switch, at most {0} blocks from the platform, brings it over: flush with the floor below. Without switches it only stops at the ends of the rail.
@@ -164,7 +164,7 @@ Glockenblume
 Grün, Orange
 	Green, orange
 Heilkräutertee|Schafgarbe, Lavendel, Süßholz, Ringelblume oder Gemischtes|von allem etwas
-	Healing herb tea|Yarrow, lavender, liquorice, marigold or a mixture|a bit of everything
+	Healing herb tea|Yarrow, lavender, licorice, marigold or a mixture|a bit of everything
 Hochfarn
 	Tall fern
 Hochfarn holt man mit dem Messer, Kroton und Rafflesie von Hand. Rafflesien wachsen nur im dichtesten Urwald.
@@ -174,9 +174,9 @@ Huflattich
 Hustentee|Thymian, Salbei, Huflattich, Andorn|wärmt doppelt so gut, heilt dafür langsam
 	Cough tea|Thyme, sage, coltsfoot, horehound|warms twice as well, but heals slowly
 Im Kochtopf mit einem Eimer Wasser, je Becher ein Liter; dann mit dem leeren Tonbecher schöpfen. Verschiedene Sorten gemischt geben Heilkräutertee.
-	In the cooking pot with a bucket of water, one litre per cup; then ladle with the empty clay cup. Different kinds mixed give healing herb tea.
+	In the cooking pot with a bucket of water, one liter per cup; then ladle with the empty clay cup. Different kinds mixed give healing herb tea.
 Im Unterholz feucht-heißer Wälder (25 bis 40 °C im Jahresmittel), in Flecken einer Farbe
-	In the undergrowth of hot, humid forests (yearly mean 25 to 40 °C), in patches of one colour
+	In the undergrowth of hot, humid forests (yearly mean 25 to 40 °C), in patches of one color
 In der Wüste (ab 20 °C, trocken); er sticht
 	In the desert (20 °C and up, dry); it stings
 In feucht-warmen Wäldern (ab 22 °C); nur mit dem Messer
@@ -195,7 +195,7 @@ in warmen, trockenen Gegenden
 	in warm, dry country
 # {0} Cooking.TeaHerbsPerCup
 Je Becher {0} Kräuter und ein Liter Wasser in den Kochtopf.
-	Per cup, {0} herbs and one litre of water go into the cooking pot.
+	Per cup, {0} herbs and one liter of water go into the cooking pot.
 Junge Baumfarnkrone
 	Young tree fern crown
 Kamille
@@ -205,13 +205,13 @@ Kamillentee|Kamille|heilt langsam, dafür am meisten
 Kammmuschel
 	Scallop
 Karmin, Braun, Grün
-	Crimson, brown, green
+	crimson, brown, green
 Karmin, Grün
-	Crimson, green
+	crimson, green
 Karmin, Orange
-	Crimson, orange
+	crimson, orange
 Kleine weiße Strahlenblüten mit hoch gewölbter gelber Mitte über fein gefiedertem Laub.
-	Small white ray flowers with a high domed yellow centre above finely feathered leaves.
+	Small white ray flowers with a high domed yellow center above finely feathered leaves.
 Korallen
 	Corals
 Korallen, Schwämme und Anemonen pflückt man mit der Hand; zurück bleibt Wasser.
@@ -234,13 +234,13 @@ Kuhschädel
 Kuhschädel und Gerippe liegen als Funde im Sand; ein Gerippe gibt Knochen.
 	Cow skulls and ribcages can be found in the sand; a ribcage yields bones.
 Lange, samtig graugrüne Blätter und lockere Quirle blauvioletter Lippenblüten.
-	Long, velvety grey-green leaves and loose whorls of blue-violet lipped flowers.
+	Long, velvety gray-green leaves and loose whorls of blue-violet lipped flowers.
 latte
 	=
 Majoran
 	Marjoram
 Manche Bäume stehen tot da: mit Rinde, ohne Rinde und grau, oder mit Moos bewachsen. Einige sind abgebrochen, andere umgestürzt, und von manchen ist nur der Stumpf übrig.
-	Some trees stand dead: with bark, without bark and grey, or overgrown with moss. Some are broken off, others have fallen over, and of some only the stump is left.
+	Some trees stand dead: with bark, without bark and gray, or overgrown with moss. Some are broken off, others have fallen over, and of some only the stump is left.
 Mannshoch wirkend, mit dicken purpurnen Stängeln und kugeligen grünlich weißen Dolden.
 	Towering, with thick purple stems and globe-shaped greenish white umbels.
 meergrün
@@ -265,7 +265,7 @@ Mit gehaltener rechter Taste stampfen, {0} Sekunden. Hat die Milch {1} Spielstun
 Mitspieler, Tiere, Reittiere und liegende Dinge fahren mit. Steht jemand darunter, wartet sie über seinem Kopf.
 	Other players, animals, mounts and dropped items ride along. If someone stands below, it waits above their head.
 Muscheln und Schnecken gibt es in sieben Formen und sechs Farben; an kühlen Küsten nur weiße. Rechtsklick hebt sie auf.
-	Shells come in seven shapes and six colours; on cool coasts only white ones. Right-click to pick them up.
+	Shells come in seven shapes and six colors; on cool coasts only white ones. Right-click to pick them up.
 # {0} MeadowItems.PemmicanDryHours:0
 Nach {0} Spielstunden am Trockengestell ist er fertig und hält sich auf langen Reisen.
 	After {0} game hours on the drying rack it is ready and keeps on long journeys.
@@ -287,7 +287,7 @@ Ranken, Papyrus und Eis
 	Vines, papyrus and ice
 # {0} Churning.Liters
 Rechtsklick mit einem Eimer Milch füllt das Butterfass, bis zu {0} Liter. Mit leerer Hand die rechte Taste halten: Der Stößel geht auf und ab.
-	Right-click with a bucket of milk fills the butter churn, up to {0} litres. Hold the right button with an empty hand: the plunger goes up and down.
+	Right-click with a bucket of milk fills the butter churn, up to {0} liters. Hold the right button with an empty hand: the plunger goes up and down.
 Riff, Ufer und feuchter Wald
 	Reef, shore and humid forest
 Ringelblume
@@ -297,7 +297,7 @@ Ringelblume, Arnika und Zistrose taugen für Umschlag und Wundsalbe wie Schafgar
 Rosmarin
 	Rosemary
 Rötliche Stängel mit kleinen runden, graugrünen Blättern und knotigen, blassrosa Blütenköpfchen.
-	Reddish stems with small round grey-green leaves and knotted, pale pink flower heads.
+	Reddish stems with small round gray-green leaves and knotted, pale pink flower heads.
 Safran
 	Saffron
 Saguaro
@@ -335,7 +335,7 @@ Sparrige, fast kahle Stängel mit himmelblauen Strahlenblüten.
 Strand
 	Beach
 Tausendblatt steht in Seen und Teichen, Meersaite und Knorpeltang wachsen im kühlen Meer, buntes Seegras zwischen Korallen.
-	Milfoil stands in lakes and ponds, sea lace and Irish moss grow in cool seas, colorful eelgrass among corals.
+	Milfoil stands in lakes and ponds, sea lace and Irish moss grow in cool seas, colorful seagrass among corals.
 Tee und Umschläge
 	Tea and poultices
 Tee|Aus|Wirkung
@@ -362,7 +362,7 @@ Unter eine Decke, einen Balken oder Laub gehängt ist es nach {0} Spielstunden t
 	Hung under a ceiling, a beam or leaves it is dry after {0} game hours, sooner in warm air. The drying rack works just as well.
 # {0} Churning.LeastLiters, {1} Churning.ButterFrom(Churning.Liters, false)
 Unter {0} Litern ballt sich nichts zusammen. Ein volles Fass gibt {1} Butter.
-	Below {0} litres nothing clumps together. A full churn gives {1} butter.
+	Below {0} liters nothing clumps together. A full churn gives {1} butter.
 Venusmuschel
 	Clam
 Verdichtetes Gletschereis

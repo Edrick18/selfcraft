@@ -113,8 +113,8 @@ Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch
 	You can tell the males from afar: the stag by its antlers (among reindeer the cow has them too), the ram by its curled horns, the billy goat by its long horns and beard, the boar by its dark coat with tusks and crest, the bull by its black-brown coat with a pale stripe down the back, the rooster by its colorful plumage. Piglets are striped, fawns are spotted.
 Halten
 	Keeping them
-Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.
-	A fence holds them back, whatever wood or stone it is made of: they do not jump over it, not even from a block next to it. A fence gate holds them just as well, as long as it is closed.
+Ein Zaun aus Holz, Stein oder Eisen hält sie zurück: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.
+	A fence made of wood, stone or iron holds them back: they do not jump over it, not even from a block next to it. A fence gate holds them just as well, as long as it is closed.
 Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.
 	A wall or ditch of just one block does not hold any animal: it climbs over. Without a fence you need two blocks, with no block next to them, or the animal climbs over from there.
 # {0} Server.GameServer.PenReach, {1} Server.GameServer.PenReach
@@ -136,7 +136,7 @@ Futter auf den Boden werfen (Q) oder in einen Futtertrog legen. Wölfe fressen n
 	Throw feed on the ground (Q) or put it in a feeding trough. Wolves only eat from the ground.
 # {0} HandFed.Many, {1} Chickens.TroughPortions
 In den Trog kommt mit Rechtsklick ein Stück, mit Strg {0}; alle von einer Sorte. Er fasst {1} Portionen: je 2 Stück oder 8 Trockengras. Die leere Hand nimmt den Rest wieder heraus.
-	Right click puts one piece into the trough, with Ctrl {0}; all of one kind. It holds {1} portions: 2 pieces or 8 dry grass each. An empty hand takes the rest back out.
+	Right-click puts one piece into the trough, with Ctrl {0}; all of one kind. It holds {1} portions: 2 pieces or 8 dry grass each. An empty hand takes the rest back out.
 Schwein, Schaf, Ziege und Rind nehmen aus dem Trog je Mahlzeit eine ganze Portion, Huhn und Hase nur ein Stück. Trockengras fressen Schaf, Ziege und Rind, nur aus dem Trog.
 	Pigs, sheep, goats and cattle take a whole portion from the trough per meal, chickens and hares only one piece. Sheep, goats and cattle eat dry grass, but only from the trough.
 Tiere nehmen zuerst, was auf dem Boden liegt. Kommen sie nicht heran, etwa weil es hinter dem Zaun liegt, gehen sie nach kurzer Zeit zum Trog.

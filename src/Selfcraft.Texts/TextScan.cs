@@ -20,7 +20,7 @@ public sealed record FoundText(string File, int Line, string Text, string[] Hole
 public static partial class TextScan
 {
     /// <summary>Hier steht nichts, was man liest: Bilder, Klänge und Schrift aus Zeichenketten.</summary>
-    private static readonly string[] Skipped = ["Selfcraft.Core/Meshing/", "Selfcraft.Core/Lettering/", "Selfcraft.Core/Audio/", "Selfcraft.Core/Painting/", "Selfcraft.Core/Figures/", "Selfcraft.Core/World/Bulk.cs", "Selfcraft.Texts/", "Selfcraft.Core/Language/", "game/audio/"];
+    private static readonly string[] Skipped = ["Selfcraft.Core/Meshing/", "Selfcraft.Core/Lettering/", "Selfcraft.Core/Audio/", "Selfcraft.Core/Painting/", "Selfcraft.Core/Figures/", "Selfcraft.Core/World/Bulk.cs", "Selfcraft.Core/Server/GameServer.Same.cs", "Selfcraft.Texts/", "Selfcraft.Core/Language/", "game/audio/"];
 
     private const int MostVariants = 24, LongSwitch = 6;
 

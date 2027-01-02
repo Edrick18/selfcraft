@@ -25,7 +25,7 @@ public static partial class BlockMaterials
         return rest <= 0 ? b : MathF.Pow(MathF.Max(MathF.Pow(b, 2.2f), 0.05f) + rest, 1 / 2.2f); // der Shader rechnet hoch 2,2
     }
 
-    private static float Curve(float l) => 0.025f + 0.975f * MathF.Pow(Math.Clamp(l, 0, 1), 1.35f);
+    internal static float Curve(float l) => 0.025f + 0.975f * MathF.Pow(Math.Clamp(l, 0, 1), 1.35f);
 
     /// <summary>Wie <c>water_glimmer</c> im Shader, als Helligkeit ohne Farbe.</summary>
     private static float WaterGlimmer(float sky, double y)

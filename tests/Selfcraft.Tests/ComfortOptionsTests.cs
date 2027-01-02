@@ -45,9 +45,8 @@ public static class ComfortOptionsTests
     [Test]
     public static void EverySoundHasACaptionOrIsSilentOnPurpose()
     {
-        foreach (var s in All)
-        foreach (bool placed in new[] { true, false })
-            Assert.True(SoundCaptions.Of(s, placed) is { Length: < 40 }, $"{s} fehlt in SoundCaptions");
+        var without = All.Where(s => new[] { true, false }.Any(placed => SoundCaptions.Of(s, placed) is not { Length: < 40 })).ToList();
+        Assert.True(without.Count == 0, $"{without.Count} fehlen in SoundCaptions: {string.Join(", ", without)}");
         Assert.True(SoundCaptions.Of(Sound.Thunder, false) != SoundCaptions.Of(Sound.Thunder), "Donner und Sprengung");
         Assert.True(SoundCaptions.IsDanger(Sound.BearGrowl) && !SoundCaptions.IsDanger(Sound.CallChicken), "Gefahr steht in Rot");
         Assert.True(All.Where(s => s is >= Sound.WoodTap and <= Sound.ItemClay).All(s => SoundCaptions.Of(s) == ""), "das Fenster selbst steht nie da");

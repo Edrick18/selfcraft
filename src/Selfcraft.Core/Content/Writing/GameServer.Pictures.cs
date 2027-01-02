@@ -192,7 +192,7 @@ public sealed partial class GameServer
         foreach (var (player, orders) in _pictureOrders)
         {
             if (orders.Count == 0 || PlayerById(player) is not { } s) continue;
-            for (int k = 0; k < PicturePartsPerTick && orders.Count > 0 && s.Conn.PendingSends < PictureBacklog; k++)
+            for (int k = 0; k < PicturePartsPerTick && orders.Count > 0 && s.Conn.PendingSends < PictureBacklog && !s.Conn.Clogged; k++)
             {
                 var (id, part) = orders.Peek();
                 if (_pictures.Data(id) is not { } data)

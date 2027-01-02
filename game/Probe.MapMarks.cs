@@ -214,9 +214,10 @@ public partial class Probe
 
         // Suchen und hinspringen
         await ClickOn(map.MarkSearchForTest);
-        await TypeText("birn");
+        string wanted = InTongue("birn", "pear"); // Gesucht wird, was in der Liste steht: „Birnbaum“ heißt dort „Pear tree“
+        await TypeText(wanted);
         await Seconds(0.3);
-        if (map.MarkListForTest.Rows.Count != 1) Fail($"Suche „birn“: {map.MarkListForTest.Rows.Count} Treffer");
+        if (map.MarkListForTest.Rows.Count != 1) Fail($"Suche „{wanted}“: {map.MarkListForTest.Rows.Count} Treffer");
         var far = map.MarkListForTest.Rows[0].Mark;
         await MouseAt(map.MarkListForTest.GlobalPosition + new Vector2(60, 14), MouseButton.Left);
         await Seconds(0.3);

@@ -63,10 +63,13 @@ public sealed partial class GameServer
         var room = ClimateRoomAt(feet);
         s.InRoom = room.IsRoom;
         s.Place = RoomKind.Outdoors;
+        (s.Loss, s.LossShare) = (Content.HeatLoss.None, 0);
         if (room.IsRoom)
         {
             AirRoom(room);
             s.Temperature = (float)room.State.T;
+            var (loss, share) = WorstLoss(room);
+            (s.Loss, s.LossShare) = (loss, (float)share);
             s.Place = room.Greenhouse ? RoomKind.Greenhouse : CellarNow(room) > 0 ? RoomKind.Cellar : RoomKind.Room;
         }
         else if (AirTemperatureForTest is null) s.Temperature = (float)RockAir(feet, s.Temperature); // tief in Höhlen und Gängen

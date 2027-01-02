@@ -13,7 +13,7 @@ Das Schleifrad steht. Es braucht Kraft über eine Welle.
 Ein gekerbter Stock. Mit einem Stock in der Nebenhand, geduckt auf bloßem Boden, holt er Regenwürmer herauf.
 	A notched stick. With a stick in the off hand, sneaking on bare ground, it brings earthworms up.
 Es sitzt auf einer Welle und braucht Kraft. Hält man ein hauendes oder stechendes Stück aus Metall daran und hält die rechte Taste gedrückt, wird es Schliff um Schliff schärfer: je Schliff 1 % mehr Schaden, höchstens 10 %. Je schneller das Rad dreht, desto rascher geht es. Wie lange die Schärfe hält, steht mit dem ersten Schliff fest: ein Viertel der Haltbarkeit. Schwertern nimmt jeder Schliff ein wenig Haltbarkeit, anderem nichts.
-	It sits on a shaft and needs power. Hold a cutting or piercing metal piece against it and keep the right button pressed, and it gets keener stroke by stroke: 1 % more damage per stroke, 10 % at most. The faster the wheel turns, the quicker it goes. How long the edge lasts is settled with the first stroke: a quarter of the durability. Swords lose a little durability with every stroke, other things none.
+	It sits on a shaft and needs power. Hold a cutting or piercing metal piece against it and keep the right button pressed, and it gets keener stroke by stroke: 1% more damage per stroke, 10% at most. The faster the wheel turns, the quicker it goes. How long the edge lasts is settled with the first stroke: a quarter of the durability. Swords lose a little durability with every stroke, other things none.
 Hier kommt gerade nichts mehr hoch.
 	Nothing more comes up here for now.
 In der Nebenhand: damit und mit dem Grunzstock holt man Regenwürmer herauf.

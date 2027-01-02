@@ -98,7 +98,8 @@ public sealed partial class TelescopeScreen : CanvasLayer, IPadCamera
         Visible = true;
         Fov = 20;
         _openedAt = Engine.GetProcessFrames();
-        _keys.Text = PadDriver.Active ? KeyTexts.Fill(Lang.Say("~padrightstick~ schwenkt, ~padlt~ und ~padrt~ holen heran, ~padb~ beendet."))
+        _released = false;
+        _keys.Text = PadDriver.Active ? KeyTexts.Fill(Lang.Say("~padrightstick~ schwenkt, ~padrt~ holt heran, ~padlt~ weiter weg, ~pada~ zeigt Linien und Namen, ~padb~ beendet."))
             : Lang.Say("Maus: schwenken. Mausrad: heranholen. Linke Taste: Linien und Namen. Rechte Taste oder Esc: beenden.");
     }
 
@@ -110,9 +111,15 @@ public sealed partial class TelescopeScreen : CanvasLayer, IPadCamera
     {
         if (!IsOpen) return false;
         if (turn != Vector2.Zero) TurnedByPad?.Invoke(turn);
-        if (lift != 0) Zoom(lift * 0.25f);
+        if (lift == 0) _released = true; // der Trigger, der es geöffnet hat, zählt noch nicht
+        else if (_released) Zoom(lift * PadSteps * (float)GetProcessDeltaTime());
         return true;
     }
+
+    /// <summary>So viele Rasten des Mausrads holt ein gehaltener Trigger in der Sekunde heran.</summary>
+    private const float PadSteps = 8;
+
+    private bool _released;
 
     private void Zoom(float steps) => Fov = Math.Clamp(Fov * MathF.Pow(0.86f, steps), Narrowest, Widest);
 

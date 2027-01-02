@@ -1,5 +1,5 @@
 Einstecken und losspielen: Sobald du einen Knopf drückst, stehen in allen Hinweisen die Knöpfe des Gamepads. Berührst du Maus oder Tastatur, gelten wieder die Tasten. Es geht mit Gamepads von Xbox, von PlayStation und allen, die sich wie eines davon melden.
-	Plug it in and play: as soon as you press a button, all hints show the gamepad’s buttons. Touch the mouse or keyboard and the keys apply again. It works with gamepads from Xbox, from PlayStation and any that identify themselves as one of these.
+	Plug it in and play: as soon as you press a button, all hints show the gamepad's buttons. Touch the mouse or keyboard and the keys apply again. It works with gamepads from Xbox, from PlayStation and any that identify themselves as one of these.
 In den Einstellungen unter „Tasten“ legst du die Knöpfe um, unter „Steuerung“ stehen Tempo, Kennlinie, tote Zone und Vibration.
 	You can change the buttons in the settings under “Keys”; look speed, response curve, dead zone and vibration are under “Controls”.
 In der Welt
@@ -155,7 +155,7 @@ Rechtsklick: halben Stapel nehmen, ein Stück ablegen
 ~pady~
 	=
 schnell verschieben (Umschalt und Klick); gehalten über mehrere Felder ziehen
-	move quickly (shift-click); hold it to sweep over several slots
+	move quickly (Shift-click); hold it to sweep over several slots
 ~padb~
 	=
 zurück oder schließen

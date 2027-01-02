@@ -188,9 +188,9 @@ public static class SeasonIceTests
         var land = new TerrainGenerator(4711) { MeanTemperature = (_, _) => -22 };
         var july = SeasonFrost.Of(July * 9 + 4, 108, harshWinters: true);
         int spots = 0, frozen = 0, firn = 0, gone = 0;
-        for (int i = 0; i < 40; i++)
+        for (int i = 0; i < 120; i++) // Wasser liegt nur in wenigen dieser Chunks
         {
-            var chunk = land.Generate(new ChunkPos((WorldConstants.WorldCenter >> 5) + i * 37 % 60 - 30, Sea >> 5, (WorldConstants.WorldCenter >> 5) + i * 23 % 60 - 30));
+            var chunk = land.Generate(new ChunkPos((WorldConstants.WorldCenter >> 5) + i * 37 % 120 - 60, Sea >> 5, (WorldConstants.WorldCenter >> 5) + i * 23 % 120 - 60));
             foreach (var p in land.SeasonSpotsOf(chunk, fresh: true)?.Spots ?? [])
             {
                 if (p.Kind == SeasonKind.Ice) { spots++; if (july.Ice(p.Mean, p.Y) < p.Cold) frozen++; }

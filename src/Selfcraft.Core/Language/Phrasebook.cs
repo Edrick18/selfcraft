@@ -216,7 +216,9 @@ public sealed class Phrasebook
                 if (text.Contains(between) && Row(text, between) is { } row) return row;
             foreach (var p in patterns)
                 if (Fill(p, text, Need.Known) is { } filled) return filled;
-            return Opening(text, Need.One) ?? Opening(text, Need.Known);
+            if ((Opening(text, Need.One) ?? Opening(text, Need.Known)) is { } opened) return opened;
+            // Den Punkt hängt die Stelle oft erst hinter die ganze Aufzählung: „Schaf, Generation 2, 0/10 Portionen.“
+            return text is [.., not '.' and not ' ', '.'] && !text.Contains(". ") && Whole(text[..^1]) is { } bare ? bare + "." : null;
         }
 
         /// <summary>
@@ -494,7 +496,7 @@ public sealed class Phrasebook
         var said = new StringBuilder();
         foreach (var piece in p.English)
         {
-            if (piece.Hole < 0) { said.Append(piece.Text); continue; }
+            if (piece.Hole < 0) { said.Append(Once(said, piece.Text)); continue; }
             int i = Array.IndexOf(p.Holes, piece.Hole);
             var (german, text, known) = parts[i];
             switch (piece.Kind)
@@ -509,10 +511,27 @@ public sealed class Phrasebook
                     string noun = Lower(text);
                     said.Append(noun.Length > 0 && "aeiou".Contains(char.ToLowerInvariant(noun[0])) ? "an " : "a ").Append(noun);
                     break;
-                default: Add(said, text, known); break;
+                default: Add(said, Once(said, text), known); break;
             }
         }
-        return said.ToString();
+        // „Treppe aus rotem Beton“: Was im Deutschen hinten stand, steht jetzt vorn und beginnt groß
+        bool leads = p.English.Length > 0 && p.English[0] is { Hole: >= 0, Kind: not (HoleKind.Raw or HoleKind.Count) };
+        return leads && char.IsUpper(p.German[0]) && said.Length > 0 && char.IsLower(said[0]) ? Upper(said.ToString()) : said.ToString();
+    }
+
+    /// <summary>Aus „Fellhaube aus Eisbärenfell“ wird „Polar bear fur“ + „ fur hood“: Dasselbe Wort steht an der Naht nur einmal.</summary>
+    private static string Once(StringBuilder said, string next)
+    {
+        int end = said.Length, gap = 0;
+        while (end > 0 && said[end - 1] == ' ') end--;
+        while (gap < next.Length && next[gap] == ' ') gap++;
+        int from = end, to = gap;
+        while (from > 0 && char.IsLetter(said[from - 1])) from--;
+        while (to < next.Length && char.IsLetter(next[to])) to++;
+        if (end - from < 3 || to - gap != end - from || end == said.Length && gap == 0 || to < next.Length && next[to] != ' ') return next;
+        for (int i = 0; i < to - gap; i++)
+            if (char.ToLowerInvariant(said[from + i]) != char.ToLowerInvariant(next[gap + i])) return next;
+        return end < said.Length ? next[to..].TrimStart(' ') : next[to..];
     }
 
     /// <summary>Hängt einen übersetzten Wert an: mitten im Satz klein („Needs copper pickaxe“).</summary>
@@ -522,6 +541,9 @@ public sealed class Phrasebook
         while (at >= 0 && said[at] == ' ') at--;
         said.Append(known && at >= 0 && (char.IsLetterOrDigit(said[at]) || said[at] is ',' or '(') ? Lower(text) : text);
     }
+
+    /// <summary>Eine Spalte einer übersetzten Tabelle ab der zweiten: Sie beginnt im Englischen groß, gleich ob die Zeile als Ganzes in den Dateien steht oder Spalte für Spalte.</summary>
+    public string Column(string text) => Upper(text);
 
     private string Upper(string text)
     {

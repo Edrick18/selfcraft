@@ -88,6 +88,7 @@ public static partial class Models
         m.BlockLight.AddRange(from.BlockLight);
         m.Cool.AddRange(from.Cool);
         m.Steady.AddRange(from.Steady);
+        m.Stain.AddRange(from.Stain);
         m.Wind.AddRange(from.Wind);
         m.Covers.AddRange(from.Covers);
         m.Indices.AddRange(from.Indices);

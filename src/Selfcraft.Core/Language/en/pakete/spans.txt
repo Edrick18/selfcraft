@@ -35,7 +35,7 @@ Auf der Brücke ist noch jemand.
 Auf der Klappe steht noch jemand, oder sie bewegt sich.
 	Someone is still standing on the deck, or it is moving.
 Auf fremdem Land hält er nur, wenn du dort bauen darfst.
-	On someone else’s land it only holds if you are allowed to build there.
+	On someone else's land it only holds if you are allowed to build there.
 Auf jede Seite gehören zwei Brückenpfosten auf gleicher Höhe, direkt an die Kante, mit ein oder zwei freien Feldern dazwischen. Die schmale Brücke reicht für dich, für Karren und Vieh nimm die breite.
 	Each side needs two bridge posts at the same height, right at the edge, with one or two free blocks between them. The narrow bridge is enough for you; for carts and livestock take the wide one.
 Auf jeder Seite müssen zwei Brückenpfosten auf gleicher Höhe nebeneinander stehen, mit ein oder zwei freien Feldern dazwischen.

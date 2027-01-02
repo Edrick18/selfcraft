@@ -686,7 +686,7 @@ public partial class PlayerController : Node3D
         {
             // Falltür, Tor, Zaun, Scheibe, Fenster, Treppe und Halbblock: ganz über der Faust (Daumen und Zeigefinger stünden sonst durch die Platte), die Vorderseite schräg zum Auge;
             // die Falltür liegt flach und kippt darum mit der Oberseite zum Auge
-            bool hatch = Selfcraft.Core.World.Gates.IsHatch(id) || Glazing.IsSkylight(id); // auch das flache Glasdach liegt
+            bool hatch = Selfcraft.Core.World.Gates.IsHatch(id) || Glazing.IsSkylight(id) || Selfcraft.Core.Content.EpochWindows.IsFlat(id); // auch das flache Glasdach liegt
             bool shape = Selfcraft.Core.World.Shapes.Is(id); // Treppe und Halbblock zeigen ihre Seite: erst daran sieht man die Stufen
             float size = shape ? 0.13f : 0.15f;
             var facing = new Basis(Vector3.Right, Mathf.DegToRad(hatch ? 24 : 6)) * new Basis(Vector3.Up, Mathf.DegToRad((shape ? 38 : -30) * side));
@@ -1479,7 +1479,7 @@ public partial class PlayerController : Node3D
     }
 
     /// <summary>Feuerbohrer oder Fackel in der Hand und Blick auf etwas, das sich anzünden lässt.</summary>
-    private bool AimingAtIgnitable(out BlockPos pos)
+    public bool AimingAtIgnitable(out BlockPos pos)
     {
         pos = default;
         if (TargetCreature is not null || Target is not { } t) return false;

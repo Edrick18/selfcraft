@@ -42,7 +42,7 @@ public static partial class BlockMaterials
         float side = normal.Y > 0.5f ? 1 : normal.Y < -0.5f ? 0.55f : Mathf.Abs(normal.X) > Mathf.Abs(normal.Z) ? 0.8f : 0.7f; // face_shade
         float c = sky / 15f, falloff = Mathf.Lerp(2.6f, 0.3f, Mathf.SmoothStep(0.62f, 0.92f, c)); // sky_light
         float open = MathF.Max(Curve(c * Daylight) * MathF.Pow(c, falloff), 0.015f);
-        var shade = Now("sky_color", Vector3.One) * open * (1 - Now("sun_share", 0f));
+        var shade = Now("sky_color", Vector3.One) * open * (1 - Now("sun_share", 0f)) * Mathf.Lerp(Now("indoor_gain", 1f), 1, Mathf.SmoothStep(0.8f, 0.97f, c));
         float lamp = 0.025f + Torch(block / 15f), white = 0;
         float Carried(Vector4 from)
         {

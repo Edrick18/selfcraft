@@ -24,7 +24,7 @@ Angeheftetes Plakat
 Anschlag
 	Placard
 ansehen, mit Umschalt anheften
-	look at it, pin it up with shift
+	look at it, pin it up with Shift
 Auf Pergament gedruckt, von Holzschnitt, Landkarte oder Foto
 	Printed on parchment from a woodcut, a map or a photo
 # {0} head.Author, {1} day
@@ -158,7 +158,7 @@ Ein Anschlag passt in keinen Rahmen, er wird angeheftet.
 Ein Bild, groß auf einen Plakatbogen gedruckt; drei Blöcke breit, zwei hoch
 	A picture printed large on a poster sheet; three blocks wide, two high
 Ein Brett über zwei Stöcken; mit Umschalt und einem Pigment in der Hand bekommt er Bretter mit Text in bis zu acht Richtungen
-	A board over two sticks; with shift and a pigment in hand it gets boards with text in up to eight directions
+	A board over two sticks; with Shift and a pigment in hand it gets boards with text in up to eight directions
 Ein Buch druckt man in leere Bücher.
 	A book is printed into blank books.
 Ein Film reicht für zehn Bilder
@@ -178,9 +178,9 @@ Ein Text, groß auf einen Plakatbogen gedruckt; zwei Blöcke breit, drei hoch
 	A text printed large on a poster sheet; two blocks wide, three high
 # {0} StudioWorks.SheetsPerInk
 Ein Topf Farbe reicht für {0} Blatt; ein Plakat zählt doppelt, ein Buch vierfach. Jeder Druck hat eine Farbe.
-	One pot of ink is enough for {0} sheets; a poster counts double, a book four times. Every print has one colour.
+	One pot of ink is enough for {0} sheets; a poster counts double, a book four times. Every print has one color.
 Ein Wegweiser braucht festen Boden und über sich Platz. Mit Holzkohle oder einem Farbpulver in der Hand und Umschalt öffnet Rechtsklick seine Beschriftung: Jede der acht Richtungen mit Text bekommt ein Brett, in der Farbe des Pigments. Meist bleibt es dabei in der Hand.
-	A signpost needs firm ground and room above it. With charcoal or a dye powder in hand, shift and right-click opens its lettering: every one of the eight directions with text gets a board, in the colour of the pigment. Mostly the pigment stays in your hand.
+	A signpost needs firm ground and room above it. With charcoal or a dye powder in hand, Shift and right-click opens its lettering: every one of the eight directions with text gets a board, in the color of the pigment. Mostly the pigment stays in your hand.
 Eine Landkarte zeichnet man auf leeres Pergament in der Hand.
 	A map is drawn on blank parchment in the hand.
 Eine Platte
@@ -202,7 +202,7 @@ Farbe für {0} Blatt
 	Ink for {0} sheets
 # {0} World.Dyes.Noun((World.Dye)(s.Hue - 1))
 Farbe: {0}
-	Colour: {0}
+	Color: {0}
 Fertig schneiden
 	Finish cutting
 Film einlegen
@@ -306,7 +306,7 @@ Im Dunkeln, dazu Entwickler und Fixiersalz; {0} Sekunden
 Im Dunkeln, dazu Fixiersalz; {0} Sekunden
 	In the dark, with fixer; {0} seconds
 Im Fass: Flachsfasern, Flachszwirn oder ein Leinenverband einen Tag in Wasser
-	In the barrel: flax fibres, flax twine or a linen bandage soaked in water for a day
+	In the barrel: flax fibers, flax twine or a linen bandage soaked in water for a day
 Im Fenster der Karte; die Tinte in der Nebenhand
 	In the map window; the ink in the off hand
 # {0} PictureStore.AlbumPages
@@ -366,11 +366,11 @@ Mit leerem Pergament in der Hand und dem Schreibzeug in der Nebenhand zeichnet e
 Mit Messer oder Meißel im Gepäck
 	With a knife or chisel in your pack
 Mit Umschalt an einem Wegweiser: seine Bretter beschriften (selten geht dabei ein Stück verloren)
-	With shift on a signpost: letter its boards (now and then a piece gets used up)
+	With Shift on a signpost: letter its boards (now and then a piece gets used up)
 Mit Umschalt an einem Wegweiser: seine Bretter in dieser Farbe beschriften (selten geht dabei etwas verloren)
-	With shift on a signpost: letter its boards in this colour (now and then some gets used up)
+	With Shift on a signpost: letter its boards in this color (now and then some gets used up)
 Mit Umschalt und leerer Hand nimmt man Vorlage, Papier und Farbe wieder heraus.
-	With shift and an empty hand you take out the original, paper and ink again.
+	With Shift and an empty hand you take out the original, paper and ink again.
 Nach dem Signieren lässt sich nichts mehr ändern.
 	After signing nothing can be changed.
 Negativ
@@ -397,11 +397,11 @@ Platte herausnehmen
 Plattenkamera
 	Plate camera
 Rechtsklick auf einen Rahmen setzt es ein, mit Umschalt und leerer Hand kommt es wieder heraus.
-	Right-click on a frame puts it in; with shift and an empty hand it comes out again.
+	Right-click on a frame puts it in; with Shift and an empty hand it comes out again.
 Rechtsklick hält ein Bild groß vor Augen. Mit Tinte und Feder in der Nebenhand bekommt es einen Titel.
 	Right-click holds a picture up close. With ink and quill in the off hand it gets a title.
 Rechtsklick mit leerer Hand nimmt Fertiges ab, mit Umschalt auch alles andere.
-	Right-click with an empty hand takes finished pieces, with shift everything else as well.
+	Right-click with an empty hand takes finished pieces, with Shift everything else as well.
 Schnellpresse
 	Rapid press
 Schreiben
@@ -411,13 +411,13 @@ Schreiben und signieren
 Schriftstücke: Ein Spielstand ist nicht lesbar, es wird nichts freigegeben.
 	Writings: a save file cannot be read, so nothing is freed.
 Schwefelpulver, Pottasche und Salz; danach schadet dem Bild kein Licht mehr
-	Sulphur powder, potash and salt; after that no light harms the picture any more
+	Sulfur powder, potash and salt; after that no light harms the picture any more
 # {0} at + 1, {1} _pages.Count
 Seite {0} / {1}
 	Page {0} / {1}
 # {0} StudioIds.FilmShots
 Sie passt in die Hand: Ein Film reicht für {0} farbige Bilder, sie kommen gleich ins Gepäck. Ist er leer, nimmt Rechtsklick den nächsten aus dem Gepäck.
-	It fits in the hand: one film is enough for {0} colour pictures, which go straight into your pack. When it is empty, right-click takes the next one from your pack.
+	It fits in the hand: one film is enough for {0} color pictures, which go straight into your pack. When it is empty, right-click takes the next one from your pack.
 Signieren
 	Sign
 Signieren macht es fest: Danach ändert niemand mehr ein Wort, und das Stück nennt seinen Verfasser.
@@ -427,7 +427,7 @@ Signierter Text|Flugblatt (erste Seite)|Anschlag
 Signiertes Buch|in leere Bücher: ein Exemplar|nicht möglich
 	Signed book|into blank books: one copy|not possible
 Silberbrocken im Fass in Schwefelsäure lösen, sechs Stunden. Es macht Platten und Papier lichtempfindlich
-	Dissolve silver nuggets in sulphuric acid in the barrel, six hours. It makes plates and paper sensitive to light
+	Dissolve silver nuggets in sulfuric acid in the barrel, six hours. It makes plates and paper sensitive to light
 Silbersalz
 	Silver salt
 Sofortbildfilm
@@ -470,7 +470,7 @@ Was man mit Bildern macht
 Wegweiser
 	Signpost
 Wer etwas festhalten will, braucht Pergament oder ein Buch und dazu Tinte und Feder. Pergament schneidet man aus geschabter Haut zurecht oder schöpft es aus Leinenbrei mit dem Sieb. Den Brei gibt ein Fass mit Wasser nach einem Tag aus Flachsfasern, Zwirn oder einem Verband.
-	To put something in writing you need parchment or a book, plus ink and quill. Parchment is cut from scraped hide or drawn from linen pulp with a sieve. A barrel of water turns flax fibres, twine or a bandage into pulp within a day.
+	To put something in writing you need parchment or a book, plus ink and quill. Parchment is cut from scraped hide or drawn from linen pulp with a sieve. A barrel of water turns flax fibers, twine or a bandage into pulp within a day.
 Zehn Blatt Fotopapier mit Entwickler und Fixiersalz in einer Packung: zehn Bilder
 	Ten sheets of photo paper with developer and fixer in one pack: ten pictures
 zeichnen

@@ -17,15 +17,15 @@ Erzbombe
 	Ore bomb
 # {0} Bombs.Radius:0, {1} Bombs.OreDrop * 100:0
 Erzbombe: sprengt Erz und Kristalle im Umkreis von rund {0} Blöcken, anderes nur dicht an der Bombe. Vom Erz bleiben {1} % liegen, Kristalle zerspringen meist.
-	Ore bomb: blasts ore and crystals within about {0} blocks, everything else only right next to the bomb. {1} % of the ore stays behind, crystals mostly shatter.
+	Ore bomb: blasts ore and crystals within about {0} blocks, everything else only right next to the bomb. {1}% of the ore stays behind, crystals mostly shatter.
 # {0} Bombs.RockDrop * 100:0
 Fels, Erde und Pflanzen geben nur zu {0} % etwas her, Gebautes fällt ganz an.
-	Rock, soil and plants yield something only {0} % of the time; anything built drops in full.
+	Rock, soil and plants yield something only {0}% of the time; anything built drops in full.
 Gesteinsbombe
 	Stone bomb
 # {0} Bombs.Radius:0, {1} Bombs.StoneBombOreDrop * 100:0
 Gesteinsbombe: räumt alles im Umkreis von rund {0} Blöcken. Vom Erz bleiben nur {1} %, Kristalle gar keine.
-	Stone bomb: clears everything within about {0} blocks. Only {1} % of the ore survives, and no crystals at all.
+	Stone bomb: clears everything within about {0} blocks. Only {1}% of the ore survives, and no crystals at all.
 Hinstellen und mit Fackel oder Feuerbohrer zünden: holt Erz und Kristalle aus dem Fels, lässt das übrige Gestein fast stehen
 	Set it down and light it with a torch or a fire drill: it gets ore and crystals out of the rock and leaves most of the other stone standing
 Hinstellen und mit Fackel oder Feuerbohrer zünden: räumt alles im Umkreis, dabei geht das meiste Erz verloren
@@ -33,7 +33,7 @@ Hinstellen und mit Fackel oder Feuerbohrer zünden: räumt alles im Umkreis, dab
 Hinstellen und mit Fackel oder Feuerbohrer zünden: verletzt Lebewesen weit im Umkreis, Blöcke bleiben ganz
 	Set it down and light it with a torch or a fire drill: it hurts living things far around and leaves blocks whole
 Händlerlager und Wasser bleiben; Sand und Kies rutschen nach.
-	Trade camps and water stay; sand and gravel slide down.
+	Trader camps and water stay; sand and gravel slide down.
 Mit Sprengpulver holst du Erz aus dem Fels oder räumst einen ganzen Stollen auf einmal. Eine Bombe stellt man wie einen Block auf den Boden und zündet sie mit Fackel oder Feuerbohrer.
 	With blasting powder you get ore out of the rock or clear a whole tunnel at once. You set a bomb on the ground like a block and light it with a torch or a fire drill.
 Schrottbombe

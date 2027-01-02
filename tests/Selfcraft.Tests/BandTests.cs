@@ -332,6 +332,9 @@ public static class BandTests
         public void Pump() => Client.Poll(e => { if (e is ClientEvent.Chat c) Chats.Add(c.Text); });
 
         /// <summary>Anna hält diesen Gegenstand in der gewählten Hand und hat so viele Förderbänder im Rucksack (löscht vorher alles andere).</summary>
+        /// <summary>Die Schrägen stehen in Reihen bis z + 32 nebeneinander und reichen zwanzig Blöcke hoch: Dort steht Wald.</summary>
+        public void ClearRows() => TestSite.Clear(Server, Client, Origin.Offset(-2, 0, 10), Origin.Offset(22, 25, 36), Pump);
+
         public void Equip(ushort held, int bands)
         {
             Server.ClearInventoryForTest("Anna");
@@ -358,7 +361,7 @@ public static class BandTests
             int before = Chats.Count;
             bool remembered = Client.BandStart is not null;
             Client.UseBlock(pos);
-            Assert.Eventually(() => Chats.Count > before || remembered && Client.BandStart is null, Pump, "der Bandverbinder antwortet oder zieht das Band");
+            Assert.Eventually(() => Chats.Count > before || remembered && Client.BandStart is null, Pump, $"der Bandverbinder antwortet oder zieht das Band (bei {pos}, gemerkt {remembered}, zuletzt: {string.Join(" / ", Chats.TakeLast(3))})");
             return Chats.Count > before ? Chats[^1] : "";
         }
 
@@ -1086,6 +1089,7 @@ public static class BandTests
     {
         using var rig = new Rig();
         var o = rig.Origin;
+        rig.ClearRows();
         rig.Equip(ItemIds.BandLink, 60);
         int held = 60;
         var cases = new[] { (2, true, 0), (3, true, 4), (6, true, 8), (19, true, 12), (2, false, 16), (3, false, 20), (6, false, 24), (19, false, 28) };
@@ -1127,6 +1131,7 @@ public static class BandTests
     {
         using var rig = new Rig();
         var o = rig.Origin;
+        rig.ClearRows();
         rig.Equip(ItemIds.BandLink, 60);
         void Check(BlockPos from, BlockPos to, string expect, string what)
         {
@@ -1142,10 +1147,6 @@ public static class BandTests
         Check(a, a.Offset(5, 3, 0), "nicht in einer Schräge von 45 Grad", "drei Blöcke hoch auf fünf Abstand");
         Check(a.Offset(0, 0, 4), a.Offset(5, 6, 4), "nicht in einer Schräge von 45 Grad", "sechs hoch auf fünf Abstand (zu steil)");
         Check(a.Offset(0, 0, 8), a.Offset(1, 1, 8), "zu nah beieinander", "Rollen diagonal nebeneinander: keine Zelle für eine Schräge");
-        // zu lang: Abstand 20 (21 Blöcke) steigend; Abstand 19 (20 Blöcke) ging im anderen Test
-        var far = o.Offset(0, 0, 12);
-        rig.Build((far, Roller(East)), (far.Offset(20, 20, 0), Roller(East)));
-        Check(far, far.Offset(20, 20, 0), "Zu weit", "21 Blöcke");
 
         // Hindernis in der Schräge, mit Namen und Ort; Stein über einer Schrägzelle: Kopffreiheit
         var c = o.Offset(0, 0, 16);
@@ -1190,6 +1191,12 @@ public static class BandTests
         Assert.True(down.Contains("Kein Platz über der Schräge") && down.Contains($"{i2.X}, {i2.Y + 3}, {i2.Z}"), $"fallende Schräge: die Rolle am Fuß ist die untere: {down}");
         rig.Build((i2.Offset(0, 3, 0), BlockIds.Air));
         Assert.Equal("", rig.Click(i2), "oben zwei Blöcke frei genügen, unten drei sind frei: Schräge zieht");
+
+        rig.Equip(ItemIds.BandLink, 60);
+        // zuletzt, denn von dort oben fällt Anna zu tief; zu lang: Abstand 20 (21 Blöcke) steigend; Abstand 19 (20 Blöcke) ging im anderen Test
+        var far = o.Offset(0, 0, 12);
+        rig.Build((far, Roller(East)), (far.Offset(20, 20, 0), Roller(East)));
+        Check(far, far.Offset(20, 20, 0), "Zu weit", "21 Blöcke");
     }
 
     /// <summary>

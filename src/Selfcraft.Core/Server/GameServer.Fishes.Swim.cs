@@ -96,6 +96,7 @@ public sealed partial class GameServer
         if (_fishClock % FishThinkTicks == 0)
         {
             WatchBoats();
+            WatchEbb();
             _divers.Clear();
             foreach (var s in _players.Values)
                 if (!s.Dead && IsDiving(s)) _divers.Add(s);
@@ -178,6 +179,7 @@ public sealed partial class GameServer
             return;
         }
         f.Mood = FishMood.Roam;
+        if (LeaveWithEbb(e, f)) return; // GameServer.Fishes.Ebb.cs
         if (HuntFish(e, f)) return;
         if (!FollowShoal(e, f))
         {

@@ -153,7 +153,7 @@ Einrichten
 einsetzen
 	put in
 Eisenspäne: sprühen goldene Funken
-	Iron filings: throw golden sparks
+	Iron shavings: throw golden sparks
 Er ist heil.
 	He is in good shape.
 Erst braucht er Arme: zwei Stöcke.
@@ -173,8 +173,6 @@ Feuerfontäne, {0}
 	Fire fountain, {0}
 Feuerrad
 	Pinwheel
-Feuerwerk
-	Fireworks
 Feuerwerk beschädigt weder Bauten noch Spieler. Tiere laufen vor dem Knall davon.
 	Fireworks damage neither buildings nor players. Animals run from the bang.
 Feuerwerksbatterie
@@ -342,14 +340,12 @@ Sie sind satt.
 	They are full.
 # {0} names[s].Of
 Sonnenuhr aus {0}
-	Sundial of {0}
+	{0} sundial
 Sonnenuhr, Windspiel, Vogelbad
 	Sundial, wind chime, birdbath
-Springbrunnen
-	Fountain
 # {0} names[LeisureIds.StoneStuffs + m].Of
 Springdüse aus {0}
-	Fountain nozzle of {0}
+	{0} fountain nozzle
 # {0} Fireworks.FountainSeconds:0
 Sprüht {0} Sekunden lang Funken. Leise genug, dass Tiere bleiben.
 	Throws sparks for {0} seconds. Quiet enough that animals stay.
@@ -368,8 +364,6 @@ Taut an
 	Starting to thaw
 Tier herausfangen
 	catch an animal
-Tiere
-	Animals
 Tiere hungrig
 	animals hungry
 Tiere satt
@@ -395,7 +389,7 @@ Unter {0} °C friert der Brunnen ein, im Frühjahr läuft er wieder an.
 	Below {0} °C the fountain freezes, in spring it starts running again.
 # {0} names[s].Of
 Vogelbad aus {0}
-	Birdbath of {0}
+	{0} birdbath
 Was es gibt
 	What there is
 Wasser eingießen
@@ -410,7 +404,7 @@ Wasserbild wechseln
 	change water pattern
 # {0} names[s].Of
 Wasserspeier aus {0}
-	Water spout of {0}
+	{0} water spout
 wenig Wasser
 	little water
 Windspiel aus Bambus

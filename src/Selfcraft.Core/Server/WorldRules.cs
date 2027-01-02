@@ -280,5 +280,6 @@ public static class WorldRules
 
     /// <summary>Die Regel zu ihrem Kennwort, deutsch oder englisch: Der Server weiß nicht, in welcher Sprache jemand tippt.</summary>
     public static WorldRule? Find(string key) => All.FirstOrDefault(r => r.Key.Equals(key, StringComparison.OrdinalIgnoreCase))
-        ?? All.FirstOrDefault(r => Phrasebook.English.Say(r.Key).Equals(key, StringComparison.OrdinalIgnoreCase));
+        ?? All.FirstOrDefault(r => Phrasebook.English.Say(r.Key).Equals(key, StringComparison.OrdinalIgnoreCase)
+            || Phrasebook.English.Say(r.Key, "Regel").Equals(key, StringComparison.OrdinalIgnoreCase)); // „leben“ heißt bei den Regeln „lives“, sonst „life“
 }

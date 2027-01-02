@@ -51,9 +51,9 @@ Aus rotem Ton geformt und in der Brenngrube gebrannt.
 Aus rotem Ton geformt, im Bienenkorbofen mit so vielen offenen Ofenklappen fertig geworden: {0}.
 	Shaped from red clay and finished in the beehive kiln with this many hatches open: {0}.
 Aus sechs Feuerziegeln und Mörtel. Sechs Roste bilden den Boden des Zementationsofens, darunter liegt die Kohle.
-	From six fire bricks and mortar. Six gratings form the floor of the cementation furnace, the coal lies below.
+	From six firebricks and mortar. Six gratings form the floor of the cementation furnace, the coal lies below.
 Aus sechs Steinen einer Stufe und Mörtel werden drei Schamotteroste. Sie gelten in Zementations- und Bienenkorbofen wie Feuerziegelroste; im Zementationsofen hält die Kohle damit 5, 10 oder 15 % länger.
-	Six bricks of one tier and mortar make three refractory brick gratings. They count like fire brick gratings in the cementation furnace and the beehive kiln; in the cementation furnace the coal lasts 5, 10 or 15 % longer with them.
+	Six bricks of one tier and mortar make three refractory brick gratings. They count like firebrick gratings in the cementation furnace and the beehive kiln; in the cementation furnace the coal lasts 5, 10 or 15% longer with them.
 Aus Sylvin kocht man im Kochtopf Pottasche.
 	Sylvite is boiled into potash in the cooking pot.
 Aus Ton geformt; in der Brenngrube gebrannt wird daraus die Gussform.
@@ -68,7 +68,7 @@ Aus zerschlagenen Klumpen von Quarz mit Silber und silberhaltigem Bleiglanz, bei
 Barren|{0}
 	Ingot|{0}
 Bauxitgestein
-	Bauxite Rock
+	Bauxite rock
 # {0} BeehiveKiln.FuelPerSpot
 Bereit: unter jeden Rost {0} Stück Brennstoff legen und anzünden.
 	Ready: put {0} pieces of fuel under each grating and light it.
@@ -97,11 +97,11 @@ Der Ofen brennt. Jetzt die Ofentür schließen.
 Diamant
 	Diamond
 Diamantgestein
-	Diamond Rock
+	Diamond rock
 Die Prospektierhacke
-	The Prospecting Pick
+	The prospecting pick
 Die Tür des Bienenkorbofens. Mit Umschalt + Rechtsklick sagt sie, wie es um den Ofen steht.
-	The door of the beehive kiln. Shift + right click tells you how the kiln is doing.
+	The door of the beehive kiln. Shift + right-click tells you how the kiln is doing.
 # {0} Heat.BellowsBonus:0
 Ein Blasebalg gibt der Esse Wind: Sie wird {0} °C heißer und kommt doppelt so schnell auf Hitze. An Feuerstelle, Rennofen und Brennofen nützt er nichts.
 	Bellows give the forge air: it gets {0} °C hotter and heats up twice as fast. They do nothing for a campfire, bloomery or kiln.
@@ -135,7 +135,7 @@ Elektrum
 Elektrum: 10 Silber und 10 Gold.
 	Electrum: 10 silver and 10 gold.
 Elektrum|40–60 % Silber, 40–60 % Gold
-	Electrum|40–60 % silver, 40–60 % gold
+	Electrum|40–60% silver, 40–60% gold
 Ergiebige Zinkblende (im Gestein)
 	Bountiful sphalerite (in rock)
 Ergiebiger Quarz mit Silber
@@ -155,11 +155,11 @@ Farbiger Marmor in Schiefer- und Marmorland.
 Fels und Erz bricht sie auch, wie eine Spitzhacke aus demselben Metall, nur langsamer.
 	It also breaks rock and ore, like a pickaxe of the same metal, only slower.
 Feuerziegelrost
-	Fire Brick Grating
+	Firebrick grating
 Flussspat
 	Fluorite
 Flussspatgestein
-	Fluorite Rock
+	Fluorite rock
 # {0} Metals.Name(blend.Result), {1} Metals.Name(blend.Parts.First(p => !units.ContainsKey(p.Meta…
 Für {0} fehlt noch {1}.
 	{0} still needs {1}.
@@ -171,15 +171,15 @@ Gebrannt in der Brenngrube. Vier Steine und Mörtel geben zwei Schamottemauern.
 	Fired in a pit kiln. Four bricks and mortar make two refractory walls.
 # {0} 10 * tier
 Gilt wie eine Feuerziegelmauer; besteht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff {0} % länger (die schwächste Stufe zählt).
-	Counts as fire brickwork; if a cementation or blast furnace is made of refractory throughout, its fuel lasts {0} % longer (the lowest tier counts).
+	Counts as firebrick walls; if a cementation or blast furnace is made of refractory throughout, its fuel lasts {0}% longer (the lowest tier counts).
 Glühende offene Ofenklappe
 	Glowing open kiln hatch
 Glühender Steinsarg
-	Glowing Stone Coffin
+	Glowing stone coffin
 Graphit
 	Graphite
 Graphitgestein
-	Graphite Rock
+	Graphite rock
 Großer|solange die Welle läuft|–|unbegrenzt
 	Large|while the shaft turns|–|unlimited
 Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Im Pochwerk wird er zu Schleifkorn, für Schleifscheiben und Keramikplatten.
@@ -187,7 +187,7 @@ Harte Kristalle in Marmor, Peridotit, Phyllit und Schiefer. Im Pochwerk wird er 
 Hartes Kieselgestein in Kalkstein und Kreide. Beim Abbauen bricht manchmal Feuerstein heraus.
 	Hard silica rock in limestone and chalk. Breaking it sometimes yields flint.
 Ilmeniterz
-	Ilmenite Ore
+	Ilmenite ore
 # {0} Blowing.AirPerStroke(id):0, {1} Blowing.MostAir(id):0
 Im Raster aus Nägeln und Bändern, Leder und Brettern. Mit der Düse an eine Esse setzen und mit leerer Hand die rechte Taste halten: Jeder Stoß gibt {0} Sekunden Wind, auf Vorrat höchstens {1}. Er nutzt sich nicht ab.
 	In the grid from nails and strips, leather and boards. Place it with the nozzle at a forge and hold the right mouse button with an empty hand: each stroke gives {0} seconds of air, with at most {1} in store. It does not wear out.
@@ -223,33 +223,33 @@ Kochtopf ins Feld „Garen“ stellen, Sylvin und einen Eimer Wasser dazu: ein S
 Korund
 	Corundum
 Korundgestein
-	Corundum Rock
+	Corundum rock
 Kupfernickel
 	Cupronickel
 Kupfernickel: 14 Kupfer und 6 Nickel.
 	Cupronickel: 14 copper and 6 nickel.
 Kupfernickel|65–75 % Kupfer, 25–35 % Nickel
-	Cupronickel|65–75 % copper, 25–35 % nickel
+	Cupronickel|65–75% copper, 25–35% nickel
 Lapislazuli
-	Lapis Lazuli
+	Lapis lazuli
 Lapislazuligestein
-	Lapis Rock
+	Lapis rock
 Legierung im Tiegel: 40 bis 50 % Silber und 50 bis 60 % Zinn. Hartlot, das Diamanten an Bohrkrone und Trennscheibe hält.
-	Crucible alloy: 40 to 50 % silver and 50 to 60 % tin. Hard solder that holds diamonds on core bit and cutting disc.
+	Crucible alloy: 40 to 50% silver and 50 to 60% tin. Hard solder that holds diamonds on core bit and cutting disc.
 Legierung im Tiegel: 65 bis 75 % Kupfer und 25 bis 35 % Nickel. Für Metallblöcke und als Fühlerdraht im Induktionsherd.
-	Crucible alloy: 65 to 75 % copper and 25 to 35 % nickel. For metal blocks and as sensor wire in the induction stove.
+	Crucible alloy: 65 to 75% copper and 25 to 35% nickel. For metal blocks and as sensor wire in the induction stove.
 Legierung im Tiegel: 8 bis 12 % Kupfer und 88 bis 92 % Blei. Für Laternen, Möbel und genietete Blöcke.
-	Crucible alloy: 8 to 12 % copper and 88 to 92 % lead. For lanterns, furniture and riveted blocks.
+	Crucible alloy: 8 to 12% copper and 88 to 92% lead. For lanterns, furniture and riveted blocks.
 Legierung im Tiegel: Blei und Zinn, je 45 bis 55 %. Lötet Steuerplatinen wie Zinn, ein Barren reicht länger.
-	Crucible alloy: lead and tin, 45 to 55 % each. Solders control boards like tin; one ingot lasts longer.
+	Crucible alloy: lead and tin, 45 to 55% each. Solders control boards like tin; one ingot lasts longer.
 Legierung im Tiegel: Silber und Gold, je 40 bis 60 %. Für Laternen und ihr Futter, auch für genietete Blöcke.
-	Crucible alloy: silver and gold, 40 to 60 % each. For lanterns and their lining, also for riveted blocks.
+	Crucible alloy: silver and gold, 40 to 60% each. For lanterns and their lining, also for riveted blocks.
 Legierungen im Tiegel
-	Crucible Alloys
+	Crucible alloys
 Legierung|Zutaten
 	Alloy|Ingredients
 Loser Obsidian
-	Loose Obsidian
+	Loose obsidian
 Mehrere Metalle im Tiegel werden nur dann zu etwas, wenn die Anteile stimmen. Geschmolzen wird erst, wenn das heißeste Metall darin flüssig ist.
 	Several metals in a crucible only become something when the shares are right. Nothing melts until the hottest metal in it is liquid.
 Metallbruch
@@ -258,11 +258,11 @@ Metallbruch
 Meteoreisen kommt nicht in den Tiegel, sondern in den Rennofen mit Kamin: je Barren {0} Brocken und ein Stück Holzkohle, höchstens {1} je Brand.
 	Meteoric iron does not go into the crucible but into a bloomery with a chimney: {0} chunks and one piece of charcoal per ingot, at most {1} per firing.
 Meteoreisenbrocken
-	Meteoric Iron Chunk
+	Meteoric iron chunk
 Meteorit
 	Meteorite
 Minerale und Edelsteine
-	Minerals and Gems
+	Minerals and gems
 Mit Bauxit und dem anderen im Herstellraster: Schamottesteine.
 	With bauxite and the other one in the crafting grid: refractory bricks.
 # {0} Metals.Name(m)
@@ -278,7 +278,7 @@ Mit Hammer und Meißel aus einem Block Andesit, Granit, Basalt oder Peridotit un
 Molybdochalkos: 2 Kupfer und 18 Blei.
 	Molybdochalkos: 2 copper and 18 lead.
 Molybdochalkos|8–12 % Kupfer, 88–92 % Blei
-	Molybdochalkos|8–12 % copper, 88–92 % lead
+	Molybdochalkos|8–12% copper, 88–92% lead
 Neben eine Esse setzen. Er dreht die Düse selbst zu ihr; nur die Esse vor der Düse bekommt Wind.
 	Place it next to a forge. It turns its nozzle toward the forge by itself. Only the forge in front of the nozzle gets air.
 # {0} Heat.MeltPoint(Metal.Nickel):0
@@ -291,7 +291,7 @@ Oberteil des Eisenambosses
 Oberteil des Stahlambosses
 	Steel anvil top
 Obsidianfels
-	Obsidian Rock
+	Obsidian rock
 Ofentür
 	Kiln door
 Offene Ofenklappe
@@ -299,18 +299,18 @@ Offene Ofenklappe
 Olivin, Ilmenit und Bauxit gehören in Schamottesteine.
 	Olivine, ilmenite and bauxite go into refractory bricks.
 Olivingestein
-	Olivine Rock
+	Olivine rock
 Pentlandit
 	Pentlandite
 Peridot
 	=
 Peridotgestein
-	Peridot Rock
+	Peridot rock
 # {0} metal.Name
 Prospektierhacke aus {0}
-	{0} Prospecting Pick
+	{0} prospecting pick
 Quarz mit Silber
-	Silver-Bearing Quartz
+	Silver-bearing quartz
 Reiche Zinkblende (im Gestein)
 	Rich sphalerite (in rock)
 Reicher Quarz mit Silber
@@ -326,7 +326,7 @@ Reiches Nickelerz
 Reiches Rhodochrositgestein
 	Rich rhodochrosite ore
 Rhodochrositgestein
-	Rhodochrosite Rock
+	Rhodochrosite rock
 riesige Mengen
 	huge amounts
 # {0} BeehiveKiln.FuelPerSpot, {1} open
@@ -334,7 +334,7 @@ Rohe Ziegel innen abstellen, unter jeden Rost {0} Stück Brennstoff legen, anzü
 	Put raw bricks inside, lay {0} pieces of fuel under each grating, light it and shut the kiln door. Open kiln hatches when it finishes: {1}.
 # {0} tier
 Roher Schamottestein (Stufe {0})
-	Raw Refractory Brick (Tier {0})
+	Raw refractory brick (tier {0})
 Rosa Manganerz. Seine zerschlagenen Klumpen kommen aus Tonstein, Sandstein, Kreide, Kalkstein, Konglomerat, Phyllit und Schiefer. Sein Mangan macht Stahl im Graphittiegel zu Manganstahl.
 	Pink manganese ore. Its crushed lumps come from claystone, sandstone, chalk, limestone, conglomerate, phyllite and slate. Its manganese turns steel into manganese steel in the graphite crucible.
 Rotbraunes Gestein dicht unter der Oberfläche in Kalkstein-, Tonstein- und Sandsteinland. Gibt Bauxit.
@@ -343,18 +343,18 @@ Rotes Quecksilbererz tief in Andesit, Granit, Basalt, Peridotit, Phyllit und Sch
 	Red mercury ore deep in andesite, granite, basalt, peridotite, phyllite and slate. Makes red dye.
 # {0} tier
 Schamottemauer (Stufe {0})
-	Refractory Brickwork (Tier {0})
+	Refractory brickwork (tier {0})
 # {0} tier
 Schamottestein (Stufe {0})
-	Refractory Brick (Tier {0})
+	Refractory brick (tier {0})
 Schamottesteine
-	Refractory Bricks
+	Refractory bricks
 Schamottesteine gibt es in drei Stufen. Sie bilden Mauern, die überall gelten, wo Feuerziegelmauern verlangt werden.
-	Refractory bricks come in three tiers. They form walls that count wherever fire brickwork is required.
+	Refractory bricks come in three tiers. They form walls that count wherever firebrick walls is required.
 Schwarzbronze: 16 Kupfer, 2 Silber, 2 Gold (68 bis 84 % Kupfer, 8 bis 16 % Silber und Gold).
-	Black bronze: 16 copper, 2 silver, 2 gold (68 to 84 % copper, 8 to 16 % silver and gold).
+	Black bronze: 16 copper, 2 silver, 2 gold (68 to 84% copper, 8 to 16% silver and gold).
 Schwarzbronze|68–84 % Kupfer, 8–16 % Silber, 8–16 % Gold
-	Black bronze|68–84 % copper, 8–16 % silver, 8–16 % gold
+	Black bronze|68–84% copper, 8–16% silver, 8–16% gold
 Schwarzes Titaneisen. Seine zerschlagenen Klumpen kommen aus Andesit, Granit, Basalt, Peridotit, Phyllit, Schiefer und Kimberlit; braucht den Stahlpickel. Für Schamottesteine der dritten Stufe.
 	Black titanium iron. Its crushed lumps come from andesite, granite, basalt, peridotite, phyllite, slate and kimberlite; needs a steel pickaxe. Used for tier 3 refractory bricks.
 Schweres grünes Gestein tief unter Basalt und Gneis. Hier liegen Olivin und Nickel.
@@ -371,25 +371,25 @@ Silber schmilzt ab {0} °C.
 Silber steckt in Quarzadern und in silberhaltigem Bleiglanz. Daraus gießt man Werkzeug, Waffen und Münzsilber; mit Gold und Kupfer wird Schwarzbronze daraus.
 	Silver sits in quartz veins and in silver-bearing galena. Tools, weapons and coin silver are cast from it; with gold and copper it becomes black bronze.
 Silber und Gold
-	Silver and Gold
+	Silver and gold
 Silber, Nickel und die seltenen Minerale
-	Silver, Nickel and the Rare Minerals
+	Silver, nickel and the rare minerals
 Silber, Nickel, Ilmenit und Rhodochrosit brechen wie Kupfer und Eisen als Klumpen heraus, in vier Güten. Auf harten Boden gelegt, zerschlägt sie der Hammer zu 3, 4, 5 oder 7 Brocken; Silber im Quarz gibt 2 bis 5.
 	Silver, nickel, ilmenite and rhodochrosite break out as lumps like copper and iron, in four grades. Laid on hard ground, a hammer crushes them into 3, 4, 5 or 7 pieces; silver in quartz gives 2 to 5.
 Silberbrocken
-	Silver Nugget
+	Silver nugget
 Silberhaltiger Bleiglanz
-	Silver-Bearing Galena
+	Silver-bearing galena
 Silberlot
-	Silver Solder
+	Silver solder
 Silberlot: 9 Silber und 11 Zinn.
 	Silver solder: 9 silver and 11 tin.
 Silberlot|40–50 % Silber, 50–60 % Zinn
-	Silver solder|40–50 % silver, 50–60 % tin
+	Silver solder|40–50% silver, 50–60% tin
 Smaragd
 	Emerald
 Smaragdgestein
-	Emerald Rock
+	Emerald rock
 So findet man die Ader neben dem Gang, ohne blind zu graben. Jede Suche nutzt die Hacke um eins ab.
 	This finds the vein beside your tunnel without blind digging. Each search wears the pick by one.
 Spuren
@@ -398,9 +398,9 @@ Spuren
 Stahlstange|{0}
 	Steel rod|{0}
 Steht ein Zementations- oder Hochofen ganz aus Schamotte, hält sein Brennstoff 10, 20 oder 30 % länger; die schwächste Wand zählt.
-	If a cementation or blast furnace is built of refractory throughout, its fuel lasts 10, 20 or 30 % longer; the weakest wall counts.
+	If a cementation or blast furnace is built of refractory throughout, its fuel lasts 10, 20 or 30% longer; the weakest wall counts.
 Steinsargdeckel
-	Stone Coffin Lid
+	Stone coffin lid
 # {0} ToolMaterials.Get(m).Name
 Stielhammerkopf aus {0}
 	Helve hammer head made of {0}
@@ -413,7 +413,7 @@ Stufe 3: dazu Olivin und Ilmenit.
 Sylvin
 	Sylvite
 Sylvingestein
-	Sylvite Rock
+	Sylvite rock
 Teil|Stück Bruch
 	Part|Bits
 Tiefer im Fels und in besonderen Gesteinen liegt mehr als Kupfer, Zinn und Eisen. Jedes hat seine Lieblingsgesteine, und die besten brauchen einen harten Pickel.
@@ -444,11 +444,11 @@ Violette Würfel in Sedimentgestein. Gemahlen ist er Flussmittel für Tiegelstah
 Vulkanisches Glas in Basalt nahe der Oberfläche, oft liegt es lose obenauf.
 	Volcanic glass in basalt near the surface, often lying loose on top.
 Weichlot
-	Lead Solder
+	Lead solder
 Weichlot: 10 Blei und 10 Zinn.
 	Lead solder: 10 lead and 10 tin.
 Weichlot|45–55 % Blei, 45–55 % Zinn
-	Lead solder|45–55 % lead, 45–55 % tin
+	Lead solder|45–55% lead, 45–55% tin
 Wie weit sie in einer Welt reicht, bestimmt die Welteinstellung „Nahsuche nach Erz“.
 	How far it reaches in a world is set by the world setting “Ore node search”.
 Wieder einschmelzen
@@ -492,13 +492,13 @@ Zinnober
 Zinnober gibt roten, Lapislazuli blauen Farbstoff.
 	Cinnabar makes red dye, lapis lazuli blue.
 Zinnobererz
-	Cinnabar Ore
+	Cinnabar ore
 # {0} Metals.Name(metal), {1} Metals.Name(blend.Result), {2} share * 100:0.#, {3} min * 100:0, {4} max * 100:0
 Zu viel {0} für {1} ({2} %, gebraucht {3} bis {4} %).
-	Too much {0} for {1} ({2} %, needs {3} to {4} %).
+	Too much {0} for {1} ({2}%, needs {3} to {4}%).
 # {0} Metals.Name(metal), {1} Metals.Name(blend.Result), {2} share * 100:0.#, {3} min * 100:0, {4} max * 100:0
 Zu wenig {0} für {1} ({2} %, gebraucht {3} bis {4} %).
-	Too little {0} for {1} ({2} %, needs {3} to {4} %).
+	Too little {0} for {1} ({2}%, needs {3} to {4}%).
 # {0} from, {1} MetalItems.BitsPerIngot
 {0}Im Elektroofen geben {1} Stück einen Barren; im Raster gebündelt werden sie zu Blasenstahl für den Amboss.
 	{0}In the electric furnace {1} pieces make an ingot. Bundled in the grid they become blister steel for the anvil.

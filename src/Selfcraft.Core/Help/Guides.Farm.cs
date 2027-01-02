@@ -102,7 +102,7 @@ public static partial class Lexicon
             P.Text("Männchen erkennst du von Weitem: den Hirsch am Geweih (beim Rentier trägt auch die Kuh eines), den Widder an den Schneckenhörnern, den Bock an langen Hörnern und Bart, den Keiler am dunklen Fell mit Hauern und Kamm, den Stier am schwarzbraunen Fell mit hellem Rückenstrich, den Hahn am bunten Gefieder. Frischlinge sind gestreift, Kitze getupft."),
             P.Heading("Halten"),
             P.List(
-                "Ein Zaun hält sie zurück, gleich aus welchem Holz oder Stein: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.",
+                "Ein Zaun aus Holz, Stein oder Eisen hält sie zurück: Sie springen nicht darüber, auch nicht von einem Block daneben. Ein Zauntor hält sie genauso auf, solange es zu ist.",
                 "Eine Mauer oder ein Graben von nur einem Block hält kein Tier: Es steigt darüber. Ohne Zaun müssen es zwei Blöcke sein, und daneben darf keiner liegen, sonst steigt es von dort hinüber.",
                 $"Was so eingesperrt ist, bleibt dort, auch wenn du weit weg gehst und es noch nie gefüttert hast. Der Pferch darf dafür bis {Server.GameServer.PenReach} mal {Server.GameServer.PenReach} Blöcke groß sein.",
                 $"Freie wilde Weidetiere ziehen weiter, wenn du sie {Server.GameServer.ForgetSeconds / 60:0} Minuten nicht siehst. Hast du eins angeschossen, findest du es nach jedem Treffer so lange wieder.",

@@ -141,7 +141,7 @@ Rohwolle
 Rohwolle in ein Fass mit Wasser legen, {0} Stück je Liter. Nach {1} Stunden ist sie sauber.
 	Put raw wool into a barrel of water, {0} pieces per liter. After {1} hours it is clean.
 Rohwolle je volle Schur bei einem gut genährten Tier der ersten Generation. Feine Wolle gibt an Spinnrad und Spinnmaschine mehr Garn, grobe weniger. Dafür verfilzt grobe in der Walkmühle leichter und braucht ein Stück weniger.
-	Raw wool per full shearing from a well-fed animal of the first generation. Fine wool gives more yarn on the spinning wheel and spinning machine, coarse wool less. In return, coarse wool felts more easily in the fulling mill and takes one piece less.
+	Raw wool per full shearing from a well-fed animal of the first generation. Fine wool gives more yarn on the spinning wheel and spinning frame, coarse wool less. In return, coarse wool felts more easily in the fulling mill and takes one piece less.
 Rohwolle, über Nacht im Fass mit Wasser gewaschen. Nimmt Farbe an.
 	Raw wool, washed overnight in a barrel of water. Takes dye.
 Scheren

@@ -222,6 +222,8 @@ public static partial class ItemCatalog
         if (Content.HouseIds.Is(id)) return id != Content.HouseIds.ItemOf(id) || Content.SnuffedLamps.Is(id); // Paket House ebenso
         if (Content.SnuffedLamps.Is(id) || ElectricLamps.IsSwitchedOff(id)) return true; // von Hand gelöschte Lampen stehen nur in der Welt
         if (Content.GardenIds.ItemOf(id) is var garden and not 0) return id != garden; // Paket Garden ebenso
+        if (Content.Animals.PastureIds.IsDevice(id)) return id != Modern.ItemOf(id); // Weidezaungeräte ebenso
+        if (Content.Animals.PastureIds.IsSigned(id)) return true; // mit Warnschild nur in der Welt
         if (Content.VariantIds.Is(id)) return id != Modern.ItemOf(id); // Gruppe „Ausführungen“: Richtungen und was läuft oder brennt
         if (Content.EpochIds.Is(id)) return id != Content.EpochIds.ItemOf(id); // Paket Epochs ebenso
         if (Content.SteelIds.Is(id)) return id != Content.SteelIds.ItemOf(id); // Paket Steel ebenso

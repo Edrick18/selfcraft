@@ -89,6 +89,8 @@ public sealed class DamageLog
         DamageCause.Player => "Mitspieler",
         DamageCause.Hail => "Hagel",
         DamageCause.Sand => "Sandsturm",
+        DamageCause.Barbs => "Stacheldraht",
+        DamageCause.ElectricFence => "Weidezaun",
         _ => "Sonstiges",
     };
 }

@@ -97,9 +97,6 @@ anderthalbmal
 	one and a half times
 doppelt
 	twice
-# {0} n:0.#
-{0}-mal
-	{0} times
 Kammer (Std.)
 	Smokehouse (hrs)
 im Freien (Std.)

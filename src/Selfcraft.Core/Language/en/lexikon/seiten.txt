@@ -125,7 +125,7 @@ Gehärtet
 	Hardened
 # {0} WearRules.Lasts(Hardening.ToolIn(hardens, metal, 0, 1).Durab…, {1} Hardening.Gain(metal) * 100:0
 mit Feuerton hält {0}, ohne Ton {1} % schärfer
-	with fire clay lasts {0}, without clay {1} % sharper
+	with fire clay lasts {0}, without clay {1}% sharper
 Erste Schritte
 	First steps
 Die Welt

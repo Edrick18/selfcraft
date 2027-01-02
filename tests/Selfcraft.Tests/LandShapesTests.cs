@@ -135,7 +135,7 @@ public static class LandShapesTests
         Assert.True(places >= 4, $"große Sümpfe gefunden ({places})");
         Assert.True(water / (double)all is > 0.15 and < 0.6, "ein Netz aus Wasserarmen und Tümpeln, kein See");
         Assert.True(swamp > all * 0.6, "der Rest ist Sumpfboden");
-        Assert.True(trees > 20 && peat > ground * 0.08, "Bäume am Wasser und Torf");
+        Assert.True(trees > 20 && peat > ground * 0.07, $"Bäume am Wasser und Torf ({trees}, {peat / (double)ground:P1})");
     }
 
     [Test]

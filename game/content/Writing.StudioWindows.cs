@@ -305,6 +305,7 @@ public partial class AlbumWindow(GameClient client, PictureTextures pictures) : 
 
     /// <summary>Für den Probelauf: aufgeschlagene Doppelseite, Bilder im Album, Bilder auf ihr, Loses darunter.</summary>
     public (int At, int Pages, int Shown, int Loose) ForTest => (_at, _count, _leaves.Count(l => l.Picture.Texture is not null), _thumbs.Count);
+    public Control[] LooseForTest => [.. _thumbs.Select(t => (Control)t.Picture.GetParent())];
 
     protected override void Build()
     {

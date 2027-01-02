@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content;
 using Selfcraft.Core.Items;
 using Selfcraft.Core.Math;
 using Selfcraft.Core.World;
@@ -27,6 +28,27 @@ public sealed partial class GameServer
 
         /// <summary>Offen Stehendes und Löcher im Dach nach draußen.</summary>
         public double Air;
+
+        /// <summary>Undichte Fenster und Läden: so viel Luft zieht bei mittlerem Wind durch ihre Ritzen (<see cref="EpochWindows.Draft"/>).</summary>
+        public double Leaks;
+
+        /// <summary>Was nach draußen geht, je Art (<see cref="HeatLoss"/>), für die Raumauskunft.</summary>
+        public readonly double[] Losses = new double[(int)HeatLoss.Shutter + 1];
+
+        /// <summary>Geschlossene Fläche nach draußen.</summary>
+        public void Shut(HeatLoss kind, double weight, double leak = 0)
+        {
+            Walls += weight;
+            Leaks += leak;
+            Losses[(int)kind] += weight + leak;
+        }
+
+        /// <summary>Offenes nach draußen.</summary>
+        public void Gap(HeatLoss kind, double weight)
+        {
+            Air += weight;
+            Losses[(int)kind] += weight;
+        }
 
         /// <summary>So viele geschlossene Blockflächen hat der Raum ringsum (für den Keller), davon so viele an gewachsener Erde oder Fels.</summary>
         public int Closed, Buried;
@@ -66,6 +88,9 @@ public sealed partial class GameServer
         public List<BlockPos> Units = [];
 
         public List<BlockPos> Radiators = [];
+
+        /// <summary>Läden, Vorhänge und Jalousien darin.</summary>
+        public List<BlockPos> Covers = [];
 
         /// <summary>Feuer darin oder in seinen Wänden, auch kalte Herde (GameServer.RoomHeat.cs).</summary>
         public List<BlockPos> Heaters = [];
@@ -117,11 +142,16 @@ public sealed partial class GameServer
         HeaterChanged(pos, id);
         if (_climateRooms.TryGetValue(pos, out var room))
         {
-            if (wall || cut || Estate.IsClimateUnit(id) != room.Units.Contains(pos) || Steam.IsRadiator(id) != room.Radiators.Contains(pos) || IceVessels.Of(id) is not null != room.Vessels.Contains(pos)) room.Stale = true;
+            if (wall || cut || Estate.IsClimateUnit(id) != room.Units.Contains(pos) || Steam.IsRadiator(id) != room.Radiators.Contains(pos) || IceVessels.Of(id) is not null != room.Vessels.Contains(pos) || EpochWindows.IsCover(id) || room.Covers.Contains(pos)) room.Stale = true;
         }
         // Auch die Räume daneben neu: Eine andere Wand, eine Tür oder eine geschlossene Lücke ändern, was für sie gilt
         for (int d = 0; d < 6; d++)
-            if (_climateRooms.TryGetValue(PowerNet.Step(pos, d), out var beside) && beside != room) beside.Stale = true;
+        {
+            var n = PowerNet.Step(pos, d);
+            if (_climateRooms.TryGetValue(n, out var beside) && beside != room) beside.Stale = true;
+            // ein Laden außen vor dem Fenster, auch einer, der eben abgenommen wurde
+            if (Glazing.IsGlazed(_world.GetBlock(n)) && _climateRooms.TryGetValue(PowerNet.Step(n, d), out var behind)) behind.Stale = true;
+        }
     }
 
     /// <summary>Der Raum um einen freien Block, gemerkt.</summary>
@@ -149,6 +179,7 @@ public sealed partial class GameServer
             (room.Holes, room.Open) = (scan.Holes, scan.Holes > 0 || scan.Openings > 0);
             room.Greenhouse = Estate.IsGreenhouse(_world, room.Cells, GlassForTest);
             room.Units = room.Cells.Where(c => Estate.IsClimateUnit(_world.GetBlock(c))).OrderBy(c => c.Y).ThenBy(c => c.X).ThenBy(c => c.Z).ToList();
+            room.Covers = [.. room.Cells.Where(c => EpochWindows.IsCover(_world.GetBlock(c)))];
             room.Radiators = [.. room.Cells.Where(c => Steam.IsRadiator(_world.GetBlock(c)))];
             FindHeaters(room, before ? known : null);
             room.State = StateOf(room, before ? known : null);
@@ -236,7 +267,8 @@ public sealed partial class GameServer
     private RoomFaces FacesOf(ClimateRoom room)
     {
         if (room.Faces is { } known) return known;
-        var faces = new RoomFaces { Air = room.Holes * Thermal.Hole };
+        var faces = new RoomFaces();
+        if (room.Holes > 0) faces.Gap(HeatLoss.RoofHole, room.Holes * Thermal.Hole);
         foreach (var p in room.Cells)
         {
             ushort own = _world.GetBlock(p);
@@ -246,11 +278,30 @@ public sealed partial class GameServer
                 if (room.Cells.Contains(n)) continue;
                 ushort id = _world.GetBlock(n);
                 var beyond = PowerNet.Step(n, d);
+                // Fensterladen vor einem Loch ohne Scheibe oder vor einem offenen Fenster: zu hält er etwa wie eine Tür, offen ist es ein offenes Fenster
+                int shutter = EpochWindows.ShutterBetween(own, id, d);
+                bool away = EpochWindows.Shuttered(_world, n, id, d);
+                if (shutter > 0 && !Rooms.IsWall(id) || away)
+                {
+                    var far = Thermal.Shuts(id) ? beyond : n;
+                    if (room.Cells.Contains(far) || Rooms.IsWall(_world.GetBlock(far))) continue;
+                    if (shutter == 2 || away)
+                    {
+                        faces.Closed++;
+                        if (!Neighbor(faces.Rooms, room, far, EpochWindows.ShutterHeat + EpochWindows.ShutterLeak, shutter: true)) faces.Shut(HeatLoss.Shutter, EpochWindows.ShutterHeat, EpochWindows.ShutterLeak);
+                        continue;
+                    }
+                    if (!Thermal.Shuts(id))
+                    {
+                        if (!Neighbor(faces.Open, room, far, Thermal.OpenWindow, shutter: true)) faces.Gap(HeatLoss.OpenWindow, Thermal.OpenWindow);
+                        continue;
+                    }
+                }
                 if (Thermal.Shuts(id))
                 {
-                    double open = Glazing.IsOpenVent(id) ? Thermal.Vent : Glazing.IsCasement(id) ? Thermal.OpenWindow : Thermal.OpenDoor;
+                    double open = EpochWindows.OpenWeight(id);
                     if (room.Cells.Contains(beyond) || Rooms.IsWall(_world.GetBlock(beyond))) continue;
-                    if (!Neighbor(faces.Open, room, beyond, open, shutter: true)) faces.Air += open;
+                    if (!Neighbor(faces.Open, room, beyond, open, shutter: true)) faces.Gap(Glazing.IsOpenVent(id) ? HeatLoss.Vent : Glazing.IsOpen(id) ? HeatLoss.OpenWindow : HeatLoss.OpenDoor, open);
                     continue;
                 }
                 bool ownFace = Shapes.Is(own) && Shapes.GapTo(_world, p, own, d) == 0;
@@ -260,27 +311,67 @@ public sealed partial class GameServer
                 faces.Closed++;
                 if (Buried(n)) faces.Buried++;
                 // Zäune und Gatter halten keine Wärme; steht einer nur vor einer Wand oder auf dem Boden, zählt, was dahinter ist
-                if ((Fences.Is(id) || Gates.IsFenceGate(id) || Content.JoineryIds.IsBars(id)) && !Rooms.IsWall(_world.GetBlock(beyond))) { faces.Air += Thermal.Fence; continue; }
+                if ((Fences.Is(id) || Gates.IsFenceGate(id) || Content.JoineryIds.IsBars(id)) && !Rooms.IsWall(_world.GetBlock(beyond))) { faces.Gap(HeatLoss.Fence, Thermal.Fence); continue; }
                 if (Doors.IsDoor(id) || Gates.Is(id) || BigGates.Is(id))
                 {
-                    if (!room.Cells.Contains(beyond) && !Rooms.IsWall(_world.GetBlock(beyond)) && !Neighbor(faces.Rooms, room, beyond, Thermal.ShutDoor, shutter: true)) faces.Walls += Thermal.ShutDoor;
+                    if (!room.Cells.Contains(beyond) && !Rooms.IsWall(_world.GetBlock(beyond)) && !Neighbor(faces.Rooms, room, beyond, Thermal.ShutDoor, shutter: true)) faces.Shut(HeatLoss.Door, Thermal.ShutDoor);
                     continue;
                 }
                 bool thick = !ownFace && Rooms.IsWall(_world.GetBlock(beyond));
-                if (d == 2) Ceiling(faces, room, n, thick);
+                if (!ownFace && EpochWindows.IsSheet(id) && PaneFace(faces, room, own, id, n, beyond, d, thick)) continue;
+                var kind = !ownFace && EpochWindows.IsSheet(id) ? HeatLoss.Window : d == 2 ? HeatLoss.Roof : d == 3 ? HeatLoss.Floor : HeatLoss.Walls;
+                if (d == 2) Ceiling(faces, room, n, thick, kind);
                 else if (d == 3)
                 {
-                    if (!thick && !Neighbor(faces.Rooms, room, beyond, Thermal.Roof) && !DeepDown(beyond)) faces.Walls += Thermal.Roof;
+                    if (!thick && !Neighbor(faces.Rooms, room, beyond, Thermal.Roof) && !DeepDown(beyond)) faces.Shut(kind, Thermal.Roof);
                 }
                 else if (thick)
                 {
-                    if (!Buried(n) && !Buried(beyond)) faces.Walls += Thermal.DoubleWall;
+                    if (!Buried(n) && !Buried(beyond)) faces.Shut(EpochWindows.IsSheet(_world.GetBlock(beyond)) ? HeatLoss.Window : kind, Thermal.DoubleWall);
                 }
-                else if (!Neighbor(faces.Rooms, room, beyond, Thermal.Wall) && !DeepDown(beyond)) faces.Walls += Thermal.Wall;
+                else if (!Neighbor(faces.Rooms, room, beyond, Thermal.Wall) && !DeepDown(beyond)) faces.Shut(kind, Thermal.Wall);
             }
         }
         return room.Faces = faces;
     }
+
+    /// <summary>
+    /// Ein geschlossenes Fenster mit eigenen Werten (<see cref="EpochWindows.Heat"/>, <see cref="EpochWindows.Leak"/>), allein oder hinter einer zweiten Lage, mit dem, was davor
+    /// hängt. Falsch: gewöhnliches Glas ohne etwas davor, das rechnet wie eine einfache Wand.
+    /// </summary>
+    private bool PaneFace(RoomFaces faces, ClimateRoom room, ushort own, ushort id, BlockPos n, BlockPos beyond, int d, bool thick)
+    {
+        ushort next = _world.GetBlock(beyond);
+        var inner = EpochWindows.CoverAt(own, d);
+        var outer = thick ? (Heat: 1.0, Leak: 1.0, Name: "") : EpochWindows.CoverAt(next, d ^ 1);
+        if (!EpochWindows.Is(id) && !(thick && EpochWindows.IsSheet(next) && EpochWindows.Is(next)) && inner.Name.Length + outer.Name.Length == 0) return false;
+        // im Dach und im Boden zählt jede Fläche etwas weniger, wie bei Dach und Wand (Thermal)
+        double lying = d is 2 or 3 ? Thermal.Roof / Thermal.Wall : 1, heat = EpochWindows.Heat(id), leak = EpochWindows.Leak(id);
+        if (thick)
+        {
+            if (Buried(beyond)) return true;
+            (heat, leak) = (EpochWindows.Behind(heat, EpochWindows.IsSheet(next) ? EpochWindows.Heat(next) : Thermal.Wall), System.Math.Min(leak, EpochWindows.IsSheet(next) ? EpochWindows.Leak(next) : 0));
+            beyond = PowerNet.Step(beyond, d);
+        }
+        (heat, leak) = (heat * lying * inner.Heat * outer.Heat, leak * inner.Leak * outer.Leak);
+        if (!Neighbor(faces.Rooms, room, beyond, heat + leak) && !DeepDown(beyond)) faces.Shut(HeatLoss.Window, heat, leak);
+        return true;
+    }
+
+    /// <summary>Wodurch der Raum nach draußen am meisten Wärme verliert und welchen Anteil daran es hat (0 bis 1); im Keller und rundum im Warmen nichts.</summary>
+    private (HeatLoss Kind, double Share) WorstLoss(ClimateRoom room)
+    {
+        if (!room.IsRoom || CellarNow(room) > 0) return default;
+        var losses = FacesOf(room).Losses;
+        double draft = DraftAt(room), leaks = FacesOf(room).Leaks, all = losses.Sum() + leaks * (draft - 1);
+        int worst = 0;
+        for (int i = 1; i < losses.Length; i++)
+            if (losses[i] > losses[worst]) worst = i;
+        return all <= 0 || losses[worst] <= 0 ? default : ((HeatLoss)worst, System.Math.Min(1, losses[worst] / System.Math.Max(all, losses[worst])));
+    }
+
+    /// <summary>Wie stark es gerade durch Ritzen zieht, 1 bei mittlerem Wind.</summary>
+    private double DraftAt(ClimateRoom room) => EpochWindows.Draft(Rotors.WindAt(_world, room.Anchor.X, room.Anchor.Z));
 
     /// <summary>Weit unter der Oberfläche ist hinter einer Wand kein Wetter, außer in einer offenen Grube.</summary>
     private bool DeepDown(BlockPos p) => p.Y < NaturalSurface(p.X, p.Z) - 3 && !Rooms.SeesSky(_world, p);
@@ -297,7 +388,7 @@ public sealed partial class GameServer
     }
 
     /// <summary>Die Decke: Fels, ein Raum darüber oder das Dach.</summary>
-    private void Ceiling(RoomFaces faces, ClimateRoom room, BlockPos n, bool thick)
+    private void Ceiling(RoomFaces faces, ClimateRoom room, BlockPos n, bool thick, HeatLoss kind)
     {
         if (Buried(n) && Buried(n.Offset(0, 1, 0)) && Buried(n.Offset(0, 2, 0)))
         {
@@ -306,7 +397,7 @@ public sealed partial class GameServer
         }
         var over = n.Offset(0, 1, 0);
         for (int i = 0; i < 2 && Rooms.IsWall(_world.GetBlock(over)); i++) over = over.Offset(0, 1, 0);
-        if (!Neighbor(faces.Rooms, room, over, thick ? Thermal.Roof / 2 : Thermal.Roof)) faces.Walls += Thermal.Roof;
+        if (!Neighbor(faces.Rooms, room, over, thick ? Thermal.Roof / 2 : Thermal.Roof)) faces.Shut(kind, Thermal.Roof);
     }
 
     /// <summary>Liegt dort ein anderer Raum? Dann geht die Wärme dorthin. An Türen und Klappen (<paramref name="shutter"/>) wird immer gesucht.</summary>
@@ -344,11 +435,12 @@ public sealed partial class GameServer
         || room.Units.Any(u => ClimateRuns(u) && ContainerAt(u) is { } c && ClimateTarget(c) > Farming.CellarTemperature) ? 0
         : System.Math.Clamp((room.Info.SoilWeight - 0.5) / 0.3, 0, 1);
 
-    private List<HeatLink> LinksOf(ClimateRoom room, double outdoor)
+    private List<HeatLink> LinksOf(ClimateRoom room, double outdoor, bool past = false)
     {
         var f = FacesOf(room);
         var links = new List<HeatLink>(4 + f.Rooms.Count);
         if (f.Air > 0) links.Add(new(f.Air, outdoor));
+        if (f.Leaks > 0) links.Add(new(f.Leaks * (past ? 1 : DraftAt(room)), outdoor)); // durch Ritzen, mit dem Wind; für Vergangenes der mittlere
         foreach (var (other, weight) in f.Open) links.Add(new(weight, double.IsNaN(other.State.T) ? outdoor : other.State.T));
         bool warm = outdoor > Farming.CellarTemperature;
         if ((warm || f.Dug) && CellarNow(room) is > 0 and var cellar)
@@ -433,7 +525,7 @@ public sealed partial class GameServer
         if (room is not { IsRoom: true }) return null;
         AirRoom(room);
         if (!past) return room.State.T;
-        return Thermal.Step(air, 240, room.Info.Cells, LinksOf(room, air), SourcesOf(room, air, past: true));
+        return Thermal.Step(air, 240, room.Info.Cells, LinksOf(room, air, past: true), SourcesOf(room, air, past: true));
     }
 
     /// <summary>Temperatur an einer Pflanze: draußen die Luft, im Raum die des Raums.</summary>
@@ -493,6 +585,19 @@ public sealed partial class GameServer
             if (ClimateRoomAt(p) is not { IsRoom: true } room) return;
             var f = FacesOf(room);
             result = (f.Walls, f.Air, f.Rock, f.Rooms.Values.Sum() + f.Open.Values.Sum(), CellarNow(room));
+        });
+        return result;
+    }
+
+    /// <summary>Für Tests und den Probelauf: wie viel durch Ritzen zieht (bei mittlerem Wind), was nach draußen geht und was davon am meisten.</summary>
+    public (double Leaks, double Shut, HeatLoss Worst, double Share)? RoomLossForTest(BlockPos p)
+    {
+        (double, double, HeatLoss, double)? result = null;
+        RunOnTick(() =>
+        {
+            if (ClimateRoomAt(p) is not { IsRoom: true } room) return;
+            var (worst, share) = WorstLoss(room);
+            result = (FacesOf(room).Leaks, FacesOf(room).Walls, worst, share);
         });
         return result;
     }

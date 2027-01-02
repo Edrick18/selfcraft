@@ -39,7 +39,7 @@ public static partial class Lexicon
             P.List(
                 $"Wölfe und Bären sind {(1 - Hunger.Hungry) / Hunger.PerDay:0} Tage nach dem Fressen wieder hungrig, im Winter früher. Von Dezember bis März sind die meisten mager und gefährlicher.",
                 "Hungrig jagen sie Hasen, Hühner, Schafe, Ziegen und Hirsche, dazu Frischlinge und Kälber. Danach fressen und ruhen sie.",
-                "Auch dein Vieh ist Beute. Durch einen Zaun kommt kein Raubtier, und es beißt auch nicht hindurch.",
+                "Auch dein Vieh ist Beute. Durch einen Zaun kommt kein Raubtier, und es beißt auch nicht hindurch. Nur zwischen den Drähten eines Drahtzauns schlüpfen Wölfe hindurch.",
                 "In einer neuen Welt kommen Raubtiere erst nach einem halben Tag.",
                 "Bei einem tiefen Sturz verletzen sich Tiere wie du, Ziegen, Schafe und Hirsche weniger."),
             P.Heading("Im Pferch"),

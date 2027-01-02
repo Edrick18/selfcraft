@@ -125,6 +125,9 @@ public partial class PlayerController
         _scopePitch = Math.Clamp(_scopePitch - y * fine, -0.9, Math.PI / 2 * 0.985);
     }
 
+    /// <summary>Für den Probelauf: die Richtung des Rohrs.</summary>
+    public double ScopeYaw => _scopeYaw;
+
     /// <summary>Für den Probelauf: genau dorthin schauen.</summary>
     public void AimTelescope(double yaw, double pitch) => (_scopeYaw, _scopePitch) = (yaw, pitch);
 

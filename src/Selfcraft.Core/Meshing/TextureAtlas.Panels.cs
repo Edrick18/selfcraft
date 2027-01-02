@@ -1,5 +1,8 @@
 using System.Collections.Concurrent;
 using Selfcraft.Core.Content;
+using Selfcraft.Core.Content.Chemistry;
+using Selfcraft.Core.Content.Explore;
+using Selfcraft.Core.Content.Modes;
 using Selfcraft.Core.Gen;
 using Selfcraft.Core.World;
 using Texel = (byte R, byte G, byte B, byte A);
@@ -44,6 +47,24 @@ public static partial class TextureAtlas
 
     /// <summary>Rinden mit Rippen, die in der Länge mehrere Blöcke weit zeichnen; die Birke hat waagerechte Bahnen und wird gespiegelt.</summary>
     internal static IEnumerable<int> RibbedBarks => Trunks.Select(t => t.Side).Where(t => t != BlockRegistry.TileBirchSide);
+
+    /// <summary>
+    /// Kacheln, die der Flächenbau von Block zu Block dreht (2, 5) oder spiegelt (1), weil sonst überall derselbe Fleck oder Riss säße, und für die ein großes Bild zu viel
+    /// wäre: Hirnholz von Balken und geschälten Stämmen, Gestein und Erz des Erzpakets, frischer Beton, Asphalt und einzelne Böden.
+    /// </summary>
+    private static readonly System.Lazy<Dictionary<int, int>> AlsoTurned = new(() =>
+    {
+        var turns = new Dictionary<int, int>();
+        void Side(ushort id, int turn) => turns[BlockRegistry.Get(id).TileSide] = turn;
+        for (int w = 0; w < TimberworkPack.Woods.Length; w++) for (int bare = 0; bare < 2; bare++) turns[BuildBlocks.EndTile(w, bare)] = 2;
+        for (int p = 0; p < LaidLogs.WoodCount; p++) turns[LaidLogs.PeeledEnd(p)] = 2;
+        for (int hue = 0; hue < GardenIds.Hues; hue++) Side((ushort)(GardenIds.Fresh + hue), 2);
+        foreach (var (tile, turn) in OreTiles.Turns()) turns[tile] = turn;
+        foreach (ushort id in (ushort[])[ChemistryBlocks.BoraxOre, ChemistryBlocks.AlumOre]) Side(id, 5);
+        foreach (ushort id in (ushort[])[GardenIds.Asphalt, ExploreIds.BrittleFloor, ModeBlocks.Mat, MonsterLoot.BoundSand, BlockIds.PlantingSoil]) Side(id, 2);
+        foreach (ushort id in (ushort[])[ModeBlocks.Sinter]) Side(id, 1);
+        return turns;
+    });
 
     private static Texel PanelTexel(int part, int x, int y)
     {
@@ -128,8 +149,10 @@ public static partial class TextureAtlas
         double edge = small ? 0.6 : 1;
         // fast gleichmäßig verteilte Töne, damit jede Kachel gleich hell ist; einzelne Ziegel lagen näher am Feuer
         double tone = ((col * 5 + row * 3) % 8 - 3.5) / 4 + (Hashing.Unit(seed, col, row, 2) - 0.5) * 0.9;
-        double light = tone * 17 + grit * 14 + Fbm(seed + 1, x + 0.5, y + 0.5, 8) * 13 + (small ? 22 : 13);
-        if (Hashing.Unit(seed, col, row, 6) < 0.1) light -= 20;
+        // helle Steine streuen weniger: Auf ihnen stünden dieselben dunklen Ziegel sonst sichtbar alle zwei Blöcke wieder da
+        double even = System.Math.Clamp(1.5 - (c.R + c.G + c.B) / 570.0, 0.5, 1);
+        double light = tone * 17 * even + grit * 14 + Fbm(seed + 1, x + 0.5, y + 0.5, 8) * 13 * even + (small ? 22 : 13);
+        if (Hashing.Unit(seed, col, row, 6) < 0.1) light -= 20 * even;
         if (by == 0) light += 20 * edge;
         else if (by == high - 2) light -= 20 * edge;
         if (bx == 1) light += 9 * edge;
@@ -140,6 +163,125 @@ public static partial class TextureAtlas
         if (colour == BrickCourses.Clinker && Value(9856, x + 0.5, y + 0.5, 4) > 0.55) (r, g, b) = (r * 0.82, g * 0.96, b * 1.24); // Sinterhaut
         return Rgb(r, g, b);
     }
+
+    // ---------------- Quader ----------------
+
+    private const int AshlarLays = 5;
+
+    /// <summary>
+    /// Die Stoßfugen der Quadermauer im großen Bild: je Lage sechs oder sieben Steine, kurze Binder neben langen Läufern, dabei möglichst weit weg von den Fugen der Lage darüber.
+    /// Die Gesteine teilen sich <see cref="AshlarLays"/> Anordnungen.
+    /// </summary>
+    private static readonly System.Lazy<(int Start, int End, int Stone)[][][]> AshlarWide = new(() => [.. Enumerable.Range(0, AshlarLays).Select(SetAshlar)]);
+
+    private static (int Start, int End, int Stone) WideAshlar(int rock, int course, int px)
+    {
+        foreach (var s in AshlarWide.Value[rock % AshlarLays][course])
+            if (px >= s.Start && px < s.End || px + TileSize * 4 < s.End) return s;
+        throw new System.InvalidOperationException($"Lücke in Lage {course} bei {px}");
+    }
+
+    /// <summary>Ton eines Quaders, −0,5 bis 0,5: reihum statt ganz zufällig, damit jede Kachel gleich hell ist und gleiche Steine nicht nebeneinander liegen.</summary>
+    private static double WideTone(int seed, int stone, int course) => ((stone * 3 + course * 2) % 7 - 3) / 6.0 * 0.62 + (Hashing.Unit(seed, stone, 0, 2) - 0.5) * 0.38;
+
+    private static (int Start, int End, int Stone)[][] SetAshlar(int lay)
+    {
+        const int wide = TileSize * 4;
+        var courses = new (int Start, int End, int Stone)[4][];
+        for (int c = 0; c < 4; c++)
+        {
+            double U(int a, int b) => Hashing.Unit(30600 + lay, c, a, b);
+            int n = 6 + (int)(U(0, 1) * 2);
+            double[] shares = [.. Enumerable.Range(0, n).Select(i => 0.55 + U(i, 2))];
+            double sum = shares.Sum(), at = 0;
+            int[] joints = [.. shares.Select(s => { int j = (int)System.Math.Round(at / sum * wide); at += s; return j; })];
+            int Apart(int shift) => c == 0 ? 0 : joints.Min(j => courses[c - 1].Min(s => { int d = Wrap(j + shift - s.Start, wide); return System.Math.Min(d, wide - d); }));
+            int best = Enumerable.Range(0, wide).MaxBy(s => System.Math.Min(Apart(s), 7) * wide + (int)(U(s, 3) * wide));
+            courses[c] = [.. Enumerable.Range(0, n).Select(i => { int s = Wrap(joints[i] + best, wide); return (s, s + Wrap(joints[(i + 1) % n] - joints[i], wide), c * 7 + i); })];
+        }
+        return courses;
+    }
+
+    // ---------------- Risse und Flechten ----------------
+
+    /// <summary>Ein Riss: Stücke mit ihrer halben Breite. Ein abgeplatztes Stück: Mitte und Größe.</summary>
+    private sealed record Damage((double Ax, double Ay, double Bx, double By, double Half)[] Cracks, (double X, double Y, double Size)[] Chips);
+
+    private static readonly ConcurrentDictionary<int, Damage> Damages = new();
+
+    /// <summary>
+    /// Schäden einer Blockreihe im großen Bild: lange Risse, kurze Sprünge und heile Stellen wechseln. Nach oben und unten bleibt alles vom Rand weg, weil dort irgendeine andere
+    /// Reihe anschließt; seitlich gehen die Risse über die Blöcke hinweg.
+    /// </summary>
+    private static Damage DamageOf(int rock, int row) => Damages.GetOrAdd(rock * 2 + row, static key =>
+    {
+        int seed = 25400 + key * 19;
+        double U(int a, int b) => Hashing.Unit(seed, a, b, 53);
+        var cracks = new List<(double, double, double, double, double)>();
+        for (int i = 0; i < 5; i++)
+        {
+            double x = (i + 0.15 + U(i, 0) * 0.7) * TileSize * 4 / 5, y = 3 + U(i, 1) * 10 + (i & 1) * 13, turn = (U(i, 2) - 0.5) * 2.4 + (U(i, 3) < 0.5 ? 0 : System.Math.PI);
+            int steps = (i * 3 + key % 2) % 5 switch { 0 => 11, 1 => 4, 2 => 7, 3 => 3, _ => 6 }, fork = 1 + (int)(U(i, 4) * 2);
+            for (int k = 0; k < steps; k++)
+            {
+                double a = turn + (U(i, 10 + k) - 0.5) * 1.7, nx = x + System.Math.Cos(a) * 2.9, ny = y + System.Math.Sin(a) * 2.9;
+                if (ny is < 2 or > 30) (turn, ny) = (-turn, System.Math.Clamp(ny, 2, 30)); // prallt von der Lagerfuge ab
+                double half = 0.62 - 0.22 * k / steps;
+                cracks.Add((x, y, nx, ny, half));
+                if (k == fork && steps > 4)
+                {
+                    double side = a + (U(i, 30) < 0.5 ? 1.1 : -1.1);
+                    cracks.Add((nx, ny, nx + System.Math.Cos(side) * 5, System.Math.Clamp(ny + System.Math.Sin(side) * 5, 2, 30), 0.43));
+                }
+                (x, y) = (nx, ny);
+            }
+        }
+        var chips = Enumerable.Range(0, 7).Select(i => ((i + U(i, 40)) * TileSize * 4 / 7, (U(i, 41) < 0.5 ? 0 : 16) + (U(i, 42) < 0.5 ? 2.5 : 13.5), 2 + U(i, 43) * 2.3));
+        return new([.. cracks], [.. chips]);
+    });
+
+    private static Texel WideCracks(int rock, int px, int py, double r, double g, double b)
+    {
+        int row = py / TileSize;
+        var damage = DamageOf(rock, row);
+        double x = px + 0.5, y = py - row * TileSize + 0.5;
+        double Around(double d) => d - SpanX * System.Math.Round(d / SpanX);
+        bool Crack(double u, double v)
+        {
+            foreach (var c in damage.Cracks)
+            {
+                double near = Around(u - c.Ax);
+                if (System.Math.Abs(near) < 8 && System.Math.Abs(v - c.Ay) < 8 && SegmentAway(near, v, 0, c.Ay, c.Bx - c.Ax, c.By) < c.Half) return true;
+            }
+            return false;
+        }
+        if (Crack(x, y)) return Rgb(r * 0.45, g * 0.43, b * 0.42);
+        if (Crack(x - 0.9, y - 0.9)) return Rgb(r * 1.17, g * 1.16, b * 1.15); // die untere Bruchkante fängt das Licht
+        for (int i = 0; i < damage.Chips.Length; i++)
+        {
+            var (sx, sy, size) = damage.Chips[i];
+            double d = System.Math.Abs(Around(x - sx)) * 0.8 + System.Math.Abs(y - sy) * 1.4 + Value(25950, x, py + 0.5, 4) * 1.4;
+            if (d < size) return Rgb(r * (y < sy ? 0.62 : 0.8), g * (y < sy ? 0.61 : 0.79), b * (y < sy ? 0.6 : 0.78));
+            if (d < size + 0.9 && y > sy) return Rgb(r * 1.15, g * 1.14, b * 1.12);
+        }
+        return Hashing.Unit(25000 + rock * 3, px, py, 41) < 0.025 ? Rgb(r * 0.7, g * 0.7, b * 0.7) : Rgb(r, g, b);
+    }
+
+    /// <summary>Flechten sitzen im großen Bild in Gruppen: Wo dieser Wert hoch ist, wächst keine, wo er klein ist, stehen sie dicht.</summary>
+    private static double LichenThin(int seed, double x, double y) => System.Math.Clamp(1.08 + Value(seed + 8, x, y, 16) * 0.75, 0.5, 2);
+
+    // ---------------- Schädel ----------------
+
+    /// <summary>Schädel im großen Bild des Schädelbruchsteins (4 × 3 Blöcke): in jedem Block liegt die Mitte von höchstens zweien, auf versetzten Plätzen, damit sich keine zwei überdecken.</summary>
+    private static readonly (double X, double Y, double Size, double Turn)[] WideSkulls =
+    [
+        .. (from i in Enumerable.Range(0, 35)
+           orderby Hashing.Unit(28821, i, 0, 5)
+           let row = i / 7
+           select (X: (i % 7 + 0.25 + (row & 1) * 0.5) * TileSize * 4 / 7 + (Hashing.Unit(28820, i, 0, 1) - 0.5) * 5, Y: (row + 0.5) * TileSize * 3 / 5 + (Hashing.Unit(28820, i, 0, 2) - 0.5) * 5,
+               0.88 + Hashing.Unit(28820, i, 0, 3) * 0.22, (Hashing.Unit(28820, i, 0, 4) - 0.5) * 0.9))
+           .GroupBy(s => ((int)s.X / TileSize, (int)s.Y / TileSize)).SelectMany(g => g.Take(2)),
+    ];
 
     // ---------------- Bruchstein und Trockenmauer ----------------
 

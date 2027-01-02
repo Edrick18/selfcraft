@@ -11,7 +11,7 @@ Alaunlösung
 Aus 2 l Säure und zwei zerstoßenem Chromit wird 1 l Chromsulfat.
 	2 l of acid and two crushed chromite make 1 l of chromium sulfate.
 Borax in der Mühle oder im Pochwerk mahlen, je Brocken zwei Pulver. Alaun und Chromit zerstößt nur das Pochwerk.
-	Grind borax in the quern or the stamp mill, two powder per chunk. Only the stamp mill crushes alum and chromite.
+	Grind borax in the mill or the stamp mill, two powder per chunk. Only the stamp mill crushes alum and chromite.
 Borax liegt in dünnen Scheiben im Schichtgestein, auf Meereshöhe und darunter. Alaun liegt selten dicht unter der Oberfläche der Wüste und der Savanne. Lose Brocken am Boden zeigen Alaun und nicht zu tiefen Borax an.
 	Borax lies in thin discs in sedimentary rock, at sea level and below. Alum is rare and lies just below the surface of desert and savanna. Loose chunks on the ground give away alum and borax that is not too deep.
 Borax und Alaun
@@ -19,7 +19,7 @@ Borax und Alaun
 Boraxbrocken
 	Borax chunk
 Boraxbrocken in der Mühle oder im Pochwerk mahlen, je Stück zwei
-	Grind borax chunks in the quern or the stamp mill, two from each
+	Grind borax chunks in the mill or the stamp mill, two from each
 Boraxgestein
 	Borax ore
 Boraxgestein abbauen (Bronzespitzhacke): dünne Scheiben in Ton-, Sand-, Kalk- und Schieferschichten, auf Meereshöhe und bis halb so hoch darunter; liegen sie nicht zu tief, zeigen lose Brocken am Boden sie an
@@ -157,7 +157,7 @@ Rohe Häute verderben. Wer sie haltbar macht, hat später in Ruhe Zeit zum Gerbe
 Rohe oder gesalzene Häute mit ausgelassenem Fett im Raster: ein Stück für bis zu vier. In zwei Tagen trocknet daraus Pelz
 	Raw or salted hides with rendered fat in the grid: one piece for up to four. In two days they dry into pelts
 Schwefel in der Mühle oder im Pochwerk mahlen, je Stück zwei
-	Grind sulfur in the quern or the stamp mill, two from each
+	Grind sulfur in the mill or the stamp mill, two from each
 Schwefel mahlen. Im Kochtopf geben je Liter Wasser ein Salpeter und zwei Schwefelpulver 1 l Schwefelsäure.
 	Grind sulfur. In the cooking pot, one saltpeter and two sulfur powder per liter of water give 1 l of sulfuric acid.
 Schwefelpulver

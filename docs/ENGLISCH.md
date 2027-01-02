@@ -93,7 +93,7 @@ Einfach deutsch schreiben. Beschriftungen, Knöpfe und Hinweise von Godot übers
 | Verdichtete Erde, Gestampfte Erde | packed earth, rammed earth |
 | Kies, Geröll | gravel, rubble |
 | Fels, Gestein, Grundfels | rock, rock, bedrock |
-| Bruchstein, Quader | rubble stone, ashlar |
+| Bruchstein, Quader | cobblestone, ashlar |
 | Kalkstein, Kreide, Sandstein, Tonstein | limestone, chalk, sandstone, claystone |
 | Schiefer, Gneis, Granit, Basalt, Andesit | slate, gneiss, granite, basalt, andesite |
 | Feuerstein | flint |

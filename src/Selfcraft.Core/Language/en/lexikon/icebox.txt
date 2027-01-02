@@ -17,7 +17,7 @@ Im Winter frieren viele Seen und Flüsse zu. Im Frühling liegt Eis nur noch wei
 	Many lakes and rivers freeze over in winter. In spring there is ice only far in the north, in summer at most in the bitterest cold up there.
 # {0} TerrainGenerator.SnowLine(10) / 10:0
 Firn und Schneeflecken liegen das ganze Jahr auf hohen Bergen, in milden Gegenden ab etwa {0}0 Blöcken über dem Meer. Je kälter die Gegend, desto tiefer reichen sie herab.
-	Firn and patches of snow lie on high mountains all year round, in mild regions from about {0}0 blocks above the sea. The colder the region, the further down they reach.
+	Firn and patches of snow lie on high mountains all year round, in mild regions from about {0}0 blocks above the sea. The colder the region, the farther down they reach.
 Bei Frost schmilzt nichts. Darüber geht es umso schneller, je wärmer es ist.
 	Nothing melts below freezing. Above that, the warmer it is, the faster it goes.
 Von jedem Stapel schmilzt immer nur ein Stück auf einmal. Ein großer Stapel hält also länger als viele kleine.

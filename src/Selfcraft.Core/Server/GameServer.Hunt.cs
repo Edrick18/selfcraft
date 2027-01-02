@@ -135,7 +135,7 @@ public sealed partial class GameServer
         var dir = Hunting.Direction(yaw, pitch);
         var eye = s.Position + new Vec3d(0, PlayerBody.EyeHeight - 0.1, 0);
         // nicht durch die Wand hindurch: der Start rückt nur vor, soweit nichts Festes davor steht
-        var wall = VoxelRaycast.Cast(_world, eye, dir, 0.6, BlockRegistry.IsSolid);
+        var wall = VoxelRaycast.Cast(_world, eye, dir, 0.6, Content.Animals.PastureRules.StopsShots);
         var start = eye + dir * System.Math.Max(0, (wall?.Distance ?? 0.6) - 0.05);
         var e = _entities.SpawnShot(start, (float)yaw, stack, dir * Hunting.Speed(shot, charge, launcher),
             new ShotState { Shooter = s.Id, Info = shot, Damage = Hunting.Damage(shot, launcher) * Hardening.Sharpness(stack), Pitch = pitch, Type = TypeOf(stack) });
@@ -188,7 +188,7 @@ public sealed partial class GameServer
             double length = delta.Length;
             if (length < 1e-6) { e.Body.Velocity = v; continue; }
             var dir = delta * (1 / length);
-            var wall = VoxelRaycast.Cast(_world, pos, dir, length, BlockRegistry.IsSolid);
+            var wall = VoxelRaycast.Cast(_world, pos, dir, length, Content.Animals.PastureRules.StopsShots);
 
             double best = wall?.Distance ?? length;
             var player = shot.Foe ? StruckPlayer(pos, dir, ref best) : null;

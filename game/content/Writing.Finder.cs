@@ -43,11 +43,14 @@ namespace Selfcraft.Game.Ui
 
         public bool PadPointerHidden => IsOpen;
 
+        /// <summary>So viele Rasten des Mausrads holt der ganz ausgelenkte Stick in der Sekunde heran.</summary>
+        private const float PadSteps = 10;
+
         public bool PadCamera(Vector2 move, Vector2 turn, float lift)
         {
             if (!IsOpen || Covered) return false;
             if (turn != Vector2.Zero) TurnedByPad?.Invoke(turn);
-            if (Mathf.Abs(move.Y) > 0.2f) Zoomed?.Invoke(move.Y * 0.3f);
+            if (Mathf.Abs(move.Y) > 0.2f) Zoomed?.Invoke(move.Y * PadSteps * (float)GetProcessDeltaTime());
             bool pulled = lift > 0.5f;
             if (pulled && !_trigger) Shot?.Invoke();
             _trigger = pulled;
@@ -96,10 +99,15 @@ namespace Selfcraft.Game.Ui
 
         public void Open(bool tripod)
         {
-            (OnTripod, _wink, _trigger, _opened) = (tripod, 0, true, Time.GetTicksMsec());
+            (OnTripod, _wink, _trigger, _opened, _openedIn) = (tripod, 0, true, Time.GetTicksMsec(), Engine.GetProcessFrames());
             _glass.Visible = tripod;
             _root.Visible = true;
         }
+
+        private ulong _openedIn;
+
+        /// <summary>In diesem Bild aufgegangen: Der Knopf oder die Taste, die ihn öffnete, kommt gleich noch einmal hier vorbei.</summary>
+        public bool JustOpened => Engine.GetProcessFrames() == _openedIn;
 
         public void Close() => _root.Visible = false;
 

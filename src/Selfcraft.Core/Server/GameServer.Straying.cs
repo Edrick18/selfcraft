@@ -113,7 +113,7 @@ public sealed partial class GameServer
                 {
                     if (!Free(nx, ny, nz) || !Free(nx, ny + 1, nz)) { if (ny <= at.Y) break; else continue; }
                     ushort ground = _world.GetBlock(nx, ny - 1, nz);
-                    if (Gates.HoldsAnimals(ground)) break;
+                    if (Holds(ground, nx, ny - 1, nz)) break;
                     if (!Gates.Blocks(ground) && !BlockRegistry.IsLiquid(ground)) continue;
                     seen.Add((nx, nz));
                     next.Push((nx, ny, nz));
@@ -123,7 +123,10 @@ public sealed partial class GameServer
         }
         return unknown ? null : false;
 
-        bool Free(int bx, int by, int bz) => _world.GetBlock(bx, by, bz) is var id && !Gates.Blocks(id) && !Gates.HoldsAnimals(id);
+        bool Free(int bx, int by, int bz) => _world.GetBlock(bx, by, bz) is var id && (!Gates.Blocks(id) || !Holds(id, bx, by, bz) && Gates.HoldsAnimals(id)) && !Holds(id, bx, by, bz);
+
+        // ein Weidezaun ohne Strom ist nur eine Schnur
+        bool Holds(ushort id, int bx, int by, int bz) => Gates.HoldsAnimals(id) && !(Content.Animals.PastureIds.HasStrand(id) && VoltsAt(bx, by, bz) < Content.Animals.PastureRules.HoldVolts);
     }
 
     /// <summary>

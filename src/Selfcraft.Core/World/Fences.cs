@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
@@ -21,7 +22,7 @@ public static partial class BlockIds
 }
 
 /// <summary>Bauart eines Zauns und seines Tors.</summary>
-public enum FenceKind : byte { Wattle, Board, Rough, Bamboo, Stone, Iron, Grave }
+public enum FenceKind : byte { Wattle, Board, Rough, Bamboo, Stone, Iron, Grave, Wire, Mesh, Barbed, Strand }
 
 /// <summary>
 /// Zäune wie in Vintage Story: Flechtzaun, Bretterzaun und grober Zaun aus vielen Hölzern, Bambuszaun, Steinzaun und Eisenzaun. Alle verhalten
@@ -47,20 +48,21 @@ public static class Fences
     // ---------------- Kennungen ----------------
 
     /// <summary>Ist das ein Zaun, gleich welcher Art? Tore zählen nicht dazu (<see cref="Gates.IsFenceGate"/>).</summary>
-    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id) || MoreWoods.IsFence(id) || id == BlockIds.CoralFence || Graves.IsFence(id);
+    public static bool Is(ushort id) => id == BlockIds.WattleFence || id >= BlockIds.FencesFrom && id < BlockIds.FencesEnd || Content.StoneWalls.IsFence(id) || MoreWoods.IsFence(id) || id == BlockIds.CoralFence || Graves.IsFence(id) || PastureIds.IsFence(id);
 
     /// <summary>Alle Zäune, der Flechtzaun zuerst, die Steinzäune je Gestein (<see cref="Content.StoneWalls"/>) zuletzt.</summary>
     public static IEnumerable<ushort> All => [BlockIds.WattleFence, .. Enumerable.Range(BlockIds.FencesFrom, BlockIds.FencesEnd - BlockIds.FencesFrom).Select(i => (ushort)i),
-        .. Content.StoneWalls.Fences, .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Fence), BlockIds.CoralFence, .. Graves.Fences];
+        .. Content.StoneWalls.Fences, .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Fence), BlockIds.CoralFence, .. Graves.Fences, .. PastureIds.FenceItems];
 
     /// <summary>Die Zauntore als Gegenstände, in der Reihenfolge der Zäune.</summary>
     public static IEnumerable<ushort> AllGates => [BlockIds.FenceGate, .. Enumerable.Range(0, (BlockIds.FenceGatesEnd - BlockIds.BoardGate) / Gates.FenceGateStates)
-        .Select(i => (ushort)(BlockIds.BoardGate + i * Gates.FenceGateStates)), .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Gate)];
+        .Select(i => (ushort)(BlockIds.BoardGate + i * Gates.FenceGateStates)), .. Enumerable.Range(0, MoreWoods.FenceKinds).Select(MoreWoods.Gate), .. PastureIds.GateItems];
 
     /// <summary>Bauart eines Zauns oder Zauntors.</summary>
     public static FenceKind KindOf(ushort id)
     {
         if (MoreWoods.IsFence(id) || MoreWoods.IsGate(id)) return FenceKind.Board; // aus alten Brettern
+        if (PastureIds.IsWired(id)) return (FenceKind)((int)FenceKind.Wire + (int)PastureIds.WireOf(id));
         if (Gates.IsFenceGate(id))
             return id >= BlockIds.IronGate ? FenceKind.Iron : id >= BlockIds.BambooGate ? FenceKind.Bamboo : id >= BlockIds.RoughGate ? FenceKind.Rough
                 : id >= BlockIds.BoardGate ? FenceKind.Board : FenceKind.Wattle;
@@ -78,7 +80,7 @@ public static class Fences
     }
 
     /// <summary>Aus Eisen (Klang, Feuer)?</summary>
-    public static bool IsMetal(ushort id) => id == BlockIds.IronFence;
+    public static bool IsMetal(ushort id) => id == BlockIds.IronFence || PastureIds.IsFence(id) && PastureIds.IsSteel(id);
 
     /// <summary>Holzart von Bretterzaun, grobem Zaun und ihren Toren (Stelle in <see cref="Trees.AllPlanks"/>), sonst 0. Aus alten Brettern ab <see cref="BoardWoods"/>.</summary>
     public static int WoodOf(ushort id) => (KindOf(id), Gates.IsFenceGate(id)) switch
@@ -105,6 +107,7 @@ public static class Fences
         FenceKind.Rough => (ushort)(BlockIds.RoughGate + WoodOf(fence) * Gates.FenceGateStates),
         FenceKind.Bamboo => BlockIds.BambooGate,
         FenceKind.Iron => BlockIds.IronGate,
+        >= FenceKind.Wire => PastureIds.Gate(PastureIds.WireOf(fence), PastureIds.IsSteel(fence)),
         _ => 0,
     };
 
@@ -125,7 +128,7 @@ public static class Fences
     public const int Looks = 4;
 
     /// <summary>Welche Spielart an dieser Stelle steht, als Bits über denen der sechs Seiten (<see cref="Meshing.Models.Connected"/>); andere Blöcke 0.</summary>
-    public static int LookAt(ushort id, int x, int y, int z) =>
+    public static int LookAt(ushort id, int x, int y, int z) => PastureIds.IsFence(id) ? PastureShapes.PhaseAt(id, x, z) :
         id == BlockIds.StoneFence || id >= BlockIds.RoughFence && id < BlockIds.BambooFence || Content.StoneWalls.IsFence(id) || id == BlockIds.CoralFence ? (int)(Gen.Hashing.Hash(0xd3, x, y, z) % Looks) << 6 : 0;
 
     // ---------------- Kästen ----------------
@@ -167,6 +170,7 @@ public static class Fences
 
     private static int SideMask(IBlockAccess world, BlockPos p, ushort id)
     {
+        if (PastureIds.IsFence(id)) return PastureShapes.SideMask(world, p, id); // Draht läuft auch schräg von Stufe zu Stufe
         int mask = 0;
         for (int k = 0; k < Sides.Length; k++)
         {
@@ -183,6 +187,9 @@ public static class Fences
     public static IReadOnlyList<GateBox> SightBoxes(IBlockAccess world, BlockPos p, ushort id) => Seen[(int)KindOf(id)][SideMask(world, p, id)];
 
     // ---------------- Hinüberspringen und Herunterrutschen ----------------
+
+    /// <summary>Bis so hoch hält dieser Zaun oder dieses Tor: Über die Litze eines Weidezauns kommt man mit einem Sprung.</summary>
+    private static double ReachOf(ushort id) => PastureIds.HasStrand(id) ? PastureRules.StrandReach : Reach;
 
     /// <summary>Körper des Zauns oder geschlossenen Zauntors an dieser Stelle; leer, wenn dort keins steht.</summary>
     private static IReadOnlyList<GateBox> Barrier(IBlockAccess world, BlockPos p)
@@ -206,7 +213,7 @@ public static class Fences
         for (int x = (int)System.Math.Floor(feet.X - half); x <= x1; x++)
         {
             var boxes = Barrier(world, new BlockPos(x, y, z));
-            if (boxes.Count == 0 || BlockRegistry.IsSolid(world.GetBlock(x, y + 1, z))) continue;
+            if (boxes.Count == 0 || feet.Y - y >= ReachOf(world.GetBlock(x, y, z)) || BlockRegistry.IsSolid(world.GetBlock(x, y + 1, z))) continue;
             foreach (var b in boxes)
                 if (Gates.Touches(b with { Y0 = 0, Y1 = 16 }, x, 0, z, feet.X - half, 0, feet.Z - half, feet.X + half, 1, feet.Z + half)) return true;
         }

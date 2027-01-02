@@ -1,3 +1,4 @@
+using Selfcraft.Core.Content.Animals;
 using Selfcraft.Core.Math;
 
 namespace Selfcraft.Core.World;
@@ -68,16 +69,16 @@ public static class Gates
     // ---------------- Kennungen ----------------
 
     public static bool Is(ushort id) => WoodVariants.Oak(id) is var oak // Falltüren gibt es in jedem Holz
-        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak) || Content.HandIds.IsPaneHatch(oak) || MoreWoods.IsGate(oak));
+        && (oak >= BlockIds.GatesFrom && oak < BlockIds.GatesEnd || oak >= BlockIds.FenceGateRight && oak < BlockIds.FenceGatesEnd || Content.JoineryIds.IsBarHatch(oak) || Content.HandIds.IsPaneHatch(oak) || MoreWoods.IsGate(oak) || PastureIds.IsGate(oak));
 
     public static bool IsHatch(ushort id) => WoodVariants.Oak(id) is var oak && (oak >= BlockIds.WoodHatch && oak < BlockIds.FenceGate || Content.JoineryIds.IsBarHatch(oak) || Content.HandIds.IsPaneHatch(oak));
 
-    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd || MoreWoods.IsGate(id);
+    public static bool IsFenceGate(ushort id) => id >= BlockIds.FenceGate && id < BlockIds.Portcullis || id >= BlockIds.FenceGateRight && id < BlockIds.FenceGatesEnd || MoreWoods.IsGate(id) || PastureIds.IsGate(id);
 
     public static bool IsLift(ushort id) => id >= BlockIds.Portcullis && id < BlockIds.GatesEnd;
 
     /// <summary>Aus Eisen oder Stahl (Klang, Werkzeug)?</summary>
-    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate or BlockIds.IronGate or Content.JoineryIds.BarHatch;
+    public static bool IsMetal(ushort id) => ItemOf(id) is BlockIds.IronHatch or BlockIds.Portcullis or BlockIds.RollGate or BlockIds.IronGate or Content.JoineryIds.BarHatch || PastureIds.IsGate(id) && PastureIds.IsSteel(id);
 
     /// <summary>Der Gegenstand (und die erste Kennung) einer Art; andere Blöcke bleiben, was sie sind.</summary>
     public static ushort ItemOf(ushort id) => !Is(id) ? id
@@ -85,6 +86,7 @@ public static class Gates
         : Content.JoineryIds.IsBarHatch(id) ? Content.JoineryIds.BarHatch
         : Content.HandIds.IsPaneHatch(id) ? Content.HandIds.ItemOf(id)
         : MoreWoods.IsGate(id) ? MoreWoods.Gate(MoreWoods.AgeOf(id))
+        : PastureIds.IsGate(id) ? PastureIds.GateItem(id)
         : id >= BlockIds.BoardGate ? (ushort)(id - (id - BlockIds.BoardGate) % FenceGateStates)
         : id >= BlockIds.FenceGateRight ? BlockIds.FenceGate
         : id >= BlockIds.RollGate ? BlockIds.RollGate
@@ -219,13 +221,14 @@ public static class Gates
     /// <summary>Die Falltüren und Tore ab <see cref="BlockIds.GatesFrom"/>, dahinter die übrigen Zauntore ab <see cref="BlockIds.FenceGateRight"/>.</summary>
     private static GateBox[][] Build(Func<ushort, GateBox[]> of) =>
         [.. Enumerable.Range(BlockIds.GatesFrom, BlockIds.GatesEnd - BlockIds.GatesFrom).Concat(Enumerable.Range(BlockIds.FenceGateRight, BlockIds.FenceGatesEnd - BlockIds.FenceGateRight))
-            .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Concat(MoreWoods.GateIds).Select(i => of((ushort)i))];
+            .Concat(Enumerable.Range(Content.JoineryIds.BarHatch, HatchStates)).Concat(MoreWoods.GateIds).Concat(Enumerable.Range(PastureIds.Gates, PastureIds.GatesEnd - PastureIds.Gates)).Select(i => of((ushort)i))];
 
     private static int Index(ushort id)
     {
         id = WoodVariants.Oak(id); // jedes Holz hat dieselben Kästen
         if (Content.HandIds.IsPaneHatch(id)) id = (ushort)(BlockIds.WoodHatch + (id - Content.HandIds.ItemOf(id))); // mit Fenster ebenso
         if (MoreWoods.IsGate(id)) return BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + HatchStates + MoreWoods.GateIndex(id);
+        if (PastureIds.IsGate(id)) return BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + HatchStates + MoreWoods.GateIds.Count() + id - PastureIds.Gates;
         return Content.JoineryIds.IsBarHatch(id) ? BlockIds.GatesEnd - BlockIds.GatesFrom + BlockIds.FenceGatesEnd - BlockIds.FenceGateRight + id - Content.JoineryIds.BarHatch
             : id >= BlockIds.FenceGateRight ? BlockIds.GatesEnd - BlockIds.GatesFrom + id - BlockIds.FenceGateRight : id - BlockIds.GatesFrom;
     }
@@ -244,7 +247,8 @@ public static class Gates
         byte end = (byte)(pair ? 16 : 14);
         var boxes = new List<GateBox> { new(0, 0, 6, 3, 16, 10) };
         if (!pair) boxes.Add(new(13, 0, 6, 16, 16, 10));
-        foreach (var (y0, y1) in Fences.KindOf(id) == FenceKind.Rough ? Fences.RailsOfRough : [((byte)1, (byte)15)])
+        if (open && PastureIds.HasStrand(id)) boxes.Add(new(3, 0, 3, 7, 14, 10)); // ausgehängt: Die Litze hängt am Pfosten
+        else foreach (var (y0, y1) in Fences.KindOf(id) == FenceKind.Rough ? Fences.RailsOfRough : [((byte)1, (byte)15)])
             boxes.Add(open ? new(1, y0, 0, 4, y1, 6) : new(3, y0, 7, end, y1, 9));
         return [.. boxes.Select(b => Turn(Facing(id), right ? b with { X0 = (byte)(16 - b.X1), X1 = (byte)(16 - b.X0) } : b))];
     }

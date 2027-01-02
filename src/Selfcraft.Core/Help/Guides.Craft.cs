@@ -235,7 +235,7 @@ public static partial class Lexicon
                 "An Truhen, Türen und Stationen baust du mit gehaltener Umschalt-Taste; sonst öffnet der Klick sie."),
             P.Heading("Zäune und Zauntore"),
             P.List(
-                "Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter.",
+                "Ein Zaun hält Tiere und Menschen auf: Niemand springt darüber, auch du nicht. Wer von oben auf ihn fällt, rutscht herunter. Drahtzäune und Weidezäune haben eigene Regeln.",
                 "Alle Zäune und Zauntore verbinden sich untereinander, mit Türen und mit Wänden.",
                 "Den Flechtzaun flichtst du aus Stöcken. Für den groben Zaun genügen Stämme und ein Beil, für den Bretterzaun brauchst du eine Säge, für den Eisenzaun einen Amboss.",
                 "Setzt du Steinzäune übereinander, wird daraus eine schmale Mauer; die Decksteine liegen nur obenauf.",
@@ -293,7 +293,7 @@ public static partial class Lexicon
                 "Falltür und Rolltor schließen einen Raum oder Keller ab wie eine Tür. Durch Fallgatter und Zauntore zieht es hindurch."),
             P.Recipes(BlockIds.WoodHatch, Content.HandIds.PaneHatch, BlockIds.IronHatch, Content.JoineryIds.BarHatch, BlockIds.Portcullis, BlockIds.RollGate),
             P.Show(BlockIds.WoodHatch, BlockIds.Portcullis, BlockIds.RollGate),
-            P.See("guide:erdbau", "guide:meisseln", "guide:brenngrube", "guide:getraenke", "guide:maschinen", "guide:leitern", "guide:licht"),
+            P.See("guide:erdbau", "guide:meisseln", "guide:brenngrube", "guide:getraenke", "guide:maschinen", "guide:leitern", "guide:licht", "guide:drahtzaun"),
         ],
         [
             ItemIds.Daub, ItemIds.Lime, ItemIds.Quicklime, ItemIds.Mortar, BlockIds.Limestone, BlockIds.WattleFence, BlockIds.DaubWattleRaw,

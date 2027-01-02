@@ -91,7 +91,7 @@ public sealed partial class GameServer
     {
         var way = target.Position + new Vec3d(0, 1.1, 0) - mouth;
         double far = way.Length;
-        return far < 0.1 || VoxelRaycast.Cast(_world, mouth, way * (1 / far), far, BlockRegistry.IsSolid) is null;
+        return far < 0.1 || VoxelRaycast.Cast(_world, mouth, way * (1 / far), far, Content.Animals.PastureRules.StopsShots) is null;
     }
 
     /// <summary>Der Dorn fliegt im Bogen dorthin, wo das Ziel jetzt steht: Wer in Bewegung bleibt, dem geht er vorbei.</summary>

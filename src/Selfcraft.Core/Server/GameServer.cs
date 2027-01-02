@@ -188,7 +188,8 @@ public sealed partial class GameServer : IDisposable
         if (_options.LocalPlayer is null) LightBeacon(_options.BindAddress, Port); // eigener Server: von Anfang an offen (GameServer.Status.cs)
         _running = true;
         _lastAutosave = _lastUnload = _lastTimeSync = DateTime.UtcNow;
-        _tickThread = new Thread(TickLoop) { IsBackground = true, Name = "Selfcraft Server" };
+        // Vor allem anderen: Entsteht viel Land auf einmal, sind alle Kerne belegt, und ein Takt von 3 ms wartete sonst bis zu 200 ms auf seinen
+        _tickThread = new Thread(TickLoop) { IsBackground = true, Name = "Selfcraft Server", Priority = ThreadPriority.AboveNormal };
         _tickThread.Start();
         Write($"Welt „{_info.Name}“ läuft auf Anschluss {Port}.");
     }
@@ -340,6 +341,9 @@ public sealed partial class GameServer : IDisposable
             catch (Exception e)
             {
                 Write("Fehler im Server-Takt: " + e);
+                // Ein Fehler, der in jedem Takt wiederkommt, darf nicht auch noch das Speichern verhindern
+                try { Upkeep(); }
+                catch (Exception again) { Write("Fehler im Server-Takt: " + again); }
             }
             double ms = (sw.Elapsed - start).TotalMilliseconds;
             AverageTickMs = AverageTickMs * 0.95 + ms * 0.05;
@@ -402,7 +406,13 @@ public sealed partial class GameServer : IDisposable
         if (_tickCount % TicksPerSecond == 0) { TickBlockTimers(); TickBushes(); TickFarmland(); TickPumpkins(); TickWeather(); }
         TickMycelia(); // GameServer.Mushrooms.cs
         CatchUpWork(); // schlafen alle: Öfen und Maschinen holen den Zeitraffer nach (GameServer.SleepWork.cs)
+        FaultForTest?.Invoke(null, null);
+        Upkeep();
+    }
 
+    /// <summary>Was nach jedem Takt fällig sein kann: die Uhrzeit melden, Chunks entladen, speichern.</summary>
+    private void Upkeep()
+    {
         var now = DateTime.UtcNow;
         if (now - _lastTimeSync > TimeSpan.FromSeconds(5))
         {
@@ -444,8 +454,17 @@ public sealed partial class GameServer : IDisposable
             int handled = 0;
             while (handled++ < 200 && s.Conn.TryReceive(out var msg))
             {
-                HandleWithRefill(s, msg); // GameServer.Comfort.cs
-                if (msg is not MoveMsg) Scorch(s); // was er dabei Heißes genommen hat (GameServer.Tongs.cs)
+                try
+                {
+                    FaultForTest?.Invoke(s.Name, msg);
+                    HandleWithRefill(s, msg); // GameServer.Comfort.cs
+                    if (msg is not MoveMsg) Scorch(s); // was er dabei Heißes genommen hat (GameServer.Tongs.cs)
+                }
+                catch (Exception e) // trifft nur diese eine Nachricht, nicht den Takt aller anderen
+                {
+                    _builder = null;
+                    if (s.Faults++ < 20) Write($"Fehler bei {msg.Type} von {s.Name}: {e}");
+                }
             }
             StreamChunks(s);
         }
@@ -455,9 +474,11 @@ public sealed partial class GameServer : IDisposable
     private void Join(Connection conn, HelloMsg hello, string? key = null)
     {
         string? error = null;
-        if (_players.Values.Any(p => p.Name.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase)))
+        // Wessen Leitung abriss, der steht hier noch, bis das Netz es merkt (bis zu einer Minute). Zeigt er seinen Ausweis, tritt er an seine eigene Stelle.
+        var before = _players.Values.FirstOrDefault(p => p.Name.Equals(hello.PlayerName, StringComparison.OrdinalIgnoreCase));
+        if (before is not null && !(key is not null && GoneSilent(before)))
             error = "Ein Spieler mit diesem Namen ist schon da";
-        else if (_players.Count >= _options.MaxPlayers)
+        else if (before is null && _players.Count >= _options.MaxPlayers)
             error = "Server ist voll";
         else error = ProtectionRefusal(hello.PlayerName, key); // Sperre und Gästeliste (Content/Protection)
 
@@ -466,6 +487,7 @@ public sealed partial class GameServer : IDisposable
             Refuse(conn, error);
             return;
         }
+        if (before is not null) Kick(before, "Deine Leitung war abgerissen, und du bist neu beigetreten.");
         conn.Trust(); // ab jetzt darf das Spiel alles schicken, was ein Spiel schickt
 
         bool admin = RoleOfName(hello.PlayerName) == Content.PlayerRole.Admin;
@@ -596,7 +618,7 @@ public sealed partial class GameServer : IDisposable
         SaveContentOnLeave();
         SavePlayer(s);
         SaveIfBagsMoved();
-        s.Conn.Close(reason);
+        s.Conn.Drop(reason); // nicht warten: Hängt seine Leitung, stünde sonst der Takt für alle still
         foreach (var other in _players.Values) other.Conn.Send(new PlayerLeftMsg(s.Id));
         Write($"{s.Name} hat die Welt verlassen ({reason}).");
         Broadcast(ChatKind.System, $"{s.Name} hat die Welt verlassen.");
@@ -1300,7 +1322,7 @@ public sealed partial class GameServer : IDisposable
             }
         }
         // Kabel, Schalter, Türantrieb und elektrische Lampen: an die angeklickte Fläche, sonst wo Halt ist
-        if (Meadow.PlacesItself(stack.Id) || HouseIds.Is(stack.Id) || Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || FurnishIds.PlacesItself(stack.Id) || HomeIds.PlacesItself(stack.Id) || Cabinets.Is(stack.Id) || GardenIds.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || Content.Wool.WoolIds.Is(stack.Id) || TimberworkPack.Places(stack.Id) || LeadedGlass.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id) || Nature.PlacesItself(stack.Id) || SteelIds.PlacesItself(stack.Id) || LeisureIds.PlacesItself(stack.Id) || StudioIds.Is(stack.Id) || SkyIds.IsStarMap(stack.Id))
+        if (Meadow.PlacesItself(stack.Id) || HouseIds.Is(stack.Id) || Electrics.Is(stack.Id) || Modern.Is(stack.Id) || Built.Is(stack.Id) || Stowage.PlacesItself(stack.Id) || FurnishIds.PlacesItself(stack.Id) || HomeIds.PlacesItself(stack.Id) || Cabinets.Is(stack.Id) || GardenIds.PlacesItself(stack.Id) || TrophyIds.IsMount(stack.Id) || Content.Wool.WoolIds.Is(stack.Id) || TimberworkPack.Places(stack.Id) || LeadedGlass.Is(stack.Id) || EpochWindows.Is(stack.Id) || Content.FloraIds.IsWildVine(stack.Id) || Nature.PlacesItself(stack.Id) || SteelIds.PlacesItself(stack.Id) || LeisureIds.PlacesItself(stack.Id) || StudioIds.Is(stack.Id) || SkyIds.IsStarMap(stack.Id))
         {
             string refusal;
             lit = HouseIds.Is(stack.Id) ? HousePlaceFor(s, pos, stack.Id, face, out refusal) // Paket House
@@ -1308,6 +1330,7 @@ public sealed partial class GameServer : IDisposable
                 : Content.Wool.WoolIds.Is(stack.Id) ? WoolPlaceFor(s, pos, stack.Id, out refusal) // Paket Wool
                 : TimberworkPack.Places(stack.Id) ? TimberPlaceFor(s, pos, stack.Id, face, out refusal) // Paket Timberwork
                 : LeadedGlass.Is(stack.Id) ? LeadedPlaceFor(s, pos, stack.Id, face, out refusal)
+                : EpochWindows.Is(stack.Id) ? WindowPlaceFor(s, pos, stack.Id, out refusal) // Paket Handcraft: Fenster je Epoche
                 : Content.FloraIds.IsWildVine(stack.Id) ? VinePlaceFor(pos, Doors.FacingFromYaw(s.Yaw), face, out refusal) // Paket Flora
                 : Meadow.PlacesItself(stack.Id) ? MeadowPlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), out refusal)
                 : Nature.PlacesItself(stack.Id) ? NaturePlaceFor(pos, stack.Id, Doors.FacingFromYaw(s.Yaw), out refusal)
@@ -1806,7 +1829,9 @@ public sealed partial class GameServer : IDisposable
             {
                 int da = (a.X - center.X) * (a.X - center.X) + (a.Z - center.Z) * (a.Z - center.Z);
                 int db = (b.X - center.X) * (b.X - center.X) + (b.Z - center.Z) * (b.Z - center.Z);
-                return da != db ? da.CompareTo(db) : System.Math.Abs(a.Y - pcy).CompareTo(System.Math.Abs(b.Y - pcy));
+                if (da != db) return da.CompareTo(db);
+                int ha = System.Math.Abs(a.Y - pcy), hb = System.Math.Abs(b.Y - pcy);
+                return ha != hb ? ha.CompareTo(hb) : a.Y.CompareTo(b.Y); // erst der Boden, dann der Himmel
             });
 
             // Zu weit entfernte Chunks beim Spieler abmelden.
@@ -1828,7 +1853,7 @@ public sealed partial class GameServer : IDisposable
         foreach (var p in s.Wanted)
         {
             if (s.Sent.Contains(p)) continue;
-            if (budget <= 0 || s.Conn.PendingSends > 256)
+            if (budget <= 0 || s.Conn.PendingSends > 256 || s.Conn.Clogged)
             {
                 complete = false;
                 break;
@@ -1944,6 +1969,9 @@ public sealed partial class GameServer : IDisposable
         /// <summary>Aussehen der Figur, wie das Spiel des Spielers es beim Anmelden schickt.</summary>
         public ulong Look { get; init; }
 
+        /// <summary>Nachrichten von ihm, an denen der Server scheiterte.</summary>
+        public int Faults { get; set; }
+
         /// <summary>Seine Wünsche nach Fernland, null vor dem ersten (GameServer.FarLand.cs).</summary>
         public FarDesk.Seat? Far { get; set; }
 
@@ -2009,6 +2037,10 @@ public sealed partial class GameServer : IDisposable
         public float Outside { get; set; }
         public float Inside { get; set; }
         public RoomKind Place { get; set; }
+
+        /// <summary>Wodurch sein Raum nach draußen am meisten Wärme verliert, und welcher Anteil das ist (GameServer.Thermal.cs).</summary>
+        public Content.HeatLoss Loss { get; set; }
+        public float LossShare { get; set; }
 
         /// <summary>Steckt der Kopf im Rauch? Dazu die Unterseite des Rauchs im Raum als Höhe in der Welt (0: keiner) und die Zeit bis zum nächsten Husten.</summary>
         public bool InSmoke { get; set; }

@@ -49,7 +49,7 @@ Dachrinnen kommen an die Wand unter die Traufe, so dass das Dach dahinter anstei
 Das gehört nicht auf den Grill.
 	That doesn't belong on the grill.
 Den Klinker in der Handmühle oder der Mühle zu Zement mahlen.
-	Grind the clinker into cement in the quern or the mill.
+	Grind the clinker into cement in the hand mill or the mill.
 # {0} HoursLeft(pos)
 Der Beton ist in {0} Stunden fest.
 	The concrete will be hard in {0} hours.
@@ -109,7 +109,7 @@ Ein Sonnenschirm braucht zwei freie Blöcke übereinander.
 	A parasol needs two free blocks one above the other.
 # {0} ConcretePerCement
 Ein Zement, ein Sand, zwei Kies und ein Liter Wasser geben {0} frischen Beton. Ein Farbstoff färbt acht davon.
-	One cement, one sand, two gravel and one litre of water make {0} fresh concrete. One dye colours eight of them.
+	One cement, one sand, two gravel and one liter of water make {0} fresh concrete. One dye colors eight of them.
 Eine Dachrinne hängt unter der Traufe: an einer Wand, am Dach oder neben einer anderen.
 	A gutter hangs under the eaves: on a wall, on the roof or next to another gutter.
 # {0} GardenRules.HedgeHeight
@@ -171,7 +171,7 @@ Gelbe Straßenfarbe
 Gelber Briefkasten
 	Yellow mailbox
 Gesinterte, schwarzgraue Brocken. Handmühle oder Mühle machen Zement daraus.
-	Sintered, blackish grey lumps. The quern or the mill turns them into cement.
+	Sintered, blackish gray lumps. The hand mill or the mill turns them into cement.
 Gießen
 	Casting
 Glastür
@@ -249,7 +249,7 @@ Kiefernhecke
 	Pine hedge
 # {0} (GardenRules.AsphaltPace - 1) * 100:0
 Kies und Sand, mit Pech gebunden. Darauf läufst du {0} % schneller.
-	Gravel and sand bound with pitch. You walk {0} % faster on it.
+	Gravel and sand bound with pitch. You walk {0}% faster on it.
 Klematis
 	Clematis
 Klematis im Topf
@@ -275,7 +275,7 @@ Mehrere nebeneinander werden eine Tafel.
 	Several side by side become one long table.
 # {0} (GardenRules.AsphaltPace - 1) * 100:0
 Mit Pech gebundener Splitt. Auf Asphalt läufst du {0} % schneller als auf Gras, schneller als auf jedem anderen Weg. Auch seine Treppen und Halbblöcke zählen.
-	Chippings bound with pitch. On asphalt you walk {0} % faster than on grass, faster than on any other path. Its stairs and slabs count too.
+	Chippings bound with pitch. On asphalt you walk {0}% faster than on grass, faster than on any other path. Its stairs and slabs count too.
 Mit Rechtsklick in eine leere Schalung gegossen bekommt er die Fugen der Bretter. Ist er fest, nimmt ein Rechtsklick die Schalung ab, du kannst sie immer wieder verwenden.
 	Poured into an empty formwork with a right-click, it takes on the joints of the boards. Once it is hard, a right-click removes the formwork, which you can use again and again.
 Mit Sand, Kies und Wasser gemischt wird er zu frischem Beton.
@@ -355,7 +355,7 @@ Schnee zählt nicht, nur Regen.
 	Snow doesn't count, only rain.
 # {0} GardenRules.CureHours:0
 Setzen und warten: Nach {0} Stunden ist er fest und glatt. In eine Schalung gegossen wird er Schalungsbeton. Vor dem Aushärten kannst du ihn mit einem Farbstoff einfärben.
-	Place it and wait: after {0} hours it is hard and smooth. Poured into a formwork it becomes board-marked concrete. Before it hardens you can colour it with a dye.
+	Place it and wait: after {0} hours it is hard and smooth. Poured into a formwork it becomes board-marked concrete. Before it hardens you can color it with a dye.
 Sie hängen vor einem Fenster, an der Wand oder unter einer gleichen. Mehrere werden eine große.
 	They hang in front of a window, on a wall or below another of their kind. Several become one large blind.
 Sie verbinden sich miteinander und mit Mauern. Hindurch kommt niemand.

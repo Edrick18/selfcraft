@@ -144,7 +144,7 @@ public partial class ServerListScreen : Control
                 {
                     var label = new Label { Text = text, CustomMinimumSize = new Vector2(width, 0), VerticalAlignment = VerticalAlignment.Bottom, SizeFlagsVertical = SizeFlags.Fill };
                     label.AddThemeColorOverride("font_color", UiTheme.InkSoft);
-                    head.AddChild(label);
+                    head.AddChild(Speech.Sense(label, "Spalte")); // „Spieler“ meint hier mehrere
                 }
             head.AddChild(new Control { CustomMinimumSize = new Vector2(4, 0) });
             column.AddChild(head);
@@ -448,7 +448,9 @@ public partial class ServerListScreen : Control
                     VerticalAlignment = VerticalAlignment.Center, SizeFlagsVertical = SizeFlags.Fill, CustomMinimumSize = new Vector2(width, 0), MouseFilter = MouseFilterEnum.Ignore,
                     ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
                 };
-                line.AddChild(own ? Speech.Own(label) : label);
+                if (own) Speech.Own(label);
+                else label.AutoTranslateMode = AutoTranslateModeEnum.Always; // die Zeile selbst ist ein Name und gäbe „nicht übersetzen“ weiter
+                line.AddChild(label);
                 return label;
             }
             var title = Cell(120, own: true);

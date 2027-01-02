@@ -24,6 +24,9 @@ public static class InfoBoard
     /// <summary>Ab so viel Niederschlag steht Regen oder Schnee da.</summary>
     private const float Wet = 0.05f;
 
+    /// <summary>Ab so viel Grad Unterschied zwischen drinnen und draußen steht da, wodurch der Raum am meisten Wärme verliert.</summary>
+    private const double LossFrom = 2;
+
     /// <summary>Ab hier beginnt je eine Windstärke: leichter, mäßiger, starker Wind, Sturm.</summary>
     private static readonly double[] WindSteps = [Winds.Calm, 0.7, 1.15, 1.55];
 
@@ -103,6 +106,9 @@ public static class InfoBoard
             rows.Add([Place(st.Place)]);
             var outside = new BoardItem(BoardSign.Thermometer, $"Außen {Whole(st.Outside)} °C");
             rows.Add(st.Place == RoomKind.Outdoors ? [outside] : [outside, new(BoardSign.None, $"Innen {Whole(st.Inside)} °C")]);
+            // wodurch der Raum am meisten Wärme verliert, solange drinnen andere Luft ist als draußen
+            if (st.Place != RoomKind.Outdoors && st.Loss != Content.HeatLoss.None && System.Math.Abs(st.Inside - st.Outside) >= LossFrom)
+                rows.Add([new(BoardSign.None, $"Größter Verlust: {Content.EpochWindows.LossName(st.Loss)} ({st.LossShare * 100:0} %)")]);
         }
         rows.Add([Sky(weather), new(BoardSign.Wind, WindName(wind))]);
         if (st is null) return rows;

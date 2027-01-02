@@ -26,7 +26,7 @@ Wie das Spiel aufgebaut ist und warum. Stand: Meilenstein 5 (2026-12-02).
 - **Chunks** (`World/Chunk.cs`): 32 × 32 × 32 Blöcke wie bei Vintage Story. Ein Chunk aus nur einer Blockart belegt keinen Speicher für Blöcke. Gepackt mit zlib.
 - **Maße** (`World/WorldConstants.cs`): Höhe 256 (8 Chunks), Meeresspiegel 110, Welt 1.024.000 Blöcke breit, Startpunkt in der Mitte (512.000). Die Größe ist noch nicht als Grenze durchgesetzt.
 - **Gelände** (`Gen/TerrainGenerator.cs`): Perlin-Rauschen in drei Größen (Kontinente, Hügel, Feinheit), Strand und Kies unter Wasser, Höhlen aus zwei 3D-Rauschfeldern (auf einem 4er-Raster gerechnet und dazwischen gemittelt), Bäume nach Startzahl je Säule. Gleiche Startzahl, gleiche Welt. Seit dem Umbau (Schritt 1, siehe unten) mit Gesteinsprovinzen, Lagerstätten, Flüssen, Sümpfen und Steppen; rund 2,4 ms je Chunk.
-- **Aufteilung der Erzeugung** (`Gen/TerrainGenerator.*.cs`): `Heights` und `Landforms` (Höhe), `LakeSites` und `Lakes` (Seen), `Columns` (Boden einer Säule mit Zwischenspeicher, `GroundAt`), `Climates` und `Soil` (Zonen, Feuchte, Bodenart), `Rocks` (Schichten, Gänge, Linsen), `Caves`, `CaveNet`, `CaveHalls`, `CaveEntrances`, `CaveDress` (Höhlen), `Plants`, `Shore` und `Details` (Bewuchs, Ufer, kleine Formen), `Start` (Startpunkt). Regeln:
+- **Aufteilung der Erzeugung** (`Gen/TerrainGenerator.*.cs`): `Heights`, `Landforms` und `Slopes` (Höhe), `LakeSites` und `Lakes` (Seen), `Columns` (Boden einer Säule mit Zwischenspeicher, `GroundAt`), `Climates` und `Soil` (Zonen, Feuchte, Bodenart), `Rocks` (Schichten, Gänge, Linsen), `Caves`, `CaveNet`, `CaveHalls`, `CaveEntrances`, `CaveDress` (Höhlen), `Plants`, `Shore` und `Details` (Bewuchs, Ufer, kleine Formen), `Start` (Startpunkt). Regeln:
   - Alles hängt nur an Startzahl und Koordinaten. Was über einen Chunk hinausragt (See, Halle, Eingang, Findling), wird je Gitterfeld einmal geplant, und jeder berührte Chunk schneidet seinen Teil heraus.
   - `GroundAt` ist die eine Quelle für Höhe und Wasserspiegel, `SurfaceOf` für die Bodenblöcke. Wasser liegt nicht mehr überall auf Meereshöhe: immer `Ground.Water` und `Ground.Flooded` fragen.
   - Weit verstreute Abfragen von `GroundAt` sind teuer (rund 50 µs, neue Gitterfelder mit Seen). Wo Seen ohnehin ausschließen, erst `GroundWithoutLakes` prüfen und `LakesNear` zuletzt.
@@ -147,8 +147,20 @@ Hinter den geladenen Chunks steht das Land weiter bis zum Horizont, nur als Ober
 - **Feuerlicht:** `flame_tone` im Shader geht von Gelborange an der Flamme zu Orange am Rand des Lichtkreises; ohne Feuer gilt ein matter Grundton. `LightOnPaper` rechnet dasselbe für Bilder.
 - **Schweres Wetter:** Regen und Schnee setzen über `BlockMaterials.SetAir` Stärke, Reichweite und Höhe des Dunsts und machen den Himmel einheitlich grau. Der Dunst ist etwas dunkler als der Himmel, so bleiben Bäume und Türme als Umrisse stehen. Nasser Boden spiegelt flach gesehen den Himmel (`wet_sheen`).
 - **Wasserfall:** Färbung 4 heißt fallende Seite, 5 deren Fuß; 20 dazu heißt, hier stürzt ein Fall herein, dann steht im Fach „Schattierung“ der Schaum je Ecke (`ChunkMesher.SplashCode`).
-- **Dunkle Bildecken** (`Vignette`): Einstellung mit vier Stufen, nachts und unter Dächern schwächer.
+- **Dunkle Bildecken** (`Vignette`): Einstellung mit vier Stufen, nachts schwächer, unter Dächern und in Höhlen gar nicht.
 - **Prüfen:** Proben `DayLook`, `FireLook`, `RainLook`, `WaterLook` (gleiche Stellen in jedem Lauf, zum Vergleichen zweier Stände) und `LookCost` (Zeit je Bild dort).
+
+### Hänge (0.45)
+
+Alle Zahlen sind vorläufig. Code: `Gen/TerrainGenerator.Slopes.cs`.
+
+- **Ursache der Treppe:** Eine gleichmäßige Steigung ergibt im Blockraster lauter einen Block hohe, gleich tiefe Stufen. Licht und Eckschatten ändern daran kaum etwas, Bewuchs verdeckt nur einen Teil; deshalb ist die Höhe selbst geändert.
+- **Absätze** (`Banked`): Am Hang ab Steigung 0,13 (voll ab 0,28) wechseln Stufen von 2 und 4,5 bis 6,5 Blöcken. Dazwischen gibt es absichtlich nichts: Nackter Fels beginnt bei drei Blöcken (`BareDrop`), und an einer Kante, die mal zwei, mal drei Blöcke misst, stünden einzelne Felspfosten im Gras. `BankHolds` lässt Breschen mit weicher Kurve, dort geht es ohne Graben hinauf.
+- **Wo sie nicht gelten:** unter Firn, an Flüssen, unter Dünen, an Karsttürmen und Felsnadeln; in Landformen seltener (`BankForm`, Rundhügel nur mit bewachsenen Zweierkanten), im Hochgebirge niedriger, sonst entstehen Kessel ohne Ausweg. Dünen liegen dafür nur noch auf Land bis Steigung 0,45 (`DuneFlat`).
+- **Felder:** Steigung, Landform und Jahresmittel stehen je 16 Blöcke in `SlopeField` (je 64 Blöcke in einem `SlopeTile`). Die Ecken lesen das Land ohne Absätze und ohne Dünen, sonst fragte die Rechnung sich selbst.
+- **Merkmale** (`SlopeMark`, höchstens eines je 64 Blöcke): Hangrutsch, Felsnase, Geröllfeld, Rinne; in der flachen Tundra nasse und verschneite Mulden. Dazu hebt der Frost den Boden um höchstens einen Block (`FrostHeave`): Bülten und Ringwälle.
+- **Fernland:** Ab Stufe 4 liest es das Land ohne Absätze. Dünne Felsbänder werden in groben Kacheln zwei Blöcke hoch oder gehen in der Schicht auf, die in der Zelle öfter frei steht.
+- **Prüfen:** `SlopeTests` (Maß für gleiche Stufen, Wege hinauf, Merkmale, Mulden, flaches Land), Probe `SlopeScenes` (17 feste Stellen in zwei Startzahlen; `HANG=a_wiese,b_tundra` wählt aus).
 
 ## 8. Überleben (Meilenstein 2)
 
@@ -2488,6 +2500,16 @@ Zwei Maschinen am Wellennetz ganz ohne Eisen. Ein kleines Wasserrad (bis 6 Kraft
 - **Bild** (`Meshing/Models.Fences.cs`): Formen aus Teilen je Seitenmaske wie beim Flechtzaun, aus vorhandenen Kacheln (Bretter, gespaltenes Holz und Rinde je Art, Bambus, Seil, Trockenmauer, Eisen). Grober Zaun und Steinzaun haben vier Spielarten nach dem Ort (`Fences.LookAt`, Bits über der Maske). `ModelBox.TurnedX` legt eine senkrecht gemaserte Kachel an einen liegenden Balken. Fernland zeichnet sie wie den Flechtzaun.
 - **Nicht gebaut:** Korallenzaun, Schlösser, Seile zum Anbinden, Schnee auf dem Zaun.
 - Tests `FenceTests`, Probe 1920 (`game/Probe.Fences.cs`).
+
+#### Draht- und Weidezäune (0.45)
+
+- **Ort:** Paket `Animals`, `Content/Animals/Pasture`. Zahlen in `PastureRules`, Kennungen in `PastureIds`, Formen in `PastureShapes` und `Models.Pasture.cs`, Server in `GameServer.Pasture.cs`.
+- **Zusammenhang:** Alle sind Zäune im Sinn von `Fences.Is` (Arten `Wire`, `Mesh`, `Barbed`, `Strand`) und halten Tiere mit der ganzen Zelle auf wie jeder Zaun. Was hindurchkommt, sagt `EntityBody.Yields`; gefragt wird nur bei diesen Blöcken. Ohne Antwort (Wegsuche im Test, Zugtiere) halten auch sie.
+- **Litze:** Einmal je Sekunde läuft jedes Gerät die zusammenhängende Litze ab (`StrandFrom`) und zählt den Bewuchs. Mehrere Geräte stören sich nicht, das stärkste gilt je Feld. Ein Gerät gibt seinen Strom nur an Zäune neben sich, nicht an Torgriffe.
+- **Gedächtnis:** `BeastMind.Lesson` (0 bis 1) und der Tag dazu, im Spielstand `SavedAnimal.Fright`. Ladung und Schalter der Geräte stehen im Abschnitt des Pakets.
+- **Geschosse:** `PastureRules.StopsShots` steht an allen Stellen, an denen Pfeile, Kugeln und Spucke bisher `IsSolid` fragten.
+- **Form:** Hang, Zuleitung und Stelle in der Reihe stehen als Bits über der Seitenmaske. Pfosten nur an jeder dritten Stelle; für Spieler und Ziel zählt der Draht dazwischen.
+- Tests `PastureTests`, Proben 12000–12049 (`game/content/Probe.Pasture.cs`: `ZaunBilder`, `ZaunStrom`).
 
 #### In der Welt herstellen: Stämme hinlegen, spalten, sägen und schälen
 

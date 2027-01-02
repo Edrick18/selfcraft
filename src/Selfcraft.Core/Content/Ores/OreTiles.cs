@@ -13,14 +13,25 @@ public static class OreTiles
         Kiln0 = Anvil0 + AnvilTiles, // Ziegel, Mauern und Ofentür zum Bienenkorbofen (KilnTiles)
         Count = Kiln0 + KilnTiles.Count;
 
+    /// <summary>
+    /// Wie der Flächenbau das Gestein des Pakets wenden darf (<see cref="Meshing.TextureAtlas.Orientation"/>): gedreht, damit nicht in jedem Block dieselben Körner an
+    /// derselben Stelle sitzen; Phyllit liegt in Lagen und wird nur gespiegelt. Der Marmor hat ein großes Bild (<see cref="Meshing.WallPanels"/>).
+    /// </summary>
+    public static IEnumerable<(int Tile, int Turn)> Turns() => Enumerable.Range(0, Kiln0)
+        .Where(k => k is >= Rock0 and < Rock0 + 6 or Rock0 + 8 or >= Ore0 and < Ore0 + Ores or >= Graded0 and < Graded0 + GradedCount)
+        .Select(k => (ContentPacks.Of(ContentId.Ores).FirstTile + k, k == Rock0 + 1 ? 1 : 5));
+
+    /// <summary>Kachel eines der Gesteine (Hornstein, Phyllit, Peridotit, Bauxit, Kimberlit, Suevit, roter und grüner Marmor, Obsidian).</summary>
+    public static int RockTile(int k) => ContentPacks.Of(ContentId.Ores).FirstTile + Rock0 + k;
+
     private static double U(int seed, int x, int y) => Hashing.Unit(4711 + seed, x, y, 17);
 
     /// <summary>Weiches Rauschen in Körnern der Größe <paramref name="cell"/>, 0 bis 1, kachelbar.</summary>
     private static double Soft(int seed, int x, int y, int cell)
     {
-        int n = 32 / cell;
+        int n = Meshing.TextureAtlas.DrawnWide / cell, h = Meshing.TextureAtlas.DrawnHigh / cell; // im großen Bild (WallPanels) schließt es erst dort wieder an
         double gx = x / (double)cell, gy = y / (double)cell;
-        int x0 = (int)gx % n, y0 = (int)gy % n, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
+        int x0 = (int)gx % n, y0 = (int)gy % h, x1 = (x0 + 1) % n, y1 = (y0 + 1) % h;
         double fx = gx - (int)gx, fy = gy - (int)gy;
         double a = U(seed, x0, y0), b = U(seed, x1, y0), c = U(seed, x0, y1), d = U(seed, x1, y1);
         return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;

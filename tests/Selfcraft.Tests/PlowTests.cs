@@ -93,43 +93,78 @@ public static class PlowTests
             Until(() => Server.PositionForTest("Anna") is { } p && (p - Spot(dx, dz)).Length < 0.01, "Anna steht");
         }
 
-        /// <summary>Geht wie ein Spieler in kleinen Schritten von einer Stelle zur anderen.</summary>
+        /// <summary>
+        /// Stellt Anna dorthin und wartet, bis davor nichts mehr unterwegs ist: Eine ältere Meldung, die erst bei angehaltenem Server ankommt, stellte sie
+        /// mitten in der Fahrt zurück.
+        /// </summary>
+        private void Arrive(Vec3d to, float yaw)
+        {
+            var mark = to + new Vec3d(0.0001 * ++_arrivals, 0, 0); // daran ist gerade diese Meldung zu erkennen
+            Anna.SendMove(mark, yaw, 0);
+            Until(() => Server.PositionForTest("Anna") is { } at && (at - mark).Length < 1e-6, "Anna steht bereit");
+        }
+
+        private int _arrivals;
+
+        /// <summary>Geht wie ein Spieler in kleinen Schritten von einer Stelle zur anderen, ebenfalls Takt für Takt.</summary>
         public void Walk(double x0, double z0, double x1, double z1, double speed, float yaw)
         {
             double length = System.Math.Sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0));
-            var watch = Stopwatch.StartNew();
-            while (true)
+            Arrive(Spot(x0, z0), yaw);
+            Server.HoldForTest(() =>
             {
-                double t = System.Math.Min(1, watch.Elapsed.TotalSeconds * speed / length);
-                Anna.SendMove(Spot(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t), yaw, 0);
-                Pump();
-                if (t >= 1) break;
-                Thread.Sleep(25);
-            }
+                for (double t = 0; t < 1;)
+                {
+                    t = System.Math.Min(1, t + speed / GameServer.TicksPerSecond / length);
+                    Server.WalkForTest("Anna", Spot(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t), yaw: yaw);
+                    Server.StepForTest();
+                }
+            });
         }
 
         /// <summary>
         /// Geht hinter dem Pflug her, bis Anna an dieser Stelle (X) ist. Wie im Spiel gibt das Tier den Schritt vor (<see cref="Draft.PlowmanSpeed"/>).
+        /// Gerechnet wird Takt für Takt mit angehaltenem Server: Nach der Uhr gegangen, lief Anna auf einem vollen Rechner dem Gespann davon.
+        /// <paramref name="bunch"/>: so viele Takte lang kommt auf einer schlechten Leitung nichts an, dann alles auf einmal (Annas Schritte beim Server,
+        /// das Tier auf ihrem Bildschirm).
         /// </summary>
-        public void Drive(int animal, double x0, double dz, double x1, bool sneak = false)
+        public void Drive(int animal, double x0, double dz, double x1, bool sneak = false, int bunch = 1)
         {
             float yaw = x1 > x0 ? East : West;
-            var e = Anna.Entities[animal];
-            double x = x0, last = 0;
-            var watch = Stopwatch.StartNew();
-            while (x != x1)
+            var kind = Anna.Entities[animal].Kind;
+            double x = x0, lead = 0;
+            Arrive(Spot(x0, dz), yaw);
+            Server.HoldForTest(() =>
             {
-                double now = watch.Elapsed.TotalSeconds, step = Draft.PlowmanSpeed(e.Kind, Livestock.Female, e.Position - Spot(x, dz), yaw) * System.Math.Min(0.1, now - last);
-                last = now;
-                x = x1 > x0 ? System.Math.Min(x1, x + step) : System.Math.Max(x1, x - step);
-                Anna.SendMove(Spot(x, dz), yaw, 0, sneak);
-                Pump();
-                Assert.True(now < 20, $"das Gespann kommt voran (x = {x:0.0})");
-                Thread.Sleep(20);
-            }
+                Server.WalkForTest("Anna", Spot(x0, dz), sneak, yaw);
+                Vec3d Beast() => Server.DraftForTest(animal)!.Value.At;
+                var seen = Beast();
+                for (int tick = 1; x != x1; tick++)
+                {
+                    double step = Draft.PlowmanSpeed(kind, Livestock.Female, seen - Spot(x, dz), yaw) / GameServer.TicksPerSecond;
+                    x = x1 > x0 ? System.Math.Min(x1, x + step) : System.Math.Max(x1, x - step);
+                    if (x == x1 || tick % bunch == 0) seen = Beast();
+                    if (x == x1 || tick % bunch == 0) Server.WalkForTest("Anna", Spot(x, dz), sneak, yaw);
+                    Server.StepForTest();
+                    Assert.True(tick < 20 * GameServer.TicksPerSecond, $"das Gespann kommt voran (x = {x:0.0})");
+                }
+                lead = System.Math.Abs(Beast().X - Spot(x1, dz).X);
+            });
             // Nach ein paar Blöcken hat das Tier Abstand gewonnen: Der Pflüger geht hinter dem Griff, nicht neben dem Baum
-            double lead = System.Math.Abs(e.Position.X - Spot(x1, dz).X), grip = Draft.ShareBehind(Creatures.Get(e.Kind).HalfWidth) + Models.PlowGripBehind;
-            if (System.Math.Abs(x1 - x0) > 8) Assert.True(lead > grip + 0.2 && lead < grip + 1.2, $"der Pflüger geht {lead - grip:0.00} Blöcke hinter dem Griff");
+            double grip = Draft.ShareBehind(Creatures.Get(kind).HalfWidth) + Models.PlowGripBehind;
+            if (System.Math.Abs(x1 - x0) > 8 && bunch == 1) Assert.True(lead > grip + 0.2 && lead < grip + 1.2, $"der Pflüger geht {lead - grip:0.00} Blöcke hinter dem Griff");
+            // Anna sieht das Feld, wie es jetzt am Server ist
+            Until(() =>
+            {
+                bool same = true;
+                Server.HoldForTest(() =>
+                {
+                    for (int dz = -7; dz <= 7; dz++)
+                    for (int dx = -9; dx <= 20; dx++)
+                        same &= Server.BlockForTest(At(dx, -1, dz)) == Anna.World.GetBlock(At(dx, -1, dz)) && Server.BlockForTest(At(dx, 0, dz)) == Anna.World.GetBlock(At(dx, 0, dz));
+                });
+                return same;
+            }, "Anna sieht das Feld");
         }
 
         public bool Acre(int dx, int dz) => Soil.IsFarmland(Anna.World.GetBlock(At(dx, -1, dz)));
@@ -334,23 +369,22 @@ public static class PlowTests
         m.Until(() => m.Anna.Inventory[0].IsEmpty, "angehängt");
         m.Drive(cow, 0, 0.2, 5);
         Assert.True(m.Server.PlowForTest(cow)!.Value.Down, "die Schar geht im Boden");
-        double x = 5;
-        foreach (double speed in new[] { 0, 0.9, 0, 1.4, 0.7, 0, 3 })
+        m.Server.HoldForTest(() =>
         {
-            // zuletzt steht das Tier ein Stück zu weit vorn, und der Pflüger geht los
-            if (speed == 3) m.Server.MoveAnimalForTest(cow, m.Server.DraftForTest(cow)!.Value.At + new Vec3d(0.8, 0, 0));
-            var watch = Stopwatch.StartNew();
-            for (double last = 0; last < 0.7;)
+            const double Dt = 1.0 / GameServer.TicksPerSecond;
+            double x = 5;
+            foreach (double speed in new[] { 0, 0.9, 0, 1.4, 0.7, 0, 3 })
             {
-                double now = watch.Elapsed.TotalSeconds;
-                x += speed * (now - last);
-                last = now;
-                m.Anna.SendMove(m.Spot(x, 0.2), Meadow.East, 0);
-                m.Pump();
-                Assert.True(m.Server.PlowForTest(cow)!.Value.Down, $"bei {speed:0.0} Blöcken je Sekunde nach {now:0.00} s hebt sie sich nicht");
-                Thread.Sleep(15);
+                // zuletzt steht das Tier ein Stück zu weit vorn, und der Pflüger geht los
+                if (speed == 3) m.Server.MoveAnimalForTest(cow, m.Server.DraftForTest(cow)!.Value.At + new Vec3d(0.8, 0, 0));
+                for (double now = 0; now < 0.7; now += Dt)
+                {
+                    m.Server.WalkForTest("Anna", m.Spot(x += speed * Dt, 0.2), yaw: Meadow.East);
+                    m.Server.StepForTest();
+                    Assert.True(m.Server.PlowForTest(cow)!.Value.Down, $"bei {speed:0.0} Blöcken je Sekunde nach {now:0.00} s hebt sie sich nicht");
+                }
             }
-        }
+        });
     }
 
     [Test]
@@ -376,6 +410,30 @@ public static class PlowTests
         m.Until(() => m.Server.DraftForTest(cow)!.Value.At.X < m.Spot(4, 0).X, "in Reichweite");
         m.Anna.UseEntity(cow);
         m.Until(() => m.Anna.Entities[cow].Harness is { Work: DraftWork.None, On: true } && m.Anna.Inventory[0] == Plow(worn), "der Pflug ist wieder in der Hand");
+    }
+
+    /// <summary>
+    /// Auf einer schlechten Leitung kommen Annas Schritte beim Server in Schüben an, und sie sieht das Tier verspätet. Die Furche hat trotzdem keine
+    /// Lücken, und nach dem Wenden geht das Gespann auf die Bahn daneben.
+    /// </summary>
+    [Test]
+    public static void TheFurrowHasNoGapsOnABadLine()
+    {
+        foreach (int bunch in new[] { 3, 6, 10 })
+        {
+            using var m = new Meadow();
+            int cow = m.Beast(EntityKind.Cattle, 1.5, 0.5);
+            m.Hand(Plow(100));
+            m.Stand(0, 0.2, Meadow.East);
+            m.Anna.UseEntity(cow);
+            m.Until(() => m.Anna.Inventory[0].IsEmpty, "angehängt");
+            m.Drive(cow, 0, 0.2, 12, bunch: bunch);
+            m.Drive(cow, 12, 0.2, 2, bunch: bunch);
+            var rows = m.Rows();
+            string All() => string.Join("; ", rows.Select(r => $"Reihe {r.Key}: {string.Join(" ", r.Value.Order())}"));
+            Assert.True(rows.Count == 4 && rows.Keys.Max() - rows.Keys.Min() == 3, $"Schübe von {bunch * 50} ms: vier Reihen nebeneinander ({All()})");
+            Assert.True(rows.Values.All(r => r.Max() - r.Min() == r.Count - 1 && r.Count >= 6), $"Schübe von {bunch * 50} ms: ohne Lücken ({All()})");
+        }
     }
 
     [Test]
@@ -418,7 +476,7 @@ public static class PlowTests
         var at = m.Server.DraftForTest(cow)!.Value.At;
         Assert.True(at.X < m.Spot(8, 0).X && System.Math.Abs(at.Y - m.Feet.Y) < 0.1, "das Tier bleibt vor dem Zaun stehen und hüpft nicht");
         var rows = m.Rows();
-        Assert.True(rows.Count > 0 && rows.Values.All(r => r.All(x => x < 8)), "jenseits des Zauns bleibt Gras");
+        Assert.True(rows.Count > 0 && rows.Values.All(r => r.All(x => x < 8)), $"jenseits des Zauns bleibt Gras ({string.Join("; ", rows.Select(r => $"Reihe {r.Key}: {string.Join(" ", r.Value.Order())}"))})");
         Assert.True(!m.Acre(4, 1) && m.Anna.World.GetBlock(m.At(4, 0, 1)) == BlockIds.Torch, "unter der Fackel bleibt der Boden, wie er ist");
     }
 
@@ -568,8 +626,14 @@ public static class PlowTests
         m.Until(() => m.Anna.Entities[cart].BehindAnimal == cow && m.Said.Any(t => t.Contains("Kuh")), "an der Kuh");
         m.Walk(0, 0.5, 14, 0.5, 3, Meadow.East);
         double behind = Draft.CartBehind(Creatures.Get(EntityKind.Cattle).HalfWidth);
-        double Gap() => m.Server.Carts()[0].Position is var c && m.Server.DraftForTest(cow)!.Value.At is var a ? System.Math.Sqrt((a.X - c.X) * (a.X - c.X) + (a.Z - c.Z) * (a.Z - c.Z)) : 0;
-        Assert.True(System.Math.Abs(Gap() - behind) < 0.6, $"der Karren rollt dicht hinter der Kuh ({Gap():0.00} statt {behind:0.00})");
+        double Gap()
+        {
+            Vec3d way = default;
+            m.Server.HoldForTest(() => way = m.Server.DraftForTest(cow)!.Value.At - m.Server.Carts()[0].Position); // beide im selben Takt
+            return (way with { Y = 0 }).Length;
+        }
+        double gap = Gap();
+        Assert.True(System.Math.Abs(gap - behind) < 0.6, $"der Karren rollt dicht hinter der Kuh ({gap:0.00} statt {behind:0.00})");
         m.Until(() => m.Server.DraftForTest(cow)!.Value.At.X > m.Spot(10, 0).X && System.Math.Abs(Gap() - behind) < 0.25, "und steht mit ihr");
         double before = m.Server.Carts()[0].Position.X;
         Assert.True(before > m.Spot(7, 0).X, "der Karren ist mitgekommen");

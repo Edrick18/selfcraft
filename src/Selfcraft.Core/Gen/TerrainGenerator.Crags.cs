@@ -57,12 +57,13 @@ public sealed partial class TerrainGenerator
     }
 
     /// <summary>
-    /// Hänge liegen nicht glatt: Eine gleichmäßige Steigung gäbe im Blockraster lauter gleich tiefe, gleich lange Stufen übereinander. So weit (ganze Blöcke, meist zwei bis vier) ist die
+    /// Hänge liegen nicht glatt: Eine gleichmäßige Steigung gäbe im Blockraster lauter gleich tiefe, gleich lange Stufen übereinander. So weit (ganze Blöcke, meist zwei bis acht) ist die
     /// Stelle verschoben, deren Höhe hier gilt. Auf ebenem Land ändert das nichts, am Hang wandern die Stufen, und mal liegen zwei dicht beieinander, mal keine.
     /// </summary>
     /// <param name="share">So viel davon; zur Küste hin nichts, damit ihre Linie bleibt.</param>
     private (int X, int Z) Tousled(int x, int z, double share = 1) =>
-        (x + (int)System.Math.Round((_form.At(x, z, 9, 104) * 5 + _form.At(x, z, 23, 105) * 6) * share), z + (int)System.Math.Round((_form.At(x, z, 9, 106) * 5 + _form.At(x, z, 23, 107) * 6) * share));
+        (x + (int)System.Math.Round((_form.At(x, z, 9, 104) * 5 + _form.At(x, z, 23, 105) * 6 + Furrowed(x, z, 187)) * share),
+         z + (int)System.Math.Round((_form.At(x, z, 9, 106) * 5 + _form.At(x, z, 23, 107) * 6 + Furrowed(x, z, 189)) * share));
 
     // ---------------- Bewuchs an Kanten ----------------
 

@@ -285,7 +285,7 @@ public sealed partial class TerrainGenerator
     /// Hängt nur von der Stelle ab: Formen über mehrere Säulen fragen hier (<see cref="TopAt"/>), statt in fremde Chunks zu schauen. Ohne
     /// <paramref name="firn"/> kommt der Boden heraus, den der Sommer freigibt.
     /// </summary>
-    private Surface SurfaceOf(int x, int z, in Ground g, int drop, bool firn = true)
+    private Surface SurfaceOf(int x, int z, in Ground g, int drop, bool firn = true, bool marks = true)
     {
         int h = g.Height;
         bool lake = g.Water > Sea && LakeAt(x, z) is not null; // See im Land samt Ufer
@@ -316,6 +316,7 @@ public sealed partial class TerrainGenerator
         else if (g.Flooded && g.Water > Sea && kind != SurfaceKind.River) SinkBed(x, z, ref top, ref under);
         else if (kind is SurfaceKind.Land or SurfaceKind.Bare or SurfaceKind.Beach)
             ClimateGround(x, z, h, drop, kind == SurfaceKind.Bare, kind == SurfaceKind.Beach, ref top, ref under, ref deep, firn);
+        if (marks && kind == SurfaceKind.Land && !lake) MarkGround(x, z, h, drop, ref top, ref under, ref deep, firn); // Rutsch, Rinne, Geröllfeld, Mulde
         return new Surface(kind, top, under, deep);
     }
 

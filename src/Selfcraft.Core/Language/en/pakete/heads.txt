@@ -4,7 +4,7 @@ Klinge
 	blade
 # {0} Word(slot), {1} metal.Name
 {0} für Geologenhammer aus {1}
-	{1} geologist’s hammer {0}
+	{1} geologist's hammer {0}
 # {0} Word(slot), {1} metal.Name
 {0} für Prospektierhacke aus {1}
 	{1} prospecting pick {0}

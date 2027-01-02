@@ -261,7 +261,7 @@ public static class LeadSulfurTests
     [Test]
     public static void PyriteKeepsToTheCoal()
     {
-        int nests = 0, coalNests = 0, lenses = 0;
+        int nests = 0, coalNests = 0, lenses = 0, elsewhere = 0;
         foreach (long seed in Seeds.Take(4))
         {
             var gen = new TerrainGenerator(seed);
@@ -273,7 +273,8 @@ public static class LeadSulfurTests
                 var by = coal.Where(o => o.Nest == d.Nest).MinBy(o => Far(o, (d.X, d.Z)) - (o.Nest ? 0 : o.RadiusH));
                 double way = Far(by, (d.X, d.Z)) - by.RadiusH;
                 Assert.True(way <= 11, $"{seed}: Pyrit bei {d.X} {d.Z} liegt {way:0} Blöcke neben der Kohle");
-                Assert.True(d.Casing is 0 or BlockIds.Slate && (d.Casing != 0 || gen.HostRock(d.X, d.Y, d.Z) == BlockIds.Slate), "im Schiefer");
+                Assert.True(d.Casing is 0 or BlockIds.Slate, "im Schiefer oder mit ihm"); // ohne Hülle steht er nur im Schiefer; selten liegt genau dort ein anderer Gesteinskörper
+                if (d.Casing == 0 && gen.HostRock(d.X, d.Y, d.Z) != BlockIds.Slate) elsewhere++;
                 if (d.Nest)
                 {
                     nests++;
@@ -287,6 +288,7 @@ public static class LeadSulfurTests
             }
         }
         Console.WriteLine($"    {nests} Nester neben {coalNests} Kohlennestern, {lenses} Linsen bei Flözen");
+        Assert.True(elsewhere <= (nests + lenses) / 100, $"im Schiefer ({elsewhere} von {nests + lenses} nicht)");
         Assert.True(nests >= 0.85 * coalNests && nests > 60 && lenses > 25, "zu fast jeder Kohle gehört Pyrit");
     }
 

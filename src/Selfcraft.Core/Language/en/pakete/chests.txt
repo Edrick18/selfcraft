@@ -7,7 +7,7 @@ Aus Ton geformt; in der Brenngrube wird er dicht.
 Aus zwei Truhen nebeneinander. Sie braucht zwei freie Blöcke und fasst 36 Stapel. Mit denselben Knöpfen wie die Truhe sortiert man und stellt eine Regel ein.
 	Made from two chests side by side. It needs two free blocks and holds 36 stacks. Sorting and rules work with the same buttons as in a chest.
 Dann zeichnet Holzkohle die Sorte darauf: mit Umschalt von vorn klicken.
-	Then charcoal draws the kind of goods on it: shift-click from the front.
+	Then charcoal draws the kind of goods on it: Shift-click from the front.
 Das geht nicht in die Kiste.
 	That does not go into the crate.
 Das Schild bleibt, wenn man die Kiste abbaut und wieder aufstellt.
@@ -31,13 +31,13 @@ Eine Truhe mit 36 Plätzen, zwei Blöcke breit. Beim Abbauen fällt heraus, was 
 Er hängt an der Wand, und die Formen stehen aufrecht darin.
 	It hangs on the wall, and the molds stand upright in it.
 Fasst 20 Stapel einer einzigen Sorte. Rechtsklick öffnet sie; mit Umschalt legt man ein Stück hinein (mit Strg den ganzen Stapel), mit leerer Hand nimmt man eines.
-	Holds 20 stacks of a single kind. Right-click opens it; shift-click puts one piece in (with Ctrl the whole stack), an empty hand takes one out.
+	Holds 20 stacks of a single kind. Right-click opens it; Shift-click puts one piece in (with Ctrl the whole stack), an empty hand takes one out.
 Fasst 3 Liter. Am Wasser oder am Fass Rechtsklick füllt ihn (mit Strg 1 Liter), am leeren oder passenden Fass gießt er aus. Mit Umschalt stellt man ihn hin.
 	Holds 3 liters. Right-click at water or a barrel fills it (1 liter with Ctrl), at an empty or matching barrel it pours out. Shift sets it down.
 Für eine einzige Sorte in großen Mengen. Im Herstellraster wird aus der geschlossenen Kiste eine offene, in die man hineinsieht, und zurück.
 	For one kind of goods in large amounts. In the crafting grid the closed crate turns into an open one you can look into, and back.
 Gefüllter Krug
-	filled jug
+	Filled jug
 Große Truhe, Kiste und Krug
 	Large chest, crate and jug
 Hängt an der Wand und hält fünf Gussformen oder Schilde. Rechtsklick legt hinein, mit leerer Hand nimmt man.
@@ -48,9 +48,9 @@ In den Formenständer passen Gussformen und Schilde.
 In der Kiste liegt schon {0}.
 	The crate already holds {0}.
 Krug
-	jug
+	Jug
 Krug mit Milch
-	jug of milk
+	Jug of milk
 leeres Schild
 	blank label
 Lässt sich in den Formenständer stellen.
@@ -60,19 +60,19 @@ Meerwasser
 Mit einer Kiste im Herstellraster: ein Schild für ihre Vorderseite.
 	With a crate in the crafting grid: a label for its front.
 Offene Kiste
-	open crate
+	Open crate
 # {0} ItemRegistry.Get(symbol).Name
 Schild: {0}
 	label: {0}
 Ungebrannter Krug
-	raw jug
+	Unfired jug
 Vier Dinge halten mehr Ordnung als die einfache Truhe.
 	Four things keep better order than the plain chest.
 # {0} Facings.Name(Facing(id))
 Wand im {0}
 	wall to the {0}
 Zeichnet auf das Schild einer Kiste, was in ihr liegt (mit Umschalt von vorn auf das Schild klicken).
-	Draws on a crate's label what lies inside (shift-click the label from the front).
+	Draws on a crate's label what lies inside (Shift-click the label from the front).
 # {0} ItemRegistry.Get(Jug).Name, {1} what, {2} Liters(s)
 {0} ({1}, {2} l)
 	=
